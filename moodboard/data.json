@@ -822,11 +822,21 @@
       "resultImage": "../previews/crescita-botanica.webp",
       "resultVideo": "../previews/crescita-botanica.mp4",
       "resultUrl": "../previews/verifica-visiva.html#crescita-botanica",
-      "compareNote": "A 4,2 s si distinguono i rametti prima che i fiori li ricoprano. A 8,2 s le infiorescenze lilla, rosa e crema sono aperte. Nella reference i grappoli hanno bordi più vaporosi e una disposizione diversa.",
+      "compareNote": "Segui i primi boccioli a 4,2 s, poi la lenta rotazione della chioma. A 8,2 s i microfiori accesi passano davanti ai grappoli in ombra. Nella fonte alcuni rami periferici e le cavità fra i grappoli hanno un profilo diverso.",
       "comparisonDate": "2026-12-03",
-      "comparisonOutcome": "parziale",
-      "comparisonDetail": "../previews/crescita-botanica-fasi.webp",
-      "comparisonDetailLabel": "Guarda le fasi della crescita"
+      "comparisonOutcome": "vicino",
+      "comparisonDetail": "../previews/crescita-botanica-angoli.webp",
+      "comparisonDetailLabel": "Osserva la chioma da due angoli",
+      "comparisonDetails": [
+        {
+          "src": "../previews/crescita-botanica-angoli.webp",
+          "label": "Osserva la chioma da due angoli"
+        },
+        {
+          "src": "../previews/crescita-botanica-fasi.webp",
+          "label": "Guarda le fasi della crescita"
+        }
+      ]
     },
     {
       "id": "s01-06",
@@ -25036,8 +25046,8 @@
       "addedOn": "2026-12-03",
       "summary": "Sviluppo lungo uno stelo, ramificazione laterale e apertura progressiva dei fiori. Il punto di origine può seguire la forma o i granelli.",
       "where": "Forma → Fibre e ramificazioni → Crescita botanica · Movimento → Movimenti pronti → Sviluppo dei germogli",
-      "compareNote": "A 4,2 s si distinguono i rametti prima che i fiori li ricoprano. A 8,2 s le infiorescenze lilla, rosa e crema sono aperte. Nella reference i grappoli hanno bordi più vaporosi e una disposizione diversa.",
-      "comparisonOutcome": "parziale",
+      "compareNote": "Segui i primi boccioli a 4,2 s, poi la lenta rotazione della chioma. A 8,2 s i microfiori accesi passano davanti ai grappoli in ombra. Nella fonte alcuni rami periferici e le cavità fra i grappoli hanno un profilo diverso.",
+      "comparisonOutcome": "vicino",
       "comparisonRef": "s01-05",
       "comparisonDate": "2026-12-03",
       "resultPreset": "previews/crescita-botanica.prisma.json",
@@ -25046,8 +25056,18 @@
       "resultUrl": "../previews/verifica-visiva.html#crescita-botanica",
       "result": "crescita-botanica",
       "resultDuration": 10,
-      "comparisonDetail": "../previews/crescita-botanica-fasi.webp",
-      "comparisonDetailLabel": "Guarda le fasi della crescita"
+      "comparisonDetail": "../previews/crescita-botanica-angoli.webp",
+      "comparisonDetailLabel": "Osserva la chioma da due angoli",
+      "comparisonDetails": [
+        {
+          "src": "../previews/crescita-botanica-angoli.webp",
+          "label": "Osserva la chioma da due angoli"
+        },
+        {
+          "src": "../previews/crescita-botanica-fasi.webp",
+          "label": "Guarda le fasi della crescita"
+        }
+      ]
     }
   ],
   "families": [

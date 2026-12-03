@@ -1,4 +1,4 @@
-import {controlHelp} from './control-help.js?v=9eaf032be7bc';
+import {controlHelp} from './control-help.js?v=6a555e8c70e6';
 const STORE='prisma-interface-v2';
 let preferences={};try{preferences=JSON.parse(localStorage.getItem(STORE)||'{}')||{};}catch{}
 const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(preferences));}catch{}};

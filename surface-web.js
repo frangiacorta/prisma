@@ -1,7 +1,7 @@
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=9eaf032be7bc';
-import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=9eaf032be7bc';
-import {surfaceWebGraph,surfaceWebWeights} from './surface-web-model.js?v=9eaf032be7bc';
-import {BotanicalPass} from './botanical-renderer.js?v=9eaf032be7bc';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=6a555e8c70e6';
+import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=6a555e8c70e6';
+import {surfaceWebGraph,surfaceWebWeights} from './surface-web-model.js?v=6a555e8c70e6';
+import {BotanicalPass} from './botanical-renderer.js?v=6a555e8c70e6';
 
 // Three fibres meet on one actual surface patch. Sampling the same stable
 // anchor IDs for membranes, stalks and fruit keeps the junctions sewn in motion.
@@ -282,6 +282,7 @@ export class SurfaceWeb{
   if(s.botGrowth>0){
    this.botanical??=new BotanicalPass(this.owner,this.common);
    required.push(this.botanical.program);
+   if(this.botanical.resolve)required.push(this.botanical.resolve);
    if((s.botAttach??1)>0)required.push(this.capture);
   }
   return required;
@@ -298,6 +299,7 @@ export class SurfaceWeb{
   return this.layer.texture;
  }
  releaseLayer(){
+  this.botanical?.releaseLayer();
   if(!this.layer)return;const gl=this.gl;gl.deleteRenderbuffer(this.layer.depth);gl.deleteTexture(this.layer.texture);gl.deleteFramebuffer(this.layer.fbo);this.layer=null;
  }
  resize(s,n){

@@ -27,9 +27,9 @@ export const BOTANICAL_HELP = {
  botBranching: 'Da uno stelo semplice a una chioma con rami laterali e rametti successivi.',
  botSpread: 'Regola quanto i rami si aprono rispetto allo stelo. Una chioma stretta cresce in altezza, una più aperta si espande lateralmente.',
  botLeaves: 'Regola il fogliame che si sviluppa lungo i rami. A zero rimangono steli e ramificazioni.',
- botBloom: 'Regola la fioritura alle estremità dei rami. A zero rimangono gli organi vegetativi.',
+ botBloom: 'Aumenta il numero di fiori che si aprono su ciascun grappolo. A zero restano steli, rami e foglie.',
  botBloomDelay: 'Sposta la comparsa dei fiori verso le fasi finali dello sviluppo. Anima Sviluppo dei germogli per osservare la differenza.',
- botFlowerSize: 'Regola la dimensione dei singoli fiori mantenendo la lunghezza dei rami.'
+ botFlowerSize: 'Regola il diametro delle singole corolle. Per una chioma vaporosa, scegli un diametro piccolo e aumenta Fioritura.'
 };
 
 const jump = (tab, key, label) =>
