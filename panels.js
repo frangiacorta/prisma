@@ -1,26 +1,26 @@
-import {botanicalPanel,BOTANICAL_META,sceneSeedButton} from './botanical-model.js?v=9abd17b98ada';
-import {sharedVeilControls} from './veil-panel.js?v=9abd17b98ada';
-import {FIBER_TARGETS} from './control-vocabulary.js?v=9abd17b98ada';
-import {paletteTonePanel} from './finish-palette-panel.js?v=9abd17b98ada';
-import {dynamicsPanel} from './dynamics-panel.js?v=9abd17b98ada';
-import {trackSeconds,usesMotionClock} from './animation-clock.js?v=9abd17b98ada';
-import {GROWTH_STUDIES} from './growth-material.js?v=9abd17b98ada';
-import {GLYPH_FONTS} from './finishing.js?v=9abd17b98ada';
-import {BASE_FORMS} from './base-forms.js?v=9abd17b98ada';
-import {structurePanel,weavePanel,STRUCTURE_TRACKS,WEAVE_TRACKS} from './structure-model.js?v=9abd17b98ada';
-import {FRACTAL_FORMULAS,FRACTAL_TRACKS} from './fractal-form.js?v=9abd17b98ada';
-import {CELLULAR_TRACKS,CELLULAR_PHASES} from './cellular-form.js?v=9abd17b98ada';
-import {finishingOrderPanel} from './finishing-order.js?v=9abd17b98ada';
-import {rootMotionSuspended} from './solid-renderer.js?v=9abd17b98ada';
-import {MAX_COLORS,MAX_LIGHTS,LIGHT_META,LIGHT_TYPES,TRACK_META,MATERIAL_STYLES,LEGACY_MATERIAL_STYLES,ENVIRONMENTS,BACKDROPS,LIGHT_SOURCES,LIGHT_RIGS,TEXTURE_STYLES} from './studio-model.js?v=9abd17b98ada';
-import {META,MOODS} from './model.js?v=9abd17b98ada';
-import {motionParameterRange} from './motion-keyframes.js?v=9abd17b98ada';
-import {MOTION_PRESETS,SCULPT_EXAMPLES} from './creative-model.js?v=9abd17b98ada';
+import {botanicalPanel,BOTANICAL_META,hasBotanicalGrowth,sceneSeedButton} from './botanical-model.js?v=1d44264ea5e3';
+import {sharedVeilControls} from './veil-panel.js?v=1d44264ea5e3';
+import {FIBER_TARGETS} from './control-vocabulary.js?v=1d44264ea5e3';
+import {paletteTonePanel} from './finish-palette-panel.js?v=1d44264ea5e3';
+import {dynamicsPanel} from './dynamics-panel.js?v=1d44264ea5e3';
+import {trackSeconds,usesMotionClock} from './animation-clock.js?v=1d44264ea5e3';
+import {GROWTH_STUDIES} from './growth-material.js?v=1d44264ea5e3';
+import {GLYPH_FONTS} from './finishing.js?v=1d44264ea5e3';
+import {BASE_FORMS} from './base-forms.js?v=1d44264ea5e3';
+import {structurePanel,weavePanel,STRUCTURE_TRACKS,WEAVE_TRACKS} from './structure-model.js?v=1d44264ea5e3';
+import {FRACTAL_FORMULAS,FRACTAL_TRACKS} from './fractal-form.js?v=1d44264ea5e3';
+import {CELLULAR_TRACKS,CELLULAR_PHASES} from './cellular-form.js?v=1d44264ea5e3';
+import {finishingOrderPanel} from './finishing-order.js?v=1d44264ea5e3';
+import {rootMotionSuspended} from './solid-renderer.js?v=1d44264ea5e3';
+import {MAX_COLORS,MAX_LIGHTS,LIGHT_META,LIGHT_TYPES,TRACK_META,MATERIAL_STYLES,LEGACY_MATERIAL_STYLES,ENVIRONMENTS,BACKDROPS,LIGHT_SOURCES,LIGHT_RIGS,TEXTURE_STYLES} from './studio-model.js?v=1d44264ea5e3';
+import {META,MOODS} from './model.js?v=1d44264ea5e3';
+import {motionParameterRange} from './motion-keyframes.js?v=1d44264ea5e3';
+import {MOTION_PRESETS,SCULPT_EXAMPLES} from './creative-model.js?v=1d44264ea5e3';
 export function pathValue(s,path){const parts=path.split('.');let value=s;for(let i=0;i<parts.length;i++){if(i===1&&parts[0]==='lights')value=value.find(l=>l.id===Number(parts[i]));else value=value?.[parts[i]];}return value}
 export function pathMeta(path,state){const parts=path.split('.'),last=parts.at(-1);if(last==='cycles'){const label=state&&usesMotionClock(pathValue(state,parts.slice(0,-1).join('.')))?'Ripetizioni nel periodo':'Ripetizioni nel loop';return [label,.1,8,.1];}if(last==='pace')return['Accelerazione / decelerazione',0,.95,.01];if(last==='pacePhase')return['Punto di massima velocità',0,360,1];if(last==='hold')return['Pausa a ogni giro',0,.8,.01];if(last==='phase')return['Fase di partenza',0,360,1];if(last==='amplitude'){if(parts[0]==='motions'){const m=TRACK_META[parts[1]];return ['Ampiezza',m[1],m[2],m[3]]}return parts[2]==='orbit'?['Ampiezza orbita',0,180,1]:['Ampiezza pulsazione',0,1,.01]}return LIGHT_META[last]}
 export function writePath(s,path,value){const parts=path.split('.');let object=s;for(let i=0;i<parts.length-1;i++){if(i===1&&parts[0]==='lights')object=object.find(l=>l.id===Number(parts[i]));else object=object[parts[i]];}if(object)object[parts.at(-1)]=value}
-import {livingChooser} from './living-panel.js?v=9abd17b98ada';
-import {particlePanel} from './particle-panel.js?v=9abd17b98ada';
+import {livingChooser} from './living-panel.js?v=1d44264ea5e3';
+import {particlePanel} from './particle-panel.js?v=1d44264ea5e3';
 function uniqueControls(primary,extra){
  const main=document.createElement('div'),addition=document.createElement('div');
  main.innerHTML=primary;addition.innerHTML=extra;
@@ -40,7 +40,7 @@ function uniqueControls(primary,extra){
  for(const p of addition.querySelectorAll(':scope > p.help,:scope > p.control-intro'))p.remove();
  return main.innerHTML+addition.innerHTML;
 }
-import {cloudBody,grainMix} from './body-layers.js?v=9abd17b98ada';
+import {cloudBody,grainMix} from './body-layers.js?v=1d44264ea5e3';
 export function buildPanel(tab,s,h,selectedLight){
  const cloud=cloudBody(s),base=(id=tab)=>sharedPanel(id,s,h,selectedLight),particles=(id=tab)=>particlePanel(id,s,{...h,cloud,grainMix:grainMix(s)},sharedPanel,selectedLight);
  if(tab==='shape'){
@@ -50,7 +50,7 @@ export function buildPanel(tab,s,h,selectedLight){
   let filaments='',weavePlaced=false;
   const web=botanicalPanel(h)+weavePanel(h,cloud)+sharedVeilControls('shape',s,h);
   const shapeHelpers={...h,section:(label,content,...rest)=>{
-   if(!weavePlaced&&['Forma di base','Corpo'].includes(label)){weavePlaced=true;return h.section(label,content+sceneSeedButton('base'),...rest)+web;}
+   if(!weavePlaced&&['Forma di base','Corpo'].includes(label)){weavePlaced=true;return h.section(label,content+(hasBotanicalGrowth(s)?'':sceneSeedButton('base')),...rest)+web;}
    return h.section(label,content,...rest);
   },details:(label,content,...rest)=>{
    const html=h.details(label,content,...rest);
@@ -96,7 +96,13 @@ export function sharedPanel(tab,s,h,selectedLight){
  if(tab==='veil-motion')return details('Esempi di movimento',`<div class="motion-presets">${MOTION_PRESETS.filter(([k])=>['turn','float','pulse'].includes(k)).map(([k,n])=>`<button data-motion-preset="${k}">${n}</button>`).join('')}</div>`)+section('Transizione','<button class="outline full" data-veil-loop="true">Anima forma → veli → forma</button><p class="help">Un ciclo completo nella durata del loop. Gli altri movimenti restano attivi.</p>')+details('Animazione',trackPanel('motions.pVeilMorph','Forma → veli → forma')+trackPanel('motions.pVeilSpread','Apertura degli strati')+trackPanel('motions.pVeilStyle','Fra petali, aureola e ventaglio'))+details('Movimenti comuni',['rotateX','rotateY','rotateZ','scale','volume','deform','twist','waves','gradientOffset','colorWavePhase'].map(k=>trackPanel('motions.'+k,TRACK_META[k][0],k.startsWith('rotate'),k==='gradientOffset'||k==='colorWavePhase')).join('')+slider('motion'));
  if(tab==='particle-motion')return details('Moto del volume',['pBreath','pSignal','pPropagation','pVortex','pTravel','pReentry'].map(k=>trackPanel('motions.'+k,TRACK_META[k][0])).join(''))+details('Aspetto dei granelli',trackPanel('motions.pSoftness',TRACK_META.pSoftness[0]))+details('Distribuzione della pellicola',trackPanel('motions.filmIslands',TRACK_META.filmIslands[0]))+details('Esempi di movimento',`<div class="motion-presets">${MOTION_PRESETS.filter(([k])=>['turn','float','pulse','chromatic','reflect','film','orbit','sprout'].includes(k)).map(([k,n])=>`<button class="mood" data-motion-preset="${k}">${n}</button>`).join('')}</div>`)+details(cloudBody(s)?'Geometria':'Posizione',['positionX','positionY',...(cloudBody(s)?['pOpening','pThickness','pFill','pLobeDepth']:[])].map(k=>trackPanel('motions.'+k,TRACK_META[k][0])).join(''))+details('Moto delle cellule',['pCellAmount','pCellAspect','pCellRelief','pCellLight'].map(k=>trackPanel('motions.'+k,TRACK_META[k][0])).join(''))+details('Rotazioni, colori e luci',['rotateX','rotateY','rotateZ'].map(k=>trackPanel('motions.'+k,TRACK_META[k][0],true)).join('')+['gradientOffset','colorWavePhase','iridescence','dispersion','roughness','transparency','exposure','saturation','scale','stretchX','stretchY','stretchZ','volume','deform','twist','waves'].map(k=>trackPanel('motions.'+k,TRACK_META[k][0],false,k==='gradientOffset'||k==='colorWavePhase')).join('')+slider('motion')+check('environmentRotate','Ruota ambiente')+slider('environmentCycles'))+details('Luci',s.lights.map((l,i)=>trackPanel(`lights.${l.id}.orbit`,`Luce ${i+1} · Orbita`,true)+trackPanel(`lights.${l.id}.pulse`,`Luce ${i+1} · Intensità`)).join(''))+'<p class="help">Attiva una traccia per animarla. Movimento dei granelli ferma e riprende il moto locale; le altre animazioni restano indipendenti.</p>';
 
- if(tab==='shape')return section('Forma di base',`<div class="base-form-grid">${BASE_FORMS.map((name,i)=>`<button class="outline" ${i===0?'id="perfect-sphere"':''} data-base-form="${i}" aria-pressed="${i===s.baseForm}">${name}</button>`).join('')}</div><p class="help">Scegli la geometria di partenza. Deformazioni, strutture, animazioni e materiale restano impostati.</p>`+slider('volume',['Piatta','Volumetrica'])+slider('deform',['Regolare','Organica'])+slider('scale')+slider('edge',['Netto','Sfumato']))
+ if(tab==='shape'){
+  const plant=hasBotanicalGrowth(s);
+  const help=plant?'Con Ancoraggio dei germogli a zero, la pianta cresce dal centro. Aumentalo per distribuire le radici sulla superficie o sui granelli del supporto.':'Scegli la geometria di partenza. Le deformazioni si applicano alla forma scelta.';
+  const forms=BASE_FORMS.map((name,i)=>`<button class="outline" ${i===0?'id="perfect-sphere"':''} data-base-form="${i}" aria-pressed="${i===s.baseForm}">${name}</button>`).join('');
+  const shapeControls=slider('volume',['Piatta','Volumetrica'])+slider('deform',['Regolare','Organica']);
+  const edgeControl=slider('edge',['Netto','Sfumato']);
+  return section('Forma di base',`<p class="help" ${plant?'role="note"':''}>${help}</p><div class="base-form-grid" role="group" aria-label="${plant?'Forma di supporto':'Forma di base'}">${forms}</div>`+(plant?'':shapeControls)+slider('scale')+(plant?'':edgeControl))
   +details('Frattali 3D',`<div class="base-form-grid">${FRACTAL_FORMULAS.map((name,i)=>`<button class="outline" data-fractal-formula="${i}" aria-pressed="${i===s.fractalKind}">${name}</button>`).join('')}</div>`+slider('fractalAmount',['Forma di base','Frattale'])+slider('fractalLevels')+slider('fractalPower')+slider('fractalFold')+slider('fractalDetail')+(s.fractalKind===3?'<p class="help">In Mandelbulb classico, gli Strati di colore seguono le forme che si ripetono nel frattale.</p>':''))
   +details('Cellule e spine',slider('cellMorph',['Forma di base','Sviluppo completo'])+slider('cellCore')
    +details('Cellule',['cellBubbles','cellCount','cellSize','cellSizeVariation','cellExposure','cellStretch'].map(k=>slider(k)).join(''))
@@ -105,12 +111,13 @@ export function sharedPanel(tab,s,h,selectedLight){
    +'<div class="motion-shortcuts"><button data-jump-tab="material" data-jump-param="cellPearl">Materiale madreperlaceo</button></div>')
   +section('Campi',(h.forcePanel?.()||'')+(h.guidePanel?.()||''))
   +structurePanel(tab,s,h)+details('Trasformazione',['stretchX','stretchY','stretchZ','positionX','positionY','rotateX','rotateY','rotateZ'].map(k=>slider(k)).join(''))
-  +details('Deformazioni',['asymmetry','twist','roundness','taper','bendX','bendY','pinch'].map(k=>slider(k)).join(''))
+  +details('Deformazioni',(plant?shapeControls+edgeControl:'')+['asymmetry','twist','roundness','taper','bendX','bendY','pinch'].map(k=>slider(k)).join(''))
   +details('Foro',['hole','holeX','holeY','holeShape','holeAspect','rimRound'].map(k=>slider(k)).join(''))
   +details('Ritaglio',['cut','cutX','cutY','cutAspect'].map(k=>slider(k)).join(''))
   +details('Lobi e onde',['lobeAmount','lobes','waves','waveScale'].map(k=>slider(k)).join(''))
   +details('Petali e radici',slider('petalAmount',['Forma di base','Appendici'])+`<p class="help">I controlli di questo gruppo richiedono Appendici sopra zero.</p>`+details('Distribuzione',`<button id="roots-all-sphere" class="outline">Distribuisci radici su tutta la sfera</button>`+slider('petalCoverage',['Corona','Tutta la sfera'])+slider('petalRows')+slider('petalCount')+slider('petalDirectionSpread',['Direzione comune','Direzioni indipendenti'])+slider('petalPhase'))+details('Profilo',slider('petalLength')+slider('petalWidth')+slider('petalSharp',['Arrotondati','Aghi'])+slider('petalOpen',['Raccolti','Aperti'])+slider('petalInflate'))+details('Percorso',slider('petalCoil',['Avvolgi a sinistra','Avvolgi a destra'])+slider('petalReentry',['Verso l’esterno','Entrano ed escono'])+slider('petalWeave')+slider('petalWeaveTurns')+slider('petalWander',['Diritti','Sinuosi'])+slider('petalCurl')+'<p class="help">Direzioni indipendenti distribuisce gli avvolgimenti. Intreccio alterna tratti sopra e sotto la superficie; attiva Collisioni fisiche per separare i fili agli incroci. Lo scorrimento si attiva in Movimento → Radici.</p>')+details('Collisioni fisiche',`<button id="roots-contacts-on" class="outline">Attiva contatti fra fili e sfera</button>`+['petalCollision','petalSphereCollision','petalContactGap','petalContactStiffness','petalContactPasses'].map(k=>slider(k)).join('')+'<p class="help">Fili separati, innesti conservati. Con contatti fra radici attivi funzionano scorrimento della materia e rotazione; i percorsi animati sono sospesi e riprendono a zero. Nessuna inerzia libera. Troppi fili spessi possono ancora intersecarsi: riduci spessore o aumenta Precisione.</p>')+details('Raccordo',slider('petalGrowth',['Sotto la superficie','Emersi'])+slider('petalBlend',['Innesto netto','Pelle continua'])+slider('petalRoot',['Radici sottili','Radici ampie'])+`<button id="organic-spines" class="outline" ${s.petalAmount<=0||s.petalCoverage<=0?'disabled':''}>Rendi organico l’innesto</button>`)+details('Nodi e irregolarità',slider('petalKnots')+slider('petalRidges')+slider('petalDisorder')+slider('petalRandom'))+details('Esempi di appendici',`<div class="mood-grid">${SCULPT_EXAMPLES.map((q,i)=>`<button class="mood" data-sculpt="${i}">${q.name}</button>`).join('')}</div><button class="quiet" id="load-bloom-example">Bloom · forma e animazione</button>`))
   +details('Gambo',slider('stemAmount')+'<button type="button" class="quiet" data-jump-tab="shape" data-jump-param="stemRadius">Spessore e curvatura del gambo</button>');
+ }
  if(tab==='material')return section('Materia',slider('transparency',['Opaca','Trasparente'])+check('thinShellMode','Lamine trasparenti · senza rifrazione')+slider('fullness',['Pellicola','Pieno'])+slider('gloss')+slider('roughness')+slider('metal')+colorField('internalColor','Colore interno')+details('Esempi di materia',`<label class="field">Applica una materia<select id="material-picker" aria-label="Materiale iniziale"><option value="">Scegli una materia</option>${MATERIAL_STYLES.map((m,i)=>`<option value="${i}">${m.name}</option>`).join('')}</select></label><p class="help">Modifica le proprietà della materia. Geometria, luci e movimento restano quelli della tua creazione.</p>`)+details('Materiali precedenti',`<div class="mood-grid">${LEGACY_MATERIAL_STYLES.map((m,i)=>`<button class="mood" data-legacy-material="${i}">${m.name}</button>`).join('')}</div>`))
  +details('Madreperla',['cellPearl','cellFilm','cellColorSpread'].map(k=>slider(k)).join('')+'<p class="help">Funziona sulla superficie e sui granelli. Lo spessore cambia la tinta dei riflessi.</p>'+details('Trasmissione nelle cellule',slider('cellClarity')))
  +details('Peluria',slider('fiberPile',['Liscia','Fitta'])+slider('fiberLength',['Corto','Lungo'])+

@@ -1,15 +1,15 @@
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion} from './botanical-model.js?v=9abd17b98ada';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=9abd17b98ada';
-import {AUDIO_HELP} from './audio-model.js?v=9abd17b98ada';
-import {EXTRA_HELP} from './control-help-extra.js?v=9abd17b98ada';
-import {FRACTAL_HELP} from './fractal-form.js?v=9abd17b98ada';
-import {CELLULAR_HELP} from './cellular-form.js?v=9abd17b98ada';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=9abd17b98ada';
-import {livingWeights} from './living-composition.js?v=9abd17b98ada';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=9abd17b98ada';
-import {trailLightCompensation} from './particle-model.js?v=9abd17b98ada';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=9abd17b98ada';
-import {META} from './model.js?v=9abd17b98ada';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=1d44264ea5e3';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=1d44264ea5e3';
+import {AUDIO_HELP} from './audio-model.js?v=1d44264ea5e3';
+import {EXTRA_HELP} from './control-help-extra.js?v=1d44264ea5e3';
+import {FRACTAL_HELP} from './fractal-form.js?v=1d44264ea5e3';
+import {CELLULAR_HELP} from './cellular-form.js?v=1d44264ea5e3';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=1d44264ea5e3';
+import {livingWeights} from './living-composition.js?v=1d44264ea5e3';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=1d44264ea5e3';
+import {trailLightCompensation} from './particle-model.js?v=1d44264ea5e3';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=1d44264ea5e3';
+import {META} from './model.js?v=1d44264ea5e3';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  ...BOTANICAL_HELP,
@@ -522,7 +522,9 @@ export function conditionActivation(s,key,condition=controlCondition(s,key)){
  }
  return null;
 }
-export function controlHelp(key,engine){
+export function controlHelp(key,engine,state){
+ if(key==='edge'&&state&&hasBotanicalGrowth(state))return 'Sfuma il contorno degli steli, delle foglie e dei fiori.';
+ if(key==='roundness'&&state&&hasBotanicalGrowth(state))return 'Rende più squadrata la sezione trasversale della chioma. Quando il supporto è visibile, la squadratura agisce anche sul suo profilo.';
  if(key==='focusBlur')return 'Regola quanto si ammorbidiscono i dettagli davanti e dietro il piano di fuoco.';
  if(key==='focusTilt')return 'Inclina il piano nitido attorno al centro dell’immagine. Con valori positivi il fuoco si avvicina in alto e si allontana in basso. Con valori negativi avviene il contrario.';
  if(key==='focusDepth')return 'Sposta il piano nitido lungo la profondità della scena. I valori positivi sono più vicini alla camera.';

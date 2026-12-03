@@ -1,4 +1,4 @@
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=9abd17b98ada';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=1d44264ea5e3';
 
 // Public wording and search aliases share one source. State/preset keys stay stable.
 export const FIBER_TARGETS={all:'Tutta la superficie',nodes:'Solo noduli'};
@@ -13,6 +13,8 @@ export const BOTANICAL_SEARCH_ALIASES={
  botBloom:['densità dei fiori','numero di fiori','quantità delle corolle']
 };
 export const FORM_SEARCH_ALIASES={
+ roundness:['sfera cubo morbido','squadratura della chioma'],
+ edge:['sfuma il bordo','sfumare i contorni','bordo sfumato'],
  waveScale:['frequenza delle onde','dimensione delle onde'],
  holeShape:['profilo del foro','forma del buco'],
  rimRound:['bordi smussati','raccordo del ritaglio','raccordo del foro'],

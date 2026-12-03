@@ -1,5 +1,5 @@
-import {botanicalVertex,bindBotanicalPose} from './botanical-renderer.js?v=9abd17b98ada';
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=9abd17b98ada';
+import {botanicalVertex,bindBotanicalPose} from './botanical-renderer.js?v=1d44264ea5e3';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=1d44264ea5e3';
 
 const fragment=`#version 300 es
 precision mediump float;
@@ -68,7 +68,8 @@ export class BotanicalWebAnchors{
   const gl=this.gl,o=this.owner,p=this.program;
   let frame=state;
   if(rest){
-   frame={...state,cut:0,hole:0};
+   frame={...state,cut:0,hole:0,structSlices:0,structRadial:0,structLayers:0,structFibres:0,
+    botBranching:1,botBloom:1,botLeaves:1,botBloomDelay:0,filWind:0};
    for(const key of BOTANICAL_GROWTH_KEYS)frame[key]=1;
   }
   bindBotanicalPose(o,p,frame,phase,roots);

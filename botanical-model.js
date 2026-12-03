@@ -2,6 +2,13 @@ export const BOTANICAL_GROWTH_KEYS=['botGrowth','botBranchGrowth','botLeafGrowth
 export const botanicalAges=s=>[s.botGrowth??0,s.botBranchGrowth??s.botGrowth??0,s.botLeafGrowth??s.botGrowth??0,s.botFlowerGrowth??s.botGrowth??0];
 export const botanicalActive=s=>botanicalAges(s).some(value=>value>0);
 export const botanicalMotion=s=>BOTANICAL_GROWTH_KEYS.some(key=>s.motions?.[key]?.enabled);
+export const hasBotanicalGrowth=s=>botanicalActive(s)||botanicalMotion(s);
+
+export function botanicalSupportCount(s,hasSurface){
+ const shoots=Math.max(1,Math.min(12,Math.round(s.botShoots??1)));
+ if(hasSurface||s.pLiving>0)return shoots;
+ return Math.min(shoots,Math.max(0,Math.round(s.pCount??0)));
+}
 
 // Each organ has its own age. The axes share the same attachment geometry.
 export const BOTANICAL_META = {

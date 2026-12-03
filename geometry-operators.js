@@ -1,6 +1,6 @@
-import {BASE_FORM_RADIUS_GLSL} from './base-forms.js?v=9abd17b98ada';
-import {geometryShapeProfileActive,geometryShapeProfilesGLSL,geometryShapeProfileUniforms} from './geometry-shape-profiles.js?v=9abd17b98ada';
-import {knotTurns} from './structure-model.js?v=9abd17b98ada';
+import {BASE_FORM_RADIUS_GLSL} from './base-forms.js?v=1d44264ea5e3';
+import {geometryShapeProfileActive,geometryShapeProfilesGLSL,geometryShapeProfileUniforms} from './geometry-shape-profiles.js?v=1d44264ea5e3';
+import {knotTurns} from './structure-model.js?v=1d44264ea5e3';
 
 // Coordinates are in the scene's unit shape before scale and rotation.
 // The forward operators work on samples and curves; an implicit body applies
@@ -21,39 +21,27 @@ const blocks={
  uGeometryFibre:[['structFibres',0],['structWeft',0],['structDensity',20],['structThreadWidth',.32]],
  uGeometrySkin:[['structShell',0],['structThickness',.09],['structTaper',0]]
 };
-const deformationKeys=['baseForm','roundness','asymmetry','taper','bendX','bendY','pinch','lobeAmount'];
+const deformationKeys=['roundness','asymmetry','taper','bendX','bendY','pinch','lobeAmount'];
 const polarKeys=['structGrowth','structCurl','structFold','structBreath','structFlap','structScallop','structSpiral',
  'structStagger','structRuffle','structFan','loopAmount'];
 const sectionKeys=['hole','cut','structSlices','structRadial','structLayers','structFibres'];
 export function geometryUniforms(s,u){
  for(const [name,fields] of Object.entries(blocks))u(name,...fields.map(([key,fallback])=>s[key]??fallback));
  u('uGeometryDetail',s.holeAspect??1,s.rimRound??0,knotTurns(s),s.structWeave??0);
- const profile=deformationKeys.some(key=>!!s[key]),polar=polarKeys.some(key=>!!s[key]);
- u('uGeometryEnabled',Number(profile||polar||geometryShapeProfileActive(s)),Number(sectionKeys.some(key=>!!s[key])),Number(polar));
+ const polar=polarKeys.some(key=>!!s[key]);
+ const curves=polar||deformationKeys.some(key=>!!s[key])||geometryShapeProfileActive(s);
+ u('uGeometryEnabled',Number(curves||!!s.baseForm),Number(sectionKeys.some(key=>!!s[key])),Number(polar),Number(curves));
  geometryShapeProfileUniforms(s,u);
 }
 
 export const geometryOperatorsGLSL=`
 ${BASE_FORM_RADIUS_GLSL}
 ${geometryShapeProfilesGLSL}
-uniform vec3 uGeometryEnabled;
+uniform vec4 uGeometryEnabled;
 uniform vec4 uGeometryBase,uGeometryBend,uGeometryFold,uGeometryFlow,uGeometrySwirl,uGeometryFan;
 uniform vec4 uGeometryRing,uGeometryRibbon,uGeometryHole,uGeometryCut,uGeometrySlice,uGeometryLayer,uGeometryFibre,uGeometryDetail;
 uniform vec3 uGeometrySkin;
-vec3 geometryProfile(vec3 p){
- p=geometryApplyShapeProfiles(p);
- if(uGeometryEnabled.x<.5)return p;
- float radius=length(p);
- if(radius>1e-5){
-  vec3 direction=p/radius;
-  float exponent=2.+6.*uGeometryBase.y;
-  vec3 power=pow(abs(direction),vec3(exponent));
-  float norm=pow(power.x+power.y+power.z,1./exponent);
-  float outline=baseFormRadialScale(direction,uGeometryBase.x)/max(.2,norm);
-  float angle=atan(p.y,p.x);
-  outline+=uGeometryBend.w*sin(angle*uGeometryFan.w)*(1.-.65*min(1.,abs(direction.z)));
-  p*=max(.05,outline);
- }
+vec3 geometryBendAndFold(vec3 p){
  p.x/=max(.35,1.+uGeometryBend.z*exp(-4.*p.y*p.y));
  p.xz*=max(.35,1.-uGeometryBase.w*p.y*.45);
  p.x/=max(.35,1.-uGeometryBase.z*p.y*.18);
@@ -87,6 +75,22 @@ vec3 geometryProfile(vec3 p){
   p=mix(p,loop,uGeometryRing.x);
  }
  return p;
+}
+vec3 geometryProfile(vec3 p){
+ p=geometryApplyShapeProfiles(p);
+ if(uGeometryEnabled.x<.5)return p;
+ float radius=length(p);
+ if(radius>1e-5){
+  vec3 direction=p/radius;
+  float exponent=2.+6.*uGeometryBase.y;
+  vec3 power=pow(abs(direction),vec3(exponent));
+  float norm=pow(power.x+power.y+power.z,1./exponent);
+  float outline=baseFormRadialScale(direction,uGeometryBase.x)/max(.2,norm);
+  float angle=atan(p.y,p.x);
+  outline+=uGeometryBend.w*sin(angle*uGeometryFan.w)*(1.-.65*min(1.,abs(direction.z)));
+  p*=max(.05,outline);
+ }
+ return geometryBendAndFold(p);
 }
 vec3 geometryWarp(vec3 p,vec4 warp,float seed){
  p.xz=rot(-warp.y*p.y*.7)*p.xz;

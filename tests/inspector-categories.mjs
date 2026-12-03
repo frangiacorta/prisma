@@ -62,7 +62,7 @@ try{
   assert.equal(r.paths.cellPearl,'material/Madreperla');
   assert.match(r.paths.finishGlitchAmount,/^photo\/Distorsione e persistenza\/Glitch$/);
   assert(r.botanicalEditors,r.project+' opens the shared botanical tracks');
-  assert.equal(r.paths.botGrowth,'shape/Fibre e ramificazioni/Crescita botanica');
+  assert.equal(r.paths.botGrowth,'shape/Fibre e ramificazioni/Crescita botanica/Sviluppo');
   assert.equal(r.paths.stemRadius,'shape/Fibre e ramificazioni/Dimensioni degli steli');
   assert.equal(r.paths.structWeaveReach,r.paths.stemRadius);
   assert.equal(r.paths.filWind,'motion/Movimento della forma/Vento');

@@ -3,6 +3,8 @@ import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 import {newCreation} from '../creative-model.js';
 import {particleCreation} from '../particle-model.js';
+import {applyDescriptionPlan,interpretDescription} from '../description.js';
+import {assistantCatalog} from '../assistant-model.js';
 
 const origin='http://localhost:8418/';
 const studio=new URL('../',import.meta.url);
@@ -23,6 +25,13 @@ async function waitNumber(page,key,value){
 
 try{
  for(const [name,state] of [['Superficie',newCreation()],['Granelli',particleCreation(newCreation())]]){
+  const plant={...state,botGrowth:.8,botAttach:0,baseForm:4,twist:.5};
+  for(const [text,value] of [['usa un cubo come supporto',2],['imposta la forma di supporto a sfera',0]]){
+   const plan=interpretDescription(text,plant);
+   assert.deepEqual(plan.unrecognized,[]);
+   assert.deepEqual(applyDescriptionPlan(plant,plan).state,{...plant,baseForm:value});
+  }
+  assert.ok(assistantCatalog(plant).parameters.baseForm);
   const page=await browser.newPage({viewport:{width:1366,height:900},serviceWorkers:'block'});
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));

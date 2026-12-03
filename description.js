@@ -1,10 +1,17 @@
-import {META,MOODS,GROUPS} from './model.js?v=9abd17b98ada';
-import {particleSphere} from './particle-model.js?v=9abd17b98ada';
-import {PATH_META} from './particle-paths.js?v=9abd17b98ada';
-import {newLight,MAX_LIGHTS,MAX_COLORS,LIGHT_META,LIGHT_TYPES,MATERIAL_STYLES,SHAPE_TRACKS,TRACK_META,track,TEXTURE_STYLES,syncMaterialControl} from './studio-model.js?v=9abd17b98ada';
-import {material,sculpt,motionPreset,upgrade,SCULPT_EXAMPLES,MOTION_PRESETS,textureStyle} from './creative-model.js?v=9abd17b98ada';
+import {META,MOODS,GROUPS} from './model.js?v=1d44264ea5e3';
+import {BASE_FORMS} from './base-forms.js?v=1d44264ea5e3';
+import {particleSphere} from './particle-model.js?v=1d44264ea5e3';
+import {PATH_META} from './particle-paths.js?v=1d44264ea5e3';
+import {newLight,MAX_LIGHTS,MAX_COLORS,LIGHT_META,LIGHT_TYPES,MATERIAL_STYLES,SHAPE_TRACKS,TRACK_META,track,TEXTURE_STYLES,syncMaterialControl} from './studio-model.js?v=1d44264ea5e3';
+import {material,sculpt,motionPreset,upgrade,SCULPT_EXAMPLES,MOTION_PRESETS,textureStyle} from './creative-model.js?v=1d44264ea5e3';
 
 const normalize=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').trim();
+const primitiveNames=BASE_FORMS.map(normalize);
+const primitiveWord='('+primitiveNames.join('|')+')';
+const supportName='(?:forma di (?:base|supporto)|supporto)';
+const selectionVerb='(?:(?:imposta|usa|scegli|seleziona|metti)\\s+(?:(?:un|una|il|la)\\s+)?)?';
+const primitiveSelection=new RegExp('\\b'+selectionVerb+'(?:'+supportName+'\\s*(?:[:=]|a forma di|a|in)?\\s*(?:(?:un|una|il|la)\\s+)?'+primitiveWord+
+ '|'+primitiveWord+'\\s+come\\s+'+supportName+')\\b');
 const isColor=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);
 const namedColors={nero:'#000000',nera:'#000000',bianco:'#ffffff',bianca:'#ffffff',rosso:'#ff305e',rossa:'#ff305e',rosa:'#ff69b4',blu:'#365eff',azzurro:'#87cfff',azzurra:'#87cfff',ciano:'#4de5ef',cyan:'#4de5ef',viola:'#ad75ff',verde:'#75d9a5',giallo:'#ffe18b',gialla:'#ffe18b',arancione:'#ff985c',grigio:'#6c7280',grigia:'#6c7280',argento:'#c8d3e0',oro:'#e6bc64',lavanda:'#b7a3ea',salvia:'#a6bbaa',corallo:'#ff736d',turchese:'#49cec3',petrolio:'#145461',crema:'#eee1c9',avorio:'#f5eedc'};
 for(const [forms,base] of [['neri nere','nero'],['bianchi bianche','bianco'],['rossi rosse','rosso'],['azzurri azzurre','azzurro'],['verdi','verde'],['gialli gialle','giallo'],['grigi grigie','grigio'],['arancioni','arancione']])for(const word of forms.split(' '))namedColors[word]=namedColors[base];
@@ -200,6 +207,10 @@ export function interpretDescription(text,current){
     claim(/\b(?:luce|luci|neon|faro|softbox|alogeno|barra|anello|circolare|griglia|diffusore)\b(?:\s*\d+)?/);
    }
   }else{
+   // Naming a support is a single editor operation, including for the sphere.
+   claim(primitiveSelection,m=>{
+    if(!flags(m.index).negative)push(setting('baseForm',primitiveNames.indexOf(m[1]||m[2])));
+   });
    const shapeText=remaining();
    const form=shapeNames.filter(name=>!(name==='sfera'&&explicitGrowth)).sort((a,b)=>b.length-a.length).find(name=>new RegExp('\\b'+escapeRe(name)+'\\b').test(shapeText));
    const relational=/\b(?:attorno|intorno|dalla|della|nella|sulla|sotto|dentro|avvol\w*|attorcigl\w*|rientr\w*|entr\w*|usc\w*)\b/.test(clause);

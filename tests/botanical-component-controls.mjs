@@ -90,6 +90,8 @@ if(process.argv.includes('--ui')){
    });
    await page.goto(origin+'?engine='+engine);
    await page.locator('#tabs [data-tab="shape"]').click();
+   assert.match(await page.locator('#shape-base > summary').textContent(),/^Forma di base/);
+   assert.equal(await page.locator('#shape-botanical').count(),0);
    const values=[.22,.37,.48,.61];
    for(const [index,key] of BOTANICAL_GROWTH_KEYS.entries()){
     const slider=page.locator('#controls input[data-param="'+key+'"]');
@@ -113,6 +115,8 @@ if(process.argv.includes('--ui')){
    assert.deepEqual(after,[...values.slice(0,3),0],engine);
    const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('prisma-current-v2')).state);
    const beforePrimitive=await state();
+   assert.match(await page.locator('#shape-botanical > summary').textContent(),/^Crescita botanica/);
+   assert.match(await page.locator('#shape-botanical + #shape-base > summary').textContent(),/^Forma di supporto/);
    assert.equal(await page.locator('#shape-base [data-base-form]').count(),7);
    await page.locator('#shape-base > summary').evaluate(summary=>summary.parentElement.open=true);
    await page.locator('#shape-base [data-base-form="2"]').click();
@@ -145,6 +149,12 @@ if(process.argv.includes('--ui')){
    assert.equal(before.state.grainSource,'cloud');
    assert.equal(before.state.pOpacity,0);
    assert.equal(before.state.botShoots,preset.state.botShoots);
+   assert.match(await page.locator('#shape-botanical + #shape-base > summary').textContent(),/^Forma di supporto/);
+   assert.match(await page.locator('#shape-base [role="note"]').textContent(),/ancoraggio dei germogli/i);
+   for(const key of BOTANICAL_GROWTH_KEYS)assert(await page.locator('#shape-botanical [data-param="'+key+'"]').isVisible(),key+' deve essere visibile all’apertura');
+   const squaring=page.locator('#controls .param').filter({has:page.locator('[data-param="roundness"]')});
+   assert.equal(await squaring.locator('label').textContent(),'Squadratura');
+   assert.match(await squaring.locator('[data-help-text]').getAttribute('data-help-text'),/sezione trasversale/);
    assert.equal(await page.locator('#shape-base [data-base-form]').count(),7);
    for(const key of ['deform','twist','bendX','hole','cut','fractalAmount','structShell','structRadial','pOpening','pOrganic','pOpacity','filLength',...BOTANICAL_GROWTH_KEYS]){
     assert.equal(await page.locator('#controls [data-param="'+key+'"]').count(),1,key);
@@ -166,9 +176,27 @@ if(process.argv.includes('--ui')){
    assert.deepEqual(after.state,{...before.state,baseForm:kind});
    assert.equal(after.ratio,before.ratio);
    assert.equal(await page.locator('#shape-base [data-base-form="'+kind+'"]').getAttribute('aria-pressed'),'true');
+   const notice=page.locator('#shape-botanical > p[role="status"]');
+   const input=async(key,value)=>{
+    const number=page.locator('#controls [data-number="'+key+'"]');
+    await number.evaluate(el=>{for(let node=el.closest('details');node;node=node.parentElement.closest('details'))node.open=true;});
+    await number.fill(String(value));await number.press('Tab');
+    await page.waitForFunction(([key,value])=>JSON.parse(localStorage.getItem('prisma-current-v2'))?.state[key]===value,[key,value]);
+   };
+   assert(await notice.isHidden());
+   await input('pCount',0);
+   assert(await notice.isHidden());
+   await input('botAttach',1);
+   assert(await notice.isVisible());
+   assert.match(await notice.textContent(),/zero granelli/i);
+   await input('pCount',100);
+   assert(await notice.isHidden());
+   await input('pCount',0);
+   await input('botAttach',.5);
+   assert(await notice.isHidden());
    assert.deepEqual(errors,[]);
    await page.close();
-   console.log('The supplied invisible-cloud project shows all seven primitives, classic geometry and native cloud controls. Changing the primitive preserves the full saved scene.');
+   console.log('Il preset importato apre i quattro controlli della pianta e identifica le sette primitive come forme di supporto. La selezione conserva il resto della scena.');
   }
  }finally{await browser.close();}
 }

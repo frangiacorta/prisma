@@ -1,9 +1,9 @@
-import {FILAMENT_DEFAULTS} from './filament-model.js?v=9abd17b98ada';
-import {FILAMENT_GROOM,bindFilamentGroom} from './filament-groom.js?v=9abd17b98ada';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=9abd17b98ada';
-import {cloudHostOpacity} from './surface-web-model.js?v=9abd17b98ada';
-import {PARTICLE_DEFAULTS} from './particle-model.js?v=9abd17b98ada';
-import {livingOcclusionGLSL} from './living-composition.js?v=9abd17b98ada';
+import {FILAMENT_DEFAULTS} from './filament-model.js?v=1d44264ea5e3';
+import {FILAMENT_GROOM,bindFilamentGroom} from './filament-groom.js?v=1d44264ea5e3';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace} from './botanical-space.js?v=1d44264ea5e3';
+import {cloudHostOpacity} from './surface-web-model.js?v=1d44264ea5e3';
+import {PARTICLE_DEFAULTS} from './particle-model.js?v=1d44264ea5e3';
+import {livingOcclusionGLSL} from './living-composition.js?v=1d44264ea5e3';
 
 const vertex=common=>`#version 300 es
 precision highp float;precision highp int;
@@ -24,12 +24,7 @@ vec3 deformWorld(vec3 p){return p;}
 #define uSeed uBotanicalFilamentSeed
 ${FILAMENT_GROOM}
 #undef uSeed
-vec3 unpackTangent(float value){
- vec2 p=vec2(mod(value,1024.),floor(value/1024.))/1023.*2.-1.;
- vec3 t=vec3(p,1.-dot(abs(p),vec2(1.)));
- if(t.z<0.)t.xy=(1.-abs(t.yx))*mix(vec2(-1.),vec2(1.),step(0.,t.xy));
- return normalize(t);
-}
+${BOTANICAL_TANGENT_GLSL}
 void main(){
  int anchor=int(mod(float(gl_InstanceID),float(uAnchorCount)))*2;
  vec4 location=texelFetch(uPlantFilamentAnchors,ivec2(anchor,0),0);
@@ -37,7 +32,7 @@ void main(){
  vCoverage=0.;vPosition=location.xyz;vDye=pigment.rgb;vViewNormal=vec3(0,0,1);vAlong=0.;vAcross=0.;vRadius=0.;
  if(location.w<.5){gl_Position=vec4(3,3,3,1);return;}
  vec3 radial=normalize(location.xyz-vec3(uFrame.yz,0.)+vec3(.00001));
- vec3 tangent=uPlantFilamentSource?unpackTangent(pigment.a):normalize(cross(radial,abs(radial.y)>.9?vec3(1,0,0):vec3(0,1,0)));
+ vec3 tangent=uPlantFilamentSource?botanicalAnchorTangent(pigment.a):normalize(cross(radial,abs(radial.y)>.9?vec3(1,0,0):vec3(0,1,0)));
  vec3 crosswise=normalize(cross(tangent,abs(tangent.y)>.9?vec3(1,0,0):vec3(0,1,0)));
  float id=float(gl_InstanceID),angle=id*2.39996323+uHairScatter*(rnd(id+51.)-.5)*3.2;
  vec3 normal=crosswise*cos(angle)+cross(tangent,crosswise)*sin(angle);

@@ -1,4 +1,4 @@
-import {controlHelp} from './control-help.js?v=9abd17b98ada';
+import {controlHelp} from './control-help.js?v=1d44264ea5e3';
 const STORE='prisma-interface-v2';
 let preferences={};try{preferences=JSON.parse(localStorage.getItem(STORE)||'{}')||{};}catch{}
 const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(preferences));}catch{}};
@@ -20,9 +20,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-help-text]
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&owner){e.preventDefault();e.stopImmediatePropagation();hideTip();}});
 window.addEventListener('resize',hideTip);document.addEventListener('scroll',hideTip,true);
 function keyFor(el){const d=el.dataset;return (d.audioSetting?'audio.'+d.audioSetting:null)||(d.audioMap?'audio.'+d.audioMap:null)||(d.bodyParam?'body.'+d.bodyParam:null)||(d.bodyCheck?'body.'+d.bodyCheck:null)||(d.bodySelect?'body.'+d.bodySelect:null)||(d.grainSource?'grainSource':null)||d.param||d.path||d.color||d.check||d.pathColor||d.pathCheck||d.pathSelect||d.particleSelect||d.finishSelect||(d.palette!==undefined?'palette.'+d.palette:null)||(d.forceParam?'force.'+d.forceParam:null)||(d.forceEnabled!==undefined?'force.enabled':null)||(d.guideParam?'guide.'+d.guideParam:null)||(d.guideFlag?'guide.'+d.guideFlag:null)||(d.guideSelect?'guide.'+d.guideSelect:null)||el.id;}
-export function addHelp(root){
+export function addHelp(root,state){
  for(const el of root.querySelectorAll('input:not(.number):not(.hex-input),select')){
-  const key=keyFor(el),engine=root.dataset.inspectorEngine||root.closest('[data-inspector-engine]')?.dataset.inspectorEngine,text=controlHelp(key||'',engine);if(!text)continue;
+  const key=keyFor(el),engine=root.dataset.inspectorEngine||root.closest('[data-inspector-engine]')?.dataset.inspectorEngine,text=controlHelp(key||'',engine,state);if(!text)continue;
   const host=el.closest('.param,.field,.color-field,.check,.palette-item');if(!host||host.querySelector('[data-help-text]'))continue;
   const labelNode=host.querySelector('label')?.cloneNode(true);labelNode?.querySelectorAll('output,[hidden],button,.sr-only').forEach(e=>e.remove());
   const label=labelNode?.textContent.trim()||el.getAttribute('aria-label')||[...host.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()||key;
@@ -34,7 +34,7 @@ export function addHelp(root){
  }
 }
 export function captureInspector(root){for(const d of root.querySelectorAll('details[data-disclosure-key]'))preferences[d.dataset.disclosureKey]=d.open;save();}
-export function prepareInspector(root,scope){
+export function prepareInspector(root,scope,state){
  hideTip();
  root.dataset.inspectorEngine=scope.split('/')[0];
  const nodes=[...root.querySelectorAll('details')];
@@ -44,7 +44,7 @@ export function prepareInspector(root,scope){
   d.open=Object.hasOwn(preferences,key)?preferences[key]:d.dataset.defaultOpen==='true'||index===0;
   d.addEventListener('toggle',()=>{if(!d.isConnected)return;preferences[key]=d.open;save();});
  }
- addHelp(root);
+ addHelp(root,state);
 }
 export function mountStudioLayout(){
  // Randomisation dialogs follow the same precision rule as the main inspector.

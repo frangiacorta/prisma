@@ -1,9 +1,9 @@
-import {structureSupport} from './structure-support.js?v=9abd17b98ada';
-import {controlCondition,conditionActivation} from './control-help.js?v=9abd17b98ada';
-import {grainMix,hasGrainLayer} from './body-layers.js?v=9abd17b98ada';
-import {syncMaterialControl} from './studio-model.js?v=9abd17b98ada';
-import {hasMotionPoints} from './motion-keyframes.js?v=9abd17b98ada';
-import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META} from './botanical-model.js?v=9abd17b98ada';
+import {structureSupport} from './structure-support.js?v=1d44264ea5e3';
+import {controlCondition,conditionActivation} from './control-help.js?v=1d44264ea5e3';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=1d44264ea5e3';
+import {syncMaterialControl} from './studio-model.js?v=1d44264ea5e3';
+import {hasMotionPoints} from './motion-keyframes.js?v=1d44264ea5e3';
+import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=1d44264ea5e3';
 // Inspector actions are explicit state edits, recorded by the app's undo history.
 export const SHAPE_ZERO=[...BOTANICAL_GROWTH_KEYS,'deform','asymmetry','twist','waves','hole','cut','roundness','taper','bendX','bendY','lobeAmount','pinch','rimRound','petalAmount','stemAmount','loopAmount','veilAmount','structWeaveCradle','structWeaveNodes','structWeaveMembrane','structShell','structFibres','structWeft','structSlices','structRadial','structLayers','structGrowth','structCurl','structFold','structBreath','structFlap','structScallop','structSpiral','structStagger','structRuffle','structTaper','filLength'];
 const PARTICLE_ZERO=['pOpening','pCloudCore','pCloudHalo','pCellAmount','pClumps','pLobeDepth','pOrganic','pWarp','pNeural','pTentacle','pOuter','pBundleAmount','pFoldDepth','pInflate','pContract','pPores','pSkinOpening'];
@@ -49,6 +49,13 @@ function at(s,path){if(path==='sceneGrains')return grainMix(s);let v=s;for(const
 function assign(s,path,value){const parts=path.split('.'),key=parts.pop(),parent=parts.length?at(s,parts.join('.')):s;if(parent){parent[key]=value;if(parent===s)syncMaterialControl(s,key);}}
 function reveal(target){document.getElementById('controls').classList.remove('only-changed');const toggle=document.getElementById('controls-changed');if(toggle)toggle.setAttribute('aria-pressed','false');let d=target.closest('details');while(d){d.open=true;d=d.parentElement.closest('details');}target.scrollIntoView({block:'center',behavior:'smooth'});target.focus({preventScroll:true});}
 export function decorateInspector({root,state,baseline,tab,edit}){
+ const plantHeading=root.querySelector('#shape-botanical > summary');
+ const supportStatus=plantHeading&&document.createElement('p');
+ if(supportStatus){
+  supportStatus.className='help';supportStatus.setAttribute('role','status');
+  supportStatus.textContent='La nuvola contiene zero granelli. Per far comparire i germogli, aumenta Numero di granelli oppure riduci Ancoraggio dei germogli.';
+  plantHeading.after(supportStatus);
+ }
  const rangeRows=[];
  for(const el of root.querySelectorAll('input[data-param],input[data-path]')){
   const key=el.dataset.param||el.dataset.path,base=at(baseline,key),host=el.closest('.param');if(!host||typeof base!=='number')continue;
@@ -118,6 +125,7 @@ export function decorateInspector({root,state,baseline,tab,edit}){
  }
  const empty=document.createElement('p');empty.className='help changed-empty';empty.textContent='Nessun parametro modificato rispetto ai valori iniziali.';root.append(empty);
  function refresh(){
+  if(supportStatus)supportStatus.hidden=(state.botAttach??1)<1||botanicalSupportCount(state,!cloudBody(state))>0;
   for(const info of root.querySelectorAll('[data-help-key]')){
    const condition=controlCondition(state,info.dataset.helpKey);
    info.dataset.baseHelp??=info.dataset.helpText;

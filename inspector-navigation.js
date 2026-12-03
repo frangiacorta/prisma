@@ -1,5 +1,6 @@
-import {PANEL_GUIDES} from './workspace-layout.js?v=9abd17b98ada';
-import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=9abd17b98ada';
+import {PANEL_GUIDES} from './workspace-layout.js?v=1d44264ea5e3';
+import {hasBotanicalGrowth} from './botanical-model.js?v=1d44264ea5e3';
+import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=1d44264ea5e3';
 // Navigation only: the creation and its renderer are never changed here.
 export const NAV_GROUPS=[
  {id:'shape',label:'Forma',tabs:[['shape','Forma','shape']]},
@@ -26,7 +27,7 @@ export function renderNavigation(root,engine,tab,icon){
 }
 // Organize the actual markup once so the inspector, search breadcrumbs and
 // disclosure memory all use the same structure, including for imported projects.
-export function organizeSections(root,tab){
+export function organizeSections(root,tab,state={}){
  if(tab==='library')return;
  for(const legacy of root.querySelectorAll('section.control-section')){
   const details=document.createElement('details'),heading=legacy.querySelector(':scope > h2');
@@ -63,6 +64,7 @@ export function organizeSections(root,tab){
  }
  if(tab==='shape'){
   const base=find('Forma di base')||find('Corpo')||find('Modifica la forma di partenza')||find('Inquadratura');
+  const plant=hasBotanicalGrowth(state)&&[...root.querySelectorAll('details')].find(d=>title(d)==='Crescita botanica');
   if(base){base.id='shape-base';rename(base,'Forma di base');}
   const geometry=find('Trasformazione')||find('Inquadratura');if(base&&geometry&&base!==geometry)merge(base,geometry);
   const representation=find('Rappresentazione');
@@ -71,8 +73,16 @@ export function organizeSections(root,tab){
   if(growth){growth.id='shape-growth';nest(growth,['Gambo']);}
   group('Deformazioni e ritagli','shape-profile',['Deformazioni','Lobi e onde','Lobi, rami e addensamenti','Rumore multiscala','Foro','Ritaglio','Piegatura e curvatura']);
   group('Strutture','shape-structure',['Composizione della struttura','Nucleo della nuvola','Volume particellare','Guscio e spessore','Curve toroidali e nodi','Suddivisione radiale e strati','Veli','Dalla forma ai veli','Disposizione degli strati','Cellule e spine','Cellule di granelli','Frattali 3D']);
-  group('Fibre e ramificazioni','shape-fibres',['Crescita botanica','Dimensioni degli steli','Reticolo di fibre','Filamenti su superficie','Appendici: petali e radici','Pelle','Rete di percorsi','Tentacoli del nucleo','Fasci esterni']);
-  order(['Forma di base','Rappresentazione','Deformazioni e ritagli','Strutture','Fibre e ramificazioni']);
+  if(plant){
+   root.prepend(plant);plant.id='shape-botanical';
+   const development=plant.querySelector('[data-param="botGrowth"]')?.closest('details');
+   if(development)development.dataset.defaultOpen='true';
+   nest(plant,['Dimensioni degli steli']);
+   const support=base?.querySelector('[data-base-form]')?.closest('details');
+   if(support)rename(support,'Forma di supporto');
+  }
+  group('Fibre e ramificazioni','shape-fibres',[...(plant?[]:['Crescita botanica','Dimensioni degli steli']),'Reticolo di fibre','Filamenti su superficie','Appendici: petali e radici','Pelle','Rete di percorsi','Tentacoli del nucleo','Fasci esterni']);
+  order(['Crescita botanica','Forma di supporto','Forma di base','Rappresentazione','Deformazioni e ritagli','Strutture','Fibre e ramificazioni']);
  }
  if(tab==='material'){
   const [film,...layers]=top().filter(d=>title(d)==='Iridescenza');

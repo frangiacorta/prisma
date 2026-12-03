@@ -1,12 +1,12 @@
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=9abd17b98ada';
-import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=9abd17b98ada';
-import {surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsMayAppear} from './surface-web-model.js?v=9abd17b98ada';
-import {grainSizingGLSL} from './particle-field.js?v=9abd17b98ada';
-import {BotanicalPass} from './botanical-renderer.js?v=9abd17b98ada';
-import {botanicalActive} from './botanical-model.js?v=9abd17b98ada';
-import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=9abd17b98ada';
-import {AnchoredFilaments} from './anchored-filaments.js?v=9abd17b98ada';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=9abd17b98ada';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=1d44264ea5e3';
+import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=1d44264ea5e3';
+import {surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsMayAppear} from './surface-web-model.js?v=1d44264ea5e3';
+import {grainSizingGLSL} from './particle-field.js?v=1d44264ea5e3';
+import {BotanicalPass} from './botanical-renderer.js?v=1d44264ea5e3';
+import {botanicalActive} from './botanical-model.js?v=1d44264ea5e3';
+import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=1d44264ea5e3';
+import {AnchoredFilaments} from './anchored-filaments.js?v=1d44264ea5e3';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace,botanicalRootCount} from './botanical-space.js?v=1d44264ea5e3';
 
 // Three fibres meet on one actual surface patch. Sampling the same stable
 // anchor IDs for membranes, stalks and fruit keeps the junctions sewn in motion.
@@ -79,6 +79,7 @@ precision highp float;precision highp int;precision highp sampler2D;
 ${common}
 ${body?supportField+contactVertex:'vec3 outsideSupport(vec3 p){return p;}'}
 layout(location=0) in vec4 aIds;layout(location=1) in vec3 aCoord;
+${BOTANICAL_TANGENT_GLSL}
 uniform sampler2D uAnchors;uniform vec4 uNet,uYarn,uStalk,uBranch,uBend,uGerm;
 uniform bool uPlantWeb;
 uniform vec3 uRear;uniform float uSceneTime,uVeilCamera,uBranching;uniform int uDrawKind;
@@ -98,7 +99,8 @@ struct Anchor{vec3 p;vec3 dye;vec3 outward;vec3 tip;vec3 side;float seed;float r
 Anchor sampleAnchor(float index,mat3 axes){
  int x=int(index)*2;vec4 location=texelFetch(uAnchors,ivec2(x,0),0),colour=texelFetch(uAnchors,ivec2(x+1,0),0);
  Anchor a;a.p=location.xyz;a.seed=uPlantWeb?fract(sin(index*127.1+13.2)*43758.5453):colour.w;a.dye=colour.rgb;a.valid=location.w;
- vec3 origin=vec3(uFrame.yz,0.);a.outward=normalize(a.p-origin+vec3(.00001));
+ vec3 origin=vec3(uFrame.yz,0.);
+ a.outward=uPlantWeb?botanicalAnchorTangent(colour.w):normalize(a.p-origin+vec3(.00001));
  float order=clamp(.5+.43*dot(a.outward,axes[1])+.14*(a.seed-.5),0.,1.);
  float lag=uGerm.z*(order-uGerm.y);
  a.growth=clamp(uStalk.x*(1.-lag),0.,1.);
@@ -269,13 +271,14 @@ const ribbon=[];
 for(let i=0;i<5;i++){const a=i/5,b=(i+1)/5;ribbon.push(a,-1,0,b,-1,0,b,1,0,a,-1,0,b,1,0,a,1,0);}
 const quad=[-1,-1,0,1,-1,0,1,1,0,-1,-1,0,1,1,0,-1,1,0];
 const graphKeys=['seed','baseForm','pLiving','pFamily','pTarget','pMorph','pOpening','pThickness','pFill','pClumps','pGrainSpacing','pGroupSpacing','pVeilLayers','volume','stretchX','stretchY','stretchZ'];
+const plantSupportKeys=[...graphKeys,'pLobeDepth','pOrganic','pWarp','pSymmetry','pOuter','pRandom'];
 
 export class SurfaceWeb{
  constructor(owner,common){
   this.owner=owner;const gl=this.gl=owner.gl;
   this.capture=owner.program(capture(common),emptyFragment,['point','pigment']);
   this.bodyProjection=!!owner.featureVariant?.body;
-  this.common=common;
+  this.common=common;this.key='';
   this.feedback=gl.createTransformFeedback();this.positions=gl.createBuffer();
   this.texture=gl.createTexture();this.captureVAO=gl.createVertexArray();this.veilBuffer=gl.createBuffer();
   this.meshes=[patchCoordinates(),quad,ribbon].map(coords=>{
@@ -338,7 +341,7 @@ export class SurfaceWeb{
    gl.bindBuffer(gl.ARRAY_BUFFER,this.positions);gl.bufferData(gl.ARRAY_BUFFER,n*32,gl.DYNAMIC_COPY);
    gl.bindTexture(gl.TEXTURE_2D,this.texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,n*2,1,0,gl.RGBA,gl.FLOAT,null);
    for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);
-   this.veilData=new Float32Array(n*4);this.capacity=n;this.key='';
+   this.veilData=new Float32Array(n*4);this.capacity=n;
   }
   gl.bindVertexArray(this.captureVAO);gl.bindBuffer(gl.ARRAY_BUFFER,o.buffer);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
   const mesh=s.pLiving===4?o.veils?.mesh:null;
@@ -353,8 +356,8 @@ export class SurfaceWeb{
   }else{gl.disableVertexAttribArray(1);gl.vertexAttrib4f(1,0,0,0,0);}
   gl.bindVertexArray(null);
  }
- sample(s,phase,rest,cloudFilaments=false){
-  const gl=this.gl,o=this.owner,p=this.capture,layer=o.studioLayer,attachment=(rest&&layer?.webRestAttachment)||layer?.webAttachment;
+ sample(s,phase,rest,cloudFilaments=false,reference=rest){
+  const gl=this.gl,o=this.owner,p=this.capture,layer=o.studioLayer,attachment=(reference&&layer?.webRestAttachment)||layer?.webAttachment;
   // Grain fill may reach the centre of the body. The jacket has its own
   // surface-only sample texture; never mutate or redistribute the grains.
   if(attachment)o.studioLayer={...layer,attachment};
@@ -383,21 +386,30 @@ export class SurfaceWeb{
   this.stems.count=this.meshes[1].count;
   this.key=key;
  }
- botanicalRoots(s,phase){
-  if((s.botAttach??1)<=0)return this.owner.seedTexture;
-  this.resize(s,Math.max(1,Math.min(12,Math.round(s.botShoots??1))));
-  this.sample(s,phase,false);
+ botanicalRoots(s,phase,reference=false){
+  const count=botanicalRootCount(this.owner,s);
+  if(!count)return this.owner.seedTexture;
+  this.resize(s,count);
+  this.sample(s,phase,false,false,reference);
   return this.texture;
  }
  botanicalAnchors(s,phase,count,pitch,connect,roots){
-  const shoots=Math.max(1,Math.min(12,Math.round(s.botShoots??1))),attached=(s.botAttach??1)>0;
+  const shoots=Math.max(1,Math.min(12,Math.round(s.botShoots??1)));
   this.plantAnchors.configure(this.botanical.graph,s.seed,shoots,count);
-  const key=JSON.stringify(['botanical',this.plantAnchors.key,pitch,connect]);
+  const o=this.owner,base=o.webRestSource||s,attach=base.botAttach??1;
+  const reference=o.studioLayer?.webRestAttachment||o.studioLayer?.webAttachment;
+  const rootCount=botanicalRootCount(o,base);
+  const support=attach>0?[rootCount,reference?.key||reference?.kind||'cloud',...plantSupportKeys.map(k=>base[k])]:null;
+  const key=JSON.stringify(['botanical',this.plantAnchors.key,pitch,connect,attach,support,base.botSpread,base.structWeaveReach,base.stretchX,base.stretchY,base.stretchZ,base.volume]);
   if(this.key!==key){
-   if(attached)this.sample(s,0,false);
-   const coords=this.plantAnchors.sample(s,0,roots,{rest:true});
+   // Select neighbours in a mature rest pose. Growth, wind and moving roots
+   // subsequently move those material points without reconnecting the net.
+   const rest={...s,...base,botShoots:shoots,botAttach:rootCount?attach:0,filWind:0,
+    _dynamics:null,bodyForces:[],forcePoints:[],hole:0,cut:0,structSlices:0,structRadial:0,structLayers:0,structFibres:0};
+   const restRoots=this.botanicalRoots(rest,0,true);
+   const coords=this.plantAnchors.sample(rest,0,restRoots,{rest:true});
    this.uploadGraph(key,coords,this.plantAnchors.count,pitch,connect);
-   if(attached)this.sample(s,phase,false);
+   if(attach>0)roots=this.botanicalRoots(s,phase);
   }
   return this.plantAnchors.sample(s,phase,roots);
  }
@@ -435,7 +447,7 @@ export class SurfaceWeb{
   // Map the full density slider to a bounded number of material anchors.
   const target=Math.round(12+638*Math.pow(density/256,.704));
   const connect=web>0||sheet>0;
-  const n=Math.max(1,Math.min(650,target,onPlant||attached||s.pLiving>0?650:s.pCount),plants?Math.round(s.botShoots??1):0);
+  const n=Math.max(1,Math.min(650,target,onPlant||attached||s.pLiving>0?650:s.pCount),plants?botanicalRootCount(o,s):0);
   let anchors,roots;
   if(onPlant){
    if(!this.plantAnchors)this.programs(s);

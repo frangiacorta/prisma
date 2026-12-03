@@ -1,8 +1,9 @@
-import {organizeSections} from './inspector-navigation.js?v=9abd17b98ada';
-import {VEIL_GROUPS} from './veil-model.js?v=9abd17b98ada';
-import {clockStatus} from './animation-clock.js?v=9abd17b98ada';
-import {hasMotionPoints} from './motion-keyframes.js?v=9abd17b98ada';
-import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=9abd17b98ada';
+import {organizeSections} from './inspector-navigation.js?v=1d44264ea5e3';
+import {hasBotanicalGrowth} from './botanical-model.js?v=1d44264ea5e3';
+import {VEIL_GROUPS} from './veil-model.js?v=1d44264ea5e3';
+import {clockStatus} from './animation-clock.js?v=1d44264ea5e3';
+import {hasMotionPoints} from './motion-keyframes.js?v=1d44264ea5e3';
+import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=1d44264ea5e3';
 export const WORK_TABS=[['shape','Forma'],['material','Materiale'],['color','Colori'],['light','Luci'],['background','Scena'],['photo','Filtri'],['motion','Movimento'],['library','Preset']];
 const html=s=>{const d=document.createElement('div');d.innerHTML=s;return d;};
 const section=(title,id)=>{const d=document.createElement('details');d.className='control-details';if(id)d.id=id;const h=document.createElement('summary');h.textContent=title;d.append(h);return d;};
@@ -105,10 +106,11 @@ export function composePanel(id,getRaw,state){
  nameControls(root);if(id==='shape'){const first=root.querySelector(':scope > details');if(first)first.dataset.defaultOpen='true';}
  if(id==='material'&&isParticle(state))for(const d of root.querySelectorAll('details')){const h=d.querySelector(':scope > summary');if(h?.textContent==='Riflessi delle fibre')h.textContent='Fibre · riflessi';}
  addAnimationLinks(root,tracks,state);
- stripEmpty(root);organizeSections(root,id);return root.innerHTML;
+ stripEmpty(root);organizeSections(root,id,state);return root.innerHTML;
 }
 export function refinePanel(root,level='simple',{state={},baseline={},tab='shape'}={}){
  root.dataset.level=level;root.omittedControls=[];const essential=essentialKeys(isParticle(state)?'particles':'solid',tab);
+ if(tab==='shape'&&hasBotanicalGrowth(state)){essential.add('botAttach');essential.add('roundness');essential.add('edge');}
  if(['body','audio','fields','library'].includes(tab))return;
  for(const e of [...root.querySelectorAll('input[data-param],input[data-path]')]){
   const key=e.dataset.param||e.dataset.path,suffix=key.split('.').at(-1),row=rowFor(e),changed=e.dataset.param&&typeof baseline[key]==='number'&&Math.abs(state[key]-baseline[key])>1e-7;
