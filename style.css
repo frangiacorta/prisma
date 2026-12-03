@@ -433,3 +433,7 @@ body.pg-open>.workspace,body.pg-open>.topbar{display:none!important}
 .automation-expanded{position:fixed;inset:auto 50% 20px auto;transform:translateX(50%);z-index:90;width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;padding:16px;background:#1c242c;border:1px solid #586674;border-radius:10px;box-shadow:0 12px 50px #000b}
 .automation-expanded svg{height:clamp(170px,42dvh,410px)}
 @media(max-width:700px){.automation button{min-height:44px}.automation svg{height:185px}.automation-expanded{bottom:12px}.automation-expanded svg{height:clamp(155px,32dvh,260px)}}
+
+#random-dialog:not([data-seed-editor]) :is(#scene-seed-help,#apply-scene-seed) { display: none; }
+#random-dialog[data-seed-editor] .dialog-body > :not(.seed):not(#scene-seed-help):not(#apply-scene-seed) { display: none; }
+#random-dialog .seed input { width: 13ch; }

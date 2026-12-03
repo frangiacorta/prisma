@@ -1,5 +1,5 @@
-import {WEAVE_TRACKS} from './structure-model.js?v=a0b2c1c168dc';
-import {META} from './model.js?v=a0b2c1c168dc';
+import {WEAVE_TRACKS} from './structure-model.js?v=9eaf032be7bc';
+import {META} from './model.js?v=9eaf032be7bc';
 
 export const AUDIO_BANDS = {all:'Volume',low:'Bassi',mid:'Medi',high:'Alti',peak:'Picchi',onset:'Impulsi',brightness:'Brillantezza',texture:'Rumorosità',beat:'Ritmo'};
 export const AUDIO_META = {
@@ -15,6 +15,7 @@ const shared={
  'Dimensioni e deformazione':['scale','stretchX','stretchY','stretchZ','deform','twist','waves'],
  'Veli':['veilAmount','pVeilStyle','pVeilSpread','pVeilTwist','pVeilRipple','pVeilOpacity','pVeilEdge','pVeilBreath','pVeilFlow'],
  'Reticolo di fibre':WEAVE_TRACKS.filter(k=>k!=='structWeaveCupLight'),
+ 'Crescita botanica':['botGrowth','botBranching','botSpread','botLeaves','botBloom','botBloomDelay','botFlowerSize'],
  'Luce e materia':['fiberPile','fiberLength','fiberGrowth','lightWrap','pSelfShadow','structWeaveCupLight','glow','emission','roughness','iridescence','gradientOffset','metal','transparency']
 };
 export const audioTargetGroups=engine=>engine==='particles'?{

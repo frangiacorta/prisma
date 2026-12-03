@@ -133,20 +133,20 @@ document.addEventListener('click',async e=>{
  if(e.target.closest('[data-compare]')){
   if(current.comparisonClip){
    replaceHero(videoHtml(current.comparisonClip),'Reference a sinistra, Prisma a destra. I due video mostrano lo stesso intervallo.');
-   if(current.comparisonDetail){
-    const detail=document.createElement('a');
-    detail.href=current.comparisonDetail;
-    detail.className='source-link';
-    detail.textContent=current.comparisonDetailLabel||'Ingrandisci il dettaglio';
-    $('#media-note').append(' ',detail);
-   }
-   return;
+  }else{
+   const ref=current.kind==='project'?byId.get(current.comparisonRef):current;
+   if(!ref&&!current.comparisonSource)return;
+   const original=ref?(ref.clip?videoHtml(ref.clip,ref.media?.[0]?.src):imageHtml(ref)):`<a class="comparison-source" href="${esc(safeUrl(current.comparisonSource))}" target="_blank" rel="noopener">Apri fonte ↗</a>`;
+   const synced=ref?.clip&&current.resultVideo?'<button data-play-comparison>Riproduci insieme</button>':'';
+   replaceHero(`<div class="comparison"><div><span>${esc(ref?.name||'Fonte')}</span>${original}</div><div><span>Risultato Prisma</span>${videoHtml(current.resultVideo,current.resultImage)}</div>${synced}</div>`,current.compareNote||'Estratto della fonte e loop Prisma.');
   }
-  const ref=current.kind==='project'?byId.get(current.comparisonRef):current;
-  if(!ref&&!current.comparisonSource)return;
-  const original=ref?(ref.clip?videoHtml(ref.clip,ref.media?.[0]?.src):imageHtml(ref)):`<a class="comparison-source" href="${esc(safeUrl(current.comparisonSource))}" target="_blank" rel="noopener">Apri fonte ↗</a>`;
-  const synced=ref?.clip&&current.resultVideo?'<button data-play-comparison>Riproduci insieme</button>':'';
-  replaceHero(`<div class="comparison"><div><span>${esc(ref?.name||'Fonte')}</span>${original}</div><div><span>Risultato Prisma</span>${videoHtml(current.resultVideo,current.resultImage)}</div>${synced}</div>`,current.compareNote||'Estratto della fonte e loop Prisma.');
+  if(current.comparisonDetail){
+   const detail=document.createElement('a');
+   detail.href=current.comparisonDetail;
+   detail.className='source-link';
+   detail.textContent=current.comparisonDetailLabel||'Ingrandisci il dettaglio';
+   $('#media-note').append(' ',detail);
+  }
  }
  if(e.target.closest('[data-play-comparison]')){
   for(const clip of $$('#hero video')){clip.currentTime=0;void clip.play().catch(()=>{});}
@@ -168,7 +168,7 @@ $('#import').onchange=async e=>{try{const file=e.target.files[0];if(!file)return
 window.addEventListener('popstate',()=>{const id=decodeURIComponent(location.hash.slice(1));if(byId?.has(id))openDetail(id,false);else if($('#detail').open){stopVideos();$('#detail').close();document.body.classList.remove('modal-open');current=null;}});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)&&!$('#detail').open){e.preventDefault();$('#search').focus();}});
 try{
- const response=await fetch('data.json?v=a0b2c1c168dc');if(!response.ok)throw Error('Archivio non disponibile');data=await response.json();
+ const response=await fetch('data.json?v=9eaf032be7bc');if(!response.ok)throw Error('Archivio non disponibile');data=await response.json();
  for(const item of data.items)if(item.kind==='project'||item.comparisonClip){
   item.resultImage=projectMedia(item.resultImage);
   item.resultVideo=projectMedia(item.resultVideo);

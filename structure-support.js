@@ -1,5 +1,6 @@
-import {MAX_COLORS} from './studio-model.js?v=a0b2c1c168dc';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=a0b2c1c168dc';
+import {BOTANICAL_META} from './botanical-model.js?v=9eaf032be7bc';
+import {MAX_COLORS} from './studio-model.js?v=9eaf032be7bc';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=9eaf032be7bc';
 
 // Return only missing inputs, so applying a suggestion preserves an artist's
 // existing strengths, lights and colour choices.
@@ -14,17 +15,23 @@ export function parameterHasSignal(s,key){
  return Math.abs(track.amplitude||0)>1e-6;
 }
 export function structureSupport(s,key){
+ const bot=Object.hasOwn(BOTANICAL_META,key)&&key!=='botGrowth';
+ if(key==='structWeaveReach'&&parameterHasSignal(s,'botGrowth'))return null;
  const veil=key.startsWith('pVeil')&&!['pVeilFromForm','pVeilSourceKind','pVeilMorph'].includes(key);
  const coat=['fiberPile','fiberLength','fiberGrowth','fiberTarget'].includes(key);
  const weave=key.startsWith('structWeave')&&key!=='structWeave'||key==='structThreadWidth'||key==='structDensity';
  const lamp=key==='structWeaveCupLight'||key==='lightWrap'||key==='pSelfShadow';
- if(!veil&&!coat&&!weave&&!lamp)return null;
+ if(!bot&&!veil&&!coat&&!weave&&!lamp)return null;
  const on=k=>parameterHasSignal(s,k);
  const inputs=[],patch={};
  const require=(available,id,value,label)=>{
   if(available||Object.hasOwn(patch,id))return;
   patch[id]=value;inputs.push(label);
  };
+ if(bot){
+  require(on('botGrowth'),'botGrowth',.75,'Sviluppo dei germogli');
+  if(key==='botFlowerSize'||key==='botBloomDelay')require(on('botBloom'),'botBloom',.8,'Fioritura');
+ }
  if(veil){
   require(on('veilAmount')||s.pLiving===4,'veilAmount',.65,'Trasformazione in veli');
   if(key==='pVeilCoreRadius')require(on('pVeilCoreDark'),'pVeilCoreDark',.7,'Oscurità del nucleo dei veli');

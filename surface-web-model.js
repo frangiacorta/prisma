@@ -9,6 +9,7 @@ export function surfaceWebWeights(s){
  return [(s.structWeaveCradle||0)*(1-cradle),(s.structWeaveNodes||0)*(1-junctions),(s.structWeaveMembrane||0)*(1-membrane)];
 }
 export const surfaceWebStrength=s=>Math.max(...surfaceWebWeights(s));
+export const surfaceDecorationActive=s=>s.botGrowth>0||surfaceWebStrength(s)>0;
 
 // Build in rest coordinates, once per topology. Vertex numbers remain
 // particle/sample identities as the actual surface and fields move.

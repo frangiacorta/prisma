@@ -1,19 +1,19 @@
-import {CooperativePreview} from './cooperative-preview.js?v=a0b2c1c168dc';
-import {surfaceWebStrength} from './surface-web-model.js?v=a0b2c1c168dc';
-import {PaletteFinishPass} from './finish-palette.js?v=a0b2c1c168dc';
-import {Dynamics,disposeDynamics} from './dynamics.js?v=a0b2c1c168dc';
-import {motionPeriod} from './animation-clock.js?v=a0b2c1c168dc';
-import {animationPhase} from './animation-clock.js?v=a0b2c1c168dc';
-import {ScanlinePass} from './finish-scanlines.js?v=a0b2c1c168dc';
-import {FilamentPass} from './filament-renderer.js?v=a0b2c1c168dc';
-import {VeilTransition} from './veil-transition.js?v=a0b2c1c168dc';
-import {BodySamples} from './body-samples.js?v=a0b2c1c168dc';
-import {BodyComposite} from './body-composite.js?v=a0b2c1c168dc';
-import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=a0b2c1c168dc';
-import {sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=a0b2c1c168dc';
-import {ParticleRenderer} from './particle-renderer.js?v=a0b2c1c168dc';
-import {FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=a0b2c1c168dc';
-export {fieldAt,sampleFrame} from './solid-renderer.js?v=a0b2c1c168dc';
+import {CooperativePreview} from './cooperative-preview.js?v=9eaf032be7bc';
+import {surfaceDecorationActive} from './surface-web-model.js?v=9eaf032be7bc';
+import {PaletteFinishPass} from './finish-palette.js?v=9eaf032be7bc';
+import {Dynamics,disposeDynamics} from './dynamics.js?v=9eaf032be7bc';
+import {motionPeriod} from './animation-clock.js?v=9eaf032be7bc';
+import {animationPhase} from './animation-clock.js?v=9eaf032be7bc';
+import {ScanlinePass} from './finish-scanlines.js?v=9eaf032be7bc';
+import {FilamentPass} from './filament-renderer.js?v=9eaf032be7bc';
+import {VeilTransition} from './veil-transition.js?v=9eaf032be7bc';
+import {BodySamples} from './body-samples.js?v=9eaf032be7bc';
+import {BodyComposite} from './body-composite.js?v=9eaf032be7bc';
+import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=9eaf032be7bc';
+import {sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=9eaf032be7bc';
+import {ParticleRenderer} from './particle-renderer.js?v=9eaf032be7bc';
+import {FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=9eaf032be7bc';
+export {fieldAt,sampleFrame} from './solid-renderer.js?v=9eaf032be7bc';
 function printPreviewOptions(s,o){
  return o.preview&&s.bgMode==='transparent'&&!finishingOff(s,o)&&s.finishFeedback&&s.finishFeedbackMix>0&&luminousPrintEnabled(s)?{...o,alphaPreview:true}:o;
 }
@@ -59,7 +59,7 @@ export class Renderer{
  get gpuSample(){return this.frameGpuSample;}get gpuMilliseconds(){return this.frameGpuMs;}get timerExtension(){return this.frameTimer;}get bakeUploads(){return this.impl?.bakeUploads||0;}
  layerPlan(s,p){
   if(s.pLiving===4)return null;
-  if(s.sceneGrains===undefined&&!s.motions?.sceneGrains?.enabled&&!surfaceWebStrength(s)&&!['structWeaveNodes','structWeaveMembrane','structWeaveCradle'].some(k=>s.motions?.[k]?.enabled))return null;
+  if(s.sceneGrains===undefined&&!s.motions?.sceneGrains?.enabled&&!surfaceDecorationActive(s)&&!['botGrowth','structWeaveNodes','structWeaveMembrane','structWeaveCradle'].some(k=>s.motions?.[k]?.enabled))return null;
   const frame=grainFrame(s,p,sampleFrame),mix=grainMix(frame),cloud=cloudBody(s);
   if(mix>=1&&cloud&&s.engine==='particles'&&!s.motions?.sceneGrains?.enabled)return null;
   if(cloud)return {grains:{...s,engine:'particles',grainSource:'cloud',_cloudSurfaceMix:1-mix,_cloudSurfaceActive:true},mix};
@@ -70,7 +70,7 @@ export class Renderer{
    return {body:surface,grains:{...grains,grainSource:'body',_cloudSurfaceMix:1-mix,_cloudSurfaceActive:true},attach:true,mix,frame};
   }
   if(mix>=1&&cloud)return {grains,mix};
-  if(mix<=0&&!surfaceWebStrength(frame))return {surface,mix};
+  if(mix<=0&&!surfaceDecorationActive(frame))return {surface,mix};
   if(mix<=0)return {surface,grains:{...grains,_surfaceWebOnly:true},attach:true,mix,frame};
   // Scale layer strengths after sampling the animation and before drawing.
   for(const k of ['pOpacity','pTrailOpacity','pLinks','pSkin','pThreadOpacity','pShadow','pCaustic'])
@@ -92,7 +92,7 @@ export class Renderer{
    surfaceReady=this.prepareFilaments(plan.body,p)&&surfaceReady;
   }
   if(plan.attach){this.bodySamples??=new BodySamples(this.gl);surfaceReady=this.bodySamples.ready()&&surfaceReady;
-   if(surfaceWebStrength(plan.frame)>0){this.webSamples??=new BodySamples(this.gl,this.bodySamples);surfaceReady=this.webSamples.ready()&&surfaceReady;}}
+   if(surfaceDecorationActive(plan.frame)){this.webSamples??=new BodySamples(this.gl,this.bodySamples);surfaceReady=this.webSamples.ready()&&surfaceReady;}}
   const grainsReady=!plan.grains||this.select(plan.grains).prepare(plan.grains,p,o);
   return surfaceReady&&grainsReady;
  }
@@ -108,7 +108,7 @@ export class Renderer{
   }
   if(plan.attach){
    this.bodySamples??=new BodySamples(this.gl);
-   if(surfaceWebStrength(plan.frame)>0)this.webSamples??=new BodySamples(this.gl,this.bodySamples);
+   if(surfaceDecorationActive(plan.frame))this.webSamples??=new BodySamples(this.gl,this.bodySamples);
    while(!this.bodySamples.ready()||(this.webSamples&&!this.webSamples.ready())||(plan.body&&!this.select(plan.body).prepareBodyField(plan.body,p))){
     if(o.cancelled?.()||this.gl.isContextLost())return false;
     await new Promise(resolve=>setTimeout(resolve,12));
@@ -122,7 +122,7 @@ export class Renderer{
   return {...o,studioLayer:this.bodyAttachments(solid,plan.body,plan,p,o)};
  }
  bodyAttachments(solid,source,plan,p,o){
-  const active=this.webSamples&&surfaceWebStrength(plan.frame)>0,restKey=active?solid.webReferenceKey(source):null;
+  const active=this.webSamples&&surfaceDecorationActive(plan.frame),restKey=active?solid.webReferenceKey(source):null;
   let webRestAttachment;
   if(restKey){
    if(this.webRestKey!==restKey){

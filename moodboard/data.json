@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-11-25",
+  "updated": "2026-12-03",
   "items": [
     {
       "id": "s01-01",
@@ -646,7 +646,8 @@
       "name": "Crescita botanica",
       "kind": "video",
       "related": [
-        "roadmap-filament-planets"
+        "roadmap-filament-planets",
+        "roadmap-botanical-growth"
       ],
       "state": "reference",
       "priority": false,
@@ -758,7 +759,7 @@
       ],
       "familyBasis": "Proposta editoriale basata sulle descrizioni; modificabile con il feedback.",
       "result": "",
-      "where": "",
+      "where": "Forma → Fibre e ramificazioni → Crescita botanica · Movimento → Movimenti pronti → Sviluppo dei germogli",
       "platform": "",
       "next": "",
       "keep": "",
@@ -806,7 +807,9 @@
       "duration": 17.4,
       "clip": "media/album-3d-fioritura-ramificata-study.mp4",
       "clipNote": "Estratto di studio ritagliato, senza audio.",
-      "completedProjects": [],
+      "completedProjects": [
+        "roadmap-botanical-growth"
+      ],
       "aliases": [],
       "topics": [
         "growth"
@@ -814,7 +817,16 @@
       "category": "form",
       "addedOn": "2026-10-10",
       "collection": "Album 3D",
-      "capturedOn": "2026-11-15"
+      "capturedOn": "2026-11-15",
+      "resultPreset": "previews/crescita-botanica.prisma.json",
+      "resultImage": "../previews/crescita-botanica.webp",
+      "resultVideo": "../previews/crescita-botanica.mp4",
+      "resultUrl": "../previews/verifica-visiva.html#crescita-botanica",
+      "compareNote": "A 4,2 s si distinguono i rametti prima che i fiori li ricoprano. A 8,2 s le infiorescenze lilla, rosa e crema sono aperte. Nella reference i grappoli hanno bordi più vaporosi e una disposizione diversa.",
+      "comparisonDate": "2026-12-03",
+      "comparisonOutcome": "parziale",
+      "comparisonDetail": "../previews/crescita-botanica-fasi.webp",
+      "comparisonDetailLabel": "Guarda le fasi della crescita"
     },
     {
       "id": "s01-06",
@@ -25000,6 +25012,42 @@
       "detailsSource": [
         "Album 3D"
       ]
+    },
+    {
+      "id": "roadmap-botanical-growth",
+      "name": "Ramificazione e fioritura",
+      "kind": "project",
+      "state": "implemented",
+      "category": "form",
+      "families": [
+        "growth"
+      ],
+      "topics": [
+        "growth"
+      ],
+      "related": [
+        "s01-05"
+      ],
+      "media": [],
+      "sections": [],
+      "sources": [
+        "https://www.instagram.com/danhprt/"
+      ],
+      "addedOn": "2026-12-03",
+      "summary": "Sviluppo lungo uno stelo, ramificazione laterale e apertura progressiva dei fiori. Il punto di origine può seguire la forma o i granelli.",
+      "where": "Forma → Fibre e ramificazioni → Crescita botanica · Movimento → Movimenti pronti → Sviluppo dei germogli",
+      "compareNote": "A 4,2 s si distinguono i rametti prima che i fiori li ricoprano. A 8,2 s le infiorescenze lilla, rosa e crema sono aperte. Nella reference i grappoli hanno bordi più vaporosi e una disposizione diversa.",
+      "comparisonOutcome": "parziale",
+      "comparisonRef": "s01-05",
+      "comparisonDate": "2026-12-03",
+      "resultPreset": "previews/crescita-botanica.prisma.json",
+      "resultImage": "../previews/crescita-botanica.webp",
+      "resultVideo": "../previews/crescita-botanica.mp4",
+      "resultUrl": "../previews/verifica-visiva.html#crescita-botanica",
+      "result": "crescita-botanica",
+      "resultDuration": 10,
+      "comparisonDetail": "../previews/crescita-botanica-fasi.webp",
+      "comparisonDetailLabel": "Guarda le fasi della crescita"
     }
   ],
   "families": [

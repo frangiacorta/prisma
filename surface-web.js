@@ -1,6 +1,7 @@
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=a0b2c1c168dc';
-import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=a0b2c1c168dc';
-import {surfaceWebGraph,surfaceWebWeights} from './surface-web-model.js?v=a0b2c1c168dc';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=9eaf032be7bc';
+import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=9eaf032be7bc';
+import {surfaceWebGraph,surfaceWebWeights} from './surface-web-model.js?v=9eaf032be7bc';
+import {BotanicalPass} from './botanical-renderer.js?v=9eaf032be7bc';
 
 // Three fibres meet on one actual surface patch. Sampling the same stable
 // anchor IDs for membranes, stalks and fruit keeps the junctions sewn in motion.
@@ -257,7 +258,7 @@ export class SurfaceWeb{
   this.owner=owner;const gl=this.gl=owner.gl;
   this.capture=owner.program(capture(common),emptyFragment,['point','pigment']);
   this.bodyProjection=!!owner.featureVariant?.body;
-  this.render=owner.program(vertex(common,this.bodyProjection),fragment(common,this.bodyProjection),null,true);
+  this.common=common;
   this.feedback=gl.createTransformFeedback();this.positions=gl.createBuffer();
   this.texture=gl.createTexture();this.captureVAO=gl.createVertexArray();this.veilBuffer=gl.createBuffer();
   this.meshes=[patchCoordinates(),quad,ribbon].map(coords=>{
@@ -271,6 +272,19 @@ export class SurfaceWeb{
   gl.bindVertexArray(this.stems.vao);gl.bindBuffer(gl.ARRAY_BUFFER,this.stems.buffer);
   gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);
   gl.bindBuffer(gl.ARRAY_BUFFER,this.meshes[1].instances);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.vertexAttribDivisor(0,1);gl.bindVertexArray(null);
+ }
+ programs(s){
+  const required=[];
+  if(surfaceWebWeights(s).some(value=>value>0)){
+   this.render??=this.owner.program(vertex(this.common,this.bodyProjection),fragment(this.common,this.bodyProjection),null,true);
+   required.push(this.capture,this.render);
+  }
+  if(s.botGrowth>0){
+   this.botanical??=new BotanicalPass(this.owner,this.common);
+   required.push(this.botanical.program);
+   if((s.botAttach??1)>0)required.push(this.capture);
+  }
+  return required;
  }
  bindLayer(w,h){
   const gl=this.gl,o=this.owner;
@@ -328,13 +342,21 @@ export class SurfaceWeb{
  }
  draw(s,phase){
   const gl=this.gl,o=this.owner,[web,nodes,sheet]=surfaceWebWeights(s);
-  if(Math.max(web,nodes,sheet)<=.00001||s.pLiving===4&&!o.veils?.mesh)return;
+  if(s.pLiving===4&&!o.veils?.mesh)return;
+  if((s.botGrowth>0&&!this.botanical)||((web||nodes||sheet)&&!this.render))this.programs(s);
+  if(Math.max(web,nodes,sheet)<=.00001){
+   if(s.botGrowth>0){
+    if((s.botAttach??1)>0){this.resize(s,Math.max(1,Math.min(12,Math.round(s.botShoots??1))));this.sample(s,phase,false);}
+    this.botanical.draw(s,phase,(s.botAttach??1)>0?this.texture:o.seedTexture);
+   }
+   return;
+  }
   const density=s.structDensity??20,pitch=s.structWeavePitch??1;
   const attached=!!o.studioLayer?.webAttachment;
   if(!attached&&!(s.pLiving>0)&&!(s.pCount>0))return;
   // Map the full density slider to a bounded number of material anchors.
   const target=Math.round(12+638*Math.pow(density/256,.704));
-  const n=Math.max(1,Math.min(650,target,attached||s.pLiving>0?650:s.pCount));
+  const n=Math.max(1,Math.min(650,target,attached||s.pLiving>0?650:s.pCount),s.botGrowth>0?Math.round(s.botShoots??1):0);
   this.resize(s,n);
   const reference=o.studioLayer?.webRestAttachment||o.studioLayer?.webAttachment,base=o.webRestSource||s;
   const connect=web>0||sheet>0;
@@ -370,9 +392,11 @@ export class SurfaceWeb{
   }
   if(!o.shadowPass){gl.disable(gl.DEPTH_TEST);gl.depthMask(false);}
   gl.bindVertexArray(null);gl.blendFunc(gl.ONE,o.shadowPass?gl.ONE_MINUS_SRC_ALPHA:gl.ONE);
+  if(s.botGrowth>0)this.botanical.draw(s,phase,this.texture);
  }
  dispose(){
-  const gl=this.gl;this.releaseLayer();for(const p of [this.capture,this.render])gl.deleteProgram(p.program);
+  const gl=this.gl;this.releaseLayer();for(const p of [this.capture,this.render])if(p)gl.deleteProgram(p.program);
+  if(this.botanical){this.owner.pendingPrograms.delete(this.botanical.program);this.botanical.dispose();}
   for(const mesh of this.meshes){gl.deleteVertexArray(mesh.vao);gl.deleteBuffer(mesh.buffer);gl.deleteBuffer(mesh.instances);}
   gl.deleteVertexArray(this.stems.vao);gl.deleteVertexArray(this.captureVAO);gl.deleteBuffer(this.positions);gl.deleteBuffer(this.veilBuffer);gl.deleteTransformFeedback(this.feedback);gl.deleteTexture(this.texture);
  }

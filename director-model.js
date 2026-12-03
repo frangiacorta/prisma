@@ -1,6 +1,6 @@
-import {newCreation,normalizeCreation} from './creative-model.js?v=a0b2c1c168dc';
-import {particleCreation} from './particle-model.js?v=a0b2c1c168dc';
-import {parameterCatalog,readParameter,writeParameter,sceneOnly,TRANSITIONS} from './playground-model.js?v=a0b2c1c168dc';
+import {newCreation,normalizeCreation} from './creative-model.js?v=9eaf032be7bc';
+import {particleCreation} from './particle-model.js?v=9eaf032be7bc';
+import {parameterCatalog,readParameter,writeParameter,sceneOnly,TRANSITIONS} from './playground-model.js?v=9eaf032be7bc';
 
 export const DIRECTOR_BRIEF='Esplora liberamente forma e particelle, materia, luce, colore e movimento. Sviluppa idee riconoscibili, cambia ritmo e scala, alterna dettagli e insieme. Usa sovrapposizioni intenzionali, non alternare meccanicamente i due motori. Parti dalla scena presente e valuta visivamente ogni risultato. Sfondo nero, composizioni leggibili, niente lampeggi rapidi.';
 const obj=properties=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false});

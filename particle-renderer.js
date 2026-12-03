@@ -1,27 +1,27 @@
-import {bindDynamics,DYNAMICS_GLSL} from './dynamics.js?v=a0b2c1c168dc';
-import {ParticleShadow,shadowProgram} from './particle-shadow.js?v=a0b2c1c168dc';
-import {ParticleVolume,particleVolumeAmount,volumeResolveGLSL} from './particle-volume.js?v=a0b2c1c168dc';
-import {ParticleMedium,mediumAmount} from './particle-medium.js?v=a0b2c1c168dc';
-import {knotTurns} from './structure-model.js?v=a0b2c1c168dc';
-import {nacreStrength,CELLULAR_DEFAULTS} from './cellular-form.js?v=a0b2c1c168dc';
-import {ParticleOptics,usesCloudAbsorption} from './particle-optics.js?v=a0b2c1c168dc';
-import {shadowLight} from './particle-shadow.js?v=a0b2c1c168dc';
-import {sampleFrame,FILM_SPECTRUM,uploadFractalMaterial} from './solid-renderer.js?v=a0b2c1c168dc';
-import {PARTICLE_DEFAULTS,rng,grainDiameters,migrateGrainSizes,trailLightCompensation} from './particle-model.js?v=a0b2c1c168dc';
-import {GuideField,guideGLSL} from './particle-path-field.js?v=a0b2c1c168dc';
-import {ParticleLinks} from './particle-links.js?v=a0b2c1c168dc';
-import {SurfaceWeb} from './surface-web.js?v=a0b2c1c168dc';
-import {surfaceWebStrength} from './surface-web-model.js?v=a0b2c1c168dc';
-import {livingWeights,livingOcclusionGLSL,livingAttachmentGLSL} from './living-composition.js?v=a0b2c1c168dc';
-import {LayeredVeils} from './layered-veils.js?v=a0b2c1c168dc';
-import {LivingStructures} from './living-structures.js?v=a0b2c1c168dc';
-import {ParticleSurface} from './particle-surface.js?v=a0b2c1c168dc';
-import {cloudBody,grainFrame,grainPhaseRadians} from './body-layers.js?v=a0b2c1c168dc';
-import {fieldGLSL,grainSizingGLSL} from './particle-field.js?v=a0b2c1c168dc';
-import {forceBarrierGLSL} from './particle-forces.js?v=a0b2c1c168dc';
-import {foldIlluminationGLSL,grainReliefGLSL,materialCavity,prismaShadingGLSL} from './particle-shading.js?v=a0b2c1c168dc';
-import {focusSlope} from './finishing.js?v=a0b2c1c168dc';
-import {fiberMaterialUniform} from './fiber-material.js?v=a0b2c1c168dc';
+import {bindDynamics,DYNAMICS_GLSL} from './dynamics.js?v=9eaf032be7bc';
+import {ParticleShadow,shadowProgram} from './particle-shadow.js?v=9eaf032be7bc';
+import {ParticleVolume,particleVolumeAmount,volumeResolveGLSL} from './particle-volume.js?v=9eaf032be7bc';
+import {ParticleMedium,mediumAmount} from './particle-medium.js?v=9eaf032be7bc';
+import {knotTurns} from './structure-model.js?v=9eaf032be7bc';
+import {nacreStrength,CELLULAR_DEFAULTS} from './cellular-form.js?v=9eaf032be7bc';
+import {ParticleOptics,usesCloudAbsorption} from './particle-optics.js?v=9eaf032be7bc';
+import {shadowLight} from './particle-shadow.js?v=9eaf032be7bc';
+import {sampleFrame,FILM_SPECTRUM,uploadFractalMaterial} from './solid-renderer.js?v=9eaf032be7bc';
+import {PARTICLE_DEFAULTS,rng,grainDiameters,migrateGrainSizes,trailLightCompensation} from './particle-model.js?v=9eaf032be7bc';
+import {GuideField,guideGLSL} from './particle-path-field.js?v=9eaf032be7bc';
+import {ParticleLinks} from './particle-links.js?v=9eaf032be7bc';
+import {SurfaceWeb} from './surface-web.js?v=9eaf032be7bc';
+import {surfaceDecorationActive} from './surface-web-model.js?v=9eaf032be7bc';
+import {livingWeights,livingOcclusionGLSL,livingAttachmentGLSL} from './living-composition.js?v=9eaf032be7bc';
+import {LayeredVeils} from './layered-veils.js?v=9eaf032be7bc';
+import {LivingStructures} from './living-structures.js?v=9eaf032be7bc';
+import {ParticleSurface} from './particle-surface.js?v=9eaf032be7bc';
+import {cloudBody,grainFrame,grainPhaseRadians} from './body-layers.js?v=9eaf032be7bc';
+import {fieldGLSL,grainSizingGLSL} from './particle-field.js?v=9eaf032be7bc';
+import {forceBarrierGLSL} from './particle-forces.js?v=9eaf032be7bc';
+import {foldIlluminationGLSL,grainReliefGLSL,materialCavity,prismaShadingGLSL} from './particle-shading.js?v=9eaf032be7bc';
+import {focusSlope} from './finishing.js?v=9eaf032be7bc';
+import {fiberMaterialUniform} from './fiber-material.js?v=9eaf032be7bc';
 const common=`${prismaShadingGLSL}\n${fieldGLSL}
 uniform vec3 uFocus;
 float particleDefocus(vec3 p){
@@ -744,7 +744,7 @@ export class ParticleRenderer{
   else if(s.pLiving>0)this.living??=new LivingStructures(this,common);
   if(s.pLinks>0&&s.pLiving!==4)this.connections??=new ParticleLinks(this,common);
   const required=new Set([this.blur,this.compose]);
-  if(surfaceWebStrength(s)>0){this.surfaceWeb??=new SurfaceWeb(this,common);required.add(this.surfaceWeb.capture);required.add(this.surfaceWeb.render);}
+  if(surfaceDecorationActive(s)){this.surfaceWeb??=new SurfaceWeb(this,common);for(const pass of this.surfaceWeb.programs(s))required.add(pass);}
   if(s._cloudSurfaceActive&&!(s.pLiving>0)){this.cloudSurface??=new ParticleSurface(this,grainGLSL);for(const p of this.cloudSurface.programs)required.add(p);}
   if(visibleGrains(s)||(s._cloudSurfaceMix>0&&!(s.pLiving>0)&&s.pCount>0)){
    required.add(this.grainProgram());
@@ -770,6 +770,8 @@ export class ParticleRenderer{
   const gl=this.gl;if(gl.isContextLost())throw Error('La GPU Ã¨ stata interrotta. Ricarica Prisma.');if(options.preview&&!this.prepare(source,phase,options))return false;
   const s={...PARTICLE_DEFAULTS,...grainFrame(source,phase,sampleFrame)};decorationOnly(s);migrateGrainSizes(s,source);this.configureFields(s,options);this.ensureTrails(s);
   this.webRestSource=source;
+  this.botanicalPhase=phase/(2*Math.PI);
+  if(s.perfectLoop!==false)this.botanicalPhase=((this.botanicalPhase%1)+1)%1;
   phase=grainPhaseRadians(source,phase)/(Math.PI*2);if(s.perfectLoop!==false)phase=((phase%1)+1)%1;
   if(s.pLiving===4){s.pCount=0;s.pTrailCount=0;s.pLinks=0;s.pLivingBlend=1;}
   this.geometryBudget=options.preview&&options.quality==='fast'?Math.max(1/16,Math.min(1,options.geometryBudget??1)):1;this.previewCounts={};this.studioLayer=options.studioLayer;this.linkRestState={...s};for(const k of ['volume','stretchX','stretchY','stretchZ'])this.linkRestState[k]=source[k]??s[k];
@@ -788,7 +790,7 @@ export class ParticleRenderer{
   const transmission=s.pLiving===4?1-s.pVeilOpacity:s.transparency;
   const caustics=s.pCaustic>0&&transmission>0&&s.refraction>1&&s.metal<1;
   const volume=usesCloudAbsorption(s,this.float);
-  const castsLight=s.pLiving>0||s._cloudSurfaceMix>0||visibleGrains(s)||visibleTrails(s)||s.pLinks>0||surfaceWebStrength(s)>0;
+  const castsLight=s.pLiving>0||s._cloudSurfaceMix>0||visibleGrains(s)||visibleTrails(s)||s.pLinks>0||surfaceDecorationActive(s);
   const opticalLight=castsLight&&(s.pSelfShadow>0||caustics)
    ?shadowLight(s,caustics&&!volume)||(s.pSelfShadow>0?shadowLight(s,false):null):null;
   if(this.optics){this.optics.ready=false;this.optics.volumeReady=false;this.optics.causticActive=false;}
@@ -878,7 +880,7 @@ export class ParticleRenderer{
   }else this.previewTrailCount=0;
   if(s.pLinks>0){this.connections??=new ParticleLinks(this,common);this.connections.draw(s,phase*s.pDirection);}
   if(!surfaceMergedGrains&&visibleGrains(s))this.drawGrainLayer(s,phase,options,scene);
-  if(surfaceWebStrength(s)>0){
+  if(surfaceDecorationActive(s)){
    this.surfaceWeb??=new SurfaceWeb(this,common);
    if(!this.shadowPass)this.webLayer=this.surfaceWeb.bindLayer(w,h);
    this.surfaceWeb.draw(s,phase*s.pDirection);

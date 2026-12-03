@@ -1,4 +1,4 @@
-import {controlHelp} from './control-help.js?v=a0b2c1c168dc';
+import {controlHelp} from './control-help.js?v=9eaf032be7bc';
 const STORE='prisma-interface-v2';
 let preferences={};try{preferences=JSON.parse(localStorage.getItem(STORE)||'{}')||{};}catch{}
 const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(preferences));}catch{}};
@@ -62,7 +62,7 @@ export function mountStudioLayout(){
  const randomBody=document.querySelector('#random-dialog .dialog-body');
  const similar=document.getElementById('similar');similar.className='outline full';randomBody.append(similar);
  similar.addEventListener('click',()=>document.getElementById('random-dialog').close(),{capture:true});
- randomBody.insertBefore(document.querySelector('.seed'),randomBody.querySelector('#random-apply'));
+ randomBody.insertBefore(document.querySelector('.seed'),randomBody.querySelector('#scene-seed-help'));
  const settings=document.getElementById('random-settings');settings.classList.remove('icon-button');settings.classList.add('quiet');settings.textContent='Varia…';
  document.querySelector('.random-bar').append(restart,document.getElementById('favorite'),document.getElementById('gallery-open'),document.getElementById('randomize'),settings);
  const tools=document.querySelector('.canvas-tools'),menu=document.createElement('details');menu.className='scene-interactions';

@@ -1,14 +1,14 @@
-import {organizeWorkspace} from './workspace-layout.js?v=a0b2c1c168dc';
-import {mountPresetLibrary} from './preset-library.js?v=a0b2c1c168dc';
-import {newCreation,material} from './creative-model.js?v=a0b2c1c168dc';
-import {addHelp} from './inspector-ui.js?v=a0b2c1c168dc';
-import {META,MOODS} from './model.js?v=a0b2c1c168dc';
-import {automationEditor} from './automation-editor.js?v=a0b2c1c168dc';
-import {motionParameterRange} from './motion-keyframes.js?v=a0b2c1c168dc';
-import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=a0b2c1c168dc';
-import {pathValue} from './panels.js?v=a0b2c1c168dc';
-import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=a0b2c1c168dc';
-import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=a0b2c1c168dc';
+import {organizeWorkspace} from './workspace-layout.js?v=9eaf032be7bc';
+import {mountPresetLibrary} from './preset-library.js?v=9eaf032be7bc';
+import {newCreation,material} from './creative-model.js?v=9eaf032be7bc';
+import {addHelp} from './inspector-ui.js?v=9eaf032be7bc';
+import {META,MOODS} from './model.js?v=9eaf032be7bc';
+import {automationEditor} from './automation-editor.js?v=9eaf032be7bc';
+import {motionParameterRange} from './motion-keyframes.js?v=9eaf032be7bc';
+import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=9eaf032be7bc';
+import {pathValue} from './panels.js?v=9eaf032be7bc';
+import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=9eaf032be7bc';
+import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=9eaf032be7bc';
 const get=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 const put=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
 export function mountWorkflowTools(api){
@@ -198,7 +198,8 @@ export function mountWorkflowTools(api){
   root.querySelector('.section-jumps,.inspector-overview')?.after(list);
  }
  function decorate(panel){
-  const seed=document.querySelector('.seed');(document.getElementById('workspace-variants')||document.querySelector('#random-dialog .dialog-body')).append(seed);
+  const seed=document.querySelector('.seed');
+  if(!seed.closest('[data-seed-editor]'))(document.getElementById('workspace-variants')||document.querySelector('#random-dialog .dialog-body')).append(seed);
   const actions=panel.querySelector('.section-visibility');if(actions)actions.append(...sectionButtons);
   for(const input of panel.querySelectorAll('input[data-param]')){
    const key=input.dataset.param,row=input.closest('.param'),line=row.querySelector('.param-line'),locked=(getState().controlLocks||[]).includes(key);

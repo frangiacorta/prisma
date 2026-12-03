@@ -33,7 +33,7 @@ try{
    const helpers={...h,forcePanel:()=>forcePanel(state,null)};
    const raw=id=>buildPanel(id,state,helpers,state.lights[0]?.id);
    const fields=new Set(),duplicates=[],paths={},headings={},badIds=[],ids=new Set();
-   let negativeEditor=false;
+   let negativeEditor=false,botanicalEditors=false;
    for(const tab of ['shape','material','color','light','background','photo','motion','fields']){
     template.innerHTML=composePanel(tab,raw,state);const root=template.content;
     headings[tab]=Array.from(root.children).filter(el=>el.tagName==='DETAILS').map(el=>el.firstElementChild.textContent);
@@ -48,10 +48,11 @@ try{
       paths[key]=path.join('/');
      }
     }
+    if(tab==='shape')botanicalEditors=['botGrowth','botShoots','botAttach','botBranching','botSpread','botBloom','botBloomDelay','botLeaves','botFlowerSize','stemRadius','structWeaveReach'].every(key=>root.querySelector('[data-animate-open="'+key+'"]'));
     if(tab==='photo')negativeEditor=!!root.querySelector('[data-animate-open="finishPrintNegative"]');
    }
    const markup=animationMarkup('motions.finishPrintNegative',raw);
-   return {project,duplicates,badIds,count:fields.size,headings,paths:Object.fromEntries(['pSize','cellPearl','iridShift','pAttract','pTravel','pSurfaceBind','pElastic','filPhase','structWeaveCradle','finishGlitchAmount'].map(k=>[k,paths['data-param='+k]])),negativeEditor:negativeEditor&&markup.includes('motions.finishPrintNegative.enabled')};
+   return {project,duplicates,badIds,botanicalEditors,count:fields.size,headings,paths:Object.fromEntries(['botGrowth','structWeaveReach','stemRadius','filWind','pSize','cellPearl','iridShift','pAttract','pTravel','pSurfaceBind','pElastic','filPhase','structWeaveCradle','finishGlitchAmount'].map(k=>[k,paths['data-param='+k]])),negativeEditor:negativeEditor&&markup.includes('motions.finishPrintNegative.enabled')};
   });
  });
  for(const r of results){
@@ -60,6 +61,11 @@ try{
   assert.equal(new Set(r.headings.material).size,r.headings.material.length);
   assert.equal(r.paths.cellPearl,'material/Madreperla');
   assert.match(r.paths.finishGlitchAmount,/^photo\/Distorsione e persistenza\/Glitch$/);
+  assert(r.botanicalEditors,r.project+' opens the shared botanical tracks');
+  assert.equal(r.paths.botGrowth,'shape/Fibre e ramificazioni/Crescita botanica');
+  assert.equal(r.paths.stemRadius,'shape/Fibre e ramificazioni/Dimensioni degli steli');
+  assert.equal(r.paths.structWeaveReach,r.paths.stemRadius);
+  assert.equal(r.paths.filWind,'motion/Movimento della forma/Vento');
   assert(r.negativeEditor,r.project+' uses the automation editor for imprint negative');
   assert.match(r.paths.structWeaveCradle,/^shape\/Fibre e ramificazioni\/Reticolo di fibre/);
   if(r.project!=='legacy veil'){

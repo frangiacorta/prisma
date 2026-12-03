@@ -1,9 +1,9 @@
-import {SignalRecorder,sampleAudioClip,emptySignals} from './audio-recording.js?v=a0b2c1c168dc';
-import {RhythmClock,TapTempo} from './audio-rhythm.js?v=a0b2c1c168dc';
-import {OrbAudioInput,silentBands} from './vendor/orb/orb-audio.js?v=a0b2c1c168dc';
-import {AUDIO_BANDS,AUDIO_META,normalizeAudio,audioPreset,audioTargets,audioTargetGroups,audioMappingHint,audioPreviewState} from './audio-model.js?v=a0b2c1c168dc';
-import {META} from './model.js?v=a0b2c1c168dc';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=a0b2c1c168dc';
+import {SignalRecorder,sampleAudioClip,emptySignals} from './audio-recording.js?v=9eaf032be7bc';
+import {RhythmClock,TapTempo} from './audio-rhythm.js?v=9eaf032be7bc';
+import {OrbAudioInput,silentBands} from './vendor/orb/orb-audio.js?v=9eaf032be7bc';
+import {AUDIO_BANDS,AUDIO_META,normalizeAudio,audioPreset,audioTargets,audioTargetGroups,audioMappingHint,audioPreviewState} from './audio-model.js?v=9eaf032be7bc';
+import {META} from './model.js?v=9eaf032be7bc';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=9eaf032be7bc';
 const targetName=key=>CONTROL_NAMES[key]||META[key][0];
 
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

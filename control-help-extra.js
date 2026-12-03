@@ -70,7 +70,7 @@ export const EXTRA_HELP={
  structWeaveSlope:'Inclina in direzioni opposte i due ponti che escono dalla giunzione. La rete segue i loro punti di attacco.',
  structWeaveArch:'Inarca i ponti fra le giunzioni. I valori negativi incurvano le maglie verso il basso.',
  structWeaveRelease:'Assottiglia i ponti trasversali e raccoglie le basi degli steli. La crescita degli steli si regola a parte.',
- structWeaveReach:'Imposta la distanza che uno stelo può raggiungere a crescita completa. Anima Crescita degli steli per percorrerla.',
+ structWeaveReach:'Imposta la lunghezza raggiunta a crescita completa dai germogli botanici e dagli steli del reticolo.',
  structWeaveRearX:'Sposta gli innesti sul retro della forma in orizzontale. Il lato vicino mantiene la sua posizione.',
  structWeaveRearY:'Sposta gli innesti sul retro della forma in verticale. Ruotando la scena puoi seguirne la profondità.',
  structWeavePitch:'Distanzia le giunzioni lungo il ramo e mantiene il diametro dei noduli.',

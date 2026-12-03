@@ -1,12 +1,12 @@
-import {structureSupport} from './structure-support.js?v=a0b2c1c168dc';
-import {controlCondition,conditionActivation} from './control-help.js?v=a0b2c1c168dc';
-import {grainMix,hasGrainLayer} from './body-layers.js?v=a0b2c1c168dc';
-import {syncMaterialControl} from './studio-model.js?v=a0b2c1c168dc';
-import {hasMotionPoints} from './motion-keyframes.js?v=a0b2c1c168dc';
+import {structureSupport} from './structure-support.js?v=9eaf032be7bc';
+import {controlCondition,conditionActivation} from './control-help.js?v=9eaf032be7bc';
+import {grainMix,hasGrainLayer} from './body-layers.js?v=9eaf032be7bc';
+import {syncMaterialControl} from './studio-model.js?v=9eaf032be7bc';
+import {hasMotionPoints} from './motion-keyframes.js?v=9eaf032be7bc';
 // Inspector actions are explicit state edits, recorded by the app's undo history.
-export const SHAPE_ZERO=['deform','asymmetry','twist','waves','hole','cut','roundness','taper','bendX','bendY','lobeAmount','pinch','rimRound','petalAmount','stemAmount','loopAmount','veilAmount','structWeaveCradle','structWeaveNodes','structWeaveMembrane','structShell','structFibres','structWeft','structSlices','structRadial','structLayers','structGrowth','structCurl','structFold','structBreath','structFlap','structScallop','structSpiral','structStagger','structRuffle','structTaper','filLength'];
+export const SHAPE_ZERO=['botGrowth','deform','asymmetry','twist','waves','hole','cut','roundness','taper','bendX','bendY','lobeAmount','pinch','rimRound','petalAmount','stemAmount','loopAmount','veilAmount','structWeaveCradle','structWeaveNodes','structWeaveMembrane','structShell','structFibres','structWeft','structSlices','structRadial','structLayers','structGrowth','structCurl','structFold','structBreath','structFlap','structScallop','structSpiral','structStagger','structRuffle','structTaper','filLength'];
 const PARTICLE_ZERO=['pOpening','pCloudCore','pCloudHalo','pCellAmount','pClumps','pLobeDepth','pOrganic','pWarp','pNeural','pTentacle','pOuter','pBundleAmount','pFoldDepth','pInflate','pContract','pPores','pSkinOpening'];
-export const MOTION_ZERO=['structWeaveFlex','pVeilFlow','pVeilBreath','dynAmount','growthFlow','filmFlow','filmSwirl','pTravel','pVortex','pReentry','pLife','pSignal','pBreath','pRandom','pJitter','pWander','pSpaceWarp','pOrbitPrecession','pOrbitDrift','pTentacleWave','pInflate','pContract','finishWarpMotion','finishGlassMotion','finishGlyphVariation'];
+export const MOTION_ZERO=['filWind','structWeaveFlex','pVeilFlow','pVeilBreath','dynAmount','growthFlow','filmFlow','filmSwirl','pTravel','pVortex','pReentry','pLife','pSignal','pBreath','pRandom','pJitter','pWander','pSpaceWarp','pOrbitPrecession','pOrbitDrift','pTentacleWave','pInflate','pContract','finishWarpMotion','finishGlassMotion','finishGlyphVariation'];
 export function simplifyShape(state,amount=0){
  const keys=[...SHAPE_ZERO,'cellMorph','fractalAmount',...(state.engine==='particles'?PARTICLE_ZERO:[])];
  for(const k of keys)if(Number.isFinite(state[k]))state[k]*=amount;
@@ -31,7 +31,7 @@ export function simplifyMotion(state,amount=0){
 // such as density or frequency do not falsely make an inactive effect active.
 const EFFECTS=[
  ['deform','Irregolarità'],['asymmetry','Asimmetria'],['twist','Torsione'],['bendX','Curvatura','bendY'],['taper','Rastremazione'],
- ['transparency','Trasparenza'],['cellPearl','Madreperla'],['thinFilm','Pellicola ottica'],['coat','Rivestimento'],['subsurface','Diffusione interna'],['lightWrap','Luce avvolgente'],['fiberPile','Peluria'],['veilAmount','Veli'],['structWeaveCradle','Ragnatela'],['structWeaveNodes','Noduli'],['structWeaveMembrane','Membrana'],['emission','Emissione'],
+ ['transparency','Trasparenza'],['cellPearl','Madreperla'],['thinFilm','Pellicola ottica'],['coat','Rivestimento'],['subsurface','Diffusione interna'],['lightWrap','Luce avvolgente'],['fiberPile','Peluria'],['veilAmount','Veli'],['botGrowth','Crescita botanica'],['structWeaveCradle','Ragnatela'],['structWeaveNodes','Noduli'],['structWeaveMembrane','Membrana'],['emission','Emissione'],
  ['pCloudCore','Concentrazione del nucleo'],['pCloudHalo','Alone'],['pCellAmount','Cellule instanziate'],['pOrganic','Deformazione delle particelle'],['pClumps','Addensamenti'],['pWarp','Distorsione delle particelle'],
  ['dynAmount','Dinamica'],['cellMorph','Cellule e spine'],['fractalAmount','Frattali 3D'],
  ['loopAmount','Curve toroidali e nodi'],['structShell','Guscio e spessore'],['structFibres','Reticolo di fibre'],['structRadial','Suddivisione radiale e strati','structSlices','structLayers'],

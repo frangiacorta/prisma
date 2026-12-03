@@ -1,6 +1,6 @@
-import {migratePathfinder} from './particle-model.js?v=a0b2c1c168dc';
-import {newCreation} from './creative-model.js?v=a0b2c1c168dc';
-import {normalizeCreation} from './creative-model.js?v=a0b2c1c168dc';
+import {migratePathfinder} from './particle-model.js?v=9eaf032be7bc';
+import {newCreation} from './creative-model.js?v=9eaf032be7bc';
+import {normalizeCreation} from './creative-model.js?v=9eaf032be7bc';
 
 let downloadSerial=0;
 export function cleanPresetName(value,fallback='La tua creazione'){
