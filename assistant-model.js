@@ -1,10 +1,10 @@
-import {META} from './model.js?v=1d44264ea5e3';
-import {PARTICLE_META} from './particle-model.js?v=1d44264ea5e3';
-import {PATH_META} from './particle-paths.js?v=1d44264ea5e3';
-import {LIGHT_META,TRACK_META} from './studio-model.js?v=1d44264ea5e3';
-import {descriptionCatalog,applyDescriptionPlan} from './description.js?v=1d44264ea5e3';
-import {BOTANICAL_META} from './botanical-model.js?v=1d44264ea5e3';
-import {BASE_FORMS} from './base-forms.js?v=1d44264ea5e3';
+import {META} from './model.js?v=22d775812d2d';
+import {PARTICLE_META} from './particle-model.js?v=22d775812d2d';
+import {PATH_META} from './particle-paths.js?v=22d775812d2d';
+import {LIGHT_META,TRACK_META} from './studio-model.js?v=22d775812d2d';
+import {descriptionCatalog,applyDescriptionPlan} from './description.js?v=22d775812d2d';
+import {BOTANICAL_META} from './botanical-model.js?v=22d775812d2d';
+import {BASE_FORMS} from './base-forms.js?v=22d775812d2d';
 
 // Shared by the local assistant and browser. Generated text can only propose these controls.
 const sharedParticleKeys='volume stretchX stretchY stretchZ deform twist waves waveScale scale positionX positionY rotateX rotateY rotateZ duration speed motion metal roughness gloss iridescence transparency emission glow environmentPower environmentAngle environmentCycles gradientAngle gradientScale gradientOffset colorSoftness colorWaveAmount colorWaveBands colorWavePhase colorWaveHeight colorWaveRadius colorWaveSwirl colorWaveWarp bgAngle bgHeight bgSoftness bgWash exposure brightness contrast saturation grain temperature photoTint gamma blacks highlights vignette lensDistortion'.split(' ');
@@ -22,7 +22,9 @@ export function assistantCatalog(s){
   lightParameters:particles?Object.fromEntries(Object.entries(LIGHT_META).filter(([k])=>['x','y','z','power','size'].includes(k))):LIGHT_META,
   notes:[[
    'La pianta nasce da steli e ramificazioni. Per scegliere il supporto modifica soltanto baseForm ('+BASE_FORMS.map((name,index)=>index+' '+name).join(', ')+'). botAttach a zero lascia la pianta libera. Torsione, curvatura e ritaglio agiscono sulla pianta anche libera.',
-   'Crescita botanica: botGrowth regola lo stelo, botBranchGrowth i rami, botLeafGrowth le foglie e botFlowerGrowth i fiori. Ogni sviluppo va da 0 a 1 e ha una propria traccia. botAttach ancora gli steli alla forma o ai granelli. botLeaves e botBloom regolano le quantità, botBloomDelay ritarda l’apertura delle corolle e botFlowerSize ne cambia il diametro. Modifica i componenti richiesti mantenendo la scena corrente.'
+   'botGrowth, botBranchGrowth, botLeafGrowth e botFlowerGrowth sono quattro sviluppi indipendenti tra 0 e 1. botBranching, botLeaves e botBloom regolano le quantità. botBranchDepth aggiunge fino a tre ordini di rametti. botBloomDelay ritarda la fioritura.',
+   'Ogni organo ha inclinazione Direction da −1 (giù) a +1 (su), Azimuth da −180° a +180° e Variation casuale riproducibile con il seme. Zero conserva la posa originale. Le tracce di azimut accettano il giro continuo (mode cycle) nei due sensi. stemBend curva il fusto da −3 a +3. botBranchBend, botLeafBend e botFlowerBend curvano rami, foglie e petali.',
+   'botStemLength/Width e botBranchLength/Width moltiplicano lunghezza e spessore di fusto e rami. botLeafSize e botLeafWidth regolano dimensione e larghezza delle foglie. botFlowerSize e botFlowerDepth regolano dimensione e profondità della corolla. Questi moltiplicatori vanno da 0,05 a 6 e valgono 1 nella forma originale. Ogni parametro ha una traccia animabile.'
   ],particles?[
    'Unico nucleo Pathfinder: deforma la stessa materia, non sostituire con altri effetti. La posa corrente e i colori vanno conservati salvo richiesta.',
    'pMotionSoftness distende accelerazioni e filtra armoniche rapide. pFollow sfalsa le fibre. speed cambia durata effettiva=duration/speed.',

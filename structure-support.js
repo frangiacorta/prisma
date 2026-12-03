@@ -1,7 +1,7 @@
-import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalActive,botanicalAges,botanicalMotion} from './botanical-model.js?v=1d44264ea5e3';
-import {MAX_COLORS} from './studio-model.js?v=1d44264ea5e3';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=1d44264ea5e3';
-import {usesBotanicalWeb} from './surface-web-model.js?v=1d44264ea5e3';
+import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalActive,botanicalAges,botanicalMotion} from './botanical-model.js?v=22d775812d2d';
+import {MAX_COLORS} from './studio-model.js?v=22d775812d2d';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=22d775812d2d';
+import {usesBotanicalWeb} from './surface-web-model.js?v=22d775812d2d';
 
 // Return only missing inputs, so applying a suggestion preserves an artist's
 // existing strengths, lights and colour choices.
@@ -34,13 +34,23 @@ export function structureSupport(s,key){
   const ages=botanicalAges(s);
   const grows=k=>ages[BOTANICAL_GROWTH_KEYS.indexOf(k)]>0||on(k);
   const growthInput=(k,available=grows(k))=>require(available,k,.75,BOTANICAL_META[k][0]);
-  if(key==='botLeaves')growthInput('botLeafGrowth');
-  if(['botBloom','botFlowerSize','botBloomDelay'].includes(key)){
+  if(key==='botLeaves'||key.startsWith('botLeaf')){
+   growthInput('botLeafGrowth');
+   if(key!=='botLeaves')require(on('botLeaves'),'botLeaves',.45,BOTANICAL_META.botLeaves[0]);
+  }
+  if(key.startsWith('botBloom')||key.startsWith('botFlower')){
    growthInput('botFlowerGrowth');
    if(key!=='botBloom')require(on('botBloom'),'botBloom',.8,BOTANICAL_META.botBloom[0]);
   }
-  if(key==='botBranching'||key==='botSpread')growthInput('botBranchGrowth',BOTANICAL_GROWTH_KEYS.slice(1).some(grows));
-  if(key==='botShoots'||key==='botAttach')growthInput('botGrowth',botanical());
+  if(key==='botBranchWidth'){
+   growthInput('botBranchGrowth');
+   require(on('botBranching'),'botBranching',.65,BOTANICAL_META.botBranching[0]);
+  }else if(key.startsWith('botBranch')||key==='botSpread'){
+   growthInput('botBranchGrowth',BOTANICAL_GROWTH_KEYS.slice(1).some(grows));
+   if(key==='botBranchDepth')require(on('botBranching'),'botBranching',.65,BOTANICAL_META.botBranching[0]);
+  }
+  if(key==='botStemWidth')growthInput('botGrowth');
+  else if(key.startsWith('botStem')||key==='botShoots'||key==='botAttach')growthInput('botGrowth',botanical());
  }
  if(veil){
   require(on('veilAmount')||s.pLiving===4,'veilAmount',.65,'Trasformazione in veli');

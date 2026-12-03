@@ -1,10 +1,10 @@
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=1d44264ea5e3';
+import {BOTANICAL_GROWTH_KEYS,BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=22d775812d2d';
 
 // The stored value is unchanged. Only controls that express a fraction of a
 // whole use the percentage conversion. A small range alone proves nothing.
 const percentages=new Set([
  'transparency','hollow','thinShell','fullness','sceneGrains','pOpacity','pTrailOpacity','pThreadOpacity',
- 'pTrailLength','pPause','pFill','pTrailFork','petalCoverage',...BOTANICAL_GROWTH_KEYS,'botLeaves','botBloom',
+ 'pTrailLength','pPause','pFill','pTrailFork','petalCoverage',...BOTANICAL_GROWTH_KEYS,'botBranching','botLeaves','botBloom',
  'finishRgbMix','finishMosaicMix','finishGlassMix','finishGlitchMix','finishWarpMix','finishScanMix',
  'finishFeedbackMix','finishEdgeMix','finishGlyphMix','finishPaletteMap'
 ]);
@@ -12,8 +12,9 @@ const degrees=new Set([
  'orbit','rotateX','rotateY','rotateZ','gradientAngle','textureAngle','anisotropyAngle','environmentAngle',
  'lightAngle','light2Angle','lightHeight','light2Height','bgAngle','petalPhase',
  'finishRgbAngle','finishGlitchAngle','finishScanAngle','finishGlassAngle','finishFeedbackAngle',
- 'finishGlyphRotation','dynWindAngle'
+ 'finishGlyphRotation','dynWindAngle','botStemAzimuth','botBranchAzimuth','botLeafAzimuth','botFlowerAzimuth'
 ]);
+const multipliers=new Set(['speed',...BOTANICAL_SCALE_KEYS]);
 const pixels=new Set([
  'finishRgbR','finishRgbG','finishRgbB','finishCellX','finishCellY','finishGlitchAmount','finishGlitchBand',
  'finishGlitchSplit','finishGlitchWidth','finishGlyphCell','finishGlyphRadius',
@@ -32,7 +33,7 @@ export function parameterUnits(key,range){
  const fraction=percentages.has(key)&&range[1]>=0&&range[2]<=1;
  const suffix=range[0].match(namedUnit);
  const unit=fraction?'%':suffix?.[1]||suffix?.[2]||(degrees.has(key)?'°':pixels.has(key)?'px':
-  key==='duration'?'s':key==='speed'?'×':'');
+  key==='duration'?'s':multipliers.has(key)?'×':'');
  const multiplier=fraction?100:1;
  const axisUnit=offset=>offset&&fraction?'pp':unit;
  function format(value,{offset=false,digits=4}={}){

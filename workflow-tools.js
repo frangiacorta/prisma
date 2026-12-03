@@ -1,14 +1,14 @@
-import {organizeWorkspace} from './workspace-layout.js?v=1d44264ea5e3';
-import {mountPresetLibrary} from './preset-library.js?v=1d44264ea5e3';
-import {newCreation,material} from './creative-model.js?v=1d44264ea5e3';
-import {addHelp} from './inspector-ui.js?v=1d44264ea5e3';
-import {META,MOODS} from './model.js?v=1d44264ea5e3';
-import {automationEditor} from './automation-editor.js?v=1d44264ea5e3';
-import {motionParameterRange} from './motion-keyframes.js?v=1d44264ea5e3';
-import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=1d44264ea5e3';
-import {pathValue} from './panels.js?v=1d44264ea5e3';
-import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=1d44264ea5e3';
-import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=1d44264ea5e3';
+import {organizeWorkspace} from './workspace-layout.js?v=22d775812d2d';
+import {mountPresetLibrary} from './preset-library.js?v=22d775812d2d';
+import {newCreation,material} from './creative-model.js?v=22d775812d2d';
+import {addHelp} from './inspector-ui.js?v=22d775812d2d';
+import {META,MOODS} from './model.js?v=22d775812d2d';
+import {automationEditor} from './automation-editor.js?v=22d775812d2d';
+import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=22d775812d2d';
+import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=22d775812d2d';
+import {pathValue} from './panels.js?v=22d775812d2d';
+import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=22d775812d2d';
+import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=22d775812d2d';
 const get=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 const put=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
 export function mountWorkflowTools(api){
@@ -93,7 +93,7 @@ export function mountWorkflowTools(api){
     }
     if(path.endsWith('.mode')){
      for(const n of row.childNodes)if(n.nodeType===3)n.textContent='Tipo di automazione';
-     for(const o of e.options)o.textContent=o.value==='points'?'Curva libera':o.value==='wave'?'Oscillatore LFO':request.path.endsWith('.orbit')||/rotate/.test(request.path)?'Giro continuo':'Scorrimento continuo';
+     for(const o of e.options)o.textContent=o.value==='points'?'Curva libera':o.value==='wave'?'Oscillatore LFO':isMotionAngle(key)?'Giro continuo':'Scorrimento continuo';
      if(range){
       e.add(new Option('Sequenza a passi','steps'));if(stepsActive)e.value='steps';
       e.removeAttribute('data-path-select');

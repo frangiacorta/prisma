@@ -1,10 +1,10 @@
 // Optical density comes from the actual microflowers. Four channels record
 // their birth times, so petals still to come do not shade the first buds.
 const width=40,height=48,depth=40;
-export function flowerDensity(organs){
+export function flowerDensity(organs,forks,visibleOrder=0){
  const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
  for(let i=0;i<organs.length;i+=16){
-  if(organs[i+12]<.5||organs[i+12]>=1.5)continue;
+  if(organs[i+12]<.5||organs[i+12]>=1.5||(forks&&forks[i/4+3]>visibleOrder))continue;
   for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],organs[i+k]);hi[k]=Math.max(hi[k],organs[i+k]);}
  }
  const dimensions=[width,height,depth];
@@ -13,7 +13,7 @@ export function flowerDensity(organs){
  const first=lo.map((v,k)=>v-1.5*cell[k]);
  const volume=cell[0]*cell[1]*cell[2],density=new Float32Array(width*height*depth*4);
  for(let i=0;i<organs.length;i+=16){
-  if(organs[i+12]<.5||organs[i+12]>=1.5)continue;
+  if(organs[i+12]<.5||organs[i+12]>=1.5||(forks&&forks[i/4+3]>visibleOrder))continue;
   const x=(organs[i]-first[0])/cell[0],y=(organs[i+1]-first[1])/cell[1],z=(organs[i+2]-first[2])/cell[2];
   const ix=Math.floor(x),iy=Math.floor(y),iz=Math.floor(z);
   const cohort=Math.max(0,Math.min(3,Math.floor((organs[i+3]-.30)*5.5)));
@@ -113,7 +113,7 @@ void petalHit(vec3 p,vec3 ray,vec3 center,mat3 axes,vec3 radii,float material,fl
   nearest=t;normal=normalize(axes*((q+t*d)/radii));surface=material;
  }
 }
-void corolla(vec3 p,vec3 ray,float shapeSeed,float openness,float pixel,
+void corolla(vec3 p,vec3 ray,float shapeSeed,float openness,float bend,float pixel,
  out vec3 normal,out float surface,out float silhouette){
  float nearest=-40.;normal=vec3(0,0,1);surface=1.;silhouette=0.;
  float type=bloomHash(shapeSeed+6.),turn=6.2831853*shapeSeed;
@@ -126,7 +126,7 @@ void corolla(vec3 p,vec3 ray,float shapeSeed,float openness,float pixel,
   float id=float(j)+shapeSeed*19.,f=bloomHash(id+1.),g=bloomHash(id+3.);
   float theta=turn+6.2831853*(float(j)+.22*(f-.5))/float(count);
   vec3 radial=vec3(cos(theta),sin(theta),0),side=vec3(-radial.y,radial.x,0);
-  float angle=cup*(.71+.62*g);vec3 pole=vec3(0,0,1);
+  float angle=clamp(cup*(.71+.62*g)-.70*bend,.05,2.4);vec3 pole=vec3(0,0,1);
   vec3 along=sin(angle)*radial+cos(angle)*pole;
   vec3 crosswise=normalize(side+(.14*(f-.5))*pole);
   vec3 face=normalize(cross(along,crosswise));crosswise=cross(face,along);
@@ -135,7 +135,7 @@ void corolla(vec3 p,vec3 ray,float shapeSeed,float openness,float pixel,
   vec3 petalBase=.10*pole+.10*radial,center=petalBase+along*(len*.72);
   petalHit(p,ray,center,mat3(crosswise,along,face),vec3(wide,len,.045+.04*g),1.+.18*f,pixel,nearest,normal,surface,silhouette);
   // The distal section folds outward, giving a real lip in side view.
-  float curl=angle+.32+.26*f;
+  float curl=angle+.32+.26*f-bend*1.15;
   vec3 lip=sin(curl)*radial+cos(curl)*pole,lipFace=normalize(cross(lip,side));
   petalHit(p,ray,center+along*(len*.56)+lip*(len*.27),mat3(side,lip,lipFace),
    vec3(wide*.80,len*.47,.041),1.22+.12*g,pixel,nearest,normal,surface,silhouette);

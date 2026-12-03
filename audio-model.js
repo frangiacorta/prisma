@@ -1,6 +1,6 @@
-import {WEAVE_TRACKS} from './structure-model.js?v=1d44264ea5e3';
-import {META} from './model.js?v=1d44264ea5e3';
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=1d44264ea5e3';
+import {WEAVE_TRACKS} from './structure-model.js?v=22d775812d2d';
+import {META} from './model.js?v=22d775812d2d';
+import {BOTANICAL_META} from './botanical-model.js?v=22d775812d2d';
 
 export const AUDIO_BANDS = {all:'Volume',low:'Bassi',mid:'Medi',high:'Alti',peak:'Picchi',onset:'Impulsi',brightness:'Brillantezza',texture:'Rumorosità',beat:'Ritmo'};
 export const AUDIO_META = {
@@ -16,7 +16,7 @@ const shared={
  'Dimensioni e deformazione':['scale','stretchX','stretchY','stretchZ','deform','twist','waves'],
  'Veli':['veilAmount','pVeilStyle','pVeilSpread','pVeilTwist','pVeilRipple','pVeilOpacity','pVeilEdge','pVeilBreath','pVeilFlow'],
  'Reticolo di fibre':WEAVE_TRACKS.filter(k=>k!=='structWeaveCupLight'),
- 'Crescita botanica':[...BOTANICAL_GROWTH_KEYS,'botBranching','botSpread','botLeaves','botBloom','botBloomDelay','botFlowerSize'],
+ 'Crescita botanica':[...Object.keys(BOTANICAL_META),'stemRadius','stemBend'],
  'Luce e materia':['fiberPile','fiberLength','fiberGrowth','lightWrap','pSelfShadow','structWeaveCupLight','glow','emission','roughness','iridescence','gradientOffset','metal','transparency']
 };
 export const audioTargetGroups=engine=>engine==='particles'?{
@@ -25,7 +25,7 @@ export const audioTargetGroups=engine=>engine==='particles'?{
  'Moto · tentacoli e warp':['pTentacle','pTentacleLength','pTentacleCurl','pTentacleWave','pSpaceWarp','pWarpScale','pWarpTwist','pWarp'],
  'Moto · forze e vitalità':['pAttract','pRepel','pMagnet','pRadius','pField','pLife','pBreath','pSignal','pPropagation'],
  'Nucleo e fibre':['pOpening','pThickness','pFill','pOrganic','pFrequency','pClumps','pLobeDepth','pSize','pSizeVar','pOpacity','pSoftness','pTrailWidth','pTrailLength','pTrailOpacity','pTrailPersistence','pTrailCoherence','pFiberSheen'],...shared
-}:{...shared,'Crescita e radici':['petalAmount','petalOpen','petalCurl','petalInflate','petalGrowth','petalWander','petalCoil','petalReentry','petalDisorder','stemBend','bendX','bendY']};
+}:{...shared,'Crescita e radici':['petalAmount','petalOpen','petalCurl','petalInflate','petalGrowth','petalWander','petalCoil','petalReentry','petalDisorder','bendX','bendY']};
 export const audioTargets=engine=>[...new Set(Object.values(audioTargetGroups(engine)).flat())].filter(k=>META[k]);
 const allowed=new Set([...audioTargets('particles'),...audioTargets('solid')]);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -80,7 +80,8 @@ export function audioPreviewState(state,bands) {
   for(const [key,delta] of Object.entries(changes)) {
     const [,min,max]=META[key];
     if(!Number.isFinite(state[key]))continue;
-    const value=clamp(state[key]+delta,min,max);
+    const raw=clamp(state[key]+delta,min,max);
+    const value=key==='botBranchDepth'||key==='botShoots'?Math.round(raw):raw;
     if(value!==state[key]){result[key]=value;changed=true;}
   }
   return changed?result:state;

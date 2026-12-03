@@ -1,6 +1,6 @@
-import {supportsManualFields as usesParticleSurface} from './living-composition.js?v=1d44264ea5e3';
-import {MAX_FORCE_PATHS,PATH_META,pathValue,newForcePath,samplePath,ellipseKnots} from './particle-paths.js?v=1d44264ea5e3';
-import {screenToForce,forceToScreen} from './particle-forces.js?v=1d44264ea5e3';
+import {supportsManualFields as usesParticleSurface} from './living-composition.js?v=22d775812d2d';
+import {MAX_FORCE_PATHS,PATH_META,pathValue,newForcePath,samplePath,ellipseKnots} from './particle-paths.js?v=22d775812d2d';
+import {screenToForce,forceToScreen} from './particle-forces.js?v=22d775812d2d';
 
 export function mountParticlePaths({canvas,board,getState,getMode,setMode,remember,mark,renderControls,showTab,toast}){
  const overlay=document.querySelector('#guide-handles'),controls=document.querySelector('#controls');

@@ -1,15 +1,15 @@
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=1d44264ea5e3';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=1d44264ea5e3';
-import {AUDIO_HELP} from './audio-model.js?v=1d44264ea5e3';
-import {EXTRA_HELP} from './control-help-extra.js?v=1d44264ea5e3';
-import {FRACTAL_HELP} from './fractal-form.js?v=1d44264ea5e3';
-import {CELLULAR_HELP} from './cellular-form.js?v=1d44264ea5e3';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=1d44264ea5e3';
-import {livingWeights} from './living-composition.js?v=1d44264ea5e3';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=1d44264ea5e3';
-import {trailLightCompensation} from './particle-model.js?v=1d44264ea5e3';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=1d44264ea5e3';
-import {META} from './model.js?v=1d44264ea5e3';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=22d775812d2d';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=22d775812d2d';
+import {AUDIO_HELP} from './audio-model.js?v=22d775812d2d';
+import {EXTRA_HELP} from './control-help-extra.js?v=22d775812d2d';
+import {FRACTAL_HELP} from './fractal-form.js?v=22d775812d2d';
+import {CELLULAR_HELP} from './cellular-form.js?v=22d775812d2d';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=22d775812d2d';
+import {livingWeights} from './living-composition.js?v=22d775812d2d';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=22d775812d2d';
+import {trailLightCompensation} from './particle-model.js?v=22d775812d2d';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=22d775812d2d';
+import {META} from './model.js?v=22d775812d2d';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  ...BOTANICAL_HELP,
@@ -523,6 +523,9 @@ export function conditionActivation(s,key,condition=controlCondition(s,key)){
  return null;
 }
 export function controlHelp(key,engine,state){
+ if(key==='stemBend'&&state&&hasBotanicalGrowth(state))return 'Piega il fusto in due sensi opposti. Zero conserva il profilo originale. Oltre ±1 l’arco si accentua fino a ±3. Azimut dello stelo orienta il piano di piega.';
+ if(key==='stemRadius'&&state&&hasBotanicalGrowth(state))return 'Regola insieme il diametro del fusto e dei rami. Per modificarli individualmente usa Spessore dello stelo principale o Spessore dei rami.';
+ if(key==='structWeaveReach'&&state&&hasBotanicalGrowth(state))return 'Ridimensiona la pianta intera e gli steli del reticolo. Lunghezza dello stelo e Lunghezza dei rami regolano le proporzioni dei singoli elementi.';
  if(key==='edge'&&state&&hasBotanicalGrowth(state))return 'Sfuma il contorno degli steli, delle foglie e dei fiori.';
  if(key==='roundness'&&state&&hasBotanicalGrowth(state))return 'Rende più squadrata la sezione trasversale della chioma. Quando il supporto è visibile, la squadratura agisce anche sul suo profilo.';
  if(key==='focusBlur')return 'Regola quanto si ammorbidiscono i dettagli davanti e dietro il piano di fuoco.';

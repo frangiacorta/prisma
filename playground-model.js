@@ -1,16 +1,16 @@
 // Project-only data: never retain devices, canvases or a nested performance.
-import {META,GROUPS} from './model.js?v=1d44264ea5e3';
-import {cloudBody,grainMix} from './body-layers.js?v=1d44264ea5e3';
-import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=1d44264ea5e3';
-import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=1d44264ea5e3';
-import {migrateFiberMaterial} from './fiber-material.js?v=1d44264ea5e3';
-import {LIGHT_META,TRACK_META,syncMaterialControl} from './studio-model.js?v=1d44264ea5e3';
-import {FORCE_META} from './particle-forces.js?v=1d44264ea5e3';
-import {PATH_META} from './particle-paths.js?v=1d44264ea5e3';
-import {normalizeFlow} from './flow-model.js?v=1d44264ea5e3';
-import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=1d44264ea5e3';
-import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=1d44264ea5e3';
-export {normalizeBinding,bindingName} from './playground-mapping.js?v=1d44264ea5e3';
+import {META,GROUPS} from './model.js?v=22d775812d2d';
+import {cloudBody,grainMix} from './body-layers.js?v=22d775812d2d';
+import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=22d775812d2d';
+import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=22d775812d2d';
+import {migrateFiberMaterial} from './fiber-material.js?v=22d775812d2d';
+import {LIGHT_META,TRACK_META,syncMaterialControl} from './studio-model.js?v=22d775812d2d';
+import {FORCE_META} from './particle-forces.js?v=22d775812d2d';
+import {PATH_META} from './particle-paths.js?v=22d775812d2d';
+import {normalizeFlow} from './flow-model.js?v=22d775812d2d';
+import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=22d775812d2d';
+import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=22d775812d2d';
+export {normalizeBinding,bindingName} from './playground-mapping.js?v=22d775812d2d';
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const number=(x,f,a,b)=>Number.isFinite(x)?clamp(x,a,b):f;
 const label=(x,f='',n=80)=>typeof x==='string'?x.replace(/[\x00-\x1f<>]/g,'').slice(0,n):f;

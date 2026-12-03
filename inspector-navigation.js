@@ -1,6 +1,6 @@
-import {PANEL_GUIDES} from './workspace-layout.js?v=1d44264ea5e3';
-import {hasBotanicalGrowth} from './botanical-model.js?v=1d44264ea5e3';
-import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=1d44264ea5e3';
+import {PANEL_GUIDES} from './workspace-layout.js?v=22d775812d2d';
+import {hasBotanicalGrowth} from './botanical-model.js?v=22d775812d2d';
+import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=22d775812d2d';
 // Navigation only: the creation and its renderer are never changed here.
 export const NAV_GROUPS=[
  {id:'shape',label:'Forma',tabs:[['shape','Forma','shape']]},
@@ -77,7 +77,6 @@ export function organizeSections(root,tab,state={}){
    root.prepend(plant);plant.id='shape-botanical';
    const development=plant.querySelector('[data-param="botGrowth"]')?.closest('details');
    if(development)development.dataset.defaultOpen='true';
-   nest(plant,['Dimensioni degli steli']);
    const support=base?.querySelector('[data-base-form]')?.closest('details');
    if(support)rename(support,'Forma di supporto');
   }

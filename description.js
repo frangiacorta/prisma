@@ -1,9 +1,10 @@
-import {META,MOODS,GROUPS} from './model.js?v=1d44264ea5e3';
-import {BASE_FORMS} from './base-forms.js?v=1d44264ea5e3';
-import {particleSphere} from './particle-model.js?v=1d44264ea5e3';
-import {PATH_META} from './particle-paths.js?v=1d44264ea5e3';
-import {newLight,MAX_LIGHTS,MAX_COLORS,LIGHT_META,LIGHT_TYPES,MATERIAL_STYLES,SHAPE_TRACKS,TRACK_META,track,TEXTURE_STYLES,syncMaterialControl} from './studio-model.js?v=1d44264ea5e3';
-import {material,sculpt,motionPreset,upgrade,SCULPT_EXAMPLES,MOTION_PRESETS,textureStyle} from './creative-model.js?v=1d44264ea5e3';
+import {META,MOODS,GROUPS} from './model.js?v=22d775812d2d';
+import {isBotanicalAzimuth} from './motion-keyframes.js?v=22d775812d2d';
+import {BASE_FORMS} from './base-forms.js?v=22d775812d2d';
+import {particleSphere} from './particle-model.js?v=22d775812d2d';
+import {PATH_META} from './particle-paths.js?v=22d775812d2d';
+import {newLight,MAX_LIGHTS,MAX_COLORS,LIGHT_META,LIGHT_TYPES,MATERIAL_STYLES,SHAPE_TRACKS,TRACK_META,track,TEXTURE_STYLES,syncMaterialControl} from './studio-model.js?v=22d775812d2d';
+import {material,sculpt,motionPreset,upgrade,SCULPT_EXAMPLES,MOTION_PRESETS,textureStyle} from './creative-model.js?v=22d775812d2d';
 
 const normalize=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').trim();
 const primitiveNames=BASE_FORMS.map(normalize);
@@ -59,7 +60,7 @@ export function applyDescriptionPlan(current,plan){
     else if(key==='phase'&&Number.isFinite(value)&&value>=0&&value<=360)values[key]=value;
     else if(key==='direction'&&(value===1||value===-1))values[key]=value;
     else if(key==='curve'&&['sine','soft','triangle'].includes(value))values[key]=value;
-    else if(key==='mode'&&(['wave'].includes(value)||(value==='cycle'&&/^(rotate[XYZ]|gradientOffset|colorWavePhase|petalPhase|petalFlowPhase|petalOrbitPhase|filPhase|loopPhase|structFlowPhase)$/.test(o.key))))values[key]=value;
+    else if(key==='mode'&&(value==='wave'||value==='cycle'&&(isBotanicalAzimuth(o.key)||/^(rotate[XYZ]|gradientOffset|colorWavePhase|petalPhase|petalFlowPhase|petalOrbitPhase|filPhase|loopPhase|structFlowPhase)$/.test(o.key))))values[key]=value;
     else throw Error('Proprietà del movimento non valida');
    }upgrade(s);s.motions[o.key]={...(s.motions[o.key]||track()),...values};notes.push('Movimento: '+TRACK_META[o.key][0]);
   }

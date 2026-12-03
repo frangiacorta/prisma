@@ -1,5 +1,5 @@
-import {botanicalVertex,bindBotanicalPose} from './botanical-renderer.js?v=1d44264ea5e3';
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=1d44264ea5e3';
+import {botanicalVertex,bindBotanicalPose} from './botanical-renderer.js?v=22d775812d2d';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=22d775812d2d';
 
 const fragment=`#version 300 es
 precision mediump float;
@@ -7,26 +7,30 @@ out vec4 color;
 void main(){color=vec4(0.);}`;
 
 const recordSize=16;
-function representativeRecords(graph,wanted){
+function representativeRecords(graph,wanted,depth){
  const stems=[],organs=[];
  for(let offset=0;offset<graph.stems.length;offset+=recordSize){
+  if(graph.stemForks&&graph.stemForks[offset/4+3]>depth)continue;
   if(graph.stems[offset+8]>=.0012)stems.push(offset);
  }
  for(let offset=0;offset<graph.organs.length;offset+=recordSize){
+  if(graph.organForks&&graph.organForks[offset/4+3]>depth)continue;
   if(graph.organs[offset+12]<=1.5&&graph.organs[offset+8]>=.009)organs.push(offset);
  }
- const count=Math.max(1,wanted),data=new Float32Array(count*recordSize);
+ const count=Math.max(1,wanted),data=new Float32Array(count*recordSize),forks=new Float32Array(count*4);
  const stemCount=Math.min(stems.length,Math.max(1,Math.round(count*.76)));
- const copy=(source,offsets,n,out)=>{
+ const copy=(source,sourceForks,offsets,n,out)=>{
   if(!offsets.length)return;
   for(let i=0;i<n;i++){
    const offset=offsets[Math.min(offsets.length-1,Math.floor((i+.5)*offsets.length/n))];
    data.set(source.subarray(offset,offset+recordSize),(i+out)*recordSize);
+   if(sourceForks)forks.set(sourceForks.subarray(offset/4,offset/4+4),(i+out)*4);
   }
  };
- copy(graph.stems,stems,stemCount,0);
- copy(organs.length?graph.organs:graph.stems,organs.length?organs:stems,count-stemCount,stemCount);
- return data;
+ copy(graph.stems,graph.stemForks,stems,stemCount,0);
+ if(organs.length)copy(graph.organs,graph.organForks,organs,count-stemCount,stemCount);
+ else copy(graph.stems,graph.stemForks,stems,count-stemCount,stemCount);
+ return {data,forks};
 }
 
 export class BotanicalWebAnchors{
@@ -35,24 +39,29 @@ export class BotanicalWebAnchors{
   const gl=this.gl;
   this.ownsProgram=!program;
   this.program=program||owner.program(botanicalVertex(common,{anchors:true}),fragment,['point','pigment']);
-  this.vao=gl.createVertexArray();this.records=gl.createBuffer();
+  this.vao=gl.createVertexArray();this.records=gl.createBuffer();this.forks=gl.createBuffer();
   this.feedback=gl.createTransformFeedback();this.output=gl.createBuffer();
   this.texture=gl.createTexture();
  }
- configure(graph,seed,shoots,wanted){
+ configure(graph,seed,shoots,wanted,depth=0){
   const samples=Math.ceil(wanted/shoots);
-  const key=`${seed}/${shoots}/${samples}`;
+  const orders=Math.min(3,Math.max(0,Math.round(depth)));
+  const key=`${seed}/${shoots}/${samples}/${orders}`;
   if(key===this.key)return;
   const gl=this.gl;
   this.count=samples*shoots;
   gl.bindVertexArray(this.vao);
+  const selected=representativeRecords(graph,samples,orders);
   gl.bindBuffer(gl.ARRAY_BUFFER,this.records);
-  gl.bufferData(gl.ARRAY_BUFFER,representativeRecords(graph,samples),gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER,selected.data,gl.STATIC_DRAW);
   for(let i=0;i<4;i++){
    gl.enableVertexAttribArray(i);
    gl.vertexAttribPointer(i,4,gl.FLOAT,false,recordSize*4,i*16);
    gl.vertexAttribDivisor(i,shoots);
   }
+  gl.bindBuffer(gl.ARRAY_BUFFER,this.forks);
+  gl.bufferData(gl.ARRAY_BUFFER,selected.forks,gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(5);gl.vertexAttribPointer(5,4,gl.FLOAT,false,0,0);gl.vertexAttribDivisor(5,shoots);
   gl.disableVertexAttribArray(4);
   gl.bindVertexArray(null);
   gl.bindBuffer(gl.ARRAY_BUFFER,this.output);
@@ -68,8 +77,7 @@ export class BotanicalWebAnchors{
   const gl=this.gl,o=this.owner,p=this.program;
   let frame=state;
   if(rest){
-   frame={...state,cut:0,hole:0,structSlices:0,structRadial:0,structLayers:0,structFibres:0,
-    botBranching:1,botBloom:1,botLeaves:1,botBloomDelay:0,filWind:0};
+   frame={...state,cut:0,hole:0};
    for(const key of BOTANICAL_GROWTH_KEYS)frame[key]=1;
   }
   bindBotanicalPose(o,p,frame,phase,roots);
@@ -102,7 +110,7 @@ export class BotanicalWebAnchors{
   const gl=this.gl;
   if(this.ownsProgram){this.owner.pendingPrograms.delete(this.program);gl.deleteProgram(this.program.program);}
   gl.deleteVertexArray(this.vao);gl.deleteTransformFeedback(this.feedback);
-  for(const buffer of [this.records,this.output])gl.deleteBuffer(buffer);
+  for(const buffer of [this.records,this.forks,this.output])gl.deleteBuffer(buffer);
   gl.deleteTexture(this.texture);
  }
 }

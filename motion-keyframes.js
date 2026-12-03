@@ -1,4 +1,4 @@
-import {motionPeriod,trackPeriod} from './animation-clock.js?v=1d44264ea5e3';
+import {motionPeriod,trackPeriod} from './animation-clock.js?v=22d775812d2d';
 
 export const MAX_MOTION_POINTS = 128;
 
@@ -20,7 +20,8 @@ export function pointTurns(track,state,motionTurns){
 export const LIGHT_ORBIT_RANGE = ['Angolo dell’orbita',-180,180,1];
 export const LIGHT_PULSE_RANGE = ['Intensità della luce',0,6,.01];
 export const motionParameterRange = (key,meta) => key==='orbit'?LIGHT_ORBIT_RANGE:key==='pulse'?LIGHT_PULSE_RANGE:meta[key];
-export const isMotionAngle = key => ['rotateX','rotateY','rotateZ','orbit'].includes(key);
+export const isBotanicalAzimuth = key => /^bot(Stem|Branch|Leaf|Flower)Azimuth$/.test(key);
+export const isMotionAngle = key => ['rotateX','rotateY','rotateZ','orbit'].includes(key) || isBotanicalAzimuth(key);
 
 export function motionPointValue(key, base, offset, range) {
  const value = base + offset;

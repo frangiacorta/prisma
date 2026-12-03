@@ -1,4 +1,4 @@
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=1d44264ea5e3';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=22d775812d2d';
 
 // Public wording and search aliases share one source. State/preset keys stay stable.
 export const FIBER_TARGETS={all:'Tutta la superficie',nodes:'Solo noduli'};
@@ -9,8 +9,22 @@ export const BOTANICAL_SEARCH_ALIASES={
  botFlowerGrowth:['sviluppo dei fiori','apertura delle corolle','crescita dei boccioli'],
  botShoots:['getti','steli principali'],
  botAttach:['ancoraggio','radici'],
+ botStemLength:['altezza dello stelo','lunghezza del fusto'],
+ botStemWidth:['diametro del fusto','spessore del germoglio'],
+ botBranching:['ramificazione','numero di rami'],
+ botBranchDepth:['rami secondari','ramificare','biforcazioni','nuovi rametti'],
+ botBranchLength:['rami corti','rami lunghi'],
+ botBranchWidth:['diametro dei rami','rami sottili','rami grossi'],
  botLeaves:['densità del fogliame','numero di foglie'],
- botBloom:['densità dei fiori','numero di fiori','quantità delle corolle']
+ botBloom:['densità dei fiori','numero di fiori','quantità delle corolle'],
+ botLeafSize:['lunghezza delle foglie','grandezza delle foglie'],
+ botFlowerDepth:['altezza della corolla','spessore del fiore'],
+ ...Object.fromEntries(['Stem','Branch','Leaf','Flower'].flatMap((organ,i)=>{
+  const name=['stelo','rami','foglie','fiori'][i],key='bot'+organ;
+  return [[key+'Direction',['direzione '+name,name+' verso il basso',name+' verso l’alto']],
+   [key+'Azimuth',['rotazione '+name,'orientamento orizzontale '+name]],
+   [key+'Variation',['casualità '+name,'variazione casuale '+name]]];
+ }))
 };
 export const FORM_SEARCH_ALIASES={
  roundness:['sfera cubo morbido','squadratura della chioma'],
@@ -40,7 +54,7 @@ export function recipeKey(element){
  return '';
 }
 export const CONTROL_NAMES={
- stemRadius:'Spessore degli steli',stemBend:'Curvatura degli steli',filWind:'Oscillazione al vento',
+ stemRadius:'Spessore comune di steli e rami',stemBend:'Curvatura degli steli',structWeaveReach:'Scala della pianta e degli steli del reticolo',filWind:'Oscillazione al vento',
  fiberTarget:'Peluria · applica a',veilAmount:'Trasformazione in veli',
  structWeaveCradle:'Ragnatela',structWeaveNodes:'Noduli',structWeaveMembrane:'Membrana',structWeaveCupSize:'Diametro dei noduli e delle coppe',
  structWeaveCupLight:'Luce interna di noduli e coppe',pSelfShadow:'Ombre di contatto',
@@ -68,9 +82,15 @@ export function nameControls(root){
  }
 }
 // Explicit editorial selections. Arrays are deliberately curated, never positional.
+const basicBotanical=[
+ ...BOTANICAL_GROWTH_KEYS,'botStemLength','botStemWidth','botStemDirection','stemBend',
+ 'botBranching','botBranchDepth','botBranchLength','botBranchWidth','botBranchDirection',
+ 'botLeaves','botLeafSize','botLeafDirection','botBloom','botFlowerSize','botFlowerDirection',
+ 'structWeaveReach','stemRadius'
+];
 export const ESSENTIALS={
  solid:{
-  shape:{botanical:[...BOTANICAL_GROWTH_KEYS,'botBranching','botLeaves','botBloom','structWeaveReach','stemRadius','stemBend'],veils:['veilAmount','pVeilStyle','pVeilLayers'],base:['volume','deform'],profile:['twist','hole','cut'],shell:['structShell','structThickness'],fibre:['structWeaveCradle','structWeaveNodes','structWeaveMembrane','structWeaveCupSize','structFibres','structWeft'],layers:['structRadial','structLayers'],folds:['structCurl','structFold'],appendices:['petalAmount','petalLength','petalOpen'],filaments:['filLength','filWidth'],curves:['loopAmount','loopRadius'],fractals:['fractalAmount','fractalPower','fractalLevels','fractalFold','fractalDetail'],cells:['cellMorph','cellBubbles','cellSize','cellSpines','cellSpineLength']},
+  shape:{botanical:basicBotanical,veils:['veilAmount','pVeilStyle','pVeilLayers'],base:['volume','deform'],profile:['twist','hole','cut'],shell:['structShell','structThickness'],fibre:['structWeaveCradle','structWeaveNodes','structWeaveMembrane','structWeaveCupSize','structFibres','structWeft'],layers:['structRadial','structLayers'],folds:['structCurl','structFold'],appendices:['petalAmount','petalLength','petalOpen'],filaments:['filLength','filWidth'],curves:['loopAmount','loopRadius'],fractals:['fractalAmount','fractalPower','fractalLevels','fractalFold','fractalDetail'],cells:['cellMorph','cellBubbles','cellSize','cellSpines','cellSpineLength']},
   material:{surface:['metal','roughness','gloss','fiberPile','fiberLength'],glass:['transparency','refraction'],film:['iridescence','filmThickness'],relief:['textureDepth','textureScale'],growth:['growthAmount','growthScale'],emission:['emission'],nacre:['cellPearl','cellFilm','cellColorSpread']},
   color:{core:['structCoreDark','structCoreRadius'],gradient:['gradientAngle','gradientScale'],layers:['colorLayers'],waves:['colorWaveAmount'],glow:['glow']},
   light:{environment:['environmentPower','lightWrap','pSelfShadow','structWeaveCupLight'],source:['power','size'],motion:['environmentCycles']},

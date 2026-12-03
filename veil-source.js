@@ -1,13 +1,13 @@
-import {prepareFieldQuery,geometryRadius} from './solid-renderer.js?v=1d44264ea5e3';
-import {extractVeilSurface} from './veil-surface.js?v=1d44264ea5e3';
-import {makeVeilMesh,veilPoint} from './veil-geometry.js?v=1d44264ea5e3';
+import {prepareFieldQuery,geometryRadius} from './solid-renderer.js?v=22d775812d2d';
+import {extractVeilSurface} from './veil-surface.js?v=22d775812d2d';
+import {makeVeilMesh,veilPoint} from './veil-geometry.js?v=22d775812d2d';
 // A regular sheet atlas receives the full source surface during opening.
 // The atlas alone retains the outer profile at the completely open endpoint.
-import {STRUCTURE_FIELD_KEYS} from './structure-model.js?v=1d44264ea5e3';
-import {CELLULAR_FIELD_KEYS} from './cellular-form.js?v=1d44264ea5e3';
-import {FRACTAL_KEYS} from './fractal-form.js?v=1d44264ea5e3';
-import {GROWTH_GEOMETRY_KEYS} from './growth-material.js?v=1d44264ea5e3';
-import {bindBodyField,bodyFieldGLSL} from './body-samples.js?v=1d44264ea5e3';
+import {STRUCTURE_FIELD_KEYS} from './structure-model.js?v=22d775812d2d';
+import {CELLULAR_FIELD_KEYS} from './cellular-form.js?v=22d775812d2d';
+import {FRACTAL_KEYS} from './fractal-form.js?v=22d775812d2d';
+import {GROWTH_GEOMETRY_KEYS} from './growth-material.js?v=22d775812d2d';
+import {bindBodyField,bodyFieldGLSL} from './body-samples.js?v=22d775812d2d';
 export const VEIL_SOURCE_KEYS=['baseForm','forcePoints','forcePaths','bodyForces',...STRUCTURE_FIELD_KEYS,...CELLULAR_FIELD_KEYS,...FRACTAL_KEYS,...GROWTH_GEOMETRY_KEYS,'seed','renderVersion','deform','asymmetry','twist','waves','waveScale','hole','holeX','holeY','holeShape','holeAspect','cut','cutX','cutY','cutAspect','rimRound','roundness','taper','bendX','bendY','lobeAmount','lobes','pinch','petalAmount','petalCount','petalOpen','petalCurl','petalLength','petalWidth','petalInflate','petalSharp','petalCoverage','petalRows','petalPhase','petalBlend','petalRoot','petalRandom','petalGrowth','petalWander','petalCoil','petalReentry','petalKnots','petalRidges','petalDisorder','petalDirectionSpread','petalWeave','petalWeaveTurns','petalFlow','petalFlowPhase','petalOrbitPhase','petalCollision','petalSphereCollision','petalContactGap','petalContactStiffness','petalContactPasses','stemAmount','stemRadius','stemBend'];
 const TAU=Math.PI*2;
 const localState=s=>({...s,scale:1,volume:1,stretchX:1,stretchY:1,stretchZ:1,positionX:0,positionY:0,rotateX:0,rotateY:0,rotateZ:0});

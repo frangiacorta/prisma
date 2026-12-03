@@ -1,9 +1,9 @@
-import {organizeSections} from './inspector-navigation.js?v=1d44264ea5e3';
-import {hasBotanicalGrowth} from './botanical-model.js?v=1d44264ea5e3';
-import {VEIL_GROUPS} from './veil-model.js?v=1d44264ea5e3';
-import {clockStatus} from './animation-clock.js?v=1d44264ea5e3';
-import {hasMotionPoints} from './motion-keyframes.js?v=1d44264ea5e3';
-import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=1d44264ea5e3';
+import {organizeSections} from './inspector-navigation.js?v=22d775812d2d';
+import {BOTANICAL_GROUPS,hasBotanicalGrowth} from './botanical-model.js?v=22d775812d2d';
+import {VEIL_GROUPS} from './veil-model.js?v=22d775812d2d';
+import {clockStatus} from './animation-clock.js?v=22d775812d2d';
+import {hasMotionPoints} from './motion-keyframes.js?v=22d775812d2d';
+import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=22d775812d2d';
 export const WORK_TABS=[['shape','Forma'],['material','Materiale'],['color','Colori'],['light','Luci'],['background','Scena'],['photo','Filtri'],['motion','Movimento'],['library','Preset']];
 const html=s=>{const d=document.createElement('div');d.innerHTML=s;return d;};
 const section=(title,id)=>{const d=document.createElement('details');d.className='control-details';if(id)d.id=id;const h=document.createElement('summary');h.textContent=title;d.append(h);return d;};
@@ -13,6 +13,39 @@ const rowFor=e=>e.closest('.control-with-help')||e.closest('.param,.field,.check
 export function stripEmpty(root){for(const d of [...root.querySelectorAll('details')].reverse())if(!d.querySelector('input,select,button:not(.parameter-info):not([data-help-text]),details,output')&&!d.querySelector('canvas,video'))d.remove();}
 const isParticle=s=>s.engine==='particles'||s.pLiving>0;
 const labelFor=(key,fallback)=>CONTROL_NAMES[key]||fallback||key;
+const botanicalTrackGroup=new Map(Object.entries(BOTANICAL_GROUPS).flatMap(([name,keys])=>keys.map(key=>[key,name])));
+function listMotionTracks(list,tracks,state){
+ const add=document.createElement('select');
+ add.id='add-animation';add.setAttribute('aria-label','Aggiungi animazione');
+ add.add(new Option('Aggiungi animazione…',''));
+ const activeGroups=new Map(),optionGroups=new Map(),plant=hasBotanicalGrowth(state);
+ for(const [path,track] of tracks){
+  const [scope,key,field]=path.split('.');
+  const group=scope==='motions'&&(plant||key.startsWith('bot'))&&botanicalTrackGroup.get(key);
+  const name=labelFor(key,track.querySelector('summary').textContent);
+  const option=new Option(name,path);
+  if(group){
+   if(!optionGroups.has(group)){
+    const options=document.createElement('optgroup');options.label='Botanica · '+group;
+    optionGroups.set(group,options);add.append(options);
+   }
+   optionGroups.get(group).append(option);
+  }else add.append(option);
+  const value=scope==='motions'?state.motions?.[key]:state.lights.find(l=>String(l.id)===key)?.[field];
+  if(!value?.enabled)continue;
+  const button=document.createElement('button');
+  button.className='animation-link';button.dataset.animatePath=path;
+  button.textContent=name+' · '+(hasMotionPoints(value)?`${value.points.length} punti`:`${value.cycles}×`);
+  if(group){
+   if(!activeGroups.has(group)){
+    const subgroup=section('Botanica · '+group);subgroup.dataset.defaultOpen='true';
+    activeGroups.set(group,subgroup);list.append(subgroup);
+   }
+   activeGroups.get(group).append(button);
+  }else list.append(button);
+ }
+ list.append(add);
+}
 function moveRows(source,target,keys){for(const k of keys){const el=source.querySelector(`[data-param="${k}"]`);if(el&&!target.querySelector(`[data-param="${k}"]`))target.append(rowFor(el));}}
 function motionOrigin(key){
  if(/^environment/.test(key))return 'light';
@@ -94,8 +127,7 @@ export function composePanel(id,getRaw,state){
  if(id==='motion'){
   const original=html(raw('motion')),root=document.createElement('div'),time=section('Tempo del loop','motion-time'),list=section('Animazioni','animation-list'),recipes=section('Movimenti pronti','motion-recipes');time.dataset.defaultOpen='true';list.dataset.defaultOpen='true';const grainMotion=original.querySelector('[data-grain-motion-panel]');if(grainMotion)root.append(grainMotion);
   for(const e of original.querySelectorAll('[data-param],[data-check],[data-particle-select]'))if(['duration','speed','motion','pCycles','pDirection','perfectLoop'].includes(e.dataset.param||e.dataset.check||e.dataset.particleSelect))time.append(rowFor(e));
-  for(const [path,track]of tracks){const parts=path.split('.');const value=parts[0]==='motions'?state.motions?.[parts[1]]:state.lights.find(l=>String(l.id)===parts[1])?.[parts[2]];if(!value?.enabled)continue;const b=document.createElement('button');b.className='animation-link';b.dataset.animatePath=path;b.textContent=labelFor(parts[1],track.querySelector('summary').textContent)+' · '+(hasMotionPoints(value)?`${value.points.length} punti`:`${value.cycles}×`);list.append(b);}
-  const add=document.createElement('select');add.id='add-animation';add.setAttribute('aria-label','Aggiungi animazione');add.innerHTML='<option value="">Aggiungi animazione…</option>';for(const [path,t]of tracks){const o=document.createElement('option');o.value=path;o.textContent=labelFor(path.split('.')[1],t.querySelector('summary').textContent);add.append(o);}list.append(add);
+  listMotionTracks(list,tracks,state);
   const motionSections=motionGroups(raw);
   for(const e of original.querySelectorAll('[data-motion-preset],#roots-flow-loop,#roots-orbit-loop,#vary-motion'))recipes.append(e);
   const preserve=document.createElement('label');preserve.className='check';preserve.innerHTML='<input type="checkbox" data-check="keepMotionSpeed" '+(state.keepMotionSpeed!==false?'checked':'')+'> Mantieni la velocità dei moti procedurali';time.append(preserve);const status=document.createElement('p');status.className='help';status.id='motion-clock-status';status.setAttribute('role','status');status.textContent=clockStatus(state);time.append(status);const duration=document.createElement('p');duration.className='help';duration.setAttribute('role','status');duration.innerHTML='Durata video: <strong id="effective-duration">'+(state.duration/state.speed).toFixed(1)+' s</strong>';time.append(duration);const loopLabel=time.querySelector('[data-check=perfectLoop]')?.closest('label');if(loopLabel)for(const text of loopLabel.childNodes)if(text.nodeType===3)text.textContent=' Cicli interi per colori, luci e forma';if(loopLabel)loopLabel.title='Il render usa il numero intero più vicino. I valori che hai inserito restano salvati.';root.append(time);const dynamics=original.querySelector('[data-dynamics-panel]');root.append(list);const veilMotion=section('Movimento dei veli','motion-veils');moveRows(original,veilMotion,VEIL_GROUPS.motion);if(veilMotion.querySelector('input'))root.append(veilMotion);if(dynamics)root.append(dynamics);root.append(...motionSections,recipes);nameControls(root);addAnimationLinks(root,tracks,state);organizeSections(root,id);return root.innerHTML;
