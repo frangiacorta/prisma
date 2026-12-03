@@ -1,5 +1,5 @@
-import {FACTORY_MAP,FACTORY_NAME,bindingName,exportMapping,importMapping,mappingName,recordMappingEdit,renameMapping,saveMappingAs,selectMapping,unlistMapping} from './playground-mapping.js?v=1cca79b106a2';
-import {uniqueDownloadName} from './preset-files.js?v=1cca79b106a2';
+import {FACTORY_MAP,FACTORY_NAME,bindingName,exportMapping,importMapping,mappingName,recordMappingEdit,renameMapping,saveMappingAs,selectMapping,unlistMapping} from './playground-mapping.js?v=a0b2c1c168dc';
+import {uniqueDownloadName} from './preset-files.js?v=a0b2c1c168dc';
 
 function element(tag,text,className){
  const node=document.createElement(tag);

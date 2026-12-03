@@ -1,8 +1,8 @@
-import {organizeSections} from './inspector-navigation.js?v=1cca79b106a2';
-import {VEIL_GROUPS} from './veil-model.js?v=1cca79b106a2';
-import {clockStatus} from './animation-clock.js?v=1cca79b106a2';
-import {hasMotionPoints} from './motion-keyframes.js?v=1cca79b106a2';
-import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=1cca79b106a2';
+import {organizeSections} from './inspector-navigation.js?v=a0b2c1c168dc';
+import {VEIL_GROUPS} from './veil-model.js?v=a0b2c1c168dc';
+import {clockStatus} from './animation-clock.js?v=a0b2c1c168dc';
+import {hasMotionPoints} from './motion-keyframes.js?v=a0b2c1c168dc';
+import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=a0b2c1c168dc';
 export const WORK_TABS=[['shape','Forma'],['material','Materiale'],['color','Colori'],['light','Luci'],['background','Scena'],['photo','Filtri'],['motion','Movimento'],['library','Preset']];
 const html=s=>{const d=document.createElement('div');d.innerHTML=s;return d;};
 const section=(title,id)=>{const d=document.createElement('details');d.className='control-details';if(id)d.id=id;const h=document.createElement('summary');h.textContent=title;d.append(h);return d;};

@@ -1,4 +1,5 @@
-import {axisValue,catchesValue,normalizeBinding} from './playground-model.js?v=1cca79b106a2';
+import {axisValue,catchesValue,normalizeBinding} from './playground-model.js?v=a0b2c1c168dc';
+import {LIVE_LFOS,mappedSequenceControl,setLfoControl,setSequenceUnit} from './playground-signals.js?v=a0b2c1c168dc';
 export class PlaygroundInputs{
  constructor(config,targets,notify=()=>{},surface=null){this.config=config;this.targets=targets;this.notify=notify;this.previous=new Map();this.picked=new Set();this.held=new Map();this.padBaseline=new Map();this.learning=null;this.closed=false;this.controller=new AbortController();const signal=this.controller.signal;
   window.addEventListener('keydown',e=>this.key(e,true),{capture:true,signal});window.addEventListener('keyup',e=>this.key(e,false),{capture:true,signal});window.addEventListener('blur',()=>this.release(),{signal});document.addEventListener('visibilitychange',()=>{if(document.hidden)this.release();},{signal});window.addEventListener('gamepaddisconnected',()=>{this.release();this.notify('Joystick scollegato');},{signal});this.poll=this.poll.bind(this);this.raf=requestAnimationFrame(this.poll);
@@ -95,6 +96,12 @@ export class PlaygroundInputs{
    if(key.startsWith('fx.')){const [,bus,effect]=key.split('.');if(snapshot.liveFx?.[bus])snapshot.liveFx[bus][effect]=held.value;}
    if(['blackout','freeze','invert','strobe'].includes(key))snapshot[key]=held.value>=.5;
    if(key==='master')snapshot.master=held.value;
+   if(key==='sequence'||key.startsWith('sequence.')||key.startsWith('step:')){
+    const control=mappedSequenceControl(snapshot.sequence,key);
+    if(control)setSequenceUnit(control.track,control.field,held.value);
+   }
+   const lfo=/^lfo\.([12])\.(enabled|rate|depth)$/.exec(key);
+   if(lfo)setLfoControl(snapshot,LIVE_LFOS[+lfo[1]-1],lfo[2],held.value);
   }
   return snapshot;
  }

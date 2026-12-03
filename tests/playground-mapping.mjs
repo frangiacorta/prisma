@@ -2,12 +2,15 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {newCreation} from '../creative-model.js';
 import {defaultPlayground,normalizePlayground} from '../playground-model.js';
-import {FACTORY_MAP,exportMapping,importMapping,renameMapping,saveMappingAs,selectMapping,unlistMapping} from '../playground-mapping.js';
+import {FACTORY_MAP,exportMapping,importMapping,installRhythmShortcuts,renameMapping,saveMappingAs,selectMapping,unlistMapping} from '../playground-mapping.js';
 
 const fresh=()=>defaultPlayground({state:newCreation(),name:'Prova',phase:0,ratio:1});
 const source=fresh(), factory=structuredClone(source.bindings);
-assert.equal(Object.keys(factory).length,34);
-assert.equal(new Set(Object.values(factory).map(b=>JSON.stringify(b.input))).size,34);
+assert.equal(Object.keys(factory).length,39);
+assert.equal(new Set(Object.values(factory).map(b=>JSON.stringify(b.input))).size,39);
+const rhythmKeys=['sequence.1.muted','sequence.2.muted','sequence.3.muted','sequence.division','sequence.depth'];
+const previous={...source,bindings:Object.fromEntries(Object.entries(factory).filter(([key])=>!rhythmKeys.includes(key)))};
+assert.deepEqual(normalizePlayground(previous).bindings,factory);
 assert.equal(source.modulations.length,2);
 assert.equal(source.lfos.sine.enabled,false);
 const original=structuredClone(source);
@@ -20,6 +23,10 @@ original.bindings.master={input:{kind:'key',code:'KeyI'},mode:'hold',pickup:fals
 const custom=normalizePlayground(original);
 assert.equal(Object.keys(custom.bindings).length,1);
 assert.equal(custom.mappingProfiles[0].bindings.master.input.code,'KeyI');
+assert.equal(installRhythmShortcuts(custom),11);
+assert.equal(custom.bindings.master.input.code,'KeyI');
+assert.equal(custom.bindings['sequence.depth'],undefined);
+assert.equal(custom.bindings['sequence.3.muted'].input.code,'KeyL');
 const name='Live · prova',saved=saveMappingAs(source,name);
 assert.equal(saved.name,name);
 const transferable=exportMapping(source);
@@ -34,7 +41,7 @@ assert(unlistMapping(destination));assert.deepEqual(destination.bindings,prior);
 assert.equal(normalizePlayground(destination).mappingProfiles.length,0);
 assert.throws(()=>importMapping(destination,{prismaMapping:1,bindings:JSON.parse('{"__proto__":{}}')}));
 assert.deepEqual(selectMapping(destination,FACTORY_MAP),true);
-console.log('PASS 34 unique factory inputs, old defaults migrate, custom and empty maps survive, mapping-only JSON round trip');
+console.log('PASS 39 unique factory inputs, old defaults migrate, custom keys survive rhythm setup, mapping-only JSON round trip');
 
 if(process.argv.includes('--ui')){
  const {chromium}=await import('playwright');

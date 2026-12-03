@@ -6,6 +6,13 @@ export const LIVE_LFOS = [
 ];
 export const LFO_RATE = [.03,4];
 export const SEQ_DIVISIONS = [1,2,4,8];
+export const RHYTHM_NAME = 'Ritmo base';
+const RHYTHM_TRACKS = [
+ {target:'fx.output.glitch', depth:.65, hits:[1,7,9,15]},
+ {target:'fx.output.mosaic', depth:.35, hits:[5,13]},
+ {target:'fx.output.edge', depth:.28, hits:[4,8,12,16]}
+];
+const SEQ_LENGTH = 16;
 const bounded=(n,f,min,max)=>Number.isFinite(n)?Math.min(max,Math.max(min,n)):f;
 
 export function normalizeLfos(raw, routes){
@@ -23,24 +30,76 @@ function connectDefault(config,spec){
  config.modulations.push({source:spec.source,target:spec.target,depth:1,rate:config.lfos[spec.source].rate});
 }
 
-export function seedLivePatches(config){
- for(const spec of LIVE_LFOS)connectDefault(config,spec);
- config.sequence.steps=[true,false,false,false,false,false,true,false,true,false,false,false,false,false,true,false];
+export function normalizeSequence(saved, isTarget){
+ const track=(raw,fallback)=>({
+  target:isTarget(raw?.target)?raw.target:fallback.target,
+  depth:bounded(raw?.depth,fallback.depth,0,1),
+  muted:raw?.muted===true,
+  steps:Array.from({length:SEQ_LENGTH},(_,i)=>raw?.steps?.[i]===true)
+ });
+ return {
+  ...track(saved,RHYTHM_TRACKS[0]),
+  enabled:saved?.enabled===true,
+  division:SEQ_DIVISIONS.includes(saved?.division)?saved.division:4,
+  tracks:RHYTHM_TRACKS.slice(1).map((fallback,i)=>track(saved?.tracks?.[i],fallback))
+ };
+}
+
+export function sequenceTracks(sequence){
+ return [sequence,...sequence.tracks];
+}
+
+export function mappedSequenceControl(sequence,key){
+ if(key==='sequence')return {track:sequence,field:'enabled'};
+ if(key==='sequence.division')return {track:sequence,field:'division'};
+ if(key==='sequence.depth')return {track:sequence,field:'depth'};
+ const legacy=/^step:([0-9]|1[0-5])$/.exec(key);
+ if(legacy)return {track:sequence.steps,field:+legacy[1]};
+ const match=/^sequence\.([1-3])\.(muted|depth|step\.([0-9]|1[0-5]))$/.exec(key);
+ if(!match)return null;
+ const track=match[1]==='1'?sequence:sequence.tracks[+match[1]-2];
+ return match[3]===undefined?{track,field:match[2]}:{track:track.steps,field:+match[3]};
+}
+
+export function sequenceUnit(track,field){
+ return field==='division'?SEQ_DIVISIONS.indexOf(track.division)/(SEQ_DIVISIONS.length-1):+track[field];
+}
+
+export function setSequenceUnit(track,field,value){
+ if(field==='division')track.division=SEQ_DIVISIONS[Math.round(value*(SEQ_DIVISIONS.length-1))];
+ else track[field]=field==='depth'?value:value>=.5;
+}
+
+export function sequenceControl(track,control){
+ if(track===0){
+  if(control==='depth')return 'sequence.depth';
+  if(typeof control==='number')return 'step:'+control;
+ }
+ return `sequence.${track+1}.${typeof control==='number'?'step.'+control:control}`;
+}
+
+export function seedLivePatches(config,enabled=false){
+ config.modulations=config.modulations.filter(route=>!config.lfos[route.source]);
+ for(const spec of LIVE_LFOS){
+  config.lfos[spec.source]={enabled,rate:spec.rate,depth:1};
+  connectDefault(config,spec);
+ }
+ config.sequence.enabled=enabled;
+ config.sequence.division=4;
+ sequenceTracks(config.sequence).forEach((track,i)=>{
+  const {hits,target,depth}=RHYTHM_TRACKS[i];
+  Object.assign(track,{target,depth,muted:false,steps:Array.from({length:SEQ_LENGTH},(_,step)=>hits.includes(step+1))});
+ });
 }
 
 export function setLfoControl(config,spec,field,value){
  const settings=config.lfos[spec.source];
  if(field==='enabled'){
   settings.enabled=value>=.5;
-  if(settings.enabled&&!config.modulations.some(route=>route.source===spec.source)){
-   connectDefault(config,spec);
-   return true;
-  }
  }else if(field==='rate'){
   settings.rate=LFO_RATE[0]+value*(LFO_RATE[1]-LFO_RATE[0]);
   for(const route of config.modulations)if(route.source===spec.source)route.rate=settings.rate;
  }else settings.depth=value;
- return false;
 }
 
 export function lfoWave(source,turns){

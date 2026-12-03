@@ -1,22 +1,22 @@
-import {FIBER_TARGETS} from './control-vocabulary.js?v=1cca79b106a2';
-import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=1cca79b106a2';
-import {PlaygroundDirector} from './playground-director.js?v=1cca79b106a2';
-import {FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,flowTiming,flowPalette} from './flow-model.js?v=1cca79b106a2';
-import {familyName,presetFamily} from './preset-families.js?v=1cca79b106a2';
-import {closeLivingSkin} from './living-panel.js?v=1cca79b106a2';
-import {PlaygroundEngine} from './playground-engine.js?v=1cca79b106a2';
-import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=1cca79b106a2';
-import {PlaygroundInputs} from './playground-inputs.js?v=1cca79b106a2';
-import {recordMappingEdit} from './playground-mapping.js?v=1cca79b106a2';
-import {drawMappingDialog} from './playground-mapping-view.js?v=1cca79b106a2';
-import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=1cca79b106a2';
-import {particleCreation} from './particle-model.js?v=1cca79b106a2';
-import {readPreset} from './preset-files.js?v=1cca79b106a2';
-import {controlHelp,controlCondition} from './control-help.js?v=1cca79b106a2';
-import {MUTATIONS} from './playground-performance.js?v=1cca79b106a2';
-import {LIVE_LFOS,LFO_RATE,SEQ_DIVISIONS,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=1cca79b106a2';
-import {FINISH_ORDER} from './finishing.js?v=1cca79b106a2';
-import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=1cca79b106a2';
+import {FIBER_TARGETS} from './control-vocabulary.js?v=a0b2c1c168dc';
+import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=a0b2c1c168dc';
+import {PlaygroundDirector} from './playground-director.js?v=a0b2c1c168dc';
+import {FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,flowTiming,flowPalette} from './flow-model.js?v=a0b2c1c168dc';
+import {familyName,presetFamily} from './preset-families.js?v=a0b2c1c168dc';
+import {closeLivingSkin} from './living-panel.js?v=a0b2c1c168dc';
+import {PlaygroundEngine} from './playground-engine.js?v=a0b2c1c168dc';
+import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=a0b2c1c168dc';
+import {PlaygroundInputs} from './playground-inputs.js?v=a0b2c1c168dc';
+import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=a0b2c1c168dc';
+import {drawMappingDialog} from './playground-mapping-view.js?v=a0b2c1c168dc';
+import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=a0b2c1c168dc';
+import {particleCreation} from './particle-model.js?v=a0b2c1c168dc';
+import {readPreset} from './preset-files.js?v=a0b2c1c168dc';
+import {controlHelp,controlCondition} from './control-help.js?v=a0b2c1c168dc';
+import {MUTATIONS} from './playground-performance.js?v=a0b2c1c168dc';
+import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=a0b2c1c168dc';
+import {FINISH_ORDER} from './finishing.js?v=a0b2c1c168dc';
+import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=a0b2c1c168dc';
 
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const button=(text,fn,cls='outline')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b;};
@@ -26,7 +26,7 @@ const numeric=(value,min,max,step,fn)=>{const n=el('input');n.type='number';n.mi
 const select=(list,value,fn)=>{const s=options(el('select'),list,value);s.onchange=()=>fn(s.value);return s;};
 
 export function mountPlayground(api){
- let fxBus='output',modBank='mix',modLink=null,outputWindow=null,directorView=false;
+ let fxBus='output',modView='lfo',renderedModConfig,outputWindow=null,directorView=false;
  const audioHost=el('div','pg-audio-player');
  let active=false,opening=false,config,engine,inputs,director,saveTimer,syncTimer,entry,activeMacro=0,targetKey='mix',focusedDeck='A';
  const controlNodes=new Map(),deckNodes={};
@@ -86,7 +86,7 @@ export function mountPlayground(api){
  const takeover=button('Riprendi il controllo',()=>{directorView=false;director?.stop();},'pg-director-takeover');takeover.hidden=true;stage.append(takeover);
  function directorUI(){if(!director)return;
   if(!!engine.directed!==director.running){
-   engine.directed=director.running;renderModulations();renderEffects();
+   engine.directed=director.running;renderEffects();
   }
   directorText.textContent=director.text||'Regia pronta';const u=director.usage;consumption.textContent=u?`${u.attempts}/${u.limit} tentativi · ${u.dayUsed}/${u.dayLimit} oggi · ${(u.inputTokens||0)+(u.outputTokens||0)} token`:'';directorButton.textContent=director.running?'Riprendi il controllo':'Regia AI';directorButton.setAttribute('aria-pressed',String(director.running));takeover.hidden=!director.running;shell.classList.toggle('pg-directed',director.running);directorLog.replaceChildren(el('summary','','Scelte della sessione'));for(const h of config?.director.history||[])directorLog.append(el('p','pg-help',h.intent));sync();}
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&director?.running)director.stop('Regia sospesa: la scheda non è visibile. Premi Regia AI per riprendere.');});
@@ -116,18 +116,18 @@ export function mountPlayground(api){
   const lfo=/^lfo\.([12])\.(enabled|rate|depth)$/.exec(key);
   if(lfo){
    const spec=LIVE_LFOS[+lfo[1]-1], field=lfo[2], settings=config.lfos[spec.source];
-   return value(()=>field==='rate'?(settings.rate-LFO_RATE[0])/(LFO_RATE[1]-LFO_RATE[0]):+settings[field],v=>{
-    if(setLfoControl(config,spec,field,v))renderModulations();
-   });
+   return value(()=>field==='rate'?(settings.rate-LFO_RATE[0])/(LFO_RATE[1]-LFO_RATE[0]):+settings[field],v=>setLfoControl(config,spec,field,v));
   }
    if(['freeze','invert','strobe'].includes(key))return value(()=>+!!config[key],v=>config[key]=v>=.5);
   if(key==='flash')return action(()=>engine.flashUntil=engine.clock+.32);
   if(key==='impact')return action(()=>engine.impactUntil=engine.clock+.34);
   if(key==='random')return action(()=>engine.mutate(config.mix<.5?'A':'B','all'));
-  if(key==='sequence')return value(()=>+config.sequence.enabled,v=>config.sequence.enabled=v>=.5);
-  if(key==='sequence.depth')return value(()=>config.sequence.depth,v=>config.sequence.depth=v);
-  if(key==='sequence.division')return value(()=>SEQ_DIVISIONS.indexOf(config.sequence.division)/3,v=>config.sequence.division=SEQ_DIVISIONS[Math.round(v*3)],SEQ_DIVISIONS.length);
-  if(/^step:(?:[0-9]|1[0-5])$/.test(key)){const step=+key.slice(5);return value(()=>+config.sequence.steps[step],v=>config.sequence.steps[step]=v>=.5);}
+  if(key.startsWith('sequence')||key.startsWith('step:')){
+   const control=mappedSequenceControl(config.sequence,key);
+   if(control){const {track,field}=control;
+    return value(()=>sequenceUnit(track,field),v=>setSequenceUnit(track,field,v),field==='division'?SEQ_DIVISIONS.length:undefined);
+   }
+  }
   if(key==='rewind')return action(()=>{for(const id of ['A','B'])if(engine.decks[id]){engine.decks[id].phase=0;engine.refresh(id);}});
   if(key.startsWith('fx.')){const [,bus,filter]=key.split('.');if(config.liveFx[bus]&&Object.hasOwn(config.liveFx[bus],filter))return value(()=>config.liveFx[bus][filter],v=>{config.liveFx[bus][filter]=v;if(bus!=='output')engine.refresh(bus);});}
   if(key.startsWith('mutate.')){const [,id,kind]=key.split('.');return action(()=>engine.mutate(id,kind));}
@@ -207,8 +207,107 @@ export function mountPlayground(api){
   }
   effectsPanel.append(grid);
  }
+ function patchDestinationGroups(){
+  return [
+   ['Mix e uscita',[['mix','Mix A/B'],['master','Livello uscita'],['variant.A','Variante A'],['variant.B','Variante B']]],
+   ['Macro',config.macros.map((macro,i)=>['macro:'+i,macro.name])],
+   ...[...LIVE_BUSES].sort(([a],[b])=>a==='output'?-1:b==='output'?1:0)
+    .map(([bus,name])=>[bus==='output'?'Effetti sull’uscita':'Effetti · '+name,LIVE_FILTERS.map(([id,label])=>['fx.'+bus+'.'+id,label])])
+  ];
+ }
+ function patchDestinationName(key){
+  const [,bus,effect]=key.split('.');
+  if(effect){
+   const filter=LIVE_FILTERS.find(([id])=>id===effect)?.[1];
+   const location=LIVE_BUSES.find(([id])=>id===bus)?.[1];
+   if(filter&&location)return filter+' · '+location;
+  }
+  for(const [,entries] of patchDestinationGroups()){
+   const entry=entries.find(([id])=>id===key);
+   if(entry)return key.startsWith('macro:')?'Macro · '+entry[1]:entry[1];
+  }
+  return 'Destinazione';
+ }
+ function destinationSelect(current,fn,exclude=new Set()){
+  const picker=el('select');
+  const reserve=el('option','','Scegli un controllo…');reserve.value='';reserve.disabled=true;picker.append(reserve);
+  for(const [name,entries] of patchDestinationGroups()){
+   const group=el('optgroup');group.label=name;
+   for(const [key,text] of entries){
+    if(exclude.has(key))continue;
+    const label=current?patchDestinationName(key):text;
+    const option=el('option','',label);option.value=key;
+    group.append(option);
+   }
+   if(group.children.length)picker.append(group);
+  }
+  picker.value=current;
+  picker.onchange=()=>fn(picker.value);
+  return picker;
+ }
+ function activeInFlow(){return config.flow.enabled||director?.running;}
+ function routePaused(key){return activeInFlow()&&!flowModulationAllowed(key);}
+ function renderRoutes(source,name){
+  const panel=el('div','pg-links');
+  const renderLinks=()=>{
+   panel.replaceChildren();
+   const routes=config.modulations.filter(route=>route.source===source);
+   if(!routes.length)panel.append(el('p','pg-help','Nessun collegamento per '+name+'.'));
+   for(const route of routes){
+    const row=el('div','pg-link-line'),label=patchDestinationName(route.target);
+    const destination=el('div','pg-link-name');destination.append(el('strong','',label));
+    const paused=el('small','','In pausa durante il mix automatico');
+    paused.dataset.routePaused=route.target;paused.hidden=!routePaused(route.target);destination.append(paused);
+    const amount=numeric(Math.round(route.depth*100),0,100,1,value=>{route.depth=value/100;changed();});
+    const remove=button('×',()=>{
+     config.modulations=config.modulations.filter(item=>item!==route);
+     renderLinks();panel.querySelector('select').focus();changed();
+    },'pg-link-remove');
+    remove.setAttribute('aria-label','Scollega '+name+' da '+label);
+    row.append(destination,field('Intensità (%)',amount),remove);panel.append(row);
+   }
+   const add=el('div','pg-choice');
+   const connect=button('Collega',()=>{
+    if(!picker.value||config.modulations.length>=252)return;
+    const oscillator=config.lfos[source];
+    config.modulations.push({source,target:picker.value,depth:.35,rate:oscillator?.rate??.25});
+    if(oscillator)oscillator.enabled=true;
+    renderLinks();panel.querySelector('select').focus();changed();
+   });
+   const picker=destinationSelect('',()=>connect.disabled=!picker.value||config.modulations.length>=252,new Set(routes.map(route=>route.target)));
+   connect.disabled=true;
+   add.append(field('Collega '+name+' a…',picker),connect);panel.append(add);
+  };
+  renderLinks();
+  return panel;
+ }
  function renderModulations(){
-  modulationPanel.replaceChildren(el('summary','','Modulatori e sequencer'));
+  renderedModConfig=config;
+  const previousAudio=modulationPanel.querySelector('.pg-other-sources')?.open;
+  const previousSettings=[...modulationPanel.querySelectorAll('.pg-track-options')].map(node=>node.open);
+  modulationPanel.replaceChildren(el('summary','','LFO e sequencer'));
+  const toolbar=el('div','pg-mod-toolbar'),switcher=el('div','pg-mod-switch');
+  switcher.setAttribute('role','group');switcher.setAttribute('aria-label','Controlli di modulazione');
+  const oscillatorView=el('div','pg-oscillator-view'),sequenceView=el('div','pg-sequencer-view');
+  const show=view=>{
+   modView=view;oscillatorView.hidden=view!=='lfo';sequenceView.hidden=view!=='seq';
+   oscillatorTab.setAttribute('aria-pressed',String(view==='lfo'));sequenceTab.setAttribute('aria-pressed',String(view==='seq'));
+   sync();
+  };
+  const oscillatorTab=button('LFO',()=>show('lfo')),sequenceTab=button('Sequencer',()=>show('seq'));
+  switcher.append(oscillatorTab,sequenceTab);
+  const preset=button('Carica '+RHYTHM_NAME,()=>{
+   inputs?.release();
+   seedLivePatches(config,true);
+   const added=installRhythmShortcuts(config);
+   if(added)recordMappingEdit(config);
+   renderModulations();
+   modulationPanel.querySelector('.pg-rhythm-preset').focus();
+   changed();message('Ritmo base caricato · LFO e sequencer in riproduzione');
+  },'pg-rhythm-preset');
+  preset.title='Ricarica i collegamenti LFO e i 16 passi del Ritmo base. Conserva le assegnazioni personalizzate.';
+  toolbar.append(switcher,preset);
+  modulationPanel.append(toolbar,oscillatorView,sequenceView);
   const oscillators=el('div','pg-lfos');
   for(const [index,spec] of LIVE_LFOS.entries()){
    const prefix='lfo.'+(index+1),card=el('section','pg-lfo-strip'),head=el('div','pg-lfo-head');
@@ -218,82 +317,78 @@ export function mountPlayground(api){
    const graph=document.createElementNS('http://www.w3.org/2000/svg','svg');
    graph.setAttribute('viewBox','0 0 220 54');graph.setAttribute('preserveAspectRatio','none');
    graph.setAttribute('aria-label',spec.name+' · '+spec.shape);graph.setAttribute('role','img');
-   const trace=document.createElementNS(graph.namespaceURI,'path');graph.append(trace);
+   graph.append(document.createElementNS(graph.namespaceURI,'path'));
    const cursor=document.createElementNS(graph.namespaceURI,'line');cursor.setAttribute('y1',0);cursor.setAttribute('y2',54);graph.append(cursor);
    card.dataset.oscillator=spec.source;
-   card.append(head,graph,slider(spec.name+' · frequenza (Hz)',prefix+'.rate',...LFO_RATE,.01,v=>LFO_RATE[0]+v*(LFO_RATE[1]-LFO_RATE[0]),hz=>(hz-LFO_RATE[0])/(LFO_RATE[1]-LFO_RATE[0])),
-    slider(spec.name+' · profondità (%)',prefix+'.depth',0,100,1,v=>100*v,p=>p/100));
+   card.append(head,graph,renderRoutes(spec.source,spec.name),
+    slider('Frequenza (Hz)',prefix+'.rate',...LFO_RATE,.01,v=>LFO_RATE[0]+v*(LFO_RATE[1]-LFO_RATE[0]),hz=>(hz-LFO_RATE[0])/(LFO_RATE[1]-LFO_RATE[0])),
+    slider('Profondità complessiva (%)',prefix+'.depth',0,100,1,v=>100*v,p=>p/100));
    oscillators.append(card);
   }
-  modulationPanel.append(oscillators);
-  const banks={
-   mix:[['mix','Mix'],['master','Uscita'],['variant.A','Variante A'],['variant.B','Variante B']],
-   macros:config.macros.map((m,i)=>['macro:'+i,m.name]),
-   ...Object.fromEntries(LIVE_BUSES.map(([bus])=>[bus,LIVE_FILTERS.map(([id,name])=>['fx.'+bus+'.'+id,name])]))
-  };
-  const directed=config.flow.enabled||director?.running;
-  if(directed){
-   delete banks.macros;banks.mix=banks.mix.filter(([key])=>flowModulationAllowed(key));
-   if(!(modBank in banks))modBank='output';
-  }
-  const destinations=banks[modBank],all=Object.entries(banks).flatMap(([bank,targets])=>targets.map(([path,name])=>[path,(LIVE_BUSES.find(([key])=>key===bank)?.[1]||'')+(LIVE_BUSES.some(([key])=>key===bank)?' · ':'')+name]));
-  const choices=[['mix',directed?'Livello uscita':'Mix e varianti'],['macros','Macro'],...LIVE_BUSES.map(([key,name])=>[key,'Filtri · '+name])].filter(([key])=>key in banks);
-  modulationPanel.append(field('Destinazioni',select(choices,modBank,value=>{modBank=value;renderModulations();})));
-  const scroll=el('div','pg-patch-scroll'),table=el('table','pg-patch'),head=el('tr');
-  head.append(el('th','','Sorgente'),...destinations.map(([,name])=>el('th','',name)));table.append(head);scroll.append(table);
-  const editRoute=el('div','pg-modulation');
-  const showRoute=()=>{
-   editRoute.replaceChildren();
-   const route=config.modulations.find(m=>m.source===modLink?.[0]&&m.target===modLink?.[1]);
-   if(!route||!destinations.some(([key])=>key===route.target))return;
-   editRoute.append(field('Intensità del collegamento (%)',numeric(Math.round(route.depth*100),0,100,1,value=>{route.depth=value/100;changed();})));
-  };
-  for(const [source,label] of MOD_SOURCES){
-   const row=el('tr'),name=el('th','',label);name.scope='row';row.append(name);
-   for(const [target,name] of destinations){
-    const cell=el('td'),pad=button('●',()=>{
-     const index=config.modulations.findIndex(m=>m.source===source&&m.target===target);
-     if(index<0){
-      const rate=config.lfos[source]?.rate??.25;
-      if(config.lfos[source]&&!config.modulations.some(m=>m.source===source))config.lfos[source].enabled=true;
-      config.modulations.push({source,target,depth:.35,rate});modLink=[source,target];
-     }else if(modLink?.[0]===source&&modLink?.[1]===target){
-      config.modulations.splice(index,1);modLink=null;
-     }else modLink=[source,target];
-     changed();renderModulations();
-    });
-    pad.setAttribute('aria-label',label+' → '+name);
-    pad.setAttribute('aria-pressed',String(config.modulations.some(m=>m.source===source&&m.target===target)));
-    if(modLink?.[0]===source&&modLink?.[1]===target)pad.classList.add('pg-patch-selected');
-    cell.append(pad);row.append(cell);
-   }
-   table.append(row);
-  }
-  showRoute();modulationPanel.append(scroll,editRoute);
+  const sources=el('details','pg-other-sources');
+  sources.open=!!previousAudio;sources.append(el('summary','','Collega audio, battito o pad XY'));
   const file=el('input');file.type='file';file.accept='audio/*';file.hidden=true;
   async function startAudio(input){
    try{if(await engine?.startAudio(input,audioHost))message(input?'Audio dal file locale.':'Microfono attivo · l’audio resta sul dispositivo.');}
    catch{message('Ingresso audio non disponibile. Controlla il microfono o prova un file audio.');}
   }
   file.onchange=()=>{if(file.files[0])void startAudio(file.files[0]);};
-  const audio=el('div','pg-row');audio.append(button('Microfono',()=>void startAudio()),button('File audio',()=>file.click()),button('Ferma audio',()=>engine?.stopAudio()),file);modulationPanel.append(audio,audioHost);
-  const seq=config.sequence,grid=el('div','pg-sequence');
-  for(const [i,value] of seq.steps.entries()){
-   const pad=button(i+1,()=>touch('step:'+i,+!seq.steps[i]));
-   pad.dataset.sequenceStep=i;pad.setAttribute('aria-label','Passo '+(i+1));pad.setAttribute('aria-pressed',String(value));grid.append(pad);
+  const audio=el('div','pg-row');
+  audio.append(button('Microfono',()=>void startAudio()),button('File audio',()=>file.click()),button('Ferma audio',()=>engine?.stopAudio()),file);
+  sources.append(audio,audioHost);
+  for(const [source,name] of MOD_SOURCES.filter(([source])=>!config.lfos[source])){
+   const card=el('details','pg-source');
+   card.append(el('summary','',name),renderRoutes(source,name));sources.append(card);
   }
-  const run=button('Sequencer',()=>touch('sequence',+!seq.enabled));run.dataset.performance='sequence';
-  const destinationOptions=[...all];
-  if(directed&&!flowModulationAllowed(seq.target))destinationOptions.unshift([seq.target,'In pausa · '+seq.target]);
-  const division=select(SEQ_DIVISIONS.map(n=>[n,String(n)]),seq.division,v=>touch('sequence.division',SEQ_DIVISIONS.indexOf(+v)/3));
+  oscillatorView.append(oscillators,sources);
+  renderSequence(sequenceView,previousSettings);
+  show(modView);
+ }
+ function renderSequence(view,previousSettings){
+  const seq=config.sequence;
+  const top=el('div','pg-seq-transport');
+  const run=button('',()=>touch('sequence',+!seq.enabled));
+  run.append(el('span','pg-seq-play-label','Avvia sequencer'));
+  run.dataset.performance='sequence';
+  const timing=el('div','pg-seq-timing'),tempo=el('span','pg-seq-tempo');
+  const division=select(SEQ_DIVISIONS.map(n=>[n,'1/'+(n*4)+' · '+n+(n===1?' passo per battito':' passi per battito')]),
+   seq.division,v=>touch('sequence.division',SEQ_DIVISIONS.indexOf(+v)/(SEQ_DIVISIONS.length-1)));
   division.dataset.sequenceDivision='';
-  const divisionRow=el('div','pg-choice');divisionRow.append(field('Passi per battito',division),learnButton('sequence.division'));
-  modulationPanel.append(run,learnButton('sequence'),grid,field('Destinazione del sequencer',select(destinationOptions,seq.target,value=>{seq.target=value;changed();})),
-   divisionRow,slider('Intensità sequencer (%)','sequence.depth',0,100,1,v=>v*100,p=>p/100));
-  sync();
+  timing.append(field('Suddivisione',division),learnButton('sequence.division'));
+  top.append(run,learnButton('sequence'),tempo,timing);view.append(top);
+  view.append(el('p','pg-seq-hint','Scegli un controllo per ogni traccia e accendi i passi su cui vuoi farlo intervenire.'));
+  for(const [index,track] of sequenceTracks(seq).entries()){
+   const card=el('section','pg-track'),head=el('div','pg-track-head'),label='Traccia '+(index+1);
+   card.dataset.sequenceTrack=index;
+   const muteKey=sequenceControl(index,'muted');
+   const mute=button('Silenzia',()=>touch(muteKey,+!track.muted),'pg-track-mute');
+   mute.dataset.performance=muteKey;mute.setAttribute('aria-label','Silenzia '+label.toLowerCase());
+   const title=el('strong','',label),targetField=field('Controllo della '+label.toLowerCase(),
+    destinationSelect(track.target,value=>{track.target=value;changed();}));
+   targetField.firstChild.classList.add('pg-visually-hidden');
+   head.append(title,targetField,mute,learnButton(muteKey));
+   const feedback=el('p','pg-track-status');feedback.dataset.trackStatus='';
+   card.append(head,feedback);
+   const grid=el('div','pg-seq-grid');
+   for(let group=0;group<4;group++){
+    const block=el('div','pg-seq-block');
+    for(let i=group*4;i<(group+1)*4;i++){
+     const key=sequenceControl(index,i),pad=button(i+1,()=>touch(key,+!track.steps[i]));
+     pad.dataset.sequenceStep=i;pad.dataset.performance=key;pad.setAttribute('aria-label',label+' · passo '+(i+1));block.append(pad);
+    }
+    grid.append(block);
+   }
+   const settings=el('details','pg-track-options'),actions=el('div','pg-row');
+   settings.open=!!previousSettings[index];
+   const pattern=(pattern)=>{for(let i=0;i<track.steps.length;i++)track.steps[i]=pattern(i);changed();};
+   actions.append(button('Ogni 4 passi',()=>pattern(i=>i%4===0)),button('Svuota passi',()=>pattern(()=>false)));
+   settings.append(el('summary','','Intensità e passi'),slider('Intensità (%)',sequenceControl(index,'depth'),0,100,1,v=>100*v,p=>p/100),actions);
+   card.append(grid,settings);view.append(card);
+  }
  }
  function render(){
-  controlNodes.clear();renderFlow();renderEffects();renderModulations();top.replaceChildren();
+  for(const [key,node] of controlNodes)if(!node.range||!modulationPanel.contains(node.range))controlNodes.delete(key);
+  renderFlow();renderEffects();if(renderedModConfig!==config)renderModulations();top.replaceChildren();
   for(const id of ['A','B']){
    const d=engine.decks[id],card=el('section','pg-deck'),head=el('div','pg-deck-head'),name=el('input'),state=el('small');name.type='text';name.maxLength=80;name.value=d?.name||config.decks[id].name;name.setAttribute('aria-label','Nome scena '+id);name.onchange=()=>{if(engine.decks[id])engine.decks[id].name=name.value;config.decks[id].name=name.value;changed();};head.append(el('strong','pg-letter',id),name,state);card.append(head);
    card.dataset.pgDeck=id;card.tabIndex=-1;deckNodes[id]={card,state,preview:desk.channels[id].thumb,name};
@@ -321,7 +416,7 @@ export function mountPlayground(api){
  let taps=[];function tap(){const now=performance.now();if(now-(taps.at(-1)||0)>2200)taps=[];taps.push(now);taps=taps.slice(-5);if(taps.length>1){config.bpm=clamp(60000/((now-taps[0])/(taps.length-1)),30,300);changed();}}
  function drawPreview(id){const d=engine?.decks[id],n=deckNodes[id];if(!d||!n||d.renderer.completionSync||d.frames===n.frames)return;const now=performance.now();if(n.frames!==undefined&&now-(n.previewAt||0)<150)return;const ctx=n.preview.getContext('2d'),fit=Math.min(320/d.canvas.width,180/d.canvas.height),w=d.canvas.width*fit,h=d.canvas.height*fit;ctx.fillStyle='#000';ctx.fillRect(0,0,320,180);ctx.drawImage(d.canvas,(320-w)/2,(180-h)/2,w,h);n.frames=d.frames;n.previewAt=now;}
  function sync(){if(!active||!engine)return;for(const [key,n]of controlNodes){const t=target(key);if(!t)continue;if(n.range){const v=n.read(t.get());n.range.value=v;if(document.activeElement!==n.num)n.num.value=Number(v.toFixed(3));}if(n.select)n.select.value=String(key.startsWith('flow.')?config.flow[key.slice(5)]:config[key]);if(n.num&&!n.range&&document.activeElement!==n.num)n.num.value=n.read(t.get());if(n.check)n.check.checked=!!config[key];}
-  if(modulationPanel.open&&!modulationPanel.hidden){
+  if(renderedModConfig===config&&modulationPanel.open&&!modulationPanel.hidden&&modView==='lfo'){
    for(const node of modulationPanel.querySelectorAll('[data-oscillator]')){
     const source=node.dataset.oscillator,settings=config.lfos[source],cycles=Math.max(1,Math.round(settings.rate*2));
     const graph=node.querySelector('svg'),trace=graph.firstElementChild,cursor=graph.lastElementChild;
@@ -333,14 +428,33 @@ export function mountPlayground(api){
     const x=(engine.lfoTurns[source]%cycles)*220/cycles;cursor.setAttribute('x1',x);cursor.setAttribute('x2',x);
     node.classList.toggle('is-playing',settings.enabled);
    }
-   const division=modulationPanel.querySelector('[data-sequence-division]');
-   if(division&&document.activeElement!==division)division.value=config.sequence.division;
+   for(const node of modulationPanel.querySelectorAll('[data-route-paused]'))node.hidden=!routePaused(node.dataset.routePaused);
   }
-  for(const b of modulationPanel.querySelectorAll('[data-sequence-step]')){
-   const i=Number(b.dataset.sequenceStep);b.setAttribute('aria-pressed',String(config.sequence.steps[i]));b.classList.toggle('pg-step-current',config.sequence.enabled&&engine.step===i);
+  if(renderedModConfig===config&&modulationPanel.open&&!modulationPanel.hidden&&modView==='seq'){
+   const seq=config.sequence,division=modulationPanel.querySelector('[data-sequence-division]');
+   if(document.activeElement!==division)division.value=seq.division;
+   const run=modulationPanel.querySelector('.pg-seq-play-label'),tempo=modulationPanel.querySelector('.pg-seq-tempo');
+   const title=seq.enabled?'Ferma sequencer':'Avvia sequencer';
+   const timing=Math.round(config.bpm)+' BPM · '+(16/seq.division)+' battiti';
+   if(run.textContent!==title)run.textContent=title;
+   if(tempo.textContent!==timing)tempo.textContent=timing;
+   const tracks=sequenceTracks(seq);
+   for(const row of modulationPanel.querySelectorAll('[data-sequence-track]')){
+    const track=tracks[+row.dataset.sequenceTrack],paused=routePaused(track.target),status=row.querySelector('[data-track-status]');
+    const hits=track.steps.filter(Boolean).length;
+    const caption=track.muted?'Silenziata':paused?'In pausa durante il mix automatico':hits===1?'1 passo attivo':hits+' passi attivi';
+    if(status.textContent!==caption)status.textContent=caption;
+    row.classList.toggle('pg-track-muted',track.muted||paused);
+    for(const pad of row.querySelectorAll('[data-sequence-step]')){
+     const i=+pad.dataset.sequenceStep,pressed=String(track.steps[i]);
+     if(pad.getAttribute('aria-pressed')!==pressed)pad.setAttribute('aria-pressed',pressed);
+     pad.classList.toggle('pg-step-current',seq.enabled&&engine.step===i);
+    }
+   }
   }
   for(const b of shell.querySelectorAll('[data-transition-pad]'))b.setAttribute('aria-pressed',String(config.transition===b.dataset.transitionPad));
   for(const b of shell.querySelectorAll('[data-effect],[data-performance]')){
+   if(b.hasAttribute('data-sequence-step'))continue;
    const t=target(b.dataset.effect||b.dataset.performance);if(t?.kind==='value')b.setAttribute('aria-pressed',String(t.get()>0));
    if(b.dataset.effect){
     const [,bus,key]=b.dataset.effect.split('.'),applied=Math.max(engine.liveLevels[bus][key]||0,engine.heldFx[bus][key]||0);
@@ -385,8 +499,18 @@ export function mountPlayground(api){
   macroDialog.append(button('Aggiungi parametro',()=>{if(m.routes.length>=16)return message('Massimo 16 parametri per macro.');m.routes.push({deck:'A',path:'scale',min:.5,max:1.7,from:'#000000',to:'#ffffff'});changed();openMacroBody();}));if(!macroDialog.open)macroDialog.showModal();
  }
  function openMacroBody(){openMacro(activeMacro);}
- macroDialog.addEventListener('close',()=>{render();changed();});
- function mappingCatalog(){const fixed=[['flow.enabled','Modalità Flow'],['flow.mood','Flow · mood'],['flow.colors','Flow · palette'],['flow.speed','Flow · velocità'],['flow.intensity','Flow · intensità'],['flow.variety','Flow · varietà'],['flow.engines','Flow · scene'],['flow.paused','Flow · mantieni scena'],['flow.next','Flow · prossima scena'],['mix','Mix A/B'],['take.A','Transizione verso A'],['take.B','Transizione verso B'],['cut.A','A subito'],['cut.B','B subito'],['transition','Tipo transizione'],['direction','Direzione tendina'],['curve','Andamento'],['duration','Durata'],['unit','Secondi / battiti'],['bpm','BPM'],['quantize','Partenza sul battito'],['master','Livello uscita'],['blackout','Nero'],['close.A','Chiudi pelle A'],['close.B','Chiudi pelle B'],['play:A','Riproduzione A'],['play:B','Riproduzione B'],...config.macros.map((m,i)=>['macro:'+i,'Macro · '+m.name]),['freeze','Fermo'],['invert','Inverti'],['flash','Lampo'],['rewind','Riavvolgi'],['strobe','Strobo'],['impact','Colpo'],['random','Casuale'],['sequence','Sequencer'],['sequence.depth','Sequencer · intensità'],['sequence.division','Sequencer · divisione'],...[1,2].flatMap(n=>[['enabled','Attivo'],['rate','Frequenza'],['depth','Profondità']].map(([key,label])=>['lfo.'+n+'.'+key,'LFO '+n+' · '+label])),...config.sequence.steps.map((_,i)=>['step:'+i,'Passo '+(i+1)]),...LIVE_BUSES.flatMap(([id,name])=>LIVE_FILTERS.map(([key,label])=>['fx.'+id+'.'+key,name+' · '+label])),...['A','B'].flatMap(id=>[['variant.'+id,'Inizio ↔ variante '+id],...MUTATIONS.map(([k,n])=>['mutate.'+id+'.'+k,'Varia '+id+' · '+n])])];for(const id of ['A','B'])for(const [p,n]of catalogOptions(id,false))fixed.push([`param:${id}:${p}`,id+' · '+n]);return fixed;}
+ macroDialog.addEventListener('close',()=>{renderModulations();render();changed();});
+ function sequenceMappingOptions(){
+  return sequenceTracks(config.sequence).flatMap((track,index)=>{
+   const name='Traccia '+(index+1);
+   return [
+    [sequenceControl(index,'muted'),name+' · silenzia'],
+    [sequenceControl(index,'depth'),name+' · intensità'],
+    ...track.steps.map((_,i)=>[sequenceControl(index,i),name+' · passo '+(i+1)])
+   ];
+  });
+ }
+ function mappingCatalog(){const fixed=[['flow.enabled','Modalità Flow'],['flow.mood','Flow · mood'],['flow.colors','Flow · palette'],['flow.speed','Flow · velocità'],['flow.intensity','Flow · intensità'],['flow.variety','Flow · varietà'],['flow.engines','Flow · scene'],['flow.paused','Flow · mantieni scena'],['flow.next','Flow · prossima scena'],['mix','Mix A/B'],['take.A','Transizione verso A'],['take.B','Transizione verso B'],['cut.A','A subito'],['cut.B','B subito'],['transition','Tipo transizione'],['direction','Direzione tendina'],['curve','Andamento'],['duration','Durata'],['unit','Secondi / battiti'],['bpm','BPM'],['quantize','Partenza sul battito'],['master','Livello uscita'],['blackout','Nero'],['close.A','Chiudi pelle A'],['close.B','Chiudi pelle B'],['play:A','Riproduzione A'],['play:B','Riproduzione B'],...config.macros.map((m,i)=>['macro:'+i,'Macro · '+m.name]),['freeze','Fermo'],['invert','Inverti'],['flash','Lampo'],['rewind','Riavvolgi'],['strobe','Strobo'],['impact','Colpo'],['random','Casuale'],['sequence','Sequencer'],['sequence.division','Sequencer · divisione'],...[1,2].flatMap(n=>[['enabled','Attivo'],['rate','Frequenza'],['depth','Profondità']].map(([key,label])=>['lfo.'+n+'.'+key,'LFO '+n+' · '+label])),...sequenceMappingOptions(),...LIVE_BUSES.flatMap(([id,name])=>LIVE_FILTERS.map(([key,label])=>['fx.'+id+'.'+key,name+' · '+label])),...['A','B'].flatMap(id=>[['variant.'+id,'Inizio ↔ variante '+id],...MUTATIONS.map(([k,n])=>['mutate.'+id+'.'+k,'Varia '+id+' · '+n])])];for(const id of ['A','B'])for(const [p,n]of catalogOptions(id,false))fixed.push([`param:${id}:${p}`,id+' · '+n]);return fixed;}
  function openMapping(key,notice=''){
   targetKey=key;inputs.learning=null;
   if(!mapDialog.open)inputs.release();

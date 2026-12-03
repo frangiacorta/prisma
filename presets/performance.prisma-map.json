@@ -227,6 +227,51 @@
       "invert": false,
       "pickup": false
     },
+    "sequence.1.muted": {
+      "input": {
+        "kind": "key",
+        "code": "KeyJ"
+      },
+      "mode": "toggle",
+      "invert": false,
+      "pickup": false
+    },
+    "sequence.2.muted": {
+      "input": {
+        "kind": "key",
+        "code": "KeyK"
+      },
+      "mode": "toggle",
+      "invert": false,
+      "pickup": false
+    },
+    "sequence.3.muted": {
+      "input": {
+        "kind": "key",
+        "code": "KeyL"
+      },
+      "mode": "toggle",
+      "invert": false,
+      "pickup": false
+    },
+    "sequence.division": {
+      "input": {
+        "kind": "key",
+        "code": "KeyU"
+      },
+      "mode": "step",
+      "invert": false,
+      "pickup": false
+    },
+    "sequence.depth": {
+      "input": {
+        "kind": "key",
+        "code": "KeyI"
+      },
+      "mode": "step",
+      "invert": false,
+      "pickup": false
+    },
     "flow.enabled": {
       "input": {
         "kind": "key",

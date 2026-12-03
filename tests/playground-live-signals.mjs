@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {newCreation} from '../creative-model.js';
 import {defaultPlayground,normalizePlayground,parameterCatalog} from '../playground-model.js';
 import {PlaygroundEngine} from '../playground-engine.js';
-import {LIVE_LFOS,setLfoControl,lfoWave} from '../playground-signals.js';
+import {LIVE_LFOS,mappedSequenceControl,seedLivePatches,setSequenceUnit,setLfoControl,lfoWave} from '../playground-signals.js';
 import {filterOverlay} from '../playground-performance.js';
 
 const config=defaultPlayground({state:newCreation(),name:'Performance',ratio:16/9,phase:0});
@@ -36,6 +36,15 @@ const legacy=normalizePlayground({modulations:[{source:'sine',rate:2,target:'mix
 assert.equal(legacy.lfos.sine.enabled,true);
 assert.equal(legacy.lfos.sine.rate,2);
 assert.equal(legacy.lfos.triangle.enabled,false);
+assert(legacy.sequence.tracks.every(track=>track.steps.every(hit=>!hit)));
+seedLivePatches(config,true);
+engine.beats=1;
+assert.equal(engine.modulations()['fx.output.mosaic'],.35);
+const mappedMute=mappedSequenceControl(config.sequence,'sequence.2.muted');
+setSequenceUnit(mappedMute.track,mappedMute.field,1);
+assert.equal(engine.modulations()['fx.output.mosaic'],undefined);
+engine.beats=.75;
+assert.equal(engine.modulations()['fx.output.edge'],.28);
 assert.deepEqual(filterOverlay({palette:.35}),{finishPalette:true,finishPaletteMap:.35,finishEnabled:true,finishCompare:false});
 const deck={state:newCreation()};deck.catalog=parameterCatalog(deck.state);
 const original=structuredClone(deck.state);

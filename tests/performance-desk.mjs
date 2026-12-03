@@ -7,7 +7,7 @@ const startCreativeServer=(port,options)=>startRegiaServer(port,options?.studioR
 
 const capture=process.argv.includes('--screenshots');
 const built=process.env.PRISMA_TEST_ROOT;
-const output=path.resolve(process.env.PRISMA_SHOTS||'local/prisma-ui-v117');
+const output=path.resolve(process.env.PRISMA_SHOTS||'local/prisma-ui-v118');
 const server=await startCreativeServer(0,built?{studioRoot:path.resolve(built)}:{});
 const browser=await chromium.launch({channel:'chrome',headless:true});
 const errors=[];
@@ -15,7 +15,7 @@ const page=await browser.newPage({viewport:{width:1480,height:940},deviceScaleFa
 page.on('pageerror',error=>errors.push(error.message));
 page.setDefaultTimeout(20000);
 async function screenshot(name){
- if(capture){await mkdir(output,{recursive:true});await page.screenshot({path:path.join(output,'playground-117-'+name+'.png')});}
+ if(capture){await mkdir(output,{recursive:true});await page.screenshot({path:path.join(output,'playground-118-'+name+'.png')});}
 }
 const ready=()=>page.waitForFunction(()=>['A','B'].every(id=>prismaPlayground.getStatus()?.decks[id]?.frames>0),null,{timeout:100000});
 const config=()=>page.evaluate(()=>prismaPlayground.getSnapshot());
@@ -66,6 +66,26 @@ try{
  await page.waitForFunction(()=>[...document.querySelectorAll('.pg-lfo-strip')].every(node=>node.classList.contains('is-playing')&&node.querySelector('path')?.getAttribute('d')));
  await screenshot('modulazione');
  await page.keyboard.press('KeyS');await page.keyboard.press('KeyR');await page.keyboard.press('KeyQ');
+ const firstLfo=page.locator('[data-oscillator=sine]');
+ await firstLfo.getByLabel('Collega LFO 1 a…').selectOption('fx.output.edge');
+ await firstLfo.getByRole('button',{name:'Collega',exact:true}).click();
+ assert((await config()).modulations.some(route=>route.source==='sine'&&route.target==='fx.output.edge'));
+ await firstLfo.getByRole('button',{name:'Scollega LFO 1 da Contorni · Uscita'}).click();
+ await page.getByRole('button',{name:'Carica Ritmo base'}).click();
+ const rhythm=await config();
+ assert(rhythm.lfos.sine.enabled&&rhythm.lfos.triangle.enabled&&rhythm.sequence.enabled);
+ assert.deepEqual(rhythm.sequence.tracks.map(track=>track.target),['fx.output.mosaic','fx.output.edge']);
+ await page.getByRole('button',{name:'Sequencer',exact:true}).click();
+ const track2=page.locator('[data-sequence-track="1"]');
+ await page.waitForFunction(()=>document.querySelector('.pg-step-current'));
+ await screenshot('sequencer');
+ await stageClick();await page.keyboard.press('KeyK');
+ assert((await config()).sequence.tracks[0].muted);
+ await page.keyboard.press('KeyK');
+ await track2.getByRole('button',{name:'Traccia 2 · passo 6'}).click();
+ await track2.getByLabel('Controllo della traccia 2').selectOption('fx.output.scan');
+ assert((await config()).sequence.tracks[0].steps[5]);
+ await stageClick();await page.keyboard.press('KeyS');await page.keyboard.press('KeyQ');await page.keyboard.press('KeyR');
  await page.getByRole('button',{name:'Mappature',exact:true}).click();
  const dialog=page.locator('dialog[open]');
  assert(await dialog.getByText('Performance · tastiera e mouse',{exact:true}).count()>0);
@@ -75,6 +95,7 @@ try{
  await stageClick();await page.keyboard.press('KeyR');assert((await config()).lfos.triangle.enabled);
  await page.keyboard.press('KeyR');await page.keyboard.press('KeyH');assert((await config()).flow.paused);
  await screenshot('flow');
+ await tab('mod').click();
  await page.setViewportSize({width:390,height:844});await screenshot('mobile');
  assert(await page.locator('#playground').evaluate(el=>el.scrollWidth<=innerWidth),'Nessuno scorrimento laterale sul telefono');
  await page.setViewportSize({width:1480,height:940});
@@ -92,6 +113,8 @@ try{
  await page.evaluate(()=>prismaPlayground.close());await page.locator('#gallery-open').click();
  await page.locator('button[data-favorite-id]').first().click();await ready();
  assert.equal((await config()).bindings['lfo.2.enabled'].input.code,'KeyR');
+ assert.equal((await config()).sequence.tracks[0].target,'fx.output.scan');
+ assert((await config()).sequence.tracks[0].steps[5]);
  assert((await config()).decks.B.state.engine==='particles');
  // Also exercise the published Flow entry, independent of stored browser state.
  await page.goto(server.url+'?playground=flow');await ready();

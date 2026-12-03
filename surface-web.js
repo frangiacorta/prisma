@@ -1,6 +1,6 @@
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=1cca79b106a2';
-import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=1cca79b106a2';
-import {surfaceWebGraph,surfaceWebWeights} from './surface-web-model.js?v=1cca79b106a2';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=a0b2c1c168dc';
+import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=a0b2c1c168dc';
+import {surfaceWebGraph,surfaceWebWeights} from './surface-web-model.js?v=a0b2c1c168dc';
 
 // Three fibres meet on one actual surface patch. Sampling the same stable
 // anchor IDs for membranes, stalks and fruit keeps the junctions sewn in motion.

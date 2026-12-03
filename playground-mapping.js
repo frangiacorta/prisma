@@ -51,7 +51,10 @@ export function factoryBindings() {
  key('freeze','KeyZ','hold'); key('impact','KeyX'); key('flash','KeyC');
  key('lfo.1.enabled','KeyQ'); key('lfo.1.rate','KeyW','step'); key('lfo.1.depth','KeyE','step');
  key('lfo.2.enabled','KeyR'); key('lfo.2.rate','KeyT','step'); key('lfo.2.depth','KeyY','step');
- key('sequence','KeyS'); key('flow.enabled','KeyF'); key('flow.next','KeyN'); key('flow.paused','KeyH');
+ key('sequence','KeyS');
+ ['J','K','L'].forEach((letter,i)=>key(`sequence.${i+1}.muted`,'Key'+letter));
+ key('sequence.division','KeyU','step');key('sequence.depth','KeyI','step');
+ key('flow.enabled','KeyF'); key('flow.next','KeyN'); key('flow.paused','KeyH');
  key('flow.mood','KeyM','step'); key('flow.colors','KeyP','step'); key('flow.speed','KeyV','step');
  add('mix',{kind:'pointer',control:'x'}); add('macro:1',{kind:'pointer',control:'y'}); add('master',{kind:'pointer',control:'wheel'});
  return bindings;
@@ -73,6 +76,7 @@ export function normalizeMapping(config,raw) {
  }
  if(raw.mappingPreset==='' || (raw.mappingPreset && ids.has(raw.mappingPreset))) {
   config.mappingPreset=raw.mappingPreset;
+  if(raw.mappingPreset===FACTORY_MAP)installRhythmShortcuts(config);
   return;
  }
  if(raw.bindings===undefined || isPreviousFactory(config.bindings)) {
@@ -82,6 +86,19 @@ export function normalizeMapping(config,raw) {
   config.mappingPreset='';
   if(config.mappingProfiles.length<MAX_PROFILES)saveMappingAs(config,'Mappatura del progetto');
  }
+}
+
+export function installRhythmShortcuts(config){
+ const defaults=factoryBindings();
+ const occupied=new Set(Object.values(config.bindings).filter(b=>b.input.kind==='key').map(b=>b.input.code));
+ let added=0;
+ for(const [key,binding] of Object.entries(defaults)){
+  if(!/^(?:lfo\.|sequence(?:\.|$))/.test(key)||config.bindings[key]||occupied.has(binding.input.code))continue;
+  config.bindings[key]=binding;
+  occupied.add(binding.input.code);
+  added++;
+ }
+ return added;
 }
 
 export function mappingName(config) {

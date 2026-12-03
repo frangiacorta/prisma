@@ -1,5 +1,5 @@
-import {WEAVE_TRACKS} from './structure-model.js?v=1cca79b106a2';
-import {META} from './model.js?v=1cca79b106a2';
+import {WEAVE_TRACKS} from './structure-model.js?v=a0b2c1c168dc';
+import {META} from './model.js?v=a0b2c1c168dc';
 
 export const AUDIO_BANDS = {all:'Volume',low:'Bassi',mid:'Medi',high:'Alti',peak:'Picchi',onset:'Impulsi',brightness:'Brillantezza',texture:'Rumorosità',beat:'Ritmo'};
 export const AUDIO_META = {

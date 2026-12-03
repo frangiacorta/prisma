@@ -1,16 +1,16 @@
 // Project-only data: never retain devices, canvases or a nested performance.
-import {META,GROUPS} from './model.js?v=1cca79b106a2';
-import {cloudBody,grainMix} from './body-layers.js?v=1cca79b106a2';
-import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=1cca79b106a2';
-import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=1cca79b106a2';
-import {migrateFiberMaterial} from './fiber-material.js?v=1cca79b106a2';
-import {LIGHT_META,TRACK_META,syncMaterialControl} from './studio-model.js?v=1cca79b106a2';
-import {FORCE_META} from './particle-forces.js?v=1cca79b106a2';
-import {PATH_META} from './particle-paths.js?v=1cca79b106a2';
-import {normalizeFlow} from './flow-model.js?v=1cca79b106a2';
-import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=1cca79b106a2';
-import {normalizeLfos,seedLivePatches} from './playground-signals.js?v=1cca79b106a2';
-export {normalizeBinding,bindingName} from './playground-mapping.js?v=1cca79b106a2';
+import {META,GROUPS} from './model.js?v=a0b2c1c168dc';
+import {cloudBody,grainMix} from './body-layers.js?v=a0b2c1c168dc';
+import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=a0b2c1c168dc';
+import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=a0b2c1c168dc';
+import {migrateFiberMaterial} from './fiber-material.js?v=a0b2c1c168dc';
+import {LIGHT_META,TRACK_META,syncMaterialControl} from './studio-model.js?v=a0b2c1c168dc';
+import {FORCE_META} from './particle-forces.js?v=a0b2c1c168dc';
+import {PATH_META} from './particle-paths.js?v=a0b2c1c168dc';
+import {normalizeFlow} from './flow-model.js?v=a0b2c1c168dc';
+import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=a0b2c1c168dc';
+import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=a0b2c1c168dc';
+export {normalizeBinding,bindingName} from './playground-mapping.js?v=a0b2c1c168dc';
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const number=(x,f,a,b)=>Number.isFinite(x)?clamp(x,a,b):f;
 const label=(x,f='',n=80)=>typeof x==='string'?x.replace(/[\x00-\x1f<>]/g,'').slice(0,n):f;
@@ -50,8 +50,7 @@ export function normalizePlayground(raw){
   .filter(m=>MOD_SOURCES.some(([source])=>m?.source===source)&&modTarget(m.target))
   .map(m=>({source:m.source,target:m.target,depth:number(m.depth,.35,0,1),rate:number(m.rate,.25,.03,4)}));
  c.lfos=normalizeLfos(raw.lfos,c.modulations);
- const sequence=raw.sequence;
- c.sequence={enabled:sequence?.enabled===true,steps:Array.from({length:16},(_,i)=>sequence?.steps?.[i]===true),division:[1,2,4,8].includes(sequence?.division)?sequence.division:4,target:modTarget(sequence?.target)?sequence.target:'fx.output.glitch',depth:number(sequence?.depth,.65,0,1)};
+ c.sequence=normalizeSequence(raw.sequence,modTarget);
  c.director={brief:typeof raw.director?.brief==='string'?raw.director.brief.slice(0,4000):'',memory:typeof raw.director?.memory==='string'?raw.director.memory.slice(0,3000):'',history:Array.isArray(raw.director?.history)?raw.director.history.slice(-8).map(h=>({at:label(h.at,'',40),observation:label(h.observation,'',1000),intent:label(h.intent,'',1000),name:label(h.name),source:label(h.source,'',20)})):[]};
  c.macros=Array.from({length:8},(_,i)=>{const v=raw.macros?.[i]||old[i]||{};return {name:label(v.name||v.label,'Macro '+(i+1),40),value:number(v.value,0,0,1),routes:(Array.isArray(v.routes)?v.routes:old[i]?[{deck:'A',path:v.param,min:v.min,max:v.max}]:[]).slice(0,16).map(route)};});
  c.bindings=normalizedBindings(raw.bindings);

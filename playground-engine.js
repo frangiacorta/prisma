@@ -1,10 +1,10 @@
-import {Renderer} from './renderer.js?v=1cca79b106a2';
-import {FlowDirector} from './playground-flow.js?v=1cca79b106a2';
-import {PlaygroundMixer} from './playground-mixer.js?v=1cca79b106a2';
-import {normalizeCreation} from './creative-model.js?v=1cca79b106a2';
-import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=1cca79b106a2';
-import {filterOverlay,mutationBetween} from './playground-performance.js?v=1cca79b106a2';
-import {LIVE_LFOS,lfoWave,flowModulationAllowed} from './playground-signals.js?v=1cca79b106a2';
+import {Renderer} from './renderer.js?v=a0b2c1c168dc';
+import {FlowDirector} from './playground-flow.js?v=a0b2c1c168dc';
+import {PlaygroundMixer} from './playground-mixer.js?v=a0b2c1c168dc';
+import {normalizeCreation} from './creative-model.js?v=a0b2c1c168dc';
+import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=a0b2c1c168dc';
+import {filterOverlay,mutationBetween} from './playground-performance.js?v=a0b2c1c168dc';
+import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=a0b2c1c168dc';
 
 export class PlaygroundEngine{
  constructor(canvas,config,notify=()=>{}){
@@ -54,7 +54,7 @@ export class PlaygroundEngine{
  nextBeat(){return this.clock+(1-this.beats%1)*60/this.config.bpm;}
  async startAudio(file,host){
   const token=this.audioRevision=(this.audioRevision||0)+1;
-  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=1cca79b106a2');
+  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=a0b2c1c168dc');
   if(this.closed||token!==this.audioRevision)return false;
   this.audio??=new OrbAudioInput();
   this.audio.attack=.055;this.audio.release=.2;
@@ -91,7 +91,11 @@ export class PlaygroundEngine{
   if(seq?.enabled){
    const position=this.beats*seq.division;
    this.step=Math.floor(position)%16;
-   if(seq.steps[this.step]&&(!directed||flowModulationAllowed(seq.target)))values[seq.target]=(values[seq.target]||0)+seq.depth*Math.exp(-(position%1)*5);
+   const pulse=Math.exp(-(position%1)*5);
+   for(const track of sequenceTracks(seq)){
+    if(track.muted||!track.depth||!track.steps[this.step]||directed&&!flowModulationAllowed(track.target))continue;
+    values[track.target]=(values[track.target]||0)+track.depth*pulse;
+   }
   }else this.step=-1;
   return values;
  }

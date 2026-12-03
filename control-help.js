@@ -1,12 +1,12 @@
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=1cca79b106a2';
-import {AUDIO_HELP} from './audio-model.js?v=1cca79b106a2';
-import {EXTRA_HELP} from './control-help-extra.js?v=1cca79b106a2';
-import {FRACTAL_HELP} from './fractal-form.js?v=1cca79b106a2';
-import {CELLULAR_HELP} from './cellular-form.js?v=1cca79b106a2';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=1cca79b106a2';
-import {livingWeights} from './living-composition.js?v=1cca79b106a2';
-import {surfaceWebWeights} from './surface-web-model.js?v=1cca79b106a2';
-import {trailLightCompensation} from './particle-model.js?v=1cca79b106a2';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=a0b2c1c168dc';
+import {AUDIO_HELP} from './audio-model.js?v=a0b2c1c168dc';
+import {EXTRA_HELP} from './control-help-extra.js?v=a0b2c1c168dc';
+import {FRACTAL_HELP} from './fractal-form.js?v=a0b2c1c168dc';
+import {CELLULAR_HELP} from './cellular-form.js?v=a0b2c1c168dc';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=a0b2c1c168dc';
+import {livingWeights} from './living-composition.js?v=a0b2c1c168dc';
+import {surfaceWebWeights} from './surface-web-model.js?v=a0b2c1c168dc';
+import {trailLightCompensation} from './particle-model.js?v=a0b2c1c168dc';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  finishPalette:'Converte il chiaroscuro della scena in una palette ordinata da scuro a chiaro. La trasparenza resta invariata.',
