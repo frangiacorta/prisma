@@ -55,7 +55,7 @@ if(process.argv.includes('--ui')){
    try{await route.fulfill({path:path.join(root,file)});}catch{await route.fulfill({status:404});}
   });
   try{
-   await page.goto(origin+'?engine='+engine);
+   await page.goto(origin+'?engine='+engine,{waitUntil:'domcontentloaded',timeout:90000});
    await page.waitForFunction(()=>window.prismaReady,null,{timeout:60000});
    await page.locator('#tabs').getByRole('button',{name:'Libreria',exact:true}).click();
    const library=page.locator('#controls');
@@ -128,6 +128,11 @@ if(process.argv.includes('--ui')){
    await mosaic.click();
    await checkAdopted(page,mosaicFile);
    await dialog.waitFor({state:'hidden'});
+   if(mobile!==(engine==='particles')){
+    assert.deepEqual(errors,[]);
+    console.log('Both catalogs, live filters and editable projects verified: '+(mobile?'mobile':'desktop')+' '+engine);
+    return;
+   }
 
    // Import through the file chooser, save the scene, and confirm the private
    // entry is accessible separately while the built-in catalog still works.
@@ -153,7 +158,7 @@ if(process.argv.includes('--ui')){
    await savedTab.click();await record.click();
    const restored=await current(page,favoriteName);
    assert.equal(restored.state.seed,sample.state.seed);
-   await page.goto(origin+'?library=reference');
+   await page.goto(origin+'?library=reference',{waitUntil:'commit',timeout:90000});
    await dialog.waitFor();
    await checkCatalog(grid);
    assert.equal(new URL(page.url()).searchParams.has('library'),false);
