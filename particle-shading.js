@@ -1,9 +1,9 @@
-import {FILM_PATTERN_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,FRACTAL_PARTICLE_PALETTE_GLSL} from './solid-renderer.js?v=aacc30c43841';
-import {LOOP_PALETTE_GLSL} from './structure-model.js?v=aacc30c43841';
-import {opticalGLSL} from './particle-optics.js?v=aacc30c43841';
-import {FIBER_MATERIAL_GLSL} from './fiber-material.js?v=aacc30c43841';
-import {NACRE_GLSL} from './cellular-form.js?v=aacc30c43841';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=aacc30c43841';
+import {FILM_PATTERN_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,FRACTAL_PARTICLE_PALETTE_GLSL} from './solid-renderer.js?v=fb581f3ba5c3';
+import {LOOP_PALETTE_GLSL} from './structure-model.js?v=fb581f3ba5c3';
+import {opticalGLSL} from './particle-optics.js?v=fb581f3ba5c3';
+import {FIBER_MATERIAL_GLSL} from './fiber-material.js?v=fb581f3ba5c3';
+import {NACRE_GLSL} from './cellular-form.js?v=fb581f3ba5c3';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=fb581f3ba5c3';
 export const materialCavity=s=>Math.max(0,Math.min(1,(s.hollow||0)*(1-(s.wallThickness??.08))));
 
 // Directional transmission through a folded sheet, evaluated once per grain.
@@ -257,6 +257,16 @@ vec3 livingFilm(vec3 world,float facing,float rough){
  return mix(film,vec3(dot(film,vec3(.2126,.7152,.0722))),rough*rough*.7);
 }
 vec3 fiberGrainLocal(vec3 p);
+vec3 coatedParticleFresnel(vec3 base,vec3 film,float amount){
+#ifdef PRISMA_ANCHORED_STRAND
+ // Light returning from the fibre crosses the coating a second time.
+ // Keep that reflection when the whole strand is coated, including on metal.
+ vec3 transmission=1.-film;
+ return mix(base,film+base*transmission*transmission,amount);
+#else
+ return mix(base,film,amount);
+#endif
+}
 vec3 shadeFiberMaterial(vec3 base,vec3 p,vec3 n,vec3 tangent,float silk,float fiberSample,float fleece,vec3 diffuseTransmittance,out vec3 firstSurface){
  float metal=uMaterial.x,rough=max(.04,uMaterial.y),gloss=uMaterial.z,irid=uMaterial.w;
  vec3 view=normalize(vec3(0.,0.,7.5)-p);if(dot(n,view)<0.)n=-n;
@@ -269,7 +279,7 @@ vec3 shadeFiberMaterial(vec3 base,vec3 p,vec3 n,vec3 tangent,float silk,float fi
  vec3 fresnel=pearlFresnel(f0,facing,irid,rough);
  vec3 film=vec3(0.);float coating=uFilmLayer.x;
  if(coating>0.)film=livingFilm(p,facing,rough);
- fresnel=mix(fresnel,film,coating);
+ fresnel=coatedParticleFresnel(fresnel,film,coating);
  // Artistic strand reflection: the local 3D tangent determines the cylinder
  // normal and the elongated highlight. This changes reflected light only.
  if(silk>0.){
@@ -278,7 +288,7 @@ vec3 shadeFiberMaterial(vec3 base,vec3 p,vec3 n,vec3 tangent,float silk,float fi
    float strandRough=mix(rough,1.,uFiberLight.y*.65);
    vec3 strandReflection=reflectedEnvironment(reflect(-view,strandNormal),strandRough);
    vec3 strandFresnel=pearlFresnel(f0,clamp(dot(strandNormal,view),.001,1.),irid,rough);
-   strandFresnel=mix(strandFresnel,film,coating);
+   strandFresnel=coatedParticleFresnel(strandFresnel,film,coating);
    reflection=mix(reflection*fresnel,strandReflection*strandFresnel,silk);
    fresnel=vec3(1.);
  }
@@ -317,7 +327,7 @@ vec3 shadeFiberMaterial(vec3 base,vec3 p,vec3 n,vec3 tangent,float silk,float fi
    }
    vec3 power=uLightColors[i]*uLights[i].w/(1.+distance2*.045);
    vec3 specular=pearlFresnel(f0,max(0.,dot(view,halfVector)),irid,rough);
-   specular=mix(specular,film,coating);
+   specular=coatedParticleFresnel(specular,film,coating);
    float visibility=opticalVisibility(p,i)*PRISMA_INCIDENT_VISIBILITY(i);if(visibility<1.)power*=visibility;
    if(fleece>0.)fiberLight+=power*(.10+.69*clamp((dot(n,l)+.52)/1.52,0.,1.));
    vec3 reflected=power*specular*spec*gloss*2.;
@@ -342,8 +352,13 @@ vec3 shadeFiberMaterial(vec3 base,vec3 p,vec3 n,vec3 tangent,float silk,float fi
   // Keep the grain's lighting contrast while the coating changes its hue.
   float illumination=dot(lit,vec3(.2126,.7152,.0722));
   vec3 milk=mix(vec3(.75,.85,.96),base,.54)*illumination;
-  vec3 nacre=milk*(.65+.55*facing)+(reflection+firstSurface)*(vec3(.18)+tint*(.30+.89*rim));
-  lit=mix(lit,nacre,uNacre.x*.8);
+  // Front-facing grains still reflect their coloured layers. Their milky
+  // diffuse lobe keeps a weaker tint at angles where the highlight is absent.
+  vec3 nacreReflection=(reflection+firstSurface)*(vec3(.16)+tint*(.70+.55*rim));
+  vec3 nacre=milk*(.65+.55*facing)*mix(vec3(1.),tint,.27)+nacreReflection;
+  float nacreMix=uNacre.x*.88;
+  lit=mix(lit,nacre,nacreMix);
+  firstSurface=mix(firstSurface,nacreReflection,nacreMix);
  }
  vec3 result=mix(base*uFinish.z,lit,uFinish.y);
  if(fleece>0.){

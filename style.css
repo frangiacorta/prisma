@@ -441,3 +441,14 @@ body.pg-open>.workspace,body.pg-open>.topbar{display:none!important}
 #random-dialog:not([data-seed-editor]) :is(#scene-seed-help,#apply-scene-seed) { display: none; }
 #random-dialog[data-seed-editor] .dialog-body > :not(.seed):not(#scene-seed-help):not(#apply-scene-seed) { display: none; }
 #random-dialog .seed input { width: 13ch; }
+
+#assistant-changes {max-height:none}
+#assistant-changes > summary {cursor:pointer;font-weight:600}
+#assistant-history-count {color:var(--muted);font-variant-numeric:tabular-nums}
+#assistant-change-list {padding:0;margin:6px 0;list-style:none;max-height:min(35vh,360px);overflow:auto;overscroll-behavior:contain}
+#assistant-change-list > li {border-top:1px solid var(--line);padding:5px 0}
+#assistant-change-list summary {cursor:pointer;overflow-wrap:anywhere;line-height:1.55}
+#assistant-change-list summary small {display:block;padding-left:14px;color:var(--muted);font-size:10px}
+#assistant-change-list p {margin:6px 0 4px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+#assistant-change-list ul {columns:1;list-style:disc;padding:0 6px 0 30px;margin:3px 0 6px;color:var(--muted);overflow-wrap:anywhere}
+#assistant-history-more {font-size:12px}

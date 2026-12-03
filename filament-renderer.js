@@ -1,14 +1,15 @@
-import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=aacc30c43841';
-import {linearRgb as rgb} from './material-color.js?v=aacc30c43841';
-import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=aacc30c43841';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=aacc30c43841';
-import {BASE_FORM_GLSL} from './base-forms.js?v=aacc30c43841';
-import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=aacc30c43841';
-import {FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=aacc30c43841';
-import {FILAMENT_DEFAULTS} from './filament-model.js?v=aacc30c43841';
-import {materialCavity} from './particle-shading.js?v=aacc30c43841';
-import {focusSlope} from './finishing.js?v=aacc30c43841';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=aacc30c43841';
+import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=fb581f3ba5c3';
+import {linearRgb as rgb} from './material-color.js?v=fb581f3ba5c3';
+import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=fb581f3ba5c3';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=fb581f3ba5c3';
+import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=fb581f3ba5c3';
+import {BASE_FORM_GLSL} from './base-forms.js?v=fb581f3ba5c3';
+import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=fb581f3ba5c3';
+import {FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=fb581f3ba5c3';
+import {FILAMENT_DEFAULTS} from './filament-model.js?v=fb581f3ba5c3';
+import {materialCavity} from './particle-shading.js?v=fb581f3ba5c3';
+import {focusSlope} from './finishing.js?v=fb581f3ba5c3';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=fb581f3ba5c3';
 
 // Instanced tapered strands attached to the existing implicit surface. Geometry,
 // depth, shadows and colour share the same pass for preview and export.
@@ -93,7 +94,7 @@ void main(){
 }
 `;
 const hairVertex=(cached,wrap=false)=>HEADER+'#define AXIS_CACHE '+Number(cached)+'\n#define WRAPPED_STRANDS '+Number(wrap)+'\n'+SPACE+GROOM+`
-out vec3 vWorld,vTangent,vNormal,vRootLocal,vRootNormal;out vec2 vAcross;out float vAlong,vRandom,vCoverage,vJoin,vBlur;
+out vec3 vWorld,vTangent,vNormal,vRootLocal,vRootNormal,vCoatingLocal;out vec2 vAcross;out float vAlong,vRandom,vCoverage,vJoin,vBlur;
 #if AXIS_CACHE
 uniform highp sampler2D uAxisPoints,uAxisTangents;
 #endif
@@ -131,6 +132,9 @@ void main(){
  float pixel=2.*uCameraSize.y/uCameraSize.w,defocus=uFocus.x*smoothstep(.06,1.2,abs(dot(p,uCameraZ)-plane))*.038;
  float sigma=defocus*.5,aa=max(radius,pixel*.55)+3.*sigma,coverage=min(1.,radius/max(pixel*.55,radius));vBlur=sigma;
  vRootNormal=normalWorld(nr.xyz);vRootLocal=root.xyz*uAxes.xyz;vNormal=vec3(0);vWorld=p;vTangent=tangent;vAcross=vec2(side,radius);vAlong=materialT;vRandom=rnd(float(id)+4.);vCoverage=coverage;
+ // Sample the coating along the actual curved axis in the object's frame.
+ // Wrapped strands close to one another share the same bands of optical thickness.
+ vCoatingLocal=toLocal(p);
  if(branch)vJoin=0.;
  if(uTube>.5){
   // Transport a fixed root frame to the tangent instead of switching axes mid-curve.
@@ -142,7 +146,7 @@ void main(){
  }else gl_Position=project(p+right*side*aa);}
 `;
 const HAIR_FRAG=HEADER+`
-in vec3 vWorld,vTangent,vNormal,vRootLocal,vRootNormal;uniform float uTube,uRepOpacity;in vec2 vAcross;in float vAlong,vRandom,vCoverage,vJoin,vBlur;
+in vec3 vWorld,vTangent,vNormal,vRootLocal,vRootNormal,vCoatingLocal;uniform float uTube,uRepOpacity;in vec2 vAcross;in float vAlong,vRandom,vCoverage,vJoin,vBlur;
 uniform sampler2D uCoreDepth;uniform vec2 uViewSize;
 uniform sampler2D uShadow;
 uniform vec3 uShadowX,uShadowY,uShadowZ;
@@ -163,6 +167,8 @@ uniform vec4 uMat,uSurface,uCoat,uOptics,uTexture,uScatter,uModern,uFilmMotion,u
 uniform vec2 uResolution;uniform float uSeed,uTextureSeed,uSurfaceSeed,uHairCavity;
 uniform vec3 uHairDarkCore;
 uniform vec3 uFilmResponse[24],uFilmWhite;
+uniform vec4 uCellOptics;
+${NACRE_GLSL}
 mat2 rot(float a){return turn(a);}vec3 axes(){return uAxes.xyz;}
 ${FILM_PATTERN_GLSL}
 float filteredInterference(float phase){float width=max(.0001,fwidth(phase)*.5);return cos(phase)*sin(min(width,PI))/width;}
@@ -205,8 +211,36 @@ vec4 strandMaterial(vec3 base,vec3 local,vec3 p,vec3 normal,vec3 tangent,float r
  below+=spec*surfaceF;alpha=1.-(1.-alpha)*(1.-max(max(surfaceF.r,surfaceF.g),surfaceF.b));
  vec3 metalF=mix(base,vec3(1.),pow(1.-facing,5.))*uMat.z*(1.-transmission*.48);
  below=below*(1.-metalF)+spec*metalF;alpha=1.-(1.-alpha)*(1.-max(max(metalF.r,metalF.g),metalF.b));
- float filmAmount=uSurface.x*mix(.6,1.,uScatter.z);vec3 thin=dielectric*2./(1.+dielectric)*clamp(uModern.x,0.,1.);
- vec3 filmF=thin;if(filmAmount>.0001)filmF=mix(thin,soapFilm(local,facing),filmAmount);filmF*=uSurface.z;
+ if(uCellOptics.x>.0001){
+  float rim=(1.-facing)*(1.-facing);
+  vec3 tint=mix(vec3(.86,.95,1.),nacreSpectrum(vCoatingLocal,facing,uCellOptics.y,uCellOptics.z),.84);
+  vec3 milk=mix(vec3(.75,.85,.96),base,.54)*diffuse;
+  vec3 pearl=milk*(.65+.55*facing)*(1.-transmission)*mix(vec3(1.),tint,.27)
+            +spec*(vec3(.16)+tint*(.70+.55*rim));
+  float pearlAlpha=mix(1.,.12+.55*rim,transmission),strength=uCellOptics.x*.88;
+  below=mix(below,pearl*pearlAlpha,strength);
+  alpha=mix(alpha,pearlAlpha,strength);
+ }
+ float filmAmount=uScatter.z+(1.-uScatter.z)*uSurface.x*.6;
+ vec3 thin=dielectric*2./(1.+dielectric)*clamp(uModern.x,0.,1.),filmF=thin;
+ if(filmAmount>.0001){
+  // Integrate the unresolved cylinder's angular footprint for the film only.
+  float filmFacing=mix(.66,facing,.48+.52*resolved);
+  vec3 spectrum=soapFilm(vCoatingLocal*uAxes.xyz,filmFacing);
+  vec3 spectralReflection=mix(vec3(dot(spectrum,vec3(.2126,.7152,.0722))),spectrum,.64+.36*uSurface.x);
+  filmF=mix(thin,spectralReflection,filmAmount);
+  // Metal and nacre both return light through the coating. Apply its spectral
+  // attenuation before adding the front reflection and the clear coat.
+  float peak=max(max(spectrum.r,spectrum.g),spectrum.b);
+  vec3 tint=(spectrum+.012)/(peak+.012);
+  float substrate=max(uMat.z*(1.-transmission*.48),uCellOptics.x);
+  vec3 throughFilm=pow(clamp(tint,0.,1.),vec3(.65+1.4*uSurface.x));
+  // A pearly substrate contributes a broad, neutral lobe where a lamp is reflected.
+  float whiteLobe=.085+.46*smoothstep(.45,2.,dot(spec,vec3(.2126,.7152,.0722)));
+  throughFilm=mix(throughFilm,vec3(1.),uCellOptics.x*whiteLobe);
+  below*=mix(vec3(1.),throughFilm,filmAmount*uSurface.z*substrate);
+ }
+ filmF*=uSurface.z;
  below=below*(1.-filmF)+spec*filmF;alpha=1.-(1.-alpha)*(1.-max(max(filmF.r,filmF.g),filmF.b));
  if(uCoat.x>.001){vec3 f=fresnel(facing,1.,1.5,local)*uCoat.x;below=below*(1.-f)+environment(reflect(-view,n),p,uCoat.y)*f;alpha=1.-(1.-alpha)*(1.-max(max(f.r,f.g),f.b));}
  below+=base*uSurface.w*(1.-transmission+transmission*pow(1.-facing,3.));
@@ -377,6 +411,7 @@ export class FilamentPass{
  *hairPart(s,camera,w,h,phase,tube,opacity,tubeDepth=1){const g=this.gl;
  const p=this.useAxes?this.hairProgram:s.filWrap?(this.wrappedHairProgram??=this.createProgram(hairVertex(false,true),HAIR_FRAG)):this.axes?(this.fallbackProgram??=this.createProgram(hairVertex(false),HAIR_FRAG)):this.hairProgram;this.finishProgram(p);this.common(p,s,camera,w,h);this.tex(p,'uShadow',camera.shadow?this.roots.textures[0]:this.shadow.depth,2);
  bindGrowth(g,p.program,s,phase);uploadFractalMaterial(s,(name,values)=>this.u(p,name,...values));
+ uploadCellular(s,g,p.locations,false);
  const pixelsPerUnit=s.scale*h/(2*camera.ey),radiusPixels=s.filWidth*.5*pixelsPerUnit;
  const sides=Math.max(12,Math.min(32,Math.ceil(Math.PI*Math.sqrt(Math.max(1,radiusPixels*(1+s.filBaseWidth))/.12)/2)*2));
  const curvature=.08+Math.abs(s.filBend)*.3+Math.abs(s.filComb)*.25+Math.abs(s.filWrap)*3+s.filClump*.5+s.filCurl*s.filCurlTurns**2+s.filFrizz*6+s.filWind;

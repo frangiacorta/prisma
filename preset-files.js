@@ -1,6 +1,7 @@
-import {migratePathfinder} from './particle-model.js?v=aacc30c43841';
-import {newCreation} from './creative-model.js?v=aacc30c43841';
-import {normalizeCreation} from './creative-model.js?v=aacc30c43841';
+import {migratePathfinder} from './particle-model.js?v=fb581f3ba5c3';
+import {newCreation} from './creative-model.js?v=fb581f3ba5c3';
+import {normalizeCreation} from './creative-model.js?v=fb581f3ba5c3';
+import {readAssistantHistory} from './assistant-history.js?v=fb581f3ba5c3';
 
 export const MAX_PRESET_BYTES=16*1024*1024;
 let downloadSerial=0;
@@ -24,7 +25,8 @@ export function uniqueDownloadName(stem,extension,date=new Date()){
  return `${slug}-${stamp}-${serial}.${String(extension).replace(/[^a-z0-9]/gi,'').toLowerCase()||'json'}`;
 }
 export function presetDocument(snapshot,now=new Date()){
- return {prismaProject:2,name:cleanPresetName(snapshot.name),createdAt:snapshot.date||now.toISOString(),exportedAt:now.toISOString(),state:{...structuredClone(snapshot.state),finishCompare:false},ratio:Number.isFinite(snapshot.ratio)?snapshot.ratio:1,phase:Number.isFinite(snapshot.phase)?snapshot.phase:0};
+ return {prismaProject:2,name:cleanPresetName(snapshot.name),createdAt:snapshot.date||now.toISOString(),exportedAt:now.toISOString(),state:{...structuredClone(snapshot.state),finishCompare:false},ratio:Number.isFinite(snapshot.ratio)?snapshot.ratio:1,phase:Number.isFinite(snapshot.phase)?snapshot.phase:0,
+  ...(snapshot.assistantHistory?.length?{assistantHistory:readAssistantHistory(snapshot.assistantHistory)}:{})};
 }
 export function readPreset(text,fallbackName='Preset importato'){
  const document=typeof text==='string'?JSON.parse(text):text;
@@ -34,6 +36,7 @@ export function readPreset(text,fallbackName='Preset importato'){
  const state=normalizeCreation(raw),ratio=Number.isFinite(document.ratio)&&document.ratio>=.1&&document.ratio<=10?document.ratio:1;
  const phase=Number.isFinite(document.phase)?document.phase>=0&&document.phase<Math.PI*2?document.phase:((document.phase%(Math.PI*2))+(Math.PI*2))%(Math.PI*2):0;
  const preset={state,ratio,phase,name:cleanPresetName(document.name,fallbackName)};
+ if(Array.isArray(document.assistantHistory))preset.assistantHistory=readAssistantHistory(document.assistantHistory);
  if(typeof document.assistantPrompt==='string')preset.assistantPrompt=document.assistantPrompt.slice(0,4000);
  if(document.openIn==='playground')preset.openIn='playground';
  return preset;

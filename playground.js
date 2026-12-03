@@ -1,23 +1,23 @@
-import {FIBER_TARGETS} from './control-vocabulary.js?v=aacc30c43841';
-import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=aacc30c43841';
-import {openPCHandoff} from './assistant-handoff.js?v=aacc30c43841';
-import {PlaygroundDirector} from './playground-director.js?v=aacc30c43841';
-import {FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,flowTiming,flowPalette} from './flow-model.js?v=aacc30c43841';
-import {familyName,presetFamily} from './preset-families.js?v=aacc30c43841';
-import {closeLivingSkin} from './living-panel.js?v=aacc30c43841';
-import {PlaygroundEngine} from './playground-engine.js?v=aacc30c43841';
-import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=aacc30c43841';
-import {PlaygroundInputs} from './playground-inputs.js?v=aacc30c43841';
-import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=aacc30c43841';
-import {drawMappingDialog} from './playground-mapping-view.js?v=aacc30c43841';
-import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=aacc30c43841';
-import {particleCreation} from './particle-model.js?v=aacc30c43841';
-import {readPreset} from './preset-files.js?v=aacc30c43841';
-import {controlHelp,controlCondition} from './control-help.js?v=aacc30c43841';
-import {MUTATIONS} from './playground-performance.js?v=aacc30c43841';
-import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=aacc30c43841';
-import {FINISH_ORDER} from './finishing.js?v=aacc30c43841';
-import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=aacc30c43841';
+import {FIBER_TARGETS} from './control-vocabulary.js?v=fb581f3ba5c3';
+import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=fb581f3ba5c3';
+import {openPCHandoff} from './assistant-handoff.js?v=fb581f3ba5c3';
+import {PlaygroundDirector} from './playground-director.js?v=fb581f3ba5c3';
+import {FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,flowTiming,flowPalette} from './flow-model.js?v=fb581f3ba5c3';
+import {familyName,presetFamily} from './preset-families.js?v=fb581f3ba5c3';
+import {closeLivingSkin} from './living-panel.js?v=fb581f3ba5c3';
+import {PlaygroundEngine} from './playground-engine.js?v=fb581f3ba5c3';
+import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=fb581f3ba5c3';
+import {PlaygroundInputs} from './playground-inputs.js?v=fb581f3ba5c3';
+import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=fb581f3ba5c3';
+import {drawMappingDialog} from './playground-mapping-view.js?v=fb581f3ba5c3';
+import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=fb581f3ba5c3';
+import {particleCreation} from './particle-model.js?v=fb581f3ba5c3';
+import {readPreset} from './preset-files.js?v=fb581f3ba5c3';
+import {controlHelp,controlCondition} from './control-help.js?v=fb581f3ba5c3';
+import {MUTATIONS} from './playground-performance.js?v=fb581f3ba5c3';
+import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=fb581f3ba5c3';
+import {FINISH_ORDER} from './finishing.js?v=fb581f3ba5c3';
+import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=fb581f3ba5c3';
 
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const button=(text,fn,cls='outline')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b;};
@@ -532,7 +532,7 @@ export function mountPlayground(api){
   }catch(e){message(e.message);api.toast(e.message);if(active)close();else api.resume();}finally{opening=false;opener.disabled=false;}}
  function close(){if(!active)return;outputWindow?.close();outputWindow=null;const address=new URL(location.href);if(address.searchParams.has('playground')){address.searchParams.delete('playground');history.replaceState(null,'',address);}
 director?.stop();director=null;inputs?.dispose();persist();active=false;clearTimeout(saveTimer);clearInterval(syncTimer);for(const dialog of [mapDialog,macroDialog,parameterDialog])if(dialog.open)dialog.close();engine?.dispose();engine=null;inputs=null;shell.hidden=true;document.body.classList.remove('pg-open');for(const node of document.querySelectorAll('body > .topbar,body > .workspace'))node.inert=false;if(document.fullscreenElement===shell)document.exitFullscreen().catch(()=>{});api.resume();opener.focus();}
- function editDeck(id){const d=engine.decks[id];if(!d)return;const snapshot={state:sceneOnly(d.state),name:d.name,phase:d.phase,ratio:d.ratio},p=performanceSnapshot();close();snapshot.state.playground=p;api.adopt(snapshot);api.toast('Modifica la scena; nel Playground usa “Carica scena → Scena dell’editor” per portarla in A o B.');}
+ function editDeck(id){const d=engine.decks[id];if(!d)return;const snapshot={state:sceneOnly(d.state),name:d.name,phase:d.phase,ratio:d.ratio,assistantHistory:api.getSnapshot().assistantHistory},p=performanceSnapshot();close();snapshot.state.playground=p;api.adopt(snapshot);api.toast('Modifica la scena; nel Playground usa “Carica scena → Scena dell’editor” per portarla in A o B.');}
  window.addEventListener('pagehide',()=>{outputWindow?.close();director?.stop();engine?.stopAudio();if(active)persist();});
  shell.addEventListener('input',event=>{
   if(!director?.running)return;

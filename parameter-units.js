@@ -1,4 +1,4 @@
-import {BOTANICAL_GROWTH_KEYS,BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=aacc30c43841';
+import {BOTANICAL_GROWTH_KEYS,BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=fb581f3ba5c3';
 
 // The stored value is unchanged. Only controls that express a fraction of a
 // whole use the percentage conversion. A small range alone proves nothing.

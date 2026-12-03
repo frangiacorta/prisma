@@ -1,10 +1,10 @@
-import {FILAMENT_DEFAULTS} from './filament-model.js?v=aacc30c43841';
-import {linearRgb} from './material-color.js?v=aacc30c43841';
-import {FILAMENT_GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=aacc30c43841';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace} from './botanical-space.js?v=aacc30c43841';
-import {cloudHostOpacity} from './surface-web-model.js?v=aacc30c43841';
-import {PARTICLE_DEFAULTS} from './particle-model.js?v=aacc30c43841';
-import {livingOcclusionGLSL} from './living-composition.js?v=aacc30c43841';
+import {FILAMENT_DEFAULTS} from './filament-model.js?v=fb581f3ba5c3';
+import {linearRgb} from './material-color.js?v=fb581f3ba5c3';
+import {FILAMENT_GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=fb581f3ba5c3';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace} from './botanical-space.js?v=fb581f3ba5c3';
+import {cloudHostOpacity} from './surface-web-model.js?v=fb581f3ba5c3';
+import {PARTICLE_DEFAULTS} from './particle-model.js?v=fb581f3ba5c3';
+import {livingOcclusionGLSL} from './living-composition.js?v=fb581f3ba5c3';
 
 const vertex=common=>`#version 300 es
 precision highp float;precision highp int;
@@ -13,7 +13,7 @@ uniform sampler2D uPlantFilamentAnchors;
 uniform int uAnchorCount;
 uniform bool uPlantFilamentSource;
 uniform float uFilamentGeometrySegments;
-out vec3 vPosition,vDye,vViewNormal;
+out vec3 vPosition,vDye,vViewNormal,vTangent;
 out float vAlong,vAcross,vCoverage,vRadius;
 flat out float vStrandRandom;
 vec3 strandBase;
@@ -31,7 +31,7 @@ void main(){
  int anchor=int(mod(float(gl_InstanceID),float(uAnchorCount)))*2;
  vec4 location=texelFetch(uPlantFilamentAnchors,ivec2(anchor,0),0);
  vec4 pigment=texelFetch(uPlantFilamentAnchors,ivec2(anchor+1,0),0);
- vCoverage=0.;vPosition=location.xyz;vDye=pigment.rgb;vViewNormal=vec3(0,0,1);vAlong=0.;vAcross=0.;vRadius=0.;
+ vCoverage=0.;vPosition=location.xyz;vDye=pigment.rgb;vViewNormal=vec3(0,0,1);vTangent=vec3(0,1,0);vAlong=0.;vAcross=0.;vRadius=0.;
  vStrandRandom=rnd(float(gl_InstanceID)+4.);
  if(location.w<.5){gl_Position=vec4(3,3,3,1);return;}
  vec3 radial=normalize(location.xyz-vec3(uFrame.yz,0.)+vec3(.00001));
@@ -58,6 +58,8 @@ void main(){
  vPosition=hairPoint(root,n,id,cluster,vAlong,split,extent);
  vec3 upper=hairPoint(root,n,id,cluster,min(1.,vAlong+.006),split,extent);
  vec3 lower=hairPoint(root,n,id,cluster,max(0.,vAlong-.006),split,extent);
+ vec3 direction3D=upper-lower;
+ vTangent=length(direction3D)>.000001?normalize(direction3D):normal;
  vec4 clip=project(vPosition);
  vec2 direction=(project(upper).xy-project(lower).xy)*uResolution;
  vec2 side=normalize(vec2(-direction.y,direction.x)+vec2(.000001));
@@ -75,6 +77,7 @@ void main(){
 
 const fragment=common=>`#version 300 es
 precision highp float;precision highp int;
+#define PRISMA_ANCHORED_STRAND 1
 ${common}
 ${livingOcclusionGLSL}
 ${BOTANICAL_SPACE_GLSL}
@@ -83,7 +86,7 @@ uniform vec4 uFilamentColor,uFilamentPulse;
 ${FILAMENT_TINT_GLSL}
 uniform bool uPlantFilamentSource;
 uniform float uFilamentOpacity;
-in vec3 vPosition,vDye,vViewNormal;
+in vec3 vPosition,vDye,vViewNormal,vTangent;
 in float vAlong,vAcross,vCoverage,vRadius;
 flat in float vStrandRandom;
 out vec4 color;
@@ -106,7 +109,22 @@ void main(){
  vec3 dye=mix(vDye,mix(uPalette[a],uPalette[b],fract(t)),uFilamentColor.x*shaft);
  dye=tintedFilament(dye,uHairTint.a*shaft,uFilamentColor.y,vStrandRandom);
  dye*=mix(1.-uFilamentColor.z*.75,1.,smoothstep(0.,.85,vAlong));
- vec3 light=shadeParticle(dye,vPosition,normalize(vViewNormal));
+ vec3 n=normalize(vViewNormal),tangent=vTangent/max(.000001,length(vTangent));
+ float optical=max(max(uMaterial.w,uNacre.x),max(uFilmLayer.x,uFiberLight.x));
+ if(optical>0.){
+  // Reconstruct the visible cylindrical section. On subpixel strands a
+  // single sample represents the section, so attenuate transverse variation.
+  vec3 view=normalize(vec3(0,0,7.5)-vPosition);
+  vec3 side=cross(view,tangent);
+  if(dot(side,side)>.000001){
+   side=normalize(side);
+   vec3 front=normalize(cross(tangent,side));
+   float crossSection=clamp(vAcross,-1.,1.)*smoothstep(.35,1.8,vRadius);
+   vec3 cylinder=front*sqrt(max(0.,1.-crossSection*crossSection))+side*crossSection;
+   n=normalize(mix(n,cylinder,optical));
+  }
+ }
+ vec3 light=shadeFibre(dye,vPosition,n,tangent);
  float pulse=abs(fract(vAlong-uFilamentPulse.y+.5)-.5);
  light+=dye*uFilamentPulse.x*(1.-smoothstep(0.,uFilamentPulse.z,pulse));
  color=vec4(light*alpha,alpha);

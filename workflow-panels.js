@@ -1,9 +1,9 @@
-import {organizeSections} from './inspector-navigation.js?v=aacc30c43841';
-import {BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth} from './botanical-model.js?v=aacc30c43841';
-import {VEIL_GROUPS} from './veil-model.js?v=aacc30c43841';
-import {clockStatus} from './animation-clock.js?v=aacc30c43841';
-import {hasMotionPoints} from './motion-keyframes.js?v=aacc30c43841';
-import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=aacc30c43841';
+import {organizeSections} from './inspector-navigation.js?v=fb581f3ba5c3';
+import {BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth} from './botanical-model.js?v=fb581f3ba5c3';
+import {VEIL_GROUPS} from './veil-model.js?v=fb581f3ba5c3';
+import {clockStatus} from './animation-clock.js?v=fb581f3ba5c3';
+import {hasMotionPoints} from './motion-keyframes.js?v=fb581f3ba5c3';
+import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=fb581f3ba5c3';
 export const WORK_TABS=[['shape','Forma'],['material','Materiale'],['color','Colori'],['light','Luci'],['background','Scena'],['photo','Filtri'],['motion','Movimento'],['library','Preset']];
 const html=s=>{const d=document.createElement('div');d.innerHTML=s;return d;};
 const section=(title,id)=>{const d=document.createElement('details');d.className='control-details';if(id)d.id=id;const h=document.createElement('summary');h.textContent=title;d.append(h);return d;};

@@ -58,7 +58,7 @@ export function createCreativeAssistant({runner=collect,locate=findCodex}={}){
  async function interpret(body,{signal}={}){
   if(active)throw Error('L’assistente sta già lavorando. Attendi o interrompi la richiesta.');
   if(typeof body?.prompt!=='string'||!body.prompt.trim()||body.prompt.length>4000)throw Error('Scrivi una richiesta di massimo 4000 caratteri.');
-  const source=normalizeCreation(assistantRequestState(body.state)),history=Array.isArray(body.history)?body.history.slice(-4).map(h=>({request:String(h?.request||'').slice(0,2000),reply:String(h?.reply||'').slice(0,1800)})):[];
+  const source=normalizeCreation(assistantRequestState(body.state)),history=Array.isArray(body.history)?body.history.slice(-12).map(h=>({request:String(h?.request||'').slice(0,4000),reply:String(h?.reply||'').slice(0,1800)})):[];
   if(!(await status()).available)throw Error('Codex non è collegato. Aprilo sul PC e accedi, poi riprova.');
   if(active)throw Error('L’assistente sta già lavorando.');
   const controller=new AbortController();active=controller;const cancel=()=>controller.abort();signal?.addEventListener('abort',cancel,{once:true});if(signal?.aborted)controller.abort();

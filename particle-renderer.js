@@ -1,31 +1,31 @@
-import {bindDynamics,DYNAMICS_GLSL} from './dynamics.js?v=aacc30c43841';
-import {linearRgb} from './material-color.js?v=aacc30c43841';
-import {ParticleShadow,shadowProgram} from './particle-shadow.js?v=aacc30c43841';
-import {ParticleVolume,particleVolumeAmount,volumeResolveGLSL} from './particle-volume.js?v=aacc30c43841';
-import {ParticleMedium,mediumAmount} from './particle-medium.js?v=aacc30c43841';
-import {knotTurns} from './structure-model.js?v=aacc30c43841';
-import {nacreStrength,CELLULAR_DEFAULTS} from './cellular-form.js?v=aacc30c43841';
-import {ParticleOptics,usesCloudAbsorption} from './particle-optics.js?v=aacc30c43841';
-import {shadowLight} from './particle-shadow.js?v=aacc30c43841';
-import {sampleFrame,FILM_SPECTRUM,uploadFractalMaterial} from './solid-renderer.js?v=aacc30c43841';
-import {PARTICLE_DEFAULTS,rng,grainDiameters,migrateGrainSizes,trailLightCompensation} from './particle-model.js?v=aacc30c43841';
-import {GuideField,guideGLSL} from './particle-path-field.js?v=aacc30c43841';
-import {ParticleLinks} from './particle-links.js?v=aacc30c43841';
-import {SurfaceWeb} from './surface-web.js?v=aacc30c43841';
-import {surfaceDecorationActive,usesCloudFilaments,cloudFilamentsMayAppear,cloudHostOpacity} from './surface-web-model.js?v=aacc30c43841';
-import {geometryUniforms} from './geometry-operators.js?v=aacc30c43841';
-import {GeometryShapeProfiles} from './geometry-shape-profiles.js?v=aacc30c43841';
-import {botanicalActive} from './botanical-model.js?v=aacc30c43841';
-import {livingWeights,livingOcclusionGLSL,livingAttachmentGLSL} from './living-composition.js?v=aacc30c43841';
-import {LayeredVeils} from './layered-veils.js?v=aacc30c43841';
-import {LivingStructures} from './living-structures.js?v=aacc30c43841';
-import {ParticleSurface} from './particle-surface.js?v=aacc30c43841';
-import {cloudBody,grainFrame,grainPhaseRadians} from './body-layers.js?v=aacc30c43841';
-import {fieldGLSL,grainSizingGLSL} from './particle-field.js?v=aacc30c43841';
-import {forceBarrierGLSL} from './particle-forces.js?v=aacc30c43841';
-import {foldIlluminationGLSL,grainReliefGLSL,materialCavity,prismaShadingGLSL} from './particle-shading.js?v=aacc30c43841';
-import {focusSlope} from './finishing.js?v=aacc30c43841';
-import {fiberMaterialUniform} from './fiber-material.js?v=aacc30c43841';
+import {bindDynamics,DYNAMICS_GLSL} from './dynamics.js?v=fb581f3ba5c3';
+import {linearRgb} from './material-color.js?v=fb581f3ba5c3';
+import {ParticleShadow,shadowProgram} from './particle-shadow.js?v=fb581f3ba5c3';
+import {ParticleVolume,particleVolumeAmount,volumeResolveGLSL} from './particle-volume.js?v=fb581f3ba5c3';
+import {ParticleMedium,mediumAmount} from './particle-medium.js?v=fb581f3ba5c3';
+import {knotTurns} from './structure-model.js?v=fb581f3ba5c3';
+import {nacreStrength,CELLULAR_DEFAULTS} from './cellular-form.js?v=fb581f3ba5c3';
+import {ParticleOptics,usesCloudAbsorption} from './particle-optics.js?v=fb581f3ba5c3';
+import {shadowLight} from './particle-shadow.js?v=fb581f3ba5c3';
+import {sampleFrame,FILM_SPECTRUM,uploadFractalMaterial} from './solid-renderer.js?v=fb581f3ba5c3';
+import {PARTICLE_DEFAULTS,rng,grainDiameters,migrateGrainSizes,trailLightCompensation} from './particle-model.js?v=fb581f3ba5c3';
+import {GuideField,guideGLSL} from './particle-path-field.js?v=fb581f3ba5c3';
+import {ParticleLinks} from './particle-links.js?v=fb581f3ba5c3';
+import {SurfaceWeb} from './surface-web.js?v=fb581f3ba5c3';
+import {surfaceDecorationActive,usesCloudFilaments,cloudFilamentsMayAppear,cloudHostOpacity} from './surface-web-model.js?v=fb581f3ba5c3';
+import {geometryUniforms} from './geometry-operators.js?v=fb581f3ba5c3';
+import {GeometryShapeProfiles} from './geometry-shape-profiles.js?v=fb581f3ba5c3';
+import {botanicalActive} from './botanical-model.js?v=fb581f3ba5c3';
+import {livingWeights,livingOcclusionGLSL,livingAttachmentGLSL} from './living-composition.js?v=fb581f3ba5c3';
+import {LayeredVeils} from './layered-veils.js?v=fb581f3ba5c3';
+import {LivingStructures} from './living-structures.js?v=fb581f3ba5c3';
+import {ParticleSurface} from './particle-surface.js?v=fb581f3ba5c3';
+import {cloudBody,grainFrame,grainPhaseRadians} from './body-layers.js?v=fb581f3ba5c3';
+import {fieldGLSL,grainSizingGLSL} from './particle-field.js?v=fb581f3ba5c3';
+import {forceBarrierGLSL} from './particle-forces.js?v=fb581f3ba5c3';
+import {foldIlluminationGLSL,grainReliefGLSL,materialCavity,prismaShadingGLSL} from './particle-shading.js?v=fb581f3ba5c3';
+import {focusSlope} from './finishing.js?v=fb581f3ba5c3';
+import {fiberMaterialUniform} from './fiber-material.js?v=fb581f3ba5c3';
 const common=`${prismaShadingGLSL}\n${fieldGLSL}
 uniform vec3 uFocus;
 float particleDefocus(vec3 p){
@@ -625,7 +625,7 @@ export class ParticleRenderer{
   const forces=!!(s.forcePoints?.length||this.bodyFieldSeen);
   const mayChange=key=>!!s.motions?.[key]?.enabled;
   const cloud=cloudBody(s),living=s._veilSource?.pLiving??s.pLiving;
-  const feature={cells:s.pCellAmount>0||mayChange('pCellAmount'),spacing:s.pGrainSpacing!==1||s.pGroupSpacing!==1||mayChange('pGrainSpacing')||mayChange('pGroupSpacing'),film:s.pFilm>0||mayChange('pFilm'),
+  const feature={cells:s.pCellAmount>0||mayChange('pCellAmount'),spacing:s.pGrainSpacing!==1||s.pGroupSpacing!==1||mayChange('pGrainSpacing')||mayChange('pGroupSpacing'),film:s.pFilm>0||mayChange('pFilm')||mayChange('thinFilm'),
    body:!!options.studioLayer?.attachment||!cloud,attachment:(living>0&&living!==4)||mayChange('pLiving'),knots:(s.loopAmount>0&&s.loopBands>0)||mayChange('loopAmount')||mayChange('loopBands')};
   const featureKey=JSON.stringify(feature);
   if(active===this.guideVariant&&forces===this.forceVariant&&featureKey===this.featureKey)return;
@@ -711,7 +711,10 @@ export class ParticleRenderer{
   this.u(p,'uParticleOptical',s.refraction??1.5,s.thickness??1,s.dispersion||0,materialCavity(s));
   this.u(p,'uGrainAbsorption',s.absorption||0,s.tintStrength||0);
   this.u(p,'uFilmPattern',s.filmPattern||0,s.filmPatternScale??1.5,s.filmPatternWarp??.8,s.filmPatternDetail??.5);this.u(p,'uFilmAccent',s.filmChroma||0,s.filmDuo||0,s.filmIslands||0);
-  this.u(p,'uFilmLayer',s.pFilm,s.pFilmScale,s.pFilmVariation,0);
+  // The shared timeline animates thinFilm. Older particle projects can
+  // carry their own pFilm track, which retains its original playback.
+  const coating=s.motions?.thinFilm?.enabled&&!s.motions?.pFilm?.enabled?s.thinFilm:s.pFilm;
+  this.u(p,'uFilmLayer',Math.max(0,Math.min(1,coating)),s.pFilmScale,s.pFilmVariation,0);
   const filmCycles=s.perfectLoop!==false?Math.max(1,Math.round(s.filmCycles||1)):(s.filmCycles||1);
   this.u(p,'uParticleFilmMotion',phase*Math.PI*2*filmCycles,s.filmFlow||0,s.filmSwirl||0,0);
   this.u(p,'uParticleCore',s.structCoreDark||0,s.structCoreRadius??.3,Math.max(.02,s.pThickness*2)*s.stretchX,Math.max(.02,s.pThickness*2)*s.stretchY);this.u(p,'uFilmObject',s.scale,s.positionX,s.positionY,0);this.u(p,'uFilmRotation',s.rotateX*rad,s.rotateY*rad,s.rotateZ*rad);
