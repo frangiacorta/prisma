@@ -1,8 +1,8 @@
-import {structureSupport} from './structure-support.js?v=6a555e8c70e6';
-import {controlCondition,conditionActivation} from './control-help.js?v=6a555e8c70e6';
-import {grainMix,hasGrainLayer} from './body-layers.js?v=6a555e8c70e6';
-import {syncMaterialControl} from './studio-model.js?v=6a555e8c70e6';
-import {hasMotionPoints} from './motion-keyframes.js?v=6a555e8c70e6';
+import {structureSupport} from './structure-support.js?v=ba10f36bcb80';
+import {controlCondition,conditionActivation} from './control-help.js?v=ba10f36bcb80';
+import {grainMix,hasGrainLayer} from './body-layers.js?v=ba10f36bcb80';
+import {syncMaterialControl} from './studio-model.js?v=ba10f36bcb80';
+import {hasMotionPoints} from './motion-keyframes.js?v=ba10f36bcb80';
 // Inspector actions are explicit state edits, recorded by the app's undo history.
 export const SHAPE_ZERO=['botGrowth','deform','asymmetry','twist','waves','hole','cut','roundness','taper','bendX','bendY','lobeAmount','pinch','rimRound','petalAmount','stemAmount','loopAmount','veilAmount','structWeaveCradle','structWeaveNodes','structWeaveMembrane','structShell','structFibres','structWeft','structSlices','structRadial','structLayers','structGrowth','structCurl','structFold','structBreath','structFlap','structScallop','structSpiral','structStagger','structRuffle','structTaper','filLength'];
 const PARTICLE_ZERO=['pOpening','pCloudCore','pCloudHalo','pCellAmount','pClumps','pLobeDepth','pOrganic','pWarp','pNeural','pTentacle','pOuter','pBundleAmount','pFoldDepth','pInflate','pContract','pPores','pSkinOpening'];

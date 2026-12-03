@@ -1,5 +1,5 @@
-import {trackSampler,tracePath} from './modulation-view.js?v=6a555e8c70e6';
-import {GROUPS} from './model.js?v=6a555e8c70e6';
+import {trackSampler,tracePath} from './modulation-view.js?v=ba10f36bcb80';
+import {GROUPS} from './model.js?v=ba10f36bcb80';
 
 const svgNS='http://www.w3.org/2000/svg';
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));

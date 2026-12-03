@@ -7,7 +7,7 @@ import {newCreation} from '../creative-model.js';
 import {presetDocument,readPreset} from '../preset-files.js';
 
 const out='previews/crescita-botanica';
-const scratch='local/botanica-v120';
+const scratch='local/botanica-v121';
 const seconds=10, width=600,height=900;
 const firstPhase=Math.PI*2*.82;
 const date=new Date('2026-12-03T00:00:00Z');
@@ -22,21 +22,23 @@ function createPreset(){
  // These controls also work on loaded scenes. Hiding the cloud makes a free-standing specimen.
  Object.assign(state,{engine:'particles',sceneGrains:1,grainSource:'cloud',grainMotion:false,
   pCount:2400,pOpacity:0,pLinks:0,pTrailCount:0,pSkin:0,pLiving:0,
-  background:'#0b0b0b',background2:'#0b0b0b',bgMode:'solid',scale:1.55,
-  rotateX:4,rotateY:13,rotateZ:-3,positionX:0,positionY:-.29,
-  seed:1717,botGrowth:1,botAttach:0,botShoots:1,botBranching:.98,botSpread:.79,
-  botBloom:.86,botBloomDelay:.45,botLeaves:.13,botFlowerSize:.73,
-  stemRadius:.073,stemBend:.23,filWind:.12,structWeaveReach:1,
-  palette:['#52673a','#373b80','#7056b5','#b193d5','#c6abdc','#98754a','#c1a0d4','#d6b8d6','#c7aa83','#ebe1cb'],
-  gloss:.32,roughness:.72,transparency:0,metal:.02,lightWrap:.20,exposure:.36,contrast:1.19,saturation:1.13,
-  pLighting:.96,environmentPower:.39,subsurface:.14,scattering:.10,pSelfShadow:.40,focusBlur:.08,focusDepth:.12,
+  background:'#090909',background2:'#090909',bgMode:'solid',scale:1.72,
+  rotateX:4,rotateY:66,rotateZ:2,positionX:.005,positionY:-.29,
+  seed:816,botGrowth:1,botAttach:0,botShoots:1,botBranching:.98,botSpread:.78,
+  botBloom:.86,botBloomDelay:.33,botLeaves:.08,botFlowerSize:.60,
+  stemRadius:.084,stemBend:.23,filWind:.16,structWeaveReach:1,
+  palette:['#4a4b30','#202339','#383477','#6751ad','#9f79d2','#ad99d5','#ad8850','#ae8ac7','#a18b69','#85815d','#c1abc9','#d9d4c2'],
+  gloss:.24,roughness:.81,transparency:0,metal:.02,lightWrap:.19,exposure:.66,contrast:1.13,saturation:1.27,highlights:-.09,
+  pLighting:.97,environmentPower:.46,subsurface:.15,scattering:.12,pSelfShadow:.49,focusBlur:.47,focusDepth:.12,
   duration:seconds,motionPeriod:seconds,speed:1,perfectLoop:true,
   animateLight:false,animateRotation:false,animateShape:false,animateColor:false,
   motions:{}});
- Object.assign(state.lights[0],{x:-1.23,y:2.83,z:1.32,power:2.83,color:'#fff3df',size:1.27});
- Object.assign(state.lights[1],{x:1.52,y:-.39,z:-1.3,power:.70,color:'#aeabfa',size:1.68});
- state.motions.botGrowth=automation(1,[[0,.03],[.15,.23],[.34,.34],[.46,.49],[.65,.73],[.88,1],[.984,1,'hold'],[.99,.03,'hold']]);
- state.motions.rotateY=automation(13,[[0,-2],[.24,-2],[.52,4],[.88,16],[.984,16,'hold'],[.99,-2,'hold']]);
+ Object.assign(state.lights[0],{x:-1.52,y:3.1,z:-.35,power:3.25,color:'#fffaef',size:1.38});
+ Object.assign(state.lights[1],{x:1.18,y:-.97,z:1.38,power:1.32,color:'#c6c6fb',size:1.68});
+ state.lights.push({...structuredClone(state.lights[0]),id:3,x:-.85,y:1.65,z:2.3,power:3.95,color:'#f9f6f1',size:2});
+ state.motions.botGrowth=automation(1,[[0,.03],[.17,.23],[.31,.29],[.46,.48],[.64,.77],[.84,1],[.984,1,'hold'],[.99,.03,'hold']]);
+ const yaw=state.rotateY;
+ state.motions.rotateY=automation(yaw,[[0,yaw-13],[.24,yaw-13],[.52,yaw-8],[.88,yaw+2],[.984,yaw+2,'hold'],[.99,yaw-13,'hold']]);
  state.motions.transparency=automation(0,[[0,1],[.035,0],[.9,0],[.98,1,'hold']]);
  return presetDocument({state,name:'Crescita botanica',ratio:width/height,phase:firstPhase},date);
 }
@@ -65,11 +67,11 @@ try{
   const frames=[],fps=30,samples=quick?1:2,TAU=2*Math.PI;
   const session=video?new VideoExportSession():null;
   try{
-   const draw=async (at,view=state)=>{
-    const ok=await renderer.drawAccumulated(view,at*TAU,width,height,{samples,quality:'final'});
+   const draw=async (at,view=state,w=width,h=height)=>{
+    const ok=await renderer.drawAccumulated(view,at*TAU,w,h,{samples,quality:'final'});
     if(!ok||renderer.gl.getError()!==renderer.gl.NO_ERROR)throw Error('Errore di rendering alla fase '+at);
    };
-   const phases=[.16,.42,.64,.82,.97],strip=document.createElement('canvas'),sw=300,sh=450,gutter=6;
+   const phases=[.17,.53,.70,.84,.97],strip=document.createElement('canvas'),sw=300,sh=450,gutter=6;
    strip.width=4*sw+3*gutter;strip.height=sh+30;
    const stripContext=strip.getContext('2d');stripContext.fillStyle='#111213';stripContext.fillRect(0,0,strip.width,strip.height);
    for(const [index,at] of phases.entries()){
@@ -88,14 +90,28 @@ try{
    pair.width=2*pw+gutter;pair.height=ph+30;
    const ctx=pair.getContext('2d');ctx.fillStyle='#111213';ctx.fillRect(0,0,pair.width,pair.height);
    for(const [index,angle] of [-18,34].entries()){
-    const view={...state,rotateY:angle,motions:{...state.motions,rotateY:{...state.motions.rotateY,enabled:false}}};
+    const view={...state,rotateY:state.rotateY+angle,motions:{...state.motions,rotateY:{...state.motions.rotateY,enabled:false}}};
     await draw(.82,view);
     const x=index*(pw+gutter),sourceWidth=width*.84,sourceHeight=sourceWidth*ph/pw;
     ctx.drawImage(canvas,(width-sourceWidth)/2,height*.105,sourceWidth,sourceHeight,x,0,pw,ph);
-    ctx.fillStyle='#e3e3df';ctx.font='16px system-ui';ctx.fillText('Vista '+angle+'°',x+10,ph+21);
+    ctx.fillStyle='#e3e3df';ctx.font='16px system-ui';ctx.fillText('Rotazione '+(state.rotateY+angle)+'°',x+10,ph+21);
    }
    const angles=pair.toDataURL('image/webp',.96).split(',')[1];
-   if(!video)return {frames,stages,angles};
+   // Render the oblique detail at its own spatial sampling rate. Cropping a
+   // movie frame would discard the corollas and pedicels we want to inspect.
+   const macro=document.createElement('canvas'),mw=430,mh=420;
+   macro.width=2*mw+gutter;macro.height=mh+30;
+   const mc=macro.getContext('2d');mc.fillStyle='#111213';mc.fillRect(0,0,macro.width,macro.height);
+   const rw=quick?850:2200,rh=Math.round(rw*height/width);
+   for(const [index,[angle,cx,cy,span,label]] of [[-12,.48,.34,.28,'Ramificazione'],[24,.54,.39,.17,'Corolle e pedicelli']].entries()){
+    const view={...state,rotateY:state.rotateY+angle,motions:{...state.motions,rotateY:{...state.motions.rotateY,enabled:false}}};
+    await draw(.87,view,rw,rh);
+    const size=rw*span,height=size*mh/mw,x=index*(mw+gutter);
+    mc.drawImage(canvas,cx*rw-size/2,cy*rh-height/2,size,height,x,0,mw,mh);
+    mc.fillStyle='#e3e3df';mc.font='16px system-ui';mc.fillText(label,x+10,mh+21);
+   }
+   const detail=macro.toDataURL('image/webp',.96).split(',')[1];
+   if(!video)return {frames,stages,angles,detail};
    await session.init({width,height,fps,totalFrames:seconds*fps});
    for(let i=0;i<seconds*fps;i++){
     await draw(i/(seconds*fps));
@@ -125,12 +141,13 @@ try{
    const bytes=new Uint8Array(await encoded.blob.arrayBuffer());
    let binary='';for(let i=0;i<bytes.length;i+=32000)binary+=String.fromCharCode(...bytes.subarray(i,i+32000));
    await encoded.release();
-   return {video:btoa(binary),frames,stages,angles,validation};
+   return {video:btoa(binary),frames,stages,angles,detail,validation};
   }finally{session?.dispose();renderer.dispose();}
  },{state:model.state,width:quick?400:width,height:quick?600:height,seconds,video,quick});
  for(const [i,frame] of data.frames.entries())await writeFile(scratch+'/growth-'+i+'.webp',Buffer.from(frame,'base64'));
  await writeFile(scratch+'/stages.webp',Buffer.from(data.stages,'base64'));
  await writeFile(scratch+'/angoli.webp',Buffer.from(data.angles,'base64'));
- if(video){await writeFile(out+'.mp4',Buffer.from(data.video,'base64'));await writeFile(out+'.webp',Buffer.from(data.frames[3],'base64'));await writeFile(out+'-fasi.webp',Buffer.from(data.stages,'base64'));await writeFile(out+'-angoli.webp',Buffer.from(data.angles,'base64'));await writeFile(out+'.prisma.json',JSON.stringify(doc,null,1)+'\n');}
+ await writeFile(scratch+'/macro.webp',Buffer.from(data.detail,'base64'));
+ if(video){await writeFile(out+'.mp4',Buffer.from(data.video,'base64'));await writeFile(out+'.webp',Buffer.from(data.frames[3],'base64'));await writeFile(out+'-fasi.webp',Buffer.from(data.stages,'base64'));await writeFile(out+'-angoli.webp',Buffer.from(data.angles,'base64'));await writeFile(out+'-macro.webp',Buffer.from(data.detail,'base64'));await writeFile(out+'.prisma.json',JSON.stringify(doc,null,1)+'\n');}
  console.log(JSON.stringify({video:!!data.video,samples:data.frames.length,width:quick?400:width,height:quick?600:height,validation:data.validation}));
 }finally{await browser?.close();server.closeAllConnections();await new Promise(done=>server.close(done));}

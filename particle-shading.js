@@ -1,9 +1,9 @@
-import {FILM_PATTERN_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,FRACTAL_PARTICLE_PALETTE_GLSL} from './solid-renderer.js?v=6a555e8c70e6';
-import {LOOP_PALETTE_GLSL} from './structure-model.js?v=6a555e8c70e6';
-import {opticalGLSL} from './particle-optics.js?v=6a555e8c70e6';
-import {FIBER_MATERIAL_GLSL} from './fiber-material.js?v=6a555e8c70e6';
-import {NACRE_GLSL} from './cellular-form.js?v=6a555e8c70e6';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=6a555e8c70e6';
+import {FILM_PATTERN_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,FRACTAL_PARTICLE_PALETTE_GLSL} from './solid-renderer.js?v=ba10f36bcb80';
+import {LOOP_PALETTE_GLSL} from './structure-model.js?v=ba10f36bcb80';
+import {opticalGLSL} from './particle-optics.js?v=ba10f36bcb80';
+import {FIBER_MATERIAL_GLSL} from './fiber-material.js?v=ba10f36bcb80';
+import {NACRE_GLSL} from './cellular-form.js?v=ba10f36bcb80';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=ba10f36bcb80';
 export const materialCavity=s=>Math.max(0,Math.min(1,(s.hollow||0)*(1-(s.wallThickness??.08))));
 
 // Directional transmission through a folded sheet, evaluated once per grain.
@@ -157,6 +157,9 @@ vec3 prismaPalette(vec3 p,vec3 original){return prismaKnotBands(p,prismaColorLay
 
 // The opacity of a hollow particle uses the visible material along the ray.
 export const prismaShadingGLSL=`
+#ifndef PRISMA_INCIDENT_VISIBILITY
+#define PRISMA_INCIDENT_VISIBILITY(i) 1.
+#endif
 ${FILM_PATTERN_GLSL}
 ${opticalGLSL}
 ${FIBER_MATERIAL_GLSL}
@@ -315,7 +318,7 @@ vec3 shadeFiberMaterial(vec3 base,vec3 p,vec3 n,vec3 tangent,float silk,float fi
    vec3 power=uLightColors[i]*uLights[i].w/(1.+distance2*.045);
    vec3 specular=pearlFresnel(f0,max(0.,dot(view,halfVector)),irid,rough);
    specular=mix(specular,film,coating);
-   float visibility=opticalVisibility(p,i);if(visibility<1.)power*=visibility;
+   float visibility=opticalVisibility(p,i)*PRISMA_INCIDENT_VISIBILITY(i);if(visibility<1.)power*=visibility;
    if(fleece>0.)fiberLight+=power*(.10+.69*clamp((dot(n,l)+.52)/1.52,0.,1.));
    vec3 reflected=power*specular*spec*gloss*2.;
    firstSurface+=reflected;

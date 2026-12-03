@@ -10,13 +10,17 @@ for(let i=0;i<specimen.stems.length;i+=16){
  ends.add(terminal(s,i+4));
 }
 const heads=Array.from({length:specimen.centers.length/3},()=>[]);
-let pigmentLow=0,pigmentHigh=0,low=0,high=0,flowers=0,fringe=0;
+const arrivals=heads.map(()=>[]);
+let pigmentLow=0,pigmentHigh=0,low=0,high=0,flowers=0,fringe=0,buds=0,loose=0;
 for(let i=0;i<specimen.organs.length;i+=16){
  const a=specimen.organs,parent=a[i+7]-1;
+ if(a[i+12]>1.2&&a[i+12]<1.4)buds++;
+ if(parent<0&&a[i+12]<1.5)loose++;
  if(parent<0||a[i+12]!==1)continue;
  assert(ends.has(terminal(a,i)),'an individual flower begins at the time and 3D position of a terminal');
  assert(a[i+3]<1,'the terminal appears before the end of growth');
  heads[parent].push(a.subarray(i,i+3));
+ arrivals[parent].push(a[i+3]);
  flowers++;
  if(Math.hypot(a[i+4],a[i+5],a[i+6])>1.3)fringe++;
  if(a[i+1]<1.55){pigmentLow+=a[i+13];low++;}
@@ -42,6 +46,13 @@ for(const head of heads){
  assert(volume>.025&&aspect>.16,'florets must occupy depth as well as the silhouette');
 }
 assert(flowers>50000,'dense panicles retain fine individual flowers');
+assert(buds>1500&&loose>150,'open flowers grow beside immature calyces and sparse peripheral sprays');
+assert(heads.length>=8&&heads.length<=12,'multiple fertile racemes emerge from the primary forks');
+const median=values=>values.sort((a,b)=>a-b)[Math.floor(values.length*.5)];
+const times=arrivals.map(median);
+assert(times[0]-times[1]>.08,'the first flowers open below the apex while the upper forks grow');
+assert(times.slice(2).every(t=>t>times[1]+.025),'the lateral flowers follow the first flowering knot');
+assert(Math.max(...times)-times[1]>.18,'the head ages retain a sequence of flowering');
 assert(fringe>100&&fringe<flowers*.15,'a sparse fringe extends beyond the dense part of the tufts');
 assert(pigmentHigh/high-pigmentLow/low>.38,'basal flowers and the apex use distinct parts of the editable palette');
 assert.deepEqual(specimen.organs,botanicalGraph(1717).organs,'a saved seed reproduces the flowers');

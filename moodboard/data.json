@@ -822,7 +822,7 @@
       "resultImage": "../previews/crescita-botanica.webp",
       "resultVideo": "../previews/crescita-botanica.mp4",
       "resultUrl": "../previews/verifica-visiva.html#crescita-botanica",
-      "compareNote": "Segui i primi boccioli a 4,2 s, poi la lenta rotazione della chioma. A 8,2 s i microfiori accesi passano davanti ai grappoli in ombra. Nella fonte alcuni rami periferici e le cavità fra i grappoli hanno un profilo diverso.",
+      "compareNote": "A 1,7 s si distinguono le prime forcelle. Durante la fioritura, la rotazione rivela i rametti dietro le corolle. Il primo piano mostra i singoli petali e gli steli che li sostengono. Nella ripresa originale i grappoli inferiori si intrecciano di più e le cavità hanno contorni diversi.",
       "comparisonDate": "2026-12-03",
       "comparisonOutcome": "vicino",
       "comparisonDetail": "../previews/crescita-botanica-angoli.webp",
@@ -835,8 +835,13 @@
         {
           "src": "../previews/crescita-botanica-fasi.webp",
           "label": "Guarda le fasi della crescita"
+        },
+        {
+          "src": "../previews/crescita-botanica-macro.webp",
+          "label": "Ingrandisci le corolle e i pedicelli"
         }
-      ]
+      ],
+      "resultVersion": "121"
     },
     {
       "id": "s01-06",
@@ -25046,7 +25051,7 @@
       "addedOn": "2026-12-03",
       "summary": "Sviluppo lungo uno stelo, ramificazione laterale e apertura progressiva dei fiori. Il punto di origine può seguire la forma o i granelli.",
       "where": "Forma → Fibre e ramificazioni → Crescita botanica · Movimento → Movimenti pronti → Sviluppo dei germogli",
-      "compareNote": "Segui i primi boccioli a 4,2 s, poi la lenta rotazione della chioma. A 8,2 s i microfiori accesi passano davanti ai grappoli in ombra. Nella fonte alcuni rami periferici e le cavità fra i grappoli hanno un profilo diverso.",
+      "compareNote": "A 1,7 s si distinguono le prime forcelle. Durante la fioritura, la rotazione rivela i rametti dietro le corolle. Il primo piano mostra i singoli petali e gli steli che li sostengono. Nella ripresa originale i grappoli inferiori si intrecciano di più e le cavità hanno contorni diversi.",
       "comparisonOutcome": "vicino",
       "comparisonRef": "s01-05",
       "comparisonDate": "2026-12-03",
@@ -25066,8 +25071,13 @@
         {
           "src": "../previews/crescita-botanica-fasi.webp",
           "label": "Guarda le fasi della crescita"
+        },
+        {
+          "src": "../previews/crescita-botanica-macro.webp",
+          "label": "Ingrandisci le corolle e i pedicelli"
         }
-      ]
+      ],
+      "resultVersion": "121"
     }
   ],
   "families": [

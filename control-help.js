@@ -1,13 +1,13 @@
-import {BOTANICAL_HELP} from './botanical-model.js?v=6a555e8c70e6';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=6a555e8c70e6';
-import {AUDIO_HELP} from './audio-model.js?v=6a555e8c70e6';
-import {EXTRA_HELP} from './control-help-extra.js?v=6a555e8c70e6';
-import {FRACTAL_HELP} from './fractal-form.js?v=6a555e8c70e6';
-import {CELLULAR_HELP} from './cellular-form.js?v=6a555e8c70e6';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=6a555e8c70e6';
-import {livingWeights} from './living-composition.js?v=6a555e8c70e6';
-import {surfaceWebWeights} from './surface-web-model.js?v=6a555e8c70e6';
-import {trailLightCompensation} from './particle-model.js?v=6a555e8c70e6';
+import {BOTANICAL_HELP} from './botanical-model.js?v=ba10f36bcb80';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=ba10f36bcb80';
+import {AUDIO_HELP} from './audio-model.js?v=ba10f36bcb80';
+import {EXTRA_HELP} from './control-help-extra.js?v=ba10f36bcb80';
+import {FRACTAL_HELP} from './fractal-form.js?v=ba10f36bcb80';
+import {CELLULAR_HELP} from './cellular-form.js?v=ba10f36bcb80';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=ba10f36bcb80';
+import {livingWeights} from './living-composition.js?v=ba10f36bcb80';
+import {surfaceWebWeights} from './surface-web-model.js?v=ba10f36bcb80';
+import {trailLightCompensation} from './particle-model.js?v=ba10f36bcb80';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  ...BOTANICAL_HELP,

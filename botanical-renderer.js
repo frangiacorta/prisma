@@ -1,5 +1,6 @@
-import {rng} from './particle-model.js?v=6a555e8c70e6';
-import {livingOcclusionGLSL} from './living-composition.js?v=6a555e8c70e6';
+import {rng} from './particle-model.js?v=ba10f36bcb80';
+import {livingOcclusionGLSL} from './living-composition.js?v=ba10f36bcb80';
+import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=ba10f36bcb80';
 
 const TAU=Math.PI*2;
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -42,7 +43,7 @@ export function botanicalGraph(seed){
  const random=rng(seed),stems=Array.from({length:ageBins},()=>new InstanceBin()),organs=Array.from({length:ageBins},()=>new InstanceBin());
  // Refining the floral heads must not change the hierarchy of woody branches.
  const floralRandom=rng((seed^0x7d263749)>>>0);
- const bounds=[],fringeSites=[];
+ const bounds=[];
  function axis(points,birth,end,radius,tip,threshold,hue){
   const n=points.length-1,identity=random();
   for(let i=0;i<n;i++){
@@ -65,16 +66,29 @@ export function botanicalGraph(seed){
   }
   return axis(points,birth,end,radius,radius*.14,threshold,hue);
  }
- function organ(at,size,threshold,hue,type,density,angle,cluster,panicle){
+ function organ(at,size,threshold,hue,type,density,angle,cluster,panicle,pedicel){
   const slope=.21+random()*.72,tilt=random()*TAU,vigor=random(),delay=random();
   if(!cluster){
+   const azimuth=pedicel?Math.atan2(pedicel[2],pedicel[0]):tilt;
+   const orientation=pedicel ? .5+.5*pedicel[1]/Math.max(.00001,Math.hypot(...pedicel)):vigor;
    organs[ageBin(at.time)].push(...at.p,at.time,Math.cos(angle),slope,Math.sin(angle),0,
-    size,tilt,threshold,vigor,type,hue,density,delay);
+    size,azimuth,threshold,orientation,type,hue,density,delay);
    return;
   }
   // Each fertile pedicel carries an umbel. The short inner forks and long
   // peripheral forks occupy real depth, including the back of the panicle.
   const dx=at.p[0]-cluster[0],dy=at.p[1]-cluster[1],dz=at.p[2]-cluster[2];
+  const b=bounds[panicle];
+  // Long internodes leave connected empty space across neighbouring sprays.
+  // Some sterile nodes still carry a calyx and all retain the supporting axis.
+  let fertility=1;
+  for(const gap of b.gaps){
+   const x=at.p[0]-gap.x,y=at.p[1]-gap.y,z=at.p[2]-gap.z;
+   const axial=(x*gap.c+z*gap.s)/gap.run,side=(z*gap.c-x*gap.s)/gap.cross;
+   const q=axial*axial+side*side+y*y*gap.yScale;
+   fertility=Math.min(fertility,Math.max(0,Math.min(1,(q-.54)*1.02)));
+  }
+  if(fertility<.999&&floralRandom()>fertility*.94+.018)return;
   const outward=Math.atan2(dz,dx),radial=Math.hypot(dx,dz);
   const inclination=Math.atan2(dy+.025,radial+.003);
   const ox=Math.cos(outward),oz=Math.sin(outward),uy=Math.sin(inclination),uh=Math.cos(inclination);
@@ -83,10 +97,10 @@ export function botanicalGraph(seed){
   const edge=Math.max(0,Math.min(1,(Math.hypot(radial,dy)-.022)/.10));
   const sector=.5+.5*Math.sin(outward*2.7+dy*19+cluster[0]*12+panicle*1.9);
   const airy=edge*(.24+.76*sector);
-  const loose=floralRandom()<.09+.56*airy;
-  const reach=(.014+.031*floralRandom())*(loose?2.3+3.1*airy:1+.45*airy)+.17*radial;
-  const florets=loose?2+Math.floor(floralRandom()*3):5+Math.floor(floralRandom()*5);
-  const b=bounds[panicle],startPhase=floralRandom()*TAU,headShade=(floralRandom()-.5)*.11;
+  const loose=floralRandom()<.025+.15*airy;
+  const reach=(.007+.025*floralRandom())*(loose?1.8+1.4*airy:1+.45*airy)+.084*radial;
+  const florets=loose?2+Math.floor(floralRandom()*3):4+Math.floor(4*floralRandom()+2*fertility);
+  const startPhase=floralRandom()*TAU,headShade=(floralRandom()-.5)*.11;
   for(let f=0;f<florets;f++){
    const azimuth=startPhase+f*2.399963+(floralRandom()-.5)*.65;
    const elevation=(f+.45*floralRandom())/florets;
@@ -99,106 +113,176 @@ export function botanicalGraph(seed){
    const id=floralRandom(),radius=size*(.78+.44*floralRandom())*(loose?.81:1);
    // At normal viewing distance these subpixel capillaries integrate into
    // the head. In macro the fine stems still connect every individual flower.
-   const capillary=loose?.00070:.00030;
+   const capillary=loose?.00039:.00024;
    stems[ageBin(at.time)].push(...at.p,at.time,x,y,z,birth,capillary,capillary*.43,threshold,id,0,hue,0,0);
    const lobeX=(x-cluster[0])/.152,lobeY=(y-cluster[1])/.166,lobeZ=(z-cluster[2])/.152;
    // Follow the current palette from the oldest basal flowers toward the
    // young apex. Neighbouring heads keep their own smaller colour shifts.
    const height=Math.max(0,Math.min(1,(y-1.12)/1.66));
    const petalHue=Math.max(0,Math.min(1,.68*height+.32*hue+headShade+(floralRandom()-.5)*.077));
-   const bloomRank=(density+.19*(floralRandom()-.5)+1)%1;
-   organs[ageBin(birth)].push(x,y,z,birth,lobeX,lobeY,lobeZ,panicle+1,radius,tilt+azimuth,
-    threshold,id,type,petalHue,bloomRank,Math.min(1,delay*.78+floralRandom()*.22));
+   // Opening propagates along fertile racemes. A partly blooming crown
+   // keeps some entire ends bare rather than thinning every tuft alike.
+   const bloomRank=Math.min(.99,cluster[3]*.71+density*.22+floralRandom()*.07);
+   const vx=x-at.p[0],vy=y-at.p[1],vz=z-at.p[2];
+   const terminalTilt=.5+.5*vy/Math.max(.00001,Math.hypot(vx,vy,vz));
+   const calyx=floralRandom()<.035+.08*airy+.15*(1-fertility)+b.calyx;
+   organs[ageBin(birth)].push(x,y,z,birth,lobeX,lobeY,lobeZ,panicle+1,radius,Math.atan2(vz,vx),
+    threshold,terminalTilt,calyx?1.30:type,petalHue,bloomRank,Math.min(1,delay*.78+floralRandom()*.22));
    const area=radius*radius;
    b.mass+=area;
    b.sum[0]+=area*x;b.sum[1]+=area*y;b.sum[2]+=area*z;
    b.square[0]+=area*x*x;b.square[1]+=area*y*y;b.square[2]+=area*z*z;
   }
  }
+ const phase=random()*TAU,lean=phase+.7+random()*1.7;
  const trunk=[];
  for(let i=0;i<=24;i++){
-  const t=i/24;
-  trunk.push([.060*Math.sin(5.1*t)*t,2.77*t,.036*Math.sin(t*7.9)*t]);
+  const t=i/24,curve=lean+.48*Math.sin(t*5+phase);
+  const reach=.26*t*t-.055*Math.sin(t*5.3);
+  trunk.push([Math.cos(curve)*reach,2.77*t,Math.sin(curve)*reach]);
  }
- const main=axis(trunk,0,.62,.012,.0013,-1,0);
- const phase=random()*TAU;
- // Upright forks bear sprays at their tips. Fertile and sterile pedicels
- // share an insertion; the latter emerge beyond the flower mass as curls.
- const leaders=13;
- for(let i=0;i<leaders;i++){
-  bounds.push({mass:0,sum:[0,0,0],square:[0,0,0]});
-  const tier=i/(leaders-1),apical=i===leaders-1;
-  const origin=main(apical?.87:.30+.50*Math.pow(tier,1.8)+.045*random());
-  const a=phase+i*2.399963+(random()-.5)*1.1;
-  const vigour=.53+.47*random(),reach=apical?.055:(.20+.47*(1-tier))*vigour;
-  const rise=apical?.28:(.29+.57*random())*(1.-.34*tier);
-  const arrival=origin.time+.12+.11*vigour;
-  const hue=Math.max(0,Math.min(1,(apical?.97:.04+.88*random())));
-  const threshold=i<3?.015+.07*i:((i*5)%leaders)/leaders*.70;
-  const branch=shoot(origin.p,a,reach,rise,(random()-.5)*1.6,origin.time,arrival,.0062*vigour,threshold,hue,9);
-  organ(branch(.16),.07+.07*vigour,threshold,0,2,random(),a+.5);
-  const lobes=i%4===0?3:4+Math.floor(random()*4);
-  for(let j=0;j<lobes;j++){
-   const v=.37+.61*(j+.65*random())/lobes,b=branch(v);
-   const phi=a+j*2.399963+(random()-.5)*1.15;
-   const th2=Math.max(threshold,.62*random());
-   const hue2=Math.max(0,Math.min(1,hue+.36*(random()-.5)));
-   const lush=(.48+.65*random())*(apical?.79:1);
-   const twig=shoot(b.p,phi,(.055+.16*random())*lush,.12+.21*random(),(random()-.5)*2,
-    b.time,b.time+.085,.0030,th2,hue2,5);
-   // Loosely coiled outward sterile ends give each panicle a distinct fringe.
-   const neck=twig(.68),curl=[],side=phi+(random()-.5)*1.8,hand=random()<.5?-1:1;
-   const hair=.06+.16*random(),arc=.025+.08*random();
-   for(let k=0;k<=11;k++){
-    const t=k/11,theta=t*4.4*hand,r=hair*t;
-    const off=arc*(1-Math.cos(theta))*.55;
-    curl.push(offset(neck.p,Math.cos(side)*r-Math.sin(side)*off,
-      arc*(Math.sin(theta)+t*.7),Math.sin(side)*r+Math.cos(side)*off));
-   }
-   const fringe=axis(curl,neck.time,neck.time+.12,.0019,.00045,th2,hue2);
-   for(let k=0;k<4;k++)organ(fringe(.68+.1*k),.0025+.003*random(),th2,hue2,1,random(),side);
-   const fingers=6+Math.round(8*lush);
-   const cluster=twig(.80).p;
-   fringeSites.push({twig,phi,th2,hue2,lush});
-   for(let k=0;k<fingers;k++){
-    const u=.45+.53*(k+.6*random())/fingers,c=twig(u);
-    const phi3=phi+k*2.39996+(random()-.5)*.85;
-    const r=(.028+.103*random())*lush;
-    const th3=Math.max(th2,.10+.68*random());
-    const spray=shoot(c.p,phi3,r,(random()-.28)*.14*lush,(random()-.5)*2.1,
-     c.time,c.time+.055,.0017,th3,hue2,4);
-    const florets=6+Math.round(13*lush);
-    for(let n=0;n<florets;n++){
-     const along=.10+.89*(n+.65*random())/florets,d=spray(along);
-     const turn=phi3+n*2.39996+(random()-.5),radius=(.008+.038*random())*lush;
-     const tip=offset(d.p,Math.cos(turn)*radius,(random()-.24)*.049,Math.sin(turn)*radius);
-     axis([d.p,tip],d.time,d.time+.018,.00072,.00029,th3,hue2);
-     organ({p:tip,time:d.time+.018},.007+.012*random(),th3,
-      Math.min(1,Math.max(0,hue2+(random()-.5)*.28)),1,random(),turn,cluster,i);
-    }
+ const main=axis(trunk,0,.32,.0105,.0009,-1,0);
+ // A panicle has a handful of upright axes, with uneven side sprays on each.
+ // Its silhouette comes from the order and vigour of the forks, not a row
+ // of crown layers positioned by height.
+ function reed(origin,heading,reach,rise,bend,bow,duration,radius,threshold,hue,n=11){
+  const points=[];
+  for(let k=0;k<=n;k++){
+   const t=k/n,angle=heading+bend*t*t;
+   const radial=reach*t*(.24+.76*t);
+   points.push(offset(origin.p,Math.cos(angle)*radial,rise*t+bow*Math.sin(Math.PI*t),Math.sin(angle)*radial));
+  }
+  return axis(points,origin.time,origin.time+duration,radius,radius*.14,threshold,hue);
+ }
+ function bareFork(at,heading,reach,rise,threshold,hue,fertile=false){
+  const rachis=reed(at,heading,reach,rise,(random()-.5)*1.6,.02+.11*random(),.055,.0018,threshold,hue,6);
+  const n=2+Math.floor(random()*4);
+  for(let j=0;j<n;j++){
+   const fork=rachis(.36+.61*(j+.55*random())/n);
+   const phi=heading+(random()-.5)*2.5;
+   const length=.037+(.079+.23*reach)*random(),dy=(random()-.38)*.17;
+   const stalk=reed(fork,phi,length,dy,(random()-.5)*1.7,.025,.030,.00092,threshold,hue,5);
+   const buds=fertile?Math.round(7+random()*11):1+Math.floor(2*random());
+   for(let h=0;h<buds;h++){
+    const along=buds===1?1:.47+.53*(h+.2*random())/buds,site=stalk(along),a=phi+h*2.08;
+    const dx=Math.cos(a)*(.006+.022*random()),dz=Math.sin(a)*(.006+.022*random()),dy=.006+random()*.023;
+    const tip=offset(site.p,dx,dy,dz),end=site.time+.007;
+    axis([site.p,tip],site.time,end,.00053,.00019,threshold,hue);
+    organ({p:tip,time:end},.006+.011*random(),threshold,Math.min(1,hue+.07),random()<(fertile?.34:.78)?1.30:1,random(),a,null,-1,[dx,dy,dz]);
    }
   }
  }
- // Sparse lanceolate leaves at the lower nodes articulate the bare stem.
- for(let i=0;i<9;i++){
-  const at=main(.10+.58*i/9);
-  organ(at,.10+random()*.10,-1,0,2,random(),phase+i*2.39996);
- }
- // Some peripheral pedicels carry a single bud beyond the lobes. Grow
- // them after the dense sprays so the underlying seeded specimen is stable.
- for(const {twig,phi,th2,hue2,lush} of fringeSites){
-  const fans=2+Math.floor(random()*4);
-  for(let j=0;j<fans;j++){
-   const at=twig(.46+.50*random()),turn=phi+(random()-.5)*3.1;
-   const reach=(.11+.19*random())*lush,rise=(random()-.47)*.33;
-   const arm=shoot(at.p,turn,reach,rise,(random()-.5)*1.2,at.time,at.time+.08,.00155,th2,hue2,4);
-   const fingers=1+Math.floor(4*random());
-   for(let k=0;k<fingers;k++){
-    const finger=arm(.51+.47*random()),angle=turn+(random()-.5)*2.;
-    const stalk=shoot(finger.p,angle,.024+.077*random(),.012+.085*random(),(random()-.5)*.8,
-     finger.time,finger.time+.05,.0010,th2,hue2,3);
-    organ(stalk(1),.0055+.0075*random(),th2,Math.min(1,hue2+.09),1,random(),angle);
+ function flowerHead(from,heading,extension,rise,bow,fertility,bloomAt,threshold,hue){
+  const panicle=bounds.length;
+  const midrib=reed(from,heading,extension*1.27,rise*1.16,(random()-.5)*1.45,bow,.072,.0030,threshold,hue,9);
+  const gaps=[];
+  const stations=[.075+.065*random(),.47+.10*random(),.85+.08*random()];
+  for(let k=0;k<2;k++){
+   const p=midrib((stations[k]+stations[k+1])*.5).p,dir=heading+.65*(random()-.5);
+   const vertical=.065+.05*random();
+   gaps.push({x:p[0],y:p[1],z:p[2],c:Math.cos(dir),s:Math.sin(dir),
+    run:.078+.052*random(),cross:.12+.082*random(),yScale:1/(vertical*vertical)});
+  }
+  const apex=hue>.82,pendent=rise<0;
+  bounds.push({mass:0,sum:[0,0,0],square:[0,0,0],gaps,calyx:apex?.27:pendent?.10:0});
+  const flowerNodes=4+Math.round(2.5*fertility+random()*2);
+  const sweep=random()*TAU,hand=random()<.5?-1:1;
+  for(let j=0;j<flowerNodes;j++){
+   const progress=Math.max(.035,Math.min(.985,stations[j%stations.length]+.08*(random()-.5)));
+   const b=midrib(progress);
+   const phi=heading+sweep+hand*(j*2.08+(random()-.5)*1.2);
+   const th2=Math.max(threshold,.56*random());
+   const hue2=Math.max(0,Math.min(1,hue+.24*(random()-.5)));
+   const lush=(.52+.65*random())*(.62+.43*fertility);
+   const spreading=(apex?.055:.10)+(apex?.12:.22)*random();
+   const lift=apex?.11+.24*random():pendent?-.13-.13*random():(random()-.29)*.30;
+   const twig=reed(b,phi,spreading*lush,lift,(random()-.5)*2.0,.03+.035*random(),.053,.0021,th2,hue2,6);
+   const center=[...twig(.68).p,random()];
+   // Long, spare forks interrupt the contour of the fertile rachillae.
+   if(j===0||((hue>.83||rise<0)&&j===3)){
+    const bare=twig(.46+.39*random()),dir=phi+(random()-.5)*1.12;
+    const run=(.17+.28*random())*(.68+.54*lush),dy=rise<0?-.09-.25*random():.08+.22*random();
+    bareFork(bare,dir,run,dy,th2,hue2,true);
    }
+   const airyNode=(apex&&j%3===0)||(pendent&&j%2===0)||random()<.17;
+   const fingers=airyNode?3+Math.round(4*random()):7+Math.round((6+4*random())*lush);
+   for(let k=0;k<fingers;k++){
+    const along=k%3===0?.34+.12*random():.72+.26*(k+.60*random())/fingers;
+    const c=twig(along);
+    const phi3=phi+k*2.399963+(random()-.5)*1.37;
+    const r=(airyNode?.07+.13*random():.021+.082*random())*lush;
+    const th3=Math.max(th2,.15+.58*random());
+    const spray=shoot(c.p,phi3,r,(random()-.34)*.17*lush,(random()-.5)*2.4,c.time,c.time+.034,.0012,th3,hue2,4);
+    const florets=airyNode?2+Math.round(5*random()):9+Math.round(17*lush*fertility);
+    for(let n=0;n<florets;n++){
+     const along=.09+.90*(n+.65*random())/florets,d=spray(along);
+     const turn=phi3+n*2.39996+(random()-.5),run=(.009+.047*random())*lush;
+     const tip=offset(d.p,Math.cos(turn)*run,(random()-.26)*.054,Math.sin(turn)*run);
+     const end=d.time+.015;
+     axis([d.p,tip],d.time,end,.00060,.00021,th3,hue2);
+     // Flowers can differentiate after their supporting pedicel is mature.
+     const arrival=Math.max(end,bloomAt+.036*progress+.024*random());
+     organ({p:tip,time:arrival},.007+.012*random(),th3,Math.max(0,Math.min(1,hue2+(random()-.5)*.24)),1,random(),turn,center,panicle);
+    }
+   }
+  }
+  const tail=midrib(.87),dir=heading+(random()-.5)*.77;
+  if(rise<0||hue>.83)bareFork(tail,dir,extension*(.36+.5*random())+.15,rise*.69+.05,threshold,hue,true);
+ }
+ // The first flowering knot sits below the bare tips. The terminal
+ // flowers open after that knot, followed by the descending sprays.
+ const apical=main(.78+.055*random());
+ flowerHead(apical,lean,.095+.07*random(),.34+.055*random(),.045,.64,.56,0,.90);
+ flowerHead(main(.64+.035*random()),lean+.85,.16+.08*random(),.36,.055,.92,.40,.17,.74);
+ const majorCount=3+Math.floor(random()*3),left=phase+(random()-.5)*.36;
+ // The two strong daughter axes compete. A weaker third stays near one
+ // of them or behind the crown, producing an open sector that survives rotation.
+ const weakSide=random()<.5?1:-1;
+ for(let i=0;i<majorCount;i++){
+  const opposite=i===1,subordinate=i>1;
+  const across=i===2;
+  const angle=i===0?left:opposite?left+2.32+.51*random():
+   left+weakSide*(across?1.39+.42*random():(i-1)*(.60+.54*random()));
+  const insert=.29+.13*random()+.033*i;
+  const origin=main(insert),vigor=.76+.40*random();
+  const reach=(subordinate?.24+.26*random():.29+.17*random())*vigor+(across?.24:0);
+  const rise=(opposite?.75+.15*random():subordinate?.52+.49*random():.98+.09*random())*vigor;
+  const threshold=i===0?.025:i===1?.06:.14+random()*.38;
+  const hue=.27+.43*random(),curve=(random()-.5)*1.15;
+  const leader=reed(origin,angle,reach,rise,curve,.055,.21+.06*random(),.0057*vigor,threshold,hue,13);
+  organ(leader(.12+.12*random()),.09+.055*random(),threshold,0,2,random(),angle+.56);
+  const crown=leader(.72+.21*random());
+  // One transverse fork carries a fertile tip out of the plane of the
+  // two dominant leaders. Rotating the plant reveals its overlap and
+  // parallax rather than another strip of flowers on the same outline.
+  flowerHead(crown,angle+curve+.58*(random()-.5),(across?.19:.09)+.13*random(),.18+.32*random(),.085,
+   (across?1.03:.87)+.34*random(),.49+.090*(i/majorCount),threshold,hue+.08);
+  if(i<3||random()<.58){
+   const b=leader(.40+.27*random()),side=angle+(opposite?-1:1)*(.50+random()*.69);
+   const forth=.16+.18*random(),height=opposite?-.19-.13*random():-.06+.19*random();
+   flowerHead(b,side,forth,height,.11+.10*random(),.73+.37*random(),.57+.10*random(),
+    Math.max(threshold,.27+.26*random()),hue-.12);
+  }
+  const sparse=leader(.54+.29*random()),down=angle+curve+(random()-.5)*1.1;
+  bareFork(sparse,down,.28+.26*random(),-.19-.30*random(),threshold,hue);
+  if(!subordinate)bareFork(leader(.74),angle+(random()-.5)*1.7,.32+.23*random(),.15+.16*random(),threshold,hue);
+ }
+ // Narrow, unevenly spaced bracts leave the lower stem legible.
+ let node=.055+.035*random();
+ for(let i=0;i<8;i++){
+  node+=.03+.046*random();
+  organ(main(node),.067+random()*.112,-1,0,2,random(),phase+i*2.16);
+ }
+ // The first fertile knots form below the tips of the developing axes.
+ // A few fine, almost parallel sterile tips project past the opening crown.
+ const leaders=3+Math.floor(random()*2);
+ for(let i=0;i<leaders;i++){
+  const at=main(.55+.105*random()),dir=lean+(i-1)*(.54+.24*random());
+  const reach=.09+.16*random(),rise=2.74+.28*random()-at.p[1];
+  const tip=reed(at,dir,reach,rise,(random()-.5)*.8,.025,.060+.026*random(),.0022,.045+.09*i,.54,9);
+  if(i%2===0){
+   const fork=tip(.68+.19*random()),phi=dir+.47;
+   reed(fork,phi,.045+.075*random(),rise*(.16+.11*random()),-.40,.014,.025,.0012,.12+.07*i,.48,5);
   }
  }
  const stemsByAge=packByBirth(stems),organsByAge=packByBirth(organs);
@@ -218,12 +302,12 @@ layout(location=2) in vec4 aShape;layout(location=3) in vec4 aOrgan;
 layout(location=4) in vec2 aQuad;
 uniform sampler2D uPlantAnchors;
 uniform vec4 uPlant,uCrown,uPetals,uBotMotion;
-uniform vec3 uPanicleCenter[13],uPanicleRadii[13];
-uniform ivec4 uAdjacentHeads[13];
-uniform vec3 uHeadOptics[13];
+${flowerDensityGLSL}
 uniform int uShootCount;
 out vec3 vPosition,vDye,vViewNormal,vPetalLight;
 out vec2 vUV;out float vKind,vAlpha,vTilt,vOpen,vFilter,vDepthWeight;
+flat out vec3 vPetalRight,vPetalView;
+flat out vec4 vTransmissionA,vTransmissionB;
 vec3 rotatePlant(vec3 v){
  if(uBotMotion.w>=0.||uStudioPerspective>.5){v.yz=rot(-uRotation.x)*v.yz;v.xz=rot(uBotMotion.w>=0.?uRotation.y:-uRotation.y)*v.xz;v.xy=rot(-uRotation.z)*v.xy;}
  else {v.xy=rot(uRotation.z)*v.xy;v.yz=rot(uRotation.x)*v.yz;v.xz=rot(uRotation.y)*v.xz;}
@@ -239,36 +323,35 @@ vec3 organPigment(float f){
  int lo=int(floor(t)),hi=min(uPaletteCount-1,lo+1);
  return mix(uPalette[lo],uPalette[hi],fract(t));
 }
-// Integral of a parabolic density along the ray through an ellipsoid.
-// The tapered density leaves a soft fringe, independent of screen size.
-float opticalLength(vec3 at,vec3 direction){
- float ray=dot(at,direction),chord2=1.18-dot(at,at)+ray*ray;
- if(chord2<=0.)return 0.;
- float halfChord=sqrt(chord2),entry=clamp(ray,-halfChord,halfChord);
- return max(0.,(halfChord-entry)*chord2-(halfChord*chord2-entry*entry*entry)/3.);
-}
-float neighborExtinction(int parent,vec3 p,vec3 ray,float age){
- float depth=0.;
- for(int j=0;j<4;j++){
-  int id=uAdjacentHeads[parent][j];
-  vec3 radii=uPanicleRadii[id],local=(p-uPanicleCenter[id])/radii;
-  vec3 props=uHeadOptics[id];
-  float born=smoothstep(props.x-.10,props.x+.15,age-uPetals.z*.22*(1.-props.x));
-  float branches=smoothstep(props.y-.24,props.y+.22,uCrown.x);
-  depth+=opticalLength(local,normalize(ray/radii))*born*branches*props.z;
- }
- return depth;
-}
 vec3 plantPoint(vec3 local,vec3 root,mat3 basis,float jitter,float size){
+ // Upper internodes lengthen after the first buds appear. The shared map
+ // keeps leaves and flowers attached as the young crown opens out.
+ float maturity=smoothstep(.35,.82,uPlant.x);
+ float internode=max(0.,local.y-1.);
+ local.y-=.45*(1.-maturity)*internode;
+ local.xz*=mix(1.,mix(.60,1.,maturity),smoothstep(.85,1.25,local.y));
  float height=local.y/2.77;
+ vec2 lateral=local.xz;
  local.xz*=.2+1.5*uCrown.y;
  local.x+=height*height*uBotMotion.y*.54;
- local.xz+=uBotMotion.x*height*height*vec2(sin(uBotMotion.z+height*2.4+jitter),.53*cos(uBotMotion.z+height*3.1+jitter));
+ // Deform the attachment point and its flower with the same continuous
+ // field. The upright stem bends as one piece while lateral shoots lag.
+ float time=uBotMotion.z+jitter;
+ float flex=height*height;
+ float shootLag=dot(lateral,vec2(2.15,-1.62));
+ vec2 sway=vec2(sin(time+height*2.3),.53*cos(time+height*3.1));
+ vec2 secondary=vec2(
+  sin(2.*time+height*3.8+shootLag)-sin(2.*time+height*3.8),
+  cos(2.*time-height*2.7+shootLag)-cos(2.*time-height*2.7)
+ );
+ local.xz+=uBotMotion.x*flex*(.82*sway+.17*secondary);
+ local.y+=uBotMotion.x*flex*.065*sin(time+height*2.8+shootLag)*clamp(length(lateral),0.,1.);
  return root+basis*(local*size*uFrame.x*uPlant.z*vec3(uForm.xy,uForm.z*uForm.w));
 }
 void main(){
  vec2 uv=aQuad;vKind=aOrgan.x;vAlpha=1.;vUV=vec2(0);vViewNormal=vec3(0,0,1);vOpen=0.;vTilt=aShape.y;
  vPetalLight=vec3(1);vFilter=0.;float area=1.;
+ vPetalRight=vec3(1,0,0);vPetalView=vec3(0,0,1);vTransmissionA=vec4(1);vTransmissionB=vec4(1);
  int id=gl_InstanceID%uShootCount;
  float shoot=float(id),angle=shoot*2.399963,rand=fract(sin(shoot*93.71)*25694.7);
  float strength=smoothstep(aShape.z-.035,aShape.z+.035,uCrown.x);
@@ -300,6 +383,29 @@ void main(){
  float size=mix(1.,.55+.3*rand,min(1.,shoot)) * mix(1.,.47,uPlant.y);
  vec3 start=plantPoint(aStart.xyz,root,basis,angle,size);
  float physical=size*uFrame.x*uPlant.z;
+ float branchWidth=.2+1.5*uCrown.y;
+ vec3 localScale=max(vec3(.035),abs(vec3(uForm.xy,uForm.z*uForm.w)*vec3(branchWidth,1.,branchWidth)));
+ float shadowAge=age-uPetals.z*.20*(1.-age);
+ vec4 cohorts=smoothstep(vec4(.27,.44,.60,.77),vec4(.47,.64,.80,.97),vec4(shadowAge));
+ float cover=uPetals.x*uPetals.y*uPetals.y*smoothstep(0.,.83,uCrown.x);
+ vec3 eye=normalize(mix(vec3(0,0,7.5)-start,vec3(0,0,7.5),uStudioPerspective));
+ vec3 towardNegative=vec3(0),towardPositive=vec3(0);
+ if(uFastBloom)sampleColumns(aStart.xyz,shadowAge,towardNegative,towardPositive);
+ if(cover>.001&&uFinish.y>0.){
+  float energy=0.,passed=0.;
+  for(int k=0;k<uLightCount;k++){
+   vec3 delta=uLights[k].xyz-start;
+   vec3 ray=normalize(transpose(basis)*normalize(delta)/localScale);
+   float tau=(uFastBloom?axialDepth(ray,towardNegative,towardPositive):bloomPath(aStart.xyz,ray,cohorts))*cover;
+   float scatter=clamp(.65*uSharedLightResponse.z+.40*uSharedLightResponse.w,0.,1.);
+   float direct=exp(-tau*.72);
+   float transmission=direct+.10*scatter*(exp(-.16*tau)-direct);
+   if(k<4)vTransmissionA[k]=transmission;else vTransmissionB[k-4]=transmission;
+   float flux=uLights[k].w*dot(uLightColors[k],vec3(.21,.72,.07))/(1.+.12*dot(delta,delta));
+   energy+=flux;passed+=flux*transmission;
+  }
+  if(energy>.001)vPetalLight=vec3(mix(.43,1.04,sqrt(passed/energy)));
+ }
  vDepthWeight=exp(clamp((start.z-center.z)/max(.25,physical)*2.6,-4.,4.));
  vec3 dye=mix(rootPigment,uPalette[0],smoothstep(0.,2.2,aStart.y));vec4 clip;
  if(vKind<.5){
@@ -314,8 +420,8 @@ void main(){
   float halfWidth=sqrt((px+.37)*(px+.37)+coc*coc+.25);clip.xy+=normal*uv.y*halfWidth*2./uResolution;
   vUV=vec2(t,uv.y);vAlpha=strength*clamp(1.34*px/halfWidth,.0,1.);
   vViewNormal=vec3(normal*.7,0.7);
-  float tipColor=clamp((aStart.y/2.77-.35)*.64,0.,.45);
-  dye=mix(dye,organPigment(aOrgan.y),tipColor)*(.70+.42*aShape.w);
+  float tipColor=clamp((aStart.y/2.77-.58)*.28,0.,.13);
+  dye=mix(dye,organPigment(aOrgan.y),tipColor)*(.74+.40*aShape.w);
  }else{
   float open=smoothstep(0.,vKind>1.5?.090:.077,visible);
   float radius=aShape.x*physical*(vKind>1.5?1.:uPetals.y)*sqrt(open);
@@ -324,59 +430,30 @@ void main(){
    axisY=basis*normalize(aEnd.xyz);axisX=normalize(cross(axisY,front)+vec3(.02,0,0))*.17;
    vPosition=start+(axisY*uv.x+axisX*uv.y)*radius;
   }else{
-   vec3 tuft=basis*aEnd.xyz;
-   int parent=max(0,int(aEnd.w)-1);
-   vec3 head=aEnd.w>.5?(aStart.xyz-uPanicleCenter[parent])/uPanicleRadii[parent]:vec3(0);
-   vec3 n=normalize(.52*tuft+.75*basis*head+.21*basis*vec3(cos(aShape.y),aShape.w-.5,sin(aShape.y)));
-   // A disc perpendicular to the camera collapses to a line. The calyx
-   // keeps a rounded side profile while its petal face turns with the stem.
-   vec2 sideView=normalize(vec2(-n.y,n.x)+vec2(.0001));
-   vec2 topView=vec2(-sideView.y,sideView.x);
-   float profile=mix(.53,1.,abs(n.z));
-   vec4 centerClip=plantProject(start);
-   float px=max(.00001,.5*uResolution.x*abs(plantProject(start+vec3(radius,0,0)).x-centerClip.x));
-   vec2 geometric=px*vec2(1.,profile);
-   float coc=.5*particleDefocus(start);
-   vec2 footprint=sqrt(geometric*geometric+vec2(.65+coc*coc));
-   area=geometric.x*geometric.y/(footprint.x*footprint.y);
-   vFilter=1.-area;
+   float y=clamp(aShape.w*2.-1.,-1.,1.),horizontal=sqrt(max(0.,1.-y*y));
+   vec3 n=normalize(basis*(vec3(horizontal*cos(aShape.y),y,horizontal*sin(aShape.y))*localScale));
+   vec3 x=normalize(cross(n,abs(dot(n,side))>.90?front:side));
+   mat3 flowerFrame=mat3(x,cross(n,x),n);
+   vec3 camX=normalize(cross(vec3(0,1,0),eye)),camY=cross(eye,camX);
+   vPetalView=transpose(flowerFrame)*eye;vPetalRight=transpose(flowerFrame)*camX;
+   vTilt=fract(aOrgan.w+.38197*aOrgan.z);
+   vOpen=open*mix(.66,1.,fract(8.13*vTilt))*(vKind>1.20?.22:1.);
+   vViewNormal=n;
+   vec3 mid=start+n*(radius*.35);
+   vec4 centerClip=plantProject(mid);
+   float px=max(.00001,.5*uResolution.x*abs(plantProject(mid+vec3(radius,0,0)).x-centerClip.x));
+   float represented=max(1.,-aEnd.w);
+   float coc=.5*particleDefocus(start),footprint=sqrt(represented*px*px+.65*sqrt(represented)+coc*coc);
+   area=represented*px*px/(footprint*footprint);vFilter=1.-area/represented;
    vec2 petalUV=vec2(2.*uv.x-1.,uv.y);
-   vPosition=start+radius*vec3(sideView*petalUV.x+topView*petalUV.y*profile,petalUV.y*.42*n.y);
-   // Expand only the lens footprint in screen space. Material and shadow
-   // sampling keep the true position and projected area of this floret.
-   clip=plantProject(vPosition);
-   vec2 padding=footprint-geometric;
-   clip.xy+=2.*(sideView*petalUV.x*padding.x+topView*petalUV.y*padding.y)/uResolution;
-   vViewNormal=normalize(vec3(n.xy,n.z*.72+.36));vOpen=open;
-   vec3 bud=mix(uPalette[0],organPigment(1.),.43);
-   dye=mix(bud,organPigment(aOrgan.y),smoothstep(.06,.89,open))*(.74+.50*aOrgan.w);
-   // The inner corollas receive filtered light through the surrounding
-   // spray. Estimate tissue along each studio-light path to its outer hull.
-   if(aEnd.w>.5){
-    float width=.2+1.5*uCrown.y;
-    vec3 scale=max(vec3(.035),abs(vec3(uForm.xy,uForm.z*uForm.w)*vec3(width,1.,width)));
-    vec3 viewDir=normalize((transpose(basis)*vec3(0,0,1))/scale);
-    float viewPath=.55*opticalLength(aEnd.xyz,viewDir)+1.05*opticalLength(head,normalize(viewDir/uPanicleRadii[parent]));
-    float density=uPetals.x*open*mix(.67,1.4,smoothstep(.35,2.4,uPetals.y));
-    vDepthWeight*=exp(-min(5.,density*(viewPath+.50*neighborExtinction(parent,aStart.xyz,viewDir,age))));
-    vec3 energy=vec3(0.),passed=vec3(0.);
-    for(int k=0;k<uLightCount;k++){
-     vec3 toLight=uLights[k].xyz-start;
-     vec3 lightDir=normalize(toLight);
-     vec3 ray=normalize((transpose(basis)*lightDir)/scale);
-     float fine=opticalLength(aEnd.xyz,ray);
-     vec3 macroRay=normalize(ray/uPanicleRadii[parent]);
-     float broad=opticalLength(head,macroRay);
-     float path=1.05*fine+1.95*broad+.94*neighborExtinction(parent,aStart.xyz,ray,age);
-     vec3 flux=max(0.,uLights[k].w)*uLightColors[k]/(1.+.10*dot(toLight,toLight));
-     energy+=flux;passed+=flux*exp(-path*density);
-    }
-    if(dot(energy,vec3(1))>.001){
-     vec3 transmission=passed/max(energy,vec3(.0001));
-     float scatter=clamp(.65*uSharedLightResponse.z+.40*uSharedLightResponse.w,0.,1.);
-     vPetalLight=vec3(.042)+1.28*transmission+.22*scatter*sqrt(transmission);
-    }
-   }
+   vPosition=mid+radius*1.22*(camX*petalUV.x+camY*petalUV.y);clip=plantProject(vPosition);
+   clip.xy+=2.44*petalUV*(footprint-px)/uResolution;
+   vec3 immature=mix(uPalette[0],organPigment(1.),.40+.25*aOrgan.w);
+   float ripening=smoothstep(.025,.16,visible*mix(.78,1.75,vTilt))*(vKind>1.20?.18:1.);
+   dye=mix(immature,organPigment(aOrgan.y),ripening)*(.78+.36*aOrgan.w);
+   vec3 towardEye=normalize(transpose(basis)*eye/localScale);
+   float viewPath=uFastBloom?axialDepth(towardEye,towardNegative,towardPositive):bloomPath(aStart.xyz,towardEye,cohorts);
+   vDepthWeight*=exp(-min(4.5,.75*cover*viewPath));
   }
   if(vKind>1.5)clip=plantProject(vPosition);vUV=vec2(2.*uv.x-1.,uv.y);
   vAlpha=strength*min(1.,visible*115.)*area;
@@ -385,9 +462,13 @@ void main(){
 }`;
 const fragment=common=>`#version 300 es
 precision highp float;precision highp int;
+flat in vec4 vTransmissionA,vTransmissionB;
+#define PRISMA_INCIDENT_VISIBILITY(k) ((k)<4?vTransmissionA[(k)]:vTransmissionB[(k)-4])
 ${common}
 ${livingOcclusionGLSL}
+${corollaGLSL}
 in vec3 vPosition,vDye,vViewNormal,vPetalLight;
+flat in vec3 vPetalRight,vPetalView;
 in vec2 vUV;in float vKind,vAlpha,vTilt,vOpen,vFilter,vDepthWeight;
 uniform bool uGatherBloom;
 layout(location=0) out vec4 color;
@@ -396,19 +477,24 @@ void main(){
  float coverage=vAlpha;vec3 dye=vDye,n=vViewNormal;
  if(vKind<.5){coverage*=1.-smoothstep(.42,1.,abs(vUV.y));n=normalize(vec3(n.xy*vUV.y,sqrt(max(.02,1.-vUV.y*vUV.y))));}
  else if(vKind<1.5){
-  float r=length(vUV),angle=atan(vUV.y,vUV.x)+vTilt;
-  float lobe=cos(angle*5.);float edge=mix(.56,.77+.18*lobe,vOpen);
-  float aa=clamp(fwidth(r)*.70,.015,.35);
-  float resolved=1.-smoothstep(edge-aa,edge+aa,r);
-  float kernel=max(0.,exp(-2.8*r*r)-.061)*1.90;
-  coverage*=mix(resolved,kernel,vFilter);
-  n=normalize(n+vec3(vUV*(.38+.10*lobe),.3));
-  dye*=mix(mix(.72,1.25,smoothstep(.15,.83,r))*(.92+.08*lobe),1.,vFilter);
-  dye=mix(dye,mix(uPalette[0],vec3(1),.43),.56*(1.-vFilter)*(1.-smoothstep(.10,.21,r)));
-  float facing=clamp(normalize(vViewNormal).z,0.,1.);
-  float tip=smoothstep(.57,.89,r)*(.18+.82*(1.-facing))*dot(vPetalLight,vec3(.2126,.7152,.0722))*(1.-vFilter);
-  dye=mix(dye,vec3(max(dye.r,max(dye.g,dye.b))),.55*tip);
-  dye*=1.+.52*tip;
+  float facing=abs(vPetalView.z),radial=dot(vUV,vUV);
+  float kernel=max(0.,exp(-3.9*radial)-.020)*mix(.53,1.54,vOpen)*mix(.66,1.,facing);
+  float integrated=smoothstep(.085,.36,vFilter);
+  vec3 eye=normalize(mix(vec3(0,0,7.5)-vPosition,vec3(0,0,7.5),uStudioPerspective));
+  vec3 right=normalize(cross(vec3(0,1,0),eye)),up=cross(eye,right);
+  vec3 microNormal=normalize(vViewNormal+.50*eye);
+  if(integrated<.999){
+   vec3 py=cross(vPetalView,vPetalRight);
+   vec3 plane=vec3(0,0,.35)+1.22*(vPetalRight*vUV.x+py*vUV.y);
+   vec3 hit;float surface,silhouette;
+   corolla(plane,vPetalView,vTilt,vOpen,clamp(fwidth(vUV.x)*.55,.007,.28),hit,surface,silhouette);
+   coverage*=mix(silhouette,kernel,integrated);
+   if(coverage<.0002)discard;
+   n=normalize(mix(right*dot(hit,vPetalRight)+up*dot(hit,py)+eye*dot(hit,vPetalView),microNormal,integrated));
+   if(surface<.5)dye=mix(dye,uPalette[0],.78*(1.-integrated));
+   else if(surface>1.8)dye=mix(dye,mix(uPalette[0],vec3(1),.64),.8*(1.-integrated));
+   else dye*=mix(mix(.89,1.12,(surface-1.)/.35),1.,integrated);
+  }else{coverage*=kernel;n=microNormal;}
  }else{
   float blade=pow(max(0.,1.-vUV.x*vUV.x),.85);
   coverage*=1.-smoothstep(blade-.09,blade+.04,abs(vUV.y));
@@ -444,27 +530,50 @@ void main(){
  color=vec4(sum.rgb*(opacity/sum.a),opacity);
 }`;
 
-function opticalNeighborhood(graph){
- const {centers,radii,organs}=graph,heads=centers.length/3,adjacent=[],props=new Float32Array(heads*3),counts=new Uint32Array(heads);
- for(let i=0;i<organs.length;i+=16){
-  const head=organs[i+7]-1;
-  if(head<0)continue;
-  counts[head]++;
-  props[3*head]+=organs[i+3];props[3*head+1]+=organs[i+10];props[3*head+2]+=organs[i+8]*organs[i+8];
- }
- for(let h=0;h<heads;h++){
-  const c=h*3,count=Math.max(1,counts[h]),neighbors=[];
-  props[c]/=count;props[c+1]/=count;
-  const section=(radii[c]*radii[c+1]+radii[c]*radii[c+2]+radii[c+1]*radii[c+2])/3;
-  props[c+2]=Math.min(3,Math.max(0,props[c+2]/Math.max(.0001,section))*.15);
-  for(let k=0;k<heads;k++)if(k!==h){
-   let distance=0;
-   for(let j=0;j<3;j++)distance+=((centers[c+j]-centers[3*k+j])/(radii[c+j]+radii[3*k+j]))**2;
-   neighbors.push([k,distance]);
+// Dense, subpixel umbels may share a filtered sample in a live arrangement.
+// Both ends of a terminal pedicel use its flower position as the identity,
+// so the representative remains attached throughout the animation.
+function tipRank(data,i){
+ let hash=Math.imul(Math.round(data[i]*65536),73856093)^Math.imul(Math.round(data[i+1]*65536),19349663)^Math.imul(Math.round(data[i+2]*65536),83492791);
+ hash=Math.imul(hash^(hash>>>16),0x45d9f3b);
+ return ((hash^(hash>>>16))>>>0)/4294967296;
+}
+function liveBotanicalGraph(graph,stride){
+ const result={counts:[]},axes=new Set();
+ for(let i=0;i<graph.stems.length;i+=16)if(graph.stems[i+8]>=.00115)axes.add(graph.stems[i+11]);
+ for(const [kind,key] of ['stems','organs'].entries()){
+  const src=graph[key],bins=graph.counts[kind],counts=new Uint32Array(bins.length);
+  const dst=new Float32Array(src.length);let out=0,ordinal=0;
+  for(let bin=0;bin<bins.length;bin++){
+   for(;ordinal<bins[bin];ordinal++){
+    const i=16*ordinal;
+    const terminal=!kind&&Math.abs(src[i+9]-.43*src[i+8])<.0000001;
+    const fine=kind?src[i+7]>0:terminal||!axes.has(src[i+11]);
+    if(fine){
+     const rank=kind||terminal?tipRank(src,kind?i:i+4):(Math.imul(Math.floor(src[i+11]*16777216),0x45d9f3b)>>>0)/4294967296;
+     if(rank>=1/stride)continue;
+    }
+    dst.set(src.subarray(i,i+16),out);
+    if(fine&&kind)dst[out+7]=-stride;
+    if(fine&&!kind){
+     const width=Math.min(3,Math.sqrt(stride));
+     dst[out+8]*=width;dst[out+9]*=width;
+    }
+    out+=16;
+   }
+   counts[bin]=out/16;
   }
-  neighbors.sort((a,b)=>a[1]-b[1]);for(const [id]of neighbors.slice(0,4))adjacent.push(id);
+  result[key]=dst.slice(0,out);result.counts.push(counts);
  }
- return {adjacent:new Int32Array(adjacent),props};
+ return result;
+}
+function liveBotanicalStride(o,s,shoots){
+ if(!o.botanicalPreview||shoots<2)return 1;
+ const extent=Math.max(s.stretchX??1,s.stretchY??1,s.stretchZ??1);
+ const px=.003*Math.min(o.width,o.height)*(s.scale??1)*(s.structWeaveReach??1)*(s.botFlowerSize??1)*extent*(1.-.5*(s.botAttach??1));
+ if(px>2.2)return 1;
+ const group=shoots>=8?12:shoots>=4?6:3;
+ return px>1.3?Math.ceil(group*.5):group;
 }
 
 export class BotanicalPass{
@@ -503,17 +612,23 @@ export class BotanicalPass{
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
   return true;
  }
- update(seed,shoots){
+ update(seed,shoots,stride){
   const gl=this.gl,changed=seed!==this.seed;
-  if(!changed&&shoots===this.shoots)return;
-  const graph=changed?botanicalGraph(seed):null;
+  if(!changed&&shoots===this.shoots&&stride===this.stride)return;
   if(changed){
-   this.counts=graph.counts;this.centers=graph.centers;this.radii=graph.radii;
-   this.neighborhood=opticalNeighborhood(graph);
+   this.graph=botanicalGraph(seed);this.reduced=new Map();
+   const field=flowerDensity(this.graph.organs);this.origin=field.origin;this.inverseSize=field.inverseSize;this.field=field;this.columnsSeed=null;
+   this.density??=gl.createTexture();gl.activeTexture(gl.TEXTURE13);gl.bindTexture(gl.TEXTURE_3D,this.density);
+   gl.texImage3D(gl.TEXTURE_3D,0,gl.RGBA8,...field.dimensions,0,gl.RGBA,gl.UNSIGNED_BYTE,field.pixels);
+   gl.texParameteri(gl.TEXTURE_3D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_3D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+   for(const wrap of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_R])gl.texParameteri(gl.TEXTURE_3D,wrap,gl.CLAMP_TO_EDGE);
+   gl.generateMipmap(gl.TEXTURE_3D);
   }
+  if(stride>1&&!this.reduced.has(stride))this.reduced.set(stride,liveBotanicalGraph(this.graph,stride));
+  const graph=stride===1?this.graph:this.reduced.get(stride);this.counts=graph.counts;
   for(let i=0;i<2;i++){
    gl.bindVertexArray(this.vaos[i]);gl.bindBuffer(gl.ARRAY_BUFFER,this.buffers[i]);
-   if(changed){
+   if(changed||stride!==this.stride){
     const data=i?graph.organs:graph.stems;
     gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
    }
@@ -522,16 +637,30 @@ export class BotanicalPass{
    }
    gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);gl.enableVertexAttribArray(4);gl.vertexAttribPointer(4,2,gl.FLOAT,false,0,0);
   }
-  gl.bindVertexArray(null);this.seed=seed;this.shoots=shoots;
+  gl.bindVertexArray(null);this.seed=seed;this.shoots=shoots;this.stride=stride;
+ }
+ bindColumns(program,fast){
+  const gl=this.gl,o=this.owner;
+  gl.uniform1i(o.loc(program,'uFastBloom'),fast?1:0);
+  gl.activeTexture(gl.TEXTURE14);
+  if(fast&&this.columnsSeed!==this.seed){
+   const table=flowerColumns(this.field);this.columns??=gl.createTexture();gl.bindTexture(gl.TEXTURE_3D,this.columns);
+   gl.texImage3D(gl.TEXTURE_3D,0,gl.RGBA8,...table.dimensions,0,gl.RGBA,gl.UNSIGNED_BYTE,table.pixels);
+   gl.texParameteri(gl.TEXTURE_3D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_3D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+   for(const wrap of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_R])gl.texParameteri(gl.TEXTURE_3D,wrap,gl.CLAMP_TO_EDGE);
+   this.columnsSeed=this.seed;
+  }
+  gl.bindTexture(gl.TEXTURE_3D,fast?this.columns:this.density);gl.uniform1i(o.loc(program,'uFlowerColumns'),14);
  }
  draw(s,phase,texture){
   const o=this.owner,gl=this.gl,p=this.program,shoots=Math.max(1,Math.min(12,Math.round(s.botShoots??1)));
   const layer=!o.shadowPass&&o.surfaceWeb?.layer,gather=!!(this.resolve&&layer&&this.beginGather(layer));
-  this.update(s.seed,shoots);o.settings(p,s,phase);o.tex(p,'uPlantAnchors',texture,3);
+  this.update(s.seed,shoots,liveBotanicalStride(o,s,shoots));o.settings(p,s,phase);o.tex(p,'uPlantAnchors',texture,3);
   gl.uniform1i(o.loc(p,'uGatherBloom'),gather?1:0);
   gl.uniform1i(o.loc(p,'uShootCount'),shoots);
-  gl.uniform3fv(o.loc(p,'uPanicleCenter'),this.centers);gl.uniform3fv(o.loc(p,'uPanicleRadii'),this.radii);
-  gl.uniform4iv(o.loc(p,'uAdjacentHeads'),this.neighborhood.adjacent);gl.uniform3fv(o.loc(p,'uHeadOptics'),this.neighborhood.props);
+  gl.activeTexture(gl.TEXTURE13);gl.bindTexture(gl.TEXTURE_3D,this.density);gl.uniform1i(o.loc(p,'uFlowerVolume'),13);
+  this.bindColumns(p,this.stride>1);
+  gl.uniform3fv(o.loc(p,'uFlowerOrigin'),this.origin);gl.uniform3fv(o.loc(p,'uFlowerInvSize'),this.inverseSize);
   o.u(p,'uPlant',s.botGrowth,s.botAttach??1,s.structWeaveReach??1,(s.stemRadius??.09)/.09);
   o.u(p,'uCrown',s.botBranching??.65,s.botSpread??.55,0,0);
   o.u(p,'uPetals',s.botBloom??.8,s.botFlowerSize??1,s.botBloomDelay??.56,s.botLeaves??.45);
@@ -558,7 +687,7 @@ export class BotanicalPass{
   gl.blendFunc(gl.ONE,o.shadowPass?gl.ONE_MINUS_SRC_ALPHA:gl.ONE);
  }
  dispose(){
-  const gl=this.gl;this.releaseLayer();
+  const gl=this.gl;this.releaseLayer();if(this.density)gl.deleteTexture(this.density);if(this.columns)gl.deleteTexture(this.columns);
   for(const buffer of [...this.buffers,this.quad])gl.deleteBuffer(buffer);
   for(const vao of this.vaos)gl.deleteVertexArray(vao);
   if(this.resolve){this.owner.pendingPrograms.delete(this.resolve);gl.deleteProgram(this.resolve.program);}
