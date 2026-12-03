@@ -1,6 +1,6 @@
-import {migratePathfinder} from './particle-model.js?v=4d24b3714a02';
-import {newCreation} from './creative-model.js?v=4d24b3714a02';
-import {normalizeCreation} from './creative-model.js?v=4d24b3714a02';
+import {migratePathfinder} from './particle-model.js?v=e46089bd24e2';
+import {newCreation} from './creative-model.js?v=e46089bd24e2';
+import {normalizeCreation} from './creative-model.js?v=e46089bd24e2';
 
 export const MAX_PRESET_BYTES=16*1024*1024;
 let downloadSerial=0;

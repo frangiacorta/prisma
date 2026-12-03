@@ -1,10 +1,10 @@
-import {botanicalActive,botanicalMotion} from './botanical-model.js?v=4d24b3714a02';
+import {botanicalActive,botanicalMotion} from './botanical-model.js?v=e46089bd24e2';
 
 export const cloudHostOpacity=s=>s._filamentHostOpacity??s._cloudGrainOpacity??s.pOpacity??0;
-export function usesCloudFilaments(s){
- return (s.grainSource??(s.engine==='particles'?'cloud':'body'))==='cloud'&&!(s.pLiving>0)&&s.pCount>0&&cloudHostOpacity(s)>0;
-}
-export const cloudFilamentsActive=s=>usesCloudFilaments(s)&&(s.filLength>0||s.motions?.filLength?.enabled);
+const cloudFilamentSource=s=>(s.grainSource??(s.engine==='particles'?'cloud':'body'))==='cloud'&&!(s.pLiving>0)&&s.pCount>0;
+export const usesCloudFilaments=s=>cloudFilamentSource(s)&&cloudHostOpacity(s)>0;
+export const cloudFilamentsMayAppear=s=>cloudFilamentSource(s)&&(cloudHostOpacity(s)>0||s.motions?.pOpacity?.enabled)&&
+ (s.filLength>0||s.motions?.filLength?.enabled);
 
 export function usesBotanicalWeb(s){
  if(!botanicalActive(s)&&!botanicalMotion(s))return false;
@@ -25,7 +25,7 @@ export function surfaceWebWeights(s){
  return [(s.structWeaveCradle||0)*(1-cradle),(s.structWeaveNodes||0)*(1-junctions),(s.structWeaveMembrane||0)*(1-membrane)];
 }
 export const surfaceWebStrength=s=>Math.max(...surfaceWebWeights(s));
-export const surfaceDecorationActive=s=>botanicalActive(s)||surfaceWebStrength(s)>0||cloudFilamentsActive(s);
+export const surfaceDecorationActive=s=>botanicalActive(s)||surfaceWebStrength(s)>0||s.filLength>0&&usesCloudFilaments(s);
 
 // Build in rest coordinates, once per topology. Vertex numbers remain
 // particle/sample identities as the actual surface and fields move.

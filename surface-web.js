@@ -1,12 +1,12 @@
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=4d24b3714a02';
-import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=4d24b3714a02';
-import {surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsActive} from './surface-web-model.js?v=4d24b3714a02';
-import {grainSizingGLSL} from './particle-field.js?v=4d24b3714a02';
-import {BotanicalPass} from './botanical-renderer.js?v=4d24b3714a02';
-import {botanicalActive} from './botanical-model.js?v=4d24b3714a02';
-import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=4d24b3714a02';
-import {AnchoredFilaments} from './anchored-filaments.js?v=4d24b3714a02';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=4d24b3714a02';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=e46089bd24e2';
+import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=e46089bd24e2';
+import {surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsMayAppear} from './surface-web-model.js?v=e46089bd24e2';
+import {grainSizingGLSL} from './particle-field.js?v=e46089bd24e2';
+import {BotanicalPass} from './botanical-renderer.js?v=e46089bd24e2';
+import {botanicalActive} from './botanical-model.js?v=e46089bd24e2';
+import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=e46089bd24e2';
+import {AnchoredFilaments} from './anchored-filaments.js?v=e46089bd24e2';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=e46089bd24e2';
 
 // Three fibres meet on one actual surface patch. Sampling the same stable
 // anchor IDs for membranes, stalks and fruit keeps the junctions sewn in motion.
@@ -294,7 +294,7 @@ export class SurfaceWeb{
   const required=[];
   const web=surfaceWebWeights(s).some(value=>value>0),onPlant=usesBotanicalWeb(s);
   const plantFilaments=onPlant&&(s.filLength>0||s.motions?.filLength?.enabled);
-  const cloudFilaments=cloudFilamentsActive(s);
+  const cloudFilaments=cloudFilamentsMayAppear(s);
   if(web){
    this.render??=this.owner.program(vertex(this.common,this.bodyProjection),fragment(this.common,this.bodyProjection),null,true);
    required.push(this.render);

@@ -1,14 +1,14 @@
-import {organizeWorkspace} from './workspace-layout.js?v=4d24b3714a02';
-import {mountPresetLibrary} from './preset-library.js?v=4d24b3714a02';
-import {newCreation,material} from './creative-model.js?v=4d24b3714a02';
-import {addHelp} from './inspector-ui.js?v=4d24b3714a02';
-import {META,MOODS} from './model.js?v=4d24b3714a02';
-import {automationEditor} from './automation-editor.js?v=4d24b3714a02';
-import {motionParameterRange} from './motion-keyframes.js?v=4d24b3714a02';
-import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=4d24b3714a02';
-import {pathValue} from './panels.js?v=4d24b3714a02';
-import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=4d24b3714a02';
-import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=4d24b3714a02';
+import {organizeWorkspace} from './workspace-layout.js?v=e46089bd24e2';
+import {mountPresetLibrary} from './preset-library.js?v=e46089bd24e2';
+import {newCreation,material} from './creative-model.js?v=e46089bd24e2';
+import {addHelp} from './inspector-ui.js?v=e46089bd24e2';
+import {META,MOODS} from './model.js?v=e46089bd24e2';
+import {automationEditor} from './automation-editor.js?v=e46089bd24e2';
+import {motionParameterRange} from './motion-keyframes.js?v=e46089bd24e2';
+import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=e46089bd24e2';
+import {pathValue} from './panels.js?v=e46089bd24e2';
+import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=e46089bd24e2';
+import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=e46089bd24e2';
 const get=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 const put=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
 export function mountWorkflowTools(api){

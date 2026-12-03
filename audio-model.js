@@ -1,6 +1,6 @@
-import {WEAVE_TRACKS} from './structure-model.js?v=4d24b3714a02';
-import {META} from './model.js?v=4d24b3714a02';
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=4d24b3714a02';
+import {WEAVE_TRACKS} from './structure-model.js?v=e46089bd24e2';
+import {META} from './model.js?v=e46089bd24e2';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=e46089bd24e2';
 
 export const AUDIO_BANDS = {all:'Volume',low:'Bassi',mid:'Medi',high:'Alti',peak:'Picchi',onset:'Impulsi',brightness:'Brillantezza',texture:'Rumorosità',beat:'Ritmo'};
 export const AUDIO_META = {

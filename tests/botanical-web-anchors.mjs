@@ -79,6 +79,7 @@ try{
    const cloudHairOnly=await frame({...cloud,filLength:.23,filCore:0},phase,'filamenti-nuvola-senza-supporto');
    const hiddenCloud=await frame({...cloud,pOpacity:0},phase);
    const hiddenCloudHair=await frame({...cloud,pOpacity:0,filLength:.23},phase);
+   const cloudHole=await frame({...cloud,filLength:.23,hole:.58,holeX:0,holeY:0,holeAspect:1},phase,'foro-nuvola-con-filamenti');
    const mix=[];
    for(const sceneGrains of [0,.5,1]){
     const body=await frame({...cloud,sceneGrains},phase);
@@ -89,6 +90,9 @@ try{
    const fadedCloud={...cloud,pOpacity:0,sceneGrains:.5,filLength:.23,motions:{...cloud.motions,pOpacity:{
     enabled:true,mode:'points',clock:'loop',cycles:1,points:[{at:0,offset:0},{at:.5,offset:.72}]}}};
    const fadedStart=await frame(fadedCloud,0),fadedPeak=await frame(fadedCloud,Math.PI),fadedEnd=await frame(fadedCloud,Math.PI*2);
+   const solid={...newCreation(),filWidth:.014,filCount:700,filWrap:.7,transparency:.22};
+   const plainSolid=await frame(solid,phase);
+   const hairySolid=await frame({...solid,filLength:.33},phase,'filamenti-superficie-solida');
    function centre(pixels){
     const area=[];
     for(let y=81;y<99;y++)for(let x=151;x<169;x++){
@@ -99,8 +103,10 @@ try{
    }
    return {rows,usesBotanical,sameGhost:diff(together,zeroCloud),moves:diff(together,moved),growth:diff(together,leaves),retainsCloud,authoredCloud:diff(together,inherited),
     filaments:[diff(bare,hairy),diff(hairy,hairChanged),diff(hairy,hairAlone),diff(together,combined)],aperture:[diff(centre(uncut),centre(blank)),diff(centre(cut),centre(blank))],
-    cloudFilaments:[diff(simpleCloud,cloudHair),diff(cloudHair,alteredCloudHair),diff(cloudHair,cloudHairOnly),diff(hiddenCloud,cloudHairOnly)],hiddenCloudFilaments:diff(hiddenCloud,hiddenCloudHair),mix,
-    fade:[diff(hiddenCloud,fadedStart),diff(fadedStart,fadedPeak),diff(fadedStart,fadedEnd)],pictures};
+    cloudFilaments:[diff(simpleCloud,cloudHair),diff(cloudHair,alteredCloudHair),diff(cloudHair,cloudHairOnly),diff(hiddenCloud,cloudHairOnly)],
+    cloudAperture:[diff(centre(cloudHair),centre(hiddenCloud)),diff(centre(cloudHole),centre(hiddenCloud))],
+    hiddenCloudFilaments:diff(hiddenCloud,hiddenCloudHair),mix,
+    fade:[diff(hiddenCloud,fadedStart),diff(fadedStart,fadedPeak),diff(fadedStart,fadedEnd)],solid:diff(plainSolid,hairySolid),pictures};
   }finally{r.dispose();}
  },{capture,input,preview});
  if(capture){
@@ -117,7 +123,9 @@ try{
  assert(results.filaments.every(change=>change.pixels>100),'I filamenti, il loro profilo e la superficie esistente sono controllabili');
  assert(results.aperture[0].pixels>10&&results.aperture[1].max<=2,'Il foro resta libero con reticolo, membrana, noduli e filamenti');
  assert(results.cloudFilaments.every(change=>change.pixels>20),'La nuvola visibile consente di modulare e isolare i filamenti');
+ assert(results.cloudAperture[0].pixels>10&&results.cloudAperture[1].max<=2,'Il foro taglia anche i filamenti della nuvola');
  assert.equal(results.hiddenCloudFilaments.max,0,'Nessun filamento nasce da una nuvola invisibile');
  assert(results.mix.every(row=>row.hair.pixels>20&&row.hidden.max===0),'La stessa sorgente mantiene i filamenti durante tutta la miscela');
  assert(results.fade[0].max===0&&results.fade[1].pixels>20&&results.fade[2].max===0,'Opacità animata e filamenti chiudono il loop');
+ assert(results.solid.pixels>20,'Il kernel continua a disegnare i filamenti sulle superfici solide');
 }finally{await browser.close();}

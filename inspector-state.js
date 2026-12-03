@@ -1,9 +1,9 @@
-import {structureSupport} from './structure-support.js?v=4d24b3714a02';
-import {controlCondition,conditionActivation} from './control-help.js?v=4d24b3714a02';
-import {grainMix,hasGrainLayer} from './body-layers.js?v=4d24b3714a02';
-import {syncMaterialControl} from './studio-model.js?v=4d24b3714a02';
-import {hasMotionPoints} from './motion-keyframes.js?v=4d24b3714a02';
-import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META} from './botanical-model.js?v=4d24b3714a02';
+import {structureSupport} from './structure-support.js?v=e46089bd24e2';
+import {controlCondition,conditionActivation} from './control-help.js?v=e46089bd24e2';
+import {grainMix,hasGrainLayer} from './body-layers.js?v=e46089bd24e2';
+import {syncMaterialControl} from './studio-model.js?v=e46089bd24e2';
+import {hasMotionPoints} from './motion-keyframes.js?v=e46089bd24e2';
+import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META} from './botanical-model.js?v=e46089bd24e2';
 // Inspector actions are explicit state edits, recorded by the app's undo history.
 export const SHAPE_ZERO=[...BOTANICAL_GROWTH_KEYS,'deform','asymmetry','twist','waves','hole','cut','roundness','taper','bendX','bendY','lobeAmount','pinch','rimRound','petalAmount','stemAmount','loopAmount','veilAmount','structWeaveCradle','structWeaveNodes','structWeaveMembrane','structShell','structFibres','structWeft','structSlices','structRadial','structLayers','structGrowth','structCurl','structFold','structBreath','structFlap','structScallop','structSpiral','structStagger','structRuffle','structTaper','filLength'];
 const PARTICLE_ZERO=['pOpening','pCloudCore','pCloudHalo','pCellAmount','pClumps','pLobeDepth','pOrganic','pWarp','pNeural','pTentacle','pOuter','pBundleAmount','pFoldDepth','pInflate','pContract','pPores','pSkinOpening'];

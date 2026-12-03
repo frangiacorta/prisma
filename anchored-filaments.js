@@ -1,9 +1,9 @@
-import {FILAMENT_DEFAULTS} from './filament-model.js?v=4d24b3714a02';
-import {FILAMENT_GROOM,bindFilamentGroom} from './filament-groom.js?v=4d24b3714a02';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=4d24b3714a02';
-import {cloudHostOpacity} from './surface-web-model.js?v=4d24b3714a02';
-import {PARTICLE_DEFAULTS} from './particle-model.js?v=4d24b3714a02';
-import {livingOcclusionGLSL} from './living-composition.js?v=4d24b3714a02';
+import {FILAMENT_DEFAULTS} from './filament-model.js?v=e46089bd24e2';
+import {FILAMENT_GROOM,bindFilamentGroom} from './filament-groom.js?v=e46089bd24e2';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=e46089bd24e2';
+import {cloudHostOpacity} from './surface-web-model.js?v=e46089bd24e2';
+import {PARTICLE_DEFAULTS} from './particle-model.js?v=e46089bd24e2';
+import {livingOcclusionGLSL} from './living-composition.js?v=e46089bd24e2';
 
 const vertex=common=>`#version 300 es
 precision highp float;precision highp int;
@@ -87,10 +87,17 @@ uniform float uFilamentOpacity;
 in vec3 vPosition,vDye,vViewNormal;
 in float vAlong,vAcross,vCoverage,vRadius;
 out vec4 color;
+vec3 cloudSectionLocal(vec3 p){
+ p=(p-vec3(uFrame.yz,0.))/max(.001,uFrame.x);
+ p.xz=rot(-uRotation.y)*p.xz;
+ p.yz=rot(-uRotation.x)*p.yz;
+ p.xy=rot(-uRotation.z)*p.xy;
+ return p/plantAxes();
+}
 void main(){
  float edge=clamp(.65/max(1.,vRadius),.06,.65);
  float alpha=(1.-smoothstep(1.-edge,1.,abs(vAcross)))*vCoverage*uFinish.z*uFilamentOpacity*livingVisibility(vPosition.z);
- if(uPlantFilamentSource)alpha*=botanicalSectionOpacity(plantLocal(vPosition));
+ if(uGeometryEnabled.y>0.)alpha*=botanicalSectionOpacity(uPlantFilamentSource?plantLocal(vPosition):cloudSectionLocal(vPosition));
  if(alpha<.001)discard;
  float offset=(fract(sin(dot(vPosition,vec3(14.1,7.6,31.5)))*7619.)-.5)*uFilamentColor.y;
  float t=clamp(vAlong+offset,0.,.9999)*float(max(0,uPaletteCount-1));

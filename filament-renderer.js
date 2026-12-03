@@ -1,13 +1,13 @@
-import {FILAMENT_GROOM as GROOM,bindFilamentGroom} from './filament-groom.js?v=4d24b3714a02';
-import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=4d24b3714a02';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=4d24b3714a02';
-import {BASE_FORM_GLSL} from './base-forms.js?v=4d24b3714a02';
-import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=4d24b3714a02';
-import {FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=4d24b3714a02';
-import {FILAMENT_DEFAULTS} from './filament-model.js?v=4d24b3714a02';
-import {materialCavity} from './particle-shading.js?v=4d24b3714a02';
-import {focusSlope} from './finishing.js?v=4d24b3714a02';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=4d24b3714a02';
+import {FILAMENT_GROOM as GROOM,bindFilamentGroom} from './filament-groom.js?v=e46089bd24e2';
+import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=e46089bd24e2';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=e46089bd24e2';
+import {BASE_FORM_GLSL} from './base-forms.js?v=e46089bd24e2';
+import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=e46089bd24e2';
+import {FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=e46089bd24e2';
+import {FILAMENT_DEFAULTS} from './filament-model.js?v=e46089bd24e2';
+import {materialCavity} from './particle-shading.js?v=e46089bd24e2';
+import {focusSlope} from './finishing.js?v=e46089bd24e2';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=e46089bd24e2';
 
 // Instanced tapered strands attached to the existing implicit surface. Geometry,
 // depth, shadows and colour share the same pass for preview and export.
