@@ -1,14 +1,14 @@
-import {organizeWorkspace} from './workspace-layout.js?v=fb581f3ba5c3';
-import {mountPresetLibrary} from './preset-library.js?v=fb581f3ba5c3';
-import {newCreation,material} from './creative-model.js?v=fb581f3ba5c3';
-import {addHelp} from './inspector-ui.js?v=fb581f3ba5c3';
-import {META,MOODS} from './model.js?v=fb581f3ba5c3';
-import {automationEditor} from './automation-editor.js?v=fb581f3ba5c3';
-import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=fb581f3ba5c3';
-import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=fb581f3ba5c3';
-import {pathValue} from './panels.js?v=fb581f3ba5c3';
-import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=fb581f3ba5c3';
-import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=fb581f3ba5c3';
+import {organizeWorkspace} from './workspace-layout.js?v=d61e3d184513';
+import {mountPresetLibrary} from './preset-library.js?v=d61e3d184513';
+import {newCreation,material} from './creative-model.js?v=d61e3d184513';
+import {addHelp} from './inspector-ui.js?v=d61e3d184513';
+import {META,MOODS} from './model.js?v=d61e3d184513';
+import {automationEditor} from './automation-editor.js?v=d61e3d184513';
+import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=d61e3d184513';
+import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=d61e3d184513';
+import {pathValue} from './panels.js?v=d61e3d184513';
+import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=d61e3d184513';
+import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=d61e3d184513';
 const get=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 const put=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
 export function mountWorkflowTools(api){
@@ -35,7 +35,7 @@ export function mountWorkflowTools(api){
  const keyboard=dialog('shortcut-dialog','Scorciatoie');keyboard.body.innerHTML='<p>Spazio: riproduci / pausa<br>Ctrl o ⌘ Z: annulla<br>Maiusc + Ctrl o ⌘ Z: ripeti<br>R: variazione casuale<br>V: opzioni di variazione<br>F: schermo intero<br>1–8: schede principali<br>?: questo elenco</p>';
  content.append(button('tips-reset','Mostra i suggerimenti',()=>{put('prisma-context-tips',[]);toast('Suggerimenti riattivati');}),button('shortcuts-open','Scorciatoie',()=>keyboard.d.showModal()));
  try{localStorage.removeItem('prisma-start-guide-seen');}catch{}
- const library=document.getElementById('gallery-open');library.textContent='I miei preset';document.getElementById('reset').textContent='Ricomincia';document.getElementById('random-settings').textContent='Variazione…';
+ document.getElementById('reset').textContent='Ricomincia';document.getElementById('random-settings').textContent='Variazione…';
  document.querySelector('#similar-dialog h2')?.replaceChildren(document.createTextNode('Varianti della creazione'));
  document.getElementById('expand-preview').hidden=true;document.getElementById('fullscreen').className='quiet';document.getElementById('fullscreen').textContent='Schermo intero';
  document.querySelector('.canvas-tools .scene-interactions > summary').textContent='Interazione';
@@ -138,7 +138,7 @@ export function mountWorkflowTools(api){
   const path=b.dataset.animatePath;
   openEditor({path,label:b.dataset.animationLabel});
   activateEditor(path,b.dataset.animationLabel||b.textContent);
- }if(b.dataset.animationGroup!==undefined)openEditor({group:Number(b.dataset.animationGroup)});if(b.dataset.revealOmitted){const item=(root.omittedControls||[]).find(r=>r.key===b.dataset.revealOmitted);if(item)openEditor({key:item.key,expert:item.expert,label:item.label,markup:item.html});}if(b.dataset.openLibrary){closeEditor();showTab('library');root.querySelector(`[data-library-category="${b.dataset.openLibrary}"]`)?.setAttribute('open','');}if(b.id==='library-saved')api.showGallery();});
+ }if(b.dataset.animationGroup!==undefined)openEditor({group:Number(b.dataset.animationGroup)});if(b.dataset.revealOmitted){const item=(root.omittedControls||[]).find(r=>r.key===b.dataset.revealOmitted);if(item)openEditor({key:item.key,expert:item.expert,label:item.label,markup:item.html});}if(b.dataset.openLibrary){closeEditor();showTab('library');root.querySelector(`[data-library-category="${b.dataset.openLibrary}"]`)?.setAttribute('open','');}if(b.id==='library-saved')api.showGallery(true,'saved');});
  root.addEventListener('change',e=>{
   const key=e.target.dataset.param||e.target.dataset.number;
   if(key){

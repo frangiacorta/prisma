@@ -1,11 +1,11 @@
-import {META} from './model.js?v=fb581f3ba5c3';
-import {PARTICLE_META} from './particle-model.js?v=fb581f3ba5c3';
-import {PATH_META} from './particle-paths.js?v=fb581f3ba5c3';
-import {LIGHT_META,TRACK_META} from './studio-model.js?v=fb581f3ba5c3';
-import {descriptionCatalog,applyDescriptionPlan} from './description.js?v=fb581f3ba5c3';
-import {FILAMENT_META,FILAMENT_TRACKS} from './filament-model.js?v=fb581f3ba5c3';
-import {BOTANICAL_META} from './botanical-model.js?v=fb581f3ba5c3';
-import {BASE_FORMS} from './base-forms.js?v=fb581f3ba5c3';
+import {META} from './model.js?v=d61e3d184513';
+import {PARTICLE_META} from './particle-model.js?v=d61e3d184513';
+import {PATH_META} from './particle-paths.js?v=d61e3d184513';
+import {LIGHT_META,TRACK_META} from './studio-model.js?v=d61e3d184513';
+import {descriptionCatalog,applyDescriptionPlan} from './description.js?v=d61e3d184513';
+import {FILAMENT_META,FILAMENT_TRACKS} from './filament-model.js?v=d61e3d184513';
+import {BOTANICAL_META} from './botanical-model.js?v=d61e3d184513';
+import {BASE_FORMS} from './base-forms.js?v=d61e3d184513';
 
 // Shared by the local assistant and browser. Generated text can only propose these controls.
 const sharedParticleKeys='volume stretchX stretchY stretchZ deform twist waves waveScale scale positionX positionY rotateX rotateY rotateZ duration speed motion metal roughness gloss iridescence transparency emission glow environmentPower environmentAngle environmentCycles gradientAngle gradientScale gradientOffset colorSoftness colorWaveAmount colorWaveBands colorWavePhase colorWaveHeight colorWaveRadius colorWaveSwirl colorWaveWarp bgAngle bgHeight bgSoftness bgWash exposure brightness contrast saturation grain temperature photoTint gamma blacks highlights vignette lensDistortion'.split(' ');

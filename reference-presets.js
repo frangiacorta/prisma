@@ -1,3 +1,11 @@
+import {REFERENCE_ALIASES} from './reference-aliases.js?v=d61e3d184513';
+import {PRESET_FAMILIES} from './preset-families.js?v=d61e3d184513';
+
+export const REFERENCE_FAMILIES=[
+ ...PRESET_FAMILIES.map(([key,label])=>[key,key==='branches'?'Rami e fiori':label]),
+ ['materials','Materiali e luce'],['filters','Filtri e post-produzione']
+];
+
 // Editable reconstructions and their studies, grouped by the main technique.
 // The same catalog supplies the studio gallery and both release packages.
 const reconstructions={
@@ -5,8 +13,6 @@ const reconstructions={
   ['volume-denso','Volume denso di particelle','Volumi di particelle'],
   ['trama-nebulosa','Nube con connessioni','Nebulosa · connessioni tra particelle'],
   ['nube-luce','Nube con luce in orbita','Nebulosa · controluce'],
-  ['ombre-particelle','Ombra dei granelli','Studio dell’ombra','png'],
-  ['ombre-caustiche','Ombre e caustiche','Rifrazione dei granelli','png'],
   ['dinamica-particelle','Granelli e connessioni in dinamica','Particelle e connessioni','png'],
   ['dinamica-solido','Solido elastico','Dinamica sul solido','png'],
   ['mandelbulb-dettaglio','Mandelbulb in dettaglio','Frattali 3D'],
@@ -23,8 +29,7 @@ const reconstructions={
   ['ricircolo-luminoso','Ricircolo luminoso','Rotazione e ricircolo'],
   ['percorsi-fibre','Percorsi dei granelli e delle scie','Orbita · percorsi delle particelle'],
   ['nodo-laccato','Nodo laccato','Curve toroidali e nodi'],
-  ['bolla-su-granelli','Bolla e anello','Pellicola ottica sulle particelle'],
-  ['linee-modulate','Linee modulate','Orbite e variazioni periodiche','png']
+  ['bolla-su-granelli','Bolla e anello','Pellicola ottica sulle particelle']
  ],
  fibres:[
   ['reticolo-giunzioni','Reticolo di fibre · germinazione','Tessuto germinante · giunzioni'],
@@ -35,6 +40,14 @@ const reconstructions={
   ['fibre-traslucide','Riflessi lungo le fibre','Fibre traslucide'],
   ['velo-fibre','Velo di fibre','Oscillazione delle fibre'],
   ['filamenti-macro','Filamenti in macro','Filamenti su superficie · riccio'],
+  ['filamenti-radiali','Filamenti radiali','Pianeti di filamenti · fibre disposte lungo le normali'],
+  ['filamenti-ciuffi','Ciuffi di filamenti','Pianeti di filamenti · ciocche pettinate'],
+  ['riccio-marino','Riccio marino','Pianeti di filamenti · spine radiali coniche'],
+  ['riccio-castagna','Riccio di castagna','Pianeti di filamenti · spine raccolte in ciuffi'],
+  ['capelli-distesi','Capelli distesi','Capelli su superficie · fili sottili'],
+  ['capelli-ricci','Capelli arricciati','Capelli su superficie · passo e ampiezza del riccio'],
+  ['capelli-traslucidi','Capelli arricciati traslucidi','Capelli su superficie · tinta e opacità dei fili'],
+  ['filamenti-madreperlacei','Filamenti madreperlacei','Filamenti in macro · madreperla, iridescenza e pellicola'],
   ['impulsi-sottili','Impulsi sui filamenti','Tracce persistenti e ramificazione'],
   ['tessuto-connesso','Tessuto connesso','Membrana e fibre','png'],
   ['trama-viva','Trama viva','Connessioni 3D','png'],
@@ -47,15 +60,24 @@ const reconstructions={
   ['membrana-contatto','Contatto della membrana','Vincoli e dinamica delle strutture'],
   ['spigoli-membrana','Contatto tra spigoli · membrana','Strutture sovrapposte','spigoli-membrana-dopo.webp'],
   ['veli-aureole','Petali di velo · studio','Veli sovrapposti e aureole','png'],
+  ['aureola-a-strati','Aureola a strati','Veli trasparenti · gusci stratificati attorno al nucleo'],
+  ['lamelle-a-ventaglio','Lamelle a ventaglio','Veli trasparenti · lamelle radiali ripiegate'],
   ['lamelle-asimmetriche','Lamelle asimmetriche','Suddivisione radiale e strati'],
-  ['guscio-ottico','Guscio ottico','Guscio e spessore'],
+  ['guscio-ottico','Guscio ottico','Guscio e spessore']
+ ],
+ materials:[
+  ['ombre-particelle','Ombra dei granelli','Studio dell’ombra','png'],
+  ['ombre-caustiche','Ombre e caustiche','Rifrazione dei granelli','png'],
   ['pellicola-spettrale','Pellicola spettrale','Interferenza di pellicola'],
   ['pellicola-viva','Pellicola viva · fibre','Ottica delle fibre','png'],
   ['cobalto-oro','Cobalto e oro · interferenza','Materiale su superficie','png'],
   ['cobalto-oro-particelle','Cobalto e oro · granelli','Interferenza su particelle'],
   ['venature-rame','Venature di rame','Crescita organica','png'],
   ['trama-reazione','Reazione-diffusione e rilievo','Motivo organico'],
-  ['trama-estrusa','Reazione-diffusione estrusa','Displacement e isosuperfici cellulari'],
+  ['trama-estrusa','Reazione-diffusione estrusa','Displacement e isosuperfici cellulari']
+ ],
+ filters:[
+  ['linee-modulate','Linee modulate','Contorni FM · scansione della luminanza','png'],
   ['rifrazione-scene','Vetro scanalato','Rifrazione 2D'],
   ['impronte-moto','Accumulo della luminanza','Impronte luminose animate'],
   ['impronte-luminose','Impronte luminose · superficie','Feedback su forma'],
@@ -68,14 +90,26 @@ const reconstructions={
  ],
  branches:[
   ['crescita-botanica','Crescita botanica','Ramificazione e fioritura'],
+  ['petali-arrotondati','Corolla a cinque petali arrotondati','Crescita botanica · fiori con petali uniformi'],
+  ['petali-appuntiti','Corolla a nove petali appuntiti','Crescita botanica · fiori a stella'],
+  ['petali-irregolari','Corolla con petali irregolari','Crescita botanica · fiori con pieghe, dimensioni e pigmenti variabili'],
   ['rami-ottaedro','Crescita sull’ottaedro','Ramificazione su un solido'],
   ['biforcazioni-su-solido','Filamenti biforcati sul cubo','Ramificazione dei filamenti']
  ]
 };
 
+// The board links these projects to a tutorial by technique, without a
+// comparison frame. Keep the authors' titles searchable as well.
+const tutorialTitles={
+ 'distorsione-e-ricircolo':'Recursive Displace II · PAKETA12',
+ 'liquido-sulla-forma':'Interactive Liquid Painting · PPPANIK',
+ 'impronte-moto':'Audioreactive Lumen-Print · PPPANIK',
+ 'cellule-istanze':'Cellular Noise with Instancing · elekktronaut'
+};
+
 export const REFERENCE_PRESETS=Object.entries(reconstructions).flatMap(([family,entries])=>
  entries.map(([slug,name,description,image='webp'])=>({
-  slug,name,description,family,
+  slug,name,description,family,aliases:[...new Set([...(REFERENCE_ALIASES[slug]||[]),tutorialTitles[slug]].filter(Boolean))],
   file:'previews/'+slug+'.prisma.json',
   image:'previews/'+(image.includes('.')?image:slug+'.'+image)
  })));

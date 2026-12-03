@@ -1,6 +1,7 @@
-import {PANEL_GUIDES} from './workspace-layout.js?v=fb581f3ba5c3';
-import {hasBotanicalGrowth} from './botanical-model.js?v=fb581f3ba5c3';
-import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=fb581f3ba5c3';
+import {PANEL_GUIDES} from './workspace-layout.js?v=d61e3d184513';
+import {referenceCards} from './preset-library.js?v=d61e3d184513';
+import {hasBotanicalGrowth} from './botanical-model.js?v=d61e3d184513';
+import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=d61e3d184513';
 // Navigation only: the creation and its renderer are never changed here.
 export const NAV_GROUPS=[
  {id:'shape',label:'Forma',tabs:[['shape','Forma','shape']]},
@@ -20,7 +21,7 @@ PROCEDURES.push({label:'Crescita botanica',aliases:['germinazione','pianta','fio
 PROCEDURES.push({label:'Cellule e spine',aliases:['Cellule madreperlacee','Bolle iridescenti'],description:'Sviluppo cellulare fa crescere cellule e spine 3D sulla forma di base. Regola la madreperla in Materiale e anima crescita, respiro e flessione in Movimento.'});
 export function renderNavigation(root,engine,tab,icon){
  const tabs=navigationTabs(engine),current=tabs.find(t=>t.id===tab)||tabs[0];
- root.innerHTML='<button type="button" class="library-entry '+(tab==='library'?'active':'')+'" data-tab="library" aria-pressed="'+(tab==='library')+'">Scene e ingredienti</button><div class="nav-groups" aria-label="Aree di lavoro">'+NAV_GROUPS.filter(g=>g.id!=='library').map(g=>`<button id="nav-${g.id}" type="button" data-tab="${g.tabs[0][0]}" aria-pressed="${current.group===g.id}" class="nav-group ${current.group===g.id?'active':''}">${g.label}</button>`).join('')+'</div>'+(current.group==='interaction'?'<div class="nav-subtabs" aria-label="Interazione">'+NAV_GROUPS.find(g=>g.id==='interaction').tabs.map(([id,label])=>`<button type="button" data-tab="${id}" aria-pressed="${id===tab}">${label}</button>`).join('')+'</div>':'');
+ root.innerHTML='<button type="button" class="library-entry '+(tab==='library'?'active':'')+'" data-tab="library" aria-pressed="'+(tab==='library')+'">Libreria</button><div class="nav-groups" aria-label="Aree di lavoro">'+NAV_GROUPS.filter(g=>g.id!=='library').map(g=>`<button id="nav-${g.id}" type="button" data-tab="${g.tabs[0][0]}" aria-pressed="${current.group===g.id}" class="nav-group ${current.group===g.id?'active':''}">${g.label}</button>`).join('')+'</div>'+(current.group==='interaction'?'<div class="nav-subtabs" aria-label="Interazione">'+NAV_GROUPS.find(g=>g.id==='interaction').tabs.map(([id,label])=>`<button type="button" data-tab="${id}" aria-pressed="${id===tab}">${label}</button>`).join('')+'</div>':'');
  for(const b of root.querySelectorAll('[data-tab]'))b.title=PANEL_GUIDES[b.dataset.tab]||'';
  document.getElementById('controls').setAttribute('aria-label',current.label);
  document.getElementById('panel-location').textContent=current.label;let guide=document.getElementById('panel-guide');if(!guide){guide=document.createElement('p');guide.id='panel-guide';root.after(guide);}guide.textContent=PANEL_GUIDES[tab]||'';
@@ -169,6 +170,7 @@ export function mountControlSearch({getEngine,getMarkup,showTab,revealControl,pr
    if(tab.id==='library'){
     const presets=document.getElementById('presets');
     if(presets)template.content.append(presets.cloneNode(true));
+   template.content.querySelector('#library-reference-grid')?.append(...referenceCards());
    }
    for(const el of template.content.querySelectorAll(searchable)){
     // The rack mirrors controls already indexed in their editable sections.
@@ -199,12 +201,14 @@ export function mountControlSearch({getEngine,getMarkup,showTab,revealControl,pr
    if(words.every(w=>tokens.some(t=>t.startsWith(w))))return 30;
    return 0;
   };
-  const actions=[['Esporta','#export-open','scarica video video mp4 immagine png'],['Playground','#playground-open','live performance consolle'],['I miei preset','#gallery-open','importa json apri salva'],['Annulla','#undo','indietro annulla undo'],['Variazione casuale','#randomize','varia casuale'],['Schermo intero','#fullscreen','grande fullscreen']].map(([label,selector,aliases])=>({label,selector,path:'Comando',haystack:clean(label+' '+aliases),action:true}));
+  const actions=[['Esporta','#export-open','scarica video video mp4 immagine png'],['Playground','#playground-open','live performance consolle'],['Preset','#gallery-open','reference dalla moodboard i miei preset importa json apri salva'],['Annulla','#undo','indietro annulla undo'],['Variazione casuale','#randomize','varia casuale'],['Schermo intero','#fullscreen','grande fullscreen']].map(([label,selector,aliases])=>({label,selector,path:'Comando',haystack:clean(label+' '+aliases),action:true}));
   const found=[...entries,...actions].map(entry=>({entry,rank:score(entry)})).filter(x=>x.rank>0).sort((a,b)=>b.rank-a.rank).map(x=>x.entry);
   results.replaceChildren();results.hidden=false;status.textContent=found.length?found.length+' risultati'+(found.length>24?' · precisa la ricerca':''):'Nessun risultato · prova «orbita», «spessore» o «luce»';
   for(const entry of found.slice(0,24)){
    const b=document.createElement('button');b.type='button';b.className='control-search-result';const title=document.createElement('strong'),path=document.createElement('small');title.textContent=entry.label;path.textContent=entry.path;b.append(title,path);
-   b.onclick=()=>{input.value='';close();if(entry.action){document.querySelector(entry.selector)?.click();return;}showTab(entry.tab);document.getElementById('controls').classList.remove('only-changed');const target=document.getElementById('controls').querySelector(entry.selector);if(!target){revealControl?.(entry);return;}let d=target.closest('details');while(d){d.open=true;d=d.parentElement.closest('details');}const host=target.closest('.param,.field,.check,.color-field')||target;host.classList.add('search-highlight');requestAnimationFrame(()=>{document.getElementById('controls').classList.add('search-reveal');target.focus({preventScroll:true});target.scrollIntoView({block:'center',behavior:'smooth'});});setTimeout(()=>host.classList.remove('search-highlight'),2200);};results.append(b);
+   b.onclick=()=>{input.value='';close();if(entry.action){document.querySelector(entry.selector)?.click();return;}showTab(entry.tab);document.getElementById('controls').classList.remove('only-changed');const target=document.getElementById('controls').querySelector(entry.selector);if(!target){revealControl?.(entry);return;}
+    if(target.hidden&&target.matches('[data-library-item]'))document.querySelector('#preset-browser .quiet')?.click();
+    let d=target.closest('details');while(d){d.open=true;d=d.parentElement.closest('details');}const host=target.closest('.param,.field,.check,.color-field')||target;host.classList.add('search-highlight');requestAnimationFrame(()=>{document.getElementById('controls').classList.add('search-reveal');target.focus({preventScroll:true});target.scrollIntoView({block:'center',behavior:'smooth'});});setTimeout(()=>host.classList.remove('search-highlight'),2200);};results.append(b);
   }
  }
  input.addEventListener('focus',()=>{

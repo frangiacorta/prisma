@@ -181,7 +181,8 @@
       "resultUrl": "../previews/linee-modulate.html",
       "resultVideo": "../previews/linee-modulate.mp4",
       "resultImage": "../previews/linee-modulate.png",
-      "addedOn": "2026-10-10"
+      "addedOn": "2026-10-10",
+      "resultPreset": "previews/linee-modulate.prisma.json"
     },
     {
       "id": "s01-02",
@@ -5307,7 +5308,8 @@
         "materials"
       ],
       "category": "appearance",
-      "addedOn": "2026-10-10"
+      "addedOn": "2026-10-10",
+      "resultPreset": "previews/cobalto-oro.prisma.json"
     },
     {
       "id": "s12-01",
@@ -6564,7 +6566,8 @@
         "points"
       ],
       "category": "form",
-      "addedOn": "2026-10-10"
+      "addedOn": "2026-10-10",
+      "resultPreset": "previews/trama-viva.prisma.json"
     },
     {
       "id": "img-20261010-03",
@@ -22737,7 +22740,8 @@
       "resultUrl": "../previews/linee-modulate.html",
       "resultVideo": "../previews/linee-modulate.mp4",
       "resultImage": "../previews/linee-modulate.png",
-      "addedOn": "2026-10-10"
+      "addedOn": "2026-10-10",
+      "resultPreset": "previews/linee-modulate.prisma.json"
     },
     {
       "id": "prisma-image-particles",
