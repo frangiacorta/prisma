@@ -1,9 +1,9 @@
-import {META} from './model.js?v=e578e8764ff5';
-import {PARTICLE_META} from './particle-model.js?v=e578e8764ff5';
-import {PATH_META} from './particle-paths.js?v=e578e8764ff5';
-import {LIGHT_META,TRACK_META} from './studio-model.js?v=e578e8764ff5';
-import {descriptionCatalog,applyDescriptionPlan} from './description.js?v=e578e8764ff5';
-import {BOTANICAL_META} from './botanical-model.js?v=e578e8764ff5';
+import {META} from './model.js?v=4d24b3714a02';
+import {PARTICLE_META} from './particle-model.js?v=4d24b3714a02';
+import {PATH_META} from './particle-paths.js?v=4d24b3714a02';
+import {LIGHT_META,TRACK_META} from './studio-model.js?v=4d24b3714a02';
+import {descriptionCatalog,applyDescriptionPlan} from './description.js?v=4d24b3714a02';
+import {BOTANICAL_META} from './botanical-model.js?v=4d24b3714a02';
 
 // Shared by the local assistant and browser. Generated text can only propose these controls.
 const sharedParticleKeys='volume stretchX stretchY stretchZ deform twist waves waveScale scale positionX positionY rotateX rotateY rotateZ duration speed motion metal roughness gloss iridescence transparency emission glow environmentPower environmentAngle environmentCycles gradientAngle gradientScale gradientOffset colorSoftness colorWaveAmount colorWaveBands colorWavePhase colorWaveHeight colorWaveRadius colorWaveSwirl colorWaveWarp bgAngle bgHeight bgSoftness bgWash exposure brightness contrast saturation grain temperature photoTint gamma blacks highlights vignette lensDistortion'.split(' ');
@@ -19,7 +19,7 @@ export function assistantCatalog(s){
   pathParameters:particles?PATH_META:{},paths:particles?(s.forcePaths||[]).map(({points,...p})=>({...p,knotCount:points.length})):[],
   lightParameters:particles?Object.fromEntries(Object.entries(LIGHT_META).filter(([k])=>['x','y','z','power','size'].includes(k))):LIGHT_META,
   notes:[[
-   'Crescita botanica: botGrowth regola lo sviluppo da 0 a 1. botAttach ancora gli steli alla forma o ai granelli. botBranching, botSpread, botBloom e botFlowerSize regolano rami e fiori. Per animarla usa la traccia botGrowth. Non sostituire la scena.'
+   'Crescita botanica: botGrowth regola lo stelo, botBranchGrowth i rami, botLeafGrowth le foglie e botFlowerGrowth i fiori. Ogni sviluppo va da 0 a 1 e ha una propria traccia. botAttach ancora gli steli alla forma o ai granelli. botLeaves e botBloom regolano le quantità, botBloomDelay ritarda l’apertura delle corolle e botFlowerSize ne cambia il diametro. Modifica i componenti richiesti mantenendo la scena corrente.'
   ],particles?[
    'Unico nucleo Pathfinder: deforma la stessa materia, non sostituire con altri effetti. La posa corrente e i colori vanno conservati salvo richiesta.',
    'pMotionSoftness distende accelerazioni e filtra armoniche rapide. pFollow sfalsa le fibre. speed cambia durata effettiva=duration/speed.',

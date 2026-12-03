@@ -1,11 +1,12 @@
-import {animationPhase} from './animation-clock.js?v=e578e8764ff5';
-import {META} from './model.js?v=e578e8764ff5';
-import {motionParameterRange, motionPointOffset, motionPointValue, pointCycles, pointTurns} from './motion-keyframes.js?v=e578e8764ff5';
-import {motionClock, motionWave, sampleFrame} from './solid-renderer.js?v=e578e8764ff5';
+import {animationPhase} from './animation-clock.js?v=4d24b3714a02';
+import {META} from './model.js?v=4d24b3714a02';
+import {motionParameterRange, motionPointOffset, motionPointValue, pointCycles, pointTurns} from './motion-keyframes.js?v=4d24b3714a02';
+import {motionClock, motionWave, sampleFrame} from './solid-renderer.js?v=4d24b3714a02';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=4d24b3714a02';
 
 const TAU=Math.PI*2;
 const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
-const fmt=value=>value.toLocaleString('it-IT',{maximumFractionDigits:value!==0&&Math.abs(value)<.01?5:3});
+const fmt=value=>italianNumber(value,3);
 const stepCounts=[4,8,16,32];
 const ns='http://www.w3.org/2000/svg';
 function element(kind,cls='',label=''){
@@ -19,6 +20,13 @@ function svgElement(kind,attributes){
  const node=document.createElementNS(ns,kind);
  for(const [key,value] of Object.entries(attributes))node.setAttribute(key,value);
  return node;
+}
+function chartAxis(box,frame,legend){
+ const chart=element('div','mod-chart'),axis=element('div','mod-y-axis');
+ const max=element('span','mod-ymax'),min=element('span','mod-ymin');
+ const base=element('p','mod-base');
+ axis.append(max,min);chart.append(axis,frame,legend);box.append(base,chart);
+ return {max,min,base};
 }
 export function trackSampler(state,path){
  const [group,id,field]=path.split('.');
@@ -89,39 +97,50 @@ export function sequencePoints(state,path,count){
 }
 
 export function oscillatorView(path,api){
+ const key=path.split('.').at(-1);
  const box=element('section','mod-oscillator'),heading=element('div','mod-heading');
  const current=element('output','mod-readout'),name=element('strong');
  const graph=svgElement('svg',{viewBox:'0 0 360 110',preserveAspectRatio:'none','aria-hidden':'true'});
  const baseline=svgElement('line',{class:'mod-baseline',x1:0,x2:360});
+ const zero=svgElement('line',{class:'mod-zero',x1:0,x2:360});
  const curve=svgElement('path',{class:'mod-wave'});
  const cursor=svgElement('line',{class:'mod-position',y1:0,y2:110});
  for(let i=1;i<8;i++)graph.append(svgElement('line',{class:'mod-grid',x1:45*i,x2:45*i,y1:0,y2:110}));
- graph.append(baseline,curve,cursor);
+ graph.append(zero,baseline,curve,cursor);
  const frame=element('div','mod-frame'),legend=element('div','mod-legend');
- const ymax=element('span','mod-ymax'),ymin=element('span','mod-ymin');
  const start=element('span'),end=element('span');
  const seek=element('input','mod-seek');
  seek.type='range';seek.min=0;seek.max=10000;seek.step=1;seek.setAttribute('aria-label','Scorri la forma d’onda');
  seek.oninput=()=>{api.setPlaying(false);api.seekLoop(Number(seek.value)/10000);};
  seek.onchange=e=>e.stopPropagation();
- heading.append(name,current);legend.append(start,end);frame.append(graph,ymax,ymin,seek);box.append(heading,frame,legend);
+ heading.append(name,current);legend.append(start,end);frame.append(graph,seek);box.append(heading);
+ const axis=chartAxis(box,frame,legend);
  const shapes=element('div','mod-shapes');
- let sampler,graphData,seconds;
+ let sampler,graphData,seconds,units;
  function playhead(){
   const f=api.getLoopPosition(),x=f*360;
   cursor.setAttribute('x1',x);cursor.setAttribute('x2',x);
-  current.textContent=fmt(f*seconds)+' s · '+fmt(sampler.valueAt(api.getTimelineTurns()));
+  current.textContent=fmt(f*seconds)+' s · '+units.format(sampler.valueAt(api.getTimelineTurns()));
   if(document.activeElement!==seek)seek.value=Math.round(f*10000);
  }
  function refresh(){
-  const s=api.getState();sampler=trackSampler(s,path);
+  const s=api.getState();sampler=trackSampler(s,path);units=parameterUnits(key,sampler.range);
   const track=path.startsWith('motions.')?s.motions[path.split('.')[1]]:s.lights.find(l=>String(l.id)===path.split('.')[1])[path.split('.')[2]];
   seconds=s.duration/s.speed;name.textContent=track.mode==='cycle'?'Scorrimento continuo':'Oscillatore LFO';
-  graphData=tracePath(sampler,{width:360,height:110,samples:256});
+  const drawing={width:360,height:110,samples:256};
+  graphData=tracePath(sampler,drawing);
+  if(units.multiplier===100){
+   const min=Math.max(sampler.range[1],graphData.min),max=Math.min(sampler.range[2],graphData.max);
+   if(min!==graphData.min||max!==graphData.max)graphData=tracePath(sampler,{...drawing,min,max});
+  }
   curve.setAttribute('d',graphData.d);
-  ymax.textContent=fmt(graphData.max);ymin.textContent=fmt(graphData.min);
-  const y=110*(1-(sampler.base-graphData.min)/(graphData.max-graphData.min));
-  baseline.setAttribute('y1',y);baseline.setAttribute('y2',y);
+  axis.max.textContent=units.format(graphData.max);
+  axis.min.textContent=units.format(graphData.min);
+  axis.base.textContent='Valore base · '+units.format(sampler.base);
+  const y=value=>110*(1-(value-graphData.min)/(graphData.max-graphData.min));
+  baseline.setAttribute('y1',y(sampler.base));baseline.setAttribute('y2',y(sampler.base));
+  zero.setAttribute('y1',y(0));zero.setAttribute('y2',y(0));
+  zero.style.display=sampler.base!==0&&graphData.min<0&&graphData.max>0?'':'none';
   start.textContent='0 s';end.textContent=fmt(seconds)+' s';
   for(const b of shapes.children)b.setAttribute('aria-pressed',String(track.curve===b.value));
   playhead();
@@ -152,42 +171,47 @@ export function sequenceView(path,track,api){
  const frame=element('div','mod-steps'),ruler=element('div','mod-legend');
  const status=element('output','mod-readout'),seconds=api.getState().duration/api.getState().speed;
  ruler.append(element('span','','0 s'),status,element('span','',fmt(seconds)+' s'));
- const edit=element('label','mod-value'),label=element('span'),input=element('input');input.type='number';edit.append(label,input);
- const note=element('p','help','Trascina sui passi per disegnare i valori. La linea indica il valore di base.');
- box.append(heading,frame,ruler,edit,note);
  const sampler=trackSampler(api.getState(),path),[,min,max,step]=sampler.range,base=sampler.base;
+ const units=parameterUnits(key,sampler.range);
+ const edit=element('label','mod-value'),label=element('span'),input=element('input');input.type='number';input.dataset.sequenceValue='';edit.append(label,input);
+ const note=element('p','help','Trascina sui passi per disegnare i valori. La linea tratteggiata indica il valore di base.');
+ box.append(heading);
+ const axis=chartAxis(box,frame,ruler);
+ axis.min.textContent=units.format(min);axis.max.textContent=units.format(max);axis.base.textContent='Valore base · '+units.format(base);
+ box.append(edit,note);
+ const valueAt=i=>motionPointValue(key,base,track.points[i].offset,sampler.range);
  const snapped=v=>Number(clamp(min+Math.round((v-min)/step)*step,min,max).toFixed(6));
  let selected=0,gesture=null;
  function playhead(){
   const f=api.getLoopPosition(),n=track.points.length,index=Math.min(n-1,Math.floor(f*n));
   const previous=frame.querySelector('.playing-step'),now=frame.children[index];
   if(previous!==now){previous?.classList.remove('playing-step');now?.classList.add('playing-step');}
-  status.textContent=fmt(f*seconds)+' s';
+  status.textContent=fmt(f*seconds)+' s · '+units.format(valueAt(index));
  }
  function paintCell(i){
-  const cell=frame.children[i],value=motionPointValue(key,base,track.points[i].offset,sampler.range);
+  const cell=frame.children[i],value=valueAt(i);
   const pct=(value-min)/(max-min)*100,zero=(base-min)/(max-min)*100;
   cell.style.setProperty('--step-bottom',Math.min(pct,zero)+'%');
   cell.style.setProperty('--step-height',Math.max(1,Math.abs(pct-zero))+'%');
   cell.classList.toggle('below',value<base);
-  cell.setAttribute('aria-valuenow',value);cell.setAttribute('aria-valuetext',fmt(value));
-  cell.title='Passo '+(i+1)+' · '+fmt(value);
+  cell.setAttribute('aria-valuenow',units.number(value));cell.setAttribute('aria-valuetext',units.format(value));
+  cell.title='Passo '+(i+1)+' · '+units.format(value);
  }
  function select(i){
   selected=i;
   for(const [index,cell] of [...frame.children].entries()){cell.tabIndex=index===i?0:-1;cell.classList.toggle('selected-step',index===i);}
-  label.textContent='Valore del passo '+(i+1);input.setAttribute('aria-label',label.textContent);
-  input.value=Number((base+track.points[i].offset).toFixed(6));
+  label.textContent=units.field('Valore del passo '+(i+1));input.setAttribute('aria-label',label.textContent);
+  input.value=units.number(valueAt(i));
  }
  function paint(){
   const n=track.points.length;frame.replaceChildren();frame.style.setProperty('--step-count',n);
   frame.style.setProperty('--step-base',(100*(base-min)/(max-min))+'%');
   for(let i=0;i<n;i++){
    const b=element('button','mod-step');b.setAttribute('role','slider');b.setAttribute('aria-label','Passo '+(i+1));
-   b.setAttribute('aria-valuemin',min);b.setAttribute('aria-valuemax',max);b.setAttribute('aria-orientation','vertical');
+   b.setAttribute('aria-valuemin',units.number(min));b.setAttribute('aria-valuemax',units.number(max));b.setAttribute('aria-orientation','vertical');
    b.append(element('span','mod-step-bar'));frame.append(b);paintCell(i);
   }
-  count.value=String(n);input.min=min;input.max=max;input.step=step;select(Math.min(selected,n-1));playhead();
+  count.value=String(n);input.min=units.number(min);input.max=units.number(max);input.step=units.number(step);select(Math.min(selected,n-1));playhead();
  }
  function write(i,value){
   track.points[i]={...track.points[i],offset:snapped(value)-base};paintCell(i);select(i);
@@ -200,12 +224,12 @@ export function sequenceView(path,track,api){
  input.onchange=e=>{
   e.stopPropagation();
   if(!Number.isFinite(input.valueAsNumber)){select(selected);return;}
-  api.remember(undefined,'Valore del passo');write(selected,input.valueAsNumber);api.mark();
+  api.remember(undefined,'Valore del passo');write(selected,units.raw(input.valueAsNumber));api.mark();playhead();
  };
  function draw(e){
   const r=frame.getBoundingClientRect(),n=track.points.length;
   const i=clamp(Math.floor((e.clientX-r.left)/r.width*n),0,n-1),value=snapped(max-(e.clientY-r.top)/r.height*(max-min));
-  if(i===selected&&value===base+track.points[i].offset)return;
+  if(i===selected&&value===valueAt(i))return;
   write(i,value);api.mark(false);
  }
  frame.onpointerdown=e=>{
@@ -229,7 +253,7 @@ export function sequenceView(path,track,api){
    select(clamp(i+(e.key==='ArrowRight'?1:-1),0,track.points.length-1));frame.children[selected].focus();
   }else if(e.key==='Enter'||e.key===' '){select(i);input.focus();input.select();}
   else{
-   const v=e.key==='Home'?min:e.key==='End'?max:base+track.points[i].offset+(e.key==='ArrowUp'?1:-1)*step*(e.shiftKey?10:1);
+   const v=e.key==='Home'?min:e.key==='End'?max:valueAt(i)+(e.key==='ArrowUp'?1:-1)*step*(e.shiftKey?10:1);
    api.remember(undefined,'Valore del passo');write(i,v);api.mark();
   }
  };

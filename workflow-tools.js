@@ -1,14 +1,14 @@
-import {organizeWorkspace} from './workspace-layout.js?v=e578e8764ff5';
-import {mountPresetLibrary} from './preset-library.js?v=e578e8764ff5';
-import {newCreation,material} from './creative-model.js?v=e578e8764ff5';
-import {addHelp} from './inspector-ui.js?v=e578e8764ff5';
-import {META,MOODS} from './model.js?v=e578e8764ff5';
-import {automationEditor} from './automation-editor.js?v=e578e8764ff5';
-import {motionParameterRange} from './motion-keyframes.js?v=e578e8764ff5';
-import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=e578e8764ff5';
-import {pathValue} from './panels.js?v=e578e8764ff5';
-import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=e578e8764ff5';
-import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=e578e8764ff5';
+import {organizeWorkspace} from './workspace-layout.js?v=4d24b3714a02';
+import {mountPresetLibrary} from './preset-library.js?v=4d24b3714a02';
+import {newCreation,material} from './creative-model.js?v=4d24b3714a02';
+import {addHelp} from './inspector-ui.js?v=4d24b3714a02';
+import {META,MOODS} from './model.js?v=4d24b3714a02';
+import {automationEditor} from './automation-editor.js?v=4d24b3714a02';
+import {motionParameterRange} from './motion-keyframes.js?v=4d24b3714a02';
+import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=4d24b3714a02';
+import {pathValue} from './panels.js?v=4d24b3714a02';
+import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=4d24b3714a02';
+import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=4d24b3714a02';
 const get=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 const put=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
 export function mountWorkflowTools(api){
@@ -49,22 +49,6 @@ export function mountWorkflowTools(api){
  const arrange=()=>{tools.open=false;for(const [el,anchor] of homes){if(compact.matches){if(el.id==='play')header.prepend(el);else moved.append(el);}else anchor.after(el);}moved.hidden=!compact.matches;};
  arrange();compact.addEventListener('change',arrange);
  requestAnimationFrame(()=>{const el=document.getElementById('playground-open');if(el){const anchor=document.createComment('Playground');el.before(anchor);homes.set(el,anchor);arrange();}});
- const inspector=document.querySelector('.inspector'),workspace=inspector.parentElement;
- const separator=document.createElement('div');separator.className='inspector-width';separator.tabIndex=0;
- separator.setAttribute('role','separator');separator.setAttribute('aria-orientation','vertical');separator.setAttribute('aria-label','Larghezza dei parametri');
- separator.setAttribute('aria-valuemin','320');separator.setAttribute('aria-valuemax','560');inspector.prepend(separator);
- function setWidth(n,save){
-  const value=Math.max(320,Math.min(560,Math.round(n)));
-  workspace.style.setProperty('--inspector-width',value+'px');separator.setAttribute('aria-valuenow',value);
-  if(save)put('prisma-inspector-width',value);
- }
- const width=()=>inspector.getBoundingClientRect().width;
- setWidth(get('prisma-inspector-width',innerWidth>=1600?390:360),false);
- separator.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();setWidth(e.key==='Home'?320:e.key==='End'?560:width()+(e.key==='ArrowLeft'?12:-12),true);};
- let resizeStart=null;
- separator.onpointerdown=e=>{if(e.button!==0)return;resizeStart={x:e.clientX,width:width()};separator.setPointerCapture(e.pointerId);};
- separator.onpointermove=e=>{if(resizeStart)setWidth(resizeStart.width+resizeStart.x-e.clientX,false);};
- separator.onlostpointercapture=()=>{if(resizeStart){resizeStart=null;setWidth(width(),true);}};
  function closeEditor(){popupRequest=null;popupAdvanced=false;curveEditor?.dispose();curveEditor=null;popup?.close?.();popup?.remove();popup=null;}
  function initializeCurve(track){track.clock='loop';track.mode='points';track.points=[{at:0,offset:0},{at:.5,offset:0}];}
  function activateEditor(path,label){
@@ -94,10 +78,19 @@ export function mountWorkflowTools(api){
    const advanced=document.createElement('details');advanced.className='animation-advanced';advanced.innerHTML='<summary>Regola andamento e fase</summary>';advanced.open=popupAdvanced;
    for(const e of [...track.querySelectorAll('input:not(.number),select')]){
     const path=e.dataset.path||e.dataset.pathCheck||e.dataset.pathSelect;if(!path)continue;const row=e.closest('.param,.field,.check');if(!row)continue;
-    if(pointsActive&&!/\.(enabled|mode|axis)$/.test(path))continue;
+    if(pointsActive&&!/\.(enabled|mode|axis|clock)$/.test(path))continue;
     if(path.endsWith('.curve'))continue;
-    const basic=/\.(enabled|mode|axis|amplitude|cycles)$/.test(path);(basic?body:advanced).append(row);
-    const label=row.querySelector('label');if(label&&path.endsWith('.amplitude'))label.textContent='Ampiezza';if(label&&path.endsWith('.cycles'))label.textContent='Ripetizioni nel loop';
+    const basic=/\.(enabled|mode|axis|clock|amplitude|cycles)$/.test(path);(basic?body:advanced).append(row);
+    if(path.endsWith('.clock')){
+     e.removeAttribute('data-path-select');
+     e.disabled=Boolean(stepsActive);
+     e.title=stepsActive?'La sequenza si distribuisce sull’intero loop.':'Sul loop mantiene il numero di ripetizioni. A velocità costante mantiene la durata del movimento.';
+     e.onchange=()=>{
+      remember(undefined,'Riferimento temporale');
+      pointTrack.clock=e.value;
+      mark();renderControls();
+     };
+    }
     if(path.endsWith('.mode')){
      for(const n of row.childNodes)if(n.nodeType===3)n.textContent='Tipo di automazione';
      for(const o of e.options)o.textContent=o.value==='points'?'Curva libera':o.value==='wave'?'Oscillatore LFO':request.path.endsWith('.orbit')||/rotate/.test(request.path)?'Giro continuo':'Scorrimento continuo';

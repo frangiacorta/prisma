@@ -1,8 +1,9 @@
-import {bodySampleGLSL} from './body-samples.js?v=e578e8764ff5';
-import {DYNAMICS_GLSL} from './dynamics.js?v=e578e8764ff5';
+import {bodySampleGLSL} from './body-samples.js?v=4d24b3714a02';
+import {DYNAMICS_GLSL} from './dynamics.js?v=4d24b3714a02';
 // Analytic periodic fields, not an accumulating particle simulation: any frame is seekable.
-import {guideGLSL} from './particle-path-field.js?v=e578e8764ff5';
-import {forceBarrierGLSL} from './particle-forces.js?v=e578e8764ff5';
+import {guideGLSL} from './particle-path-field.js?v=4d24b3714a02';
+import {forceBarrierGLSL} from './particle-forces.js?v=4d24b3714a02';
+import {geometryOperatorsGLSL} from './geometry-operators.js?v=4d24b3714a02';
 export const grainSizingGLSL=`
 uniform vec2 uNodeStyle,uLargeGrains,uGrainDistribution;
 float grainDiameter(vec4 seed,int index){
@@ -42,6 +43,7 @@ vec4 grainSeed(sampler2D stored,int index){
  return texelFetch(stored,ivec2(index%size.x,index/size.x),0);
 }
 mat2 rot(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}
+${geometryOperatorsGLSL}
 ${bodySampleGLSL}
 float clockAt(float q){
  q=clamp((fract(q)-uClock.z*.5)/(1.-uClock.z),0.,1.);
@@ -320,6 +322,17 @@ vec3 rollReturnFlow(vec3 point,float phase,float mobility){
 #endif
  return vec3(horizontal.x,height,horizontal.y);
 }
+vec3 scenePointOffset(vec3 p){
+ vec3 pull=vec3(0.);float influence=0.;
+ for(int i=0;i<uForceCount;i++){
+  vec3 d=uForcePoints[i].xyz-p;
+  float radius=uForceOptions[i].x,weight=exp(-dot(d,d)/(2.*radius*radius));
+  float strength=uForcePoints[i].w,gain=1.-exp(-abs(strength));
+  pull+=(sign(strength)*d*gain+cross(vec3(0.,0.,1.),d)*uForceOptions[i].y*.5)*weight;
+  influence+=gain*weight;
+ }
+ return pull/max(1.,influence);
+}
 vec3 positionUnconstrained(vec4 r,float phase){
  vec3 p;
  if(uStudioBody.x>0.){
@@ -341,6 +354,11 @@ vec3 positionUnconstrained(vec4 r,float phase){
   float global=clockAt(phase*uClock.x);
   vec3 rest=cloudRestPoint(r);p=mix(rest,cloudMotion(r,phase,rest),uGrainMotionAmount);
   p=rollReturnFlow(p,phase,uGrainMotionAmount);
+  if(uGeometrySkin.x>0.){
+   float shell=max(.02,uGeometrySkin.y*(1.-uGeometrySkin.z*.85*min(1.,length(p.xy))));
+   if(length(p)<uGeometrySkin.x*max(0.,uShape.w*2.-shell))return vec3(0.,0.,-1200.);
+  }
+  p=geometryProfile(p);
   p*=vec3(uForm.xy,uForm.z*uForm.w);p.xz=rot(uWarp.y*p.y)*p.xz;
 #ifdef RETURN_FLOW_NORMAL
   if(returnFlowWeight>0.){
@@ -361,21 +379,20 @@ vec3 positionUnconstrained(vec4 r,float phase){
   }
 #endif
   p+=uWarp.z*.3*sin(p.yzx*uWarp.w+vec3(global,-global,global));
+  if(uGeometryEnabled.y>0.){
+   float section=geometrySection(p/max(vec3(.06),vec3(uForm.xy,uForm.z*uForm.w)));
+   float feather=max(uGeometryHole.x,uGeometryCut.x)>.001?.24*uGeometryDetail.y:0.;
+   if(section>feather*r.w)return vec3(0.,0.,-1200.);
+  }
   p.xy=rot(uRotation.z)*p.xy;p.yz=rot(uRotation.x)*p.yz;p.xz=rot(uRotation.y)*p.xz;
   p*=uFrame.x;p.xy+=uFrame.yz;
  }
  // Static scene-space fields preserve periodicity and work equally on points and tails.
- vec3 pull=vec3(0.);float influence=0.;
- for(int i=0;i<uForceCount;i++){vec3 d=uForcePoints[i].xyz-p;
-  float radius=uForceOptions[i].x,weight=exp(-dot(d,d)/(2.*radius*radius));
-  float strength=uForcePoints[i].w,gain=1.-exp(-abs(strength));
-  pull+=(sign(strength)*d*gain+cross(vec3(0.,0.,1.),d)*uForceOptions[i].y*.5)*weight;
-  influence+=gain*weight;
- }
- p+=pull/max(1.,influence);return guidePosition(p,r,phase);
+ return guidePosition(p+scenePointOffset(p),r,phase);
 }
-vec3 positionRaw(vec4 r,float phase){return sceneBarriers(positionUnconstrained(r,phase),r,phase);}
+vec3 positionRaw(vec4 r,float phase){vec3 p=positionUnconstrained(r,phase);return p.z< -100.?p:sceneBarriers(p,r,phase);}
 vec3 constrainedDynamics(vec3 p,vec4 r,float phase){
+ if(p.z< -100.)return p;
  p=dynamicsForward(p);
  // Reapply hard manual constraints after inertia: it must not carry a grain
  // back into a repulsive sphere or outside its containing path.

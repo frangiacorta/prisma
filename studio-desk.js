@@ -1,7 +1,7 @@
-import {trackSampler,tracePath} from './modulation-view.js?v=e578e8764ff5';
-import {GROUPS} from './model.js?v=e578e8764ff5';
+import {trackSampler} from './modulation-view.js?v=4d24b3714a02';
+import {timelineGraph} from './timeline-lane.js?v=4d24b3714a02';
+import {GROUPS} from './model.js?v=4d24b3714a02';
 
-const svgNS='http://www.w3.org/2000/svg';
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('prisma-desk-'+key))??fallback;}catch{return fallback;}};
 const write=(key,value)=>{try{localStorage.setItem('prisma-desk-'+key,JSON.stringify(value));}catch{}};
@@ -9,9 +9,53 @@ const number=value=>value.toLocaleString('it-IT',{maximumFractionDigits:2});
 function button(name,action){
  const el=document.createElement('button');el.type='button';el.textContent=name;el.onclick=action;return el;
 }
+function sizeGrip({label,axis,measure,apply,finish,reset,sign=()=>1}){
+ const grip=document.createElement('div'),corner=axis==='both';
+ grip.className='desk-size-grip';grip.dataset.resizeAxis=axis;grip.tabIndex=0;
+ grip.setAttribute('role',corner?'button':'separator');
+ if(!corner)grip.setAttribute('aria-orientation',axis==='width'?'vertical':'horizontal');
+ grip.setAttribute('aria-label',label);
+ grip.title=label+' · trascina o usa le frecce. Doppio clic o Home per ripristinare.';
+ let drag=null;
+ function resize(start,dx,dy){
+  apply({width:axis==='height'?undefined:start.width+dx*sign(),
+   height:axis==='width'?undefined:start.height+dy});
+ }
+ grip.onpointerdown=e=>{
+  if(e.button!==0||drag)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,size:measure()};
+  grip.focus({preventScroll:true});grip.setPointerCapture(e.pointerId);e.preventDefault();
+ };
+ grip.onpointermove=e=>{if(drag?.id===e.pointerId)resize(drag.size,e.clientX-drag.x,e.clientY-drag.y);};
+ grip.onlostpointercapture=e=>{if(drag?.id===e.pointerId){drag=null;finish();}};
+ grip.onkeydown=e=>{
+  if(e.key==='Home'||corner&&(e.key==='Enter'||e.key===' ')){e.preventDefault();reset();return;}
+  const step=e.shiftKey?48:16,x={ArrowLeft:-step,ArrowRight:step}[e.key],y={ArrowUp:-step,ArrowDown:step}[e.key];
+  if(axis==='height'?y==null:axis==='width'?x==null:x==null&&y==null)return;
+  e.preventDefault();
+  // An arrow on the diagonal handle only changes the requested axis.
+  if(corner)apply({width:x==null?undefined:measure().width+x*sign(),height:y==null?undefined:measure().height+y});
+  else resize(measure(),x||0,y||0);
+  finish();
+ };
+ grip.ondblclick=reset;
+ return grip;
+}
+function box(el){
+ const {width,height}=el.getBoundingClientRect();
+ return {width,height};
+}
+function dimension(value,min,max){
+ return Number.isFinite(value)&&value>0?clamp(Math.round(value),Math.min(min,max),max):0;
+}
+function range(grip,current,min,max){
+ grip.setAttribute('aria-valuemin',String(Math.round(min)));
+ grip.setAttribute('aria-valuemax',String(Math.round(max)));
+ grip.setAttribute('aria-valuenow',String(Math.round(current)));
+}
 const icons={shape:'shape',material:'material',color:'palette',light:'sun',background:'background',photo:'sliders',motion:'motion',fields:'move',library:'frame'};
 
-export function mountDesk({getState,showTab,openTrack,seek,getPosition,icon}){
+export function mountDesk({getState,showTab,openTrack,seek,getPosition,icon,remember,mark,setPlaying,onTrackChange}){
  const workspace=document.querySelector('.workspace'),studio=workspace.querySelector('.studio');
  const inspector=workspace.querySelector('.inspector'),head=inspector.querySelector('.inspector-head');
  const tabs=document.querySelector('#tabs'),controls=document.querySelector('#controls'),guide=document.querySelector('#panel-guide');
@@ -45,39 +89,104 @@ export function mountDesk({getState,showTab,openTrack,seek,getPosition,icon}){
   const top=window.scrollY+inspector.getBoundingClientRect().top-tabs.getBoundingClientRect().height;
   window.scrollTo({top,behavior:'instant'});
  });},true);
- const monitorGrip=document.createElement('div');
- monitorGrip.className='monitor-grip';monitorGrip.tabIndex=0;
- monitorGrip.setAttribute('role','separator');monitorGrip.setAttribute('aria-orientation','horizontal');
- monitorGrip.setAttribute('aria-label','Altezza anteprima');monitorGrip.title='Trascina per ridimensionare l’anteprima. Doppio tocco per adattarla.';
- let monitorHeight=read('monitor-height',0),startHeight=null;
- function sizeMonitor(wanted,save){
-  monitorHeight=wanted?clamp(Math.round(wanted),95,Math.max(95,innerHeight*.65)):0;
-  if(monitorHeight)stage.style.setProperty('--desk-mobile-preview',monitorHeight+'px');else stage.style.removeProperty('--desk-mobile-preview');
-  monitorGrip.setAttribute('aria-valuemin','95');monitorGrip.setAttribute('aria-valuemax',String(Math.round(innerHeight*.65)));
-  monitorGrip.setAttribute('aria-valuenow',String(Math.round(monitorHeight||stage.clientHeight)));if(save)write('monitor-height',monitorHeight);
+ const layoutKey=()=>compact.matches?'mobile-sizes':'sizes';
+ const getSizes=()=>{
+  const prefs=read(layoutKey(),{})||{};
+  if(compact.matches||prefs.panel?.width!=null)return prefs;
+  try{
+   const width=JSON.parse(localStorage.getItem('prisma-inspector-width'));
+   if(Number.isFinite(width)&&width>0)prefs.panel={...prefs.panel,width};
+  }catch{}
+  return prefs;
+ };
+ let sizes=getSizes();
+ const saveSizes=()=>write(layoutKey(),sizes);
+ const rememberSize=(key,value)=>{sizes[key]={...sizes[key],...value};};
+ const px=(host,property,value)=>{
+  if(value)host.style.setProperty(property,value+'px');
+  else host.style.removeProperty(property);
+ };
+ const columnWidth=()=>{
+  const style=getComputedStyle(studio);
+  return Math.max(1,studio.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight));
+ };
+ const stageLimits=()=>({w:columnWidth(),h:Math.max(95,Math.floor(innerHeight*(compact.matches?.69:.79)))});
+ function sizeMonitor(wanted={}){
+  const {w,h}=stageLimits(),minWidth=Math.min(205,w);
+  const current=sizes.monitor||{};
+  if(wanted.width!==undefined)rememberSize('monitor',{width:wanted.width===0?0:dimension(Math.max(1,wanted.width),minWidth,w)});
+  if(wanted.height!==undefined)rememberSize('monitor',{height:wanted.height===0?0:dimension(Math.max(1,wanted.height),95,h)});
+  const {width,height}=sizes.monitor||current;
+  const fittedHeight=dimension(height??(compact.matches?read('monitor-height',0):0),95,h);
+  px(studio,'--desk-monitor-w',dimension(width,minWidth,w));
+  px(stage,'--desk-monitor-h',fittedHeight);stage.classList.toggle('desk-monitor-sized',!!fittedHeight);
+  range(monitorWidth,stage.offsetWidth,minWidth,w);
+  range(monitorGrip,stage.offsetHeight,95,h);
  }
- monitorGrip.onpointerdown=e=>{if(e.button!==0)return;startHeight={y:e.clientY,h:stage.clientHeight};monitorGrip.setPointerCapture(e.pointerId);};
- monitorGrip.onpointermove=e=>{if(startHeight)sizeMonitor(startHeight.h+e.clientY-startHeight.y,false);};
- monitorGrip.onlostpointercapture=()=>{if(startHeight){startHeight=null;sizeMonitor(monitorHeight,true);}};
- monitorGrip.onkeydown=e=>{if(['ArrowUp','ArrowDown','Home'].includes(e.key)){e.preventDefault();sizeMonitor(e.key==='Home'?0:stage.clientHeight+(e.key==='ArrowUp'?-16:16),true);}};
- monitorGrip.ondblclick=()=>sizeMonitor(0,true);
+ const previewGrip=(label,axis)=>sizeGrip({label,axis,measure:()=>box(stage),apply:sizeMonitor,finish:saveSizes,
+  reset:()=>{sizeMonitor({width:axis==='height'?undefined:0,height:axis==='width'?undefined:0});saveSizes();}});
+ const monitorGrip=previewGrip('Altezza anteprima','height');monitorGrip.classList.add('monitor-grip');
+ const monitorWidth=previewGrip('Larghezza anteprima','width');monitorWidth.classList.add('desk-monitor-edge');
+ const monitorCorner=previewGrip('Dimensioni anteprima','both');monitorCorner.classList.add('desk-resize-corner');
+ stage.append(monitorWidth,monitorCorner);
+
+ function sizePanel(wanted={}){
+  const minWidth=Math.min(compact.matches?230:278,workspace.clientWidth);
+  const maxWidth=Math.max(minWidth,compact.matches?workspace.clientWidth:Math.min(670,workspace.clientWidth-340));
+  const minHeight=235,maxHeight=Math.max(minHeight,compact.matches?innerHeight*.86:workspace.clientHeight-tabs.offsetHeight);
+  if(wanted.width!==undefined)rememberSize('panel',{width:wanted.width===0?0:dimension(Math.max(1,wanted.width),minWidth,maxWidth)});
+  if(wanted.height!==undefined)rememberSize('panel',{height:wanted.height===0?0:dimension(Math.max(1,wanted.height),minHeight,maxHeight)});
+  const {width,height}=sizes.panel||{};
+  px(workspace,'--inspector-width',dimension(width,minWidth,maxWidth));
+  px(inspector,'--desk-inspector-h',dimension(height,minHeight,maxHeight));
+  inspector.classList.toggle('desk-inspector-sized',!!height);
+  range(panelWidth,inspector.offsetWidth,minWidth,maxWidth);
+  range(panelHeight,inspector.offsetHeight,minHeight,maxHeight);
+  sizeMonitor();sizeTimelineWidth();
+ }
+ const panelGrip=(label,axis)=>sizeGrip({label,axis,measure:()=>box(inspector),apply:sizePanel,finish:saveSizes,sign:()=>-1,
+  reset:()=>{sizePanel({width:axis==='height'?undefined:0,height:axis==='width'?undefined:0});saveSizes();}});
+ const panelWidth=panelGrip('Larghezza pannello parametri','width');panelWidth.classList.add('inspector-width');
+ const panelHeight=panelGrip('Altezza pannello parametri','height');panelHeight.classList.add('desk-inspector-bottom');
+ const panelCorner=panelGrip('Dimensioni pannello parametri','both');panelCorner.classList.add('desk-resize-corner','desk-inspector-corner');
+ inspector.append(panelWidth,panelHeight,panelCorner);
  const rack=document.createElement('section');rack.id='desk-timeline';rack.setAttribute('aria-label','Timeline delle animazioni');
  rack.innerHTML='<div class="desk-divider" tabindex="0" role="separator" aria-label="Altezza della timeline" aria-orientation="horizontal"></div><header class="rack-head"><button type="button" class="rack-toggle" aria-controls="rack-body"></button><span class="rack-count"></span><button type="button" class="rack-add">+ Traccia</button></header><div id="rack-body"><div class="rack-ruler"><span>Parametro</span><div class="rack-time" role="slider" tabindex="0" aria-label="Posizione sulla timeline" aria-valuemin="0"></div></div><div class="rack-lanes"></div></div>';
  const assistant=studio.querySelector('.description-bar');
  // Scene tools above the image, transport and automation below it.
- toolbar.after(actions.querySelector('.random-bar'));stage.after(monitorGrip,foot,actions,rack,assistant);sizeMonitor(monitorHeight,false);
+ toolbar.after(actions.querySelector('.random-bar'));stage.after(monitorGrip,foot,actions,rack,assistant);
  const toggle=rack.querySelector('.rack-toggle'),count=rack.querySelector('.rack-count'),content=rack.querySelector('#rack-body');
  const ruler=rack.querySelector('.rack-time'),lanes=rack.querySelector('.rack-lanes'),divider=rack.querySelector('.desk-divider');
  const mobileDefault=compact.matches;
  let opened=read(mobileDefault?'mobile-timeline':'timeline',!mobileDefault),height=read('timeline-height',204);
  let previousTracks='',previousDuration=0,frame=0,lastPosition=null;
+ let editingTimeline=false;
+ const muted=new Set(read('muted-tracks',[]));
+ const retain=(path,track)=>track?.enabled||track?.points?.length>1||muted.has(path);
  function resize(h,save=false){
   height=clamp(Math.round(h),100,Math.max(100,Math.min(510,innerHeight*.56)));
   rack.style.setProperty('--rack-height',height+'px');
   divider.setAttribute('aria-valuemin','100');divider.setAttribute('aria-valuemax',String(Math.round(Math.min(510,innerHeight*.56))));divider.setAttribute('aria-valuenow',String(height));if(save)write('timeline-height',height);
  }
+ function sizeTimelineWidth(wanted={}){
+  const max=columnWidth(),min=Math.min(240,max);
+  if(wanted.width!==undefined)rememberSize('timeline',{width:wanted.width===0?0:dimension(Math.max(1,wanted.width),min,max)});
+  px(rack,'--desk-rack-w',dimension(sizes.timeline?.width,min,max));
+  range(timelineWidth,rack.offsetWidth,min,max);
+ }
+ const timelineGrip=(label,axis)=>sizeGrip({label,axis,measure:()=>({width:rack.offsetWidth,height}),apply:wanted=>{
+  if(wanted.height!==undefined)resize(wanted.height);
+  if(wanted.width!==undefined)sizeTimelineWidth(wanted);
+ },finish:()=>{write('timeline-height',height);saveSizes();},reset:()=>{
+  if(axis!=='width')resize(204,true);
+  sizeTimelineWidth({width:0});saveSizes();
+ }});
+ const timelineWidth=timelineGrip('Larghezza timeline','width');timelineWidth.classList.add('desk-rack-edge');
+ const timelineCorner=timelineGrip('Dimensioni timeline','both');timelineCorner.classList.add('desk-resize-corner');
+ rack.append(timelineWidth,timelineCorner);
  function fold(on,save=true){
   opened=on;content.hidden=!on;toggle.setAttribute('aria-expanded',String(on));divider.hidden=!on;
+  timelineCorner.hidden=!on;
   toggle.innerHTML=icon('motion')+'Timeline <span aria-hidden="true">'+(on?'⌄':'›')+'</span>';
   if(save)write(compact.matches?'mobile-timeline':'timeline',on);
   if(on){previousTracks='';schedule();}
@@ -93,7 +202,8 @@ export function mountDesk({getState,showTab,openTrack,seek,getPosition,icon}){
  divider.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();drag={y:e.clientY,h:height};divider.setPointerCapture(e.pointerId);};
  divider.onpointermove=e=>{if(drag)resize(drag.h+drag.y-e.clientY);};
  divider.onlostpointercapture=()=>{if(drag){drag=null;resize(height,true);}};
- divider.onkeydown=e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();resize(height+(e.key==='ArrowUp'?16:-16),true);}};
+ divider.onkeydown=e=>{if(['Home','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();resize(e.key==='Home'?204:height+(e.key==='ArrowUp'?16:-16),true);}};
+ divider.ondblclick=()=>resize(204,true);
  function slide(e){const rect=ruler.getBoundingClientRect();seek(clamp((e.clientX-rect.left)/rect.width,0,1));}
  ruler.onpointerdown=e=>{if(e.button===0){ruler.setPointerCapture(e.pointerId);slide(e);}};
  ruler.onpointermove=e=>{if(ruler.hasPointerCapture(e.pointerId))slide(e);};
@@ -104,8 +214,11 @@ export function mountDesk({getState,showTab,openTrack,seek,getPosition,icon}){
  }
  function paint(){
   frame=0;const state=getState(),duration=state.duration/state.speed;
-  const tracks=Object.entries(state.motions||{}).filter(([,t])=>t.enabled).map(([k,t])=>['motions.'+k,t,state[k]]);
-  for(const light of state.lights||[])for(const kind of ['orbit','pulse'])if(light[kind]?.enabled)tracks.push(['lights.'+light.id+'.'+kind,light[kind],light.power]);
+  const tracks=Object.entries(state.motions||{}).map(([k,t])=>['motions.'+k,t,state[k]]).filter(([path,track])=>retain(path,track));
+  for(const light of state.lights||[])for(const kind of ['orbit','pulse']){
+   const path='lights.'+light.id+'.'+kind;
+   if(light[kind]&&retain(path,light[kind]))tracks.push([path,light[kind],light.power]);
+  }
   count.textContent=tracks.length===1?'1 traccia':tracks.length+' tracce';
   if(!opened)return;
   if(duration!==previousDuration){
@@ -113,40 +226,61 @@ export function mountDesk({getState,showTab,openTrack,seek,getPosition,icon}){
    for(let i=0;i<5;i++){const tick=document.createElement('span');tick.textContent=number(duration*i/4)+' s';ruler.append(tick);}
   }
   const signature=JSON.stringify([tracks,duration,state.motionPeriod,state.keepMotionSpeed,state.perfectLoop,state.duration,state.motion,state.engine,state.petalCollision]);
-  if(signature!==previousTracks){
+  if(!editingTimeline&&signature!==previousTracks){
    previousTracks=signature;const position=lanes.scrollTop,fragment=document.createDocumentFragment();
+   const active=document.activeElement,activeLane=lanes.contains(active)?active.closest('[data-lane]')?.dataset.lane:null;
+   let restoreFocus=null;
    for(const [path,track] of tracks){
     const sampler=trackSampler(state,path);if(!sampler)continue;
     const key=path.split('.').at(-1),lightTrack=path.startsWith('lights.');
     const title=lightTrack?'Luce '+path.split('.')[1]+' · '+sampler.label:sampler.label;
-    const b=button('',()=>openTrack(path,title));b.dataset.lane=path;b.className='rack-lane';b.title='Modifica '+title;
-    const label=document.createElement('span');label.className='rack-name';label.textContent=title;
-    const strip=document.createElement('span');strip.className='rack-strip';
-    const graph=document.createElementNS(svgNS,'svg');graph.setAttribute('viewBox','0 0 640 25');graph.setAttribute('preserveAspectRatio','none');graph.setAttribute('aria-hidden','true');
-    const wave=document.createElementNS(svgNS,'path');
-    wave.setAttribute('d',tracePath(sampler,{width:640,height:22,samples:120}).d);graph.append(wave);strip.append(graph);
-    b.dataset.kind=lightTrack?'light':track.mode||'wave';
-    const group=Object.keys(GROUPS).find(name=>GROUPS[name].includes(key));if(group)b.dataset.group=group;
-    b.append(label,strip);fragment.append(b);
+    const lane=document.createElement('div');lane.dataset.lane=path;lane.className='rack-lane';
+    const name=button(title,()=>openTrack(path,title));name.className='rack-name';name.title='Apri automazione · '+title;
+    const toggleTrack=button('',()=>{
+     remember(undefined,(track.enabled?'Disattiva ':'Attiva ')+title);
+     track.enabled=!track.enabled;
+     if(track.enabled)muted.delete(path);else muted.add(path);
+     write('muted-tracks',[...muted]);
+     mark();onTrackChange();
+    });
+    toggleTrack.className='rack-mute';toggleTrack.setAttribute('role','switch');
+    toggleTrack.setAttribute('aria-label',title);toggleTrack.setAttribute('aria-checked',String(!!track.enabled));
+    toggleTrack.title=(track.enabled?'Disattiva ':'Attiva ')+title;
+    const heading=document.createElement('div');heading.className='rack-track-heading';heading.append(toggleTrack,name);
+    const strip=timelineGraph(state,path,track,title,sampler,{openTrack,seek,remember,mark,setPlaying,editing:on=>{editingTimeline=on;if(!on)schedule();}});
+    lane.dataset.kind=lightTrack?'light':track.mode||'wave';lane.classList.toggle('rack-muted',!track.enabled);
+    const group=Object.keys(GROUPS).find(name=>GROUPS[name].includes(key));if(group)lane.dataset.group=group;
+    lane.append(heading,strip);fragment.append(lane);
+    if(activeLane===path){
+     if(active.matches('.rack-mute'))restoreFocus=toggleTrack;
+     else if(active.matches('.rack-point'))restoreFocus=[...strip.querySelectorAll('.rack-point')].find(p=>p.dataset.point===active.dataset.point&&p.dataset.repeat===active.dataset.repeat)||name;
+     else restoreFocus=name;
+    }
    }
    if(!fragment.childNodes.length){const empty=document.createElement('p');empty.className='rack-empty';empty.textContent='Nessuna traccia. Scegli un parametro con + Traccia.';fragment.append(empty);}
-   lanes.replaceChildren(fragment);lanes.scrollTop=position;
+   lanes.replaceChildren(fragment);lanes.scrollTop=position;restoreFocus?.focus({preventScroll:true});
   }
   lastPosition=null;position();
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(paint);}
- compact.addEventListener('change',()=>{fold(read(compact.matches?'mobile-timeline':'timeline',!compact.matches),false);layoutWindow();});
- resize(height);fold(opened,false);navigation();setPanel(true);
+ compact.addEventListener('change',()=>{sizes=getSizes();sizePanel();fold(read(compact.matches?'mobile-timeline':'timeline',!compact.matches),false);layoutWindow();});
+ resize(height);fold(opened,false);navigation();setPanel(true);sizePanel();
  // On desktop, keep the editor and its event handlers inside the inspector DOM.
  // The popover top layer releases it from scrolling and clipping ancestors.
  let popup=null,collapsed=false,rect=read('animation-rect',null),move=null;
  function layoutWindow(){
   if(!popup?.isConnected)return;
   if(compact.matches){popup.style.removeProperty('--win-x');popup.style.removeProperty('--win-y');return;}
-  const s=stage.getBoundingClientRect(),width=clamp(rect?.w||Math.min(600,s.width*.87),Math.min(340,innerWidth-16),innerWidth-16);
-  const x=clamp(rect?.x??s.left+14,8,innerWidth-width-8),y=clamp(rect?.y??Math.max(72,s.bottom-120),8,Math.max(8,innerHeight-(collapsed?50:Math.min(410,innerHeight*.6))));
+  const s=stage.getBoundingClientRect(),minWidth=Math.min(340,innerWidth-16);
+  const minHeight=Math.min(175,innerHeight-16);
+  const x=clamp(rect?.x??s.left+14,8,innerWidth-minWidth-8);
+  const y=clamp(rect?.y??Math.max(72,s.bottom-120),8,Math.max(8,innerHeight-(collapsed?50:Math.min(410,innerHeight*.6))));
+  const width=clamp(rect?.w||Math.min(600,s.width*.87),minWidth,innerWidth-x-8);
+  const height=clamp(rect?.h||440,minHeight,innerHeight-y-8);
   popup.style.setProperty('--win-w',width+'px');popup.style.setProperty('--win-x',x+'px');popup.style.setProperty('--win-y',y+'px');
-  popup.style.setProperty('--win-h',clamp(rect?.h||440,175,innerHeight-y-8)+'px');
+  popup.style.setProperty('--win-h',height+'px');
+  range(popup.querySelector('[data-resize-axis=width]'),width,minWidth,innerWidth-x-8);
+  range(popup.querySelector('[data-resize-axis=height]'),height,minHeight,innerHeight-y-8);
  }
  function mountEditor(el,request){
   const old=popup;popup=el;if(!old||old.dataset.track!==request.path)collapsed=false;
@@ -157,19 +291,35 @@ export function mountDesk({getState,showTab,openTrack,seek,getPosition,icon}){
   const minimize=button('',()=>{collapsed=!collapsed;applyFold();layoutWindow();});minimize.className='desk-fold';bar.querySelector('button').before(minimize);
   const close=bar.lastElementChild;close.title='Chiudi automazione';
   function applyFold(){el.classList.toggle('desk-minimized',collapsed);minimize.textContent=collapsed?'▢':'−';minimize.setAttribute('aria-expanded',String(!collapsed));minimize.setAttribute('aria-label',collapsed?'Espandi automazione':'Riduci automazione');minimize.title=minimize.getAttribute('aria-label');}
-  const grip=document.createElement('div');grip.className='desk-window-grip';grip.title='Ridimensiona finestra';el.append(grip);
-  function handle(target,resizeWindow){
-   target.onpointerdown=e=>{if(compact.matches||e.button!==0||e.target.closest('button'))return;
-    const r=el.getBoundingClientRect();move={x:e.clientX,y:e.clientY,rect:{x:r.x,y:r.y,w:r.width,h:collapsed?(rect?.h||440):r.height}};target.setPointerCapture(e.pointerId);e.preventDefault();};
-   target.onpointermove=e=>{if(!move||!target.hasPointerCapture(e.pointerId))return;const dx=e.clientX-move.x,dy=e.clientY-move.y,r=move.rect;
-    rect=resizeWindow?{...r,w:r.w+dx,h:r.h+dy}:{...r,x:r.x+dx,y:r.y+dy};layoutWindow();};
-   target.onlostpointercapture=()=>{if(move){move=null;write('animation-rect',rect);}};
-  }
-  handle(bar,false);handle(grip,true);applyFold();controls.append(el);
+  const windowSize=(label,axis)=>{
+   const grip=sizeGrip({label,axis,measure:()=>box(el),apply:next=>{
+    const r=el.getBoundingClientRect();
+    rect={x:r.x,y:r.y,w:next.width??r.width,h:next.height??r.height};layoutWindow();
+   },finish:()=>write('animation-rect',rect),reset:()=>{
+    const r=el.getBoundingClientRect();
+    rect={x:r.x,y:r.y,w:axis==='height'?r.width:null,h:axis==='width'?r.height:null};
+    layoutWindow();write('animation-rect',rect);
+   }});
+   grip.classList.add('desk-window-grip');el.append(grip);
+  };
+  windowSize('Larghezza finestra di automazione','width');
+  windowSize('Altezza finestra di automazione','height');
+  windowSize('Dimensioni finestra di automazione','both');
+  bar.onpointerdown=e=>{if(compact.matches||e.button!==0||e.target.closest('button'))return;
+   const r=el.getBoundingClientRect();move={x:e.clientX,y:e.clientY,rect:{x:r.x,y:r.y,w:r.width,h:collapsed?(rect?.h||440):r.height}};bar.setPointerCapture(e.pointerId);e.preventDefault();};
+  bar.onpointermove=e=>{
+   if(!move||!bar.hasPointerCapture(e.pointerId))return;
+   const dx=e.clientX-move.x,dy=e.clientY-move.y,r=move.rect;
+   const x=clamp(r.x+dx,8,innerWidth-r.w-8),y=clamp(r.y+dy,8,Math.max(8,innerHeight-(collapsed?48:r.h)-8));
+   rect={...r,x,y};layoutWindow();
+  };
+  bar.onlostpointercapture=()=>{if(move){move=null;write('animation-rect',rect);}};
+  applyFold();controls.append(el);
   if(el.showPopover){el.setAttribute('popover','manual');el.showPopover();}
   layoutWindow();
   el.onkeydown=e=>{if(e.key==='Escape'&&!e.defaultPrevented){e.stopPropagation();close.click();}};
  }
- window.addEventListener('resize',()=>{resize(height);sizeMonitor(monitorHeight,false);layoutWindow();});
+ const columns=new ResizeObserver(()=>{sizeMonitor();sizeTimelineWidth();});columns.observe(studio);
+ window.addEventListener('resize',()=>{resize(height);sizePanel();layoutWindow();});
  return {navigation,schedule,position,mountEditor,openPanel:()=>setPanel(true)};
 }

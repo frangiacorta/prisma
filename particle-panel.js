@@ -1,6 +1,6 @@
-import {veilPanel} from './veil-panel.js?v=e578e8764ff5';
-import {livingPanel,livingComposition,livingMotion} from './living-panel.js?v=e578e8764ff5';
-import {SPRITES,COLOR_MODES} from './particle-model.js?v=e578e8764ff5';
+import {veilPanel} from './veil-panel.js?v=4d24b3714a02';
+import {livingPanel,livingComposition,livingMotion} from './living-panel.js?v=4d24b3714a02';
+import {SPRITES,COLOR_MODES} from './particle-model.js?v=4d24b3714a02';
 export function particlePanel(tab,s,h,shared,selectedLight){
  const veil=s.pLiving===4?veilPanel(tab,s,{...h,baseShapePanel:()=>particlePanel('shape',{...s,pLiving:s.pVeilSourceKind===4?0:s.pVeilSourceKind,engine:'solid'},h,shared,selectedLight)},shared,selectedLight):null;if(veil!==null)return veil;
  const {slider,section,details,colorField,check}=h;
@@ -14,12 +14,12 @@ export function particlePanel(tab,s,h,shared,selectedLight){
    '<button type="button" class="outline" data-uniform-grains>Uniforma i diametri</button>'+
    '<p class="help">Il diametro dei granelli scala l’intero insieme. La variazione fine introduce differenze fino a ±85%. L’escursione amplia la gamma in entrambe le direzioni. La prevalenza sposta la distribuzione verso taglie grandi o piccole.</p>');
   return (h.cloud?livingComposition(s,h):'')+section('Granelli',
-   sliders(['pCount','pSize'])+(!h.cloud?sliders(['pFill','pCloudCore']):'')+sizes+
-   select('pSprite','Sagoma',SPRITES)+details('Bordi e visibilità',sliders(['pOpacity','pSoftness']))+
+   sliders(['pCount','pSize','pOpacity'])+(!h.cloud?sliders(['pFill','pCloudCore']):'')+sizes+
+   details('Sagoma e bordi',select('pSprite','Sagoma',SPRITES)+slider('pSoftness'))+
    (h.cloud?details('Distribuzione nello spazio',sliders(['pGrainSpacing','pGroupSpacing','pDistributionCells'])+
     '<p class="help">Dispersione nei gruppi regola la distanza dal centro di ciascun gruppo. Distanza tra gruppi separa i centri. Il valore 1 mantiene la distribuzione iniziale.</p>'):''));
  }
- if(tab==='shape')return section('Corpo',slider('pOpening',['Sfera · nessun foro','Anello aperto'])+sliders(['pFill','pThickness'])+`<button id="particle-sphere" class="outline full">Sfera piena · elimina deformazioni</button><p class="help">Azzera deformazioni e campi, conservando materia, palette e durata.</p>`)
+ if(tab==='shape')return section('Nucleo della nuvola',slider('pOpening',['Chiuso','Anello aperto'])+sliders(['pFill','pThickness'])+`<button id="particle-sphere" class="outline full">Ripristina distribuzione</button><p class="help">Ripristina la distribuzione, azzera le deformazioni di base e disattiva i campi. Conserva materia, palette e durata.</p>`)
   +details('Trasformazione',sliders(['scale','positionX','positionY','rotateX','rotateY','rotateZ'])+details('Proporzioni',sliders(['volume','stretchX','stretchY','stretchZ'])))
   +details('Volume particellare',sliders(['pCloudCore','pCloudHalo','pCloudRadius'])+'<p class="help">La concentrazione dipende anche dal riempimento. L’alone sposta una quota dei granelli già presenti verso l’esterno. Regola le ombre in Luci.</p>')
   +details('Cellule di granelli',sliders(['pCellAmount','pCellDensity','pCellSize'])+slider('pCellAspect',['Schiacciate','Allungate'])+sliders(['pCellRelief','pCellVariation'])+'<p class="help">Raggruppamento trasforma la stessa nube in cellule. A zero nelle Proporzioni le cellule sono sferiche; Rilievo aggiunge lobi e pieghe. Variazione sposta leggermente i centri e sfalsa il respiro. Il gradiente fra cellule è in Luci.</p>')

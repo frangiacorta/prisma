@@ -1,5 +1,6 @@
-import {projectDistance} from './vendor/xpbd/distance.js?v=e578e8764ff5';
-import {samplePath} from './particle-paths.js?v=e578e8764ff5';
+import {projectDistance} from './vendor/xpbd/distance.js?v=4d24b3714a02';
+import {samplePath} from './particle-paths.js?v=4d24b3714a02';
+import {motionPeriod} from './animation-clock.js?v=4d24b3714a02';
 // A deformable simulation cage, shared by implicit surfaces and explicit geometry.
 // The cage carries inertia; it is not per-grain or strand/strand self-collision.
 export const DYNAMICS_DEFAULTS={dynAmount:0,dynMass:1,dynStiffness:.5,dynDamping:.45,dynCoupling:.6,dynGravity:.35,dynWind:.7,dynWindAngle:0,dynGust:.5,dynFrequency:.6,dynTurbulence:.45,dynPin:0,dynExtent:2.4,dynFields:0,dynFloor:0,dynFloorY:-1.4,dynBounce:.15,dynFriction:.3,dynObstacle:0,dynObstacleX:.8,dynObstacleY:0,dynObstacleZ:0,dynObstacleSize:.55,dynObstacleAspect:1,dynMargin:.02};
@@ -82,7 +83,7 @@ export class Dynamics{
   }
   next.checkpoints.clear();next.save();this.solver=next;
  }
- state(s,seconds,budget=16){if(!(s.dynAmount>0)){if(this.live)this.reset();return s;}if(this.live&&this.solver&&seconds+1e-7<this.solver.tick*DT)this.reset();const animated=DRIVE_KEYS.some(k=>s.motions?.[k]?.enabled),period=s.keepMotionSpeed!==false&&s.motionPeriod>0?s.motionPeriod:s.duration||12,key=JSON.stringify([...Object.keys(DYNAMICS_DEFAULTS).filter(k=>k!=='dynAmount').map(k=>s[k]??DYNAMICS_DEFAULTS[k]),...DRIVE_KEYS.map(k=>[s[k],s.motions?.[k]]),s.motion,s.perfectLoop,period,s.dynFields>0?[s.forcePoints,s.forcePaths]:null]);if(key!==this.key){this.key=key;const drive=animated&&this.sample?t=>this.sample(s,t/period*Math.PI*2):null;if(this.live)this.updateLive(s,drive,seconds);else this.solver=new DynamicsSolver(s,drive);}if(!this.solver.advance(seconds,budget))return null;return {...s,_dynamics:this.solver.frame(seconds,s.dynAmount)};}
+ state(s,seconds,budget=16){if(!(s.dynAmount>0)){if(this.live)this.reset();return s;}if(this.live&&this.solver&&seconds+1e-7<this.solver.tick*DT)this.reset();const animated=DRIVE_KEYS.some(k=>s.motions?.[k]?.enabled),period=motionPeriod(s),key=JSON.stringify([...Object.keys(DYNAMICS_DEFAULTS).filter(k=>k!=='dynAmount').map(k=>s[k]??DYNAMICS_DEFAULTS[k]),...DRIVE_KEYS.map(k=>[s[k],s.motions?.[k]]),s.motion,s.perfectLoop,animated?[period,s.duration,s.motionPeriod]:null,s.dynFields>0?[s.forcePoints,s.forcePaths]:null]);if(key!==this.key){this.key=key;const drive=animated&&this.sample?t=>this.sample(s,t/period*Math.PI*2):null;if(this.live)this.updateLive(s,drive,seconds);else this.solver=new DynamicsSolver(s,drive);}if(!this.solver.advance(seconds,budget))return null;return {...s,_dynamics:this.solver.frame(seconds,s.dynAmount)};}
  async stateAsync(s,seconds,o={}){let frame;while(!(frame=this.state(s,seconds,48))){if(o.cancelled?.())return null;o.onStage?.('preparing');await new Promise(r=>setTimeout(r,0));}return o.cancelled?.()?null:frame;}
 }
 // Packed forward/inverse grids. Manual interpolation keeps subpixel normals smooth; hardware linear filtering quantizes interpolation weights.

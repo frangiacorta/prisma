@@ -14,7 +14,10 @@ try{
  await page.goto(service.url);await page.locator('[data-tab="motion"]').click();
  assert.equal(await page.locator('[data-grain-source]').count(),0);const control=page.locator('[data-grain-motion]');await control.waitFor();
  assert.equal(await page.locator('#controls [data-param="grainDispersal"]').count(),1);assert.equal(await control.isChecked(),false);
- await control.check();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('prisma-current-v2')).state.grainDispersal>0);
+ await control.check();assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('prisma-current-v2')).state.grainDispersal),0);
+ await page.locator('#controls [data-param="grainDispersal"]').evaluate(input=>{input.value='.35';input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));});
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('prisma-current-v2')).state.grainDispersal===.35);
+ if(await page.locator('#play').getAttribute('aria-label')==='Avvia animazione')await page.locator('#play').click();
  await page.waitForFunction(()=>document.querySelector('#render-error')?.hidden,{},{timeout:90000});await page.waitForTimeout(600);
  await control.uncheck();const frozen=await page.evaluate(()=>JSON.parse(localStorage.getItem('prisma-current-v2')).state);assert.equal(frozen.grainMotion,false);assert(frozen.grainMotionPhase>0);
  await page.locator('[data-tab="shape"]').click();const mix=page.locator('#controls [data-param="sceneGrains"]');await mix.evaluate(el=>{el.value='0';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));});

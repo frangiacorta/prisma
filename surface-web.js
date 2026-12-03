@@ -1,7 +1,12 @@
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=e578e8764ff5';
-import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=e578e8764ff5';
-import {surfaceWebGraph,surfaceWebWeights} from './surface-web-model.js?v=e578e8764ff5';
-import {BotanicalPass} from './botanical-renderer.js?v=e578e8764ff5';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=4d24b3714a02';
+import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=4d24b3714a02';
+import {surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsActive} from './surface-web-model.js?v=4d24b3714a02';
+import {grainSizingGLSL} from './particle-field.js?v=4d24b3714a02';
+import {BotanicalPass} from './botanical-renderer.js?v=4d24b3714a02';
+import {botanicalActive} from './botanical-model.js?v=4d24b3714a02';
+import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=4d24b3714a02';
+import {AnchoredFilaments} from './anchored-filaments.js?v=4d24b3714a02';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=4d24b3714a02';
 
 // Three fibres meet on one actual surface patch. Sampling the same stable
 // anchor IDs for membranes, stalks and fruit keeps the junctions sewn in motion.
@@ -9,8 +14,10 @@ const capture=(common)=>`#version 300 es
 precision highp float;precision highp int;
 ${common}
 ${livingAttachmentGLSL}
+${grainSizingGLSL}
 layout(location=0) in vec4 aSeed;layout(location=1) in vec4 aVeil;
 uniform int uRest,uWebSource;
+uniform bool uCloudFilamentAnchors;
 out vec4 point;out vec4 pigment;
 void main(){
  vec3 p;
@@ -21,7 +28,12 @@ void main(){
   if(uWebSource>0)p=vec3(.67*cos(TAU*aSeed.x),aSeed.y*1.8,.67*sin(TAU*aSeed.x)+max(0.,aVeil.w)*3.);
   else p=restPoint(aSeed)*vec3(uForm.xy,uForm.z*uForm.w);
  }
- point=vec4(p,valid?1.:0.);pigment=vec4(particleColor(aSeed,p),aSeed.w);
+ float radius=0.;
+ if(uCloudFilamentAnchors&&valid){
+  float projection=abs(project(p+vec3(0,1,0)).y-project(p).y);
+  radius=grainDiameter(aSeed,gl_VertexID)/(1080.*max(.0001,projection));
+ }
+ point=vec4(p,valid?1.+radius:0.);pigment=vec4(particleColor(aSeed,p),aSeed.w);
  gl_Position=vec4(0.,0.,0.,1.);
 }`;
 // Project only samples that enter the supporting body. The net may bridge
@@ -68,6 +80,7 @@ ${common}
 ${body?supportField+contactVertex:'vec3 outsideSupport(vec3 p){return p;}'}
 layout(location=0) in vec4 aIds;layout(location=1) in vec3 aCoord;
 uniform sampler2D uAnchors;uniform vec4 uNet,uYarn,uStalk,uBranch,uBend,uGerm;
+uniform bool uPlantWeb;
 uniform vec3 uRear;uniform float uSceneTime,uVeilCamera,uBranching;uniform int uDrawKind;
 out vec3 vPosition,vDye,vNormal,vBary;out vec2 vBall;out float vSeed,vCoverage,vGrowth,vPixel,vRadius;
 // Apply the same orientation as each geometry source to its growth directions.
@@ -84,7 +97,7 @@ vec3 webAxis(vec3 v){
 struct Anchor{vec3 p;vec3 dye;vec3 outward;vec3 tip;vec3 side;float seed;float radius;float growth;float valid;};
 Anchor sampleAnchor(float index,mat3 axes){
  int x=int(index)*2;vec4 location=texelFetch(uAnchors,ivec2(x,0),0),colour=texelFetch(uAnchors,ivec2(x+1,0),0);
- Anchor a;a.p=location.xyz;a.seed=colour.w;a.dye=colour.rgb;a.valid=location.w;
+ Anchor a;a.p=location.xyz;a.seed=uPlantWeb?fract(sin(index*127.1+13.2)*43758.5453):colour.w;a.dye=colour.rgb;a.valid=location.w;
  vec3 origin=vec3(uFrame.yz,0.);a.outward=normalize(a.p-origin+vec3(.00001));
  float order=clamp(.5+.43*dot(a.outward,axes[1])+.14*(a.seed-.5),0.,1.);
  float lag=uGerm.z*(order-uGerm.y);
@@ -166,6 +179,9 @@ precision highp float;precision highp int;
 ${common}
 ${livingOcclusionGLSL}
 ${body?supportField:''}
+${BOTANICAL_SPACE_GLSL}
+${BOTANICAL_SECTION_GLSL}
+uniform bool uPlantWeb;
 uniform int uDrawKind;uniform vec4 uNet,uYarn,uStalk,uBranch,uGerm;
 in vec3 vPosition,vDye,vNormal,vBary;in vec2 vBall;in float vSeed,vCoverage,vGrowth,vPixel,vRadius;out vec4 color;
 float filament(float phase,float width){
@@ -234,6 +250,7 @@ void main(){
   alpha*=1.-exp(-depth);if(n.z<0.)n=-n;
   light=shadeFibre(vDye,vPosition,n,normalize(vec3(1.,.45+.62*uBranch.y,.16)));
  }
+ if(uPlantWeb)alpha*=botanicalSectionOpacity(plantLocal(vec3(vPosition.xy,depth)));
  alpha=clamp(alpha*livingVisibility(depth)*uFinish.z,0.,.995);if(alpha<.001)discard;
  color=vec4(light*alpha,alpha);
 }`;
@@ -275,11 +292,24 @@ export class SurfaceWeb{
  }
  programs(s){
   const required=[];
-  if(surfaceWebWeights(s).some(value=>value>0)){
+  const web=surfaceWebWeights(s).some(value=>value>0),onPlant=usesBotanicalWeb(s);
+  const plantFilaments=onPlant&&(s.filLength>0||s.motions?.filLength?.enabled);
+  const cloudFilaments=cloudFilamentsActive(s);
+  if(web){
    this.render??=this.owner.program(vertex(this.common,this.bodyProjection),fragment(this.common,this.bodyProjection),null,true);
-   required.push(this.capture,this.render);
+   required.push(this.render);
+   if(!onPlant)required.push(this.capture);
   }
-  if(s.botGrowth>0){
+  if(onPlant&&(web||plantFilaments)){
+   this.plantAnchors??=new BotanicalWebAnchors(this.owner,this.common);
+   required.push(this.plantAnchors.program);
+  }
+  if(plantFilaments||cloudFilaments){
+   this.filaments??=new AnchoredFilaments(this.owner,this.common);
+   required.push(this.filaments.program);
+   if(cloudFilaments&&!web)required.push(this.capture);
+  }
+  if(botanicalActive(s)){
    this.botanical??=new BotanicalPass(this.owner,this.common);
    required.push(this.botanical.program);
    if(this.botanical.resolve)required.push(this.botanical.resolve);
@@ -323,7 +353,7 @@ export class SurfaceWeb{
   }else{gl.disableVertexAttribArray(1);gl.vertexAttrib4f(1,0,0,0,0);}
   gl.bindVertexArray(null);
  }
- sample(s,phase,rest){
+ sample(s,phase,rest,cloudFilaments=false){
   const gl=this.gl,o=this.owner,p=this.capture,layer=o.studioLayer,attachment=(rest&&layer?.webRestAttachment)||layer?.webAttachment;
   // Grain fill may reach the centre of the body. The jacket has its own
   // surface-only sample texture; never mutate or redistribute the grains.
@@ -332,46 +362,99 @@ export class SurfaceWeb{
   if(attachment)o.u(p,'uStudioBody',attachment.kind,s.grainDispersal||0,0,s.pCloudCore||0);
   if(s.pLiving>0&&s.pLiving!==4&&o.living?.texture)o.u(p,'uSurfaceBind',1);
   gl.uniform1i(o.loc(p,'uRest'),rest?1:0);gl.uniform1i(o.loc(p,'uWebSource'),s.pLiving===4?2:s.pLiving>0?1:0);
+  gl.uniform1i(o.loc(p,'uCloudFilamentAnchors'),cloudFilaments?1:0);
   gl.bindVertexArray(this.captureVAO);gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,this.feedback);
   gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER,0,this.positions);gl.enable(gl.RASTERIZER_DISCARD);
   gl.beginTransformFeedback(gl.POINTS);gl.drawArrays(gl.POINTS,0,this.capacity);gl.endTransformFeedback();
   gl.disable(gl.RASTERIZER_DISCARD);gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER,0,null);gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,null);gl.bindVertexArray(null);
   if(rest){
-   const data=new Float32Array(this.capacity*8);gl.bindBuffer(gl.ARRAY_BUFFER,this.positions);gl.getBufferSubData(gl.ARRAY_BUFFER,0,data);return data;
+   const data=new Float32Array(this.capacity*8);gl.bindBuffer(gl.ARRAY_BUFFER,this.positions);gl.getBufferSubData(gl.ARRAY_BUFFER,0,data);gl.bindBuffer(gl.ARRAY_BUFFER,null);return data;
   }
   gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER,this.positions);gl.bindTexture(gl.TEXTURE_2D,this.texture);
   gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,this.capacity*2,1,gl.RGBA,gl.FLOAT,0);gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER,null);
  }
+ uploadGraph(key,coords,count,pitch,connect){
+  const gl=this.gl,graph=surfaceWebGraph(coords,count,pitch,connect);
+  [graph.faces,graph.points,graph.edges].forEach((ids,i)=>{
+   gl.bindBuffer(gl.ARRAY_BUFFER,this.meshes[i].instances);
+   gl.bufferData(gl.ARRAY_BUFFER,ids,gl.STATIC_DRAW);
+   this.meshes[i].count=ids.length/4;
+  });
+  this.stems.count=this.meshes[1].count;
+  this.key=key;
+ }
+ botanicalRoots(s,phase){
+  if((s.botAttach??1)<=0)return this.owner.seedTexture;
+  this.resize(s,Math.max(1,Math.min(12,Math.round(s.botShoots??1))));
+  this.sample(s,phase,false);
+  return this.texture;
+ }
+ botanicalAnchors(s,phase,count,pitch,connect,roots){
+  const shoots=Math.max(1,Math.min(12,Math.round(s.botShoots??1))),attached=(s.botAttach??1)>0;
+  this.plantAnchors.configure(this.botanical.graph,s.seed,shoots,count);
+  const key=JSON.stringify(['botanical',this.plantAnchors.key,pitch,connect]);
+  if(this.key!==key){
+   if(attached)this.sample(s,0,false);
+   const coords=this.plantAnchors.sample(s,0,roots,{rest:true});
+   this.uploadGraph(key,coords,this.plantAnchors.count,pitch,connect);
+   if(attached)this.sample(s,phase,false);
+  }
+  return this.plantAnchors.sample(s,phase,roots);
+ }
+ botanicalFilaments(s,phase,roots){
+  this.filamentAnchors??=new BotanicalWebAnchors(this.owner,this.common,this.plantAnchors.program);
+  const shoots=Math.max(1,Math.min(12,Math.round(s.botShoots??1)));
+  this.filamentAnchors.configure(this.botanical.graph,s.seed,shoots,384);
+  const texture=this.filamentAnchors.sample(s,phase,roots);
+  this.filaments.draw(s,phase,texture,this.filamentAnchors.count);
+ }
  draw(s,phase){
   const gl=this.gl,o=this.owner,[web,nodes,sheet]=surfaceWebWeights(s);
   if(s.pLiving===4&&!o.veils?.mesh)return;
-  if((s.botGrowth>0&&!this.botanical)||((web||nodes||sheet)&&!this.render))this.programs(s);
+  const plants=botanicalActive(s);
+  const onPlant=usesBotanicalWeb(s),filaments=onPlant&&(s.filLength||0)>0;
+  const cloudFilaments=s.filLength>0&&usesCloudFilaments(s);
+  const cloudAnchorCount=cloudFilaments?Math.min(384,Math.round(s.pCount)):0;
+  if((plants&&!this.botanical)||((web||nodes||sheet)&&!this.render)||(filaments||cloudFilaments)&&!this.filaments)this.programs(s);
   if(Math.max(web,nodes,sheet)<=.00001){
-   if(s.botGrowth>0){
-    if((s.botAttach??1)>0){this.resize(s,Math.max(1,Math.min(12,Math.round(s.botShoots??1))));this.sample(s,phase,false);}
-    this.botanical.draw(s,phase,(s.botAttach??1)>0?this.texture:o.seedTexture);
+   if(cloudFilaments){
+    this.resize(s,cloudAnchorCount);
+    this.sample(s,phase,false,true);
+    this.filaments.draw(s,phase,this.texture,cloudAnchorCount,false);
+   }
+   if(plants){
+    const roots=this.botanicalRoots(s,phase);
+    this.botanical.draw(s,phase,roots,filaments?s.filCore??1:1);
+    if(filaments)this.botanicalFilaments(s,phase,roots);
    }
    return;
   }
   const density=s.structDensity??20,pitch=s.structWeavePitch??1;
   const attached=!!o.studioLayer?.webAttachment;
-  if(!attached&&!(s.pLiving>0)&&!(s.pCount>0))return;
+  if(onPlant&&!plants||!onPlant&&!attached&&!(s.pLiving>0)&&!(s.pCount>0))return;
   // Map the full density slider to a bounded number of material anchors.
   const target=Math.round(12+638*Math.pow(density/256,.704));
-  const n=Math.max(1,Math.min(650,target,attached||s.pLiving>0?650:s.pCount),s.botGrowth>0?Math.round(s.botShoots??1):0);
-  this.resize(s,n);
-  const reference=o.studioLayer?.webRestAttachment||o.studioLayer?.webAttachment,base=o.webRestSource||s;
   const connect=web>0||sheet>0;
-  const key=JSON.stringify([n,attached,reference?.key||reference?.kind,pitch,connect,...graphKeys.map(k=>base[k])]);
-  if(this.key!==key){
-   const coords=this.sample({...s,...base},0,true),graph=surfaceWebGraph(coords,n,pitch,connect);
-   [graph.faces,graph.points,graph.edges].forEach((ids,i)=>{gl.bindBuffer(gl.ARRAY_BUFFER,this.meshes[i].instances);gl.bufferData(gl.ARRAY_BUFFER,ids,gl.STATIC_DRAW);this.meshes[i].count=ids.length/4;});
-   this.stems.count=this.meshes[1].count;this.key=key;
+  const n=Math.max(1,Math.min(650,target,onPlant||attached||s.pLiving>0?650:s.pCount),plants?Math.round(s.botShoots??1):0);
+  let anchors,roots;
+  if(onPlant){
+   if(!this.plantAnchors)this.programs(s);
+   roots=this.botanicalRoots(s,phase);
+   this.botanical.draw(s,phase,roots,filaments?s.filCore??1:1);
+   anchors=this.botanicalAnchors(s,phase,n,pitch,connect,roots);
+  }else{
+   this.resize(s,Math.max(n,cloudAnchorCount));
+   const reference=o.studioLayer?.webRestAttachment||o.studioLayer?.webAttachment,base=o.webRestSource||s;
+   const key=JSON.stringify([n,attached,reference?.key||reference?.kind,pitch,connect,...graphKeys.map(k=>base[k])]);
+   if(this.key!==key)this.uploadGraph(key,this.sample({...s,...base},0,true),n,pitch,connect);
+   this.sample(s,phase,false,cloudFilaments);
+   anchors=this.texture;
   }
-  this.sample(s,phase,false);
-  const p=this.render;o.settings(p,s,phase);o.tex(p,'uAnchors',this.texture,3);
+  const p=this.render;o.settings(p,s,phase);o.tex(p,'uAnchors',anchors,3);
+  gl.uniform1i(o.loc(p,'uPlantWeb'),onPlant?1:0);
+  if(onPlant)bindBotanicalSpace(o,p,s);
   if(this.bodyProjection){
-   const field=attached&&!s.pLiving&&!(s.grainDispersal>0)?o.studioLayer.field:null;
+   const field=!onPlant&&attached&&!s.pLiving&&!(s.grainDispersal>0)?o.studioLayer.field:null;
    if(field)bindBodyField(gl,field,o.seedTexture,key=>o.loc(p,key),2);
    o.u(p,'uWebContact',field?1:0);
   }
@@ -394,11 +477,15 @@ export class SurfaceWeb{
   }
   if(!o.shadowPass){gl.disable(gl.DEPTH_TEST);gl.depthMask(false);}
   gl.bindVertexArray(null);gl.blendFunc(gl.ONE,o.shadowPass?gl.ONE_MINUS_SRC_ALPHA:gl.ONE);
-  if(s.botGrowth>0)this.botanical.draw(s,phase,this.texture);
+  if(filaments)this.botanicalFilaments(s,phase,roots);
+  if(cloudFilaments)this.filaments.draw(s,phase,this.texture,cloudAnchorCount,false);
+  if(plants&&!onPlant)this.botanical.draw(s,phase,this.texture);
  }
  dispose(){
   const gl=this.gl;this.releaseLayer();for(const p of [this.capture,this.render])if(p)gl.deleteProgram(p.program);
   if(this.botanical){this.owner.pendingPrograms.delete(this.botanical.program);this.botanical.dispose();}
+  this.plantAnchors?.dispose();
+  this.filamentAnchors?.dispose();this.filaments?.dispose();
   for(const mesh of this.meshes){gl.deleteVertexArray(mesh.vao);gl.deleteBuffer(mesh.buffer);gl.deleteBuffer(mesh.instances);}
   gl.deleteVertexArray(this.stems.vao);gl.deleteVertexArray(this.captureVAO);gl.deleteBuffer(this.positions);gl.deleteBuffer(this.veilBuffer);gl.deleteTransformFeedback(this.feedback);gl.deleteTexture(this.texture);
  }

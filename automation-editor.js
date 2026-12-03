@@ -1,14 +1,17 @@
 import {
  LIGHT_ORBIT_RANGE,MAX_MOTION_POINTS,MOTION_SEGMENTS,isMotionAngle,
  motionPointOffset,motionPointValue,normalizeMotionPoints,pointCycles
-} from './motion-keyframes.js?v=e578e8764ff5';
+} from './motion-keyframes.js?v=4d24b3714a02';
+import {italianNumber as format,parameterUnits} from './parameter-units.js?v=4d24b3714a02';
 
 const ns='http://www.w3.org/2000/svg';
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const wrap=v=>v-Math.floor(v);
 const order=(a,b)=>a.at-b.at;
-const format=(v,digits=3)=>v.toLocaleString('it-IT',{maximumFractionDigits:digits});
-const signed=v=>v>0?'+'+format(v):format(v);
+const angleDifference=offset=>{
+ const angle=offset-Math.floor((offset+180)/360)*360;
+ return angle===-180&&offset>0?180:angle;
+};
 function tag(name,attrs={},label=''){
  const e=document.createElement(name);
  if(name==='button')e.type='button';
@@ -30,10 +33,11 @@ function niceStep(span,count){
 export function automationEditor(key,track,range,api,baseValue){
  const state=api.getState(),base=baseValue??(key==='orbit'?0:(state[key]??0)),angular=isMotionAngle(key);
  range=key==='orbit'?LIGHT_ORBIT_RANGE:range;
- let viewWidth=420;
- const bounds={left:45,right:405,top:21,bottom:272,axis:301};
+ const units=parameterUnits(key,range);
+ let viewWidth=420,viewHeight=230;
+ const bounds={left:54,right:404,top:13,bottom:200,axis:221};
  const seconds=(state.duration||12)/(state.speed||1),cycles=pointCycles(track,state);
- const readingTitle=key==='orbit'?'Angolo (°)':'Valore';
+ const readingTitle=key==='orbit'?'Angolo':'Valore';
  let active=track.points[0]?.at, viewBase=false, offsets=false, snap=false, drag=null, scale;
  const box=tag('div',{class:'automation'});
  const toolbar=tag('div',{class:'automation-tools'});
@@ -58,12 +62,16 @@ export function automationEditor(key,track,range,api,baseValue){
  if(Math.abs(cycles-1)>.00001){
   axes.append(toggle('Vedi ciclo base',on=>{viewBase=on;paint()}));
  }
- const plot=svgTag('svg',{class:'automation-graph',viewBox:'0 0 420 314',preserveAspectRatio:'none','aria-label':'Curva di automazione. Il tempo scorre da sinistra a destra.'});
+ const caption=tag('div',{class:'automation-axis-caption'});
+ const axisName=tag('span'),baseName=tag('span',{class:'automation-reference'});
+ caption.append(axisName,baseName);
+ const plot=svgTag('svg',{class:'automation-graph',viewBox:'0 0 420 230',preserveAspectRatio:'none'});
  const grid=svgTag('g'),line=svgTag('path',{class:'automation-curve'}),keys=svgTag('g'),cursor=svgTag('line',{class:'automation-cursor',y1:bounds.top,y2:bounds.bottom});
  plot.append(grid,line,cursor,keys);
  const timeBar=tag('div',{class:'automation-transport'});
  const seek=tag('input',{type:'range',min:0,max:10000,step:1,'aria-label':'Posizione nel loop'});
  const status=tag('output',{class:'automation-time'});
+ const pointerReadout=tag('output',{class:'automation-pointer','aria-hidden':'true'});
  seek.oninput=()=>{api.setPlaying(false);api.seekLoop(Number(seek.value)/10000);};
  timeBar.append(seek,status);
  const selected=tag('div',{class:'automation-selected'});
@@ -73,7 +81,8 @@ export function automationEditor(key,track,range,api,baseValue){
   wrapper.append(input);selected.append(wrapper);return input;
  }
  const time=numeric('Tempo (s)',0,seconds,'any');
- const value=numeric(readingTitle,range[1],range[2],'any');
+ const value=numeric(units.field(readingTitle),units.number(range[1]),units.number(range[2]),'any');
+ value.dataset.automationValue='';
  const shapeLabel=tag('label',{class:'automation-field'},'Curva in uscita');
  const shape=tag('select',{'aria-label':'Curva in uscita'});
  for(const [kind,label] of MOTION_SEGMENTS)shape.append(tag('option',{value:kind},label));
@@ -90,7 +99,7 @@ export function automationEditor(key,track,range,api,baseValue){
  actions.append(add,remove);
  const note=tag('p',{class:'help'},'Tocca il grafico per aggiungere un punto. Trascina un punto per spostarlo. Scegli Curva o Curva a S e trascina il rombo per cambiare la pendenza.');
  const legacy=tag('p',{class:'help'},'La traccia usa il ciclo base del preset. I punti si ripetono se il video è più lungo.');
- box.append(toolbar,axes,plot,timeBar,selected,actions,note);
+ box.append(toolbar,axes,caption,plot,timeBar,pointerReadout,selected,actions,note);
  if(Math.abs(cycles-1)>.00001)box.append(legacy);
  const points=()=>track.points;
  const current=()=>points().find(p=>p.at===active);
@@ -98,46 +107,68 @@ export function automationEditor(key,track,range,api,baseValue){
  const duration=()=>viewBase?seconds/cycles:seconds;
  const offsetAt=at=>motionPointOffset(points(),at,angular);
  const fromOffset=offset=>motionPointValue(key,base,offset,range);
+ const plotted=offset=>{
+  const value=fromOffset(offset);
+  return offsets?(angular?angleDifference(offset):value-base):value;
+ };
+ const origin=()=>offsets?0:base;
+ const limits=()=>offsets?(angular?[-180,180]:[range[1]-base,range[2]-base]):[range[1],range[2]];
+ const offsetFromPlot=value=>{
+  const [min,max]=limits(),valid=clamp(value,min,max);
+  return offsets?valid:valid-base;
+ };
+ const rendered=value=>units.format(value,{offset:offsets});
  const x=t=>bounds.left+(bounds.right-bounds.left)*t/span();
  const y=v=>bounds.bottom-(bounds.bottom-bounds.top)*(v-scale.low)/(scale.high-scale.low);
  const yValue=yPosition=>scale.low+(bounds.bottom-yPosition)*(scale.high-scale.low)/(bounds.bottom-bounds.top);
  const plotTime=xPosition=>clamp((xPosition-bounds.left)/(bounds.right-bounds.left)*span(),0,span());
  function position(e){
-  const r=plot.getBoundingClientRect();
-  return {x:(e.clientX-r.left)*viewWidth/r.width,y:(e.clientY-r.top)*314/r.height};
+  return new DOMPoint(e.clientX,e.clientY).matrixTransform(plot.getScreenCTM().inverse());
  }
  function ticks(){
-  const values=points().map(p=>fromOffset(p.offset)).concat(base);
+  const values=points().map(p=>plotted(p.offset)).concat(origin());
   const minimum=Math.min(...values),maximum=Math.max(...values);
   const pad=Math.max((range[2]-range[1])*.085,(maximum-minimum)*.16);
-  const step=niceStep(maximum-minimum+2*pad,5);
-  return {low:Math.floor((minimum-pad)/step)*step,high:Math.ceil((maximum+pad)/step)*step,step};
+  const count=clamp(Math.floor((bounds.bottom-bounds.top)/30),3,8);
+  const step=niceStep((maximum-minimum+2*pad)*units.multiplier,count)/units.multiplier;
+  const [min,max]=limits();
+  return {low:Math.max(min,Math.floor((minimum-pad)/step)*step),high:Math.min(max,Math.ceil((maximum+pad)/step)*step),step};
  }
  function playhead(){
   const at=api.getLoopPosition()*cycles;
   const seen=viewBase&&at>1?wrap(at):at;
   const px=x(seen);cursor.setAttribute('x1',px);cursor.setAttribute('x2',px);
   if(document.activeElement!==seek)seek.value=Math.round(api.getLoopPosition()*10000);
-  const currentValue=fromOffset(offsetAt(api.getTimelineTurns()*cycles));
-  status.textContent=format(api.getLoopPosition()*seconds,2)+' / '+format(seconds,2)+' s · '+format(currentValue);
+  const currentValue=offsetAt(api.getTimelineTurns()*cycles);
+  const reading=offsets?rendered(plotted(currentValue))+' ('+units.format(fromOffset(currentValue))+')':rendered(plotted(currentValue));
+  status.textContent=format(api.getLoopPosition()*seconds,2)+' / '+format(seconds,2)+' s · '+reading;
  }
  function drawGrid(){
   grid.replaceChildren();
-  const dt=niceStep(duration(),viewWidth<380?4:6);
+  const ys=[];
+  for(let v=Math.ceil((scale.low-1e-8)/scale.step)*scale.step;v<=scale.high+1e-8;v+=scale.step)ys.push(v);
+  if(ys.length<2)ys.splice(0,ys.length,scale.low,scale.high);
+  bounds.left=clamp(Math.max(...ys.map(v=>rendered(v).length))*6.7+12,44,viewWidth*.35);
+  const dt=niceStep(duration(),Math.max(2,Math.floor((bounds.right-bounds.left)/64)));
   for(let t=0;t<duration()+.000001;t+=dt){
    const px=x(t/duration()*span());
    grid.append(svgTag('line',{x1:px,x2:px,y1:bounds.top,y2:bounds.bottom}));
-   grid.append(svgTag('text',{x:px,y:bounds.axis},format(t,2)+' s'));
+   if(t===0||bounds.right-px>46)grid.append(svgTag('text',{x:px,y:bounds.axis},format(t,2)+' s'));
   }
-  if(Math.abs(duration()/dt-Math.round(duration()/dt))>.00001){
-   grid.append(svgTag('text',{x:bounds.right,y:bounds.axis},format(duration(),2)+' s'));
-  }
-  for(let v=scale.low;v<scale.high+.000001;v+=scale.step){
+  grid.append(svgTag('text',{x:bounds.right,y:bounds.axis,'text-anchor':'end'},format(duration(),2)+' s'));
+  for(const v of ys){
    const py=y(v);
    grid.append(svgTag('line',{x1:bounds.left,x2:bounds.right,y1:py,y2:py}));
-   grid.append(svgTag('text',{x:bounds.left-7,y:py+4,'text-anchor':'end'},offsets?signed(v-base):format(v)));
+   grid.append(svgTag('text',{class:'automation-axis-value',x:bounds.left-7,y:py+4,'text-anchor':'end'},rendered(v)));
   }
-  grid.append(svgTag('line',{class:'automation-base',x1:bounds.left,x2:bounds.right,y1:y(base),y2:y(base)}));
+  if(!offsets&&base!==0&&scale.low<0&&scale.high>0)
+   grid.append(svgTag('line',{class:'automation-zero',x1:bounds.left,x2:bounds.right,y1:y(0),y2:y(0)}));
+  grid.append(svgTag('line',{class:'automation-base',x1:bounds.left,x2:bounds.right,y1:y(origin()),y2:y(origin())}));
+  axisName.textContent=units.field(offsets?'Scarto dal valore base':readingTitle,offsets);
+  axisName.title=offsets&&units.unit==='%'?'pp = punti percentuali':'';
+  baseName.textContent='Valore base · '+units.format(base);
+  const help=offsets?'Scarto dal valore base. ':'Valore del parametro. ';
+  plot.setAttribute('aria-label',help+'Valore base '+units.format(base)+'. Il tempo scorre da sinistra a destra.');
  }
  function drawLine(){
   const samples=new Set(Array.from({length:321},(_,i)=>span()*i/320));
@@ -149,7 +180,7 @@ export function automationEditor(key,track,range,api,baseValue){
   }
   let previous=null;
   line.setAttribute('d',[...samples].sort((a,b)=>a-b).map(t=>{
-   const value=fromOffset(offsetAt(t)),jump=angular&&previous!==null&&Math.abs(value-previous)>180;
+   const value=plotted(offsetAt(t)),jump=angular&&previous!==null&&Math.abs(value-previous)>180;
    const move=previous===null||jump;previous=value;
    return (move?'M':'L')+x(t).toFixed(2)+' '+y(value).toFixed(2);
   }).join(' '));
@@ -164,7 +195,7 @@ export function automationEditor(key,track,range,api,baseValue){
    if(middle<=span()){
     const el=svgTag('g',{class:'automation-handle',tabindex:'0',role:'slider','data-tension':'true',
      'aria-label':'Pendenza della curva','aria-valuemin':-100,'aria-valuemax':100,
-     'aria-valuenow':Math.round((selectedPoint.tension||0)*100),transform:'translate('+x(middle)+' '+y(fromOffset(offsetAt(middle)))+')'});
+     'aria-valuenow':Math.round((selectedPoint.tension||0)*100),transform:'translate('+x(middle)+' '+y(plotted(offsetAt(middle)))+')'});
     el.append(svgTag('rect',{x:-18,y:-16,width:36,height:32,rx:10,class:'automation-hit'}),
      svgTag('path',{d:'M0 -7L9 0 0 7 -9 0Z'}));
     keys.append(el);
@@ -172,10 +203,11 @@ export function automationEditor(key,track,range,api,baseValue){
   }
   for(const p of list){
    if(p.at>span())continue;
+   const reading=format(p.at/cycles*seconds,2)+' s · '+rendered(plotted(p.offset));
    const el=svgTag('g',{class:'automation-key',tabindex:'0',role:'button',
-    'data-at':p.at,'aria-pressed':String(p.at===active),'aria-label':format(p.at/cycles*seconds,2)+' secondi, '+format(fromOffset(p.offset)),
-    transform:'translate('+x(p.at)+' '+y(fromOffset(p.offset))+')'});
-   el.append(svgTag('circle',{r:17,class:'automation-hit'}),svgTag('circle',{r:6,class:'automation-dot'}));
+    'data-at':p.at,'aria-pressed':String(p.at===active),'aria-label':reading,
+    transform:'translate('+x(p.at)+' '+y(plotted(p.offset))+')'});
+   el.append(svgTag('title',{},reading),svgTag('circle',{r:15,class:'automation-hit'}),svgTag('circle',{r:5,class:'automation-dot'}));
    keys.append(el);
   }
  }
@@ -187,12 +219,12 @@ export function automationEditor(key,track,range,api,baseValue){
   if(!point)return;
   time.max=Number((seconds/cycles).toFixed(6));
   time.value=Number((point.at/cycles*seconds).toFixed(5));
-  const origin=offsets?base:0;
-  const valueLabel=offsets?'Scarto':readingTitle;
+  const [min,max]=limits();
+  const valueLabel=units.field(offsets?'Scarto':readingTitle,offsets);
   value.parentElement.firstChild.textContent=valueLabel;
   value.setAttribute('aria-label',valueLabel);
-  value.min=range[1]-origin;value.max=range[2]-origin;
-  value.value=Number((fromOffset(point.offset)-origin).toFixed(5));
+  value.min=units.number(min);value.max=units.number(max);
+  value.value=units.number(plotted(point.offset));
   shape.value=point.shape||'auto';
   slopeLabel.hidden=!['ease','smooth'].includes(shape.value);
   slope.value=Math.round((point.tension||0)*100);
@@ -235,7 +267,7 @@ export function automationEditor(key,track,range,api,baseValue){
  };
  value.onchange=e=>{
   e.stopPropagation();
-  if(Number.isFinite(value.valueAsNumber))changePoint({offset:clamp(value.valueAsNumber+(offsets?base:0),range[1],range[2])-base},'Valore del punto');else paint();
+  if(Number.isFinite(value.valueAsNumber))changePoint({offset:offsetFromPlot(units.raw(value.valueAsNumber))},'Valore del punto');else paint();
  };
  shape.onchange=e=>{
   e.stopPropagation();
@@ -264,23 +296,33 @@ export function automationEditor(key,track,range,api,baseValue){
   api.setPlaying(false);plot.setPointerCapture(e.pointerId);paint();
  };
  plot.onpointermove=e=>{
-  if(!drag||drag.id!==e.pointerId||drag.type==='add')return;
+  const p=position(e);
+  if(!drag){
+   const keyNode=e.target.closest('[data-at]');
+   const point=keyNode&&points().find(item=>item.at===Number(keyNode.dataset.at));
+   const [min,max]=limits();
+   pointerReadout.textContent=point?keyNode.getAttribute('aria-label'):
+    p.x>=bounds.left&&p.x<=bounds.right&&p.y>=bounds.top&&p.y<=bounds.bottom?
+     format(plotTime(p.x)/span()*duration(),2)+' s · '+rendered(clamp(yValue(p.y),min,max)):'';
+   return;
+  }
+  if(drag.id!==e.pointerId||drag.type==='add')return;
   if(!drag.before&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<2)return;
   drag.before??=api.getSnapshot().state;
-  const p=position(e),point=drag.point;
+  const point=drag.point;
   let next;
   if(drag.type==='tension'){
    const dy=(drag.y-e.clientY)/60;
    const successor=drag.old[(drag.old.indexOf(point)+1)%drag.old.length];
-   const sign=fromOffset(successor.offset)>=fromOffset(point.offset)?-1:1;
+   const sign=plotted(successor.offset)>=plotted(point.offset)?-1:1;
    next={...point,tension:clamp((point.tension||0)+sign*dy,-1,1)};
   }else{
    const index=drag.old.indexOf(point),previous=drag.old[index-1],following=drag.old[index+1];
    const at=e.shiftKey?point.at:clamp(atTime(p.x<bounds.left?0:plotTime(p.x)),previous?previous.at+.000001:0,following?following.at-.000001:.999999);
-   const v=e.altKey?fromOffset(point.offset):clamp(yValue(p.y),range[1],range[2]);
-   next={...point,at:Number(at.toFixed(6)),offset:v-base};
+   next={...point,at:Number(at.toFixed(6)),offset:e.altKey?point.offset:offsetFromPlot(yValue(p.y))};
   }
   active=next.at;
+  pointerReadout.textContent=format(next.at/cycles*seconds,2)+' s · '+rendered(plotted(next.offset));
   track.points=drag.old.map(p=>p===point?next:p);
   api.mark(false);paint();
  };
@@ -295,7 +337,7 @@ export function automationEditor(key,track,range,api,baseValue){
   if(drag.type==='add'){
    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>10){plot.releasePointerCapture(e.pointerId);return;}
    const p=position(e),at=wrap(Math.min(span()-.000001,plotTime(p.x)));
-   addPoint(at,clamp(yValue(p.y),range[1],range[2])-base);
+   addPoint(at,offsetFromPlot(yValue(p.y)));
   }
   plot.releasePointerCapture(e.pointerId);
  };
@@ -304,6 +346,9 @@ export function automationEditor(key,track,range,api,baseValue){
   const gesture=drag;drag=null;
   track.points=gesture.old;active=gesture.point?.at;api.mark(false);paint();
  };
+ plot.onpointerleave=()=>{if(!drag)pointerReadout.textContent='';};
+ plot.onfocusin=e=>{if(e.target.matches('[data-at]'))pointerReadout.textContent=e.target.getAttribute('aria-label');};
+ plot.onfocusout=()=>{pointerReadout.textContent='';};
  plot.onkeydown=e=>{
   const target=e.target.closest('[data-at],[data-tension]');if(!target)return;
   if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Backspace','Delete','Enter',' '].includes(e.key))return;
@@ -322,16 +367,17 @@ export function automationEditor(key,track,range,api,baseValue){
    changePoint({at:atTime(p.at+dt)},'Tempo del punto');
   }else{
    const step=range[3]*(e.shiftKey?10:1)*(e.key==='ArrowUp'?1:-1);
-   changePoint({offset:clamp(fromOffset(p.offset)+step,range[1],range[2])-base},'Valore del punto');
+   changePoint({offset:offsetFromPlot(plotted(p.offset)+step)},'Valore del punto');
   }
   paint();plot.querySelector('[data-at="'+active+'"]')?.focus();
  };
  const resize=new ResizeObserver(([entry])=>{
   const {width,height}=entry.contentRect;
   if(!width||!height)return;
-  viewWidth=width/height*314;
-  bounds.right=viewWidth-16;
-  plot.setAttribute('viewBox','0 0 '+viewWidth+' 314');
+  viewWidth=width;viewHeight=height;
+  bounds.right=viewWidth-13;bounds.bottom=viewHeight-29;bounds.axis=viewHeight-9;
+  cursor.setAttribute('y2',bounds.bottom);
+  plot.setAttribute('viewBox','0 0 '+viewWidth+' '+viewHeight);
   paint();
  });
  resize.observe(plot);paint();

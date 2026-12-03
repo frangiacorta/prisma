@@ -27,7 +27,7 @@ try{
   const {Renderer}=await import('/renderer.js');
   const {readPreset}=await import('/preset-files.js');
   const {state}=readPreset(await fetch('/previews/crescita-botanica.prisma.json').then(r=>r.text()));
-  const s={...state,motions:{},botGrowth:1,botBloom:1,botShoots:1,botAttach:0,filWind:0,
+  const s={...state,motions:{},botGrowth:1,botBranchGrowth:1,botLeafGrowth:1,botFlowerGrowth:1,botBloom:1,botShoots:1,botAttach:0,filWind:0,
    bgMode:'solid',background:'#000000',background2:'#000000',pOpacity:0,finishEnabled:false,transparency:0};
   const r=new Renderer(document.querySelector('canvas'));
   const w=256,h=384;

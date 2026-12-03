@@ -1,4 +1,4 @@
-import {motionPeriod} from './animation-clock.js?v=e578e8764ff5';
+import {motionPeriod,trackPeriod} from './animation-clock.js?v=4d24b3714a02';
 
 export const MAX_MOTION_POINTS = 128;
 
@@ -10,11 +10,11 @@ export const MOTION_SEGMENTS = [
 ];
 
 export function pointCycles(track,state){
- return track.clock==='loop'?1:(state.duration||12)/motionPeriod(state);
+ return Math.max(.001,state.duration||12)/trackPeriod(state,track);
 }
 
 export function pointTurns(track,state,motionTurns){
- return track.clock==='loop'?motionTurns*motionPeriod(state)/(state.duration||12):motionTurns;
+ return motionTurns*motionPeriod(state)/trackPeriod(state,track);
 }
 
 export const LIGHT_ORBIT_RANGE = ['Angolo dell’orbita',-180,180,1];

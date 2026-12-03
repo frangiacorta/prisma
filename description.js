@@ -1,8 +1,8 @@
-import {META,MOODS,GROUPS} from './model.js?v=e578e8764ff5';
-import {particleSphere} from './particle-model.js?v=e578e8764ff5';
-import {PATH_META} from './particle-paths.js?v=e578e8764ff5';
-import {newLight,MAX_LIGHTS,MAX_COLORS,LIGHT_META,LIGHT_TYPES,MATERIAL_STYLES,SHAPE_TRACKS,TRACK_META,track,TEXTURE_STYLES,syncMaterialControl} from './studio-model.js?v=e578e8764ff5';
-import {material,sculpt,motionPreset,upgrade,SCULPT_EXAMPLES,MOTION_PRESETS,textureStyle} from './creative-model.js?v=e578e8764ff5';
+import {META,MOODS,GROUPS} from './model.js?v=4d24b3714a02';
+import {particleSphere} from './particle-model.js?v=4d24b3714a02';
+import {PATH_META} from './particle-paths.js?v=4d24b3714a02';
+import {newLight,MAX_LIGHTS,MAX_COLORS,LIGHT_META,LIGHT_TYPES,MATERIAL_STYLES,SHAPE_TRACKS,TRACK_META,track,TEXTURE_STYLES,syncMaterialControl} from './studio-model.js?v=4d24b3714a02';
+import {material,sculpt,motionPreset,upgrade,SCULPT_EXAMPLES,MOTION_PRESETS,textureStyle} from './creative-model.js?v=4d24b3714a02';
 
 const normalize=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').trim();
 const isColor=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);
@@ -41,13 +41,13 @@ export function applyDescriptionPlan(current,plan){
    }notes.push('Percorso '+p.id);
   }
   else if(o.type==='motionPreset'){if(!MOTION_PRESETS.some(q=>q[0]===o.name))throw Error('Movimento non disponibile');motionPreset(s,o.name);notes.push('Movimento');}
-  else if(o.type==='loop'){if(typeof o.perfect!=='boolean')throw Error('Modalità loop non valida');s.perfectLoop=o.perfect;if(o.perfect){for(const t of Object.values(s.motions||{}))t.cycles=Math.max(1,Math.round(t.cycles||1));for(const l of s.lights||[])for(const t of [l.orbit,l.pulse])if(t)t.cycles=Math.max(1,Math.round(t.cycles||1));for(const key of ['environmentCycles','filmCycles'])if(Number.isFinite(s[key]))s[key]=Math.max(1,Math.round(s[key]));}notes.push(o.perfect?'Loop perfetto attivo':'Movimento libero');}
+  else if(o.type==='loop'){if(typeof o.perfect!=='boolean')throw Error('Modalità loop non valida');s.perfectLoop=o.perfect;notes.push(o.perfect?'Loop perfetto attivo':'Movimento libero');}
   else if(o.type==='motionTrack'){
    if(!Object.hasOwn(TRACK_META,o.key)||!o.values||typeof o.values!=='object'||Array.isArray(o.values))throw Error('Movimento non disponibile');
    const values={};for(const [key,value] of Object.entries(o.values)){
     if(key==='enabled'&&typeof value==='boolean')values[key]=value;
     else if(key==='amplitude'&&Number.isFinite(value)&&value>=TRACK_META[o.key][1]&&value<=TRACK_META[o.key][2])values[key]=value;
-    else if(key==='cycles'&&Number.isFinite(value)&&value>=(s.perfectLoop===false?.1:1)&&value<=8&&(s.perfectLoop===false||Number.isInteger(value)))values[key]=value;
+    else if(key==='cycles'&&Number.isFinite(value)&&value>=.1&&value<=8)values[key]=value;
     else if(['pace','pacePhase','hold'].includes(key)&&Number.isFinite(value)&&value>=0&&value<=(key==='pace'?.95:key==='hold'?.8:360))values[key]=value;
     else if(key==='phase'&&Number.isFinite(value)&&value>=0&&value<=360)values[key]=value;
     else if(key==='direction'&&(value===1||value===-1))values[key]=value;

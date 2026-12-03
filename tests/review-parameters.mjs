@@ -10,14 +10,18 @@ import {loopField} from '../structure-model.js';
 
 const imported=normalizeCreation({renderVersion:2,fullness:.19});
 assert.equal(imported.hollow,1);assert.equal(imported.wallThickness,.19);
+assert.equal(normalizeCreation({renderVersion:2,fullness:0}).thinShell,1);
+const authoredOptics=normalizeCreation({renderVersion:2,fullness:0,thinShell:0,thickness:.35});
+assert.equal(authoredOptics.thinShell,0);assert.equal(authoredOptics.thickness,.35);
 const macro={...newCreation(),scale:4.08};
 Object.assign(macro.motions.scale,{enabled:true,amplitude:.2,phase:90});
 assert(sampleFrame(macro,0).scale>4.2);assert(sampleFrame(macro,Math.PI).scale<4);
 Object.assign(macro.motions.structFlowPhase,{enabled:true,mode:'cycle',cycles:1,phase:21});
 assert.notEqual(sampleFrame(macro,0).structFlowPhase,sampleFrame(macro,Math.PI).structFlowPhase);
 assert.equal(sampleFrame(macro,0).structFlowPhase,sampleFrame(macro,Math.PI*2).structFlowPhase);
-const material=newCreation(),entry=parameterCatalog(material).find(p=>p.path==='fullness');
+const material={...newCreation(),thinShell:1,thickness:.35},entry=parameterCatalog(material).find(p=>p.path==='fullness');
 assert(writeParameter(material,entry,.09));assert.equal(material.wallThickness,.09);
+assert.equal(material.thinShell,1);assert.equal(material.thickness,.35);
 const fractal={...newCreation(),fractalAmount:1,fractalKind:0};
 let iterations=0;
 for(let x=-8;x<=8;x++)for(let y=-8;y<=8;y++)for(let z=-8;z<=8;z++){

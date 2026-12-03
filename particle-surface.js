@@ -310,8 +310,8 @@ export class ParticleSurface{
   }
   return input;
  }
- draw(s,phase,options={},drawGrains){
-  const amount=options.particleSurfaceMix??s._cloudSurfaceMix??1,count=Math.max(0,Math.round(s.pCount||0));
+ draw(s,phase,amount,options={},drawGrains){
+  const count=Math.max(0,Math.round(s.pCount||0));
   if(!(amount>0)||!count)return false;
   if(options.cancelled?.())return false;
   const o=this.owner,g=this.gl;
@@ -335,7 +335,7 @@ export class ParticleSurface{
    if(high[3]<=0.||low[0]>high[0])return false;
    const grid=particleSurfaceGrid(Array.from(low.slice(0,3)),Array.from(high.slice(0,3)),high[3],s);this.samples.bounds={lo:grid.minimum,hi:grid.maximum,centersLo:Array.from(low.slice(0,3)),centersHi:Array.from(high.slice(0,3))};
    const depositScale=this.floatBlend?1:1/Math.max(1,count);
-   const grainImageGain=drawGrains&&s._cloudGrainOpacity>0?1-amount:0;
+   const grainImageGain=drawGrains&&s._cloudGrainOpacity>0?1-s._cloudSurfaceMix:0;
    if(grainImageGain>0)this.drawGrainImage(previous.viewport[2],previous.viewport[3],s._cloudGrainOpacity,drawGrains);
    this.stats={count,gridResolution:RESOLUTION,slicesPerGrain:grid.sliceCount,boundsReadbackMs,allocatedBytes:this.targets.reduce((sum,t)=>sum+t.bytes,0),voxelSize:grid.voxel,minimumKernelVoxels:grid.minimumKernelVoxels,estimatedSpacing:grid.spacing,cohesion:grid.cohesion,densityFormat:this.floatBlend?'RGBA32F':'RGBA16F',depositScale,decimated:false};
    if(options.cancelled?.())return false;

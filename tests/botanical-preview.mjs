@@ -5,6 +5,7 @@ import {startRegiaServer} from '../pc/server.mjs';
 const startCreativeServer=(port,options)=>startRegiaServer(port,options?.studioRoot);
 import {newCreation} from '../creative-model.js';
 import {presetDocument,readPreset} from '../preset-files.js';
+import {BOTANICAL_GROWTH_KEYS} from '../botanical-model.js';
 
 const out='previews/crescita-botanica';
 const scratch='local/botanica-v121';
@@ -24,7 +25,7 @@ function createPreset(){
   pCount:2400,pOpacity:0,pLinks:0,pTrailCount:0,pSkin:0,pLiving:0,
   background:'#090909',background2:'#090909',bgMode:'solid',scale:1.72,
   rotateX:4,rotateY:66,rotateZ:2,positionX:.005,positionY:-.29,
-  seed:816,botGrowth:1,botAttach:0,botShoots:1,botBranching:.98,botSpread:.78,
+  seed:816,botGrowth:1,botBranchGrowth:1,botLeafGrowth:1,botFlowerGrowth:1,botAttach:0,botShoots:1,botBranching:.98,botSpread:.78,
   botBloom:.86,botBloomDelay:.33,botLeaves:.08,botFlowerSize:.60,
   stemRadius:.084,stemBend:.23,filWind:.16,structWeaveReach:1,
   palette:['#4a4b30','#202339','#383477','#6751ad','#9f79d2','#ad99d5','#ad8850','#ae8ac7','#a18b69','#85815d','#c1abc9','#d9d4c2'],
@@ -37,6 +38,9 @@ function createPreset(){
  Object.assign(state.lights[1],{x:1.18,y:-.97,z:1.38,power:1.32,color:'#c6c6fb',size:1.68});
  state.lights.push({...structuredClone(state.lights[0]),id:3,x:-.85,y:1.65,z:2.3,power:3.95,color:'#f9f6f1',size:2});
  state.motions.botGrowth=automation(1,[[0,.03],[.17,.23],[.31,.29],[.46,.48],[.64,.77],[.84,1],[.984,1,'hold'],[.99,.03,'hold']]);
+ state.motions.botBranchGrowth=automation(1,[[0,0],[.17,.15],[.31,.31],[.46,.47],[.64,.78],[.84,1],[.984,1,'hold'],[.99,0,'hold']]);
+ state.motions.botLeafGrowth=automation(1,[[0,0],[.17,.18],[.31,.38],[.46,.58],[.64,.82],[.84,1],[.984,1,'hold'],[.99,0,'hold']]);
+ state.motions.botFlowerGrowth=automation(1,[[0,0],[.17,0],[.31,.18],[.46,.39],[.64,.69],[.84,1],[.984,1,'hold'],[.99,0,'hold']]);
  const yaw=state.rotateY;
  state.motions.rotateY=automation(yaw,[[0,yaw-13],[.24,yaw-13],[.52,yaw-8],[.88,yaw+2],[.984,yaw+2,'hold'],[.99,yaw-13,'hold']]);
  state.motions.transparency=automation(0,[[0,1],[.035,0],[.9,0],[.98,1,'hold']]);
@@ -50,8 +54,10 @@ const args=process.argv.slice(2);
 const video=args.includes('--video');
 const quick=args.includes('--quick');
 const model=readPreset(JSON.stringify(doc));
-assert.equal(model.state.botGrowth,1,'Botanical model unavailable');
-assert(model.state.motions.botGrowth.enabled,'Growth automation must survive importing');
+for(const key of BOTANICAL_GROWTH_KEYS){
+ assert.equal(model.state[key],1,key+' must survive importing');
+ assert(model.state.motions[key].enabled,key+' automation must survive importing');
+}
 const {url,server}=await startCreativeServer(0);
 let browser;
 try{

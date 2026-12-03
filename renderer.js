@@ -1,19 +1,20 @@
-import {CooperativePreview} from './cooperative-preview.js?v=e578e8764ff5';
-import {surfaceDecorationActive} from './surface-web-model.js?v=e578e8764ff5';
-import {PaletteFinishPass} from './finish-palette.js?v=e578e8764ff5';
-import {Dynamics,disposeDynamics} from './dynamics.js?v=e578e8764ff5';
-import {motionPeriod} from './animation-clock.js?v=e578e8764ff5';
-import {animationPhase} from './animation-clock.js?v=e578e8764ff5';
-import {ScanlinePass} from './finish-scanlines.js?v=e578e8764ff5';
-import {FilamentPass} from './filament-renderer.js?v=e578e8764ff5';
-import {VeilTransition} from './veil-transition.js?v=e578e8764ff5';
-import {BodySamples} from './body-samples.js?v=e578e8764ff5';
-import {BodyComposite} from './body-composite.js?v=e578e8764ff5';
-import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=e578e8764ff5';
-import {sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=e578e8764ff5';
-import {ParticleRenderer} from './particle-renderer.js?v=e578e8764ff5';
-import {FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=e578e8764ff5';
-export {fieldAt,sampleFrame} from './solid-renderer.js?v=e578e8764ff5';
+import {CooperativePreview} from './cooperative-preview.js?v=4d24b3714a02';
+import {surfaceDecorationActive} from './surface-web-model.js?v=4d24b3714a02';
+import {botanicalMotion} from './botanical-model.js?v=4d24b3714a02';
+import {PaletteFinishPass} from './finish-palette.js?v=4d24b3714a02';
+import {Dynamics,disposeDynamics} from './dynamics.js?v=4d24b3714a02';
+import {motionPeriod} from './animation-clock.js?v=4d24b3714a02';
+import {animationPhase} from './animation-clock.js?v=4d24b3714a02';
+import {ScanlinePass} from './finish-scanlines.js?v=4d24b3714a02';
+import {FilamentPass} from './filament-renderer.js?v=4d24b3714a02';
+import {VeilTransition} from './veil-transition.js?v=4d24b3714a02';
+import {BodySamples} from './body-samples.js?v=4d24b3714a02';
+import {BodyComposite} from './body-composite.js?v=4d24b3714a02';
+import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=4d24b3714a02';
+import {sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=4d24b3714a02';
+import {ParticleRenderer} from './particle-renderer.js?v=4d24b3714a02';
+import {FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=4d24b3714a02';
+export {fieldAt,sampleFrame} from './solid-renderer.js?v=4d24b3714a02';
 function printPreviewOptions(s,o){
  return o.preview&&s.bgMode==='transparent'&&!finishingOff(s,o)&&s.finishFeedback&&s.finishFeedbackMix>0&&luminousPrintEnabled(s)?{...o,alphaPreview:true}:o;
 }
@@ -33,6 +34,7 @@ export class Renderer{
  async stopCooperative(){await this.cooperativePreview?.stop();}
  resetLiveDynamics(){this.cancelCooperative();this.cooperativePreview?.worker.resetLiveDynamics();this.feedbackFinishing?.release();this.liveDynamics.reset();this.lastPreviewDynamicsFrame=null;}
  get dynamicsFrame(){return this.lastPreviewDynamicsFrame;}
+ get reducedBotanicalDetail(){return this.kind==='particles'&&this.impl.botanicalPreview&&this.impl.surfaceWeb?.botanical?.stride>1;}
  physicalState(s,seconds,o={},async=false){if(o.dynamicsFrame)return async?Promise.resolve({...s,_dynamics:o.dynamicsFrame}):{...s,_dynamics:o.dynamicsFrame};const simulation=o.liveDynamics?this.liveDynamics:this.dynamics;return async?simulation.stateAsync(s,seconds,o):simulation.state(s,seconds);}
  veilFrame(s,phase){
   if(s.pLiving===4||(!s.veilAmount&&!s.motions?.veilAmount?.enabled))return s;
@@ -59,7 +61,7 @@ export class Renderer{
  get gpuSample(){return this.frameGpuSample;}get gpuMilliseconds(){return this.frameGpuMs;}get timerExtension(){return this.frameTimer;}get bakeUploads(){return this.impl?.bakeUploads||0;}
  layerPlan(s,p){
   if(s.pLiving===4)return null;
-  if(s.sceneGrains===undefined&&!s.motions?.sceneGrains?.enabled&&!surfaceDecorationActive(s)&&!['botGrowth','structWeaveNodes','structWeaveMembrane','structWeaveCradle'].some(k=>s.motions?.[k]?.enabled))return null;
+  if(s.sceneGrains===undefined&&!s.motions?.sceneGrains?.enabled&&!surfaceDecorationActive(s)&&!botanicalMotion(s)&&!['structWeaveNodes','structWeaveMembrane','structWeaveCradle'].some(k=>s.motions?.[k]?.enabled))return null;
   const frame=grainFrame(s,p,sampleFrame),mix=grainMix(frame),cloud=cloudBody(s);
   if(mix>=1&&cloud&&s.engine==='particles'&&!s.motions?.sceneGrains?.enabled)return null;
   if(cloud)return {grains:{...s,engine:'particles',grainSource:'cloud',_cloudSurfaceMix:1-mix,_cloudSurfaceActive:true},mix};

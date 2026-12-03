@@ -1,7 +1,9 @@
+import {botanicalActive,botanicalMotion} from './botanical-model.js?v=4d24b3714a02';
+
 export const PRESET_FAMILIES=[['volume','Volumi'],['ring','Anelli e percorsi'],['fibres','Fili e reticoli'],['layers','Superfici e strati'],['branches','Appendici']];
 export function presetFamily(s={}){
  const particles=s.engine==='particles';
- if(s.botGrowth>0||s.motions?.botGrowth?.enabled)return 'branches';
+ if(botanicalActive(s)||botanicalMotion(s))return 'branches';
  if(s.pLiving===1)return 'fibres';
  if(s.pLiving>1||particles&&s.pReentry>1&&s.pFill<.3||s.volume<.45||s.structLayers>.05||s.structShell>.05||s.structRadial>.05)return 'layers';
  if(s.petalAmount>.05||particles&&s.pTentacle>.05||s.stemAmount>.05)return 'branches';

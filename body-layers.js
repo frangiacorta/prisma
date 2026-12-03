@@ -1,12 +1,12 @@
-import {FIGURE_SCALE} from './base-forms.js?v=e578e8764ff5';
-import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META} from './structure-model.js?v=e578e8764ff5';
-import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META} from './cellular-form.js?v=e578e8764ff5';
-import {FRACTAL_DEFAULTS,FRACTAL_META} from './fractal-form.js?v=e578e8764ff5';
-import {PARTICLE_DEFAULTS,PARTICLE_META} from './particle-model.js?v=e578e8764ff5';
-import {hasMotionPoints,normalizeMotionPoints} from './motion-keyframes.js?v=e578e8764ff5';
+import {FIGURE_SCALE} from './base-forms.js?v=4d24b3714a02';
+import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META} from './structure-model.js?v=4d24b3714a02';
+import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META} from './cellular-form.js?v=4d24b3714a02';
+import {FRACTAL_DEFAULTS,FRACTAL_META} from './fractal-form.js?v=4d24b3714a02';
+import {PARTICLE_DEFAULTS,PARTICLE_META} from './particle-model.js?v=4d24b3714a02';
+import {hasMotionPoints,normalizeMotionPoints} from './motion-keyframes.js?v=4d24b3714a02';
 
 export const BODY_LAYER_META = {
- sceneGrains:['Superficie â†” granelli',0,1,.001],
+ sceneGrains:['Superficie ↔ granelli',0,1,.001],
  grainDispersal:['Ampiezza del movimento',0,1,.01]
 };
 
@@ -87,7 +87,8 @@ function safeTrack(t,key){
  if(!t||typeof t!=='object'||Array.isArray(t))return null;
  const out={enabled:t.enabled===true,amplitude:clamp(Number(t.amplitude)||0,0,360),cycles:clamp(Number(t.cycles)||1,.1,8),phase:clamp(Number(t.phase)||0,0,360),direction:t.direction===-1?-1:1,curve:['sine','soft','triangle'].includes(t.curve)?t.curve:'sine',pace:clamp(Number(t.pace)||0,0,.95),pacePhase:clamp(Number(t.pacePhase)||0,0,360),hold:clamp(Number(t.hold)||0,0,.8),mode:t.mode==='cycle'?'cycle':'wave'};
  const points=normalizeMotionPoints(t.points,limits[key]);
- if(points.length>1){out.points=points;if(t.mode==='points')out.mode='points';if(t.clock==='loop')out.clock='loop';}
+ if(points.length>1){out.points=points;if(t.mode==='points')out.mode='points';}
+ out.clock=t.clock==='motion'||t.clock!=='loop'&&out.mode==='points'?'motion':'loop';
  return out;
 }
 function capture(s){
@@ -151,7 +152,7 @@ function conversion(input,target){
  }
  const mapped=new Set(report.mappedTracks.map(t=>t.from));
  for(const k of sourceKeys)if(input.motions?.[k]?.enabled&&!mapped.has(k))report.unmapped.push('motions.'+k);
- if(input.motions?.pOpening?.enabled||input.motions?.pThickness?.enabled||input.motions?.loopAmount?.enabled||input.motions?.loopTube?.enabled)report.limitations.push('La scala Ã¨ raccordata alla posa di base; variazioni di apertura o spessore possono cambiare lâ€™ingombro durante il moto.');
+ if(input.motions?.pOpening?.enabled||input.motions?.pThickness?.enabled||input.motions?.loopAmount?.enabled||input.motions?.loopTube?.enabled)report.limitations.push('La scala segue la posa di base. Se animi apertura o spessore, l’ingombro può variare durante il movimento.');
  report.unmapped=[...new Set(report.unmapped)];
  report.clipped=[...new Set(report.clipped)];
  return {out,report};

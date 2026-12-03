@@ -12,6 +12,18 @@ const glNumber=x=>Number.isInteger(x)?x+'.':String(x);
 // Reflection symmetry reduces the 6/8/20/12 faces to 3/1/4/3 planes.
 // No dynamic array traversal is nested inside a ray/interface loop.
 const compactPlanes=kind=>kind===3?BASE_PLANES[kind]:[...new Map(BASE_PLANES[kind].map(p=>{const q=p.map(Math.abs);return [q.join(','),q];})).values()];
+export const BASE_FORM_RADIUS_GLSL=`
+float baseFormRadialScale(vec3 n,float kind){
+ if(kind<.5)return 1.;
+ if(kind<1.5)return min(1./max(.0001,length(n.xy)),.12/max(.0001,abs(n.z)));
+ ${Object.keys(BASE_PLANES).map(k=>`if(kind<${Number(k)+.5}){
+  vec3 q=${Number(k)===3?'n':'abs(n)'};float support=0.;
+  ${compactPlanes(Number(k)).map(n=>`support=max(support,dot(q,vec3(${n.slice(0,3).map(glNumber).join(',')})));`).join('')}
+  return ${glNumber(BASE_PLANES[k][0][3])}/max(.0001,support);
+ }`).join('\n')}
+ return 1.;
+}
+`;
 export const BASE_FORM_GLSL=`
 #ifndef BASE_FORM_KIND
 #define BASE_FORM_KIND -1

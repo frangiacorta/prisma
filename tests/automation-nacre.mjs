@@ -120,7 +120,7 @@ try{
   // Keyboard editing keeps focus and commits in one reversible step.
   if(mobile)await selected.getByLabel('Regola pendenza').fill('25');else await tension.press('ArrowDown');
   await page.waitForFunction(k=>JSON.parse(localStorage.getItem('prisma-current-v2')).state.motions[k].points[0].tension===.25,key);
-  const number=selected.getByLabel('Valore',{exact:true});
+  const number=selected.locator('[data-automation-value]');
   await number.fill(key==='exposure'?'-0.43':'1.4');await number.press('Tab');
   await page.waitForFunction(k=>Math.abs(JSON.parse(localStorage.getItem('prisma-current-v2')).state.motions[k].points[0].offset)>0.03,key);
   const count=await plot.locator('[data-at]').count();

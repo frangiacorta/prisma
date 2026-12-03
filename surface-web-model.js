@@ -1,15 +1,31 @@
+import {botanicalActive,botanicalMotion} from './botanical-model.js?v=4d24b3714a02';
+
+export const cloudHostOpacity=s=>s._filamentHostOpacity??s._cloudGrainOpacity??s.pOpacity??0;
+export function usesCloudFilaments(s){
+ return (s.grainSource??(s.engine==='particles'?'cloud':'body'))==='cloud'&&!(s.pLiving>0)&&s.pCount>0&&cloudHostOpacity(s)>0;
+}
+export const cloudFilamentsActive=s=>usesCloudFilaments(s)&&(s.filLength>0||s.motions?.filLength?.enabled);
+
+export function usesBotanicalWeb(s){
+ if(!botanicalActive(s)&&!botanicalMotion(s))return false;
+ if((s.grainSource??(s.engine==='particles'?'cloud':'body'))!=='cloud'||s.pLiving>0)return false;
+ const cloud=s.pCount>0&&(cloudHostOpacity(s)>0||s.motions?.pOpacity?.enabled);
+ const lines=(s._cloudGrainLinks??s.pLinks)>0||s.pTrailCount>0&&(s._cloudTrailOpacity??s.pTrailOpacity)>0&&s.pTrailLength>0;
+ return !cloud&&!lines;
+}
+
 // The integrated tissue already owns its knots, cradles and membranes. As it
 // dissolves, the same controls dress the remaining authored body or cloud.
 export function surfaceWebWeights(s){
  const supplied=(s.grainSource??(s.engine==='particles'?'cloud':'body'))==='body'&&!(s.pLiving>0);
- if(!supplied&&!(s.pLiving>0)&&s.pCount===0)return [0,0,0];
+ if(!supplied&&!(s.pLiving>0)&&s.pCount===0&&!usesBotanicalWeb(s))return [0,0,0];
  const junctions=supplied?(s.structFibres||0)*(s.structWeft||0):0;
  const membrane=junctions*(s.structShell||0);
  const cradle=membrane*(s.structWeaveBranching||0)*(s.structWeaveTension||0);
  return [(s.structWeaveCradle||0)*(1-cradle),(s.structWeaveNodes||0)*(1-junctions),(s.structWeaveMembrane||0)*(1-membrane)];
 }
 export const surfaceWebStrength=s=>Math.max(...surfaceWebWeights(s));
-export const surfaceDecorationActive=s=>s.botGrowth>0||surfaceWebStrength(s)>0;
+export const surfaceDecorationActive=s=>botanicalActive(s)||surfaceWebStrength(s)>0||cloudFilamentsActive(s);
 
 // Build in rest coordinates, once per topology. Vertex numbers remain
 // particle/sample identities as the actual surface and fields move.

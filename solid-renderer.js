@@ -1,20 +1,20 @@
-import {ImplicitRayStatus} from './implicit-ray-status.js?v=e578e8764ff5';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=e578e8764ff5';
-import {focusSlope} from './finishing.js?v=e578e8764ff5';
-import {pouchWeight} from './weave-pouch.js?v=e578e8764ff5';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=e578e8764ff5';
-import {INDEPENDENT_FAN_HIT_MAIN,INDEPENDENT_FAN_ACCUMULATE_MAIN,independentFanGeometry,independentFanMaterialPoint} from './implicit-fan-geometry.js?v=e578e8764ff5';
-import {GROWTH_GLSL,GROWTH_GEOMETRY_KEYS,growthGeometryEnabled,growthFieldAt,growthNormalOffset,prepareGrowth,prepareGrowthAsync,bindGrowth,disposeGrowth} from './growth-material.js?v=e578e8764ff5';
-import {IMPLICIT_SURFACE_UNIFORMS,IMPLICIT_SURFACE_MAIN,IMPLICIT_ACCUMULATE_MAIN} from './implicit-surface-pass.js?v=e578e8764ff5';
-import {ImplicitHitPass,IMPLICIT_HIT_MAIN,FRACTAL_HIT_MAIN} from './implicit-hit-pass.js?v=e578e8764ff5';
-import {hasSolidForces,solidForceSlope,solidForceMap,withSolidForces,uploadSolidForces} from './solid-forces.js?v=e578e8764ff5';
-import {baseFormField,baseFormUniforms,BASE_FORM_GLSL,FIGURE_SCALE} from './base-forms.js?v=e578e8764ff5';
-import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META,STRUCTURE_GLSL,hasStructure,structureMayChange,structureBounds,structureUniforms,structureWarp,structureField,loopBlend} from './structure-model.js?v=e578e8764ff5';
-import {CELLULAR_FIELD_KEYS,CELLULAR_GLSL,CELLULAR_META,CELLULAR_PHASES,cellularBounds,cellularField,cellularMayChange,uploadCellular} from './cellular-form.js?v=e578e8764ff5';
-import {FRACTAL_GLSL,FRACTAL_KEYS,FRACTAL_META,fractalBounds,fractalField,uploadFractal} from './fractal-form.js?v=e578e8764ff5';
-import {META} from './model.js?v=e578e8764ff5';
-import {hasMotionPoints,isMotionAngle,LIGHT_PULSE_RANGE,motionPointOffset,motionPointValue,pointTurns} from './motion-keyframes.js?v=e578e8764ff5';
-import {motionPeriod} from './animation-clock.js?v=e578e8764ff5';
+import {ImplicitRayStatus} from './implicit-ray-status.js?v=4d24b3714a02';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=4d24b3714a02';
+import {focusSlope} from './finishing.js?v=4d24b3714a02';
+import {pouchWeight} from './weave-pouch.js?v=4d24b3714a02';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=4d24b3714a02';
+import {INDEPENDENT_FAN_HIT_MAIN,INDEPENDENT_FAN_ACCUMULATE_MAIN,independentFanGeometry,independentFanMaterialPoint} from './implicit-fan-geometry.js?v=4d24b3714a02';
+import {GROWTH_GLSL,GROWTH_GEOMETRY_KEYS,growthGeometryEnabled,growthFieldAt,growthNormalOffset,prepareGrowth,prepareGrowthAsync,bindGrowth,disposeGrowth} from './growth-material.js?v=4d24b3714a02';
+import {IMPLICIT_SURFACE_UNIFORMS,IMPLICIT_SURFACE_MAIN,IMPLICIT_ACCUMULATE_MAIN} from './implicit-surface-pass.js?v=4d24b3714a02';
+import {ImplicitHitPass,IMPLICIT_HIT_MAIN,FRACTAL_HIT_MAIN} from './implicit-hit-pass.js?v=4d24b3714a02';
+import {hasSolidForces,solidForceSlope,solidForceMap,withSolidForces,uploadSolidForces} from './solid-forces.js?v=4d24b3714a02';
+import {baseFormField,baseFormUniforms,BASE_FORM_GLSL,FIGURE_SCALE} from './base-forms.js?v=4d24b3714a02';
+import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META,STRUCTURE_GLSL,hasStructure,structureMayChange,structureBounds,structureUniforms,structureWarp,structureField,loopBlend} from './structure-model.js?v=4d24b3714a02';
+import {CELLULAR_FIELD_KEYS,CELLULAR_GLSL,CELLULAR_META,CELLULAR_PHASES,cellularBounds,cellularField,cellularMayChange,uploadCellular} from './cellular-form.js?v=4d24b3714a02';
+import {FRACTAL_GLSL,FRACTAL_KEYS,FRACTAL_META,fractalBounds,fractalField,uploadFractal} from './fractal-form.js?v=4d24b3714a02';
+import {META} from './model.js?v=4d24b3714a02';
+import {hasMotionPoints,isMotionAngle,LIGHT_PULSE_RANGE,motionPointOffset,motionPointValue,pointTurns} from './motion-keyframes.js?v=4d24b3714a02';
+import {loopStatus,motionPeriod,trackCycles} from './animation-clock.js?v=4d24b3714a02';
 // This module is intentionally self-contained: exported HTML wallpapers run offline.
 // Shared procedural coating; reuses Prisma's spectral thin-film reflection below.
 // Periodic 3D domain warp changes optical thickness, never screen-space pigment.
@@ -65,7 +65,8 @@ const EXTRA_MOTION_LIMITS=Object.fromEntries(['pSoftness','finishRgbMix','disper
 const MOTION_LIMITS={pOpening:[0,1],pThickness:[.02,1],pLobeDepth:[0,1],lobeAmount:[0,.4],filmIslands:[0,1],finishPaletteMap:[0,1],finishPaletteScale:[0,4],finishPaletteOffset:[-1,1],finishPaletteBlur:[0,1],finishPrintNegative:[0,1],sceneGrains:[0,1],grainDispersal:[0,1],...Object.fromEntries(Object.entries(FRACTAL_META).map(([key,m])=>[key,m.slice(1,3)])),...Object.fromEntries(Object.entries(STRUCTURE_META).map(([k,v])=>[k,v.slice(1,3)])),pCellAmount:[0,1],pCellAspect:[-1,1],pCellRelief:[0,1],pCellLight:[-1,1],pVeilStyle:[0,2],pVeilMorph:[0,1],pVeilSpread:[0,1],volume:[.08,1.5],deform:[0,.75],twist:[-2.5,2.5],waves:[0,.4],hole:[0,.95],cut:[0,1.6],scale:FIGURE_SCALE,positionX:[-4.5,4.5],positionY:[-4.5,4.5],iridescence:[0,1],roughness:[0,1],transparency:[0,1],petalOpen:[0,1],petalCurl:[-1,1],petalInflate:[0,1],petalSharp:[0,1],petalBlend:[0,1],petalRoot:[0,1],petalRandom:[0,1],petalGrowth:[0,1],petalWeave:[0,1],petalWander:[0,1],petalCoil:[-1,1],petalReentry:[0,1],petalKnots:[0,1],petalRidges:[0,1],petalDisorder:[0,1],stemBend:[-1,1]};
 function motionCycles(value,source){const n=Math.max(.1,Number(value)||1);return source?.perfectLoop===false?n:Math.max(1,Math.round(n));}
 export function motionClock(t,phase,source){
- const raw=phase/TAU*motionCycles(t.cycles,source)+(t.phase||0)/360*(t.direction||1),whole=Math.floor(raw);let u=raw-whole;
+ const turns=source?pointTurns(t,source,phase/TAU):phase/TAU;
+ const raw=turns*trackCycles(t,source)+(t.phase||0)/360*(t.direction||1),whole=Math.floor(raw);let u=raw-whole;
  const hold=Math.max(0,Math.min(.8,t.hold||0));
  if(hold>0){u=Math.max(0,Math.min(1,(u-hold/2)/(1-hold)));u-=Math.sin(TAU*u)/TAU;}
  const shift=(t.pacePhase||0)*Math.PI/180;u+=(t.pace||0)*(Math.sin(TAU*u-shift)+Math.sin(shift))/TAU;
@@ -76,20 +77,25 @@ export function motionWave(t,phase,source){const a=motionClock(t,phase,source);c
 // Keep independent path tracks saved, but suspend them until contacts are off.
 export function rootMotionSuspended(s,key){return (s.petalCollision||0)>0&&key.startsWith('petal')&&key!=='petalFlowPhase';}
 export function sampleFrame(source,phase=0){
- // Identical endpoints feed identical weights into thin boundaries. A full
- // turn in a GPU float can otherwise disturb grazing pixels at the splice.
- if(source.perfectLoop!==false&&Math.abs(phase-Math.round(phase/TAU)*TAU)<1e-9)phase=0;
+ // A base clock can complete one turn inside the video. Only reset a
+ // timeline track at the actual video boundary, and only if that track
+ // closes. Exact endpoints keep thin GPU boundaries stable at the splice.
+ const full=turns=>Math.abs(turns-Math.round(turns))<1e-10;
+ const baseTurns=phase/TAU,timelineTurns=baseTurns*motionPeriod(source)/Math.max(.001,source.duration||12);
+ const closes=source.perfectLoop!==false,atSeam=closes&&full(timelineTurns);
+ const sampledPhase=track=>atSeam&&full(pointTurns(track,source,baseTurns)*trackCycles(track,source))?0:phase;
+ const proceduralPhase=closes&&full(baseTurns)?0:phase;
  const s={...source,lights:(source.lights||[]).map(l=>({...l}))};
 
  for(const [key,t] of Object.entries(source.motions||{})){
   if(hasMotionPoints(t)&&META[key]&&!rootMotionSuspended(source,key)){
-   const offset=motionPointOffset(t.points,pointTurns(t,source,phase/TAU),isMotionAngle(key));
+   const offset=motionPointOffset(t.points,pointTurns(t,source,sampledPhase(t)/TAU),isMotionAngle(key));
    s[key]=motionPointValue(key,source[key]??0,offset,META[key]);
    if(key==='botShoots')s[key]=Math.round(s[key]);
    continue;
   }
   if(!t.enabled||rootMotionSuspended(source,key))continue;const continuous=t.mode==='cycle'&&(key.startsWith('rotate')||key==='gradientOffset'||key==='colorWavePhase'||key==='petalPhase'||key==='petalFlowPhase'||key==='petalOrbitPhase'||key==='structFlowPhase'||key==='loopPhase'||key==='filPhase'||CELLULAR_PHASES.includes(key));
-  const value=continuous?(motionClock(t,phase,source)/TAU)*(key.startsWith('rotate')||key==='petalPhase'?360:1):motionWave(t,phase,source)*(t.amplitude||0)*(key==='veilAmount'||key.startsWith('pVeil')||key.startsWith('pCell')||key==='cellMorph'?1:(source.motion??.3)/.3);
+  const at=sampledPhase(t),value=continuous?(motionClock(t,at,source)/TAU)*(key.startsWith('rotate')||key==='petalPhase'?360:1):motionWave(t,at,source)*(t.amplitude||0)*(key==='veilAmount'||key.startsWith('pVeil')||key.startsWith('pCell')||key==='cellMorph'?1:(source.motion??.3)/.3);
   const limits=MOTION_LIMITS[key]||CELLULAR_LIMITS[key]||EXTRA_MOTION_LIMITS[key]||((key==='veilAmount'||key.startsWith('pVeil')||key.startsWith('bot')||key==='stemRadius')&&META[key]?.slice(1,3));
   s[key]=(source[key]??(key==='petalGrowth'||key==='sceneGrains'&&source.engine==='particles'?1:0))+value;if(limits&&!continuous)s[key]=Math.max(limits[0],Math.min(limits[1],s[key]));
   if(key==='botShoots')s[key]=Math.round(s[key]);
@@ -107,24 +113,24 @@ export function sampleFrame(source,phase=0){
   s._weaveLag=prior(turns-lag)-s.structWeaveGrowth;
   s._weaveRecoil=prior(turns-2*lag)-prior(turns-lag)-s._weaveLag;
  }
- if(!source.motions){if(source.animateRotation)s.rotateY+=phase*180/Math.PI;if(source.animateShape){s.volume*=1+Math.sin(phase)*source.motion*.4;s.deform+=Math.sin(phase)*source.motion*.16}if(source.animateColor)s.gradientOffset+=phase/TAU;}
+ if(!source.motions){if(source.animateRotation)s.rotateY+=proceduralPhase*180/Math.PI;if(source.animateShape){s.volume*=1+Math.sin(proceduralPhase)*source.motion*.4;s.deform+=Math.sin(proceduralPhase)*source.motion*.16}if(source.animateColor)s.gradientOffset+=proceduralPhase/TAU;}
  for(const l of s.lights){
   if(l.orbit?.enabled){
-   const orbit=l.orbit;
+   const orbit=l.orbit,at=sampledPhase(orbit);
    let angle;
-   if(hasMotionPoints(orbit))angle=motionPointOffset(orbit.points,pointTurns(orbit,source,phase/TAU),true)*Math.PI/180;
-   else if(orbit.mode==='cycle')angle=motionClock(orbit,phase,source);
-   else angle=motionWave(orbit,phase,source)*orbit.amplitude*Math.PI/180*(source.motion??.3)/.3;
+   if(hasMotionPoints(orbit))angle=motionPointOffset(orbit.points,pointTurns(orbit,source,at/TAU),true)*Math.PI/180;
+   else if(orbit.mode==='cycle')angle=motionClock(orbit,at,source);
+   else angle=motionWave(orbit,at,source)*orbit.amplitude*Math.PI/180*(source.motion??.3)/.3;
    const cs=Math.cos(angle),sn=Math.sin(angle);
    if(orbit.axis==='x')[l.y,l.z]=[l.y*cs-l.z*sn,l.y*sn+l.z*cs];
    else if(orbit.axis==='z')[l.x,l.y]=[l.x*cs-l.y*sn,l.x*sn+l.y*cs];
    else [l.x,l.z]=[l.x*cs-l.z*sn,l.x*sn+l.z*cs];
   }
-  if(hasMotionPoints(l.pulse))l.power=motionPointValue('pulse',l.power,motionPointOffset(l.pulse.points,pointTurns(l.pulse,source,phase/TAU)),LIGHT_PULSE_RANGE);
-  else if(l.pulse?.enabled)l.power=Math.max(0,l.power*(1+motionWave(l.pulse,phase,source)*l.pulse.amplitude*(source.motion??.3)/.3));
+  if(hasMotionPoints(l.pulse))l.power=motionPointValue('pulse',l.power,motionPointOffset(l.pulse.points,pointTurns(l.pulse,source,sampledPhase(l.pulse)/TAU)),LIGHT_PULSE_RANGE);
+  else if(l.pulse?.enabled)l.power=Math.max(0,l.power*(1+motionWave(l.pulse,sampledPhase(l.pulse),source)*l.pulse.amplitude*(source.motion??.3)/.3));
  }
- if(growthGeometryEnabled(source))s._growthPhase=((phase%TAU)+TAU)%TAU;
- if(source.environmentRotate)s.environmentAngle=(source.environmentAngle||0)+phase*180/Math.PI*motionCycles(source.environmentCycles,source);
+ if(growthGeometryEnabled(source))s._growthPhase=((proceduralPhase%TAU)+TAU)%TAU;
+ if(source.environmentRotate)s.environmentAngle=(source.environmentAngle||0)+proceduralPhase*180/Math.PI*motionCycles(source.environmentCycles,source);
  return s;
 }
 const VERT=`#version 300 es
@@ -3110,6 +3116,7 @@ async drawTiled(source,phase,width,height,options={}){
 // Included verbatim in exported HTML: no imports, network or application state.
 export function startWallpaper(canvas,source,RendererClass=Renderer){
  let renderer=new RendererClass(canvas),stopped=false,paused=false,recoveries=0,raf=0,first=true,limit=320,fast=0,last=0,lastGpu=0,lastTick=0,phase=0;
+ const repeats=loopStatus(source).closed;
  const status=document.createElement('div');status.style.cssText='position:fixed;bottom:16px;left:16px;right:16px;text-align:center;font:14px system-ui;color:white;pointer-events:none';status.textContent='Preparo il wallpaper…';canvas.after(status);
  function failure(error){paused=true;status.hidden=false;status.textContent=error?.message||'La grafica è temporaneamente sospesa.';}
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();failure();});
@@ -3118,7 +3125,7 @@ export function startWallpaper(canvas,source,RendererClass=Renderer){
   if(stopped)return;raf=requestAnimationFrame(frame);if(document.hidden||paused){lastTick=0;return;}
   try{renderer.pollGpuTime();if(renderer.gpuSample!==lastGpu){lastGpu=renderer.gpuSample;const ms=renderer.gpuMilliseconds;if(ms>25){limit=Math.max(160,limit*Math.max(.4,Math.min(.9,Math.sqrt(20/ms))));fast=0;}else if(ms<12&&++fast>20){limit=Math.min(900,limit*1.08);fast=0;}}
    if(renderer.pollCompletion()){status.hidden=true;if(first){first=false;last=0;}}
-   if(!lastTick)lastTick=t;const dt=Math.max(0,(t-lastTick)/1000);lastTick=t;if(!first){phase+=(source.dynAmount>0?Math.min(dt,.1):dt)*(source.speed||1)/(source.duration||12)*TAU;if(!(source.dynAmount>0))phase%=TAU;}
+   if(!lastTick)lastTick=t;const dt=Math.max(0,(t-lastTick)/1000);lastTick=t;if(!first){phase+=(source.dynAmount>0?Math.min(dt,.1):dt)*(source.speed||1)/(source.duration||12)*TAU;if(repeats)phase%=TAU;}
    if(renderer.completionSync||t-last<16)return;
    const options={preview:true,quality:'fast',liveDynamics:true};
    if(!renderer.prepare(source,phase,options))return;

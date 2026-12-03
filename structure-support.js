@@ -1,6 +1,7 @@
-import {BOTANICAL_META} from './botanical-model.js?v=e578e8764ff5';
-import {MAX_COLORS} from './studio-model.js?v=e578e8764ff5';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=e578e8764ff5';
+import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalActive,botanicalAges,botanicalMotion} from './botanical-model.js?v=4d24b3714a02';
+import {MAX_COLORS} from './studio-model.js?v=4d24b3714a02';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=4d24b3714a02';
+import {usesBotanicalWeb} from './surface-web-model.js?v=4d24b3714a02';
 
 // Return only missing inputs, so applying a suggestion preserves an artist's
 // existing strengths, lights and colour choices.
@@ -15,8 +16,9 @@ export function parameterHasSignal(s,key){
  return Math.abs(track.amplitude||0)>1e-6;
 }
 export function structureSupport(s,key){
- const bot=Object.hasOwn(BOTANICAL_META,key)&&key!=='botGrowth';
- if(key==='structWeaveReach'&&parameterHasSignal(s,'botGrowth'))return null;
+ const bot=Object.hasOwn(BOTANICAL_META,key)&&!BOTANICAL_GROWTH_KEYS.includes(key);
+ const botanical=()=>botanicalActive(s)||botanicalMotion(s);
+ if(key==='structWeaveReach'&&botanical())return null;
  const veil=key.startsWith('pVeil')&&!['pVeilFromForm','pVeilSourceKind','pVeilMorph'].includes(key);
  const coat=['fiberPile','fiberLength','fiberGrowth','fiberTarget'].includes(key);
  const weave=key.startsWith('structWeave')&&key!=='structWeave'||key==='structThreadWidth'||key==='structDensity';
@@ -29,8 +31,16 @@ export function structureSupport(s,key){
   patch[id]=value;inputs.push(label);
  };
  if(bot){
-  require(on('botGrowth'),'botGrowth',.75,'Sviluppo dei germogli');
-  if(key==='botFlowerSize'||key==='botBloomDelay')require(on('botBloom'),'botBloom',.8,'Fioritura');
+  const ages=botanicalAges(s);
+  const grows=k=>ages[BOTANICAL_GROWTH_KEYS.indexOf(k)]>0||on(k);
+  const growthInput=(k,available=grows(k))=>require(available,k,.75,BOTANICAL_META[k][0]);
+  if(key==='botLeaves')growthInput('botLeafGrowth');
+  if(['botBloom','botFlowerSize','botBloomDelay'].includes(key)){
+   growthInput('botFlowerGrowth');
+   if(key!=='botBloom')require(on('botBloom'),'botBloom',.8,BOTANICAL_META.botBloom[0]);
+  }
+  if(key==='botBranching'||key==='botSpread')growthInput('botBranchGrowth',BOTANICAL_GROWTH_KEYS.slice(1).some(grows));
+  if(key==='botShoots'||key==='botAttach')growthInput('botGrowth',botanical());
  }
  if(veil){
   require(on('veilAmount')||s.pLiving===4,'veilAmount',.65,'Trasformazione in veli');
@@ -79,7 +89,7 @@ export function structureSupport(s,key){
    if(key==='structWeaveFlare')require(on('structWeaveCup'),'structWeaveCup',.65,'Apertura delle coppe');
    if(key==='structWeaveFront')require(on('structDelay'),'structDelay',.5,'Sfasamento fra zone');
   }
-  if(!solid&&!(s.pLiving>0)&&!on('veilAmount')&&s.pCount===0&&(weave||s.fiberTarget==='nodes'||key==='fiberGrowth'))require(false,'pCount',2400,'granelli come punti di ancoraggio');
+  if(!solid&&!(s.pLiving>0)&&!on('veilAmount')&&s.pCount===0&&!usesBotanicalWeb(s)&&(weave||s.fiberTarget==='nodes'||key==='fiberGrowth'))require(false,'pCount',2400,'granelli come punti di ancoraggio');
   if(key==='structWeaveCupLight'&&!integrated)require(on('pLighting'),'pLighting',.7,'Risposta alle luci');
  }
  if(lamp&&grainMix(s)===1&&!s.motions?.sceneGrains?.enabled)require(on('pLighting'),'pLighting',.7,'Risposta alle luci');

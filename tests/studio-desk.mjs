@@ -40,7 +40,35 @@ try{
  const before=await page.locator('#viewport').boundingBox(),divider=await page.locator('.desk-divider').boundingBox();
  await page.mouse.move(divider.x+25,divider.y+4);await page.mouse.down();await page.mouse.move(divider.x+25,divider.y-54,{steps:5});await page.mouse.up();
  check((await page.locator('#viewport').boundingBox()).height<before.height-20,'La divisione tra anteprima e timeline è ridimensionabile');
- await page.locator('.rack-lane[data-lane="motions.exposure"]').click();
+ const exposureLane=page.locator('.rack-lane[data-lane="motions.exposure"]');
+ const exposureSwitch=exposureLane.getByRole('switch');
+ const exposureStrip=exposureLane.locator('.rack-strip');
+ await exposureSwitch.click();
+ check(await exposureSwitch.getAttribute('aria-checked')==='false','La traccia disattivata resta nella timeline');
+ await exposureSwitch.click();
+ check(await exposureSwitch.getAttribute('aria-checked')==='true','La traccia si riattiva dalla timeline');
+ const snapshot=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('prisma-current-v2')).state.motions.exposure.points);
+ const originalPoints=await snapshot();
+ if(originalPoints?.length>1){
+  await exposureStrip.scrollIntoViewIfNeeded();
+  const p=exposureStrip.locator('.rack-point[data-repeat="0"]').nth(1);
+  const p0=await p.boundingBox();
+  await page.mouse.move(p0.x+p0.width/2,p0.y+p0.height/2);
+  await page.mouse.down();await page.mouse.move(p0.x+p0.width/2+14,p0.y+p0.height/2+10,{steps:5});await page.mouse.up();
+  await page.waitForFunction(old=>JSON.stringify(JSON.parse(localStorage.getItem('prisma-current-v2')).state.motions.exposure.points)!==JSON.stringify(old),originalPoints);
+  const place=await exposureStrip.evaluate(strip=>{
+   const area=strip.getBoundingClientRect();
+   for(const fy of [.12,.87,.27])for(const fx of [.83,.62,.49,.37,.31]){
+    const x=area.x+area.width*fx,y=area.y+area.height*fy;
+    if(document.elementFromPoint(x,y)===strip)return {x,y};
+   }
+  });
+  check(!!place,'Spazio per inserire un punto nella corsia');
+  await page.mouse.click(place.x,place.y);
+  await page.waitForFunction(n=>JSON.parse(localStorage.getItem('prisma-current-v2')).state.motions.exposure.points.length>n,originalPoints.length);
+  check(await exposureStrip.locator('.rack-point').count()>originalPoints.length,'Punti aggiunti e spostati direttamente sulla timeline');
+ }
+ await exposureLane.locator('.rack-name').click();
  let editor=page.locator('#animation-editor');await editor.waitFor({state:'visible'});
  const drag=await editor.locator('.dialog-head h2').boundingBox(),previous=await editor.boundingBox();
  await page.mouse.move(drag.x+20,drag.y+12);await page.mouse.down();await page.mouse.move(drag.x+95,drag.y-75,{steps:5});await page.mouse.up();
@@ -70,7 +98,7 @@ try{
  await grip.press('ArrowDown');check((await phone.locator('#viewport').boundingBox()).height>h+8,'Ridimensionamento anteprima sul telefono');
  await grip.press('Home');
  await phone.locator('#tabs [data-tab=material]').tap();await phone.evaluate(()=>scrollTo(0,0));await snap(phone,'studio-mobile');
- await phone.locator('.rack-toggle').tap();await phone.locator('.rack-lane[data-lane="motions.exposure"]').tap();await phone.locator('.desk-editor').waitFor({state:'visible'});
+ await phone.locator('.rack-toggle').tap();await phone.locator('.rack-lane[data-lane="motions.exposure"] .rack-name').tap();await phone.locator('.desk-editor').waitFor({state:'visible'});
  await phone.evaluate(()=>scrollTo(0,0));await snap(phone,'studio-mobile-curva');
  check(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Nessuno scorrimento orizzontale della pagina mobile');
  await phone.close();assert.deepEqual(errors,[]);

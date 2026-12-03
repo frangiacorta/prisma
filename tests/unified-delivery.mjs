@@ -16,6 +16,7 @@ const knownDecoder='local/video-tools/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-
 const ffmpeg=process.argv.find(a=>a.startsWith('--ffmpeg='))?.slice(9)||(existsSync(knownDecoder)?knownDecoder:null);
 await mkdir(directory,{recursive:true});
 const baseline={...newCreation(),duration:14,motionPeriod:6};
+Object.assign(baseline.motions.rotateY,{enabled:true,mode:'cycle',clock:'motion'});
 assert.equal(loopStatus(baseline).closed,false);
 assert.equal(exportLoop(baseline,'natural').seconds,12);
 assert.equal(exportLoop(baseline,'fit').seconds,14);
@@ -76,6 +77,7 @@ try{
  const movie={...newCreation(),sceneGrains:.6,pCount:12000,pSize:1.7,pTrailCount:0,pLinks:0,grainDispersal:.32,dynAmount:.31,dynGravity:.6,
   finishFeedback:true,finishFeedbackMix:.23,finishFeedbackMemory:.42,palette:['#fa958d','#6078c8']};
  motionPreset(movie,'float');Object.assign(movie,{duration:2,motionPeriod:3});
+ for(const track of Object.values(movie.motions))if(track.enabled)track.clock='motion';
  await page.goto(server.url);await page.waitForFunction(()=>window.prismaReady);
  await page.locator('#project-file').setInputFiles({name:'test-loop.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(presetDocument({state:movie,name:'Verifica raccordo',ratio:16/9})))});
  await page.locator('#export-open').click();await page.locator('[data-export=video]').click();

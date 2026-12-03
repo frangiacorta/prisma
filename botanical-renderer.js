@@ -1,6 +1,8 @@
-import {rng} from './particle-model.js?v=e578e8764ff5';
-import {livingOcclusionGLSL} from './living-composition.js?v=e578e8764ff5';
-import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=e578e8764ff5';
+import {rng} from './particle-model.js?v=4d24b3714a02';
+import {livingOcclusionGLSL} from './living-composition.js?v=4d24b3714a02';
+import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=4d24b3714a02';
+import {botanicalAges} from './botanical-model.js?v=4d24b3714a02';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=4d24b3714a02';
 
 const TAU=Math.PI*2;
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -44,13 +46,13 @@ export function botanicalGraph(seed){
  // Refining the floral heads must not change the hierarchy of woody branches.
  const floralRandom=rng((seed^0x7d263749)>>>0);
  const bounds=[];
- function axis(points,birth,end,radius,tip,threshold,hue){
+ function axis(points,birth,end,radius,tip,threshold,hue,trunk=false){
   const n=points.length-1,identity=random();
   for(let i=0;i<n;i++){
    const t=i/n,s=(i+1)/n;
    const arrival=birth+(end-birth)*t;
    stems[ageBin(arrival)].push(...points[i],arrival,...points[i+1],birth+(end-birth)*s,
-    radius+(tip-radius)*t,radius+(tip-radius)*s,threshold,identity,0,hue,0,0);
+    radius+(tip-radius)*t,radius+(tip-radius)*s,threshold,identity,0,hue,0,Number(trunk));
   }
   return t=>{
    const at=Math.min(n-.000001,Math.max(0,t)*n),i=Math.floor(at);
@@ -141,7 +143,7 @@ export function botanicalGraph(seed){
   const reach=.26*t*t-.055*Math.sin(t*5.3);
   trunk.push([Math.cos(curve)*reach,2.77*t,Math.sin(curve)*reach]);
  }
- const main=axis(trunk,0,.32,.0105,.0009,-1,0);
+ const main=axis(trunk,0,.32,.0105,.0009,-1,0,true);
  // A panicle has a handful of upright axes, with uneven side sprays on each.
  // Its silhouette comes from the order and vigour of the forks, not a row
  // of crown layers positioned by height.
@@ -294,24 +296,33 @@ export function botanicalGraph(seed){
  return {stems:stemsByAge.data,organs:organsByAge.data,counts:[stemsByAge.counts,organsByAge.counts],centers,radii};
 }
 
-const vertex=common=>`#version 300 es
+export const botanicalVertex=(common,{anchors=false}={})=>`#version 300 es
 precision highp float;precision highp int;
+${anchors?'#define BOTANICAL_ANCHORS':''}
 ${common}
 layout(location=0) in vec4 aStart;layout(location=1) in vec4 aEnd;
 layout(location=2) in vec4 aShape;layout(location=3) in vec4 aOrgan;
 layout(location=4) in vec2 aQuad;
 uniform sampler2D uPlantAnchors;
-uniform vec4 uPlant,uCrown,uPetals,uBotMotion;
+uniform vec4 uDevelopment,uCrown,uPetals;
+${BOTANICAL_SPACE_GLSL}
 ${flowerDensityGLSL}
 uniform int uShootCount;
-out vec3 vPosition,vDye,vViewNormal,vPetalLight;
+out vec3 vPosition,vDye,vViewNormal,vPetalLight,vSectionPoint;
 out vec2 vUV;out float vKind,vAlpha,vTilt,vOpen,vFilter,vDepthWeight;
 flat out vec3 vPetalRight,vPetalView;
 flat out vec4 vTransmissionA,vTransmissionB;
-vec3 rotatePlant(vec3 v){
- if(uBotMotion.w>=0.||uStudioPerspective>.5){v.yz=rot(-uRotation.x)*v.yz;v.xz=rot(uBotMotion.w>=0.?uRotation.y:-uRotation.y)*v.xz;v.xy=rot(-uRotation.z)*v.xy;}
- else {v.xy=rot(uRotation.z)*v.xy;v.yz=rot(uRotation.x)*v.yz;v.xz=rot(uRotation.y)*v.xz;}
- return v;
+#ifdef BOTANICAL_ANCHORS
+out vec4 point,pigment;
+#endif
+vec3 plantWarp(vec3 point){
+ vec3 local=geometryWarp(geometryProfile(plantLocal(point)),uWarp,uSeed);
+ return vec3(uFrame.yz,0.)+rotatePlant(local*plantAxes())*uFrame.x*uPlant.y;
+}
+vec3 plantEffects(vec3 point){
+ if(uGeometryEnabled.x>0.||any(notEqual(uWarp.xyz,vec3(0.))))point=plantWarp(point);
+ if(uForceCount>0||uDynAmount>0.)point=dynamicsForward(point+scenePointOffset(point));
+ return point;
 }
 vec4 plantProject(vec3 p){
  vec4 clip=project(p);if(uBotMotion.w>=0.)clip.xy=mix(p.xy*min(uResolution.x,uResolution.y)/uResolution/1.7,clip.xy,uBotMotion.w);
@@ -324,12 +335,6 @@ vec3 organPigment(float f){
  return mix(uPalette[lo],uPalette[hi],fract(t));
 }
 vec3 plantPoint(vec3 local,vec3 root,mat3 basis,float jitter,float size){
- // Upper internodes lengthen after the first buds appear. The shared map
- // keeps leaves and flowers attached as the young crown opens out.
- float maturity=smoothstep(.35,.82,uPlant.x);
- float internode=max(0.,local.y-1.);
- local.y-=.45*(1.-maturity)*internode;
- local.xz*=mix(1.,mix(.60,1.,maturity),smoothstep(.85,1.25,local.y));
  float height=local.y/2.77;
  vec2 lateral=local.xz;
  local.xz*=.2+1.5*uCrown.y;
@@ -346,17 +351,21 @@ vec3 plantPoint(vec3 local,vec3 root,mat3 basis,float jitter,float size){
  );
  local.xz+=uBotMotion.x*flex*(.82*sway+.17*secondary);
  local.y+=uBotMotion.x*flex*.065*sin(time+height*2.8+shootLag)*clamp(length(lateral),0.,1.);
- return root+basis*(local*size*uFrame.x*uPlant.z*vec3(uForm.xy,uForm.z*uForm.w));
+ return root+basis*(local*size*uFrame.x*uPlant.y*plantAxes());
 }
 void main(){
+#ifdef BOTANICAL_ANCHORS
+ point=vec4(0.);pigment=vec4(0.);
+#endif
  vec2 uv=aQuad;vKind=aOrgan.x;vAlpha=1.;vUV=vec2(0);vViewNormal=vec3(0,0,1);vOpen=0.;vTilt=aShape.y;
  vPetalLight=vec3(1);vFilter=0.;float area=1.;
  vPetalRight=vec3(1,0,0);vPetalView=vec3(0,0,1);vTransmissionA=vec4(1);vTransmissionB=vec4(1);
  int id=gl_InstanceID%uShootCount;
  float shoot=float(id),angle=shoot*2.399963,rand=fract(sin(shoot*93.71)*25694.7);
- float strength=smoothstep(aShape.z-.035,aShape.z+.035,uCrown.x);
- if(aShape.z>=0.)strength*=smoothstep(0.,.04,uCrown.x);
- float age=clamp(uPlant.x*(1.+.07*rand)-.07*rand,0.,1.);
+ float strength=1.;
+ if(vKind<.5&&aShape.z>=0.)strength=smoothstep(aShape.z-.035,aShape.z+.035,uCrown.x)*smoothstep(0.,.04,uCrown.x);
+ float development=vKind<.5?(aOrgan.w>.5?uDevelopment.x:uDevelopment.y):(vKind>1.5?uDevelopment.z:uDevelopment.w);
+ float age=clamp(development*(1.+.07*rand)-.07*rand,0.,1.);
  float visible=age-aStart.w;
  if(vKind>1.5)strength*=smoothstep(aOrgan.z-.035,aOrgan.z+.035,uPetals.w)*min(1.,uPetals.w*40.);
  if(vKind>.5&&vKind<1.5){
@@ -366,28 +375,58 @@ void main(){
  if(visible<=0.||strength<.001){gl_Position=vec4(3,3,3,1);return;}
  vec3 center=vec3(uFrame.yz,0.),up=rotatePlant(vec3(0,1,0));
  vec3 base=vec3(.11*cos(angle)*min(1.,shoot),-1.38,.11*sin(angle)*min(1.,shoot));
- vec3 root=center+rotatePlant(base*vec3(uForm.xy,uForm.z*uForm.w))*uFrame.x*uPlant.z;
+ vec3 root=center+rotatePlant(base*vec3(uForm.xy,uForm.z*uForm.w))*uFrame.x*uPlant.y;
  vec3 axis=up,rootPigment=uPalette[0];
- if(uPlant.y>0.){
+ if(uPlant.x>0.){
   vec4 hit=texelFetch(uPlantAnchors,ivec2(id*2,0),0);
   if(hit.w>0.){
-   rootPigment=mix(rootPigment,texelFetch(uPlantAnchors,ivec2(id*2+1,0),0).rgb,uPlant.y);
+   rootPigment=mix(rootPigment,texelFetch(uPlantAnchors,ivec2(id*2+1,0),0).rgb,uPlant.x);
    vec3 outward=normalize(hit.xyz-center+up*.001);
-   root=mix(root,hit.xyz,uPlant.y);
-   axis=normalize(mix(up,normalize(outward+up*.12),uPlant.y)+rotatePlant(vec3(.0001,0,0)));
+   root=mix(root,hit.xyz,uPlant.x);
+   axis=normalize(mix(up,normalize(outward+up*.12),uPlant.x)+rotatePlant(vec3(.0001,0,0)));
   }
  }
  vec3 ref=rotatePlant(vec3(0,0,1));if(abs(dot(ref,axis))>.94)ref=rotatePlant(vec3(1,0,0));
  vec3 side=normalize(cross(axis,ref)),front=cross(side,axis);
  float cs=cos(angle),ss=sin(angle);mat3 basis=mat3(side*cs+front*ss,axis,front*cs-side*ss);
- float size=mix(1.,.55+.3*rand,min(1.,shoot)) * mix(1.,.47,uPlant.y);
- vec3 start=plantPoint(aStart.xyz,root,basis,angle,size);
- float physical=size*uFrame.x*uPlant.z;
+ float size=mix(1.,.55+.3*rand,min(1.,shoot)) * mix(1.,.47,uPlant.x);
+ vec3 positions[3];
+ bool shapeEnd=vKind<.5;
+ int positionCount=uPlant.x>0.?3:shapeEnd?2:1;
+ for(int i=0;i<positionCount;i++){
+  if(i==1&&!shapeEnd)continue;
+  vec3 rest=i==2?root:plantPoint(i==0?aStart.xyz:aEnd.xyz,root,basis,angle,size);
+  positions[i]=plantEffects(rest);
+ }
+ vec3 rootOffset=uPlant.x>0.?(root-positions[2])*uPlant.x:vec3(0.);
+ vec3 start=positions[0]+rootOffset;
+#ifdef BOTANICAL_ANCHORS
+ vec3 tangent=basis[1];
+ float radius=aShape.x*size*uFrame.x*uPlant.y*(vKind<1.5?uPetals.y:1.);
+ if(vKind<.5){
+  vec3 end=positions[1]+rootOffset;
+  float at=.5*clamp(visible/max(.00001,aEnd.w-aStart.w),0.,1.);
+  tangent=normalize(end-start+1e-8*basis[1]);
+  radius=mix(aShape.x,aShape.y,at)*size*uFrame.x*uPlant.y*uPlant.z;
+  start=mix(start,end,at);
+ }
+ if(geometrySection(plantLocal(start))<=0.){
+  vec2 octant=tangent.xy/dot(abs(tangent),vec3(1.));
+  if(tangent.z<0.)octant=(1.-abs(octant.yx))*mix(vec2(-1.),vec2(1.),step(0.,octant));
+  vec2 encoded=floor((octant*.5+.5)*1023.+.5);
+  point=vec4(start,1.+max(0.,radius));
+  pigment=vec4(vKind<.5||vKind>1.5?rootPigment:organPigment(aOrgan.y),encoded.x+1024.*encoded.y);
+ }
+ gl_Position=vec4(0.,0.,0.,1.);
+ return;
+#endif
+ float physical=size*uFrame.x*uPlant.y;
  float branchWidth=.2+1.5*uCrown.y;
  vec3 localScale=max(vec3(.035),abs(vec3(uForm.xy,uForm.z*uForm.w)*vec3(branchWidth,1.,branchWidth)));
- float shadowAge=age-uPetals.z*.20*(1.-age);
+ float flowerAge=clamp(uDevelopment.w*(1.+.07*rand)-.07*rand,0.,1.);
+ float shadowAge=flowerAge-uPetals.z*.20*(1.-flowerAge);
  vec4 cohorts=smoothstep(vec4(.27,.44,.60,.77),vec4(.47,.64,.80,.97),vec4(shadowAge));
- float cover=uPetals.x*uPetals.y*uPetals.y*smoothstep(0.,.83,uCrown.x);
+ float cover=uPetals.x*uPetals.y*uPetals.y;
  vec3 eye=normalize(mix(vec3(0,0,7.5)-start,vec3(0,0,7.5),uStudioPerspective));
  vec3 towardNegative=vec3(0),towardPositive=vec3(0);
  if(uFastBloom)sampleColumns(aStart.xyz,shadowAge,towardNegative,towardPositive);
@@ -410,11 +449,11 @@ void main(){
  vec3 dye=mix(rootPigment,uPalette[0],smoothstep(0.,2.2,aStart.y));vec4 clip;
  if(vKind<.5){
   float t=uv.x*clamp(visible/max(.00001,aEnd.w-aStart.w),0.,1.);
-  vec3 end=plantPoint(aEnd.xyz,root,basis,angle,size);
+  vec3 end=positions[1]+rootOffset;
   vPosition=mix(start,end,t);clip=plantProject(vPosition);
   vec2 direction=(plantProject(end).xy-plantProject(start).xy)*uResolution;
   vec2 normal=normalize(vec2(-direction.y,direction.x)+vec2(1e-8));
-  float worldRadius=mix(aShape.x,aShape.y,t)*physical*uPlant.w;
+  float worldRadius=mix(aShape.x,aShape.y,t)*physical*uPlant.z;
   float px=.5*abs(plantProject(vPosition+vec3(worldRadius,0,0)).x-clip.x)*uResolution.x;
   float coc=.5*particleDefocus(vPosition);
   float halfWidth=sqrt((px+.37)*(px+.37)+coc*coc+.25);clip.xy+=normal*uv.y*halfWidth*2./uResolution;
@@ -458,6 +497,7 @@ void main(){
   if(vKind>1.5)clip=plantProject(vPosition);vUV=vec2(2.*uv.x-1.,uv.y);
   vAlpha=strength*min(1.,visible*115.)*area;
  }
+ vSectionPoint=uGeometryEnabled.y>0.||uGeometrySkin.x>0.?plantLocal(vPosition):vec3(0.);
  vDye=prismaKnotBands(vPosition,prismaColorLayers(vPosition,dye));gl_Position=clip;
 }`;
 const fragment=common=>`#version 300 es
@@ -467,14 +507,23 @@ flat in vec4 vTransmissionA,vTransmissionB;
 ${common}
 ${livingOcclusionGLSL}
 ${corollaGLSL}
-in vec3 vPosition,vDye,vViewNormal,vPetalLight;
+${BOTANICAL_SECTION_GLSL}
+in vec3 vPosition,vDye,vViewNormal,vPetalLight,vSectionPoint;
 flat in vec3 vPetalRight,vPetalView;
 in vec2 vUV;in float vKind,vAlpha,vTilt,vOpen,vFilter,vDepthWeight;
 uniform bool uGatherBloom;
+uniform float uBotCore;
 layout(location=0) out vec4 color;
 layout(location=1) out float flowerExtinction;
 void main(){
- float coverage=vAlpha;vec3 dye=vDye,n=vViewNormal;
+ float coverage=vAlpha*uBotCore;vec3 dye=vDye,n=vViewNormal;
+ coverage*=botanicalSectionOpacity(vSectionPoint);
+ if(uGeometrySkin.x>0.){
+  float materialDepth=vKind<.5||vKind>1.5?abs(vUV.y):length(vUV);
+  float thickness=uGeometrySkin.y*(1.-uGeometrySkin.z*.85*min(1.,length(vSectionPoint.xy)));
+  float interior=max(0.,.68-thickness*2.7);
+  coverage*=mix(1.,smoothstep(interior-.06,interior+.06,materialDepth),uGeometrySkin.x);
+ }
  if(vKind<.5){coverage*=1.-smoothstep(.42,1.,abs(vUV.y));n=normalize(vec3(n.xy*vUV.y,sqrt(max(.02,1.-vUV.y*vUV.y))));}
  else if(vKind<1.5){
   float facing=abs(vPetalView.z),radial=dot(vUV,vUV);
@@ -576,9 +625,20 @@ function liveBotanicalStride(o,s,shoots){
  return px>1.3?Math.ceil(group*.5):group;
 }
 
+export function bindBotanicalPose(o,p,s,phase,texture){
+ const development=botanicalAges(s),shoots=Math.max(1,Math.min(12,Math.round(s.botShoots??1)));
+ o.settings(p,s,phase);o.tex(p,'uPlantAnchors',texture,3);
+ o.gl.uniform1i(o.loc(p,'uShootCount'),shoots);
+ o.u(p,'uDevelopment',...development);
+ bindBotanicalSpace(o,p,s);
+ o.u(p,'uCrown',s.botBranching??.65,s.botSpread??.55,0,0);
+ o.u(p,'uPetals',s.botBloom??.8,s.botFlowerSize??1,s.botBloomDelay??.56,s.botLeaves??.45);
+ return development;
+}
+
 export class BotanicalPass{
  constructor(owner,common){
-  this.owner=owner;this.gl=owner.gl;this.program=owner.program(vertex(common),fragment(common),null,true);
+  this.owner=owner;this.gl=owner.gl;this.program=owner.program(botanicalVertex(common),fragment(common),null,true);
   this.resolve=owner.float?owner.program(resolveVertex,resolveFragment):null;
   this.buffers=[this.gl.createBuffer(),this.gl.createBuffer()];this.vaos=[this.gl.createVertexArray(),this.gl.createVertexArray()];
   const gl=this.gl;this.quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);
@@ -652,27 +712,25 @@ export class BotanicalPass{
   }
   gl.bindTexture(gl.TEXTURE_3D,fast?this.columns:this.density);gl.uniform1i(o.loc(program,'uFlowerColumns'),14);
  }
- draw(s,phase,texture){
+ draw(s,phase,texture,core=1){
   const o=this.owner,gl=this.gl,p=this.program,shoots=Math.max(1,Math.min(12,Math.round(s.botShoots??1)));
+  this.update(s.seed,shoots,liveBotanicalStride(o,s,shoots));
+  if(core<=0)return;
   const layer=!o.shadowPass&&o.surfaceWeb?.layer,gather=!!(this.resolve&&layer&&this.beginGather(layer));
-  this.update(s.seed,shoots,liveBotanicalStride(o,s,shoots));o.settings(p,s,phase);o.tex(p,'uPlantAnchors',texture,3);
+  const development=bindBotanicalPose(o,p,s,phase,texture);
+  o.u(p,'uBotCore',core);
   gl.uniform1i(o.loc(p,'uGatherBloom'),gather?1:0);
-  gl.uniform1i(o.loc(p,'uShootCount'),shoots);
   gl.activeTexture(gl.TEXTURE13);gl.bindTexture(gl.TEXTURE_3D,this.density);gl.uniform1i(o.loc(p,'uFlowerVolume'),13);
   this.bindColumns(p,this.stride>1);
   gl.uniform3fv(o.loc(p,'uFlowerOrigin'),this.origin);gl.uniform3fv(o.loc(p,'uFlowerInvSize'),this.inverseSize);
-  o.u(p,'uPlant',s.botGrowth,s.botAttach??1,s.structWeaveReach??1,(s.stemRadius??.09)/.09);
-  o.u(p,'uCrown',s.botBranching??.65,s.botSpread??.55,0,0);
-  o.u(p,'uPetals',s.botBloom??.8,s.botFlowerSize??1,s.botBloomDelay??.56,s.botLeaves??.45);
-  const veilCamera=s.pLiving===4?(s.pVeilFromForm&&!s.pVeilSourceKind?s.pVeilMorph:1):-1;
-  o.u(p,'uBotMotion',s.filWind||0,s.stemBend||0,o.botanicalPhase*TAU,veilCamera);
   gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);o.opticalDrawState();
   if(!o.shadowPass){
    gl.enable(gl.DEPTH_TEST);gl.depthMask(!gather);gl.depthFunc(gl.LEQUAL);
    if(gather)gl.blendFunc(gl.ONE,gl.ONE);
   }
+  const batchAges=[Math.max(development[0],development[1]),Math.max(development[2],development[3])];
   for(let i=0;i<2;i++){
-   const count=this.counts[i][ageBin(s.botGrowth)]*shoots;
+   const count=batchAges[i]>0?this.counts[i][ageBin(batchAges[i])]*shoots:0;
    if(count){gl.bindVertexArray(this.vaos[i]);gl.drawArraysInstanced(gl.TRIANGLES,0,6,count);}
   }
   if(!o.shadowPass){gl.disable(gl.DEPTH_TEST);gl.depthMask(false);}

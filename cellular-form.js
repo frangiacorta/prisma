@@ -140,7 +140,15 @@ export function cellularBounds(s){
 // Local signed distance for CPU field queries and the matching GLSL below.
 export function cellularField(s,base,p){
  if(!(s.cellMorph>0))return base;
- const g=cellularGeometry(s);
+ return cellularDistance(cellularGeometry(s),base,p);
+}
+
+export function prepareCellularField(s){
+ const geometry=s.cellMorph>0?cellularGeometry(s):null;
+ return geometry?(base,p)=>cellularDistance(geometry,base,p):base=>base;
+}
+
+function cellularDistance(g,base,p){
  let d=base+1-g.core;
  for(const {axis,center,width,elongation} of g.cells){
   const x=p[0]-center[0],y=p[1]-center[1],z=p[2]-center[2];

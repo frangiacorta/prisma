@@ -1,12 +1,13 @@
-import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=e578e8764ff5';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=e578e8764ff5';
-import {BASE_FORM_GLSL} from './base-forms.js?v=e578e8764ff5';
-import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=e578e8764ff5';
-import {FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=e578e8764ff5';
-import {FILAMENT_DEFAULTS} from './filament-model.js?v=e578e8764ff5';
-import {materialCavity} from './particle-shading.js?v=e578e8764ff5';
-import {focusSlope} from './finishing.js?v=e578e8764ff5';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=e578e8764ff5';
+import {FILAMENT_GROOM as GROOM,bindFilamentGroom} from './filament-groom.js?v=4d24b3714a02';
+import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=4d24b3714a02';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=4d24b3714a02';
+import {BASE_FORM_GLSL} from './base-forms.js?v=4d24b3714a02';
+import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=4d24b3714a02';
+import {FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=4d24b3714a02';
+import {FILAMENT_DEFAULTS} from './filament-model.js?v=4d24b3714a02';
+import {materialCavity} from './particle-shading.js?v=4d24b3714a02';
+import {focusSlope} from './finishing.js?v=4d24b3714a02';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=4d24b3714a02';
 
 // Instanced tapered strands attached to the existing implicit surface. Geometry,
 // depth, shadows and colour share the same pass for preview and export.
@@ -69,73 +70,6 @@ void main(){vec2 uv=(gl_FragCoord.xy/uCameraSize.zw*2.-1.)*uCameraSize.xy;uv*=1.
  for(int i=0;i<220;i++){if(uCore<=0.||disc<0.||t> -b+sqrt(disc))break;float d=worldField(origin+direction*t);if(d<.001){hit=true;break;}t+=clamp(d*.9,.0008,.2);if(t>20.)break;}
  gl_FragDepth=hit&&(uCore>=.999||uDepthOnly>.5||uShadowPass>.5)?clamp(.5-dot(origin+direction*t,uCameraZ)/24.,0.,1.):1.;
  color=uShadowPass>.5?vec4(0.):texture(uScene,gl_FragCoord.xy/uCameraSize.zw);}
-`;
-const GROOM=`
-uniform sampler2D uRoots,uNormals;
-uniform vec4 uHairA,uHairB,uHairC,uHairD,uHairBase,uHairBranch;
-uniform vec3 uFocus;
-uniform float uSeed,uSegments,uHairScatter,uTube,uSides,uRootCore,uTubeDepth;uniform ivec2 uRootOrder;
-uniform int uInstanceStart;
-float rnd(float x){return fract(sin(x*127.1+uSeed)*43758.5453);}
-vec3 guide(float id,float count){float z=1.-2.*(id+.5)/count,a=id*2.39996323+uSeed;return normalize(vec3(cos(a)*sqrt(max(0.,1.-z*z)),sin(a)*sqrt(max(0.,1.-z*z)),z)+uHairScatter/sqrt(count)*vec3(rnd(id+41.)-.5,rnd(id+71.)-.5,rnd(id+91.)-.5)*2.);}
-float strandLength(float id,float clusterId){float variation=mix(rnd(id+19.),.75*rnd(clusterId+114.)+.25*rnd(id+19.),uHairC.x);return uHairA.x*mix(1.,.12+.88*variation,uHairB.x);}
-float baseHeight(float len,float r){return min(len*.4,r*uHairBase.y);}
-float strandRadius(float t,float len){
- float r=uHairA.y*.5*min(1.,uHairA.x/.025),embed=min(uHairA.y*.65,len*.08),height=len*t-embed*(1.-smoothstep(0.,.3,t));
- float q=clamp(1.-height/max(.00001,baseHeight(len,r)),0.,1.);
- float profile=mix(q,1.-sqrt(max(0.,1.-q*q)),uHairBase.z);
- return r*(mix(1.,max(.002,pow(max(0.,1.-t),.85)),uHairA.z)+uHairBase.x*profile);
-}
-vec3 strand(vec3 root,vec3 n,float id,float clusterId,float t){
- vec3 axis=abs(n.y)<.95?vec3(0,1,0):vec3(1,0,0),b=normalize(cross(n,axis)),c=cross(n,b);
- float az=rnd(id+7.)*6.2831853;vec3 side=b*cos(az)+c*sin(az),around=normalize(cross(vec3(0,1,.0001),n));
- float len=strandLength(id,clusterId),phase=uHairD.x*6.2831853;
- vec3 cluster=guide(clusterId,uHairC.y);
- vec3 offset=cluster-normalize(root);offset-=n*dot(offset,n);
- vec3 groupSide=normalize(cross(cluster,vec3(.01,1,.001)));side=normalize(mix(side,groupSide,uHairC.x*.9));float embed=min(uHairA.y*.65,len*.08);vec3 p=root+n*(len*t-embed*(1.-smoothstep(0.,.3,t)))+side*uHairB.y*len*t*t*.8+around*uHairB.z*len*t*smoothstep(0.,.15,t);
- #if WRAPPED_STRANDS
- if(abs(uHairA.w)>.0001){
-  float radius=max(.04,length(root)),amount=smoothstep(0.,.24,abs(uHairA.w));
-  vec3 radial=root/radius;
-  vec3 tangent=mix(side,around*(uHairB.z<0.?-1.:1.),abs(uHairB.z)*.82);
-  tangent-=radial*dot(tangent,radial);
-  tangent=normalize(tangent+cross(radial,axis)*.00001);
-  float turn=uHairA.w*6.2831853*t*len/1.4;
-  vec3 wrapped=(radius-embed*(1.-smoothstep(0.,.3,t))+len*t*.12)*(radial*cos(turn)+tangent*sin(turn));
-  p=mix(p,wrapped,amount);
- }
- #endif
- p+=uHairC.x*offset*(min(length(root),1.5)+len)*smoothstep(0.,1.,t)*(1.-uHairC.z*t*t*.65);
- p+=side*uHairC.x*uHairC.z*len*t*t*.25;
- p+=uHairB.w*len*t*(b*(cos(t*12.56637+az)-cos(az))+c*(sin(t*12.56637+az)-sin(az)))*.18;
- p+=uHairC.w*len*t*(b*sin(t*21.+az)*.1+c*sin(t*17.+az*2.)*.1);
- p+=uHairD.y*len*t*t*(b*sin(phase+dot(root,vec3(2,3,4))-t*4.)+c*cos(phase+root.y*4.-t*3.));
- return p;
-}
-vec3 hairPoint(vec3 root,vec3 normal,float id,float cluster,float t,float split,float extent){
- vec3 p=strand(root,normal,id,cluster,mix(t,mix(split,1.,t),extent>0.?1.:0.));
- if(extent>0.){
-  vec3 axis=abs(normal.y)<.95?vec3(0,1,0):vec3(1,0,0);
-  vec3 u=normalize(cross(normal,axis)),v=cross(normal,u);
-  float angle=rnd(id+31.)*6.2831853;
-  vec3 direction=u*cos(angle)+v*sin(angle);
-  vec3 joint=strand(root,normal,id,cluster,split);
-  p=mix(joint,p,extent)+direction*strandLength(id,cluster)*uHairBranch.z*extent*t*t*.55;
- }
- return deformWorld(toWorld(p));
-}
-float axisTime(float t,float len,bool branch){
- if(uTube<.5||branch)return t;
- float foot=min(.45,(min(uHairA.y*.65,len*.08)+baseHeight(len,uHairA.y*.5))/max(.00001,len));
- float focused=t<.3?foot*pow(t/.3,1.4):mix(foot,1.,(t-.3)/.7);
- return mix(t*t,focused,smoothstep(0.,.15,uHairBase.x));
-}
-void axisSample(vec3 root,vec3 n,float id,float cluster,float t,float split,float extent,out vec3 p,out vec3 tangent){
- p=hairPoint(root,n,id,cluster,t,split,extent);
- vec3 next=hairPoint(root,n,id,cluster,min(1.,t+.002),split,extent);
- vec3 prev=hairPoint(root,n,id,cluster,max(0.,t-.002),split,extent);
- tangent=normalize(next-prev);
-}
 `;
 // Each row is a strand. The textures keep the original position and tangent
 // samples. The index buffer then reuses each vertex of the tube or ribbon.
@@ -369,12 +303,7 @@ export class FilamentPass{
   this.tex(p,'uRoots',this.roots.textures[0],0);this.tex(p,'uNormals',this.roots.textures[1],1);
   this.u(p,'uSegments',segments);this.u(p,'uTube',+tube);
   g.uniform2i(p.locations.uRootOrder,this.rootCount,rootStride);
-  this.u(p,'uHairA',s.filLength,s.filWidth,s.filTaper,s.filWrap);
-  this.u(p,'uHairB',s.filVariation,s.filBend,s.filComb,s.filCurl);
-  this.u(p,'uHairC',s.filClump,s.filClumps,s.filSpread,s.filFrizz);
-  this.u(p,'uHairD',s.filPhase,s.filWind,s.filRibbon,0);
-  this.u(p,'uHairBase',s.filBaseWidth,s.filBaseHeight,s.filBaseCurve,s.filBaseBlend);
-  this.u(p,'uHairBranch',0,s.filBranchLength,s.filBranchSpread,branches);
+  bindFilamentGroom((key,...values)=>this.u(p,key,...values),s,branches);
   this.u(p,'uFocus',this.focus.blur,this.focus.depth,this.focus.slope);
   this.u(p,'uSharedLightResponse',s.lightWrap||0,s.translucency||0,s.scattering||0,s.subsurface||0);
   this.u(p,'uFiberPile',...fiberMaterialUniform(s));
@@ -440,7 +369,7 @@ export class FilamentPass{
  const rad=Math.PI/180;this.u(p,'uMat',s.transparency,s.refraction,s.metal,Math.min(1,s.roughness+(1-s.gloss)*.35));this.u(p,'uSurface',s.iridescence,s.thickness,s.gloss,s.emission);this.u(p,'uCoat',s.coat||0,s.coatRoughness||.1,s.fresnel??1,s.iridShift||0);this.u(p,'uOptics',s.iridScale||1,s.dispersion||0,s.absorption||0,s.tintStrength??.15);this.u(p,'uTexture',s.anisotropy||0,(s.anisotropyAngle||0)*rad,s.surfaceTexture||0,0);this.u(p,'uScatter',s.scatterDirection??.25,0,s.thinFilm||0,s.filmThickness??420);this.u(p,'uModern',s.thinShell||0,0,0,0);
  this.u(p,'uResolution',w,h);this.u(p,'uOther',s.rotateY*rad,s.rotateX*rad,0,0);this.u(p,'uExtraShape3',0,0,s.rotateZ*rad,0);this.u(p,'uRuntime',0,0,0,16);this.u(p,'uMaterialDetail',s.textureDepth??.35,s.textureScale??1,s.textureOrganic??.65,(s.textureAngle||0)*rad);this.u(p,'uMaterialLayers',s.textureWrinkles||0,s.textureFolds||0,s.textureWear||0,s.textureRipples||0);this.u(p,'uOrganicDetail',s.textureRandomness||0,s.textureWarp||0,s.textureLink||0,s.texturePatch||0);this.u(p,'uTextureSeed',s.textureSeed||0);this.u(p,'uSurfaceSeed',(s.seed%1000)*.013);
  this.u(p,'uTransport',s.subsurface||0,s.sssRadius??.35,0,0);this.u(p,'uSssColor',...rgb(s.sssColor||'#ffc49b'));this.u(p,'uInternalColor',...rgb(s.internalColor||'#e6f5ff'));
- this.u(p,'uFilmPattern',s.filmPattern||0,s.filmPatternScale??1.5,s.filmPatternWarp??.8,s.filmPatternDetail??.5);this.u(p,'uFilmAccent',s.filmChroma||0,s.filmDuo||0,s.filmIslands||0);this.u(p,'uFilmMotion',phase*(s.filmCycles||1),s.filmFlow||0,s.filmSwirl||0,24);g.uniform3fv(p.locations.uFilmResponse,FILM_SPECTRUM.data);g.uniform3fv(p.locations.uFilmWhite,FILM_SPECTRUM.white);
+ this.u(p,'uFilmPattern',s.filmPattern||0,s.filmPatternScale??1.5,s.filmPatternWarp??.8,s.filmPatternDetail??.5);this.u(p,'uFilmAccent',s.filmChroma||0,s.filmDuo||0,s.filmIslands||0);this.u(p,'uFilmMotion',phase*(s.perfectLoop===false?s.filmCycles||1:Math.max(1,Math.round(s.filmCycles||1))),s.filmFlow||0,s.filmSwirl||0,24);g.uniform3fv(p.locations.uFilmResponse,FILM_SPECTRUM.data);g.uniform3fv(p.locations.uFilmWhite,FILM_SPECTRUM.white);
  this.u(p,'uEnvironment',['studio','sunset','neon','sky','aquarium','aurora','city'].indexOf(s.environment),s.environmentAngle*rad,s.environmentPower,0);this.u(p,'uGradient',s.gradientAngle*rad,s.gradientScale,s.gradientOffset,s.colorSoftness);this.u(p,'uColorWave',s.colorWaveAmount||0,s.colorWaveBands??1,s.colorWaveWarp??.2,((s.colorWavePhase||0)%1+1)%1);this.u(p,'uColorAxis',s.colorWaveHeight??1,s.colorWaveRadius||0,s.colorWaveSwirl||0,0);this.u(p,'uColorLayers',s.colorLayers||0,s.colorLayerScale??1,s.colorLayerShift||0,s.colorLayerMix??.5);
  g.uniform1i(p.locations.uPaletteCount,s.palette.length);g.uniform3fv(p.locations.uPalette,s.palette.flatMap(rgb));this.u(p,'uPaletteMean',...s.palette.map(rgb).reduce((sum,c)=>sum.map((v,i)=>v+c[i]/s.palette.length),[0,0,0]));
  const lights=s.lights.filter(l=>l.enabled).slice(0,8),types={circle:0,bar:1,spot:2,diffuser:3,grid:4,ring:5,orb:6};g.uniform1i(p.locations.uLightCount,lights.length);if(lights.length){g.uniform4fv(p.locations.uLights,lights.flatMap(l=>[l.x,l.y,l.z,l.power]));g.uniform3fv(p.locations.uLightColors,lights.flatMap(l=>rgb(l.color)));g.uniform4fv(p.locations.uLightProps,lights.flatMap(l=>[l.size,l.length,l.roll*rad,types[l.type]??0]));g.uniform4fv(p.locations.uLightExtra,lights.flatMap(l=>[l.softness,Math.tan(l.cone*rad),l.grid,+!!l.visible]));}
