@@ -1,12 +1,26 @@
-export const MAX_MOTION_POINTS = 48;
+import {motionPeriod} from './animation-clock.js?v=d85021ed1ed9';
+
+export const MAX_MOTION_POINTS = 128;
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const wrap = (value, period) => value - Math.floor((value + period/2)/period)*period;
 const parameters = new Set(['scale','positionX','positionY','rotateX','rotateY','rotateZ','stretchX','stretchY','stretchZ',
- 'fiberPile','fiberLength','fiberGrowth','lightWrap','pSelfShadow',
+ 'sceneGrains','grainDispersal','cellMorph','cellPearl','cellFilm','cellColorSpread','fiberPile','fiberLength','fiberGrowth','lightWrap','pSelfShadow',
  'pSoftness','finishRgbMix','dispersion','pBreath','pSignal','pPropagation','pOpening','pThickness','pFill','twist','pTravel','pVortex','pReentry','exposure','saturation','iridescence','transparency','roughness','focusBlur','focusDepth','focusTilt',
  'structWeaveBranching','structWeaveNodes','structWeaveMembrane','structWeaveFinesse','structWeaveGrowth','structWeaveReach','structWeaveRelease','structWeaveCup',
  'structWeaveCradle','structWeaveFlex','structWeaveSlope','structWeaveArch','structWeavePitch','structWeaveRootBend','structWeaveTipBend','structWeaveRearX','structWeaveRearY','structWeaveFront','structWeaveTension','structWeaveHierarchy','structWeaveSpread','structWeaveAlignment','structWeaveCupLight','structWeaveCupSize','structWeaveFlare','structDelay','structFlowPhase']);
+
+export const MOTION_SEGMENTS = [
+ ['auto','Fluida'],['linear','Retta'],['ease','Curva'],['smooth','Curva a S'],['hold','Mantieni']
+];
+
+export function pointCycles(track,state){
+ return track.clock==='loop'?1:(state.duration||12)/motionPeriod(state);
+}
+
+export function pointTurns(track,state,motionTurns){
+ return track.clock==='loop'?motionTurns*motionPeriod(state)/(state.duration||12):motionTurns;
+}
 
 export const LIGHT_ORBIT_RANGE = ['Angolo dell’orbita',-180,180,1];
 export const supportsMotionPoints = key => parameters.has(key) || key === 'orbit' || key === 'veilAmount' || key.startsWith('pVeil');
@@ -25,7 +39,10 @@ export function normalizeMotionPoints(input, range) {
  for (const point of input.slice(0, MAX_MOTION_POINTS * 2)) {
   if (!Number.isFinite(point?.at) || point.at < 0 || point.at >= 1 || !Number.isFinite(point.offset)) continue;
   const time = Math.min(.999999, Math.round(point.at * 1e6) / 1e6);
-  points.set(time, {at:time, offset:clamp(point.offset, -span, span)});
+  const value={at:time,offset:clamp(point.offset,-span,span)};
+  if(MOTION_SEGMENTS.some(([kind])=>kind===point.shape)&&point.shape!=='auto')value.shape=point.shape;
+  if((value.shape==='ease'||value.shape==='smooth')&&Number.isFinite(point.tension))value.tension=clamp(point.tension,-1,1);
+  points.set(time,value);
  }
  return [...points.values()].sort((a, b) => a.at - b.at).slice(0, MAX_MOTION_POINTS);
 }
@@ -43,6 +60,18 @@ function tangent(a, b, leftSpan, rightSpan) {
  return (leftWeight + rightWeight) / (leftWeight / a + rightWeight / b);
 }
 
+function segmentProgress(shape,tension,u){
+ if(shape==='hold')return 0;
+ if(shape==='linear')return u;
+ // Ease and S curves share the endpoints. Tension controls where the steep
+ // part falls, with no overshoot even when adjacent points coincide in value.
+ const strength=tension||0;
+ const power=2**(strength*3);
+ if(shape==='ease')return u**power;
+ const t=u**power/(u**power+(1-u)**(1/power));
+ return t*t*(3-2*t);
+}
+
 export function motionPointOffset(points, turns, angular = false) {
  const count = points.length;
  let time = turns - Math.floor(turns);
@@ -58,5 +87,6 @@ export function motionPointOffset(points, turns, angular = false) {
  const m0 = tangent(delta(before, a) / leftSpan, rate, leftSpan, span);
  const m1 = tangent(rate, delta(b, after) / rightSpan, span, rightSpan);
  const u = clamp((time - a.at) / span, 0, 1), v = 1 - u;
+ if(a.shape&&a.shape!=='auto')return a.offset+change*segmentProgress(a.shape,a.tension,u);
  return a.offset + u*u*(1+2*v)*change + u*v*span*(v*m0-u*m1);
 }

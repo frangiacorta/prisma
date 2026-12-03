@@ -1,12 +1,12 @@
-import {VEIL_META,VEIL_TRACK_KEYS} from './veil-model.js?v=88d17b3ed245';
-import {PALETTE_TRACKS} from './finish-palette.js?v=88d17b3ed245';
-import {GROWTH_DEFAULTS,GROWTH_META,GROWTH_TRACKS} from './growth-material.js?v=88d17b3ed245';
-import {STRUCTURE_DEFAULTS,STRUCTURE_META,STRUCTURE_TRACKS} from './structure-model.js?v=88d17b3ed245';
-import {FRACTAL_DEFAULTS,FRACTAL_META,FRACTAL_TRACKS} from './fractal-form.js?v=88d17b3ed245';
-import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META,CELLULAR_TRACKS} from './cellular-form.js?v=88d17b3ed245';
-import {FINISH_DEFAULTS,FINISH_META} from './finishing.js?v=88d17b3ed245';
-import {PARTICLE_CELL_TRACKS,PARTICLE_META,PARTICLE_VOLUME_TRACKS,PARTICLE_TRAIL_TRACKS} from './particle-model.js?v=88d17b3ed245';
-import {BODY_LAYER_META,GRAIN_MOTION_DEFAULTS} from './body-layers.js?v=88d17b3ed245';
+import {VEIL_META,VEIL_TRACK_KEYS} from './veil-model.js?v=d85021ed1ed9';
+import {PALETTE_TRACKS} from './finish-palette.js?v=d85021ed1ed9';
+import {GROWTH_DEFAULTS,GROWTH_META,GROWTH_TRACKS} from './growth-material.js?v=d85021ed1ed9';
+import {STRUCTURE_DEFAULTS,STRUCTURE_META,STRUCTURE_TRACKS} from './structure-model.js?v=d85021ed1ed9';
+import {FRACTAL_DEFAULTS,FRACTAL_META,FRACTAL_TRACKS} from './fractal-form.js?v=d85021ed1ed9';
+import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META,CELLULAR_TRACKS} from './cellular-form.js?v=d85021ed1ed9';
+import {FINISH_DEFAULTS,FINISH_META} from './finishing.js?v=d85021ed1ed9';
+import {PARTICLE_CELL_TRACKS,PARTICLE_META,PARTICLE_VOLUME_TRACKS,PARTICLE_TRAIL_TRACKS} from './particle-model.js?v=d85021ed1ed9';
+import {BODY_LAYER_META,GRAIN_MOTION_DEFAULTS} from './body-layers.js?v=d85021ed1ed9';
 export const MAX_COLORS=12,MAX_LIGHTS=8;
 export const LIGHT_TYPES=[['circle','Circolare'],['bar','Barra'],['spot','Faro'],['diffuser','Diffusore'],['grid','Griglia'],['ring','Anello luminoso'],['orb','Sfera omnidirezionale']];
 export const LIGHT_META={x:['X · destra / sinistra',-5,5,.01],y:['Y · alto / basso',-5,5,.01],z:['Z · davanti / dietro',-5,5,.01],power:['Intensità',0,6,.01],size:['Larghezza sorgente',.05,3,.01],length:['Altezza sorgente',.05,3,.01],roll:['Rotazione sorgente',-180,180,1],softness:['Diffusione',.01,1,.01],cone:['Apertura faro',5,85,1],grid:['Divisioni griglia',2,12,1]};
@@ -46,7 +46,7 @@ export const EXTRA_BASE={
  grainDispersal:0,
  ...GRAIN_MOTION_DEFAULTS,
  ...STRUCTURE_DEFAULTS,
- ...CELLULAR_DEFAULTS,
+ ...CELLULAR_DEFAULTS,nacreIndependent:true,
  ...FRACTAL_DEFAULTS,
  ...FINISH_DEFAULTS,
  petalCollision:0,petalSphereCollision:0,petalContactGap:.006,petalContactStiffness:.65,petalContactPasses:16,
@@ -161,6 +161,7 @@ export const BACKDROPS=[
 ];
 export const MODERN_BASE={renderVersion:2,environment:'studio',environmentAngle:0,environmentPower:1,environmentRefraction:0,environmentRotate:false,environmentCycles:1,internalColor:'#e6f5ff',fullness:1,thinShell:0,filmFlow:0,filmSwirl:0,filmCycles:1,grounding:0};
 export function syncMaterialControl(s,key){
+ if(key==='cellPearl')s.nacreIndependent=true;
  if(key==='fullness'){
   const amount=s.fullness;
   s.hollow=amount<.999?1:0;s.wallThickness=Math.max(.003,amount);

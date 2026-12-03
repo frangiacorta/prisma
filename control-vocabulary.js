@@ -38,7 +38,7 @@ export function nameControls(root){
 export const ESSENTIALS={
  solid:{
   shape:{veils:['veilAmount','pVeilStyle','pVeilLayers'],base:['volume','deform'],profile:['twist','hole','cut'],shell:['structShell','structThickness'],fibre:['structWeaveCradle','structWeaveNodes','structWeaveMembrane','structWeaveCupSize','structFibres','structWeft'],layers:['structRadial','structLayers'],folds:['structCurl','structFold'],appendices:['petalAmount','petalLength','petalOpen'],filaments:['filLength','filWidth'],curves:['loopAmount','loopRadius'],fractals:['fractalAmount','fractalPower','fractalLevels','fractalFold','fractalDetail'],cells:['cellMorph','cellBubbles','cellSize','cellSpines','cellSpineLength']},
-  material:{surface:['metal','roughness','gloss','fiberPile','fiberLength'],glass:['transparency','refraction'],film:['iridescence','filmThickness'],relief:['textureDepth','textureScale'],growth:['growthAmount','growthScale'],emission:['emission'],cells:['cellPearl','cellClarity']},
+  material:{surface:['metal','roughness','gloss','fiberPile','fiberLength'],glass:['transparency','refraction'],film:['iridescence','filmThickness'],relief:['textureDepth','textureScale'],growth:['growthAmount','growthScale'],emission:['emission'],nacre:['cellPearl','cellFilm','cellColorSpread']},
   color:{core:['structCoreDark','structCoreRadius'],gradient:['gradientAngle','gradientScale'],layers:['colorLayers'],waves:['colorWaveAmount'],glow:['glow']},
   light:{environment:['environmentPower','lightWrap','pSelfShadow','structWeaveCupLight'],source:['power','size'],motion:['environmentCycles']},
   background:{frame:['scale','positionX','positionY','rotateY'],tone:['exposure','saturation','contrast'],shadow:['grounding']},
@@ -47,7 +47,7 @@ export const ESSENTIALS={
  },
  particles:{
   shape:{core:['pCloudCore','pCloudHalo','pCloudRadius','pCellAmount','pCellDensity','pCellSize','pCellAspect','pCellRelief','pCellVariation','pOpening','pFill','pThickness','pOrganic'],grains:['pSizeRatio','pNodeRatio','pLargeCount','pSizeVar','pCount','pSize','pOpacity','pGrainSpacing','pGroupSpacing','pDistributionCells'],links:['pLinks','pLinkNodes','pLinkWidth','pLinkReach','pLinkNeighbors','pLinkMinReach','pLinkSurface','pLinkTurns'],trails:['pTrailLength','pTrailWidth','pTrailCount'],skin:['pSkin','pSkinScale','pSkinThickness','pSkinFollow','pFoldDepth','pPores']},
-  material:{surface:['metal','roughness','gloss'],trails:['pFiberSheen','pFiberSpread'],film:['pFilm','filmThickness'],opacity:['transparency','refraction','emission']},
+  material:{surface:['metal','roughness','gloss'],trails:['pFiberSheen','pFiberSpread'],nacre:['cellPearl','cellFilm','cellColorSpread'],film:['pFilm','filmThickness'],opacity:['transparency','refraction','emission']},
   color:{core:['structCoreDark','structCoreRadius'],gradient:['gradientAngle','gradientScale'],particles:['pColorScatter'],layers:['colorLayers','colorLayerScale','colorLayerShift','colorLayerMix'],glow:['glow']},
   light:{environment:['environmentPower'],source:['power','size'],particles:['pLighting','pCellLight']},
   background:{frame:['scale','positionX','positionY','rotateY'],tone:['exposure','saturation','contrast'],shadow:['pShadow','pShadowHeight','pShadowSoftness','pSelfShadow','pVolumeShadow','pCaustic']},

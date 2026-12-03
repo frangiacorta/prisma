@@ -1,13 +1,13 @@
-import {organizeWorkspace} from './workspace-layout.js?v=88d17b3ed245';
-import {mountPresetLibrary} from './preset-library.js?v=88d17b3ed245';
-import {newCreation,material} from './creative-model.js?v=88d17b3ed245';
-import {addHelp} from './inspector-ui.js?v=88d17b3ed245';
-import {META,MOODS} from './model.js?v=88d17b3ed245';
-import {animationPhase} from './animation-clock.js?v=88d17b3ed245';
-import {MAX_MOTION_POINTS,LIGHT_ORBIT_RANGE,isMotionAngle,motionPointOffset,motionPointValue,normalizeMotionPoints,supportsMotionPoints} from './motion-keyframes.js?v=88d17b3ed245';
-import {pathValue} from './panels.js?v=88d17b3ed245';
-import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=88d17b3ed245';
-import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=88d17b3ed245';
+import {organizeWorkspace} from './workspace-layout.js?v=d85021ed1ed9';
+import {mountPresetLibrary} from './preset-library.js?v=d85021ed1ed9';
+import {newCreation,material} from './creative-model.js?v=d85021ed1ed9';
+import {addHelp} from './inspector-ui.js?v=d85021ed1ed9';
+import {META,MOODS} from './model.js?v=d85021ed1ed9';
+import {automationEditor} from './automation-editor.js?v=d85021ed1ed9';
+import {supportsMotionPoints} from './motion-keyframes.js?v=d85021ed1ed9';
+import {pathValue} from './panels.js?v=d85021ed1ed9';
+import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=d85021ed1ed9';
+import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=d85021ed1ed9';
 const get=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 const put=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
 export function mountWorkflowTools(api){
@@ -17,7 +17,7 @@ export function mountWorkflowTools(api){
  const presets=document.getElementById('presets'),presetHome=presets.parentElement;let thumbnailObserver=null;const materialThumbs=new Map();document.body.classList.add('unified-library');
  const pinned=get('prisma-pinned-controls',[]),recent=get('prisma-recent-controls',[]);
  let quickControlsOpen=false;
- let popup=null,popupRequest=null,popupAdvanced=false,popupPointScroll=0;
+ let popup=null,popupRequest=null,popupAdvanced=false,curveEditor=null;
  const savedLevel=get('prisma-control-level','expert');
  let level=['simple','complete','expert'].includes(savedLevel)?savedLevel:'expert',lastAction='Modifica',comparison=null;
  const mode=document.createElement('select');mode.id='control-level';mode.setAttribute('aria-label','Livello dei controlli');mode.innerHTML='<option value="simple">Essenziali</option><option value="complete">Avanzati</option><option value="expert">Esperto</option>';mode.value=level;head.append(mode);mode.onchange=()=>{level=mode.value;put('prisma-control-level',level);renderControls();};
@@ -64,58 +64,20 @@ export function mountWorkflowTools(api){
  separator.onpointerdown=e=>{if(e.button!==0)return;resizeStart={x:e.clientX,width:width()};separator.setPointerCapture(e.pointerId);};
  separator.onpointermove=e=>{if(resizeStart)setWidth(resizeStart.width+resizeStart.x-e.clientX,false);};
  separator.onlostpointercapture=()=>{if(resizeStart){resizeStart=null;setWidth(width(),true);}};
- function closeEditor(){popupRequest=null;popupAdvanced=false;popupPointScroll=0;popup?.close?.();popup?.remove();popup=null;}
- function motionPointEditor(key,track){
-  const state=getState(),orbit=key==='orbit',range=orbit?LIGHT_ORBIT_RANGE:META[key],base=orbit?0:(state[key]??0);
-  const box=document.createElement('div');box.className='motion-points';
-  const note=document.createElement('p');note.className='help';
-  note.textContent=orbit?'Imposta gli angoli rispetto alla posizione della luce. A 0° torna nella posizione di partenza.':'Fissa i valori lungo il ciclo. Il cursore del parametro sposta tutti i punti insieme.';
-  const list=document.createElement('div');list.className='motion-point-list';
-  list.setAttribute('role','group');list.setAttribute('aria-label','Valori nel tempo');
-  box.append(note,list);
-  const points=track.points;
-  const commit=(patch,label)=>{
-   const next=normalizeMotionPoints(patch,range);
-   if(next.length!==patch.length){toast('Scegli un tempo diverso per ogni punto.');renderControls();return;}
-   remember(undefined,label);track.points=next;mark();renderControls();
-  };
-  const field=(caption,min,max,value)=>{
-   const label=document.createElement('label'),input=document.createElement('input');
-   label.textContent=caption;input.type='number';input.min=min;input.max=max;
-   input.step='any';input.value=Number(value.toFixed(4));label.append(input);
-   return {label,input};
-  };
-  for(const [i,point] of points.entries()){
-   const row=document.createElement('div');row.className='motion-point';
-   const time=field('Tempo %',0,99.9999,point.at*100);
-   const value=field(orbit?'Angolo (°)':'Valore',range[1],range[2],motionPointValue(key,base,point.offset,range));
-   const update=()=>{
-    if(!time.input.checkValidity()||!value.input.checkValidity()||!Number.isFinite(time.input.valueAsNumber)||!Number.isFinite(value.input.valueAsNumber)){
-     toast('Controlla il tempo e il valore del punto.');renderControls();return;
-    }
-    const next=points.slice();next[i]={at:time.input.valueAsNumber/100,offset:value.input.valueAsNumber-base};
-    commit(next,'Modifica punto di animazione');
-   };
-   const change=event=>{event.stopPropagation();update();};
-   time.input.onchange=change;value.input.onchange=change;
-   const remove=button('','×',()=>commit(points.filter((_,index)=>index!==i),'Elimina punto di animazione'));
-   remove.setAttribute('aria-label',`Elimina punto ${i+1}`);remove.disabled=points.length<=2;
-   row.append(time.label,value.label,remove);list.append(row);
+ function closeEditor(){popupRequest=null;popupAdvanced=false;curveEditor?.dispose();curveEditor=null;popup?.close?.();popup?.remove();popup=null;}
+ function initializeCurve(track){track.clock='loop';track.mode='points';track.points=[{at:0,offset:0},{at:.5,offset:0}];}
+ function activateEditor(path,label){
+  const checkbox=popup?.querySelector('[data-path-check$=".enabled"]');
+  if(!checkbox||checkbox.checked)return;
+  remember(undefined,label);
+  const track=pathValue(getState(),path),key=path.split('.').at(-1);
+  if(supportsMotionPoints(key)&&!(track.points?.length>1)&&track.mode!=='cycle'){
+   initializeCurve(track);track.enabled=true;api.syncMasterStates();api.setPlaying(false);mark();renderControls();return;
   }
-  const add=button('','Aggiungi al tempo corrente',()=>{
-   const turns=animationPhase(state,api.getSnapshot().phase)/(2*Math.PI);
-   const at=Math.round((turns-Math.floor(turns))*1e6)/1e6%1;
-   if(points.some(point=>Math.abs(point.at-at)<.000001)){
-    toast('C’è già un punto qui. Sposta la testina nel ciclo.');return;
-   }
-   const offset=motionPointOffset(points,at,isMotionAngle(key));
-   commit([...points,{at,offset:motionPointValue(key,base,offset,range)-base}],'Aggiungi punto di animazione');
-  });
-  add.classList.add('outline');add.disabled=points.length>=MAX_MOTION_POINTS;box.append(add);
-  return box;
+  checkbox.checked=true;checkbox.dispatchEvent(new Event('change',{bubbles:true}));
  }
  function openEditor(request){
-  if(popupRequest?.path!==request.path)popupPointScroll=0;
+  curveEditor=null;
   popup?.remove();popup=null;popupRequest=request;
   const inline=!!request.path;
   const d=document.createElement(inline?'section':'dialog');if(inline)d.classList.add('parameter-animation');d.id='animation-editor';d.classList.add('animation-editor');d.setAttribute('aria-label','Regola il parametro');const header=document.createElement('div');header.className='dialog-head';const title=document.createElement('h2'),close=button('','×',closeEditor);close.setAttribute('aria-label','Chiudi editor');header.append(title,close);const body=document.createElement('div');body.className='dialog-body';d.append(header,body);
@@ -134,25 +96,25 @@ export function mountWorkflowTools(api){
     const label=row.querySelector('label');if(label&&path.endsWith('.amplitude'))label.textContent='Ampiezza';if(label&&path.endsWith('.cycles'))label.textContent='Ripetizioni nel loop';
     if(path.endsWith('.mode')){
      for(const n of row.childNodes)if(n.nodeType===3)n.textContent='Stile';
-     for(const o of e.options)o.textContent=o.value==='points'?'Punti nel tempo':o.value==='wave'?'Va e torna':request.path.endsWith('.orbit')||/rotate/.test(request.path)?'Giro continuo':'Scorrimento continuo';
+     for(const o of e.options)o.textContent=o.value==='points'?'Curva sul loop':o.value==='wave'?'Va e torna':request.path.endsWith('.orbit')||/rotate/.test(request.path)?'Giro continuo':'Scorrimento continuo';
      if(pointTrack){
       e.removeAttribute('data-path-select');
       e.onchange=()=>{
        remember(undefined,'Stile del movimento');
-       if(e.value==='points'&&!(pointTrack.points?.length>1))pointTrack.points=[{at:0,offset:0},{at:.5,offset:0}];
+       if(e.value==='points'&&!(pointTrack.points?.length>1))initializeCurve(pointTrack);
        pointTrack.mode=e.value;mark();renderControls();
       };
      }
     }
    }
-   if(pointsActive)body.append(motionPointEditor(key,pointTrack));
+   if(pointsActive){curveEditor=automationEditor(key,pointTrack,META[key],api);body.append(curveEditor.box);}
    if(advanced.querySelector('input,select'))body.append(advanced);advanced.addEventListener('toggle',()=>popupAdvanced=advanced.open);
   }else if(request.group!==undefined){const group=motionGroups(raw)[request.group];if(!group)return;title.textContent=group.querySelector('summary').textContent;group.querySelector('summary').remove();body.append(...group.childNodes);for(const details of body.querySelectorAll('details'))details.open=false;
   }else if(request.omitted){title.textContent='Altri parametri modificati';for(const item of root.omittedControls||[])if(item.changed){const b=button('',item.label,()=>openEditor({key:item.key,expert:item.expert,label:item.label,markup:item.html}));b.className='animation-link';body.append(b);}
   }else{title.textContent=request.label||'Parametro';const current=document.createElement('div');current.innerHTML=composePanel(api.getTab(),raw,getState());const value=request.key?current.querySelector('[data-param="'+request.key+'"]'):null;body.innerHTML=value?.closest('.param')?.outerHTML||request.markup||'';const note=document.createElement('p');note.className='help';note.textContent='Questo controllo appartiene ai livelli avanzati. Il valore resta nel preset anche in Essenziali.';body.prepend(note);const higher=button('','Mostra in '+(request.expert?'Esperto':'Avanzati'),()=>{closeEditor();mode.value=request.expert?'expert':'complete';mode.dispatchEvent(new Event('change'));const el=root.querySelector('[data-param="'+request.key+'"]');if(el){let d=el.closest('details');while(d){d.open=true;d=d.parentElement.closest('details');}el.scrollIntoView({block:'center'});}});body.append(higher);}
   if(level!=='expert'&&request.group!==undefined)for(const e of body.querySelectorAll('[data-param]'))if(EXPERT_KEYS.has(e.dataset.param)||/Seed$|Contact|Collision|Octaves/.test(e.dataset.param))e.closest('.param')?.remove();
   addHelp(body);
-  popup=d;if(inline){const trigger=[...root.querySelectorAll('[data-animate-path]')].find(b=>b.dataset.animatePath===request.path);const row=trigger?.closest('.param')||trigger;if(row)row.after(d);else root.prepend(d);for(let parent=d.parentElement.closest('details');parent;parent=parent.parentElement.closest('details'))parent.open=true;const list=d.querySelector('.motion-point-list');if(list)list.scrollTop=popupPointScroll;return;}
+  popup=d;if(inline){const trigger=[...root.querySelectorAll('[data-animate-path]')].find(b=>b.dataset.animatePath===request.path);const row=trigger?.closest('.param')||trigger;if(row)row.after(d);else root.prepend(d);for(let parent=d.parentElement.closest('details');parent;parent=parent.parentElement.closest('details'))parent.open=true;return;}
   root.append(d);d.addEventListener('cancel',()=>{popupRequest=null;popupAdvanced=false;});d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeEditor();}});d.showModal();
  }
  function revealControl(entry){
@@ -163,11 +125,7 @@ export function mountWorkflowTools(api){
   if(popupRequest?.path===b.dataset.animatePath){closeEditor();return;}
   const path=b.dataset.animatePath;
   openEditor({path,label:b.dataset.animationLabel});
-  const checkbox=popup?.querySelector('[data-path-check$=".enabled"]');
-  if(checkbox&&!checkbox.checked){
-   remember(undefined,'Anima '+(b.dataset.animationLabel||b.textContent));checkbox.checked=true;
-   checkbox.dispatchEvent(new Event('change',{bubbles:true}));
-  }
+  activateEditor(path,b.dataset.animationLabel||b.textContent);
  }if(b.dataset.animationGroup!==undefined)openEditor({group:Number(b.dataset.animationGroup)});if(b.dataset.revealOmitted){const item=(root.omittedControls||[]).find(r=>r.key===b.dataset.revealOmitted);if(item)openEditor({key:item.key,expert:item.expert,label:item.label,markup:item.html});}if(b.dataset.openLibrary){closeEditor();showTab('library');root.querySelector(`[data-library-category="${b.dataset.openLibrary}"]`)?.setAttribute('open','');}if(b.id==='library-saved')api.showGallery();});
  root.addEventListener('change',e=>{
   const key=e.target.dataset.param||e.target.dataset.number;
@@ -176,7 +134,9 @@ export function mountWorkflowTools(api){
    const entry={tab:api.getTab(),key,title};const index=recent.findIndex(x=>x.key===key);if(index>=0)recent.splice(index,1);
    recent.unshift(entry);recent.splice(8);put('prisma-recent-controls',recent);refreshQuickControls();
   }
-  if(e.target.id==='add-animation'&&e.target.value){openEditor({path:e.target.value});const active=popup?.querySelector('[data-path-check$=".enabled"]');if(active&&!active.checked){remember(undefined,'Nuova animazione');active.checked=true;active.dispatchEvent(new Event('change',{bubbles:true}));}}
+  if(e.target.id==='add-animation'&&e.target.value){
+   const path=e.target.value;openEditor({path});activateEditor(path,'Nuova animazione');
+  }
   if(e.target.dataset.layerToggle){const key={links:'pLinks',trails:'pTrailCount',skin:'pLiving'}[e.target.dataset.layerToggle],s=getState();remember(undefined,'Attiva o disattiva '+e.target.dataset.layerToggle);s.layerMemory??={};if(!e.target.checked){s.layerMemory[key]=s[key];s[key]=0;}else{s[key]=s.layerMemory[key]||{pLinks:.5,pTrailCount:700,pLiving:3}[key];if(key==='pLiving'&&!s.pSkin)s.pSkin=1;}const kind=e.target.dataset.layerToggle,on=e.target.checked;mark();renderControls();const layer=root.querySelector('#layer-'+kind);if(layer)layer.open=on;}
  });
  root.addEventListener('click',e=>{if(e.target.matches('[data-layer-toggle]'))e.stopPropagation();else if(e.target.closest('[data-layer-off=true] > summary'))e.preventDefault();});
@@ -240,7 +200,7 @@ export function mountWorkflowTools(api){
    const target=panel.querySelector('[data-color=background]');if(target){const pipette=button('background-eyedropper','Preleva colore dallo schermo',async()=>{if(!window.EyeDropper){toast('La pipetta non è disponibile in questo browser. Usa il selettore colore.');return;}try{const result=await new EyeDropper().open();remember(undefined,'Colore prelevato');getState().background=result.sRGBHex;mark();renderControls();}catch{}});target.closest('.color-field').after(pipette);}
   }
  }
- function beforeRender(){sectionHome.append(...sectionButtons);if(popup){popupPointScroll=popup.querySelector('.motion-point-list')?.scrollTop||0;if(popup.tagName==='DIALOG'&&!popup.open)popupRequest=null;popup.remove();popup=null;}thumbnailObserver?.disconnect();thumbnailObserver=null;if(presets.isConnected)presetHome.append(presets);}
+ function beforeRender(){sectionHome.append(...sectionButtons);if(popup){curveEditor?.dispose();curveEditor=null;if(popup.tagName==='DIALOG'&&!popup.open)popupRequest=null;popup.remove();popup=null;}thumbnailObserver?.disconnect();thumbnailObserver=null;if(presets.isConnected)presetHome.append(presets);}
  function afterRender(){if(popupRequest)openEditor(popupRequest);}
- return {beforeRender,afterRender,revealControl,closeEditor,get level(){return level;},get lastAction(){return lastAction;},get lockedKeys(){return getState().controlLocks||[];},decorate,dirty:()=>{status.textContent='Salvataggio…';},saved:()=>{status.textContent='Sessione salvata in questo browser';},saveFailed:()=>{status.textContent='Salvataggio locale non riuscito · esporta un preset';},refreshStatus:()=>{status.textContent='Sessione locale · preset salvati in I miei preset';}};
+ return {beforeRender,afterRender,syncPlayhead:()=>curveEditor?.playhead(),revealControl,closeEditor,get level(){return level;},get lastAction(){return lastAction;},get lockedKeys(){return getState().controlLocks||[];},decorate,dirty:()=>{status.textContent='Salvataggio…';},saved:()=>{status.textContent='Sessione salvata in questo browser';},saveFailed:()=>{status.textContent='Salvataggio locale non riuscito · esporta un preset';},refreshStatus:()=>{status.textContent='Sessione locale · preset salvati in I miei preset';}};
 }

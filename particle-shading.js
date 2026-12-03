@@ -1,8 +1,9 @@
-import {FILM_PATTERN_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,FRACTAL_PARTICLE_PALETTE_GLSL} from './solid-renderer.js?v=88d17b3ed245';
-import {LOOP_PALETTE_GLSL} from './structure-model.js?v=88d17b3ed245';
-import {opticalGLSL} from './particle-optics.js?v=88d17b3ed245';
-import {FIBER_MATERIAL_GLSL} from './fiber-material.js?v=88d17b3ed245';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=88d17b3ed245';
+import {FILM_PATTERN_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,FRACTAL_PARTICLE_PALETTE_GLSL} from './solid-renderer.js?v=d85021ed1ed9';
+import {LOOP_PALETTE_GLSL} from './structure-model.js?v=d85021ed1ed9';
+import {opticalGLSL} from './particle-optics.js?v=d85021ed1ed9';
+import {FIBER_MATERIAL_GLSL} from './fiber-material.js?v=d85021ed1ed9';
+import {NACRE_GLSL} from './cellular-form.js?v=d85021ed1ed9';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=d85021ed1ed9';
 export const materialCavity=s=>Math.max(0,Math.min(1,(s.hollow||0)*(1-(s.wallThickness??.08))));
 
 // Directional transmission through a folded sheet, evaluated once per grain.
@@ -170,7 +171,8 @@ float particleWallCoverage(float radius){
  // Even a nearly empty shell retains a visible reflected surface.
  return mix(1.,.22+.78*occupied,1.-uFinish.z);
 }
-uniform vec3 uPearl;uniform vec2 uFiberLight;
+uniform vec3 uPearl,uNacre;uniform vec2 uFiberLight;
+${NACRE_GLSL}
 uniform vec4 uFilmLayer,uParticleFilmMotion,uFilmObject;
 uniform vec3 uFilmRotation,uFilmResponse[24],uFilmWhite;
 uniform vec4 uParticleCore;
@@ -251,6 +253,7 @@ vec3 livingFilm(vec3 world,float facing,float rough){
  film=coatingContrast(film);
  return mix(film,vec3(dot(film,vec3(.2126,.7152,.0722))),rough*rough*.7);
 }
+vec3 fiberGrainLocal(vec3 p);
 vec3 shadeFiberMaterial(vec3 base,vec3 p,vec3 n,vec3 tangent,float silk,float fiberSample,float fleece,vec3 diffuseTransmittance,out vec3 firstSurface){
  float metal=uMaterial.x,rough=max(.04,uMaterial.y),gloss=uMaterial.z,irid=uMaterial.w;
  vec3 view=normalize(vec3(0.,0.,7.5)-p);if(dot(n,view)<0.)n=-n;
@@ -328,6 +331,17 @@ vec3 shadeFiberMaterial(vec3 base,vec3 p,vec3 n,vec3 tangent,float silk,float fi
    }
  }
  // Unlit is a usable palette view even with emission at zero.
+ if(uNacre.x>.0001){
+  float rim=(1.-facing)*(1.-facing);
+  vec3 local=fiberGrainLocal((p-vec3(uFilmObject.yz,0.))/max(.001,uFilmObject.x));
+  vec3 spectrum=nacreSpectrum(local,facing,uNacre.y,uNacre.z);
+  vec3 tint=mix(vec3(.86,.95,1.),spectrum,.84);
+  // Keep the grain's lighting contrast while the coating changes its hue.
+  float illumination=dot(lit,vec3(.2126,.7152,.0722));
+  vec3 milk=mix(vec3(.75,.85,.96),base,.54)*illumination;
+  vec3 nacre=milk*(.65+.55*facing)+(reflection+firstSurface)*(vec3(.18)+tint*(.30+.89*rim));
+  lit=mix(lit,nacre,uNacre.x*.8);
+ }
  vec3 result=mix(base*uFinish.z,lit,uFinish.y);
  if(fleece>0.){
   vec3 illuminated=mix(vec3(1.),fiberLight+uFinish.x,uFinish.y)*uFinish.z;

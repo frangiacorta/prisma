@@ -1,20 +1,20 @@
-import {ImplicitRayStatus} from './implicit-ray-status.js?v=88d17b3ed245';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=88d17b3ed245';
-import {focusSlope} from './finishing.js?v=88d17b3ed245';
-import {pouchWeight} from './weave-pouch.js?v=88d17b3ed245';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=88d17b3ed245';
-import {INDEPENDENT_FAN_HIT_MAIN,INDEPENDENT_FAN_ACCUMULATE_MAIN,independentFanGeometry,independentFanMaterialPoint} from './implicit-fan-geometry.js?v=88d17b3ed245';
-import {GROWTH_GLSL,GROWTH_GEOMETRY_KEYS,growthGeometryEnabled,growthFieldAt,growthNormalOffset,prepareGrowth,prepareGrowthAsync,bindGrowth,disposeGrowth} from './growth-material.js?v=88d17b3ed245';
-import {IMPLICIT_SURFACE_UNIFORMS,IMPLICIT_SURFACE_MAIN,IMPLICIT_ACCUMULATE_MAIN} from './implicit-surface-pass.js?v=88d17b3ed245';
-import {ImplicitHitPass,IMPLICIT_HIT_MAIN,FRACTAL_HIT_MAIN} from './implicit-hit-pass.js?v=88d17b3ed245';
-import {hasSolidForces,solidForceSlope,solidForceMap,withSolidForces,uploadSolidForces} from './solid-forces.js?v=88d17b3ed245';
-import {baseFormField,baseFormUniforms,BASE_FORM_GLSL,FIGURE_SCALE} from './base-forms.js?v=88d17b3ed245';
-import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META,STRUCTURE_GLSL,hasStructure,structureMayChange,structureBounds,structureUniforms,structureWarp,structureField,loopBlend} from './structure-model.js?v=88d17b3ed245';
-import {CELLULAR_FIELD_KEYS,CELLULAR_GLSL,CELLULAR_META,CELLULAR_PHASES,cellularBounds,cellularField,cellularMayChange,uploadCellular} from './cellular-form.js?v=88d17b3ed245';
-import {FRACTAL_GLSL,FRACTAL_KEYS,FRACTAL_META,fractalBounds,fractalField,uploadFractal} from './fractal-form.js?v=88d17b3ed245';
-import {META} from './model.js?v=88d17b3ed245';
-import {hasMotionPoints,isMotionAngle,motionPointOffset,motionPointValue} from './motion-keyframes.js?v=88d17b3ed245';
-import {motionPeriod} from './animation-clock.js?v=88d17b3ed245';
+import {ImplicitRayStatus} from './implicit-ray-status.js?v=d85021ed1ed9';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=d85021ed1ed9';
+import {focusSlope} from './finishing.js?v=d85021ed1ed9';
+import {pouchWeight} from './weave-pouch.js?v=d85021ed1ed9';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=d85021ed1ed9';
+import {INDEPENDENT_FAN_HIT_MAIN,INDEPENDENT_FAN_ACCUMULATE_MAIN,independentFanGeometry,independentFanMaterialPoint} from './implicit-fan-geometry.js?v=d85021ed1ed9';
+import {GROWTH_GLSL,GROWTH_GEOMETRY_KEYS,growthGeometryEnabled,growthFieldAt,growthNormalOffset,prepareGrowth,prepareGrowthAsync,bindGrowth,disposeGrowth} from './growth-material.js?v=d85021ed1ed9';
+import {IMPLICIT_SURFACE_UNIFORMS,IMPLICIT_SURFACE_MAIN,IMPLICIT_ACCUMULATE_MAIN} from './implicit-surface-pass.js?v=d85021ed1ed9';
+import {ImplicitHitPass,IMPLICIT_HIT_MAIN,FRACTAL_HIT_MAIN} from './implicit-hit-pass.js?v=d85021ed1ed9';
+import {hasSolidForces,solidForceSlope,solidForceMap,withSolidForces,uploadSolidForces} from './solid-forces.js?v=d85021ed1ed9';
+import {baseFormField,baseFormUniforms,BASE_FORM_GLSL,FIGURE_SCALE} from './base-forms.js?v=d85021ed1ed9';
+import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META,STRUCTURE_GLSL,hasStructure,structureMayChange,structureBounds,structureUniforms,structureWarp,structureField,loopBlend} from './structure-model.js?v=d85021ed1ed9';
+import {CELLULAR_FIELD_KEYS,CELLULAR_GLSL,CELLULAR_META,CELLULAR_PHASES,cellularBounds,cellularField,cellularMayChange,uploadCellular} from './cellular-form.js?v=d85021ed1ed9';
+import {FRACTAL_GLSL,FRACTAL_KEYS,FRACTAL_META,fractalBounds,fractalField,uploadFractal} from './fractal-form.js?v=d85021ed1ed9';
+import {META} from './model.js?v=d85021ed1ed9';
+import {hasMotionPoints,isMotionAngle,motionPointOffset,motionPointValue,pointTurns} from './motion-keyframes.js?v=d85021ed1ed9';
+import {motionPeriod} from './animation-clock.js?v=d85021ed1ed9';
 // This module is intentionally self-contained: exported HTML wallpapers run offline.
 // Shared procedural coating; reuses Prisma's spectral thin-film reflection below.
 // Periodic 3D domain warp changes optical thickness, never screen-space pigment.
@@ -83,7 +83,7 @@ export function sampleFrame(source,phase=0){
 
  for(const [key,t] of Object.entries(source.motions||{})){
   if(hasMotionPoints(t)&&META[key]&&!rootMotionSuspended(source,key)){
-   const offset=motionPointOffset(t.points,phase/TAU,isMotionAngle(key));
+   const offset=motionPointOffset(t.points,pointTurns(t,source,phase/TAU),isMotionAngle(key));
    s[key]=motionPointValue(key,source[key]??0,offset,META[key]);
    continue;
   }
@@ -98,7 +98,7 @@ export function sampleFrame(source,phase=0){
   const track=source.motions?.structWeaveGrowth,turns=phase/TAU;
   const lag=(.16+.32*s.structDelay)/motionPeriod(source);
   const prior=turn=>{
-   if(hasMotionPoints(track))return motionPointValue('structWeaveGrowth',source.structWeaveGrowth,motionPointOffset(track.points,turn),META.structWeaveGrowth);
+   if(hasMotionPoints(track))return motionPointValue('structWeaveGrowth',source.structWeaveGrowth,motionPointOffset(track.points,pointTurns(track,source,turn)),META.structWeaveGrowth);
    if(track?.enabled)return Math.max(0,Math.min(1,source.structWeaveGrowth+motionWave(track,turn*TAU,source)*(track.amplitude||0)*(source.motion??.3)/.3));
    return s.structWeaveGrowth;
   };
@@ -110,7 +110,7 @@ export function sampleFrame(source,phase=0){
   if(l.orbit?.enabled){
    const orbit=l.orbit;
    let angle;
-   if(hasMotionPoints(orbit))angle=motionPointOffset(orbit.points,phase/TAU,true)*Math.PI/180;
+   if(hasMotionPoints(orbit))angle=motionPointOffset(orbit.points,pointTurns(orbit,source,phase/TAU),true)*Math.PI/180;
    else if(orbit.mode==='cycle')angle=motionClock(orbit,phase,source);
    else angle=motionWave(orbit,phase,source)*orbit.amplitude*Math.PI/180*(source.motion??.3)/.3;
    const cs=Math.cos(angle),sn=Math.sin(angle);
@@ -1297,7 +1297,7 @@ MODERN_FRAG=shaderFunction(MODERN_FRAG,'shade',`vec4 shade(vec3 p,vec3 geometric
   float outside=smoothstep(uCellCore*.56,uCellCore+.42,length(cellPoint));
   float rim=pow(1.-facing,2.0),clarity=uCellOptics.w*outside*(.78-.66*rim);
   float nacre=uCellOptics.x,colour=.34+.66*outside;
-  vec3 film=cellularInterference(cellPoint,facing);
+  vec3 film=nacreSpectrum(cellPoint,facing,uCellOptics.y,uCellOptics.z);
   vec3 tint=mix(vec3(.86,.95,1.),film,.84*colour);
   vec3 reflected=reflect(rd,n);
   vec3 gloss=environment(reflected,p,max(.08,localRoughness*.6));
@@ -1311,12 +1311,14 @@ MODERN_FRAG=shaderFunction(MODERN_FRAG,'shade',`vec4 shade(vec3 p,vec3 geometric
   vec3 pearl=milk*(.65+.55*facing)*mix(1.,.5,clearCell)+gloss*(vec3(.18)+tint*(.30+.89*rim))
     +(.09+.17*rim)*tint+glints*mix(vec3(1.,.93,.83),tint,.48)*3.2;
   below=mix(below,pearl,nacre*mix(.94,.46,clearCell));
-  float unusedBackground;vec4 backdrop=sceneRay(vec3(p.xy,4.8),rd,unusedBackground);
-  vec3 cellRay=normalize((transform(p+rd)-local)/axes());
-  vec3 interior=cellularInterior(cellPoint,cellRay);
-  below=mix(below,backdrop.rgb*mix(vec3(1.),tint,.25),clarity)
-    +interior*uCellOptics.w*(.14+.26*facing);
-  alpha=mix(alpha,backdrop.a,clarity);
+  if(uCellOptics.w>.0001){
+   float unusedBackground;vec4 backdrop=sceneRay(vec3(p.xy,4.8),rd,unusedBackground);
+   vec3 cellRay=normalize((transform(p+rd)-local)/axes());
+   vec3 interior=cellularInterior(cellPoint,cellRay);
+   below=mix(below,backdrop.rgb*mix(vec3(1.),tint,.25),clarity)
+     +interior*uCellOptics.w*(.14+.26*facing);
+   alpha=mix(alpha,backdrop.a,clarity);
+  }
  }
  #ifdef WEAVE_HIT_TAG
  if(youngTissue>0.){
@@ -2457,8 +2459,8 @@ const FILM_TRACE=`bool traceStructurePrimary(vec3 origin,vec3 direction,float ma
 function compactFilmOptics(source){
  source=shaderFunction(source,'traceStructurePrimary',FILM_TRACE);
  // This variant is selected only when the complete animation range excludes
- // cellular geometry. Do not compile the inactive cellular transport graph.
- source=source.replace('if(max(uCellOptics.x,uCellOptics.w)>.0001){','if(false){');
+ // cellular geometry. Keep the coating and omit the internal ellipsoid trace.
+
  source=shaderFunction(source,'cellularInterior','vec3 cellularInterior(vec3 p,vec3 ray){return vec3(0.);}');
  // Diffusion through a thin sheet can use its local optical thickness
  // instead of broad occupancy probes that often step over the sheet.
@@ -2526,7 +2528,7 @@ function variantSource(key,floatAtlas=false,weave='mixed'){
  let source=key&ATLAS_PREVIEW?(key&SCULPT_ENABLED?SCULPT_PREVIEW_FRAG:PREVIEW_FRAG):key&8?(key&SCULPT_ENABLED?SCULPT_FRAG:MODERN_FRAG):FRAG;
  if(key&8&&key&FRACTAL_ENABLED)source=withFractalMaterialDomain(source,!!(key&SCULPT_ENABLED));
  if(key&8&&!(key&CELLULAR_ENABLED)){
-  source=source.replace('if(max(uCellOptics.x,uCellOptics.w)>.0001){','if(false){');
+
   source=shaderFunction(source,'cellularInterior','vec3 cellularInterior(vec3 p,vec3 ray){return vec3(0.);}');
  }
  if(key&ATLAS_PREVIEW&&key&WEAVE_DETAIL&&key&16)source=compactLayerTrace(source);
@@ -2644,8 +2646,9 @@ export function implicitSurfaceSource(source,{accumulate=false,independentFan=fa
  shader=shader.replace('out vec4 fragColor;','out vec4 fragColor;\n'+IMPLICIT_SURFACE_UNIFORMS);
  shader=shaderFunction(shader,'structureBehind','vec4 structureBehind(vec3 first,vec3 rd){return implicitBehind;}');
  if(accumulate){
+  shader=shader.replace('below=mix(below,pearl,nacre*mix(.94,.46,clearCell));','float cellCoat=nacre*mix(.94,.46,clearCell);implicitTransmission*=1.-cellCoat;below=mix(below,pearl,cellCoat);');
   if(cellSurfaceMode(source)){
-   shader=shader.replace('below=mix(below,pearl,nacre*mix(.94,.46,clearCell));','float cellCoat=nacre*mix(.94,.46,clearCell);implicitTransmission*=1.-cellCoat;below=mix(below,pearl,cellCoat);');
+
    shader=shader.replace('float unusedBackground;vec4 backdrop=sceneRay(vec3(p.xy,4.8),rd,unusedBackground);','vec4 backdrop=implicitBehind;');
    shader=shader.replace('below=mix(below,backdrop.rgb*mix(vec3(1.),tint,.25),clarity)','implicitTransmission=mix(implicitTransmission,mix(vec3(1.),tint,.25),clarity);below=mix(below,backdrop.rgb*mix(vec3(1.),tint,.25),clarity)');
   }

@@ -30,8 +30,8 @@ export const CELLULAR_POSE={
  cellSpinePhase:['Fase delle spine',0,1,.01,0],
 };
 export const CELLULAR_MATERIAL={
- cellPearl:['Madreperla',0,1,.01,.96],
- cellFilm:['Spessore della pellicola cellulare',130,900,5,395],
+ cellPearl:['Intensità madreperla',0,1,.01,0],
+ cellFilm:['Spessore madreperla (nm)',130,900,5,395],
  cellColorSpread:['Variazione cromatica',0,1,.01,.66],
  cellClarity:['Trasparenza delle cellule',0,1,.01,.67],
 };
@@ -40,7 +40,7 @@ export const CELLULAR_DEFAULTS=Object.fromEntries(Object.entries(parameters).map
 export const CELLULAR_META=Object.fromEntries(Object.entries(parameters).map(([key,m])=>[key,m.slice(0,4)]));
 export const CELLULAR_FIELD_KEYS=[...Object.keys(CELLULAR_SHAPE),...Object.keys(CELLULAR_POSE)];
 export const CELLULAR_TRACKS=Object.fromEntries([
- 'cellMorph','cellCore','cellBubbles','cellExposure','cellSpines','cellSpineLength','cellSpineBend','cellBreathPhase','cellSpinePhase','cellFilm',
+ 'cellMorph','cellCore','cellBubbles','cellExposure','cellSpines','cellSpineLength','cellSpineBend','cellBreathPhase','cellSpinePhase','cellPearl','cellFilm','cellColorSpread',
 ].map(key=>[key,[CELLULAR_META[key][0],0,...CELLULAR_META[key].slice(2)]]));
 export const CELLULAR_PHASES=['cellBreathPhase','cellSpinePhase'];
 
@@ -53,7 +53,22 @@ export function animateCellular(s){
 }
 
 export function cellularMayChange(s){
- return (s.cellMorph||0)>0||!!(s.motions?.cellMorph?.enabled&&s.motions.cellMorph.amplitude);
+ const track=s.motions?.cellMorph;
+ return s.cellMorph>0||!!(track?.enabled&&(track.mode==='points'?track.points?.some(point=>point.offset>0):track.amplitude>0));
+}
+
+export function nacreStrength(s){
+ const strength=s.cellPearl??0;
+ return s.nacreIndependent===false?strength*(s.cellMorph||0):strength;
+}
+
+export function restoreNacre(s,raw){
+ if(typeof raw.nacreIndependent==='boolean'){s.nacreIndependent=raw.nacreIndependent;return;}
+ const legacyStrength=Math.max(0,Math.min(1,Number.isFinite(raw.cellPearl)?raw.cellPearl:.96));
+ if(s.motions?.cellMorph?.enabled&&cellularMayChange(s)){
+  s.nacreIndependent=false;
+  s.cellPearl=legacyStrength;
+ }else s.cellPearl=(s.cellMorph||0)*legacyStrength;
 }
 
 function hash(seed,index){
@@ -148,7 +163,7 @@ export function cellularField(s,base,p){
 export function uploadCellular(s,gl,locations,geometry){
  const morph=s.cellMorph||0;
  if(locations.uCellOptics)gl.uniform4fv(locations.uCellOptics,[
-  morph*(s.cellPearl??CELLULAR_DEFAULTS.cellPearl),s.cellFilm??CELLULAR_DEFAULTS.cellFilm,
+  nacreStrength(s),s.cellFilm??CELLULAR_DEFAULTS.cellFilm,
   s.cellColorSpread??CELLULAR_DEFAULTS.cellColorSpread,morph*(s.cellClarity??CELLULAR_DEFAULTS.cellClarity),
  ]);
  if(locations.uCellCore)gl.uniform1f(locations.uCellCore,mix(1,s.cellCore??CELLULAR_DEFAULTS.cellCore,morph));
@@ -172,6 +187,16 @@ export function uploadCellular(s,gl,locations,geometry){
  }
 }
 
+// Overlapping wavelengths approximate the angle-dependent response of nacre.
+export const NACRE_GLSL=`
+vec3 nacreSpectrum(vec3 p,float facing,float filmNm,float variationAmount){
+ float variation=sin(dot(p,vec3(7.3,3.4,-4.8))+1.6*sin(p.z*7.1+p.y*2.2));
+ float thickness=filmNm+variationAmount*(115.*variation+35.*sin(p.x*13.-p.y*9.));
+ float incidence=sqrt(max(.001,1.-(1.-facing*facing)/(1.34*1.34)));
+ vec3 wave=cos(12.5663706*1.34*max(40.,thickness)*incidence/vec3(625.,535.,450.)+3.14159265);
+ return mix(vec3(.35),.5+.5*wave,.55+variationAmount*.45);
+}
+`;
 export const CELLULAR_GLSL=`
 uniform float uCellCore,uCellMorph;
 uniform vec4 uCellOptics;
@@ -206,15 +231,7 @@ float cellularField(float base,vec3 p){
 float cellularField(float base,vec3 p){return base;}
 #endif
 
-// Three broad, overlapping wavelengths model a soft film response. The
-// coloured lobe strengthens towards grazing angles on each rounded cell.
-vec3 cellularInterference(vec3 p,float facing){
- float variation=sin(dot(p,vec3(7.3,3.4,-4.8))+1.6*sin(p.z*7.1+p.y*2.2));
- float thickness=uCellOptics.y+uCellOptics.z*(115.*variation+35.*sin(p.x*13.-p.y*9.));
- float incidence=sqrt(max(.001,1.-(1.-facing*facing)/(1.34*1.34)));
- vec3 wave=cos(4.*PI*1.34*max(40.,thickness)*incidence/vec3(625.,535.,450.)+PI);
- return mix(vec3(.35),.5+.5*wave,.55+uCellOptics.z*.45);
-}
+${NACRE_GLSL}
 
 // A single-scatter approximation uses actual ellipsoid intersections for
 // soft internal contours and small highlights, without a second SDF march.
@@ -238,7 +255,7 @@ vec3 cellularInterior(vec3 p,vec3 ray){
   vec3 points=pow(max(0.,dot(reflected,normalize(vec3(-.52,.69,.49)))),240.)*vec3(.52,.78,1.)
     +pow(max(0.,dot(reflected,normalize(vec3(.61,.36,.70)))),340.)*vec3(1.,.56,.72)
     +pow(max(0.,dot(reflected,normalize(vec3(-.52,-.53,.66)))),280.)*vec3(1.,.84,.43);
-  vec3 tint=cellularInterference(bubble.xyz,.22+max(0.,1.-distance)*.4);
+  vec3 tint=nacreSpectrum(bubble.xyz,.22+max(0.,1.-distance)*.4,uCellOptics.y,uCellOptics.z);
   scattered+=((contour*.18+body)*mix(vec3(.95,.94,.86),tint,.4)+points*3.5*step(distance,1.))*exp(-depth*.85);
  }
  return scattered/(1.+scattered*.45);
@@ -268,7 +285,7 @@ export const CELLULAR_HELP={
  cellFlex:'Ampiezza con cui le spine si piegano e cambiano lunghezza. Anima Fase delle spine per muoverle.',
  cellBreathPhase:'Posa del respiro lungo un ciclo. Anima la fase in Scorrimento per ripeterlo.',
  cellSpinePhase:'Posa della flessione lungo un ciclo. Anima la fase in Scorrimento per ripeterla.',
- cellPearl:'Miscela riflessi iridescenti e riflessi lattiginosi alla materia attuale, man mano che la struttura cresce.',
+ cellPearl:'Aggiunge riflessi lattiginosi e cangianti a superfici e granelli. Conserva la forma e risponde all’angolo della luce e della vista.',
  cellFilm:'Spessore in nanometri della pellicola che produce i riflessi colorati.',
  cellColorSpread:'Varia lo spessore della pellicola lungo la superficie e differenzia il colore dei riflessi.',
  cellClarity:'Lascia passare più sfondo nelle zone esterne delle cellule. La trasparenza della materia continua a regolare la rifrazione dell’intera forma.',

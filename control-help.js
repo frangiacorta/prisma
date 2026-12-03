@@ -1,12 +1,12 @@
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=88d17b3ed245';
-import {AUDIO_HELP} from './audio-model.js?v=88d17b3ed245';
-import {EXTRA_HELP} from './control-help-extra.js?v=88d17b3ed245';
-import {FRACTAL_HELP} from './fractal-form.js?v=88d17b3ed245';
-import {CELLULAR_HELP} from './cellular-form.js?v=88d17b3ed245';
-import {grainMix,hasGrainLayer} from './body-layers.js?v=88d17b3ed245';
-import {livingWeights} from './living-composition.js?v=88d17b3ed245';
-import {surfaceWebWeights} from './surface-web-model.js?v=88d17b3ed245';
-import {trailLightCompensation} from './particle-model.js?v=88d17b3ed245';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=d85021ed1ed9';
+import {AUDIO_HELP} from './audio-model.js?v=d85021ed1ed9';
+import {EXTRA_HELP} from './control-help-extra.js?v=d85021ed1ed9';
+import {FRACTAL_HELP} from './fractal-form.js?v=d85021ed1ed9';
+import {CELLULAR_HELP} from './cellular-form.js?v=d85021ed1ed9';
+import {grainMix,hasGrainLayer} from './body-layers.js?v=d85021ed1ed9';
+import {livingWeights} from './living-composition.js?v=d85021ed1ed9';
+import {surfaceWebWeights} from './surface-web-model.js?v=d85021ed1ed9';
+import {trailLightCompensation} from './particle-model.js?v=d85021ed1ed9';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  finishPalette:'Converte il chiaroscuro della scena in una palette ordinata da scuro a chiaro. La trasparenza resta invariata.',
@@ -351,7 +351,8 @@ export function controlCondition(s,key){
  if(Object.hasOwn(FRACTAL_HELP,key)&&key!=='fractalAmount'&&!positive('fractalAmount'))return 'Aumenta Intensità del frattale in Forma.';
  if(key==='fractalPower'&&s.fractalKind!==0&&s.fractalKind!==3)return 'La potenza si applica alla formula Mandelbulb.';
  if(key==='fractalFold'&&(s.fractalKind===0||s.fractalKind===3))return 'Le pieghe si applicano a Menger e Mandelbox.';
- if(Object.hasOwn(CELLULAR_HELP,key)&&key!=='cellMorph'&&!positive('cellMorph'))return 'Aumenta Sviluppo cellulare in Forma.';
+ if(['cellFilm','cellColorSpread'].includes(key)&&!positive('cellPearl'))return 'Aumenta Intensità madreperla in Materia.';
+ if(Object.hasOwn(CELLULAR_HELP,key)&&!['cellMorph','cellPearl','cellFilm','cellColorSpread'].includes(key)&&!positive('cellMorph'))return 'Aumenta Sviluppo cellulare in Forma.';
  if(/^lights\.\d+\./.test(key)){const l=s.lights?.find(l=>String(l.id)===key.split('.')[1]);if(l?.enabled===false&&!key.endsWith('.enabled'))return 'Attiva questa luce per vedere il risultato.';}
  if(key.startsWith('finish')&&!['finishEnabled','finishCompare'].includes(key)){
   if(s.finishEnabled===false)return 'Attiva i filtri per vedere il risultato.';

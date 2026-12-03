@@ -1,5 +1,5 @@
-import {PANEL_GUIDES} from './workspace-layout.js?v=88d17b3ed245';
-import {SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=88d17b3ed245';
+import {PANEL_GUIDES} from './workspace-layout.js?v=d85021ed1ed9';
+import {SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=d85021ed1ed9';
 // Navigation only: the creation and its renderer are never changed here.
 export const NAV_GROUPS=[
  {id:'shape',label:'Forma',tabs:[['shape','Forma','shape']]},
