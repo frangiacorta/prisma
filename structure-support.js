@@ -1,6 +1,6 @@
-import {BOTANICAL_META} from './botanical-model.js?v=ba10f36bcb80';
-import {MAX_COLORS} from './studio-model.js?v=ba10f36bcb80';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=ba10f36bcb80';
+import {BOTANICAL_META} from './botanical-model.js?v=e578e8764ff5';
+import {MAX_COLORS} from './studio-model.js?v=e578e8764ff5';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=e578e8764ff5';
 
 // Return only missing inputs, so applying a suggestion preserves an artist's
 // existing strengths, lights and colour choices.

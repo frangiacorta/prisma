@@ -1,7 +1,8 @@
-import {migratePathfinder} from './particle-model.js?v=ba10f36bcb80';
-import {newCreation} from './creative-model.js?v=ba10f36bcb80';
-import {normalizeCreation} from './creative-model.js?v=ba10f36bcb80';
+import {migratePathfinder} from './particle-model.js?v=e578e8764ff5';
+import {newCreation} from './creative-model.js?v=e578e8764ff5';
+import {normalizeCreation} from './creative-model.js?v=e578e8764ff5';
 
+export const MAX_PRESET_BYTES=16*1024*1024;
 let downloadSerial=0;
 export function cleanPresetName(value,fallback='La tua creazione'){
  const clean=typeof value==='string'?value.replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,90):'';
@@ -26,11 +27,14 @@ export function presetDocument(snapshot,now=new Date()){
  return {prismaProject:2,name:cleanPresetName(snapshot.name),createdAt:snapshot.date||now.toISOString(),exportedAt:now.toISOString(),state:{...structuredClone(snapshot.state),finishCompare:false},ratio:Number.isFinite(snapshot.ratio)?snapshot.ratio:1,phase:Number.isFinite(snapshot.phase)?snapshot.phase:0};
 }
 export function readPreset(text,fallbackName='Preset importato'){
- const document=JSON.parse(text);
+ const document=typeof text==='string'?JSON.parse(text):text;
  if(!document||typeof document!=='object'||Array.isArray(document))throw Error('Il file non contiene un preset Prisma.');
  const raw=document.format==='prisma/pathfinder'?migratePathfinder(document,newCreation()):document.state||document;
  if(!raw||typeof raw!=='object'||Array.isArray(raw)||!['volume','deform','scale','transparency'].some(k=>Number.isFinite(raw[k])))throw Error('Il file non contiene i parametri di una creazione Prisma.');
  const state=normalizeCreation(raw),ratio=Number.isFinite(document.ratio)&&document.ratio>=.1&&document.ratio<=10?document.ratio:1;
  const phase=Number.isFinite(document.phase)?document.phase>=0&&document.phase<Math.PI*2?document.phase:((document.phase%(Math.PI*2))+(Math.PI*2))%(Math.PI*2):0;
- return {state,ratio,phase,name:cleanPresetName(document.name,fallbackName)};
+ const preset={state,ratio,phase,name:cleanPresetName(document.name,fallbackName)};
+ if(typeof document.assistantPrompt==='string')preset.assistantPrompt=document.assistantPrompt.slice(0,4000);
+ if(document.openIn==='playground')preset.openIn='playground';
+ return preset;
 }

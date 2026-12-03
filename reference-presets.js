@@ -1,0 +1,81 @@
+// Editable reconstructions and their studies, grouped by the main technique.
+// The same catalog supplies the studio gallery and both release packages.
+const reconstructions={
+ volume:[
+  ['volume-denso','Volume denso di particelle','Volumi di particelle'],
+  ['trama-nebulosa','Nube con connessioni','Nebulosa · connessioni tra particelle'],
+  ['nube-luce','Nube con luce in orbita','Nebulosa · controluce'],
+  ['ombre-particelle','Ombra dei granelli','Studio dell’ombra','png'],
+  ['ombre-caustiche','Ombre e caustiche','Rifrazione dei granelli','png'],
+  ['dinamica-particelle','Granelli e connessioni in dinamica','Particelle e connessioni','png'],
+  ['dinamica-solido','Solido elastico','Dinamica sul solido','png'],
+  ['mandelbulb-dettaglio','Mandelbulb in dettaglio','Frattali 3D'],
+  ['frattali-3d','Mandelbulb','Frattali 3D · studio iniziale','png'],
+  ['frattali-menger','Frattale di Menger','Frattali 3D · spugna','png'],
+  ['frattali-mandelbox','Frattale Mandelbox','Frattali 3D · piegature','png'],
+  ['cellule-istanze','Istanziazione delle cellule','Cellule instanziate'],
+  ['cellule-instanziate','Dalla nube alla colonia','Cellule instanziate · transizione'],
+  ['cellule-madreperlacee','Cellule madreperlacee','Cellule e spine','png'],
+  ['nacre-traslucida','Cellule traslucide','Cellule madreperlacee'],
+  ['cellule-porcellana','Cellule di porcellana','Rilievo e smalto','png']
+ ],
+ ring:[
+  ['ricircolo-luminoso','Ricircolo luminoso','Rotazione e ricircolo'],
+  ['percorsi-fibre','Percorsi dei granelli e delle scie','Orbita · percorsi delle particelle'],
+  ['nodo-laccato','Nodo laccato','Curve toroidali e nodi'],
+  ['bolla-su-granelli','Bolla e anello','Pellicola ottica sulle particelle'],
+  ['linee-modulate','Linee modulate','Orbite e variazioni periodiche','png']
+ ],
+ fibres:[
+  ['reticolo-giunzioni','Reticolo di fibre · germinazione','Tessuto germinante · giunzioni'],
+  ['reticolo-cubo','Reticolo di fibre sul cubo','Ragnatela su superficie'],
+  ['reticolo-granelli','Reticolo di fibre sui granelli','Ragnatela su particelle'],
+  ['fibre-vive','Fibre che respirano','Fibre vive','png'],
+  ['fibre-setose','Fibre di seta','Fibre setose','png'],
+  ['fibre-traslucide','Riflessi lungo le fibre','Fibre traslucide'],
+  ['velo-fibre','Velo di fibre','Oscillazione delle fibre'],
+  ['filamenti-macro','Filamenti in macro','Filamenti su superficie · riccio'],
+  ['impulsi-sottili','Impulsi sui filamenti','Tracce persistenti e ramificazione'],
+  ['tessuto-connesso','Tessuto connesso','Membrana e fibre','png'],
+  ['trama-viva','Trama viva','Connessioni 3D','png'],
+  ['spigoli-tessuto','Contatto tra spigoli · tessuto','Strutture sovrapposte','spigoli-tessuto-dopo.webp'],
+  ['dinamica-superficie','Superficie connessa in dinamica','Vincoli del tessuto','png']
+ ],
+ layers:[
+  ['membrana-ricircolo','Membrana particellare in ricircolo','Granelli e pieghe'],
+  ['membrana-viva','Membrana viva','Respirazione periodica','png'],
+  ['membrana-contatto','Contatto della membrana','Vincoli e dinamica delle strutture'],
+  ['spigoli-membrana','Contatto tra spigoli · membrana','Strutture sovrapposte','spigoli-membrana-dopo.webp'],
+  ['veli-aureole','Petali di velo · studio','Veli sovrapposti e aureole','png'],
+  ['lamelle-asimmetriche','Lamelle asimmetriche','Suddivisione radiale e strati'],
+  ['guscio-ottico','Guscio ottico','Guscio e spessore'],
+  ['pellicola-spettrale','Pellicola spettrale','Interferenza di pellicola'],
+  ['pellicola-viva','Pellicola viva · fibre','Ottica delle fibre','png'],
+  ['cobalto-oro','Cobalto e oro · interferenza','Materiale su superficie','png'],
+  ['cobalto-oro-particelle','Cobalto e oro · granelli','Interferenza su particelle'],
+  ['venature-rame','Venature di rame','Crescita organica','png'],
+  ['trama-reazione','Reazione-diffusione e rilievo','Motivo organico'],
+  ['trama-estrusa','Reazione-diffusione estrusa','Displacement e isosuperfici cellulari'],
+  ['rifrazione-scene','Vetro scanalato','Rifrazione 2D'],
+  ['impronte-moto','Accumulo della luminanza','Impronte luminose animate'],
+  ['impronte-luminose','Impronte luminose · superficie','Feedback su forma'],
+  ['impronte-particelle','Impronte luminose · granelli','Feedback su particelle'],
+  ['distorsione-e-ricircolo','Distorsione e feedback','Distorsione ricorsiva 2D e feedback'],
+  ['liquido-sulla-forma','Pittura liquida sulla forma','Pittura interattiva'],
+  ['segni-mosaico','Segni, RGB e mosaico','Segni, mosaico e contorni'],
+  ['glitch-incrocio','Glitch a lampi','Glitch incrociato · bande orizzontali e verticali','png'],
+  ['mosaico-finestre','Mosaico a riquadri','Ordine e aree dei filtri']
+ ],
+ branches:[
+  ['crescita-botanica','Crescita botanica','Ramificazione e fioritura'],
+  ['rami-ottaedro','Crescita sull’ottaedro','Ramificazione su un solido'],
+  ['biforcazioni-su-solido','Filamenti biforcati sul cubo','Ramificazione dei filamenti']
+ ]
+};
+
+export const REFERENCE_PRESETS=Object.entries(reconstructions).flatMap(([family,entries])=>
+ entries.map(([slug,name,description,image='webp'])=>({
+  slug,name,description,family,
+  file:'previews/'+slug+'.prisma.json',
+  image:'previews/'+(image.includes('.')?image:slug+'.'+image)
+ })));

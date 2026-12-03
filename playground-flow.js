@@ -1,6 +1,6 @@
-import {newCreation,motionPreset} from './creative-model.js?v=ba10f36bcb80';
-import {particleCreation} from './particle-model.js?v=ba10f36bcb80';
-import {FLOW_PALETTES,flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition} from './flow-model.js?v=ba10f36bcb80';
+import {newCreation,motionPreset} from './creative-model.js?v=e578e8764ff5';
+import {particleCreation} from './particle-model.js?v=e578e8764ff5';
+import {FLOW_PALETTES,flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition} from './flow-model.js?v=e578e8764ff5';
 
 const names={volume:'Volume',ring:'Anello',layers:'Strati',fibres:'Fili',branches:'Ramificazioni',disc:'Disco',polyhedron:'Poliedro',ribbon:'Nastro',cells:'Cellule',shell:'Gusci'};
 export function flowScene(flow,ratio=16/9){

@@ -1,21 +1,26 @@
-import {META} from './model.js?v=ba10f36bcb80';
-import {PARTICLE_META} from './particle-model.js?v=ba10f36bcb80';
-import {PATH_META} from './particle-paths.js?v=ba10f36bcb80';
-import {LIGHT_META,TRACK_META} from './studio-model.js?v=ba10f36bcb80';
-import {descriptionCatalog,applyDescriptionPlan} from './description.js?v=ba10f36bcb80';
+import {META} from './model.js?v=e578e8764ff5';
+import {PARTICLE_META} from './particle-model.js?v=e578e8764ff5';
+import {PATH_META} from './particle-paths.js?v=e578e8764ff5';
+import {LIGHT_META,TRACK_META} from './studio-model.js?v=e578e8764ff5';
+import {descriptionCatalog,applyDescriptionPlan} from './description.js?v=e578e8764ff5';
+import {BOTANICAL_META} from './botanical-model.js?v=e578e8764ff5';
 
 // Shared by the local assistant and browser. Generated text can only propose these controls.
 const sharedParticleKeys='volume stretchX stretchY stretchZ deform twist waves waveScale scale positionX positionY rotateX rotateY rotateZ duration speed motion metal roughness gloss iridescence transparency emission glow environmentPower environmentAngle environmentCycles gradientAngle gradientScale gradientOffset colorSoftness colorWaveAmount colorWaveBands colorWavePhase colorWaveHeight colorWaveRadius colorWaveSwirl colorWaveWarp bgAngle bgHeight bgSoftness bgWash exposure brightness contrast saturation grain temperature photoTint gamma blacks highlights vignette lensDistortion'.split(' ');
-const particleTracks='rotateX rotateY rotateZ volume stretchX stretchY stretchZ deform twist waves gradientOffset gradientAngle gradientScale colorWavePhase colorWaveAmount metal roughness gloss iridescence transparency emission'.split(' ');
+const botanicalKeys=Object.keys(BOTANICAL_META);
+const botanicalControls=[...botanicalKeys,'structWeaveReach','stemRadius','stemBend','filWind'];
+const particleTracks=[...'rotateX rotateY rotateZ volume stretchX stretchY stretchZ deform twist waves gradientOffset gradientAngle gradientScale colorWavePhase colorWaveAmount metal roughness gloss iridescence transparency emission'.split(' '),...botanicalControls];
 export function assistantCatalog(s){
  const all=descriptionCatalog(),particles=s.engine==='particles'||s.pLiving>0;
- const allowed=particles?[...Object.keys(PARTICLE_META),...sharedParticleKeys]:Object.keys(META).filter(k=>!Object.hasOwn(PARTICLE_META,k));
+ const allowed=particles?[...Object.keys(PARTICLE_META),...sharedParticleKeys,...botanicalControls]:Object.keys(META).filter(k=>!Object.hasOwn(PARTICLE_META,k));
  return {...all,engine:s.engine,parameters:Object.fromEntries(allowed.filter(k=>META[k]).map(k=>[k,{...all.parameters[k],value:s[k]}])),
   motionTracks:Object.fromEntries(Object.entries(all.motionTracks).filter(([k])=>!particles||particleTracks.includes(k))),
   shapes:particles?[]:all.shapes,materials:particles?[]:all.materials,textureStyles:particles?[]:all.textureStyles,
   pathParameters:particles?PATH_META:{},paths:particles?(s.forcePaths||[]).map(({points,...p})=>({...p,knotCount:points.length})):[],
   lightParameters:particles?Object.fromEntries(Object.entries(LIGHT_META).filter(([k])=>['x','y','z','power','size'].includes(k))):LIGHT_META,
-  notes:particles?[
+  notes:[[
+   'Crescita botanica: botGrowth regola lo sviluppo da 0 a 1. botAttach ancora gli steli alla forma o ai granelli. botBranching, botSpread, botBloom e botFlowerSize regolano rami e fiori. Per animarla usa la traccia botGrowth. Non sostituire la scena.'
+  ],particles?[
    'Unico nucleo Pathfinder: deforma la stessa materia, non sostituire con altri effetti. La posa corrente e i colori vanno conservati salvo richiesta.',
    'pMotionSoftness distende accelerazioni e filtra armoniche rapide. pFollow sfalsa le fibre. speed cambia durata effettiva=duration/speed.',
    'pTentacle attiva i tentacoli; count/length/taper/curl danno forma, wave/cycles li animano. Allungamento oltre 1 può richiedere scala minore solo se richiesto.',
@@ -38,7 +43,7 @@ export function assistantCatalog(s){
    ]:[
    'Collisioni delle radici: petalCollision separa i fili, petalSphereCollision li tiene fuori dal nucleo salvo gli innesti. Sono vincoli quasi statici, senza inerzia libera. petalContactGap regola il distacco; petalContactStiffness resiste a stiramento e pieghe; petalContactPasses 8-32 aumenta la precisione a costo di tempo. Con molti fili spessi possono restare compenetrazioni.',
    'Con petalCollision>0 le animazioni petal* sono sospese, tranne petalFlowPhase. Restano salvate e riprendono a zero. Non promettere avvolgimenti animati e contatti fra fili simultanei. Usa petalFlowPhase per materia che scorre oppure rotateX/Y/Z per muovere tutto insieme. I valori statici della geometria restano modificabili.'
-  ]};
+  ]].flat()};
 }
 const object=properties=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false});
 const nullable=schema=>({anyOf:[schema,{type:'null'}]});
@@ -72,3 +77,11 @@ export function assistantPlan(current,reply){
  return {plan,message:reply.message,clarification:reply.clarification,play:reply.clarification?null:reply.play};
 }
 export function sameAssistantSource(current,source){return JSON.stringify(current)===JSON.stringify(source);}
+
+// Neither the audio recording nor the A/B decks can be edited by a text
+// plan. Keep them out of the request while applying the plan to the live scene.
+export function assistantRequestState(source){
+ if(!source||typeof source!=='object'||Array.isArray(source))return source;
+ const {audioClip,playground,...state}=source;
+ return state;
+}

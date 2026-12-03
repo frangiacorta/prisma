@@ -1,4 +1,4 @@
-import {PRESET_FAMILIES,familyName} from './preset-families.js?v=ba10f36bcb80';
+import {PRESET_FAMILIES,familyName} from './preset-families.js?v=e578e8764ff5';
 // Browsing only: selection keeps the existing preset handlers and undo history.
 const clean=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const memory={library:{query:'',category:'',family:''},saved:{query:'',engine:'',family:'',sort:'recent'}};
@@ -9,7 +9,7 @@ function search(value){const input=document.createElement('input');input.type='s
 function bar(root,id){root.querySelector('#'+id)?.remove();const el=document.createElement('div');el.id=id;el.className='preset-browser';return el;}
 export function mountPresetLibrary(root,categories){
  const presets=root.querySelector('#presets');if(presets){const cards=[...presets.querySelectorAll('.preset')];presets.replaceChildren();for(const [key,name]of PRESET_FAMILIES){const items=cards.filter(c=>(c.dataset.family||'volume')===key);if(!items.length)continue;const group=document.createElement('section');group.className='preset-family';group.dataset.familyGroup=key;const title=document.createElement('h3');title.textContent=name;const grid=document.createElement('div');grid.className='preset-family-items';items.sort((a,b)=>a.querySelector('.preset-name').textContent.localeCompare(b.querySelector('.preset-name').textContent,'it'));grid.append(...items);group.append(title,grid);presets.append(group);}}
- const prefs=memory.library,toolbar=bar(root,'preset-browser'),[queryRow,query]=search(prefs.query),[categoryRow,category]=select('Mostra',[['','Tutti'],['complete','Scene complete'],...categories.filter(([id])=>id!=='library').map(([id,label])=>[id,'Solo '+label.toLowerCase()])],prefs.category);
+ const prefs=memory.library,toolbar=bar(root,'preset-browser'),[queryRow,query]=search(prefs.query),[categoryRow,category]=select('Mostra',[['','Tutti'],['complete','Scene complete'],['reference','Ricostruzioni'],...categories.filter(([id])=>id!=='library').map(([id,label])=>[id,'Solo '+label.toLowerCase()])],prefs.category);
  const count=document.createElement('p');count.className='preset-results';count.setAttribute('role','status');const clear=document.createElement('button');clear.type='button';clear.className='quiet';clear.textContent='Azzera ricerca';const [familyRow,family]=select('Famiglia delle scene',[['','Tutte le famiglie'],...PRESET_FAMILIES],prefs.family);toolbar.append(queryRow,categoryRow,familyRow,clear,count);root.prepend(toolbar);
  const groups=[...root.querySelectorAll('[data-library-category]')];
  const cards=[...root.querySelectorAll('[data-library-category] button:not(.parameter-info),[data-library-category] select')];
@@ -18,13 +18,23 @@ export function mountPresetLibrary(root,categories){
  const disclosures=[...root.querySelectorAll('[data-library-category] details')];const originalOpen=new Map([...groups,...disclosures].map(d=>[d,d.open]));
  function filter(){
   prefs.query=query.value;prefs.category=category.value;prefs.family=family.value;const words=clean(query.value).trim().split(/\s+/).filter(Boolean);let shown=0;
-  for(const card of cards){const group=homes.get(card),haystack=clean(card.textContent+' '+(card.dataset.family?familyName(card.dataset.family):'')+' '+group.querySelector('summary').textContent+' '+(card.closest('[data-library-subgroup]')?.dataset.librarySubgroup||''));const match=(!category.value||group.dataset.libraryCategory===category.value)&&(!family.value||card.dataset.family===family.value)&&words.every(word=>haystack.includes(word));card.hidden=!match;if(match)shown++;}
+  for(const card of cards){
+   const group=homes.get(card),recipe=card.dataset.recipeFile;
+   const haystack=clean([
+    card.textContent, card.dataset.family?familyName(card.dataset.family):'',
+    group.querySelector('summary').textContent,card.closest('[data-library-subgroup]')?.dataset.librarySubgroup,
+    recipe?.split('/').pop().replace('.prisma.json','').replaceAll('-',' '),recipe?'ricostruzione':''
+   ].filter(Boolean).join(' '));
+   const categoryMatches=!category.value||(category.value==='reference'?!!recipe:group.dataset.libraryCategory===category.value);
+   const match=categoryMatches&&(!family.value||card.dataset.family===family.value)&&words.every(word=>haystack.includes(word));
+   card.hidden=!match;if(match)shown++;
+  }
   for(const group of root.querySelectorAll('[data-family-group]'))group.hidden=![...group.querySelectorAll('.preset')].some(c=>!c.hidden);
   for(const d of [...disclosures].reverse()){d.hidden=![...d.querySelectorAll('[data-library-item]')].some(c=>!c.hidden);d.open=(words.length||category.value||family.value)?!d.hidden:originalOpen.get(d);}
   for(const group of groups){group.hidden=!cards.some(c=>homes.get(c)===group&&!c.hidden);group.open=(words.length||category.value||family.value)?!group.hidden:originalOpen.get(group);}
-  count.textContent=shown?`${shown} risultati · ${category.value==='complete'?'sostituiscono la scena':'le categorie modificano solo la parte indicata'}`:'Nessun risultato. Prova un altro nome o categoria.';clear.hidden=!query.value&&!category.value&&!family.value;
+  count.textContent=shown?(shown===1?'1 risultato':`${shown} risultati`):'Nessun risultato. Prova un altro nome o categoria.';clear.hidden=!query.value&&!category.value&&!family.value;
  }
- query.addEventListener('input',filter);category.addEventListener('change',()=>{if(category.value&&category.value!=='complete')family.value='';filter();});family.addEventListener('change',()=>{if(family.value)category.value='complete';filter();});clear.onclick=()=>{query.value='';category.value='';family.value='';filter();query.focus();};filter();
+ query.addEventListener('input',filter);category.addEventListener('change',()=>{if(category.value&&!['complete','reference'].includes(category.value))family.value='';filter();});family.addEventListener('change',()=>{if(family.value&&category.value!=='reference')category.value='complete';filter();});clear.onclick=()=>{query.value='';category.value='';family.value='';filter();query.focus();};filter();
 }
 export function mountSavedPresets(grid){
  savedController?.abort();savedController=new AbortController();
