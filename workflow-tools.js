@@ -1,13 +1,14 @@
-import {organizeWorkspace} from './workspace-layout.js?v=d85021ed1ed9';
-import {mountPresetLibrary} from './preset-library.js?v=d85021ed1ed9';
-import {newCreation,material} from './creative-model.js?v=d85021ed1ed9';
-import {addHelp} from './inspector-ui.js?v=d85021ed1ed9';
-import {META,MOODS} from './model.js?v=d85021ed1ed9';
-import {automationEditor} from './automation-editor.js?v=d85021ed1ed9';
-import {supportsMotionPoints} from './motion-keyframes.js?v=d85021ed1ed9';
-import {pathValue} from './panels.js?v=d85021ed1ed9';
-import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=d85021ed1ed9';
-import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=d85021ed1ed9';
+import {organizeWorkspace} from './workspace-layout.js?v=3e3ea735a644';
+import {mountPresetLibrary} from './preset-library.js?v=3e3ea735a644';
+import {newCreation,material} from './creative-model.js?v=3e3ea735a644';
+import {addHelp} from './inspector-ui.js?v=3e3ea735a644';
+import {META,MOODS} from './model.js?v=3e3ea735a644';
+import {automationEditor} from './automation-editor.js?v=3e3ea735a644';
+import {motionParameterRange} from './motion-keyframes.js?v=3e3ea735a644';
+import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=3e3ea735a644';
+import {pathValue} from './panels.js?v=3e3ea735a644';
+import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=3e3ea735a644';
+import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=3e3ea735a644';
 const get=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 const put=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
 export function mountWorkflowTools(api){
@@ -71,13 +72,13 @@ export function mountWorkflowTools(api){
   if(!checkbox||checkbox.checked)return;
   remember(undefined,label);
   const track=pathValue(getState(),path),key=path.split('.').at(-1);
-  if(supportsMotionPoints(key)&&!(track.points?.length>1)&&track.mode!=='cycle'){
+  if(motionParameterRange(key,META)&&!(track.points?.length>1)&&track.mode!=='cycle'){
    initializeCurve(track);track.enabled=true;api.syncMasterStates();api.setPlaying(false);mark();renderControls();return;
   }
   checkbox.checked=true;checkbox.dispatchEvent(new Event('change',{bubbles:true}));
  }
  function openEditor(request){
-  curveEditor=null;
+  curveEditor?.dispose();curveEditor=null;
   popup?.remove();popup=null;popupRequest=request;
   const inline=!!request.path;
   const d=document.createElement(inline?'section':'dialog');if(inline)d.classList.add('parameter-animation');d.id='animation-editor';d.classList.add('animation-editor');d.setAttribute('aria-label','Regola il parametro');const header=document.createElement('div');header.className='dialog-head';const title=document.createElement('h2'),close=button('','×',closeEditor);close.setAttribute('aria-label','Chiudi editor');header.append(title,close);const body=document.createElement('div');body.className='dialog-body';d.append(header,body);
@@ -86,41 +87,59 @@ export function mountWorkflowTools(api){
    const source=document.createElement('div');source.innerHTML=animationMarkup(request.path,raw);const track=source.firstElementChild;if(!track){popupRequest=null;toast('Questo movimento è sospeso dai vincoli della forma.');return;}
    title.textContent=CONTROL_NAMES[request.path.split('.')[1]]||request.label||track.querySelector('summary')?.textContent||'Animazione';
    const key=request.path.split('.').at(-1);
-   const pointTrack=supportsMotionPoints(key)?pathValue(getState(),request.path):null;
+   const range=motionParameterRange(key,META);
+   const pointTrack=pathValue(getState(),request.path);
    const pointsActive=pointTrack?.mode==='points'&&pointTrack.points?.length>1;
+   const stepsActive=pointsActive&&sequenceLength(pointTrack)&&request.pointView!=='curve';
    const advanced=document.createElement('details');advanced.className='animation-advanced';advanced.innerHTML='<summary>Regola andamento e fase</summary>';advanced.open=popupAdvanced;
    for(const e of [...track.querySelectorAll('input:not(.number),select')]){
     const path=e.dataset.path||e.dataset.pathCheck||e.dataset.pathSelect;if(!path)continue;const row=e.closest('.param,.field,.check');if(!row)continue;
     if(pointsActive&&!/\.(enabled|mode|axis)$/.test(path))continue;
+    if(path.endsWith('.curve'))continue;
     const basic=/\.(enabled|mode|axis|amplitude|cycles)$/.test(path);(basic?body:advanced).append(row);
     const label=row.querySelector('label');if(label&&path.endsWith('.amplitude'))label.textContent='Ampiezza';if(label&&path.endsWith('.cycles'))label.textContent='Ripetizioni nel loop';
     if(path.endsWith('.mode')){
-     for(const n of row.childNodes)if(n.nodeType===3)n.textContent='Stile';
-     for(const o of e.options)o.textContent=o.value==='points'?'Curva sul loop':o.value==='wave'?'Va e torna':request.path.endsWith('.orbit')||/rotate/.test(request.path)?'Giro continuo':'Scorrimento continuo';
-     if(pointTrack){
+     for(const n of row.childNodes)if(n.nodeType===3)n.textContent='Tipo di automazione';
+     for(const o of e.options)o.textContent=o.value==='points'?'Curva libera':o.value==='wave'?'Oscillatore LFO':request.path.endsWith('.orbit')||/rotate/.test(request.path)?'Giro continuo':'Scorrimento continuo';
+     if(range){
+      e.add(new Option('Sequenza a passi','steps'));if(stepsActive)e.value='steps';
       e.removeAttribute('data-path-select');
+      e.setAttribute('aria-label','Tipo di automazione');
       e.onchange=()=>{
        remember(undefined,'Stile del movimento');
-       if(e.value==='points'&&!(pointTrack.points?.length>1))initializeCurve(pointTrack);
-       pointTrack.mode=e.value;mark();renderControls();
+       if(e.value==='steps'){
+        const n=sequenceLength(pointTrack);
+        if(!n){const points=sequencePoints(getState(),request.path,8);pointTrack.points=points;}
+        pointTrack.clock='loop';pointTrack.mode='points';request.pointView='steps';
+       }else{
+        if(e.value==='points'&&!(pointTrack.points?.length>1))initializeCurve(pointTrack);
+        pointTrack.mode=e.value;request.pointView='curve';
+       }
+       mark();renderControls();
       };
      }
     }
    }
-   if(pointsActive){curveEditor=automationEditor(key,pointTrack,META[key],api);body.append(curveEditor.box);}
+   if(stepsActive)curveEditor=sequenceView(request.path,pointTrack,api);
+   else if(pointsActive)curveEditor=automationEditor(key,pointTrack,range,api,trackSampler(getState(),request.path).base);
+   else if(range)curveEditor=oscillatorView(request.path,api);
+   if(curveEditor)body.append(curveEditor.box);
    if(advanced.querySelector('input,select'))body.append(advanced);advanced.addEventListener('toggle',()=>popupAdvanced=advanced.open);
   }else if(request.group!==undefined){const group=motionGroups(raw)[request.group];if(!group)return;title.textContent=group.querySelector('summary').textContent;group.querySelector('summary').remove();body.append(...group.childNodes);for(const details of body.querySelectorAll('details'))details.open=false;
   }else if(request.omitted){title.textContent='Altri parametri modificati';for(const item of root.omittedControls||[])if(item.changed){const b=button('',item.label,()=>openEditor({key:item.key,expert:item.expert,label:item.label,markup:item.html}));b.className='animation-link';body.append(b);}
   }else{title.textContent=request.label||'Parametro';const current=document.createElement('div');current.innerHTML=composePanel(api.getTab(),raw,getState());const value=request.key?current.querySelector('[data-param="'+request.key+'"]'):null;body.innerHTML=value?.closest('.param')?.outerHTML||request.markup||'';const note=document.createElement('p');note.className='help';note.textContent='Questo controllo appartiene ai livelli avanzati. Il valore resta nel preset anche in Essenziali.';body.prepend(note);const higher=button('','Mostra in '+(request.expert?'Esperto':'Avanzati'),()=>{closeEditor();mode.value=request.expert?'expert':'complete';mode.dispatchEvent(new Event('change'));const el=root.querySelector('[data-param="'+request.key+'"]');if(el){let d=el.closest('details');while(d){d.open=true;d=d.parentElement.closest('details');}el.scrollIntoView({block:'center'});}});body.append(higher);}
   if(level!=='expert'&&request.group!==undefined)for(const e of body.querySelectorAll('[data-param]'))if(EXPERT_KEYS.has(e.dataset.param)||/Seed$|Contact|Collision|Octaves/.test(e.dataset.param))e.closest('.param')?.remove();
   addHelp(body);
-  popup=d;if(inline){const trigger=[...root.querySelectorAll('[data-animate-path]')].find(b=>b.dataset.animatePath===request.path);const row=trigger?.closest('.param')||trigger;if(row)row.after(d);else root.prepend(d);for(let parent=d.parentElement.closest('details');parent;parent=parent.parentElement.closest('details'))parent.open=true;return;}
+  popup=d;if(inline){api.mountAutomation(d,request);return;}
   root.append(d);d.addEventListener('cancel',()=>{popupRequest=null;popupAdvanced=false;});d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeEditor();}});d.showModal();
  }
  function revealControl(entry){
   const source=document.createElement('div');source.innerHTML=composePanel(entry.tab,api.rawPanelMarkup,getState());const el=source.querySelector(entry.selector);if(!el)return false;
   const row=el.closest('.param,.field,.check,.color-field')||el;openEditor({key:el.dataset.param,expert:EXPERT_KEYS.has(el.dataset.param),label:entry.label,markup:row.outerHTML});return true;
  }
+ root.addEventListener('input',e=>{
+  if(e.target.dataset.path||e.target.dataset.numberPath)curveEditor?.refresh?.();
+ });
  root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.animatePath){
   if(popupRequest?.path===b.dataset.animatePath){closeEditor();return;}
   const path=b.dataset.animatePath;
@@ -202,5 +221,5 @@ export function mountWorkflowTools(api){
  }
  function beforeRender(){sectionHome.append(...sectionButtons);if(popup){curveEditor?.dispose();curveEditor=null;if(popup.tagName==='DIALOG'&&!popup.open)popupRequest=null;popup.remove();popup=null;}thumbnailObserver?.disconnect();thumbnailObserver=null;if(presets.isConnected)presetHome.append(presets);}
  function afterRender(){if(popupRequest)openEditor(popupRequest);}
- return {beforeRender,afterRender,syncPlayhead:()=>curveEditor?.playhead(),revealControl,closeEditor,get level(){return level;},get lastAction(){return lastAction;},get lockedKeys(){return getState().controlLocks||[];},decorate,dirty:()=>{status.textContent='Salvataggio…';},saved:()=>{status.textContent='Sessione salvata in questo browser';},saveFailed:()=>{status.textContent='Salvataggio locale non riuscito · esporta un preset';},refreshStatus:()=>{status.textContent='Sessione locale · preset salvati in I miei preset';}};
+ return {beforeRender,afterRender,get editingTrack(){return popupRequest?.path;},openTrack:(path,label)=>openEditor({path,label}),syncPlayhead:()=>curveEditor?.playhead(),revealControl,closeEditor,get level(){return level;},get lastAction(){return lastAction;},get lockedKeys(){return getState().controlLocks||[];},decorate,dirty:()=>{status.textContent='Salvataggio…';},saved:()=>{status.textContent='Sessione salvata in questo browser';},saveFailed:()=>{status.textContent='Salvataggio locale non riuscito · esporta un preset';},refreshStatus:()=>{status.textContent='Sessione locale · preset salvati in I miei preset';}};
 }

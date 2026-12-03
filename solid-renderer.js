@@ -1,20 +1,20 @@
-import {ImplicitRayStatus} from './implicit-ray-status.js?v=d85021ed1ed9';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=d85021ed1ed9';
-import {focusSlope} from './finishing.js?v=d85021ed1ed9';
-import {pouchWeight} from './weave-pouch.js?v=d85021ed1ed9';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=d85021ed1ed9';
-import {INDEPENDENT_FAN_HIT_MAIN,INDEPENDENT_FAN_ACCUMULATE_MAIN,independentFanGeometry,independentFanMaterialPoint} from './implicit-fan-geometry.js?v=d85021ed1ed9';
-import {GROWTH_GLSL,GROWTH_GEOMETRY_KEYS,growthGeometryEnabled,growthFieldAt,growthNormalOffset,prepareGrowth,prepareGrowthAsync,bindGrowth,disposeGrowth} from './growth-material.js?v=d85021ed1ed9';
-import {IMPLICIT_SURFACE_UNIFORMS,IMPLICIT_SURFACE_MAIN,IMPLICIT_ACCUMULATE_MAIN} from './implicit-surface-pass.js?v=d85021ed1ed9';
-import {ImplicitHitPass,IMPLICIT_HIT_MAIN,FRACTAL_HIT_MAIN} from './implicit-hit-pass.js?v=d85021ed1ed9';
-import {hasSolidForces,solidForceSlope,solidForceMap,withSolidForces,uploadSolidForces} from './solid-forces.js?v=d85021ed1ed9';
-import {baseFormField,baseFormUniforms,BASE_FORM_GLSL,FIGURE_SCALE} from './base-forms.js?v=d85021ed1ed9';
-import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META,STRUCTURE_GLSL,hasStructure,structureMayChange,structureBounds,structureUniforms,structureWarp,structureField,loopBlend} from './structure-model.js?v=d85021ed1ed9';
-import {CELLULAR_FIELD_KEYS,CELLULAR_GLSL,CELLULAR_META,CELLULAR_PHASES,cellularBounds,cellularField,cellularMayChange,uploadCellular} from './cellular-form.js?v=d85021ed1ed9';
-import {FRACTAL_GLSL,FRACTAL_KEYS,FRACTAL_META,fractalBounds,fractalField,uploadFractal} from './fractal-form.js?v=d85021ed1ed9';
-import {META} from './model.js?v=d85021ed1ed9';
-import {hasMotionPoints,isMotionAngle,motionPointOffset,motionPointValue,pointTurns} from './motion-keyframes.js?v=d85021ed1ed9';
-import {motionPeriod} from './animation-clock.js?v=d85021ed1ed9';
+import {ImplicitRayStatus} from './implicit-ray-status.js?v=3e3ea735a644';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=3e3ea735a644';
+import {focusSlope} from './finishing.js?v=3e3ea735a644';
+import {pouchWeight} from './weave-pouch.js?v=3e3ea735a644';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=3e3ea735a644';
+import {INDEPENDENT_FAN_HIT_MAIN,INDEPENDENT_FAN_ACCUMULATE_MAIN,independentFanGeometry,independentFanMaterialPoint} from './implicit-fan-geometry.js?v=3e3ea735a644';
+import {GROWTH_GLSL,GROWTH_GEOMETRY_KEYS,growthGeometryEnabled,growthFieldAt,growthNormalOffset,prepareGrowth,prepareGrowthAsync,bindGrowth,disposeGrowth} from './growth-material.js?v=3e3ea735a644';
+import {IMPLICIT_SURFACE_UNIFORMS,IMPLICIT_SURFACE_MAIN,IMPLICIT_ACCUMULATE_MAIN} from './implicit-surface-pass.js?v=3e3ea735a644';
+import {ImplicitHitPass,IMPLICIT_HIT_MAIN,FRACTAL_HIT_MAIN} from './implicit-hit-pass.js?v=3e3ea735a644';
+import {hasSolidForces,solidForceSlope,solidForceMap,withSolidForces,uploadSolidForces} from './solid-forces.js?v=3e3ea735a644';
+import {baseFormField,baseFormUniforms,BASE_FORM_GLSL,FIGURE_SCALE} from './base-forms.js?v=3e3ea735a644';
+import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META,STRUCTURE_GLSL,hasStructure,structureMayChange,structureBounds,structureUniforms,structureWarp,structureField,loopBlend} from './structure-model.js?v=3e3ea735a644';
+import {CELLULAR_FIELD_KEYS,CELLULAR_GLSL,CELLULAR_META,CELLULAR_PHASES,cellularBounds,cellularField,cellularMayChange,uploadCellular} from './cellular-form.js?v=3e3ea735a644';
+import {FRACTAL_GLSL,FRACTAL_KEYS,FRACTAL_META,fractalBounds,fractalField,uploadFractal} from './fractal-form.js?v=3e3ea735a644';
+import {META} from './model.js?v=3e3ea735a644';
+import {hasMotionPoints,isMotionAngle,LIGHT_PULSE_RANGE,motionPointOffset,motionPointValue,pointTurns} from './motion-keyframes.js?v=3e3ea735a644';
+import {motionPeriod} from './animation-clock.js?v=3e3ea735a644';
 // This module is intentionally self-contained: exported HTML wallpapers run offline.
 // Shared procedural coating; reuses Prisma's spectral thin-film reflection below.
 // Periodic 3D domain warp changes optical thickness, never screen-space pigment.
@@ -71,7 +71,7 @@ export function motionClock(t,phase,source){
  const shift=(t.pacePhase||0)*Math.PI/180;u+=(t.pace||0)*(Math.sin(TAU*u-shift)+Math.sin(shift))/TAU;
  return (whole+u)*TAU*(t.direction||1);
 }
-function motionWave(t,phase,source){const a=motionClock(t,phase,source);const x=Math.sin(a);return t.curve==='triangle'?2/Math.PI*Math.asin(x):t.curve==='soft'?x*Math.abs(x):x}
+export function motionWave(t,phase,source){const a=motionClock(t,phase,source);const x=Math.sin(a);return t.curve==='triangle'?2/Math.PI*Math.asin(x):t.curve==='soft'?x*Math.abs(x):x}
 // Inter-root contact branches are stable for material flow and rigid transforms.
 // Keep independent path tracks saved, but suspend them until contacts are off.
 export function rootMotionSuspended(s,key){return (s.petalCollision||0)>0&&key.startsWith('petal')&&key!=='petalFlowPhase';}
@@ -118,7 +118,8 @@ export function sampleFrame(source,phase=0){
    else if(orbit.axis==='z')[l.x,l.y]=[l.x*cs-l.y*sn,l.x*sn+l.y*cs];
    else [l.x,l.z]=[l.x*cs-l.z*sn,l.x*sn+l.z*cs];
   }
-  if(l.pulse?.enabled)l.power=Math.max(0,l.power*(1+motionWave(l.pulse,phase,source)*l.pulse.amplitude*(source.motion??.3)/.3));
+  if(hasMotionPoints(l.pulse))l.power=motionPointValue('pulse',l.power,motionPointOffset(l.pulse.points,pointTurns(l.pulse,source,phase/TAU)),LIGHT_PULSE_RANGE);
+  else if(l.pulse?.enabled)l.power=Math.max(0,l.power*(1+motionWave(l.pulse,phase,source)*l.pulse.amplitude*(source.motion??.3)/.3));
  }
  if(growthGeometryEnabled(source))s._growthPhase=((phase%TAU)+TAU)%TAU;
  if(source.environmentRotate)s.environmentAngle=(source.environmentAngle||0)+phase*180/Math.PI*motionCycles(source.environmentCycles,source);

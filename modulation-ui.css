@@ -1,0 +1,73 @@
+.mod-oscillator,.mod-sequence {
+  --mod-line:#92cbd3;
+  --mod-grid:#34404a;
+  display:grid;
+  gap:.55rem;
+  margin:.9rem 0;
+  padding:.75rem;
+  color:#e4ebee;
+  background:#141a20;
+  border:1px solid #39444f;
+  border-radius:8px;
+}
+.mod-sequence { --mod-line:#bada95 }
+.mod-heading,.mod-legend,.mod-value,.mod-count,.mod-shapes { display:flex;align-items:center;gap:.45rem }
+.mod-heading,.mod-legend,.mod-value { justify-content:space-between }
+.mod-heading strong { font-size:.86rem }
+.mod-readout,.mod-legend { font-size:.72rem;color:#c0cbd2;font-variant-numeric:tabular-nums }
+.mod-frame,.mod-steps { position:relative;overflow:hidden;border:1px solid #3a464e;background:#101419;border-radius:4px }
+.mod-frame svg { display:block;width:100%;height:90px }
+.mod-grid,.mod-baseline { stroke:var(--mod-grid);stroke-width:1;vector-effect:non-scaling-stroke }
+.mod-baseline { stroke:#64727c;stroke-dasharray:3 4 }
+.mod-wave { stroke:var(--mod-line);fill:none;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round }
+.mod-position { stroke:#f5c984;stroke-width:1.5;vector-effect:non-scaling-stroke }
+.mod-ymax,.mod-ymin { position:absolute;left:4px;padding:0 3px;border-radius:2px;background:#101419dd;color:#aab8c3;font:10px/1.3 ui-monospace,monospace }
+.mod-ymax { top:3px }.mod-ymin { bottom:3px }
+.mod-oscillator input.mod-seek {
+  position:absolute;inset:0;width:100%;height:100%;min-height:0;
+  opacity:0;cursor:ew-resize;margin:0;
+}
+.mod-frame:focus-within,.mod-step:focus-visible { outline:2px solid #d5eead;outline-offset:-2px }
+.mod-shapes { gap:3px;flex-wrap:wrap }
+.mod-shapes .mod-shape {
+  display:flex;align-items:center;justify-content:center;flex:1;gap:.3rem;
+  min-height:32px;padding:4px 5px;background:#1e282f;color:#c0cbd0;border:1px solid #3c4850;border-radius:5px;font-size:.73rem;
+}
+.mod-shapes .mod-shape[aria-pressed=true] { color:#bfe9eb;background:#22383a;border-color:#759a9b }
+.mod-shape svg { width:27px;height:12px;flex:none }
+.mod-shape path { fill:none;stroke:currentColor;stroke-width:1.75 }
+.mod-count,.mod-value { color:#c0cbd2;font-size:.8rem }
+.mod-count select,.mod-value input { width:5rem;min-height:32px;padding:.2rem .4rem;font-variant-numeric:tabular-nums }
+.mod-steps {
+  --step-count:8;
+  display:grid;grid-template-columns:repeat(var(--step-count),minmax(0,1fr));gap:1px;
+  height:105px;touch-action:none;user-select:none;
+}
+.mod-steps::after { content:'';position:absolute;pointer-events:none;left:0;right:0;bottom:var(--step-base);border-top:1px dashed #77828b }
+.mod-steps button.mod-step {
+  position:relative;overflow:hidden;min-width:0;width:100%;height:100%;
+  margin:0;padding:0;border:0;border-radius:0;background:#1b222a;cursor:crosshair;
+}
+.mod-steps .mod-step:nth-child(8n+1),.mod-steps .mod-step:nth-child(8n+2),.mod-steps .mod-step:nth-child(8n+3),.mod-steps .mod-step:nth-child(8n+4) { background:#252e34 }
+.mod-steps .mod-step.selected-step { box-shadow:inset 0 0 0 1px #91a1ac }
+.mod-steps .mod-step.playing-step { border-top:3px solid #f5c984 }
+.mod-step-bar { display:block;position:absolute;left:2px;right:2px;bottom:var(--step-bottom);height:var(--step-height);background:var(--mod-line);border-radius:1px;pointer-events:none }
+.mod-step.below .mod-step-bar { background:#83aebc }
+.mod-sequence .help { margin:0 }
+.finish-order-list .finish-look {
+  display:block;width:42px;height:30px;flex:none;overflow:hidden;border-radius:3px;
+  background:#15191e url('presets/effect-swatches.webp') no-repeat center;
+  background-size:100% 1000%;background-position-y:var(--look-position);
+}
+.finish-order-list .finish-order-name { display:flex;align-items:center;justify-content:flex-start;gap:8px }
+.finish-filter-label { display:grid;min-width:0;gap:3px }
+.finish-filter-mix {
+  display:block;position:relative;width:min(78px,100%);height:2px;background:#374048;border-radius:2px;
+}
+.finish-filter-mix::before { content:'';display:block;width:var(--mix);height:100%;background:#697783 }
+.is-on .finish-filter-mix::before { background:#badb96 }
+.finish-order-list .finish-order-index { font-variant-numeric:tabular-nums }
+@media(max-width:700px) {
+  .mod-shapes .mod-shape,.mod-count select,.mod-value input { min-height:40px }
+  .finish-order-list .finish-look { width:40px;height:29px }
+}

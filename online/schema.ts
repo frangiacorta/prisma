@@ -1,4 +1,4 @@
-import {sqliteTable,text,integer,primaryKey} from 'drizzle-orm/sqlite-core';
+import {sqliteTable,text,integer,blob,primaryKey} from 'drizzle-orm/sqlite-core';
 export const sessions=sqliteTable('director_sessions',{
  id:text('id').primaryKey(),owner:text('owner').notNull(),expires:integer('expires').notNull(),
  attempts:integer('attempts').notNull().default(0),limit:integer('limit_count').notNull(),
@@ -9,3 +9,7 @@ export const sessions=sqliteTable('director_sessions',{
 export const days=sqliteTable('director_days',{
  owner:text('owner').notNull(),day:text('day').notNull(),attempts:integer('attempts').notNull().default(0),lease:integer('lease').notNull().default(0),leaseOwner:text('lease_owner').notNull().default(''),
 },t=>[primaryKey({columns:[t.owner,t.day]})]);
+export const savedPresets=sqliteTable('saved_presets',{
+ owner:text('owner').notNull(),id:text('id').notNull(),revision:integer('revision').notNull(),
+ operation:text('operation').notNull(),payload:blob('payload'),
+},table=>[primaryKey({columns:[table.owner,table.id]})]);

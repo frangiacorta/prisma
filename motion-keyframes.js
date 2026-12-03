@@ -1,14 +1,9 @@
-import {motionPeriod} from './animation-clock.js?v=d85021ed1ed9';
+import {motionPeriod} from './animation-clock.js?v=3e3ea735a644';
 
 export const MAX_MOTION_POINTS = 128;
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const wrap = (value, period) => value - Math.floor((value + period/2)/period)*period;
-const parameters = new Set(['scale','positionX','positionY','rotateX','rotateY','rotateZ','stretchX','stretchY','stretchZ',
- 'sceneGrains','grainDispersal','cellMorph','cellPearl','cellFilm','cellColorSpread','fiberPile','fiberLength','fiberGrowth','lightWrap','pSelfShadow',
- 'pSoftness','finishRgbMix','dispersion','pBreath','pSignal','pPropagation','pOpening','pThickness','pFill','twist','pTravel','pVortex','pReentry','exposure','saturation','iridescence','transparency','roughness','focusBlur','focusDepth','focusTilt',
- 'structWeaveBranching','structWeaveNodes','structWeaveMembrane','structWeaveFinesse','structWeaveGrowth','structWeaveReach','structWeaveRelease','structWeaveCup',
- 'structWeaveCradle','structWeaveFlex','structWeaveSlope','structWeaveArch','structWeavePitch','structWeaveRootBend','structWeaveTipBend','structWeaveRearX','structWeaveRearY','structWeaveFront','structWeaveTension','structWeaveHierarchy','structWeaveSpread','structWeaveAlignment','structWeaveCupLight','structWeaveCupSize','structWeaveFlare','structDelay','structFlowPhase']);
 
 export const MOTION_SEGMENTS = [
  ['auto','Fluida'],['linear','Retta'],['ease','Curva'],['smooth','Curva a S'],['hold','Mantieni']
@@ -23,7 +18,8 @@ export function pointTurns(track,state,motionTurns){
 }
 
 export const LIGHT_ORBIT_RANGE = ['Angolo dell’orbita',-180,180,1];
-export const supportsMotionPoints = key => parameters.has(key) || key === 'orbit' || key === 'veilAmount' || key.startsWith('pVeil');
+export const LIGHT_PULSE_RANGE = ['Intensità della luce',0,6,.01];
+export const motionParameterRange = (key,meta) => key==='orbit'?LIGHT_ORBIT_RANGE:key==='pulse'?LIGHT_PULSE_RANGE:meta[key];
 export const isMotionAngle = key => ['rotateX','rotateY','rotateZ','orbit'].includes(key);
 
 export function motionPointValue(key, base, offset, range) {

@@ -1,8 +1,8 @@
-import {structureSupport} from './structure-support.js?v=d85021ed1ed9';
-import {controlCondition,conditionActivation} from './control-help.js?v=d85021ed1ed9';
-import {grainMix,hasGrainLayer} from './body-layers.js?v=d85021ed1ed9';
-import {syncMaterialControl} from './studio-model.js?v=d85021ed1ed9';
-import {hasMotionPoints} from './motion-keyframes.js?v=d85021ed1ed9';
+import {structureSupport} from './structure-support.js?v=3e3ea735a644';
+import {controlCondition,conditionActivation} from './control-help.js?v=3e3ea735a644';
+import {grainMix,hasGrainLayer} from './body-layers.js?v=3e3ea735a644';
+import {syncMaterialControl} from './studio-model.js?v=3e3ea735a644';
+import {hasMotionPoints} from './motion-keyframes.js?v=3e3ea735a644';
 // Inspector actions are explicit state edits, recorded by the app's undo history.
 export const SHAPE_ZERO=['deform','asymmetry','twist','waves','hole','cut','roundness','taper','bendX','bendY','lobeAmount','pinch','rimRound','petalAmount','stemAmount','loopAmount','veilAmount','structWeaveCradle','structWeaveNodes','structWeaveMembrane','structShell','structFibres','structWeft','structSlices','structRadial','structLayers','structGrowth','structCurl','structFold','structBreath','structFlap','structScallop','structSpiral','structStagger','structRuffle','structTaper','filLength'];
 const PARTICLE_ZERO=['pOpening','pCloudCore','pCloudHalo','pCellAmount','pClumps','pLobeDepth','pOrganic','pWarp','pNeural','pTentacle','pOuter','pBundleAmount','pFoldDepth','pInflate','pContract','pPores','pSkinOpening'];
@@ -31,7 +31,7 @@ export function simplifyMotion(state,amount=0){
 // such as density or frequency do not falsely make an inactive effect active.
 const EFFECTS=[
  ['deform','Irregolarità'],['asymmetry','Asimmetria'],['twist','Torsione'],['bendX','Curvatura','bendY'],['taper','Rastremazione'],
- ['transparency','Trasparenza'],['thinFilm','Pellicola ottica'],['coat','Rivestimento'],['subsurface','Diffusione interna'],['lightWrap','Luce avvolgente'],['fiberPile','Peluria'],['veilAmount','Veli'],['structWeaveCradle','Ragnatela'],['structWeaveNodes','Noduli'],['structWeaveMembrane','Membrana'],['emission','Emissione'],
+ ['transparency','Trasparenza'],['cellPearl','Madreperla'],['thinFilm','Pellicola ottica'],['coat','Rivestimento'],['subsurface','Diffusione interna'],['lightWrap','Luce avvolgente'],['fiberPile','Peluria'],['veilAmount','Veli'],['structWeaveCradle','Ragnatela'],['structWeaveNodes','Noduli'],['structWeaveMembrane','Membrana'],['emission','Emissione'],
  ['pCloudCore','Concentrazione del nucleo'],['pCloudHalo','Alone'],['pCellAmount','Cellule instanziate'],['pOrganic','Deformazione delle particelle'],['pClumps','Addensamenti'],['pWarp','Distorsione delle particelle'],
  ['dynAmount','Dinamica'],['cellMorph','Cellule e spine'],['fractalAmount','Frattali 3D'],
  ['loopAmount','Curve toroidali e nodi'],['structShell','Guscio e spessore'],['structFibres','Reticolo di fibre'],['structRadial','Suddivisione radiale e strati','structSlices','structLayers'],

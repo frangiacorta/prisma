@@ -1,8 +1,22 @@
-import {FINISH_FILTERS,FINISH_ORDER,normalizeFinishOrder} from './finishing.js?v=d85021ed1ed9';
+import {FINISH_FILTERS,FINISH_ORDER,normalizeFinishOrder} from './finishing.js?v=3e3ea735a644';
 
 export function finishingOrderPanel(s){
  const order=normalizeFinishOrder(s.finishOrder);
- return `<div class="finish-order" aria-label="Ordine dei filtri"><h2>Ordine dei filtri</h2><p class="help">Dall’alto verso il basso. Trascina la maniglia oppure usa le frecce. I filtri spenti conservano il loro posto.</p><ol class="finish-order-list">${order.map((id,i)=>{const f=FINISH_FILTERS[id],on=!!s[f.enabled];return `<li data-finish-row="${id}" class="${on?'is-on':''}"><button type="button" class="finish-order-handle" data-finish-handle="${id}" aria-label="Sposta ${f.name}" title="Trascina; oppure usa Freccia su e Freccia giù">⠿</button><span class="finish-order-index" aria-hidden="true">${i+1}</span><button type="button" class="finish-order-name" data-finish-open="${id}" title="Apri i controlli di ${f.name}">${f.name}</button><button type="button" class="finish-order-toggle" data-finish-toggle="${id}" aria-pressed="${on}" aria-label="${on?'Disattiva':'Attiva'} ${f.name}">${on?'Attivo':'Spento'}</button><span class="finish-order-arrows"><button type="button" data-finish-move="${id}" data-step="-1" aria-label="Sposta ${f.name} su" ${i===0?'disabled':''}>↑</button><button type="button" data-finish-move="${id}" data-step="1" aria-label="Sposta ${f.name} giù" ${i===order.length-1?'disabled':''}>↓</button></span></li>`;}).join('')}</ol><p class="help">Base iniziale: colore, esposizione, lente e grana. Segni comprende ASCII, ricamo, punti e il loro bagliore.</p><button type="button" id="finish-order-reset" class="quiet full">Ripristina ordine iniziale</button><p id="finish-order-status" class="help" role="status" aria-live="polite"></p></div>`;
+ const rows=order.map((id,i)=>{
+  const f=FINISH_FILTERS[id],on=!!s[f.enabled],mix=Math.round(100*(s[f.mix]??1));
+  const position=100*FINISH_ORDER.indexOf(id)/(FINISH_ORDER.length-1);
+  return `<li data-finish-row="${id}" class="${on?'is-on':''}">
+   <button type="button" class="finish-order-handle" data-finish-handle="${id}" aria-label="Sposta ${f.name}" title="Trascina per riordinare">⠿</button>
+   <span class="finish-order-index" aria-hidden="true">${i+1}</span>
+   <button type="button" class="finish-order-name" data-finish-open="${id}" title="Apri i controlli di ${f.name}">
+    <span class="finish-look" aria-hidden="true" style="--look-position:${position}%"></span>
+    <span class="finish-filter-label">${f.name}<span class="finish-filter-mix" role="meter" aria-label="Mix" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${mix}" style="--mix:${mix}%"></span></span>
+   </button>
+   <button type="button" class="finish-order-toggle" data-finish-toggle="${id}" aria-pressed="${on}" aria-label="${on?'Disattiva':'Attiva'} ${f.name}">${on?'Attivo':'Spento'}</button>
+   <span class="finish-order-arrows"><button type="button" data-finish-move="${id}" data-step="-1" aria-label="Sposta ${f.name} su" ${i===0?'disabled':''}>↑</button><button type="button" data-finish-move="${id}" data-step="1" aria-label="Sposta ${f.name} giù" ${i===order.length-1?'disabled':''}>↓</button></span>
+  </li>`;
+ }).join('');
+ return `<div class="finish-order" aria-label="Ordine dei filtri"><h2>Ordine dei filtri</h2><p class="help">La scena attraversa i filtri dall’alto verso il basso. Trascina per riordinarli o tocca una miniatura per regolare l’effetto.</p><ol class="finish-order-list">${rows}</ol><button type="button" id="finish-order-reset" class="quiet full">Ripristina ordine iniziale</button><p id="finish-order-status" class="help" role="status" aria-live="polite"></p></div>`;
 }
 
 export function mountFinishingOrder({getState,remember,mark,renderControls}){
@@ -30,5 +44,20 @@ export function mountFinishingOrder({getState,remember,mark,renderControls}){
  controls.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.pointer)end(true);});
  controls.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.pointer)end(false);});
  controls.addEventListener('lostpointercapture',()=>{if(drag)end(false);});
- return {sync(){if(drag&&!drag.row.isConnected){drag=null;cancelAnimationFrame(scrollFrame);}for(const row of rows()){const f=FINISH_FILTERS[row.dataset.finishRow],on=!!getState()[f.enabled],button=row.querySelector('[data-finish-toggle]');row.classList.toggle('is-on',on);button.textContent=on?'Attivo':'Spento';button.setAttribute('aria-pressed',on);button.setAttribute('aria-label',`${on?'Disattiva':'Attiva'} ${f.name}`);}}};
+ function syncMix(row,f){
+  const meter=row.querySelector('.finish-filter-mix');
+  if(!meter)return;
+  const mix=Math.round(100*(getState()[f.mix]??1));
+  meter.style.setProperty('--mix',mix+'%');meter.setAttribute('aria-valuenow',mix);
+  meter.title='Mix '+mix+'%';
+ }
+ controls.addEventListener('input',e=>{
+  const key=e.target.dataset.param||e.target.dataset.number;
+  if(!key)return;
+  for(const row of rows()){
+   const f=FINISH_FILTERS[row.dataset.finishRow];
+   if(f.mix===key)syncMix(row,f);
+  }
+ });
+ return {sync(){if(drag&&!drag.row.isConnected){drag=null;cancelAnimationFrame(scrollFrame);}for(const row of rows()){const f=FINISH_FILTERS[row.dataset.finishRow],on=!!getState()[f.enabled],button=row.querySelector('[data-finish-toggle]');row.classList.toggle('is-on',on);syncMix(row,f);button.textContent=on?'Attivo':'Spento';button.setAttribute('aria-pressed',on);button.setAttribute('aria-label',`${on?'Disattiva':'Attiva'} ${f.name}`);}}};
 }

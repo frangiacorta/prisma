@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111419"><title>Libreria privata · Prisma</title>
+<style>
+  :root{color-scheme:dark;font:16px/1.5 system-ui;background:#111419;color:#eef2f5}
+  body{max-width:28rem;margin:10vh auto;padding:1.75rem}h1{font-size:1.55rem;font-weight:650}p{color:#c3ccd5}
+  button{font:inherit;font-weight:600;background:#cef298;color:#192313;border:0;border-radius:.45rem;padding:.65rem 1rem;cursor:pointer}
+  a{display:block;color:#cef298;margin-top:1.4rem}
+</style></head>
+<body><main><h1>Libreria privata</h1><p id="status">Collega Prisma su GitHub ai preset del tuo account. I preset salvati in questo browser verranno aggiunti alla tua libreria privata.</p>
+<button id="connect" type="button">Collega Prisma su GitHub</button><a href="/studio/index.html">Apri Prisma sul Site</a></main>
+<script type="module">import {servePresetBridge} from '/studio/preset-sync-transport.js';servePresetBridge(document.querySelector('#connect'),document.querySelector('#status'));</script></body></html>

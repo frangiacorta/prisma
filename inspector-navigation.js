@@ -1,5 +1,5 @@
-import {PANEL_GUIDES} from './workspace-layout.js?v=d85021ed1ed9';
-import {SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=d85021ed1ed9';
+import {PANEL_GUIDES} from './workspace-layout.js?v=3e3ea735a644';
+import {SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=3e3ea735a644';
 // Navigation only: the creation and its renderer are never changed here.
 export const NAV_GROUPS=[
  {id:'shape',label:'Forma',tabs:[['shape','Forma','shape']]},
@@ -23,53 +23,118 @@ export function renderNavigation(root,engine,tab,icon){
  document.getElementById('controls').setAttribute('aria-label',current.label);
  document.getElementById('panel-location').textContent=current.label;let guide=document.getElementById('panel-guide');if(!guide){guide=document.createElement('p');guide.id='panel-guide';root.after(guide);}guide.textContent=PANEL_GUIDES[tab]||'';
 }
-export function organizeSections(root,scope){
- if(scope.endsWith('/library'))return;
- // Shared tasks have the same location in both engines; engine-specific controls
- // retain their own sections instead of displacing the common workflow.
- const order=scope.endsWith('/material')?['Superficie','Peluria','Trasparenza e luce interna','Iridescenza','Rivestimento','Rilievo di superficie','Reazione-diffusione','Fibre · riflessi','Satinatura ed emissione','Scorrimento del materiale']:
-  scope.endsWith('/light')?['Ambiente','Luci','Luce selezionata','Posizione','Sorgente','Luce e ombre','Riflessi ambiente','Illuminazione','Animazione','Rotazione dei riflessi']:null;
- if(order){const sections=[...root.children].filter(e=>e.matches('details'));const rank=e=>{let name=e.querySelector(':scope > summary')?.textContent;if(/^LUCE \d+$/i.test(name))name='Luce selezionata';const i=order.indexOf(name);return i<0?order.length:i;};for(const e of sections.sort((a,b)=>rank(a)-rank(b)))root.append(e);}
- // Deep shape controls belong under their parent instead of a long flat list.
- function group(label,id,titles){
-  const nodes=[...root.children].filter(d=>titles.includes(d.querySelector(':scope > summary')?.textContent));if(!nodes.length)return;
-  const parent=document.createElement('details');parent.className='control-details';parent.id=id;
-  const summary=document.createElement('summary');summary.textContent=label;parent.append(summary);nodes[0].before(parent);parent.append(...nodes);
+// Organize the actual markup once so the inspector, search breadcrumbs and
+// disclosure memory all use the same structure, including for imported projects.
+export function organizeSections(root,tab){
+ if(tab==='library')return;
+ for(const legacy of root.querySelectorAll('section.control-section')){
+  const details=document.createElement('details'),heading=legacy.querySelector(':scope > h2');
+  details.className='control-details';details.id=legacy.id;
+  const summary=document.createElement('summary'),title=heading?.textContent||'';
+  summary.textContent=title===title.toLocaleUpperCase('it')?title.charAt(0)+title.slice(1).toLocaleLowerCase('it'):title;
+  heading?.remove();details.append(summary,...legacy.childNodes);legacy.replaceWith(details);
+ }
+ const top=()=>[...root.querySelectorAll(':scope > details')];
+ const heading=node=>node?.querySelector(':scope > summary');
+ const title=node=>heading(node)?.textContent;
+ const find=name=>top().find(node=>title(node)===name);
+ function rename(node,name){
+  const summary=heading(node);if(!summary||summary.textContent===name)return;
+  summary.dataset.searchAliases=summary.textContent;summary.textContent=name;
+ }
+ function nest(parent,names){
+  if(parent)for(const name of names){const node=find(name);if(node&&node!==parent)parent.append(node);}
+ }
+ function group(label,id,names){
+  const nodes=names.map(find).filter(Boolean);if(!nodes.length)return;
+  const parent=document.createElement('details'),summary=document.createElement('summary');
+  parent.className='control-details';parent.id=id;summary.textContent=label;
+  nodes[0].before(parent);parent.append(summary,...nodes);return parent;
+ }
+ function merge(target,extra){
+  if(!target||!extra||target===extra)return;
+  heading(extra)?.remove();target.append(...extra.childNodes);extra.remove();
+ }
+ function order(names){
+  // Keep the filter rack and any other non-section UI at the top.
+  const rank=node=>{const index=names.indexOf(title(node));return index<0?names.length:index;};
+  for(const node of top().sort((a,b)=>rank(a)-rank(b)))root.append(node);
+ }
+ if(tab==='shape'){
+  const base=find('Forma di base')||find('Corpo')||find('Modifica la forma di partenza')||find('Inquadratura');
+  if(base){base.id='shape-base';rename(base,'Forma di base');}
+  const geometry=find('Trasformazione')||find('Inquadratura');if(base&&geometry&&base!==geometry)merge(base,geometry);
+  const representation=find('Rappresentazione');
+  if(representation){representation.id='shape-representation';nest(representation,['Granelli','Integrazione con la struttura','Connessioni','Scie']);}
+  const growth=find('Appendici: petali e radici');
+  if(growth){growth.id='shape-growth';nest(growth,['Gambo']);}
+  group('Deformazioni e ritagli','shape-profile',['Deformazioni','Lobi e onde','Lobi, rami e addensamenti','Rumore multiscala','Foro','Ritaglio','Piegatura e curvatura']);
+  group('Strutture','shape-structure',['Composizione della struttura','Volume particellare','Guscio e spessore','Curve toroidali e nodi','Suddivisione radiale e strati','Veli','Dalla forma ai veli','Disposizione degli strati','Cellule e spine','Cellule di granelli','Frattali 3D']);
+  group('Fibre e ramificazioni','shape-fibres',['Reticolo di fibre','Filamenti su superficie','Appendici: petali e radici','Pelle','Rete di percorsi','Tentacoli del nucleo','Fasci esterni']);
+  order(['Forma di base','Rappresentazione','Deformazioni e ritagli','Strutture','Fibre e ramificazioni']);
+ }
+ if(tab==='material'){
+  const [film,...layers]=top().filter(d=>title(d)==='Iridescenza');
+  for(const layer of layers)merge(film,layer);
+  const surface=find('Superficie'),optics=find('Trasparenza e luce interna');
+  if(surface&&optics){
+   const rows=['transparency','fullness','thinShellMode','internalColor'].map(key=>{
+    const el=surface.querySelector(`[data-param="${key}"],[data-check="${key}"],[data-color="${key}"]`);
+    return el?.closest('.param,.check,.color-field');
+   }).filter(Boolean);
+   heading(optics).after(...rows);
+  }
+  nest(film,['Scorrimento del materiale']);
+  rename(find('Fibre · riflessi')||find('Riflessi delle fibre'),'Riflessi delle fibre');
+  const veil=find('Trasparenza degli strati');
+  if(veil){rename(veil,'Materiale dei veli');nest(veil,['Nucleo']);}
+  group('Trame e rilievi','material-texture',['Rilievo di superficie','Motivi organici']);
+  group('Fibre, veli e granelli','material-fibres',['Peluria','Riflessi delle fibre','Materiale dei veli','Volume dei granelli']);
+  nest(surface,['Satinatura ed emissione']);
+  order(['Superficie','Trasparenza e luce interna','Rivestimento','Iridescenza','Madreperla','Trame e rilievi','Fibre, veli e granelli']);
+ }
+ if(tab==='color'){
+  const palette=top().find(d=>d.querySelector('.editable-palette'));
+  if(palette){const choices=find('Palette');if(choices!==palette)merge(palette,choices);rename(palette,'Palette');palette.id='color-palette';}
+  rename(find('Colore sui veli'),'Colore dei veli');
+  group('Distribuzione del colore','color-distribution',['Fusione','Strati di colore','Onde di colore','Distribuzione sulle particelle']);
+  group('Colore per elemento','color-elements',['Colore dei filamenti','Colore dei veli','Fasce dell’anello','Nucleo scuro']);
+  order(['Palette','Distribuzione del colore','Colore per elemento','Alone']);
+ }
+ if(tab==='light'){
+  const lights=find('Luci'),selected=top().find(d=>/^luce [0-9]+$/i.test(title(d)));
+  if(lights&&selected){nest(selected,['Posizione','Sorgente','Animazione']);lights.append(selected);}
+  nest(find('Ambiente'),['Riflessi ambiente','Rotazione dei riflessi']);
+  nest(find('Luce e ombre'),['Illuminazione','Luce sui veli']);
+  order(['Luci','Ambiente','Luce e ombre']);
+ }
+ if(tab==='background'){
+  nest(find('Ombre e caustiche'),['Ombra e caustica dei granelli']);
+  group('Correzione immagine','scene-image',['Colore ed esposizione','Lente e grana']);
+  order(['Inquadratura','Messa a fuoco','Sfondo','Ombre e caustiche','Correzione immagine']);
+ }
+ if(tab==='motion'){
+  const grains=root.querySelector('[data-grain-motion-panel]');
+  nest(grains,['Interpolazione del moto','Orbite','Pulsazione','Casualità del movimento','Tentacoli in movimento','Distorsione','Ritmo e cadenze','Vincoli di distanza e flessione']);
+  group('Movimento della forma','motion-structure',['Posa','Curve toroidali e nodi','Filamenti su superficie','Impulsi sui filamenti','Radici: scorrimento','Radici: crescita','Radici: distribuzione','Reticolo di fibre','Cellule e spine','Movimento dei veli']);
+  order(['Tempo del loop','Animazioni','Movimento della forma','Movimento dei granelli','Dinamica','Movimenti pronti']);
+ }
+ if(tab==='photo'){
+  group('Colore e canali','effects-color',['Mappa tonale','Separazione dei colori']);
+  group('Campionamento e segni','effects-sampling',['Mosaico','Segni e caratteri','Linee modulate','Contorni']);
+  group('Distorsione e persistenza','effects-distortion',['Glitch','Vetro ottico','Distorsione ricorsiva','Persistenza']);
+  order(['Colore e canali','Campionamento e segni','Distorsione e persistenza','Aree','Preset filtri']);
+ }
+ if(tab==='audio'){
+  const response=root.querySelector('#audio-response-controls'),input=root.querySelector('#audio-input-controls');if(response&&input)input.after(response);
  }
  for(const button of root.querySelectorAll('button[id^="reset-"]')){
   const parent=button.closest('details')||root,footer=document.createElement('div');footer.className='section-reset';
   parent.append(footer);footer.append(button);button.classList.remove('full');
  }
- if(scope==='solid/shape'){
-  const growth=[...root.children].find(d=>d.querySelector(':scope > summary')?.textContent==='Appendici: petali e radici');
-  if(growth){growth.id='shape-growth';const stem=[...root.children].find(d=>d.querySelector(':scope > summary')?.textContent==='Gambo');if(stem)growth.append(stem);}
-  group('Costruzione','shape-structure',['Composizione della struttura','Guscio e spessore','Suddivisione radiale e strati','Piegatura e curvatura']);
-  group('Deformazioni e ritagli','shape-profile',['Deformazioni','Foro','Ritaglio','Lobi e onde']);
- }
- if(scope==='particles/shape'&&!root.querySelector('[data-particle-layer]'))group('Costruzione','particle-structure',['Lobi, rami e addensamenti','Rumore multiscala','Rete di percorsi','Tentacoli del nucleo','Fasci esterni','Deformazioni']);
- if(scope==='solid/motion'){
-  const general=[...root.children].find(d=>d.querySelector(':scope > summary')?.textContent==='Tempo');if(general)root.prepend(general);
-  group('Scena','motion-scene',['Rotazione','Posizione e dimensione','Messa a fuoco','Luci','Ambiente e pellicola']);
-  const scene=root.querySelector('#motion-scene');if(scene&&general)general.after(scene);
-  group('Struttura','motion-structure',['Posa','Animazione','Reticolo di fibre']);
-  group('Petali e radici','motion-growth',['Radici: scorrimento','Radici: crescita','Radici: distribuzione','Petali e gambo']);
- }
- if(scope==='particles/motion')group('Deformazioni','particle-motion-deform',['Pulsazione','Tentacoli in movimento','Distorsione','Ritmo e cadenze']);
- if(scope.endsWith('/color')){
-  group('Distribuzione del colore','color-distribution',['Fusione','Distribuzione sulle particelle','Strati di colore','Onde di colore']);
- }
- if(scope.endsWith('/material')){
-  const surface=[...root.children].find(d=>d.querySelector(':scope > summary')?.textContent==='Superficie');
-  if(surface){const optics=[...root.children].find(d=>d.querySelector(':scope > summary')?.textContent==='Trasparenza e luce interna');if(optics){const body=document.createElement('details');body.className='control-details';body.innerHTML='<summary>Trasparenza</summary>';for(const key of ['transparency','fullness']){const el=surface.querySelector('[data-param="'+key+'"]');if(el)body.append(el.closest('.param'));}const shell=surface.querySelector('[data-check=thinShellMode]')?.closest('label');if(shell)body.append(shell);optics.querySelector(':scope > summary')?.remove();body.append(...optics.childNodes);optics.remove();surface.append(body);}}
- }
- if(scope.endsWith('/color')){const palette=[...root.children].find(d=>d.querySelector(':scope > summary')?.textContent.startsWith('Palette'));if(palette)root.prepend(palette);}
-
- for(const d of root.querySelectorAll('details')){
-  const title=d.querySelector(':scope > summary')?.textContent,term=PROCEDURES.find(t=>(SECTION_NAMES[t.label]||t.label)===title);
-  if(term&&!d.querySelector(':scope > .procedure-help')){const p=document.createElement('p');p.className='help procedure-help';p.textContent=term.description;d.querySelector('summary').after(p);}
- }
- if(scope.endsWith('/audio')){
-  const response=root.querySelector('#audio-response-controls'),input=root.querySelector('#audio-input-controls');if(response&&input)input.after(response);
+ for(const node of root.querySelectorAll('details')){
+  const name=title(node),term=PROCEDURES.find(t=>(SECTION_NAMES[t.label]||t.label)===name);
+  if(term){const p=document.createElement('p');p.className='help procedure-help';p.textContent=term.description;heading(node).after(p);}
  }
 }
 const searchable='input:not(.number):not(.hex-input):not([type=file]):not([type=hidden]),select,button:not([data-help-text]):not(.audio-link):not([data-animate-open])';
@@ -96,11 +161,14 @@ export function mountControlSearch({getEngine,getMarkup,showTab,revealControl,pr
     if(presets)template.content.append(presets.cloneNode(true));
    }
    for(const el of template.content.querySelectorAll(searchable)){
+    // The rack mirrors controls already indexed in their editable sections.
+    // Moving a slot and toggling a slot would otherwise fill effect searches.
+    if(el.closest('[data-finish-row]'))continue;
     const selector=address(el),label=entryLabel(el);if(!selector||!label)continue;
     const ancestors=[];let d=el.closest('details,section.control-section');while(d){ancestors.unshift(d.querySelector(':scope > summary,:scope > h2')?.textContent||'');d=d.parentElement?.closest('details,section.control-section');}
-    const aliases={tone:'esposizione luminosita saturazione correzione colore fotografia',photo:'filtri effetti finitura post processing',motion:'moto animazione animare muovere movimento ritmo velocita',fields:'attrazione repulsione magneti',body:'webcam tracking mani braccia'};
+    const aliases={tone:'esposizione luminosita saturazione correzione colore fotografia',photo:'filtri effetti finitura post processing',motion:'moto animazione animare muovere movimento ritmo velocita',fields:'attrazione repulsione magneti poli interazione',body:'webcam tracking mani braccia'};
     const oldNames=PROCEDURES.filter(t=>ancestors.some(a=>a.includes(t.label)||a.includes(SECTION_NAMES[t.label]||t.label))).flatMap(t=>[t.label,...t.aliases]);
-    const parameterAliases={veilAmount:['veli','aureola','ventaglio','lamine','sfera in veli'],fiberGrowth:['peluria durante la crescita','pelo dei germogli'],fiberPile:['pelo','pelosità','cotone','lana','velluto'],fiberLength:['lunghezza peluria','fibrille'],structWeaveCradle:['ragnatele','tela','rete','fili'],structWeaveNodes:['palline','nodulo','giunzioni'],structWeaveCupSize:['grandezza delle palline'],structWeaveCupLight:['controluce','coppe illuminate'],lightWrap:['luce morbida','ombra morbida'],pSelfShadow:['ombra di contatto','ombre reciproche'],hole:['buco','foro','buca','apertura'],rotateX:['gira','giro','ruota'],rotateY:['gira','giro','ruota'],rotateZ:['gira','giro','ruota'],transparency:['trasparente','vetro','opaco'],sceneGrains:['passaggio','morph','dissolvi','particelle','superficie'],pSize:['dimensione','grandezza','ingrandisci','spessore granelli'],pNodeRatio:['dimensione dei nodi'],structWeaveBranching:['ramificazione del reticolo','rami del reticolo'],pVeilTwist:['avvolgimento'],structDelay:['ritardo','sfasamento'],pReentry:['ricircolo','membrana particellare','ripiegamento','rivoltare','cavità'],growthFeed:['Nutrimento'],growthKill:['Consumo'],growthAge:['Sviluppo della trama'],growthDepth:['Incisione / rilievo'],filPhase:['Scorrimento'],filWind:['Oscillazione delle punte'],structBreath:['Dilatazione del respiro'],structFlap:['Apertura del battito'],glow:['Diffusione alone'],emission:['Luce propria']};
+    const parameterAliases={cellPearl:['cellule madreperlacee','madreperla','riflessi perlacei'],cellFilm:['spessore madreperla'],pAttract:['attrazione','campo orbitale','poli'],pRepel:['repulsione','campo orbitale','poli'],veilAmount:['veli','aureola','ventaglio','lamine','sfera in veli'],fiberGrowth:['peluria durante la crescita','pelo dei germogli'],fiberPile:['pelo','pelosità','cotone','lana','velluto'],fiberLength:['lunghezza peluria','fibrille'],structWeaveCradle:['ragnatele','tela','rete','fili'],structWeaveNodes:['palline','nodulo','giunzioni'],structWeaveCupSize:['grandezza delle palline'],structWeaveCupLight:['controluce','coppe illuminate'],lightWrap:['luce morbida','ombra morbida'],pSelfShadow:['ombra di contatto','ombre reciproche'],hole:['buco','foro','buca','apertura'],rotateX:['gira','giro','ruota'],rotateY:['gira','giro','ruota'],rotateZ:['gira','giro','ruota'],transparency:['trasparente','vetro','opaco'],sceneGrains:['passaggio','morph','dissolvi','particelle','superficie'],pSize:['dimensione','grandezza','ingrandisci','spessore granelli'],pNodeRatio:['dimensione dei nodi'],structWeaveBranching:['ramificazione del reticolo','rami del reticolo'],pVeilTwist:['avvolgimento'],structDelay:['ritardo','sfasamento'],pReentry:['ricircolo','membrana particellare','ripiegamento','rivoltare','cavità'],growthFeed:['Nutrimento'],growthKill:['Consumo'],growthAge:['Sviluppo della trama'],growthDepth:['Incisione / rilievo'],filPhase:['Scorrimento'],filWind:['Oscillazione delle punte'],structBreath:['Dilatazione del respiro'],structFlap:['Apertura del battito'],glow:['Diffusione alone'],emission:['Luce propria']};
     oldNames.push(...(parameterAliases[el.dataset.param]||[]));
     const haystack=clean([label,...ancestors,...oldNames,el.dataset.searchAliases||'',tab.label,({structure:'geometria forma',look:'materiale luce aspetto',post:'post processing filtri',interaction:'modulazione interazione'})[tab.group]||'',aliases[tab.id]||''].join(' '));
     const key=recipeKey(el);

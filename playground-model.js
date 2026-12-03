@@ -1,13 +1,13 @@
 // Project-only data: never retain devices, canvases or a nested performance.
-import {META,GROUPS} from './model.js?v=d85021ed1ed9';
-import {cloudBody,grainMix} from './body-layers.js?v=d85021ed1ed9';
-import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=d85021ed1ed9';
-import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=d85021ed1ed9';
-import {migrateFiberMaterial} from './fiber-material.js?v=d85021ed1ed9';
-import {LIGHT_META,TRACK_META,syncMaterialControl} from './studio-model.js?v=d85021ed1ed9';
-import {FORCE_META} from './particle-forces.js?v=d85021ed1ed9';
-import {PATH_META} from './particle-paths.js?v=d85021ed1ed9';
-import {normalizeFlow} from './flow-model.js?v=d85021ed1ed9';
+import {META,GROUPS} from './model.js?v=3e3ea735a644';
+import {cloudBody,grainMix} from './body-layers.js?v=3e3ea735a644';
+import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=3e3ea735a644';
+import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=3e3ea735a644';
+import {migrateFiberMaterial} from './fiber-material.js?v=3e3ea735a644';
+import {LIGHT_META,TRACK_META,syncMaterialControl} from './studio-model.js?v=3e3ea735a644';
+import {FORCE_META} from './particle-forces.js?v=3e3ea735a644';
+import {PATH_META} from './particle-paths.js?v=3e3ea735a644';
+import {normalizeFlow} from './flow-model.js?v=3e3ea735a644';
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const number=(x,f,a,b)=>Number.isFinite(x)?clamp(x,a,b):f;
 const label=(x,f='',n=80)=>typeof x==='string'?x.replace(/[\x00-\x1f<>]/g,'').slice(0,n):f;

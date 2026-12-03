@@ -1,21 +1,21 @@
-import {surfaceWebStrength} from './surface-web-model.js?v=d85021ed1ed9';
-import {migrateFiberMaterial} from './fiber-material.js?v=d85021ed1ed9';
-import {normalizeFinishPalette} from './finish-palette.js?v=d85021ed1ed9';
-import {normalizePlayground} from './playground-model.js?v=d85021ed1ed9';
-import {hasGrainLayer,normalizeBodyLayers} from './body-layers.js?v=d85021ed1ed9';
-import {integrateStructure,STRUCTURE_META} from './structure-model.js?v=d85021ed1ed9';
-import {FRACTAL_META} from './fractal-form.js?v=d85021ed1ed9';
-import {CELLULAR_META,restoreNacre} from './cellular-form.js?v=d85021ed1ed9';
-import {normalizeFinishRegions,normalizeFinishOrder,normalizeBrushStrokes} from './finishing.js?v=d85021ed1ed9';
-import {normalizeAudioClip} from './audio-recording.js?v=d85021ed1ed9';
-import {normalizeBodyTracking} from './body-tracking-model.js?v=d85021ed1ed9';
-import {hasMotionPoints,LIGHT_ORBIT_RANGE,normalizeMotionPoints,supportsMotionPoints} from './motion-keyframes.js?v=d85021ed1ed9';
-import {normalizeAudio} from './audio-model.js?v=d85021ed1ed9';
-import {PARTICLE_META,PARTICLE_VERSION,varyParticles,migrateGrainSizes} from './particle-model.js?v=d85021ed1ed9';
-import {normalizeForcePaths} from './particle-paths.js?v=d85021ed1ed9';
-import {normalizeForcePoints} from './particle-forces.js?v=d85021ed1ed9';
-import {preset,MOODS,META,GROUPS,random,randomize} from './model.js?v=d85021ed1ed9';
-import {newLight,MATERIAL_STYLES,MODERN_BASE,EXTRA_BASE,SHAPE_TRACKS,LIGHT_RIGS,TEXTURE_STYLES,ORGANIC_DETAIL_DEFAULTS,TRACK_META,syncMaterialControl} from './studio-model.js?v=d85021ed1ed9';
+import {surfaceWebStrength} from './surface-web-model.js?v=3e3ea735a644';
+import {migrateFiberMaterial} from './fiber-material.js?v=3e3ea735a644';
+import {normalizeFinishPalette} from './finish-palette.js?v=3e3ea735a644';
+import {normalizePlayground} from './playground-model.js?v=3e3ea735a644';
+import {hasGrainLayer,normalizeBodyLayers} from './body-layers.js?v=3e3ea735a644';
+import {integrateStructure,STRUCTURE_META} from './structure-model.js?v=3e3ea735a644';
+import {FRACTAL_META} from './fractal-form.js?v=3e3ea735a644';
+import {CELLULAR_META,restoreNacre} from './cellular-form.js?v=3e3ea735a644';
+import {normalizeFinishRegions,normalizeFinishOrder,normalizeBrushStrokes} from './finishing.js?v=3e3ea735a644';
+import {normalizeAudioClip} from './audio-recording.js?v=3e3ea735a644';
+import {normalizeBodyTracking} from './body-tracking-model.js?v=3e3ea735a644';
+import {hasMotionPoints,motionParameterRange,normalizeMotionPoints} from './motion-keyframes.js?v=3e3ea735a644';
+import {normalizeAudio} from './audio-model.js?v=3e3ea735a644';
+import {PARTICLE_META,PARTICLE_VERSION,varyParticles,migrateGrainSizes} from './particle-model.js?v=3e3ea735a644';
+import {normalizeForcePaths} from './particle-paths.js?v=3e3ea735a644';
+import {normalizeForcePoints} from './particle-forces.js?v=3e3ea735a644';
+import {preset,MOODS,META,GROUPS,random,randomize} from './model.js?v=3e3ea735a644';
+import {newLight,MATERIAL_STYLES,MODERN_BASE,EXTRA_BASE,SHAPE_TRACKS,LIGHT_RIGS,TEXTURE_STYLES,ORGANIC_DETAIL_DEFAULTS,TRACK_META,syncMaterialControl} from './studio-model.js?v=3e3ea735a644';
 
 export function setFullness(s,value){s.fullness=value;syncMaterialControl(s,'fullness');}
 export function upgrade(s){if((s.renderVersion||1)<2){Object.assign(s,MODERN_BASE,{fullness:1-(s.hollow||0)*(1-(s.wallThickness??.08))});}return s;}
@@ -161,13 +161,13 @@ export function normalizeCreation(raw){
    if(/^#[0-9a-f]{6}$/i.test(l.color))v.color=l.color;
    if(['circle','bar','spot','diffuser','grid','ring','orb'].includes(l.type))v.type=l.type;
    v.enabled=l.enabled!==false;v.visible=l.visible===true;
-   for(const key of ['orbit','pulse'])if(l[key])v[key]=safeTrack(v[key],l[key],s.perfectLoop,key==='orbit'?LIGHT_ORBIT_RANGE:null);
+   for(const key of ['orbit','pulse'])if(l[key])v[key]=safeTrack(v[key],l[key],s.perfectLoop,motionParameterRange(key,META));
    return v;
   });
   if(s.pShadowLight>=0&&!used.has(s.pShadowLight))s.pShadowLight=-1;
  }
  for(const k of Object.keys(s.motions))if(raw.motions?.[k]){
-  s.motions[k]=safeTrack(s.motions[k],raw.motions[k],s.perfectLoop,supportsMotionPoints(k)?META[k]:null);
+  s.motions[k]=safeTrack(s.motions[k],raw.motions[k],s.perfectLoop,META[k]);
  }
  restoreNacre(s,raw);
  for(const k of ['internalColor','sssColor'])if(!/^#[0-9a-f]{6}$/i.test(s[k]||''))s[k]=k==='internalColor'?'#e6f5ff':'#ffc49b';

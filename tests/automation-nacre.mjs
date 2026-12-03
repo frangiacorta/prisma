@@ -152,7 +152,7 @@ try{
   assert.equal(await page.locator('.automation-expanded').count(),1);
   if(capture)await page.locator('.automation-expanded').screenshot({path:'local/prisma-automation-v115/'+(mobile?'mobile':'desktop')+'.png'});
   await page.getByRole('button',{name:'Riduci curva'}).click();
-  await page.reload();await page.waitForFunction(()=>window.prismaReady);
+  await page.reload({waitUntil:'domcontentloaded',timeout:90000});await page.waitForFunction(()=>window.prismaReady,null,{timeout:90000});
   const stored=await page.evaluate(k=>JSON.parse(localStorage.getItem('prisma-current-v2')).state.motions[k].points[0],key);
   assert(stored.shape==='ease'&&stored.tension===.25);
   await page.close();

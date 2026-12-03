@@ -1,7 +1,7 @@
 import {
  LIGHT_ORBIT_RANGE,MAX_MOTION_POINTS,MOTION_SEGMENTS,isMotionAngle,
  motionPointOffset,motionPointValue,normalizeMotionPoints,pointCycles
-} from './motion-keyframes.js?v=d85021ed1ed9';
+} from './motion-keyframes.js?v=3e3ea735a644';
 
 const ns='http://www.w3.org/2000/svg';
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -27,8 +27,8 @@ function niceStep(span,count){
  return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*unit;
 }
 
-export function automationEditor(key,track,range,api){
- const state=api.getState(),base=key==='orbit'?0:(state[key]??0),angular=isMotionAngle(key);
+export function automationEditor(key,track,range,api,baseValue){
+ const state=api.getState(),base=baseValue??(key==='orbit'?0:(state[key]??0)),angular=isMotionAngle(key);
  range=key==='orbit'?LIGHT_ORBIT_RANGE:range;
  let viewWidth=420;
  const bounds={left:45,right:405,top:21,bottom:272,axis:301};

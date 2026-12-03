@@ -1,0 +1,237 @@
+import {animationPhase} from './animation-clock.js?v=3e3ea735a644';
+import {META} from './model.js?v=3e3ea735a644';
+import {motionParameterRange, motionPointOffset, motionPointValue, pointCycles, pointTurns} from './motion-keyframes.js?v=3e3ea735a644';
+import {motionClock, motionWave, sampleFrame} from './solid-renderer.js?v=3e3ea735a644';
+
+const TAU=Math.PI*2;
+const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
+const fmt=value=>value.toLocaleString('it-IT',{maximumFractionDigits:value!==0&&Math.abs(value)<.01?5:3});
+const stepCounts=[4,8,16,32];
+const ns='http://www.w3.org/2000/svg';
+function element(kind,cls='',label=''){
+ const node=document.createElement(kind);
+ if(cls)node.className=cls;
+ if(label)node.textContent=label;
+ if(kind==='button')node.type='button';
+ return node;
+}
+function svgElement(kind,attributes){
+ const node=document.createElementNS(ns,kind);
+ for(const [key,value] of Object.entries(attributes))node.setAttribute(key,value);
+ return node;
+}
+export function trackSampler(state,path){
+ const [group,id,field]=path.split('.');
+ const light=group==='lights'?state.lights?.find(item=>String(item.id)===id):null;
+ const key=light?field:id,original=light?light[key]:state.motions?.[key];
+ if(!original||!(light||META[key]))return null;
+ const track=original.enabled?original:{...original,enabled:true};
+ const base=light?(key==='pulse'?light.power:0):state[key]??0;
+ const range=motionParameterRange(key,META);
+ // Use only this channel. Sampling long presets must not evaluate their other
+ // tracks, surface dynamics or project data to draw a tiny line.
+ const source={duration:state.duration,speed:state.speed,keepMotionSpeed:state.keepMotionSpeed,
+  motionPeriod:state.motionPeriod,perfectLoop:state.perfectLoop,motion:state.motion,engine:state.engine,
+  petalCollision:state.petalCollision,motions:light?{}:{[key]:track},[key]:base};
+ const valueAt=fraction=>{
+  const phase=animationPhase(source,fraction*TAU);
+  if(!light)return sampleFrame(source,phase)[key];
+  if(key==='pulse')return track.mode==='points'&&track.points?.length>1?motionPointValue(key,base,motionPointOffset(track.points,pointTurns(track,source,phase/TAU)),range):Math.max(0,base*(1+motionWave(track,phase,source)*track.amplitude*(source.motion??.3)/.3));
+  if(track.mode==='points'&&track.points?.length>1)return motionPointOffset(track.points,pointTurns(track,source,phase/TAU),true);
+  if(track.mode==='cycle')return motionClock(track,phase,source)*360/TAU;
+  return motionWave(track,phase,source)*track.amplitude*(source.motion??.3)/.3;
+ };
+ // Insert true corners into timeline miniatures. Even a very short held step
+ // should have a vertical edge instead of the slope of a sampled polyline.
+ const times=[];
+ if(track.mode==='points'&&track.points?.length>1){
+  const cycles=pointCycles(track,state);
+  if(cycles*track.points.length<=1024){
+   for(let repeat=0;repeat<Math.ceil(cycles);repeat++){
+    for(let i=0;i<track.points.length;i++){
+     const t=(repeat+track.points[i].at)/cycles;
+     if(t<=0||t>=1)continue;
+     times.push(t);
+     if(track.points[(i+track.points.length-1)%track.points.length].shape==='hold')times.push(t-1e-8);
+    }
+   }
+  }
+ }
+ return {valueAt,base,range,label:range[0],times};
+}
+
+export function tracePath(sampler,{width,height,samples=96,min,max}){
+ // The right edge is the instant before wrap. The first point of the next
+ // loop is implicit; drawing it would add a false return on a rotation.
+ const regular=Array.from({length:samples+1},(_,i)=>Math.min(i/samples,1-1e-8));
+ const times=sampler.times?.length?[...new Set([...regular,...sampler.times])].sort((a,b)=>a-b):regular;
+ const values=times.map(sampler.valueAt);
+ const lo=Math.min(sampler.base,...values),hi=Math.max(sampler.base,...values);
+ const pad=Math.max((hi-lo)*.085,(sampler.range[2]-sampler.range[1])*.016,.00001);
+ min??=lo-pad;max??=hi+pad;
+ const d=values.map((v,i)=>(i?'L':'M')+(times[i]*width).toFixed(2)+' '+(height*(1-(v-min)/(max-min))).toFixed(2)).join(' ');
+ return {d,min,max};
+}
+
+export function sequenceLength(track){
+ if(track.mode!=='points'||track.clock!=='loop'||!stepCounts.includes(track.points?.length))return 0;
+ const n=track.points.length;
+ return track.points.every((p,i)=>p.shape==='hold'&&Math.abs(p.at-i/n)<.000001)?n:0;
+}
+export function sequencePoints(state,path,count){
+ if(!stepCounts.includes(count))throw new RangeError('Numero di passi non valido');
+ const sampler=trackSampler(state,path),key=path.split('.').at(-1);
+ return Array.from({length:count},(_,i)=>{
+  const at=i/count,value=sampler.valueAt(at);
+  const offset=motionPointValue(key,sampler.base,value-sampler.base,sampler.range)-sampler.base;
+  return {at,offset,shape:'hold'};
+ });
+}
+
+export function oscillatorView(path,api){
+ const box=element('section','mod-oscillator'),heading=element('div','mod-heading');
+ const current=element('output','mod-readout'),name=element('strong');
+ const graph=svgElement('svg',{viewBox:'0 0 360 110',preserveAspectRatio:'none','aria-hidden':'true'});
+ const baseline=svgElement('line',{class:'mod-baseline',x1:0,x2:360});
+ const curve=svgElement('path',{class:'mod-wave'});
+ const cursor=svgElement('line',{class:'mod-position',y1:0,y2:110});
+ for(let i=1;i<8;i++)graph.append(svgElement('line',{class:'mod-grid',x1:45*i,x2:45*i,y1:0,y2:110}));
+ graph.append(baseline,curve,cursor);
+ const frame=element('div','mod-frame'),legend=element('div','mod-legend');
+ const ymax=element('span','mod-ymax'),ymin=element('span','mod-ymin');
+ const start=element('span'),end=element('span');
+ const seek=element('input','mod-seek');
+ seek.type='range';seek.min=0;seek.max=10000;seek.step=1;seek.setAttribute('aria-label','Scorri la forma d’onda');
+ seek.oninput=()=>{api.setPlaying(false);api.seekLoop(Number(seek.value)/10000);};
+ seek.onchange=e=>e.stopPropagation();
+ heading.append(name,current);legend.append(start,end);frame.append(graph,ymax,ymin,seek);box.append(heading,frame,legend);
+ const shapes=element('div','mod-shapes');
+ let sampler,graphData,seconds;
+ function playhead(){
+  const f=api.getLoopPosition(),x=f*360;
+  cursor.setAttribute('x1',x);cursor.setAttribute('x2',x);
+  current.textContent=fmt(f*seconds)+' s · '+fmt(sampler.valueAt(api.getTimelineTurns()));
+  if(document.activeElement!==seek)seek.value=Math.round(f*10000);
+ }
+ function refresh(){
+  const s=api.getState();sampler=trackSampler(s,path);
+  const track=path.startsWith('motions.')?s.motions[path.split('.')[1]]:s.lights.find(l=>String(l.id)===path.split('.')[1])[path.split('.')[2]];
+  seconds=s.duration/s.speed;name.textContent=track.mode==='cycle'?'Scorrimento continuo':'Oscillatore LFO';
+  graphData=tracePath(sampler,{width:360,height:110,samples:256});
+  curve.setAttribute('d',graphData.d);
+  ymax.textContent=fmt(graphData.max);ymin.textContent=fmt(graphData.min);
+  const y=110*(1-(sampler.base-graphData.min)/(graphData.max-graphData.min));
+  baseline.setAttribute('y1',y);baseline.setAttribute('y2',y);
+  start.textContent='0 s';end.textContent=fmt(seconds)+' s';
+  for(const b of shapes.children)b.setAttribute('aria-pressed',String(track.curve===b.value));
+  playhead();
+ }
+ const state=api.getState(),parts=path.split('.'),target=parts[0]==='motions'?state.motions[parts[1]]:state.lights.find(l=>String(l.id)===parts[1])[parts[2]];
+ if(target.mode!=='cycle'){
+  for(const [curve,label] of [['sine','Seno'],['triangle','Triangolo'],['soft','Morbida']]){
+   const b=element('button','mod-shape'),wave=svgElement('svg',{viewBox:'0 0 40 14','aria-hidden':'true'});
+   const contour=Array.from({length:41},(_,i)=>(i?'L':'M')+i+' '+(7-6*motionWave({curve,cycles:1},i/40*TAU,state)).toFixed(2)).join(' ');
+   wave.append(svgElement('path',{d:contour}));b.append(wave,element('span','',label));
+   b.value=curve;b.onclick=()=>{
+    if(target.curve===curve)return;
+    api.remember(undefined,'Forma dell’oscillatore');target.curve=curve;api.mark();refresh();
+   };
+   shapes.append(b);
+  }
+  box.append(shapes);
+ }
+ refresh();return {box,playhead,refresh,dispose(){}};
+}
+
+export function sequenceView(path,track,api){
+ const key=path.split('.').at(-1),box=element('section','mod-sequence');
+ const heading=element('div','mod-heading'),countLabel=element('label','mod-count','Passi'),count=element('select');
+ count.setAttribute('aria-label','Numero di passi');
+ for(const n of stepCounts){const option=element('option','',''+n);option.value=n;count.append(option);}
+ countLabel.append(count);heading.append(element('strong','','Sequenza'),countLabel);
+ const frame=element('div','mod-steps'),ruler=element('div','mod-legend');
+ const status=element('output','mod-readout'),seconds=api.getState().duration/api.getState().speed;
+ ruler.append(element('span','','0 s'),status,element('span','',fmt(seconds)+' s'));
+ const edit=element('label','mod-value'),label=element('span'),input=element('input');input.type='number';edit.append(label,input);
+ const note=element('p','help','Trascina sui passi per disegnare i valori. La linea indica il valore di base.');
+ box.append(heading,frame,ruler,edit,note);
+ const sampler=trackSampler(api.getState(),path),[,min,max,step]=sampler.range,base=sampler.base;
+ const snapped=v=>Number(clamp(min+Math.round((v-min)/step)*step,min,max).toFixed(6));
+ let selected=0,gesture=null;
+ function playhead(){
+  const f=api.getLoopPosition(),n=track.points.length,index=Math.min(n-1,Math.floor(f*n));
+  const previous=frame.querySelector('.playing-step'),now=frame.children[index];
+  if(previous!==now){previous?.classList.remove('playing-step');now?.classList.add('playing-step');}
+  status.textContent=fmt(f*seconds)+' s';
+ }
+ function paintCell(i){
+  const cell=frame.children[i],value=motionPointValue(key,base,track.points[i].offset,sampler.range);
+  const pct=(value-min)/(max-min)*100,zero=(base-min)/(max-min)*100;
+  cell.style.setProperty('--step-bottom',Math.min(pct,zero)+'%');
+  cell.style.setProperty('--step-height',Math.max(1,Math.abs(pct-zero))+'%');
+  cell.classList.toggle('below',value<base);
+  cell.setAttribute('aria-valuenow',value);cell.setAttribute('aria-valuetext',fmt(value));
+  cell.title='Passo '+(i+1)+' · '+fmt(value);
+ }
+ function select(i){
+  selected=i;
+  for(const [index,cell] of [...frame.children].entries()){cell.tabIndex=index===i?0:-1;cell.classList.toggle('selected-step',index===i);}
+  label.textContent='Valore del passo '+(i+1);input.setAttribute('aria-label',label.textContent);
+  input.value=Number((base+track.points[i].offset).toFixed(6));
+ }
+ function paint(){
+  const n=track.points.length;frame.replaceChildren();frame.style.setProperty('--step-count',n);
+  frame.style.setProperty('--step-base',(100*(base-min)/(max-min))+'%');
+  for(let i=0;i<n;i++){
+   const b=element('button','mod-step');b.setAttribute('role','slider');b.setAttribute('aria-label','Passo '+(i+1));
+   b.setAttribute('aria-valuemin',min);b.setAttribute('aria-valuemax',max);b.setAttribute('aria-orientation','vertical');
+   b.append(element('span','mod-step-bar'));frame.append(b);paintCell(i);
+  }
+  count.value=String(n);input.min=min;input.max=max;input.step=step;select(Math.min(selected,n-1));playhead();
+ }
+ function write(i,value){
+  track.points[i]={...track.points[i],offset:snapped(value)-base};paintCell(i);select(i);
+ }
+ count.onchange=e=>{
+  e.stopPropagation();
+  const points=sequencePoints(api.getState(),path,Number(count.value));
+  api.remember(undefined,'Lunghezza della sequenza');track.points=points;api.mark();paint();
+ };
+ input.onchange=e=>{
+  e.stopPropagation();
+  if(!Number.isFinite(input.valueAsNumber)){select(selected);return;}
+  api.remember(undefined,'Valore del passo');write(selected,input.valueAsNumber);api.mark();
+ };
+ function draw(e){
+  const r=frame.getBoundingClientRect(),n=track.points.length;
+  const i=clamp(Math.floor((e.clientX-r.left)/r.width*n),0,n-1),value=snapped(max-(e.clientY-r.top)/r.height*(max-min));
+  if(i===selected&&value===base+track.points[i].offset)return;
+  write(i,value);api.mark(false);
+ }
+ frame.onpointerdown=e=>{
+  if(e.button!==0||!e.isPrimary)return;
+  e.preventDefault();gesture={id:e.pointerId,before:api.getSnapshot().state,points:track.points.slice()};
+  frame.setPointerCapture(e.pointerId);draw(e);
+ };
+ frame.onpointermove=e=>{if(gesture?.id===e.pointerId)draw(e);};
+ frame.onpointerup=e=>{
+  if(gesture?.id!==e.pointerId)return;
+  const edited=gesture.points.some((p,i)=>p.offset!==track.points[i].offset);
+  if(edited){api.remember(gesture.before,'Disegna sequenza');api.mark();}
+  gesture=null;frame.releasePointerCapture(e.pointerId);frame.children[selected]?.focus({preventScroll:true});
+ };
+ frame.onlostpointercapture=()=>{if(gesture){track.points=gesture.points;gesture=null;api.mark(false);paint();}};
+ frame.onkeydown=e=>{
+  const i=[...frame.children].indexOf(e.target);if(i<0)return;
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End',' ','Enter'].includes(e.key))return;
+  e.preventDefault();e.stopPropagation();
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+   select(clamp(i+(e.key==='ArrowRight'?1:-1),0,track.points.length-1));frame.children[selected].focus();
+  }else if(e.key==='Enter'||e.key===' '){select(i);input.focus();input.select();}
+  else{
+   const v=e.key==='Home'?min:e.key==='End'?max:base+track.points[i].offset+(e.key==='ArrowUp'?1:-1)*step*(e.shiftKey?10:1);
+   api.remember(undefined,'Valore del passo');write(i,v);api.mark();
+  }
+ };
+ paint();return {box,playhead,dispose(){}};
+}

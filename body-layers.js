@@ -1,9 +1,9 @@
-import {FIGURE_SCALE} from './base-forms.js?v=d85021ed1ed9';
-import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META} from './structure-model.js?v=d85021ed1ed9';
-import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META} from './cellular-form.js?v=d85021ed1ed9';
-import {FRACTAL_DEFAULTS,FRACTAL_META} from './fractal-form.js?v=d85021ed1ed9';
-import {PARTICLE_DEFAULTS,PARTICLE_META} from './particle-model.js?v=d85021ed1ed9';
-import {hasMotionPoints,normalizeMotionPoints} from './motion-keyframes.js?v=d85021ed1ed9';
+import {FIGURE_SCALE} from './base-forms.js?v=3e3ea735a644';
+import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META} from './structure-model.js?v=3e3ea735a644';
+import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META} from './cellular-form.js?v=3e3ea735a644';
+import {FRACTAL_DEFAULTS,FRACTAL_META} from './fractal-form.js?v=3e3ea735a644';
+import {PARTICLE_DEFAULTS,PARTICLE_META} from './particle-model.js?v=3e3ea735a644';
+import {hasMotionPoints,normalizeMotionPoints} from './motion-keyframes.js?v=3e3ea735a644';
 
 export const BODY_LAYER_META = {
  sceneGrains:['Superficie â†” granelli',0,1,.001],
@@ -87,7 +87,7 @@ function safeTrack(t,key){
  if(!t||typeof t!=='object'||Array.isArray(t))return null;
  const out={enabled:t.enabled===true,amplitude:clamp(Number(t.amplitude)||0,0,360),cycles:clamp(Number(t.cycles)||1,.1,8),phase:clamp(Number(t.phase)||0,0,360),direction:t.direction===-1?-1:1,curve:['sine','soft','triangle'].includes(t.curve)?t.curve:'sine',pace:clamp(Number(t.pace)||0,0,.95),pacePhase:clamp(Number(t.pacePhase)||0,0,360),hold:clamp(Number(t.hold)||0,0,.8),mode:t.mode==='cycle'?'cycle':'wave'};
  const points=normalizeMotionPoints(t.points,limits[key]);
- if(points.length>1){out.points=points;if(t.mode==='points')out.mode='points';}
+ if(points.length>1){out.points=points;if(t.mode==='points')out.mode='points';if(t.clock==='loop')out.clock='loop';}
  return out;
 }
 function capture(s){
@@ -112,7 +112,7 @@ function clearTracks(s,keys){s.motions??={};for(const k of keys)if(s.motions[k])
 function transferTrack(s,input,from,to,factor,report){
  const t=input.motions?.[from];if(!t?.enabled)return;
  const mapped={...t,amplitude:(t.amplitude||0)*factor};
- if(Array.isArray(t.points))mapped.points=normalizeMotionPoints(t.points.map(point=>({at:point?.at,offset:point?.offset*factor})),limits[to]);
+ if(Array.isArray(t.points))mapped.points=normalizeMotionPoints(t.points.map(point=>({...point,offset:point?.offset*factor})),limits[to]);
  s.motions[to]=mapped;
  report.mappedTracks.push({from,to,factor});
  const range=limits[to],amplitude=mapped.amplitude*(input.motion??.3)/.3;

@@ -1,5 +1,5 @@
-import {MAX_COLORS} from './studio-model.js?v=d85021ed1ed9';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=d85021ed1ed9';
+import {MAX_COLORS} from './studio-model.js?v=3e3ea735a644';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=3e3ea735a644';
 
 // Return only missing inputs, so applying a suggestion preserves an artist's
 // existing strengths, lights and colour choices.

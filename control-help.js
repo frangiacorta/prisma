@@ -1,12 +1,12 @@
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=d85021ed1ed9';
-import {AUDIO_HELP} from './audio-model.js?v=d85021ed1ed9';
-import {EXTRA_HELP} from './control-help-extra.js?v=d85021ed1ed9';
-import {FRACTAL_HELP} from './fractal-form.js?v=d85021ed1ed9';
-import {CELLULAR_HELP} from './cellular-form.js?v=d85021ed1ed9';
-import {grainMix,hasGrainLayer} from './body-layers.js?v=d85021ed1ed9';
-import {livingWeights} from './living-composition.js?v=d85021ed1ed9';
-import {surfaceWebWeights} from './surface-web-model.js?v=d85021ed1ed9';
-import {trailLightCompensation} from './particle-model.js?v=d85021ed1ed9';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=3e3ea735a644';
+import {AUDIO_HELP} from './audio-model.js?v=3e3ea735a644';
+import {EXTRA_HELP} from './control-help-extra.js?v=3e3ea735a644';
+import {FRACTAL_HELP} from './fractal-form.js?v=3e3ea735a644';
+import {CELLULAR_HELP} from './cellular-form.js?v=3e3ea735a644';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=3e3ea735a644';
+import {livingWeights} from './living-composition.js?v=3e3ea735a644';
+import {surfaceWebWeights} from './surface-web-model.js?v=3e3ea735a644';
+import {trailLightCompensation} from './particle-model.js?v=3e3ea735a644';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  finishPalette:'Converte il chiaroscuro della scena in una palette ordinata da scuro a chiaro. La trasparenza resta invariata.',
@@ -312,6 +312,7 @@ export function controlCondition(s,key){
  if(key==='pTrailDensity'&&trailLightCompensation(s)===1)return 'Aumenta le scie per vedere la compensazione della luce.';
  if(/^pLink[A-Z]/.test(key)&&!positive('pLinks'))return 'Aumenta Visibilità dei fili.';
  if(key==='pLinkTurns'&&!positive('pLinkSurface'))return 'Aumenta Percorso sulla distribuzione.';
+ if(cloudBody(s)&&!s.pLiving&&['pSkin','pSkinScale','pSkinThickness','pSkinFollow','pSkinOpening','pSkinOffset','pLivingBlend','pSurfaceBind','pLivingOcclusion','pInflate','pContract','pBundleDelay','pElastic','pBend','pVolumeHold','pSelfContact','pContactClearance'].includes(key))return 'Attiva la pelle in Forma → Fibre e ramificazioni → Pelle.';
  if(['pSkinScale','pSkinThickness','pSkinFollow','pSkinOpening','pSkinOffset','pPores','pPoreCount'].includes(key)&&!positive('pSkin'))return 'Aumenta la visibilità della pelle.';
  if(key==='pPoreCount'&&!positive('pPores'))return 'Aumenta i pori della pelle.';
  if(['pFoldCount','pFoldPhase'].includes(key)&&!positive('pFoldDepth'))return 'Aumenta la profondità delle pieghe.';
@@ -410,6 +411,7 @@ const conditionValues={
   'Attiva la persistenza dei fotogrammi in Filtri.':{finishFeedback:true},
   'Aumenta il riempimento per distribuire i granelli dentro il nucleo.':{pFill:.8},
   'Aumenta Visibilità dei fili.':{pLinks:.68},'Aumenta Percorso sulla distribuzione.':{pLinkSurface:.8},
+  'Attiva la pelle in Forma → Fibre e ramificazioni → Pelle.':{pLiving:2},
   'Aumenta la visibilità della pelle.':{pSkin:.75},'Aumenta i pori della pelle.':{pPores:.5},
   'Aumenta la profondità delle pieghe.':{pFoldDepth:.3},
   'Aumenta Svuotamento per vedere lo spessore del guscio.':{structShell:.76},

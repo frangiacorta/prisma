@@ -1,5 +1,4 @@
-import {organizeSections} from './inspector-navigation.js?v=d85021ed1ed9';
-import {controlHelp} from './control-help.js?v=d85021ed1ed9';
+import {controlHelp} from './control-help.js?v=3e3ea735a644';
 const STORE='prisma-interface-v2';
 let preferences={};try{preferences=JSON.parse(localStorage.getItem(STORE)||'{}')||{};}catch{}
 const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(preferences));}catch{}};
@@ -38,9 +37,6 @@ export function captureInspector(root){for(const d of root.querySelectorAll('det
 export function prepareInspector(root,scope){
  hideTip();
  root.dataset.inspectorEngine=scope.split('/')[0];
- // Legacy scene tools use sections; keep their IDs and delegate handlers intact.
- for(const section of root.querySelectorAll('section.control-section')){const d=document.createElement('details');d.className='control-details';d.id=section.id;const heading=section.querySelector(':scope > h2'),summary=document.createElement('summary');const text=heading?.textContent||'';summary.textContent=text===text.toLocaleUpperCase('it')?text.charAt(0)+text.slice(1).toLocaleLowerCase('it'):text;heading?.remove();d.append(summary,...section.childNodes);section.replaceWith(d);}
- organizeSections(root,scope);
  const nodes=[...root.querySelectorAll('details')];
  for(const [index,d] of nodes.entries()){
   const parent=d.parentElement.closest('details'),id=d.id||slug(d.querySelector(':scope > summary')?.textContent||'');
