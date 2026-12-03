@@ -1,4 +1,4 @@
-import {FinishingPass,normalizeFinishRegions} from './finishing.js?v=3e3ea735a644';
+import {FinishingPass,normalizeFinishRegions} from './finishing.js?v=1cca79b106a2';
 
 // Luminance-modulated carrier contours, evaluated from the composed frame.
 // Original shader: no code from the referenced TouchDesigner component.

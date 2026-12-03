@@ -1,6 +1,6 @@
-import {veilPanel} from './veil-panel.js?v=3e3ea735a644';
-import {livingPanel,livingComposition,livingMotion} from './living-panel.js?v=3e3ea735a644';
-import {SPRITES,COLOR_MODES} from './particle-model.js?v=3e3ea735a644';
+import {veilPanel} from './veil-panel.js?v=1cca79b106a2';
+import {livingPanel,livingComposition,livingMotion} from './living-panel.js?v=1cca79b106a2';
+import {SPRITES,COLOR_MODES} from './particle-model.js?v=1cca79b106a2';
 export function particlePanel(tab,s,h,shared,selectedLight){
  const veil=s.pLiving===4?veilPanel(tab,s,{...h,baseShapePanel:()=>particlePanel('shape',{...s,pLiving:s.pVeilSourceKind===4?0:s.pVeilSourceKind,engine:'solid'},h,shared,selectedLight)},shared,selectedLight):null;if(veil!==null)return veil;
  const {slider,section,details,colorField,check}=h;

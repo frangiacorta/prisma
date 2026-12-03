@@ -1,14 +1,18 @@
-import {Renderer} from './renderer.js?v=3e3ea735a644';
-import {FlowDirector} from './playground-flow.js?v=3e3ea735a644';
-import {PlaygroundMixer} from './playground-mixer.js?v=3e3ea735a644';
-import {normalizeCreation} from './creative-model.js?v=3e3ea735a644';
-import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=3e3ea735a644';
-import {filterOverlay,mutationBetween} from './playground-performance.js?v=3e3ea735a644';
+import {Renderer} from './renderer.js?v=1cca79b106a2';
+import {FlowDirector} from './playground-flow.js?v=1cca79b106a2';
+import {PlaygroundMixer} from './playground-mixer.js?v=1cca79b106a2';
+import {normalizeCreation} from './creative-model.js?v=1cca79b106a2';
+import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=1cca79b106a2';
+import {filterOverlay,mutationBetween} from './playground-performance.js?v=1cca79b106a2';
+import {LIVE_LFOS,lfoWave,flowModulationAllowed} from './playground-signals.js?v=1cca79b106a2';
 
 export class PlaygroundEngine{
  constructor(canvas,config,notify=()=>{}){
   this.config=config;this.notify=notify;this.mixer=new PlaygroundMixer(canvas);this.decks={A:null,B:null};this.generation={A:0,B:0};this.pending={A:false,B:false};this.closed=false;this.clock=0;this.beats=0;this.job=null;this.ratio=config.ratio||16/9;this.height=config.resolution;this.scale=1;this.workload=1;this.last=0;this.lastAdapt=0;this.stats={frames:0,fps:0,ms:0};this.flow=new FlowDirector(this);this.frame=()=>this.tick(performance.now());this.animationWindow=window;this.raf=this.animationWindow.requestAnimationFrame(this.frame);
   this.heldFx={A:{},B:{},output:{}};
+  this.outputMix=config.mix;
+  this.lfoTurns={sine:0,triangle:0};
+  this.liveLevels={A:{},B:{},output:{}};
   this.listeners=new AbortController();
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();this.notify('notice','','Ripristino dell’uscita in corso…');},{signal:this.listeners.signal});
   canvas.addEventListener('webglcontextrestored',()=>{
@@ -44,12 +48,13 @@ export class PlaygroundEngine{
   if(modulations)for(const [key,offset] of Object.entries(modulations))if(key.startsWith('fx.'+bus+'.')){
    const id=key.split('.').at(-1);levels[id]=clamp((levels[id]||0)+offset);
   }
+  this.liveLevels[bus]=levels;
   return filterOverlay(levels,this.heldFx[bus]);
  }
  nextBeat(){return this.clock+(1-this.beats%1)*60/this.config.bpm;}
  async startAudio(file,host){
   const token=this.audioRevision=(this.audioRevision||0)+1;
-  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=3e3ea735a644');
+  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=1cca79b106a2');
   if(this.closed||token!==this.audioRevision)return false;
   this.audio??=new OrbAudioInput();
   this.audio.attack=.055;this.audio.release=.2;
@@ -57,13 +62,28 @@ export class PlaygroundEngine{
   catch(error){if(this.audioRevision===token)this.stopAudio();throw error;}
  }
  stopAudio(){this.audioRevision=(this.audioRevision||0)+1;this.audio?.stop();this.audioLevels=null;}
- modulations(){
-  if(this.config.flow.enabled)return {};
+ modulations(dt=0){
+  for(const {source} of LIVE_LFOS){
+   this.lfoTurns[source]+=dt*this.config.lfos[source].rate;
+  }
+  const directed=this.config.flow.enabled||this.directed;
   const values={};
   for(const m of this.config.modulations||[]){
-   if(m.source==='off'||m.depth<=0)continue;
-   const phase=(m.source==='beat'?this.beats:this.clock*m.rate)%1, audio=m.source==='low'||m.source==='high';
-   const wave=audio?this.audioLevels?.[m.source]||0:m.source==='x'?this.config.macros[this.config.xyX].value:m.source==='y'?this.config.macros[this.config.xyY].value:m.source==='beat'?Math.exp(-phase*10):m.source==='triangle'?1-2*Math.abs(phase-.5):.5+.5*Math.sin(phase*Math.PI*2);
+   if(m.depth<=0||directed&&!flowModulationAllowed(m.target))continue;
+   const oscillator=this.config.lfos[m.source];
+   if(oscillator){
+    if(!oscillator.enabled||!oscillator.depth)continue;
+    // Keep distinct legacy per-route rates until their shared frequency is edited.
+    const turns=m.rate===oscillator.rate?this.lfoTurns[m.source]:this.clock*m.rate;
+    const amount=.5*lfoWave(m.source,turns)*oscillator.depth*m.depth;
+    if(amount)values[m.target]=(values[m.target]||0)+amount;
+    continue;
+   }
+   const audio=m.source==='low'||m.source==='high';
+   let wave;
+   if(audio)wave=this.audioLevels?.[m.source]||0;
+   else if(m.source==='beat')wave=Math.exp(-(this.beats%1)*10);
+   else wave=this.config.macros[m.source==='x'?this.config.xyX:this.config.xyY].value;
    const amount=m.depth*(wave-(audio?0:.5));
    if(amount)values[m.target]=(values[m.target]||0)+amount;
   }
@@ -71,7 +91,7 @@ export class PlaygroundEngine{
   if(seq?.enabled){
    const position=this.beats*seq.division;
    this.step=Math.floor(position)%16;
-   if(seq.steps[this.step])values[seq.target]=(values[seq.target]||0)+seq.depth*Math.exp(-(position%1)*5);
+   if(seq.steps[this.step]&&(!directed||flowModulationAllowed(seq.target)))values[seq.target]=(values[seq.target]||0)+seq.depth*Math.exp(-(position%1)*5);
   }else this.step=-1;
   return values;
  }
@@ -80,9 +100,19 @@ export class PlaygroundEngine{
   for(const [name,amount] of Object.entries(values)){
    if(!name.startsWith('macro:'))continue;
    const macro=this.config.macros[+name.slice(6)],v=clamp(macro.value+amount);
-   for(const route of macro.routes.filter(r=>r.deck===id)){
-    const entry=deck.catalog.find(x=>x.path===route.path);if(!entry)continue;
-    if(state===deck.state)state=structuredClone(state);
+   for(const route of macro.routes){
+    if(route.deck!==id)continue;
+    if(deck.catalogIndexSource!==deck.catalog){
+     deck.catalogIndex=new Map(deck.catalog.map(entry=>[entry.path,entry]));deck.catalogIndexSource=deck.catalog;
+    }
+    const entry=deck.catalogIndex.get(route.path);if(!entry)continue;
+    if(state===deck.state)state={...state};
+    // Modulation is temporary. Copy only the affected branch of a large preset.
+    let copy=state,original=deck.state;
+    for(const key of route.path.split('.').slice(0,-1)){
+     if(copy[key]===original[key])copy[key]=Array.isArray(original[key])?[...original[key]]:{...original[key]};
+     copy=copy[key];original=original[key];
+    }
     this.applyRoute(state,entry,route,v);
    }
   }
@@ -178,7 +208,7 @@ export class PlaygroundEngine{
   }
   if(this.job&&!this.job.ready){this.config.mix=transitionValue(this.job,this.clock);if(this.clock>=this.job.start+this.job.seconds){this.config.mix=this.job.to;this.job=null;this.notify('transition-end');}}
   this.audioLevels=this.audio?.read(deltaTime)||null;
-  const mods=this.modulations(),mix=clamp(this.config.mix+(mods.mix||0)),master=clamp(this.config.master+(mods.master||0));
+  const mods=this.modulations(deltaTime),mix=clamp(this.config.mix+(mods.mix||0)),master=clamp(this.config.master+(mods.master||0));
   const onAir=id=>!!this.job||(id==='A'?mix<.999:mix>.001);
   let completed=0;
   try{
@@ -192,8 +222,6 @@ export class PlaygroundEngine{
     }
     r.pollGpuTime();r.pollCompletion();
     if(d.submitted&&!r.completionSync){this.mixer.upload(id==='A'?0:1,d.canvas);d.submitted=false;d.frames++;completed++;this.notify('frame',id);}
-    const delta=this.clock-d.lastTime;d.lastTime=this.clock;
-    if(d.playing&&!this.config.freeze){d.phase+=Math.min(delta,d.state.dynAmount>0?.1:.25)*(d.state.speed||1)/Math.max(.001,d.state.duration||12)*Math.PI*2;d.dirty=true;}
     const job=d.mutation,index=id==='A'?0:1;
     if(job?.waiting?.length&&!r.completionSync){
      if(this.clock-job.requested>110){d.mutation=null;this.notify('notice',id,'Variante non pronta. La scena corrente è ancora disponibile.');}
@@ -216,8 +244,13 @@ export class PlaygroundEngine{
      else this.mutationPosition(id,t,false);
      if(x>=1){job.start=Infinity;job.fallback=false;this.mixer.variantMix[index]=1;}
     }
+    const modulated=this.modulatedDeck(id,d,mods);
+    const delta=this.clock-d.lastTime;d.lastTime=this.clock;
+    if(d.playing&&!this.config.freeze){
+     d.phase+=Math.min(delta,modulated.dynAmount>0?.1:.25)*(modulated.speed??1)/Math.max(.001,modulated.duration||12)*Math.PI*2;d.dirty=true;
+    }
     if(r.completionSync)continue;
-    const modulated=this.modulatedDeck(id,d,mods),isModulated=modulated!==d.state||Object.keys(mods).some(key=>key.startsWith('fx.'+id+'.'));
+    const isModulated=modulated!==d.state||Object.keys(mods).some(key=>key.startsWith('fx.'+id+'.'));
     if(isModulated||d.wasModulated)d.dirty=true;d.wasModulated=isModulated;
     const visible=onAir(id);
     if(!visible&&d.revision===d.drawRevision)continue;
@@ -229,6 +262,7 @@ export class PlaygroundEngine{
     if(r.draw(renderState,d.phase,w,h,opts)){d.lastDraw=this.clock;d.submitted=true;d.dirty=false;d.drawRevision=d.revision;}
    }
    const h=Math.round(this.config.resolution*this.scale);
+   this.outputMix=mix;
    this.mixer.draw({...this.config,mix,master,blackout:this.config.blackout||this.config.strobe&&this.clock%.5>=.25,impact:Math.max(0,(this.impactUntil-this.clock||0)*3)*.29,flash:Math.max(0,(this.flashUntil-this.clock||0)*3)*.65},Math.round(h*this.ratio),h,this.overlays('output',mods),this.clock,dt);this.stats.frames++;
    this.stats.ms=this.stats.ms*.95+(performance.now()-start)*.05;this.stats.fps=this.stats.fps*.95+(dt>0?Math.min(240,1/dt):60)*.05;
    if(time-this.lastAdapt>1800){

@@ -1,0 +1,312 @@
+{
+  "prismaMapping": 1,
+  "name": "Performance · tastiera e mouse",
+  "bindings": {
+    "fx.output.glitch": {
+      "input": {
+        "kind": "key",
+        "code": "Digit1"
+      },
+      "mode": "hold",
+      "invert": false,
+      "pickup": false
+    },
+    "fx.output.mosaic": {
+      "input": {
+        "kind": "key",
+        "code": "Digit2"
+      },
+      "mode": "hold",
+      "invert": false,
+      "pickup": false
+    },
+    "fx.output.rgb": {
+      "input": {
+        "kind": "key",
+        "code": "Digit3"
+      },
+      "mode": "hold",
+      "invert": false,
+      "pickup": false
+    },
+    "fx.output.feedback": {
+      "input": {
+        "kind": "key",
+        "code": "Digit4"
+      },
+      "mode": "hold",
+      "invert": false,
+      "pickup": false
+    },
+    "fx.output.glass": {
+      "input": {
+        "kind": "key",
+        "code": "Digit5"
+      },
+      "mode": "hold",
+      "invert": false,
+      "pickup": false
+    },
+    "fx.output.edge": {
+      "input": {
+        "kind": "key",
+        "code": "Digit6"
+      },
+      "mode": "hold",
+      "invert": false,
+      "pickup": false
+    },
+    "fx.output.glyph": {
+      "input": {
+        "kind": "key",
+        "code": "Digit7"
+      },
+      "mode": "hold",
+      "invert": false,
+      "pickup": false
+    },
+    "fx.output.warp": {
+      "input": {
+        "kind": "key",
+        "code": "Digit8"
+      },
+      "mode": "hold",
+      "invert": false,
+      "pickup": false
+    },
+    "fx.output.scan": {
+      "input": {
+        "kind": "key",
+        "code": "Digit9"
+      },
+      "mode": "hold",
+      "invert": false,
+      "pickup": false
+    },
+    "fx.output.palette": {
+      "input": {
+        "kind": "key",
+        "code": "Digit0"
+      },
+      "mode": "hold",
+      "invert": false,
+      "pickup": false
+    },
+    "take.A": {
+      "input": {
+        "kind": "key",
+        "code": "ArrowLeft"
+      },
+      "mode": "toggle",
+      "invert": false,
+      "pickup": false
+    },
+    "take.B": {
+      "input": {
+        "kind": "key",
+        "code": "ArrowRight"
+      },
+      "mode": "toggle",
+      "invert": false,
+      "pickup": false
+    },
+    "cut.A": {
+      "input": {
+        "kind": "key",
+        "code": "KeyA"
+      },
+      "mode": "toggle",
+      "invert": false,
+      "pickup": false
+    },
+    "cut.B": {
+      "input": {
+        "kind": "key",
+        "code": "KeyD"
+      },
+      "mode": "toggle",
+      "invert": false,
+      "pickup": false
+    },
+    "blackout": {
+      "input": {
+        "kind": "key",
+        "code": "KeyB"
+      },
+      "mode": "hold",
+      "invert": false,
+      "pickup": false
+    },
+    "freeze": {
+      "input": {
+        "kind": "key",
+        "code": "KeyZ"
+      },
+      "mode": "hold",
+      "invert": false,
+      "pickup": false
+    },
+    "impact": {
+      "input": {
+        "kind": "key",
+        "code": "KeyX"
+      },
+      "mode": "toggle",
+      "invert": false,
+      "pickup": false
+    },
+    "flash": {
+      "input": {
+        "kind": "key",
+        "code": "KeyC"
+      },
+      "mode": "toggle",
+      "invert": false,
+      "pickup": false
+    },
+    "lfo.1.enabled": {
+      "input": {
+        "kind": "key",
+        "code": "KeyQ"
+      },
+      "mode": "toggle",
+      "invert": false,
+      "pickup": false
+    },
+    "lfo.1.rate": {
+      "input": {
+        "kind": "key",
+        "code": "KeyW"
+      },
+      "mode": "step",
+      "invert": false,
+      "pickup": false
+    },
+    "lfo.1.depth": {
+      "input": {
+        "kind": "key",
+        "code": "KeyE"
+      },
+      "mode": "step",
+      "invert": false,
+      "pickup": false
+    },
+    "lfo.2.enabled": {
+      "input": {
+        "kind": "key",
+        "code": "KeyR"
+      },
+      "mode": "toggle",
+      "invert": false,
+      "pickup": false
+    },
+    "lfo.2.rate": {
+      "input": {
+        "kind": "key",
+        "code": "KeyT"
+      },
+      "mode": "step",
+      "invert": false,
+      "pickup": false
+    },
+    "lfo.2.depth": {
+      "input": {
+        "kind": "key",
+        "code": "KeyY"
+      },
+      "mode": "step",
+      "invert": false,
+      "pickup": false
+    },
+    "sequence": {
+      "input": {
+        "kind": "key",
+        "code": "KeyS"
+      },
+      "mode": "toggle",
+      "invert": false,
+      "pickup": false
+    },
+    "flow.enabled": {
+      "input": {
+        "kind": "key",
+        "code": "KeyF"
+      },
+      "mode": "toggle",
+      "invert": false,
+      "pickup": false
+    },
+    "flow.next": {
+      "input": {
+        "kind": "key",
+        "code": "KeyN"
+      },
+      "mode": "toggle",
+      "invert": false,
+      "pickup": false
+    },
+    "flow.paused": {
+      "input": {
+        "kind": "key",
+        "code": "KeyH"
+      },
+      "mode": "toggle",
+      "invert": false,
+      "pickup": false
+    },
+    "flow.mood": {
+      "input": {
+        "kind": "key",
+        "code": "KeyM"
+      },
+      "mode": "step",
+      "invert": false,
+      "pickup": false
+    },
+    "flow.colors": {
+      "input": {
+        "kind": "key",
+        "code": "KeyP"
+      },
+      "mode": "step",
+      "invert": false,
+      "pickup": false
+    },
+    "flow.speed": {
+      "input": {
+        "kind": "key",
+        "code": "KeyV"
+      },
+      "mode": "step",
+      "invert": false,
+      "pickup": false
+    },
+    "mix": {
+      "input": {
+        "kind": "pointer",
+        "control": "x"
+      },
+      "mode": "toggle",
+      "invert": false,
+      "pickup": false
+    },
+    "macro:1": {
+      "input": {
+        "kind": "pointer",
+        "control": "y"
+      },
+      "mode": "toggle",
+      "invert": false,
+      "pickup": false
+    },
+    "master": {
+      "input": {
+        "kind": "pointer",
+        "control": "wheel"
+      },
+      "mode": "toggle",
+      "invert": false,
+      "pickup": false
+    }
+  }
+}

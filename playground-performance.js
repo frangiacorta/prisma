@@ -1,6 +1,7 @@
-import {grainMix} from './body-layers.js?v=3e3ea735a644';
-import {varyCreation} from './creative-model.js?v=3e3ea735a644';
-import {LIVE_FILTERS} from './playground-model.js?v=3e3ea735a644';
+import {grainMix} from './body-layers.js?v=1cca79b106a2';
+import {varyCreation} from './creative-model.js?v=1cca79b106a2';
+import {LIVE_FILTERS} from './playground-model.js?v=1cca79b106a2';
+import {FINISH_FILTERS} from './finishing.js?v=1cca79b106a2';
 export const MUTATIONS=[['shape','Forma'],['grains','Superficie ↔ granelli'],['color','Colore'],['material','Materia'],['motion','Moto'],['all','Tutto']];
 const clamp=x=>Math.min(1,Math.max(0,x));
 export function filterOverlay(levels,held={}){
@@ -8,8 +9,8 @@ export function filterOverlay(levels,held={}){
  for(const [key] of LIVE_FILTERS){
   const amount=Math.max(levels?.[key]||0,held[key]||0);
   if(amount<=0)continue;
-  const name='finish'+key[0].toUpperCase()+key.slice(1);
-  changes[name]=true;changes[name+'Mix']=clamp(amount);
+  const filter=FINISH_FILTERS[key];
+  changes[filter.enabled]=true;changes[filter.mix]=clamp(amount);
   if(key==='glitch')Object.assign(changes,{finishGlitchAnimate:false,finishGlitchCoverage:.55,finishGlitchAmount:120});
   if(key==='feedback')Object.assign(changes,{finishFeedbackMemory:.68,finishFeedbackZoom:.025});
  }

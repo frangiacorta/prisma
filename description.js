@@ -1,8 +1,8 @@
-import {META,MOODS,GROUPS} from './model.js?v=3e3ea735a644';
-import {particleSphere} from './particle-model.js?v=3e3ea735a644';
-import {PATH_META} from './particle-paths.js?v=3e3ea735a644';
-import {newLight,MAX_LIGHTS,MAX_COLORS,LIGHT_META,LIGHT_TYPES,MATERIAL_STYLES,SHAPE_TRACKS,TRACK_META,track,TEXTURE_STYLES,syncMaterialControl} from './studio-model.js?v=3e3ea735a644';
-import {material,sculpt,motionPreset,upgrade,SCULPT_EXAMPLES,MOTION_PRESETS,textureStyle} from './creative-model.js?v=3e3ea735a644';
+import {META,MOODS,GROUPS} from './model.js?v=1cca79b106a2';
+import {particleSphere} from './particle-model.js?v=1cca79b106a2';
+import {PATH_META} from './particle-paths.js?v=1cca79b106a2';
+import {newLight,MAX_LIGHTS,MAX_COLORS,LIGHT_META,LIGHT_TYPES,MATERIAL_STYLES,SHAPE_TRACKS,TRACK_META,track,TEXTURE_STYLES,syncMaterialControl} from './studio-model.js?v=1cca79b106a2';
+import {material,sculpt,motionPreset,upgrade,SCULPT_EXAMPLES,MOTION_PRESETS,textureStyle} from './creative-model.js?v=1cca79b106a2';
 
 const normalize=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').trim();
 const isColor=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);

@@ -1,35 +1,32 @@
 // Project-only data: never retain devices, canvases or a nested performance.
-import {META,GROUPS} from './model.js?v=3e3ea735a644';
-import {cloudBody,grainMix} from './body-layers.js?v=3e3ea735a644';
-import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=3e3ea735a644';
-import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=3e3ea735a644';
-import {migrateFiberMaterial} from './fiber-material.js?v=3e3ea735a644';
-import {LIGHT_META,TRACK_META,syncMaterialControl} from './studio-model.js?v=3e3ea735a644';
-import {FORCE_META} from './particle-forces.js?v=3e3ea735a644';
-import {PATH_META} from './particle-paths.js?v=3e3ea735a644';
-import {normalizeFlow} from './flow-model.js?v=3e3ea735a644';
+import {META,GROUPS} from './model.js?v=1cca79b106a2';
+import {cloudBody,grainMix} from './body-layers.js?v=1cca79b106a2';
+import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=1cca79b106a2';
+import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=1cca79b106a2';
+import {migrateFiberMaterial} from './fiber-material.js?v=1cca79b106a2';
+import {LIGHT_META,TRACK_META,syncMaterialControl} from './studio-model.js?v=1cca79b106a2';
+import {FORCE_META} from './particle-forces.js?v=1cca79b106a2';
+import {PATH_META} from './particle-paths.js?v=1cca79b106a2';
+import {normalizeFlow} from './flow-model.js?v=1cca79b106a2';
+import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=1cca79b106a2';
+import {normalizeLfos,seedLivePatches} from './playground-signals.js?v=1cca79b106a2';
+export {normalizeBinding,bindingName} from './playground-mapping.js?v=1cca79b106a2';
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const number=(x,f,a,b)=>Number.isFinite(x)?clamp(x,a,b):f;
 const label=(x,f='',n=80)=>typeof x==='string'?x.replace(/[\x00-\x1f<>]/g,'').slice(0,n):f;
 const forbidden=new Set(['__proto__','prototype','constructor','playground']);
 const legacyLight=/^light(?:2)?(?:Angle|Height|Power|Size|Color)?$/;
 export const MOD_SOURCES=[['sine','LFO 1'],['triangle','LFO 2'],['beat','Battito'],['low','Bassi'],['high','Alti'],['x','Pad X'],['y','Pad Y']];
-export const modTarget=key=>typeof key==='string'&&/^(?:macro:[0-7]|mix|master|variant\.[AB]|fx\.(?:A|B|output)\.(?:mosaic|rgb|glitch|glyph|edge|warp|glass|feedback))$/.test(key);
+export const modTarget=key=>typeof key==='string'&&/^(?:macro:[0-7]|mix|master|variant\.[AB]|fx\.(?:A|B|output)\.(?:mosaic|rgb|glitch|glyph|edge|warp|glass|feedback|scan|palette))$/.test(key);
 export const TRANSITIONS=['fade','wipe','luma','add','iris','swirl','zoom'];
 export const LIVE_FILTERS=[
  ['mosaic','Mosaico'],['rgb','RGB'],['glitch','Glitch'],['glyph','Segni'],
- ['edge','Contorni'],['warp','Distorsione'],['glass','Rifrazione 2D'],['feedback','Eco']
+ ['edge','Contorni'],['warp','Distorsione'],['glass','Rifrazione 2D'],['feedback','Eco'],['scan','Linee modulate'],['palette','Mappa tonale']
 ];
 export const LIVE_BUSES=[['A','Scena A'],['B','Scena B'],['output','Uscita']];
 export function sceneOnly(raw){
  let count=0;const copy=(v,depth)=>{if(++count>150000||depth>14)return null;if(v===null||typeof v==='boolean'||typeof v==='string')return v;if(typeof v==='number')return Number.isFinite(v)?v:0;if(Array.isArray(v))return v.slice(0,10000).map(x=>copy(x,depth+1));if(v&&typeof v==='object'){const o={};for(const k of Object.keys(v))if(!forbidden.has(k))o[k]=copy(v[k],depth+1);return o;}return null;};return copy(raw,0)||{};
 }
-export function normalizeBinding(b){
- if(!b||typeof b!=='object')return null;
- if(b.kind==='key'&&/^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Space|BracketLeft|BracketRight)$/.test(b.code))return {kind:'key',code:b.code};
- if(['axis','button','cc','note'].includes(b.kind)&&Number.isInteger(b.index)&&b.index>=0&&b.index<128)return {kind:b.kind,index:b.index,device:label(b.device,'',180),channel:number(b.channel,0,0,15)|0};return null;
-}
-export function bindingName(b){if(!b)return 'Assegna';return b.kind==='key'?({ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Space:'Spazio'})[b.code]||b.code.replace('Key','').replace('Digit',''):({axis:'Asse',button:'Pulsante',cc:'MIDI CC',note:'MIDI nota'})[b.kind]+' '+b.index;}
 const humanName=key=>key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^finish /,'Filtro ').replace(/^p([A-Z])/,'Granelli $1');
 function route(v){return {deck:v?.deck==='B'?'B':'A',path:label(v?.path,'scale',120),min:number(v?.min,0,-1e6,1e6),max:number(v?.max,1,-1e6,1e6),from:/^#[a-f\d]{6}$/i.test(v?.from)?v.from:'#000000',to:/^#[a-f\d]{6}$/i.test(v?.to)?v.to:'#ffffff'};}
 export function normalizePlayground(raw){
@@ -52,11 +49,12 @@ export function normalizePlayground(raw){
  c.modulations=(Array.isArray(raw.modulations)?raw.modulations:[]).slice(0,252)
   .filter(m=>MOD_SOURCES.some(([source])=>m?.source===source)&&modTarget(m.target))
   .map(m=>({source:m.source,target:m.target,depth:number(m.depth,.35,0,1),rate:number(m.rate,.25,.03,4)}));
+ c.lfos=normalizeLfos(raw.lfos,c.modulations);
  const sequence=raw.sequence;
  c.sequence={enabled:sequence?.enabled===true,steps:Array.from({length:16},(_,i)=>sequence?.steps?.[i]===true),division:[1,2,4,8].includes(sequence?.division)?sequence.division:4,target:modTarget(sequence?.target)?sequence.target:'fx.output.glitch',depth:number(sequence?.depth,.65,0,1)};
  c.director={brief:typeof raw.director?.brief==='string'?raw.director.brief.slice(0,4000):'',memory:typeof raw.director?.memory==='string'?raw.director.memory.slice(0,3000):'',history:Array.isArray(raw.director?.history)?raw.director.history.slice(-8).map(h=>({at:label(h.at,'',40),observation:label(h.observation,'',1000),intent:label(h.intent,'',1000),name:label(h.name),source:label(h.source,'',20)})):[]};
  c.macros=Array.from({length:8},(_,i)=>{const v=raw.macros?.[i]||old[i]||{};return {name:label(v.name||v.label,'Macro '+(i+1),40),value:number(v.value,0,0,1),routes:(Array.isArray(v.routes)?v.routes:old[i]?[{deck:'A',path:v.param,min:v.min,max:v.max}]:[]).slice(0,16).map(route)};});
- for(const [k,v]of Object.entries(raw.bindings||{}).slice(0,400)){if(forbidden.has(k)||k.length>160)continue;const b=normalizeBinding(v?.input);if(b)c.bindings[k]={input:b,mode:['hold','toggle','step'].includes(v.mode)?v.mode:'toggle',invert:!!v.invert,pickup:v.pickup!==false};}
+ c.bindings=normalizedBindings(raw.bindings);
  // Old absolute grain sizes become ratios in the same macro, without dropping
  // its input assignment or changing the stored scene's starting appearance.
  for(const macro of c.macros)for(const r of macro.routes){
@@ -65,7 +63,6 @@ export function normalizePlayground(raw){
   if(legacy)r.path='lights.'+(legacy[1]?1:0)+'.'+legacy[2].toLowerCase();
   const next={pLargeSize:'pSizeRatio',pLinkNodeSize:'pNodeRatio'}[r.path];if(next){const base=Math.max(.08,c.decks[r.deck].state.pSize||1.1);r.path=next;r.min/=base;r.max/=base;}}
  for(const [key,b] of Object.entries(c.bindings)){
-  const previous=raw.bindings?.[key]?.range;if(Array.isArray(previous)&&previous.length===2&&previous.every(x=>Number.isFinite(x)&&Math.abs(x)<=1e6))b.range=[...previous];
   const film=/^param:([AB]):pFilm$/.exec(key),light=/^param:([AB]):light(2?)(Power|Size|Color)$/.exec(key);
   const alias=film?'param:'+film[1]+':thinFilm':light?'param:'+light[1]+':lights.'+(light[2]?1:0)+'.'+light[3].toLowerCase():null;
   if(alias){c.bindings[alias]??=b;delete c.bindings[key];continue;}
@@ -73,6 +70,7 @@ export function normalizePlayground(raw){
   const base=Math.max(.08,c.decks[match[1]].state.pSize||1.1),next=`param:${match[1]}:${match[2]==='pLargeSize'?'pSizeRatio':'pNodeRatio'}`;
   if(!c.bindings[next])c.bindings[next]={...b,range:[(match[2]==='pLargeSize'?.08:0)/base,256/base]};delete c.bindings[key];
  }
+ normalizeMapping(c,raw);
  return c;
 }
 export function defaultPlayground(snapshot){
@@ -83,7 +81,7 @@ export function defaultPlayground(snapshot){
  const seed=globalThis.crypto?.getRandomValues(new Uint32Array(1))[0]??Math.floor(Math.random()*4294967296);
  const c=normalizePlayground({flow:{seed},resolution:1080,ratio:snapshot.ratio,decks:{A:{name:snapshot.name,state:s,phase:snapshot.phase,ratio:snapshot.ratio},B:{name:snapshot.name+' · B',state:b,phase:snapshot.phase,ratio:snapshot.ratio}},macros:specs.map(([name,path,min,max])=>({name,value:clamp(((s[path]??min)-min)/(max-min)),routes:[{deck:'A',path,min,max}]}))});
  c.macros[7].value=grainMix(s);
- c.bindings['take.B']={input:{kind:'key',code:'ArrowRight'},mode:'toggle',pickup:false};c.bindings['take.A']={input:{kind:'key',code:'ArrowLeft'},mode:'toggle',pickup:false};c.bindings.blackout={input:{kind:'key',code:'KeyB'},mode:'hold',pickup:false};return c;
+ seedLivePatches(c);return c;
 }
 const enumValues={fiberTarget:Object.keys(FIBER_TARGETS),bgMode:['solid','gradient','studio','transparent'],blendMode:['normal','add','screen'],curve:['sine','triangle','smooth','linear'],mode:['wave','cycle'],axis:['x','y','z']};
 export function parameterCatalog(s){

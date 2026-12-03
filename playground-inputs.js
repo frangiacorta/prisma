@@ -1,31 +1,105 @@
-import {axisValue,catchesValue,normalizeBinding} from './playground-model.js?v=3e3ea735a644';
+import {axisValue,catchesValue,normalizeBinding} from './playground-model.js?v=1cca79b106a2';
 export class PlaygroundInputs{
- constructor(config,targets,notify=()=>{}){this.config=config;this.targets=targets;this.notify=notify;this.previous=new Map();this.picked=new Set();this.held=new Map();this.padBaseline=new Map();this.learning=null;this.closed=false;this.controller=new AbortController();const signal=this.controller.signal;
+ constructor(config,targets,notify=()=>{},surface=null){this.config=config;this.targets=targets;this.notify=notify;this.previous=new Map();this.picked=new Set();this.held=new Map();this.padBaseline=new Map();this.learning=null;this.closed=false;this.controller=new AbortController();const signal=this.controller.signal;
   window.addEventListener('keydown',e=>this.key(e,true),{capture:true,signal});window.addEventListener('keyup',e=>this.key(e,false),{capture:true,signal});window.addEventListener('blur',()=>this.release(),{signal});document.addEventListener('visibilitychange',()=>{if(document.hidden)this.release();},{signal});window.addEventListener('gamepaddisconnected',()=>{this.release();this.notify('Joystick scollegato');},{signal});this.poll=this.poll.bind(this);this.raf=requestAnimationFrame(this.poll);
+  if(surface)this.attachSurface(surface,signal);
  }
- key(e,down){if(e.code==='Escape'&&this.learning){this.learning=null;this.notify('Assegnazione annullata');return;}if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,select,textarea,[contenteditable=true]'))return;
-  const input={kind:'key',code:e.code};if(this.learning||Object.values(this.config.bindings).some(x=>x.input.kind==='key'&&x.input.code===e.code)){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)this.receive(input,down?1:0);}
+ attachSurface(surface,signal){
+  let drag=null;
+  const mapped=control=>Object.entries(this.config.bindings).some(([key,b])=>b.input.kind==='pointer'&&b.input.control===control&&this.targets(key));
+  surface.addEventListener('pointerdown',e=>{
+   if(!e.isPrimary||e.button!==0||!(mapped('x')||mapped('y')))return;
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+   surface.setPointerCapture(e.pointerId);
+  },{signal});
+  surface.addEventListener('pointermove',e=>{
+   if(drag?.id!==e.pointerId)return;
+   const box=surface.getBoundingClientRect();
+   if(!box.width||!box.height)return;
+   if(e.clientX!==drag.x)this.receive({kind:'pointer',control:'x'},Math.min(1,Math.max(0,(e.clientX-box.left)/box.width)));
+   if(e.clientY!==drag.y)this.receive({kind:'pointer',control:'y'},Math.min(1,Math.max(0,1-(e.clientY-box.top)/box.height)));
+   drag.x=e.clientX;drag.y=e.clientY;
+  },{signal});
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])surface.addEventListener(name,e=>{if(drag?.id===e.pointerId)drag=null;},{signal});
+  surface.addEventListener('wheel',e=>{
+   if(e.ctrlKey||!e.deltaY||!mapped('wheel'))return;
+   e.preventDefault();
+   const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?surface.clientHeight:1);
+   this.receive({kind:'pointer',control:'wheel'},Math.max(-.2,Math.min(.2,-pixels/1500)));
+  },{passive:false,signal});
  }
- learn(target,mode='toggle',invert=false,pickup=true){this.learning={target,mode,invert,pickup};this.padBaseline.clear();for(const p of navigator.getGamepads?.()||[])if(p)p.axes.forEach((v,i)=>this.padBaseline.set(p.id+':'+i,v));this.notify('Premi un tasto, un pulsante, muovi un asse o un controllo MIDI. Esc annulla.');}
- match(a,b){return a.kind===b.kind&&(a.kind==='key'?a.code===b.code:a.index===b.index&&(!a.device||a.device===b.device)&&(a.kind==='cc'||a.kind==='note'?a.channel===b.channel:true));}
+ key(e,down){
+  if(e.code==='Escape'&&this.learning){e.preventDefault();e.stopImmediatePropagation();this.learning=null;this.notify('Assegnazione annullata');return;}
+  const input={kind:'key',code:e.code};
+  if(!normalizeBinding(input)||e.isComposing)return;
+  if(down&&!this.learning&&(document.querySelector('dialog[open]')||e.target.closest?.('input,select,textarea,[contenteditable=true]')||e.ctrlKey||e.metaKey||e.altKey))return;
+  if(this.learning&&(e.ctrlKey||e.metaKey||e.altKey))return;
+  if(this.learning||Object.entries(this.config.bindings).some(([k,b])=>b.input.kind==='key'&&b.input.code===e.code&&(this.targets(k)||this.held.has(k)))){
+   if(down&&!this.learning&&(e.code==='Space'&&e.target.closest?.('button,summary,[role=button]')||e.code.startsWith('Arrow')&&e.target.closest?.('.pg-xy,[role=separator]')))return;
+   if(!down&&!this.learning&&!this.previous.size)return;
+   e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)this.receive(input,down?1:0);
+  }
+ }
+ learn(target,mode='toggle',invert=false,pickup=true){this.release();this.learning={target,mode,invert,pickup};this.padBaseline.clear();for(const p of navigator.getGamepads?.()||[])if(p)p.axes.forEach((v,i)=>this.padBaseline.set(p.id+':'+i,v));this.notify('Premi un tasto, un pulsante o muovi un controllo MIDI. Esc annulla.');}
+ match(a,b){return a.kind===b.kind&&(a.kind==='key'?a.code===b.code:a.kind==='pointer'?a.control===b.control:a.index===b.index&&(!a.device||a.device===b.device)&&(a.kind==='cc'||a.kind==='note'?a.channel===b.channel:true));}
+ assign(target,input,mode='toggle',invert=false,pickup=true){
+  const learned=normalizeBinding(input);if(!learned)return false;
+  this.release();this.learning=null;
+  const moved=[];
+  if(['key','pointer'].includes(learned.kind))for(const [k,b]of Object.entries(this.config.bindings))if(k!==target&&this.match(b.input,learned)){delete this.config.bindings[k];moved.push(k);}
+  const range=this.config.bindings[target]?.range;
+  this.config.bindings[target]={input:learned,mode,invert,pickup};
+  if(range)this.config.bindings[target].range=range;
+  this.notify('assigned',target,moved);
+  return true;
+ }
  receive(input,value){
   if(this.closed||document.hidden)return;
   if(this.learning&&(input.kind==='axis'||input.kind==='cc'||value>.5)){
-   const learned=normalizeBinding(input);if(!learned)return;const l=this.learning;this.config.bindings[l.target]={input:learned,mode:l.mode,invert:l.invert,pickup:l.pickup};this.learning=null;this.previous.clear();this.picked.clear();this.notify('assigned',l.target);return;
+   const l=this.learning;this.assign(l.target,input,l.mode,l.invert,l.pickup);return;
   }
   for(const [key,b]of Object.entries(this.config.bindings)){
-   if(!this.match(b.input,input))continue;const target=this.targets(key);if(!target)continue;const v=b.invert?1-value:value,old=this.previous.get(key);this.previous.set(key,v);
-   if(input.kind==='axis'||input.kind==='cc'){
+   if(!this.match(b.input,input))continue;
+   const target=this.targets(key);
+   if(!target){if(value===0)this.releaseHeld(key);continue;}
+   if(input.kind==='pointer'&&input.control==='wheel'){
+    const delta=b.invert?-value:value;
+    if(delta===0)continue;
+    if(target.kind==='action')target.set(1);
+    else target.set(Math.max(0,Math.min(1,target.get()+(target.steps>1?Math.sign(delta)/(target.steps-1):delta))));
+    continue;
+   }
+   const analog=['axis','cc','pointer'].includes(input.kind),v=analog&&b.invert?1-value:value,old=this.previous.get(key);this.previous.set(key,v);
+   if(analog){
+    if(old===v)continue;
     const current=target.get();if(b.pickup&&!this.picked.has(key)&&target.kind!=='action'){if(!catchesValue(old,v,current))continue;this.picked.add(key);}if(target.kind==='action'){if(v>.6&&(old??0)<=.6)target.set(1);}else target.set(v);
    }else{
     const down=v>.5,was=(old??0)>.5;if(down===was)continue;
-    if(b.mode==='hold'){if(down){this.held.set(key,target.get());target.set(1);}else if(this.held.has(key)){target.set(this.held.get(key));this.held.delete(key);}}
-    else if(down)target.set(target.kind==='action'?1:b.mode==='step'?(target.get()+.1>1?0:target.get()+.1):target.get()>.5?0:1);
+    if(b.mode==='hold'&&target.kind!=='action'){
+     if(down){this.held.set(key,{value:target.get(),target});target.set(b.invert?0:1);}else this.releaseHeld(key);
+    }else if(down){
+     if(target.kind==='action')target.set(1);
+     else if(b.mode==='step'){
+      const intervals=target.steps>1?target.steps-1:10;
+      const next=Math.round(target.get()*intervals)+(b.invert?-1:1);
+      target.set((next+intervals+1)%(intervals+1)/intervals);
+     }else target.set(target.get()>.5?0:1);
+    }
    }
   }
  }
  manual(key){this.picked.delete(key);this.previous.delete(key);}
- release(){for(const [key,value]of this.held)this.targets(key)?.set(value);this.held.clear();this.previous.clear();this.picked.clear();}
+ snapshot(snapshot){
+  if(!snapshot)return snapshot;
+  for(const [key,held]of this.held){
+   if(key.startsWith('fx.')){const [,bus,effect]=key.split('.');if(snapshot.liveFx?.[bus])snapshot.liveFx[bus][effect]=held.value;}
+   if(['blackout','freeze','invert','strobe'].includes(key))snapshot[key]=held.value>=.5;
+   if(key==='master')snapshot.master=held.value;
+  }
+  return snapshot;
+ }
+ releaseHeld(key){const held=this.held.get(key);if(!held)return;this.held.delete(key);held.target.set(held.value);}
+ release(){for(const key of this.held.keys())this.releaseHeld(key);this.previous.clear();this.picked.clear();}
  poll(){if(this.closed)return;this.raf=requestAnimationFrame(this.poll);if(document.hidden)return;for(const p of navigator.getGamepads?.()||[]){if(!p)continue;p.axes.forEach((v,i)=>{if(this.learning){const key=p.id+':'+i;if(!this.padBaseline.has(key))this.padBaseline.set(key,v);if(Math.abs(v-this.padBaseline.get(key))<.3)return;}this.receive({kind:'axis',index:i,device:p.id},axisValue(v));});p.buttons.forEach((b,i)=>this.receive({kind:'button',index:i,device:p.id},b.pressed?1:0));}}
  async connectMidi(){
   if(!navigator.requestMIDIAccess){this.notify('MIDI non disponibile in questo browser. Usa Chrome con HTTPS o localhost.');return false;}
