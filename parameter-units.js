@@ -1,9 +1,10 @@
-import {BOTANICAL_GROWTH_KEYS,BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=22d775812d2d';
+import {BOTANICAL_GROWTH_KEYS,BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=aacc30c43841';
 
 // The stored value is unchanged. Only controls that express a fraction of a
 // whole use the percentage conversion. A small range alone proves nothing.
 const percentages=new Set([
  'transparency','hollow','thinShell','fullness','sceneGrains','pOpacity','pTrailOpacity','pThreadOpacity',
+ 'filOpacity','botPetalOpacity','filTintAmount','botPetalTintAmount','botPetalColorVariation',
  'pTrailLength','pPause','pFill','pTrailFork','petalCoverage',...BOTANICAL_GROWTH_KEYS,'botBranching','botLeaves','botBloom',
  'finishRgbMix','finishMosaicMix','finishGlassMix','finishGlitchMix','finishWarpMix','finishScanMix',
  'finishFeedbackMix','finishEdgeMix','finishGlyphMix','finishPaletteMap'
@@ -14,7 +15,7 @@ const degrees=new Set([
  'finishRgbAngle','finishGlitchAngle','finishScanAngle','finishGlassAngle','finishFeedbackAngle',
  'finishGlyphRotation','dynWindAngle','botStemAzimuth','botBranchAzimuth','botLeafAzimuth','botFlowerAzimuth'
 ]);
-const multipliers=new Set(['speed',...BOTANICAL_SCALE_KEYS]);
+const multipliers=new Set(['speed','botPetalWidth',...BOTANICAL_SCALE_KEYS]);
 const pixels=new Set([
  'finishRgbR','finishRgbG','finishRgbB','finishCellX','finishCellY','finishGlitchAmount','finishGlitchBand',
  'finishGlitchSplit','finishGlitchWidth','finishGlyphCell','finishGlyphRadius',

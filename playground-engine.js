@@ -1,10 +1,11 @@
-import {Renderer} from './renderer.js?v=22d775812d2d';
-import {FlowDirector} from './playground-flow.js?v=22d775812d2d';
-import {PlaygroundMixer} from './playground-mixer.js?v=22d775812d2d';
-import {normalizeCreation} from './creative-model.js?v=22d775812d2d';
-import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=22d775812d2d';
-import {filterOverlay,mutationBetween} from './playground-performance.js?v=22d775812d2d';
-import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=22d775812d2d';
+import {Renderer} from './renderer.js?v=aacc30c43841';
+import {activateEditedTint} from './studio-model.js?v=aacc30c43841';
+import {FlowDirector} from './playground-flow.js?v=aacc30c43841';
+import {PlaygroundMixer} from './playground-mixer.js?v=aacc30c43841';
+import {normalizeCreation} from './creative-model.js?v=aacc30c43841';
+import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=aacc30c43841';
+import {filterOverlay,mutationBetween} from './playground-performance.js?v=aacc30c43841';
+import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=aacc30c43841';
 
 export class PlaygroundEngine{
  constructor(canvas,config,notify=()=>{}){
@@ -54,7 +55,7 @@ export class PlaygroundEngine{
  nextBeat(){return this.clock+(1-this.beats%1)*60/this.config.bpm;}
  async startAudio(file,host){
   const token=this.audioRevision=(this.audioRevision||0)+1;
-  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=22d775812d2d');
+  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=aacc30c43841');
   if(this.closed||token!==this.audioRevision)return false;
   this.audio??=new OrbAudioInput();
   this.audio.attack=.055;this.audio.release=.2;
@@ -169,7 +170,7 @@ export class PlaygroundEngine{
   finally{if(!cancelled())this.pending[id]=false;if(r&&this.decks[id]?.renderer!==r)r.dispose();}
  }
  refresh(id){const d=this.decks[id];if(!d)return;d.renderer.cancelCooperative();d.dirty=true;d.revision++;this.notify('change',id);}
- setParameter(id,path,value){const d=this.decks[id];if(!d)return false;const entry=d.catalog.find(x=>x.path===path);if(!writeParameter(d.state,entry,value))return false;if(path==='pLiving')d.catalog=parameterCatalog(d.state);this.refresh(id);return true;}
+ setParameter(id,path,value){const d=this.decks[id];if(!d)return false;const entry=d.catalog.find(x=>x.path===path);if(!writeParameter(d.state,entry,value))return false;if(entry.kind==='color')activateEditedTint(d.state,path);if(path==='pLiving')d.catalog=parameterCatalog(d.state);this.refresh(id);return true;}
  macro(index,value){
   const m=this.config.macros[index];if(!m)return;m.value=clamp(value);
   for(const route of m.routes){const d=this.decks[route.deck],e=d?.catalog.find(x=>x.path===route.path);if(e&&this.applyRoute(d.state,e,route,m.value))this.refresh(route.deck);}

@@ -1,16 +1,16 @@
 // Project-only data: never retain devices, canvases or a nested performance.
-import {META,GROUPS} from './model.js?v=22d775812d2d';
-import {cloudBody,grainMix} from './body-layers.js?v=22d775812d2d';
-import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=22d775812d2d';
-import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=22d775812d2d';
-import {migrateFiberMaterial} from './fiber-material.js?v=22d775812d2d';
-import {LIGHT_META,TRACK_META,syncMaterialControl} from './studio-model.js?v=22d775812d2d';
-import {FORCE_META} from './particle-forces.js?v=22d775812d2d';
-import {PATH_META} from './particle-paths.js?v=22d775812d2d';
-import {normalizeFlow} from './flow-model.js?v=22d775812d2d';
-import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=22d775812d2d';
-import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=22d775812d2d';
-export {normalizeBinding,bindingName} from './playground-mapping.js?v=22d775812d2d';
+import {META,GROUPS} from './model.js?v=aacc30c43841';
+import {cloudBody,grainMix} from './body-layers.js?v=aacc30c43841';
+import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=aacc30c43841';
+import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=aacc30c43841';
+import {migrateFiberMaterial} from './fiber-material.js?v=aacc30c43841';
+import {LIGHT_META,TRACK_META,syncMaterialControl} from './studio-model.js?v=aacc30c43841';
+import {FORCE_META} from './particle-forces.js?v=aacc30c43841';
+import {PATH_META} from './particle-paths.js?v=aacc30c43841';
+import {normalizeFlow} from './flow-model.js?v=aacc30c43841';
+import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=aacc30c43841';
+import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=aacc30c43841';
+export {normalizeBinding,bindingName} from './playground-mapping.js?v=aacc30c43841';
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const number=(x,f,a,b)=>Number.isFinite(x)?clamp(x,a,b):f;
 const label=(x,f='',n=80)=>typeof x==='string'?x.replace(/[\x00-\x1f<>]/g,'').slice(0,n):f;
@@ -91,7 +91,7 @@ export function parameterCatalog(s){
   if(forbidden.has(key)||['sceneGrains','pFilm','pVeilSourceKind','pVeilFromForm','pVeilMorph','finishGlitchSoftness'].includes(key)||legacyLight.test(key)||/Version$|^seed$|^duration$|^motionPeriod$/.test(key))continue;
   if(typeof value==='number'&&Object.hasOwn(meta,key)){const m=meta[key];add(key,CONTROL_NAMES[key]||m[0],'number',m[1],m[2],m[3]);}
   else if(typeof value==='boolean'&&!/^(animate|perfectLoop|keepMotionSpeed|assistant)/.test(key))add(key,CONTROL_NAMES[key]||({finishEnabled:'Filtri',finishTone:'Correzione colore',photoAll:'Correggi anche il fondale',environmentRotate:'Ruota ambiente',light2:'Seconda luce',thinShellMode:'Lamine trasparenti · senza rifrazione'}[key]??humanName(key)),'boolean',0,1,1);
-  else if(typeof value==='string'&&/^#[a-f\d]{6}$/i.test(value))add(key,({background:'Colore del fondale',background2:'Secondo colore del fondale',internalColor:'Colore interno',sssColor:'Colore della diffusione'}[key]??humanName(key)),'color');
+  else if(typeof value==='string'&&/^#[a-f\d]{6}$/i.test(value))add(key,CONTROL_NAMES[key]||({background:'Colore del fondale',background2:'Secondo colore del fondale',internalColor:'Colore interno',sssColor:'Colore della diffusione'}[key]??humanName(key)),'color');
   else if(Object.hasOwn(enumValues,key)&&enumValues[key].includes(value))add(key,CONTROL_NAMES[key]||key,'enum',0,enumValues[key].length-1,1,enumValues[key]);
  }
  for(const [i,color]of (s.palette||[]).entries())if(/^#[a-f\d]{6}$/i.test(color))add('palette.'+i,'Palette · colore '+(i+1),'color');

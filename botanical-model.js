@@ -3,6 +3,7 @@ export const botanicalAges=s=>[s.botGrowth??0,s.botBranchGrowth??s.botGrowth??0,
 export const botanicalActive=s=>botanicalAges(s).some(value=>value>0);
 export const botanicalMotion=s=>BOTANICAL_GROWTH_KEYS.some(key=>s.motions?.[key]?.enabled);
 export const hasBotanicalGrowth=s=>botanicalActive(s)||botanicalMotion(s);
+export const petalCountLabel=count=>count===0?'Automatico':count+(count===1?' petalo':' petali');
 
 export function botanicalSupportCount(s,hasSurface){
  const shoots=Math.max(1,Math.min(12,Math.round(s.botShoots??1)));
@@ -54,7 +55,15 @@ export const BOTANICAL_META = {
  botFlowerDirection: signed('Inclinazione dei fiori'),
  botFlowerAzimuth: azimuth('Azimut dei fiori'),
  botFlowerBend: signed('Curvatura dei petali dei fiori'),
- botFlowerVariation: variation('Irregolarità dei fiori')
+ botFlowerVariation: variation('Irregolarità dei fiori'),
+ botPetalCount: ['Numero di petali per fiore', 0, 12, 1],
+ botPetalWidth: ['Larghezza dei petali', .35, 2, .01],
+ botPetalTip: signed('Profilo della punta dei petali'),
+ botPetalSizeVariation: signed('Variazione delle dimensioni dei petali'),
+ botPetalFoldVariation: signed('Variazione delle pieghe dei petali'),
+ botPetalColorVariation: variation('Variazione del colore tra petali'),
+ botPetalTintAmount: variation('Intensità della tinta dei petali'),
+ botPetalOpacity: variation('Opacità dei petali')
 };
 export const BOTANICAL_TRACKS = Object.fromEntries(Object.entries(BOTANICAL_META).map(
  ([key,[name,min,max,step]]) => [key,[name,0,Number((max-min).toFixed(4)),step]]
@@ -65,7 +74,9 @@ export const BOTANICAL_DEFAULTS = {
  botBranching: .65, botBranchDepth: 0, botSpread: .55, botBranchLength: 1, botBranchWidth: 1,
  botBranchDirection: 0, botBranchAzimuth: 0, botBranchBend: 0, botBranchVariation: 0,
  botLeaves: .45, botLeafSize: 1, botLeafWidth: 1, botLeafDirection: 0, botLeafAzimuth: 0, botLeafBend: 0, botLeafVariation: 0,
- botBloom: .8, botBloomDelay: .56, botFlowerSize: 1, botFlowerDepth: 1, botFlowerDirection: 0, botFlowerAzimuth: 0, botFlowerBend: 0, botFlowerVariation: 0
+ botBloom: .8, botBloomDelay: .56, botFlowerSize: 1, botFlowerDepth: 1, botFlowerDirection: 0, botFlowerAzimuth: 0, botFlowerBend: 0, botFlowerVariation: 0,
+ botPetalCount: 0, botPetalWidth: 1, botPetalTip: 0, botPetalSizeVariation: 0, botPetalFoldVariation: 0,
+ botPetalColorVariation: 0, botPetalTintAmount: 0, botPetalTintColor: '#ffffff', botPetalOpacity: 1
 };
 const tiltHelp = subject => `Inclina ${subject} rispetto alla pianta. I valori negativi puntano verso il basso, i positivi verso l’alto. Zero conserva l’inclinazione naturale.`;
 const azimuthHelp = subject => `Ruota ${subject} attorno all’asse verticale locale nei due sensi, fino a mezzo giro. Zero conserva l’orientamento originale.`;
@@ -105,7 +116,16 @@ export const BOTANICAL_HELP = {
  botFlowerDirection: tiltHelp('i fiori'),
  botFlowerAzimuth: azimuthHelp('i fiori'),
  botFlowerBend: 'Con valori negativi i petali si piegano verso l’esterno e in basso. Con valori positivi si raccolgono verso l’asse della corolla. Zero conserva la forma originale.',
- botFlowerVariation: variationHelp('dei fiori')
+ botFlowerVariation: variationHelp('dei fiori'),
+ botPetalCount: 'A zero il seme assegna da quattro a sei petali a ciascun fiore. Da uno a dodici imposti il numero esatto per ogni corolla.',
+ botPetalWidth: 'Allarga o restringe ogni petalo rispetto al suo asse centrale. Il valore 1 conserva la larghezza iniziale.',
+ botPetalTip: 'I valori negativi arrotondano la punta a ventaglio. I positivi rendono il petalo più appuntito. Zero conserva il profilo iniziale.',
+ botPetalSizeVariation: 'A −1 i petali dello stesso fiore hanno uguali dimensioni. Zero conserva le proporzioni naturali. A +1 lunghezza e larghezza variano maggiormente secondo il seme della scena.',
+ botPetalFoldVariation: 'A −1 i petali dello stesso fiore seguono la stessa piega. Zero conserva la forma naturale. A +1 piega e torsione variano maggiormente secondo il seme della scena.',
+ botPetalColorVariation: 'Varia il pigmento da un petalo al successivo. Lo stesso seme conserva la distribuzione dei colori durante la crescita.',
+ botPetalTintColor: 'Scegli una tinta per i petali. Se l’intensità era a zero, scegliere un colore la porta al massimo.',
+ botPetalTintAmount: 'Mescola il colore dei petali con la tinta scelta. A zero i petali seguono i colori della scena.',
+ botPetalOpacity: 'Regola la visibilità dei soli petali. A zero rimangono visibili le parti centrali del fiore e gli altri organi della pianta.'
 };
 
 const jump = (tab, key, label) =>
@@ -120,14 +140,26 @@ export const BOTANICAL_GROUPS = {
  Rami: ['botBranching','botBranchDepth','botBranchLength','botBranchWidth','botSpread','botBranchDirection','botBranchAzimuth','botBranchBend','botBranchVariation'],
  Foglie: ['botLeaves','botLeafSize','botLeafWidth','botLeafDirection','botLeafAzimuth','botLeafBend','botLeafVariation'],
  Fiori: ['botBloom','botFlowerSize','botFlowerDepth','botFlowerDirection','botFlowerAzimuth','botFlowerBend','botFlowerVariation','botBloomDelay'],
+ 'Petali della corolla': ['botPetalCount','botPetalWidth','botPetalTip','botPetalSizeVariation','botPetalFoldVariation'],
  'Pianta e supporto': ['botAttach','structWeaveReach','stemRadius']
 };
+export const PETAL_APPEARANCE = ['botPetalTintAmount','botPetalColorVariation','botPetalOpacity'];
+export function petalColorPanel({details, colorField, slider}){
+ return details('Colore dei petali',colorField('botPetalTintColor','Tinta dei petali')+
+  PETAL_APPEARANCE.map(key=>slider(key,key==='botPetalOpacity'?['Trasparenti','Opacità piena']:undefined)).join(''));
+}
+export const BOTANICAL_MOTION_GROUPS = {...BOTANICAL_GROUPS, 'Colore dei petali': PETAL_APPEARANCE};
 const supportKeys=['structWeaveReach','stemRadius','stemBend'];
 
 export function botanicalPanel({details, slider}, active) {
  const ends = {
   botAttach: ['Pianta centrata','Superficie o granelli'],
   botFlowerBend: ['Petali rivolti in basso','Petali raccolti'],
+  botPetalCount: ['0 · automatico','12 petali'],
+  botPetalTip: ['Arrotondata','Appuntita'],
+  botPetalWidth: ['0,35×','2×'],
+  botPetalSizeVariation: ['Dimensioni uguali','Molto variabili'],
+  botPetalFoldVariation: ['Pieghe uguali','Molto variabili'],
   stemBend: ['Piega a sinistra','Piega a destra']
  };
  function captions(key){
@@ -139,7 +171,8 @@ export function botanicalPanel({details, slider}, active) {
  const rows = keys => keys.map(key=>slider(key,captions(key))).join('');
  const groups=Object.entries(BOTANICAL_GROUPS).map(([name,keys])=>{
   const controls=rows(active?keys:keys.filter(key=>!supportKeys.includes(key)));
-  const actions=name==='Pianta e supporto'?sceneSeedButton('germogli')+jump('motion','filWind','Oscillazione al vento'):'';
+  const actions=name==='Pianta e supporto'?sceneSeedButton('germogli')+jump('motion','filWind','Oscillazione al vento'):
+   name==='Petali della corolla'?jump('color','botPetalTintAmount','Colore e opacità dei petali'):'';
   return details(name,controls+actions);
  });
  return details('Crescita botanica',groups.join('')) + (active?'':details('Dimensioni degli steli',rows(supportKeys)));

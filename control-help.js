@@ -1,15 +1,15 @@
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=22d775812d2d';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=22d775812d2d';
-import {AUDIO_HELP} from './audio-model.js?v=22d775812d2d';
-import {EXTRA_HELP} from './control-help-extra.js?v=22d775812d2d';
-import {FRACTAL_HELP} from './fractal-form.js?v=22d775812d2d';
-import {CELLULAR_HELP} from './cellular-form.js?v=22d775812d2d';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=22d775812d2d';
-import {livingWeights} from './living-composition.js?v=22d775812d2d';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=22d775812d2d';
-import {trailLightCompensation} from './particle-model.js?v=22d775812d2d';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=22d775812d2d';
-import {META} from './model.js?v=22d775812d2d';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=aacc30c43841';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=aacc30c43841';
+import {AUDIO_HELP} from './audio-model.js?v=aacc30c43841';
+import {EXTRA_HELP} from './control-help-extra.js?v=aacc30c43841';
+import {FRACTAL_HELP} from './fractal-form.js?v=aacc30c43841';
+import {CELLULAR_HELP} from './cellular-form.js?v=aacc30c43841';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=aacc30c43841';
+import {livingWeights} from './living-composition.js?v=aacc30c43841';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=aacc30c43841';
+import {trailLightCompensation} from './particle-model.js?v=aacc30c43841';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=aacc30c43841';
+import {META} from './model.js?v=aacc30c43841';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  ...BOTANICAL_HELP,
@@ -47,7 +47,7 @@ const HELP={
  growthAge:'Numero di passi della simulazione. Mostra un diverso stadio di sviluppo; richiede un nuovo calcolo, non è la velocità del movimento.',
  growthFlow:'Fa scorrere il campo tridimensionale calcolato lungo un percorso chiuso. Premi Riproduci. Non ricalcola la simulazione a ogni fotogramma.',
  growthSeed:'Cambia i nuclei iniziali della crescita mantenendo gli altri parametri. Lo stesso valore riproduce lo stesso campo.',
- filLength:'Fa crescere filamenti sulla superficie della forma corrente. Zero conserva esattamente la forma iniziale. Lunghezza e spessore sono nello spazio 3D, non in pixel.',
+ filLength:'Fa crescere peli o capelli come singoli filamenti ancorati al supporto. Lunghezza e spessore si misurano nello spazio 3D. In Materiale, Peluria regola il rivestimento della superficie.',
  filBaseWidth:'Allargamento della base rispetto al raggio del filo. Zero elimina la svasatura. Non modifica lo spessore del resto del filamento.',
  filBaseHeight:'Estensione del raccordo lungo il filo, misurata rispetto al suo raggio. Non cambia la lunghezza complessiva.',
  filBaseCurve:'Zero produce una base conica; uno un raccordo arrotondato. La svasatura deve essere maggiore di zero.',
@@ -281,6 +281,7 @@ const shapeDependencies=[
  [['petalDirectionSpread'],['petalCoil',.42],['petalReentry'],['petalCurl'],['petalWander']],
  [['petalContactGap','petalContactStiffness','petalContactPasses'],['petalCollision',.65],['petalSphereCollision']],
  [['filBaseHeight','filBaseCurve','filBaseBlend'],['filBaseWidth',.65]],
+ [['filCurlTurns'],['filCurl',.5]],
  [['filClumps','filSpread'],['filClump',.58]],
  [['filBranchLength','filBranchSpread'],['filBranchAmount',.36]],
  [['pCloudRadius'],['pCloudHalo',.54]],

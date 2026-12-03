@@ -1,8 +1,8 @@
-import {FAN_COMPONENT_GLSL} from './implicit-fan-geometry.js?v=22d775812d2d';
-import {FILAMENT_DEFAULTS,FILAMENT_META,FILAMENT_TRACKS,filamentPanel} from './filament-model.js?v=22d775812d2d';
-import {WEAVE_NETWORK_GLSL,weaveNetworkField} from './weave-network.js?v=22d775812d2d';
-import {junctionUniforms} from './weave-junction.js?v=22d775812d2d';
-import {hasMotionPoints} from './motion-keyframes.js?v=22d775812d2d';
+import {FAN_COMPONENT_GLSL} from './implicit-fan-geometry.js?v=aacc30c43841';
+import {FILAMENT_DEFAULTS,FILAMENT_META,FILAMENT_TRACKS,filamentPanel} from './filament-model.js?v=aacc30c43841';
+import {WEAVE_NETWORK_GLSL,weaveNetworkField} from './weave-network.js?v=aacc30c43841';
+import {junctionUniforms} from './weave-junction.js?v=aacc30c43841';
+import {hasMotionPoints} from './motion-keyframes.js?v=aacc30c43841';
 // Composable properties of the existing implicit form. Zero amounts are identity.
 export const STRUCTURE_DEFAULTS={
  ...FILAMENT_DEFAULTS,
@@ -41,7 +41,10 @@ export const STRUCTURE_META={
  structScallop:['Arrotondamento dei petali',0,1,.01],structSpiral:['Avvolgimento a spirale',-1,1,.01],structStagger:['Sfasamento fra le lamine',0,1,.01],structRuffle:['Ondulazione fine dei bordi',0,.15,.005],structTaper:['Assottigliamento verso il bordo',0,1,.01],
  structCoreDark:['Oscurità del nucleo',0,1,.01],structCoreRadius:['Estensione del nucleo',.05,.8,.01]
 };
-export const STRUCTURE_GROUPS={shape:Object.keys(STRUCTURE_DEFAULTS).filter(k=>!['filPhase','filWind','filColor','filColorScatter','filRootShade','filBaseBlend','filPulse','filPulseCycles','filPulseWidth','loopBands','loopBandCount','loopBandAxis','loopPhase','structBreath','structFlap','structFlowPhase','structDelay','structCoreDark','structCoreRadius','structWeaveCupLight'].includes(k)),motion:['filPhase','filWind','filPulse','filPulseCycles','filPulseWidth','loopPhase','structBreath','structFlap','structFlowPhase','structDelay'],color:['filColor','filColorScatter','filRootShade','filBaseBlend','loopBands','loopBandCount','loopBandAxis','structCoreDark','structCoreRadius']};
+const structureMotion=['filPhase','filWind','filPulse','filPulseCycles','filPulseWidth','loopPhase','structBreath','structFlap','structFlowPhase','structDelay'];
+const structureColor=['filTintColor','filTintAmount','filOpacity','filColor','filColorScatter','filRootShade','filBaseBlend','loopBands','loopBandCount','loopBandAxis','structCoreDark','structCoreRadius'];
+const outsideShape=new Set([...structureColor,...structureMotion,'structWeaveCupLight']);
+export const STRUCTURE_GROUPS={shape:Object.keys(STRUCTURE_DEFAULTS).filter(key=>!outsideShape.has(key)),motion:structureMotion,color:structureColor};
 export const WEAVE_TRACKS=['structWeaveCradle','structWeaveFlex','structWeaveSlope','structWeaveArch','structWeavePitch','structWeaveRootBend','structWeaveTipBend','structWeaveRearX','structWeaveRearY','structWeaveBranching','structWeaveTension','structWeaveFront','structWeaveHierarchy','structWeaveNodes','structWeaveMembrane','structWeaveFinesse','structWeaveAlignment','structWeaveGrowth','structDelay','structWeaveReach','structWeaveSpread','structWeaveRelease','structWeaveCup','structWeaveCupSize','structWeaveFlare','structWeaveCupLight'];
 const weaveAmplitudes=Object.fromEntries(WEAVE_TRACKS.map(key=>[key,STRUCTURE_META[key][2]-STRUCTURE_META[key][1]]));
 export const STRUCTURE_TRACKS={...FILAMENT_TRACKS,...Object.fromEntries(['loopAmount','loopKnot','loopRadius','loopTube','loopFlat','loopTwist','loopWave','loopPhase','loopBandAxis','structShell','structFibres','structWeft','structSlices','structRadial','structFan','structFanBias','structLayers','structGrowth','structCurl','structFold','structBreath','structFlap','structFlowPhase','structScallop','structSpiral','structStagger','structRuffle',...WEAVE_TRACKS].map(k=>[k,[STRUCTURE_META[k][0],0,k==='structBreath'?.3:k==='structFlap'?.6:k==='structFold'?.4:k==='loopTwist'?2:k==='loopWave'?.35:k==='loopTube'?.6:weaveAmplitudes[k]??1,.01]]))};
@@ -747,14 +750,14 @@ export function weavePanel({slider,details},cloud=false){
   details('Steli e coppe',rows(['structWeaveGrowth','structWeaveFront','structDelay','structWeaveSpread','structWeaveRootBend','structWeaveTipBend','structWeaveRearX','structWeaveRearY','structWeaveCup','structWeaveFlare'])+'<button type="button" class="quiet" data-jump-tab="shape" data-jump-param="structWeaveReach">Lunghezza degli steli</button>')+
   geometry+'<p class="help">Aumenta Ragnatela, Noduli o Membrana per lavorare sulla forma corrente. Puoi combinarli in qualsiasi proporzione. La peluria si regola in Materiale e la luce in Luci.</p>');
 }
-export function structurePanel(tab,s,{slider,details,section}){
+export function structurePanel(tab,s,{slider,details,section,colorField}){
  const sliders=keys=>keys.map(k=>slider(k)).join('');
  if(tab==='shape')return filamentPanel(tab,s,{slider,details})+ details('Curve toroidali e nodi',sliders(['loopAmount','loopRadius','loopTube','loopKnot','loopTurns','loopFlat','loopTwist','loopWave'])+'<p class="help">Apertura 0 mantiene la forma iniziale; 1 la trasforma in un anello. Intreccio separa il percorso. Avvolgimenti aumenta le ripiegature del nodo. Appiattimento e torsione modellano il nastro. Spessore elevato può unire i passaggi del nodo.</p>')+section('Proprietà',(s.structureOriginal?'<p class="help">La struttura precedente è stata adattata alle proprietà comuni. Il risultato può cambiare; i dati originali sono conservati nel preset.</p><button class="quiet" data-structure-original="true">Scarica anche il preset originale</button>':'')+'<p class="help">Combina le proprietà sulla forma attuale. Profilo, ritagli e materia restano attivi.</p>')
  +details('Guscio e spessore',sliders(['structShell','structThickness','structTaper']))
 
  +details('Suddivisione radiale e strati',sliders(['structFan','structFanBias','structScallop','structPetalCount','structRadial','structPetalWidth','structSlices','structSliceCount','structSliceWidth','structLayers','structLayerCount','structLayerWidth'])+'<p class="help">Lamine curve apre la forma in fogli sovrapposti. Larghezza, sfasamento e arricciamento ne cambiano i lembi. Gli strati interni diventano visibili con trasparenza o ritagli.</p>')
  +details('Piegatura e curvatura',sliders(['structGrowth','structCurl','structSpiral','structStagger','structFold','structFoldCount','structRuffle'])+'<p class="help">La posa e la sua animazione si regolano in Movimento. Trasparenza e rifrazione sono in Materia.</p>');
- if(tab==='color')return filamentPanel(tab,s,{slider,details})+ details('Fasce dell’anello',sliders(['loopBands','loopBandCount','loopBandAxis'])+'<p class="help">L’orientamento passa da fasce trasversali a strisce che seguono il percorso. Aumenta Apertura ad anello in Forma.</p>')+details('Nucleo scuro',sliders(['structCoreDark','structCoreRadius'])+(s.engine==='particles'?'<p class="help">Scurisce granelli e fili vicino all’asse centrale della forma, anche con pellicola e riflessi attivi. Estensione regola l’area; non aggiunge una sfera piena fra i granelli.</p>':''));
+ if(tab==='color')return filamentPanel(tab,s,{slider,details,colorField})+ details('Fasce dell’anello',sliders(['loopBands','loopBandCount','loopBandAxis'])+'<p class="help">L’orientamento passa da fasce trasversali a strisce che seguono il percorso. Aumenta Apertura ad anello in Forma.</p>')+details('Nucleo scuro',sliders(['structCoreDark','structCoreRadius'])+(s.engine==='particles'?'<p class="help">Scurisce granelli e fili vicino all’asse centrale della forma, anche con pellicola e riflessi attivi. Estensione regola l’area; non aggiunge una sfera piena fra i granelli.</p>':''));
  if(tab==='motion')return filamentPanel(tab,s,{slider,details})+section('Posa',sliders(['structBreath','structFlap','structFlowPhase'])+'<p class="help">Questi valori definiscono la posa. Ogni traccia ha velocità, verso, fase e ritmo propri.</p>');
  return '';
 }

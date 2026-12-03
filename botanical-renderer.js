@@ -1,8 +1,9 @@
-import {rng} from './particle-model.js?v=22d775812d2d';
-import {livingOcclusionGLSL} from './living-composition.js?v=22d775812d2d';
-import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=22d775812d2d';
-import {botanicalAges} from './botanical-model.js?v=22d775812d2d';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=22d775812d2d';
+import {rng} from './particle-model.js?v=aacc30c43841';
+import {livingOcclusionGLSL} from './living-composition.js?v=aacc30c43841';
+import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=aacc30c43841';
+import {botanicalAges} from './botanical-model.js?v=aacc30c43841';
+import {linearRgb} from './material-color.js?v=aacc30c43841';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=aacc30c43841';
 
 const TAU=Math.PI*2;
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -365,13 +366,16 @@ uniform sampler2D uPlantAnchors;
 uniform vec4 uDevelopment,uCrown,uPetals;
 uniform vec4 uBotDirection,uBotAzimuth,uBotVariation,uBotDimensions;
 uniform vec3 uBotOrganShape,uBotBend;
+uniform vec4 uPetalShape,uPetalTint;
+uniform float uPetalOpacity,uPetalArea;
 uniform vec3 uTrunkSpine[25];
 uniform bool uSculptWood,uLeafMesh;
 ${BOTANICAL_SPACE_GLSL}
 ${flowerDensityGLSL}
 uniform int uShootCount;
 out vec3 vPosition,vDye,vViewNormal,vPetalLight,vSectionPoint;
-out vec2 vUV;out float vKind,vAlpha,vTilt,vOpen,vFilter,vDepthWeight;
+out vec2 vUV;out float vKind,vAlpha,vOpen,vFilter,vDepthWeight;
+flat out float vTilt;
 flat out vec3 vPetalRight,vPetalView;
 flat out vec4 vTransmissionA,vTransmissionB;
 #ifdef BOTANICAL_ANCHORS
@@ -660,7 +664,8 @@ void main(){
   if(tangent.z<0.)octant=(1.-abs(octant.yx))*mix(vec2(-1.),vec2(1.),step(0.,octant));
   vec2 encoded=floor((octant*.5+.5)*1023.+.5);
   point=vec4(start,1.+max(0.,radius));
-  pigment=vec4(vKind<.5||vKind>1.5?rootPigment:organPigment(aOrgan.y),encoded.x+1024.*encoded.y);
+  vec3 flowerPigment=mix(organPigment(aOrgan.y),uPetalTint.rgb,uPetalTint.a*uPetalOpacity);
+  pigment=vec4(vKind<.5||vKind>1.5?rootPigment:flowerPigment,encoded.x+1024.*encoded.y);
  }
  gl_Position=vec4(0.,0.,0.,1.);
  return;
@@ -668,7 +673,8 @@ void main(){
  float flowerAge=clamp(uDevelopment.w*(1.+.07*rand)-.07*rand,0.,1.);
  float shadowAge=flowerAge-uPetals.z*.20*(1.-flowerAge);
  vec4 cohorts=smoothstep(vec4(.27,.44,.60,.77),vec4(.47,.64,.80,.97),vec4(shadowAge));
- float cover=uPetals.x*uPetals.y*uPetals.y;
+ // The calyx and anthers keep a small optical cross section when petals are clear.
+ float cover=uPetals.x*uPetals.y*uPetals.y*(.09+.91*uPetalArea*uPetalOpacity);
  vec3 eye=normalize(mix(vec3(0,0,7.5)-start,vec3(0,0,7.5),uStudioPerspective));
  vec3 towardNegative=vec3(0),towardPositive=vec3(0);
  if(uFastBloom)sampleColumns(aStart.xyz,shadowAge,towardNegative,towardPositive);
@@ -738,7 +744,7 @@ void main(){
    area=represented*px*px*extent.x*extent.y/(footprint.x*footprint.y);
    vFilter=1.-area/represented;
    area*=mix(1.,projectedArea/(extent.x*extent.y),smoothstep(.085,.36,vFilter));
-   vec2 petalUV=vec2(2.*uv.x-1.,uv.y);
+   vec2 petalUV=vec2(2.*uv.x-1.,uv.y)*uPetalShape.w;
    vPosition=mid+radius*1.22*(camX*(petalUV.x*extent.x)+camY*(petalUV.y*extent.y));clip=plantProject(vPosition);
    clip.xy+=2.44*petalUV*(footprint-px*extent)/uResolution;
    vec3 immature=mix(uPalette[0],organPigment(1.),.40+.25*aOrgan.w);
@@ -748,7 +754,8 @@ void main(){
    float viewPath=uFastBloom?axialDepth(towardEye,towardNegative,towardPositive):bloomPath(aStart.xyz,towardEye,cohorts);
    vDepthWeight*=exp(-min(4.5,.75*cover*viewPath));
   }
-  if(vKind>1.5)clip=plantProject(vPosition);vUV=vec2(2.*uv.x-1.,uv.y);
+  if(vKind>1.5)clip=plantProject(vPosition);
+  vUV=vec2(2.*uv.x-1.,uv.y)*(vKind>1.5?1.:uPetalShape.w);
   vAlpha=strength*min(1.,visible*115.)*area;
  }
  vSectionPoint=uGeometryEnabled.y>0.||uGeometrySkin.x>0.?plantLocal(vPosition+vec3(sectionOffset,0.)):vec3(0.);
@@ -760,16 +767,36 @@ flat in vec4 vTransmissionA,vTransmissionB;
 #define PRISMA_INCIDENT_VISIBILITY(k) ((k)<4?vTransmissionA[(k)]:vTransmissionB[(k)-4])
 ${common}
 ${livingOcclusionGLSL}
+uniform vec4 uPetalShape,uPetalTint;
+uniform vec3 uPetalVariation;
+uniform float uPetalOpacity,uPetalArea;
 ${corollaGLSL}
 ${BOTANICAL_SECTION_GLSL}
 in vec3 vPosition,vDye,vViewNormal,vPetalLight,vSectionPoint;
 flat in vec3 vPetalRight,vPetalView;
-in vec2 vUV;in float vKind,vAlpha,vTilt,vOpen,vFilter,vDepthWeight;
+in vec2 vUV;in float vKind,vAlpha,vOpen,vFilter,vDepthWeight;
+// This stable per-flower seed must not pick up fragment interpolation error.
+flat in float vTilt;
 uniform bool uGatherBloom;
 uniform float uBotCore,uContourSoftness;
 uniform vec3 uBotOrganShape,uBotBend;
 layout(location=0) out vec4 color;
 layout(location=1) out float flowerExtinction;
+vec3 petalPigment(vec3 base,float id){
+ vec3 dye=mix(base,uPetalTint.rgb,uPetalTint.a);
+ if(uPetalVariation.z>0.){
+  float hue=bloomHash(id+9.7),tone=bloomHash(id+12.3);
+  // The first stop is also a valid contrasting petal pigment. A single
+  // stop can still give lighter and darker petals of the chosen colour.
+  float stop=hue*float(max(0,uPaletteCount-1));
+  int index=int(stop);
+  vec3 paletteTone=mix(uPalette[index],uPalette[min(index+1,uPaletteCount-1)],fract(stop));
+  vec3 varied=mix(dye,paletteTone,uPaletteCount>1?.77:.0);
+  varied=mix(varied,vec3(1.),.24*tone*tone)*(.54+.46*tone);
+  dye=mix(dye,varied,uPetalVariation.z);
+ }
+ return dye;
+}
 void main(){
  float coverage=vAlpha*uBotCore;vec3 dye=vDye,n=vViewNormal;
  coverage*=botanicalSectionOpacity(vSectionPoint);
@@ -785,8 +812,18 @@ void main(){
   // Widen the subpixel footprint at constant integrated energy.
   float width2=1.+uContourSoftness;
   float opening=clamp(vOpen-.32*uBotBend.z,0.,1.);
-  float kernel=max(0.,exp(-3.9*radial/width2)-.020)/width2*mix(.53,1.54,opening)*mix(.66,1.,facing);
+  float petalMass=.91*uPetalArea*uPetalOpacity,totalMass=.09+petalMass;
+  vec2 extra=max(vec2(0),uPetalVariation.xy),uniformity=max(vec2(0),-uPetalVariation.xy);
+  float spread=1.+extra.x*(.10+.56*(vTilt-.5))+extra.y*(.05+.28*(vOpen-.5))-dot(uniformity,vec2(.03,.06));
+  spread=mix(.48,spread,uPetalOpacity);
+  width2*=spread;
+  float kernel=max(0.,exp(-3.9*radial/width2)-.020)/width2*mix(.53,1.54,opening)*mix(.66,1.,facing)*totalMass;
   float integrated=smoothstep(.085,.36,vFilter);
+  vec3 filteredDye=dye;
+  if(integrated>0.&&(uPetalTint.a>0.||uPetalVariation.z>0.||uPetalOpacity<1.)){
+   float remaining=.09*(1.-uPetalOpacity)/totalMass;
+   filteredDye=mix(petalPigment(dye,vTilt*19.),mix(dye,uPalette[0],.78),remaining);
+  }
   vec3 eye=normalize(mix(vec3(0,0,7.5)-vPosition,vec3(0,0,7.5),uStudioPerspective));
   vec3 right=normalize(cross(vec3(0,1,0),eye)),up=cross(eye,right);
   vec3 microNormal=normalize(vViewNormal+.50*eye);
@@ -797,17 +834,22 @@ void main(){
    vec2 projectedAxis=vec2(vPetalRight.z,py.z);
    vec2 extent=sqrt(max(vec2(.0001),1.+(depth*depth-1.)*projectedAxis*projectedAxis));
    vec3 plane=vec3(0,0,.35)+1.22*invScale*(vPetalRight*(vUV.x*extent.x)+py*(vUV.y*extent.y));
-   vec3 hit;float surface,silhouette;
+   BloomHit core,petals;vec2 transmission;
    float petalEdge=clamp(fwidth(vUV.x)*.55,.007,.28)+.2*uContourSoftness;
-   corolla(plane,normalize(vPetalView*invScale),vTilt,vOpen,uBotBend.z,petalEdge,hit,surface,silhouette);
-   hit=normalize(hit*invScale);
+   corolla(plane,normalize(vPetalView*invScale),vTilt,vOpen,uBotBend.z,petalEdge,core,petals,transmission);
+   float silhouette=max(core.coverage,petals.coverage),petalShare=petals.nearest>core.nearest?1.:0.;
+   if(uPetalOpacity<1.){
+    silhouette=1.-(1.-core.coverage)*transmission.x;
+    petalShare=clamp((silhouette-core.coverage*transmission.y)/max(.00001,silhouette),0.,1.);
+   }
    coverage*=mix(silhouette,kernel,integrated);
    if(coverage<.0002)discard;
+   vec3 hit=normalize(mix(core.normal,petals.normal,petalShare)*invScale);
    n=normalize(mix(right*dot(hit,vPetalRight)+up*dot(hit,py)+eye*dot(hit,vPetalView),microNormal,integrated));
-   if(surface<.5)dye=mix(dye,uPalette[0],.78*(1.-integrated));
-   else if(surface>1.8)dye=mix(dye,mix(uPalette[0],vec3(1),.64),.8*(1.-integrated));
-   else dye*=mix(mix(.89,1.12,(surface-1.)/.35),1.,integrated);
-  }else{coverage*=kernel;n=microNormal;}
+   vec3 coreDye=core.material.x<.5?mix(dye,uPalette[0],.78):mix(dye,mix(uPalette[0],vec3(1),.64),.8);
+   vec3 petalDye=petalPigment(dye,petals.material.y)*mix(.89,1.12,(petals.material.x-1.)/.35);
+   dye=mix(mix(coreDye,petalDye,petalShare),filteredDye,integrated);
+  }else{coverage*=kernel;n=microNormal;dye=filteredDye;}
  }else{
   float blade=pow(max(0.,1.-vUV.x*vUV.x),.85);
   float feather=uContourSoftness*blade;
@@ -883,10 +925,17 @@ function liveBotanicalGraph(graph,stride){
  }
  return result;
 }
+function petalBounds(s){
+ // Enlarge only edited billboards; the ray intersection stays in the same
+ // local coordinates when extra space is needed for a long or broad lobe.
+ if(s.botPetalOpacity===0)return 1.;
+ return 1.+.73*Math.max(0,s.botPetalSizeVariation??0)+.20*Math.max(0,(s.botPetalWidth??1)-1)+
+  .14*Math.abs(s.botPetalTip??0)+.12*Math.max(0,s.botPetalFoldVariation??0);
+}
 function liveBotanicalStride(o,s,shoots){
  if(!o.botanicalPreview||shoots<2)return 1;
  const extent=Math.max(s.stretchX??1,s.stretchY??1,s.stretchZ??1);
- const blossom=(s.botFlowerSize??1)*Math.max(1,s.botFlowerDepth??1)*(1.+.58*(s.botFlowerVariation??0));
+ const blossom=(s.botFlowerSize??1)*Math.max(1,s.botFlowerDepth??1)*(1.+.58*(s.botFlowerVariation??0))*petalBounds(s);
  const px=.003*Math.min(o.width,o.height)*(s.scale??1)*(s.structWeaveReach??1)*blossom*extent*(1.-.5*(s.botAttach??1));
  if(px>2.2)return 1;
  const group=shoots>=8?12:shoots>=4?6:3;
@@ -901,6 +950,15 @@ export function bindBotanicalPose(o,p,s,phase,texture){
  bindBotanicalSpace(o,p,s);
  o.u(p,'uCrown',s.botBranching??.65,s.botSpread??.55,s.botBranchDepth??0,0);
  o.u(p,'uPetals',s.botBloom??.8,s.botFlowerSize??1,s.botBloomDelay??.56,s.botLeaves??.45);
+ const petalCount=Math.min(12,Math.max(0,Math.round(s.botPetalCount??0))),width=s.botPetalWidth??1,tip=s.botPetalTip??0;
+ o.u(p,'uPetalShape',petalCount,width,tip,petalBounds(s));
+ o.u(p,'uPetalVariation',s.botPetalSizeVariation??0,s.botPetalFoldVariation??0,s.botPetalColorVariation??0);
+ o.u(p,'uPetalTint',...linearRgb(s.botPetalTintColor??'#ffffff'),s.botPetalTintAmount??0);
+ o.u(p,'uPetalOpacity',s.botPetalOpacity??1);
+ // A dense head filters the projected areas of overlapping petals. The
+ // power accounts for overlap as additional or wider lobes fill the crown.
+ const area=Math.pow(width*(petalCount?petalCount/5:1),.70)*(1.-.19*tip)*(1.+.16*Math.max(0,s.botPetalSizeVariation??0));
+ o.u(p,'uPetalArea',area);
  const parts=['Stem','Branch','Leaf','Flower'];
  const values=(suffix,unit=1)=>parts.map(part=>(s['bot'+part+suffix]??0)*unit);
  o.u(p,'uBotDirection',...values('Direction'));

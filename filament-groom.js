@@ -1,3 +1,14 @@
+// Choose one neighboring hue for the entire strand, including its branches.
+export const FILAMENT_TINT_GLSL=`
+uniform vec4 uHairTint;
+vec3 tintedFilament(vec3 dye,float amount,float scatter,float strand){
+ if(amount<=0.)return dye;
+ float shift=scatter*(2.*strand-1.);
+ vec3 adjacent=shift<0.?uHairTint.gbr:uHairTint.brg;
+ vec3 pigment=mix(uHairTint.rgb,adjacent,.36*abs(shift))*(1.-.24*abs(shift));
+ return mix(dye,pigment,amount);
+}`;
+
 export const FILAMENT_GROOM=`
 #ifndef FILAMENT_WRAP_MIN
 #define FILAMENT_WRAP_MIN .04
@@ -40,7 +51,8 @@ vec3 strand(vec3 root,vec3 n,float id,float clusterId,float t){
  #endif
  p+=uHairC.x*offset*(min(length(root),1.5)+len)*smoothstep(0.,1.,t)*(1.-uHairC.z*t*t*.65);
  p+=side*uHairC.x*uHairC.z*len*t*t*.25;
- p+=uHairB.w*len*t*(b*(cos(t*12.56637+az)-cos(az))+c*(sin(t*12.56637+az)-sin(az)))*.18;
+ float curlAngle=t*(6.283185*uHairD.w)+az;
+ p+=uHairB.w*len*t*(b*(cos(curlAngle)-cos(az))+c*(sin(curlAngle)-sin(az)))*.18;
  p+=uHairC.w*len*t*(b*sin(t*21.+az)*.1+c*sin(t*17.+az*2.)*.1);
  p+=uHairD.y*len*t*t*(b*sin(phase+dot(root,vec3(2,3,4))-t*4.)+c*cos(phase+root.y*4.-t*3.));
  return p;
@@ -75,7 +87,7 @@ export function bindFilamentGroom(write,s,branches){
  write('uHairA',s.filLength,s.filWidth,s.filTaper,s.filWrap);
  write('uHairB',s.filVariation,s.filBend,s.filComb,s.filCurl);
  write('uHairC',s.filClump,s.filClumps,s.filSpread,s.filFrizz);
- write('uHairD',s.filPhase,s.filWind,s.filRibbon,0);
+ write('uHairD',s.filPhase,s.filWind,s.filRibbon,s.filCurlTurns);
  write('uHairBase',s.filBaseWidth,s.filBaseHeight,s.filBaseCurve,s.filBaseBlend);
  write('uHairBranch',0,s.filBranchLength,s.filBranchSpread,branches);
 }

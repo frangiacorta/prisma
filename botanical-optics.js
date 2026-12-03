@@ -98,8 +98,9 @@ float bloomPath(vec3 p,vec3 ray,vec4 cohort){
 // All intersections are measured in the flower's own pedicel coordinates.
 export const corollaGLSL=`
 float bloomHash(float x){return fract(sin(x*71.37+3.1)*5291.171);}
-void petalHit(vec3 p,vec3 ray,vec3 center,mat3 axes,vec3 radii,float material,float pixel,
- inout float nearest,inout vec3 normal,inout float surface,inout float silhouette){
+struct BloomHit {float nearest; vec3 normal; vec2 material; float coverage;};
+void petalHit(vec3 p,vec3 ray,vec3 center,mat3 axes,vec3 radii,vec2 material,float pixel,float point,
+ inout BloomHit hit){
  vec3 q=transpose(axes)*(p-center)/radii,d=transpose(axes)*ray/radii;
  float dd=dot(d,d),mid=-dot(q,d)/dd;
  vec3 closest=q+mid*d;
@@ -107,43 +108,76 @@ void petalHit(vec3 p,vec3 ray,vec3 center,mat3 axes,vec3 radii,float material,fl
  float aa=clamp(pixel/max(.08,min(radii.x,radii.y)),.015,.63);
  float a=1.-smoothstep(1.-aa,1.+aa,dist2);
  if(a<=.001)return;
- silhouette=max(silhouette,a);
- float t=mid+sqrt(max(0.,1.-dist2)/dd);
- if(t>nearest){
-  nearest=t;normal=normalize(axes*((q+t*d)/radii));surface=material;
+ float span=sqrt(max(0.,1.-dist2)/dd),t=mid+span;
+ vec3 gradient=q+t*d;
+ // Two planes cut the distal lobe into a lanceolate tip. Clip the ray
+ // interval as well as the outline so the taper survives side views.
+ if(point>0.){
+  float lo=mid-span;
+  for(int flank=0;flank<2;flank++){
+   vec3 plane=vec3(flank==0?-1.:1.,1.,0.);
+   float limit=mix(1.42,1.,point),slope=dot(plane,d),room=limit-dot(plane,q);
+   if(abs(slope)<.00001){a*=smoothstep(-aa,aa,room);continue;}
+   float cut=room/slope;
+   if(slope<0.)lo=max(lo,cut);
+   else if(cut<t){t=cut;gradient=plane;}
+  }
+  if(lo>mid-span||t<mid+span)a*=smoothstep(-aa,aa,(t-lo)*sqrt(dd));
+  if(a<=.001)return;
+ }
+ hit.coverage=max(hit.coverage,a);
+ if(t>hit.nearest){
+  hit.nearest=t;hit.normal=normalize(axes*(gradient/radii));hit.material=material;
  }
 }
 void corolla(vec3 p,vec3 ray,float shapeSeed,float openness,float bend,float pixel,
- out vec3 normal,out float surface,out float silhouette){
- float nearest=-40.;normal=vec3(0,0,1);surface=1.;silhouette=0.;
+ out BloomHit core,out BloomHit petals,out vec2 transmittance){
+ core=BloomHit(-40.,vec3(0,0,1),vec2(0),0.);petals=core;
+ transmittance=vec2(1.);
  float type=bloomHash(shapeSeed+6.),turn=6.2831853*shapeSeed;
- int count=type<.18?4:type>.81?6:5;
+ int count=uPetalShape.x>0.?int(uPetalShape.x):(type<.18?4:type>.81?6:5);
  float cup=mix(.37,1.16,openness)*(.67+.41*type);
- // Closed buds keep a rounded, pigmented ovary and a green calyx.
- petalHit(p,ray,vec3(0,0,.11),mat3(1),vec3(.23,.20,.24),0.,pixel,nearest,normal,surface,silhouette);
- for(int j=0;j<6;j++){
-  if(j>=count)break;
-  float id=float(j)+shapeSeed*19.,f=bloomHash(id+1.),g=bloomHash(id+3.);
-  float theta=turn+6.2831853*(float(j)+.22*(f-.5))/float(count);
-  vec3 radial=vec3(cos(theta),sin(theta),0),side=vec3(-radial.y,radial.x,0);
-  float angle=clamp(cup*(.71+.62*g)-.70*bend,.05,2.4);vec3 pole=vec3(0,0,1);
-  vec3 along=sin(angle)*radial+cos(angle)*pole;
-  vec3 crosswise=normalize(side+(.14*(f-.5))*pole);
-  vec3 face=normalize(cross(along,crosswise));crosswise=cross(face,along);
-  float len=(.43+.20*f)*(.47+.53*openness);
-  float wide=mix(.16,.33,g)*(.60+.40*openness);
-  vec3 petalBase=.10*pole+.10*radial,center=petalBase+along*(len*.72);
-  petalHit(p,ray,center,mat3(crosswise,along,face),vec3(wide,len,.045+.04*g),1.+.18*f,pixel,nearest,normal,surface,silhouette);
-  // The distal section folds outward, giving a real lip in side view.
-  float curl=angle+.32+.26*f-bend*1.15;
-  vec3 lip=sin(curl)*radial+cos(curl)*pole,lipFace=normalize(cross(lip,side));
-  petalHit(p,ray,center+along*(len*.56)+lip*(len*.27),mat3(side,lip,lipFace),
-   vec3(wide*.80,len*.47,.041),1.22+.12*g,pixel,nearest,normal,surface,silhouette);
- }
+ petalHit(p,ray,vec3(0,0,.11),mat3(1),vec3(.23,.20,.24),vec2(0),pixel,0.,core);
  if(openness>.52){
   for(int j=0;j<3;j++){
    float angle=turn+float(j)*2.39996;vec3 anther=vec3(.12*cos(angle),.12*sin(angle),.34+.055*float(j));
-   petalHit(p,ray,anther,mat3(1),vec3(.051,.055,.067),2.,pixel,nearest,normal,surface,silhouette);
+   petalHit(p,ray,anther,mat3(1),vec3(.051,.055,.067),vec2(2.,0.),pixel,0.,core);
   }
+ }
+ if(uPetalOpacity==0.)return;
+ for(int j=0;j<count;j++){
+  float id=float(j)+shapeSeed*19.,f=bloomHash(id+1.),g=bloomHash(id+3.);
+  float theta=turn+6.2831853*(float(j)+.22*(f-.5))/float(count);
+  vec3 radial=vec3(cos(theta),sin(theta),0),side=vec3(-radial.y,radial.x,0);
+  vec2 naturalSize=mix(vec2(f,g),vec2(.5),max(0.,-uPetalVariation.x));
+  vec2 naturalFold=mix(vec2(f,g),vec2(.5),max(0.,-uPetalVariation.y));
+  float fold=0.,size=0.;
+  if(uPetalVariation.y>0.)fold=uPetalVariation.y*(2.*bloomHash(id+23.4)-1.);
+  if(uPetalVariation.x>0.)size=uPetalVariation.x*(2.*bloomHash(id+17.6)-1.);
+  float angle=clamp(cup*(.71+.62*naturalFold.y)-.70*bend+.68*fold,.05,2.4);vec3 pole=vec3(0,0,1);
+  vec3 along=sin(angle)*radial+cos(angle)*pole;
+  vec3 crosswise=normalize(side+(.14*(naturalFold.x-.5)+.78*fold)*pole);
+  vec3 face=normalize(cross(along,crosswise));crosswise=cross(face,along);
+  float len=(.43+.20*naturalSize.x)*(.47+.53*openness)*(1.+.65*size);
+  float wide=mix(.16,.33,naturalSize.y)*(.60+.40*openness)*uPetalShape.y*(1.+.38*size);
+  vec3 petalBase=.10*pole+.10*radial,center=petalBase+along*(len*.72);
+  BloomHit lobe=petals;
+  if(uPetalOpacity<1.)lobe=BloomHit(-40.,vec3(0,0,1),vec2(0),0.);
+  petalHit(p,ray,center,mat3(crosswise,along,face),vec3(wide,len,.045+.04*naturalSize.y),vec2(1.+.18*f,id),pixel,0.,lobe);
+  // The distal section folds outward, giving a real lip in side view.
+  float curl=angle+.32+.26*naturalFold.x-bend*1.15+1.34*fold;
+  vec3 lip=sin(curl)*radial+cos(curl)*pole;
+  vec3 lipSide=normalize(side+.75*fold*cross(lip,side)),lipFace=normalize(cross(lip,lipSide));
+  float tip=uPetalShape.z;
+  petalHit(p,ray,center+along*(len*.56)+lip*(len*.27),mat3(lipSide,lip,lipFace),
+   vec3(wide*(.80-.60*tip),len*(.47+.16*tip),.041),vec2(1.22+.12*g,id),pixel,max(0.,tip),lobe);
+  if(uPetalOpacity<1.){
+   // Each petal absorbs once through both of its folded sections. Keep
+   // separate paths through the entire flower and up to its opaque centre.
+   float transmission=1.-uPetalOpacity*lobe.coverage;
+   transmittance.x*=transmission;
+   if(lobe.nearest>core.nearest)transmittance.y*=transmission;
+   if(lobe.nearest>petals.nearest)petals=lobe;
+  }else petals=lobe;
  }
 }`;

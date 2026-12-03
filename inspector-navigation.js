@@ -1,6 +1,6 @@
-import {PANEL_GUIDES} from './workspace-layout.js?v=22d775812d2d';
-import {hasBotanicalGrowth} from './botanical-model.js?v=22d775812d2d';
-import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=22d775812d2d';
+import {PANEL_GUIDES} from './workspace-layout.js?v=aacc30c43841';
+import {hasBotanicalGrowth} from './botanical-model.js?v=aacc30c43841';
+import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=aacc30c43841';
 // Navigation only: the creation and its renderer are never changed here.
 export const NAV_GROUPS=[
  {id:'shape',label:'Forma',tabs:[['shape','Forma','shape']]},
@@ -108,7 +108,7 @@ export function organizeSections(root,tab,state={}){
   if(palette){const choices=find('Palette');if(choices!==palette)merge(palette,choices);rename(palette,'Palette');palette.id='color-palette';}
   rename(find('Colore sui veli'),'Colore dei veli');
   group('Distribuzione del colore','color-distribution',['Fusione','Strati di colore','Onde di colore','Distribuzione sulle particelle']);
-  group('Colore per elemento','color-elements',['Colore dei filamenti','Colore dei veli','Fasce dell’anello','Nucleo scuro']);
+  group('Colore per elemento','color-elements',['Colore dei petali','Colore dei filamenti','Colore dei veli','Fasce dell’anello','Nucleo scuro']);
   order(['Palette','Distribuzione del colore','Colore per elemento','Alone']);
  }
  if(tab==='light'){
@@ -179,7 +179,8 @@ export function mountControlSearch({getEngine,getMarkup,showTab,revealControl,pr
     const aliases={tone:'esposizione luminosita saturazione correzione colore fotografia',photo:'filtri effetti finitura post processing',motion:'moto animazione animare muovere movimento ritmo velocita',fields:'attrazione repulsione magneti poli interazione',body:'webcam tracking mani braccia'};
     const oldNames=PROCEDURES.filter(t=>ancestors.some(a=>a.includes(t.label)||a.includes(SECTION_NAMES[t.label]||t.label))).flatMap(t=>[t.label,...t.aliases]);
     const parameterAliases={...BOTANICAL_SEARCH_ALIASES,structWeaveReach:['altezza dei rami','lunghezza dei germogli'],cellPearl:['cellule madreperlacee','madreperla','riflessi perlacei'],cellFilm:['spessore madreperla'],pAttract:['attrazione','campo orbitale','poli'],pRepel:['repulsione','campo orbitale','poli'],veilAmount:['veli','aureola','ventaglio','lamine','sfera in veli'],fiberGrowth:['peluria durante la crescita','pelo dei germogli'],fiberPile:['pelo','pelosità','cotone','lana','velluto'],fiberLength:['lunghezza peluria','fibrille'],structWeaveCradle:['ragnatele','tela','rete','fili'],structWeaveNodes:['palline','nodulo','giunzioni'],structWeaveCupSize:['grandezza delle palline'],structWeaveCupLight:['controluce','coppe illuminate'],lightWrap:['luce morbida','ombra morbida'],pSelfShadow:['ombra di contatto','ombre reciproche'],hole:['buco','foro','buca','apertura'],rotateX:['gira','giro','ruota'],rotateY:['gira','giro','ruota'],rotateZ:['gira','giro','ruota'],transparency:['trasparente','vetro','opaco'],sceneGrains:['passaggio','morph','dissolvi','particelle','superficie'],pSize:['dimensione','grandezza','ingrandisci','spessore granelli'],pNodeRatio:['dimensione dei nodi'],structWeaveBranching:['ramificazione del reticolo','rami del reticolo'],pVeilTwist:['avvolgimento'],structDelay:['ritardo','sfasamento'],pReentry:['ricircolo','membrana particellare','ripiegamento','rivoltare','cavità'],growthFeed:['Nutrimento'],growthKill:['Consumo'],growthAge:['Sviluppo della trama'],growthDepth:['Incisione / rilievo'],filPhase:['Scorrimento'],filWind:['Oscillazione delle punte'],structBreath:['Dilatazione del respiro'],structFlap:['Apertura del battito'],glow:['Diffusione alone'],emission:['Luce propria']};
-    oldNames.push(...(parameterAliases[el.dataset.param]||[]),...(FORM_SEARCH_ALIASES[el.dataset.param]||[]));
+    const parameter=el.dataset.param||el.dataset.color;
+    oldNames.push(...(parameterAliases[parameter]||[]),...(FORM_SEARCH_ALIASES[parameter]||[]));
     const haystack=clean([label,...ancestors,...oldNames,el.dataset.searchAliases||'',tab.label,({structure:'geometria forma',look:'materiale luce aspetto',post:'post processing filtri',interaction:'modulazione interazione'})[tab.group]||'',aliases[tab.id]||''].join(' '));
     const key=recipeKey(el);
     if(key&&recipes.has(key)){recipes.get(key).haystack+=' '+haystack;continue;}

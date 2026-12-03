@@ -1,14 +1,14 @@
-import {DYNAMICS_DEFAULTS,DYNAMICS_META} from './dynamics.js?v=22d775812d2d';
-import {GROWTH_DEFAULTS} from './growth-material.js?v=22d775812d2d';
-import {FINISH_DEFAULTS} from './finishing.js?v=22d775812d2d';
-import {FIGURE_SCALE} from './base-forms.js?v=22d775812d2d';
-import {BOTANICAL_META} from './botanical-model.js?v=22d775812d2d';
-import {STRUCTURE_GROUPS} from './structure-model.js?v=22d775812d2d';
-import {FRACTAL_KEYS} from './fractal-form.js?v=22d775812d2d';
-import {CELLULAR_SHAPE,CELLULAR_MATERIAL,CELLULAR_POSE} from './cellular-form.js?v=22d775812d2d';
-import {REFERENCE_PALETTES} from './reference-palettes.js?v=22d775812d2d';
-import {EXTRA_BASE,EXTRA_META,MORE_MOODS,legacyLights,newLight,MATERIAL_STYLES} from './studio-model.js?v=22d775812d2d';
-import {PARTICLE_META,PARTICLE_DEFAULTS,PARTICLE_GROUPS} from './particle-model.js?v=22d775812d2d';
+import {DYNAMICS_DEFAULTS,DYNAMICS_META} from './dynamics.js?v=aacc30c43841';
+import {GROWTH_DEFAULTS} from './growth-material.js?v=aacc30c43841';
+import {FINISH_DEFAULTS} from './finishing.js?v=aacc30c43841';
+import {FIGURE_SCALE} from './base-forms.js?v=aacc30c43841';
+import {BOTANICAL_META,PETAL_APPEARANCE} from './botanical-model.js?v=aacc30c43841';
+import {STRUCTURE_GROUPS} from './structure-model.js?v=aacc30c43841';
+import {FRACTAL_KEYS} from './fractal-form.js?v=aacc30c43841';
+import {CELLULAR_SHAPE,CELLULAR_MATERIAL,CELLULAR_POSE} from './cellular-form.js?v=aacc30c43841';
+import {REFERENCE_PALETTES} from './reference-palettes.js?v=aacc30c43841';
+import {EXTRA_BASE,EXTRA_META,MORE_MOODS,legacyLights,newLight,MATERIAL_STYLES} from './studio-model.js?v=aacc30c43841';
+import {PARTICLE_META,PARTICLE_DEFAULTS,PARTICLE_GROUPS} from './particle-model.js?v=aacc30c43841';
 export const BASE = {
  ...DYNAMICS_DEFAULTS,...PARTICLE_DEFAULTS,engine:'solid',keepMotionSpeed:true,motionPeriod:0,
   volume:1, stretchX:1, stretchY:1, stretchZ:1, deform:.22, asymmetry:.08, twist:.3, waves:.12, waveScale:3.5,
@@ -83,7 +83,8 @@ export const GROUPS={
 };
 GROUPS.shape.push('petalAmount','petalCount','petalOpen','petalCurl','petalLength','petalWidth','petalInflate','petalSharp','petalCoverage','petalRows','petalPhase','petalBlend','petalRoot','petalRandom','petalGrowth','petalWander','petalCoil','petalReentry','petalKnots','petalRidges','petalDisorder','stemAmount','stemRadius','stemBend');
 GROUPS.shape.push('rotateX','rotateY','rotateZ');
-GROUPS.shape.push(...Object.keys(BOTANICAL_META),...Object.keys(CELLULAR_SHAPE),...FRACTAL_KEYS);
+GROUPS.color.push('botPetalTintColor',...PETAL_APPEARANCE);
+GROUPS.shape.push(...Object.keys(BOTANICAL_META).filter(key=>!PETAL_APPEARANCE.includes(key)),...Object.keys(CELLULAR_SHAPE),...FRACTAL_KEYS);
 GROUPS.material.push(...Object.keys(CELLULAR_MATERIAL));
 GROUPS.color.push('colorWaveAmount','colorWaveHeight','colorWaveRadius','colorWaveSwirl','colorWaveBands','colorWaveWarp','colorWavePhase');
 GROUPS.background.push('grounding','groundShadow','groundCaustic');

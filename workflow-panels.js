@@ -1,9 +1,9 @@
-import {organizeSections} from './inspector-navigation.js?v=22d775812d2d';
-import {BOTANICAL_GROUPS,hasBotanicalGrowth} from './botanical-model.js?v=22d775812d2d';
-import {VEIL_GROUPS} from './veil-model.js?v=22d775812d2d';
-import {clockStatus} from './animation-clock.js?v=22d775812d2d';
-import {hasMotionPoints} from './motion-keyframes.js?v=22d775812d2d';
-import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=22d775812d2d';
+import {organizeSections} from './inspector-navigation.js?v=aacc30c43841';
+import {BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth} from './botanical-model.js?v=aacc30c43841';
+import {VEIL_GROUPS} from './veil-model.js?v=aacc30c43841';
+import {clockStatus} from './animation-clock.js?v=aacc30c43841';
+import {hasMotionPoints} from './motion-keyframes.js?v=aacc30c43841';
+import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=aacc30c43841';
 export const WORK_TABS=[['shape','Forma'],['material','Materiale'],['color','Colori'],['light','Luci'],['background','Scena'],['photo','Filtri'],['motion','Movimento'],['library','Preset']];
 const html=s=>{const d=document.createElement('div');d.innerHTML=s;return d;};
 const section=(title,id)=>{const d=document.createElement('details');d.className='control-details';if(id)d.id=id;const h=document.createElement('summary');h.textContent=title;d.append(h);return d;};
@@ -13,7 +13,7 @@ const rowFor=e=>e.closest('.control-with-help')||e.closest('.param,.field,.check
 export function stripEmpty(root){for(const d of [...root.querySelectorAll('details')].reverse())if(!d.querySelector('input,select,button:not(.parameter-info):not([data-help-text]),details,output')&&!d.querySelector('canvas,video'))d.remove();}
 const isParticle=s=>s.engine==='particles'||s.pLiving>0;
 const labelFor=(key,fallback)=>CONTROL_NAMES[key]||fallback||key;
-const botanicalTrackGroup=new Map(Object.entries(BOTANICAL_GROUPS).flatMap(([name,keys])=>keys.map(key=>[key,name])));
+const botanicalTrackGroup=new Map(Object.entries(BOTANICAL_MOTION_GROUPS).flatMap(([name,keys])=>keys.map(key=>[key,name])));
 function listMotionTracks(list,tracks,state){
  const add=document.createElement('select');
  add.id='add-animation';add.setAttribute('aria-label','Aggiungi animazione');

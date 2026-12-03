@@ -1,4 +1,4 @@
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=22d775812d2d';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=aacc30c43841';
 
 // Public wording and search aliases share one source. State/preset keys stay stable.
 export const FIBER_TARGETS={all:'Tutta la superficie',nodes:'Solo noduli'};
@@ -19,6 +19,15 @@ export const BOTANICAL_SEARCH_ALIASES={
  botBloom:['densità dei fiori','numero di fiori','quantità delle corolle'],
  botLeafSize:['lunghezza delle foglie','grandezza delle foglie'],
  botFlowerDepth:['altezza della corolla','spessore del fiore'],
+ botPetalCount:['forma dei fiori','numero dei petali','petali della corolla'],
+ botPetalWidth:['forma dei fiori','petali larghi','petali stretti'],
+ botPetalTip:['forma dei fiori','petali tondi','petali appuntiti'],
+ botPetalSizeVariation:['petali irregolari','dimensioni casuali dei petali'],
+ botPetalFoldVariation:['pieghe irregolari','petali asimmetrici'],
+ botPetalColorVariation:['sfumature diverse tra i petali'],
+ botPetalTintColor:['cambiare il colore dei fiori','pigmento dei petali'],
+ botPetalTintAmount:['intensità del colore dei fiori'],
+ botPetalOpacity:['trasparenza dei petali','fiori trasparenti'],
  ...Object.fromEntries(['Stem','Branch','Leaf','Flower'].flatMap((organ,i)=>{
   const name=['stelo','rami','foglie','fiori'][i],key='bot'+organ;
   return [[key+'Direction',['direzione '+name,name+' verso il basso',name+' verso l’alto']],
@@ -43,6 +52,16 @@ export const FORM_SEARCH_ALIASES={
  cellExposure:['sporgenza delle bolle','rilievo delle cellule'],
  petalCoverage:['distribuzione delle radici','copertura sferica'],
  filBaseWidth:['larghezza alla radice','base svasata'],
+ filLength:['capelli','peli','lunghezza dei capelli'],
+ filWidth:['capelli','spessore dei capelli'],
+ filTaper:['punta dei capelli','peli affusolati'],
+ filVariation:['capelli irregolari','lunghezze diverse dei peli'],
+ filCurl:['capelli ricci','ampiezza dei ricci'],
+ filCurlTurns:['capelli ricci','numero di ricci','passo del riccio','capelli mossi'],
+ filFrizz:['capelli crespi','peli irregolari'],
+ filTintColor:['colore dei capelli','tinta dei peli'],
+ filTintAmount:['intensità del colore dei capelli'],
+ filOpacity:['trasparenza dei capelli','peli trasparenti'],
  pOrganic:['irregolarità della nuvola','rumore della nuvola'],
  pWarp:['distorsione del rumore della nuvola','deformazione del campo di rumore']
 };
@@ -54,6 +73,7 @@ export function recipeKey(element){
  return '';
 }
 export const CONTROL_NAMES={
+ botPetalTintColor:'Tinta dei petali',filTintColor:'Tinta dei filamenti',
  stemRadius:'Spessore comune di steli e rami',stemBend:'Curvatura degli steli',structWeaveReach:'Scala della pianta e degli steli del reticolo',filWind:'Oscillazione al vento',
  fiberTarget:'Peluria · applica a',veilAmount:'Trasformazione in veli',
  structWeaveCradle:'Ragnatela',structWeaveNodes:'Noduli',structWeaveMembrane:'Membrana',structWeaveCupSize:'Diametro dei noduli e delle coppe',
@@ -86,13 +106,14 @@ const basicBotanical=[
  ...BOTANICAL_GROWTH_KEYS,'botStemLength','botStemWidth','botStemDirection','stemBend',
  'botBranching','botBranchDepth','botBranchLength','botBranchWidth','botBranchDirection',
  'botLeaves','botLeafSize','botLeafDirection','botBloom','botFlowerSize','botFlowerDirection',
+ 'botPetalCount','botPetalWidth','botPetalTip','botPetalSizeVariation','botPetalFoldVariation',
  'structWeaveReach','stemRadius'
 ];
 export const ESSENTIALS={
  solid:{
-  shape:{botanical:basicBotanical,veils:['veilAmount','pVeilStyle','pVeilLayers'],base:['volume','deform'],profile:['twist','hole','cut'],shell:['structShell','structThickness'],fibre:['structWeaveCradle','structWeaveNodes','structWeaveMembrane','structWeaveCupSize','structFibres','structWeft'],layers:['structRadial','structLayers'],folds:['structCurl','structFold'],appendices:['petalAmount','petalLength','petalOpen'],filaments:['filLength','filWidth'],curves:['loopAmount','loopRadius'],fractals:['fractalAmount','fractalPower','fractalLevels','fractalFold','fractalDetail'],cells:['cellMorph','cellBubbles','cellSize','cellSpines','cellSpineLength']},
+  shape:{botanical:basicBotanical,veils:['veilAmount','pVeilStyle','pVeilLayers'],base:['volume','deform'],profile:['twist','hole','cut'],shell:['structShell','structThickness'],fibre:['structWeaveCradle','structWeaveNodes','structWeaveMembrane','structWeaveCupSize','structFibres','structWeft'],layers:['structRadial','structLayers'],folds:['structCurl','structFold'],appendices:['petalAmount','petalLength','petalOpen'],filaments:['filLength','filWidth','filTaper','filVariation','filCurl','filCurlTurns','filFrizz'],curves:['loopAmount','loopRadius'],fractals:['fractalAmount','fractalPower','fractalLevels','fractalFold','fractalDetail'],cells:['cellMorph','cellBubbles','cellSize','cellSpines','cellSpineLength']},
   material:{surface:['metal','roughness','gloss','fiberPile','fiberLength'],glass:['transparency','refraction'],film:['iridescence','filmThickness'],relief:['textureDepth','textureScale'],growth:['growthAmount','growthScale'],emission:['emission'],nacre:['cellPearl','cellFilm','cellColorSpread']},
-  color:{core:['structCoreDark','structCoreRadius'],gradient:['gradientAngle','gradientScale'],layers:['colorLayers'],waves:['colorWaveAmount'],glow:['glow']},
+  color:{flowers:['botPetalTintAmount','botPetalOpacity','botPetalColorVariation'],filaments:['filTintAmount','filOpacity','filColorScatter'],core:['structCoreDark','structCoreRadius'],gradient:['gradientAngle','gradientScale'],layers:['colorLayers'],waves:['colorWaveAmount'],glow:['glow']},
   light:{environment:['environmentPower','lightWrap','pSelfShadow','structWeaveCupLight'],source:['power','size'],motion:['environmentCycles']},
   background:{frame:['scale','positionX','positionY','rotateY'],tone:['exposure','saturation','contrast'],shadow:['grounding']},
   photo:{palette:['finishPaletteMap','finishPaletteScale','finishPaletteOffset','finishPaletteBlur'],feedback:['finishFeedbackMix','finishFeedbackMemory','finishFeedbackZoom','finishFeedbackAngle','finishFeedbackInk','finishFeedbackLumen','finishFeedbackThreshold','finishPrintLife','finishPrintOverlap','finishPrintSoftness','finishPrintNegative'],scan:['finishScanMix','finishScanSpacing','finishScanDepth','finishScanSmooth','finishScanWidth','finishScanCycles'],warp:['finishWarpMix'],glass:['finishGlassMix'],glyph:['finishGlyphMix','finishGlyphCell'],edge:['finishEdgeMix'],glitch:['finishGlitchMix','finishGlitchAmount','finishGlitchBand','finishGlitchWidth','finishGlitchAngle','finishGlitchDirectionRandom','finishGlitchCross','finishGlitchSizeRandom','finishGlitchCycles','finishGlitchFlashMs','finishGlitchDuty'],mosaic:['finishMosaicMix','finishCellX','finishCellY'],rgb:['finishRgbMix']},

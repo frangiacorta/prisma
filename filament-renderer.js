@@ -1,13 +1,14 @@
-import {FILAMENT_GROOM as GROOM,bindFilamentGroom} from './filament-groom.js?v=22d775812d2d';
-import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=22d775812d2d';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=22d775812d2d';
-import {BASE_FORM_GLSL} from './base-forms.js?v=22d775812d2d';
-import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=22d775812d2d';
-import {FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=22d775812d2d';
-import {FILAMENT_DEFAULTS} from './filament-model.js?v=22d775812d2d';
-import {materialCavity} from './particle-shading.js?v=22d775812d2d';
-import {focusSlope} from './finishing.js?v=22d775812d2d';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=22d775812d2d';
+import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=aacc30c43841';
+import {linearRgb as rgb} from './material-color.js?v=aacc30c43841';
+import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=aacc30c43841';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=aacc30c43841';
+import {BASE_FORM_GLSL} from './base-forms.js?v=aacc30c43841';
+import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=aacc30c43841';
+import {FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=aacc30c43841';
+import {FILAMENT_DEFAULTS} from './filament-model.js?v=aacc30c43841';
+import {materialCavity} from './particle-shading.js?v=aacc30c43841';
+import {focusSlope} from './finishing.js?v=aacc30c43841';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=aacc30c43841';
 
 // Instanced tapered strands attached to the existing implicit surface. Geometry,
 // depth, shadows and colour share the same pass for preview and export.
@@ -145,7 +146,8 @@ in vec3 vWorld,vTangent,vNormal,vRootLocal,vRootNormal;uniform float uTube,uRepO
 uniform sampler2D uCoreDepth;uniform vec2 uViewSize;
 uniform sampler2D uShadow;
 uniform vec3 uShadowX,uShadowY,uShadowZ;
-uniform float uShadowExtent,uShadowPass,uOpaquePass;
+uniform float uShadowExtent,uShadowPass,uOpaquePass,uHairOpacity;
+${FILAMENT_TINT_GLSL}
 uniform vec4 uHairColor,uHairPulse,uPhoto1,uPhoto2,uPhoto3,uPhoto4;uniform float uRootCore;
 ${SPACE}
 layout(location=0)out vec4 color;layout(location=1)out vec4 extinction;
@@ -235,20 +237,34 @@ float focusCoverage(){
 // Tube indices have inward winding. Geometric facing, rather than interpolated
 // shading normals, keeps defocus coverage continuous across segment triangles.
 void main(){gl_FragDepth=gl_FragCoord.z;float barrier;sculptMap(vWorld,barrier);if(max(barrier,dynamicsBarrier(vWorld))>.0001)discard;float edge=focusCoverage(),backWeight=uTube>.5&&gl_FrontFacing?1.-smoothstep(0.,.35,vBlur/max(.000001,vAcross.y)):1.,baseAlpha=edge*vCoverage*backWeight,alpha=1.-pow(max(.0001,1.-baseAlpha),uRepOpacity);
- if(alpha<.001)discard;if(uOpaquePass>.5&&(uHairColor.w>0.||vCoverage<.999||(vBlur>0.&&baseAlpha<.999)))discard;if(uOpaquePass<.5&&uShadowPass<.5&&uHairColor.w<=0.&&vCoverage>=.999&&(vBlur<=0.||baseAlpha>=.999))discard;if(uShadowPass>.5){if(alpha*(1.-uHairColor.w)<.5)discard;color=vec4(1);return;}
+ if(alpha<.001)discard;
+ bool opaqueMaterial=uHairColor.w<=0.&&uHairOpacity>=1.;
+ bool solidCoverage=vCoverage>=.999&&(vBlur<=0.||baseAlpha>=.999);
+ if(uOpaquePass>.5&&!(opaqueMaterial&&solidCoverage))discard;
+ if(uOpaquePass<.5&&uShadowPass<.5&&opaqueMaterial&&solidCoverage)discard;
+ if(uShadowPass>.5){
+  if(alpha*(1.-uHairColor.w)<.5)discard;
+  // Partial strands occupy a stable fraction of the light's depth samples.
+  if(uHairOpacity<1.&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>=uHairOpacity)discard;
+  color=vec4(1);return;
+ }
+ if(uHairOpacity<1.&&uHairColor.w<=0.&&uTube>.5&&vBlur<=0.&&gl_FrontFacing)discard;
  vec3 view=vec3(0,0,1),right=normalize(cross(vTangent,view)+vec3(.000001,0,0)),radial=normalize(view-vTangent*dot(view,vTangent)+vec3(0,.000001,0));
  vec3 n=uTube>.5?normalize(vNormal):normalize(radial*sqrt(max(0.,1.-vAcross.x*vAcross.x))+right*vAcross.x);
 
  float index=clamp(vAlong+(vRandom-.5)*uHairColor.y,0.,.99999)*float(max(1,uPaletteCount-1));int a=int(floor(index)),b=min(a+1,uPaletteCount-1);vec3 along=mix(uPalette[a],uPalette[b],fract(index));
  float attachment=clamp(vJoin,0.,1.);
- vec3 base=mix(surfacePaletteMapped(vRootLocal,palette(dot(vRootLocal,vec3(cos(uGradient.x),sin(uGradient.x),.35))*uGradient.y*.3+uGradient.z),vRootLocal/uAxes.xyz,true),along,uHairColor.x*(1.-attachment));base*=mix(1.-uHairColor.z*.9*(1.-attachment),1.,smoothstep(0.,.85,vAlong));
+ vec3 base=mix(surfacePaletteMapped(vRootLocal,palette(dot(vRootLocal,vec3(cos(uGradient.x),sin(uGradient.x),.35))*uGradient.y*.3+uGradient.z),vRootLocal/uAxes.xyz,true),along,uHairColor.x*(1.-attachment));
+ float tint=uHairTint.a*(1.-attachment);
+ base=tintedFilament(base,tint,uHairColor.y,vRandom);
+ base*=mix(1.-uHairColor.z*.9*(1.-attachment),1.,smoothstep(0.,.85,vAlong));
  vec4 material=strandMaterial(base,vRootLocal,vWorld,n,normalize(vTangent),vAcross.y);
  float visibility=gl_FragCoord.z>texture(uCoreDepth,gl_FragCoord.xy/uViewSize).r+.00004?1.-uRootCore:1.;
- alpha=1.-pow(max(.0001,1.-baseAlpha*material.a*visibility),uRepOpacity);if(alpha<.0001)discard;
+ alpha=1.-pow(max(.0001,1.-baseAlpha*material.a*visibility*uHairOpacity),uRepOpacity);if(alpha<.0001)discard;
  vec3 lit=material.rgb;
  if(uHairPulse.x>0.){
   float distanceToPulse=abs(fract(vAlong-uHairPulse.y+vRandom*.1+.5)-.5);
-  lit+=along*uHairPulse.x*(1.-smoothstep(0.,uHairPulse.z,distanceToPulse))*strandCoreVisibility(vWorld);
+  lit+=tintedFilament(along,tint,uHairColor.y,vRandom)*uHairPulse.x*(1.-smoothstep(0.,uHairPulse.z,distanceToPulse))*strandCoreVisibility(vWorld);
  }
  // The attachment is shaded as geometry, so opaque roots also occlude the core.
  vec3 shaded=photoHair(lit);
@@ -256,7 +272,7 @@ void main(){gl_FragDepth=gl_FragCoord.z;float barrier;sculptMap(vWorld,barrier);
 `;
 const RESOLVE=HEADER+`uniform sampler2D uScene,uAccum,uExtinction;uniform vec2 uSize;out vec4 color;
 void main(){vec2 uv=gl_FragCoord.xy/uSize;vec4 base=texture(uScene,uv),sum=texture(uAccum,uv);float alpha=1.-exp(-texture(uExtinction,uv).r);vec3 hair=sum.rgb/max(.00001,sum.a);float a=alpha+base.a*(1.-alpha);color=vec4((hair*alpha+base.rgb*base.a*(1.-alpha))/max(.00001,a),a);}`;
-const rgb=hex=>[1,3,5].map(i=>{const v=parseInt(hex.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;});
+const opaqueFilaments=s=>s.transparency===0&&s.filOpacity>=1;
 const norm=a=>{const l=Math.hypot(...a);return a.map(x=>x/l);},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 export class FilamentPass{
  constructor(gl){this.gl=gl;this.parallelExtension=gl.getExtension('KHR_parallel_shader_compile');this.pendingPrograms=new Set();if(!gl.getExtension('EXT_color_buffer_float'))throw Error('I filamenti richiedono una GPU con buffer colore float.');this.resolveProgram=this.createProgram(QUAD,RESOLVE);this.rootProgram=this.createProgram(QUAD,ROOT);this.coreProgram=this.createProgram(QUAD,CORE);this.vao=gl.createVertexArray();this.indexBuffers=new Map();this.axisCapacity=Math.min(2048,gl.getParameter(gl.MAX_TEXTURE_SIZE));this.axes=this.axisTarget();this.hairProgram=this.createProgram(hairVertex(!!this.axes),HAIR_FRAG);if(this.axes)this.axisProgram=this.createProgram(QUAD,axisFragment(false));this.roots=this.target(256,235,true);this.shadow=this.target(2048,2048,false,true);this.scene=gl.createTexture();this.rootBuilds=0;}
@@ -355,7 +371,7 @@ export class FilamentPass{
  }
  *hair(s,camera,w,h,phase){const mix=this.tubeBlend(s,camera,h);if(s.transparency===0){const tube=mix>0;
   // Opaque tubes have full coverage and are already in the multisample color pass.
-  if(tube&&!camera.shadow&&!camera.opaque&&!(s.focusBlur>0))return;
+  if(opaqueFilaments(s)&&tube&&!camera.shadow&&!camera.opaque&&!(s.focusBlur>0))return;
   yield* this.hairPart(s,camera,w,h,phase,tube,1,mix);return;
  }if(mix<1)yield* this.hairPart(s,camera,w,h,phase,false,1-mix);if(mix>0)yield* this.hairPart(s,camera,w,h,phase,true,mix);}
  *hairPart(s,camera,w,h,phase,tube,opacity,tubeDepth=1){const g=this.gl;
@@ -363,8 +379,9 @@ export class FilamentPass{
  bindGrowth(g,p.program,s,phase);uploadFractalMaterial(s,(name,values)=>this.u(p,name,...values));
  const pixelsPerUnit=s.scale*h/(2*camera.ey),radiusPixels=s.filWidth*.5*pixelsPerUnit;
  const sides=Math.max(12,Math.min(32,Math.ceil(Math.PI*Math.sqrt(Math.max(1,radiusPixels*(1+s.filBaseWidth))/.12)/2)*2));
- const curvature=.08+Math.abs(s.filBend)*.3+Math.abs(s.filComb)*.25+Math.abs(s.filWrap)*3+s.filClump*.5+s.filCurl*4+s.filFrizz*6+s.filWind;
+ const curvature=.08+Math.abs(s.filBend)*.3+Math.abs(s.filComb)*.25+Math.abs(s.filWrap)*3+s.filClump*.5+s.filCurl*s.filCurlTurns**2+s.filFrizz*6+s.filWind;
  const segments=Math.max(24,Math.min(112,Math.ceil(Math.sqrt(s.filLength*pixelsPerUnit*curvature)*2.2/4)*4));
+ this.u(p,'uHairOpacity',s.filOpacity);this.u(p,'uHairTint',...rgb(s.filTintColor),s.filTintAmount);
  this.tex(p,'uCoreDepth',this.coreDepth.depth,6);this.u(p,'uViewSize',w,h);this.u(p,'uRootCore',s.filCore*(1-s.transparency));this.u(p,'uRepOpacity',opacity);this.u(p,'uTubeDepth',tubeDepth);this.u(p,'uSides',sides);this.u(p,'uOpaquePass',camera.opaque?1:0);this.u(p,'uHairColor',s.filColor,s.filColorScatter,s.filRootShade,s.transparency);this.u(p,'uHairCavity',materialCavity(s));this.u(p,'uHairDarkCore',s.structCoreDark||0,s.structCoreRadius??.3,s.structFan||0);this.u(p,'uHairPulse',s.filPulse,phase*Math.round(s.filPulseCycles)/(2*Math.PI),s.filPulseWidth,0);this.u(p,'uShadowX',...this.lightCamera.x);this.u(p,'uShadowY',...this.lightCamera.y);this.u(p,'uShadowZ',...this.lightCamera.z);this.u(p,'uShadowExtent',this.lightCamera.ex);
  const rad=Math.PI/180;this.u(p,'uMat',s.transparency,s.refraction,s.metal,Math.min(1,s.roughness+(1-s.gloss)*.35));this.u(p,'uSurface',s.iridescence,s.thickness,s.gloss,s.emission);this.u(p,'uCoat',s.coat||0,s.coatRoughness||.1,s.fresnel??1,s.iridShift||0);this.u(p,'uOptics',s.iridScale||1,s.dispersion||0,s.absorption||0,s.tintStrength??.15);this.u(p,'uTexture',s.anisotropy||0,(s.anisotropyAngle||0)*rad,s.surfaceTexture||0,0);this.u(p,'uScatter',s.scatterDirection??.25,0,s.thinFilm||0,s.filmThickness??420);this.u(p,'uModern',s.thinShell||0,0,0,0);
  this.u(p,'uResolution',w,h);this.u(p,'uOther',s.rotateY*rad,s.rotateX*rad,0,0);this.u(p,'uExtraShape3',0,0,s.rotateZ*rad,0);this.u(p,'uRuntime',0,0,0,16);this.u(p,'uMaterialDetail',s.textureDepth??.35,s.textureScale??1,s.textureOrganic??.65,(s.textureAngle||0)*rad);this.u(p,'uMaterialLayers',s.textureWrinkles||0,s.textureFolds||0,s.textureWear||0,s.textureRipples||0);this.u(p,'uOrganicDetail',s.textureRandomness||0,s.textureWarp||0,s.textureLink||0,s.texturePatch||0);this.u(p,'uTextureSeed',s.textureSeed||0);this.u(p,'uSurfaceSeed',(s.seed%1000)*.013);
@@ -419,7 +436,7 @@ export class FilamentPass{
    }
   }
  }
- *drawFrame(frame,phase,w,h,solid,options={}){const s={...FILAMENT_DEFAULTS,...frame};if(s.filLength<=.000001)return;const g=this.gl;
+ *drawFrame(frame,phase,w,h,solid,options={}){const s={...FILAMENT_DEFAULTS,...frame};if(s.filLength<=.000001||s.filOpacity<=0)return;const g=this.gl;
  this.useAxes=!!this.axes&&options.filamentAxisCache!==false;this.axisSamples=0;
  this.previewGeometry=!!options.preview&&options.quality==='fast';const budget=this.previewGeometry?Math.max(1/16,Math.min(1,options.geometryBudget??1)):1;
  this.rootCount=Math.round(s.filCount);this.drawCount=Math.min(this.rootCount,Math.max(100,Math.round(this.rootCount*budget)));this.rootStride=1;
@@ -438,9 +455,9 @@ export class FilamentPass{
  // Capture only after the root pass; it never touches the default framebuffer.
  g.bindFramebuffer(g.FRAMEBUFFER,null);g.activeTexture(g.TEXTURE5);g.bindTexture(g.TEXTURE_2D,this.scene);g.copyTexSubImage2D(g.TEXTURE_2D,0,0,0,0,0,w,h);
  this.common(this.coreProgram,s,main,w,h);this.field(this.coreProgram,s,solid);this.tex(this.coreProgram,'uScene',this.scene,5);this.u(this.coreProgram,'uBound',extent);this.u(this.coreProgram,'uCore',s.filCore);this.u(this.coreProgram,'uDepthOnly',1);g.bindFramebuffer(g.FRAMEBUFFER,this.coreDepth.fbo);g.viewport(0,0,w,h);g.enable(g.DEPTH_TEST);g.depthFunc(g.ALWAYS);g.drawArrays(g.TRIANGLES,0,3);this.u(this.coreProgram,'uDepthOnly',0);
- for(const camera of light?[this.lightCamera,main]:[main]){const shadow=!!camera.shadow,cw=shadow?this.shadow.w:w,ch=shadow?this.shadow.h:h;g.bindFramebuffer(g.FRAMEBUFFER,shadow?this.shadow.fbo:this.fbo);g.viewport(0,0,cw,ch);g.enable(g.DEPTH_TEST);g.depthFunc(g.ALWAYS);g.clearDepth(1);g.clear(g.DEPTH_BUFFER_BIT);this.common(this.coreProgram,s,camera,cw,ch);this.field(this.coreProgram,s,solid);this.tex(this.coreProgram,'uScene',this.scene,5);this.u(this.coreProgram,'uBound',extent);this.u(this.coreProgram,'uCore',s.filCore*(1-s.transparency));g.drawArrays(g.TRIANGLES,0,3);g.depthFunc(g.LEQUAL);if(!shadow){if(s.transparency===0){g.enable(g.SAMPLE_ALPHA_TO_COVERAGE);yield* this.hair(s,{...camera,opaque:true},cw,ch,phase);g.disable(g.SAMPLE_ALPHA_TO_COVERAGE);}
+ for(const camera of light?[this.lightCamera,main]:[main]){const shadow=!!camera.shadow,cw=shadow?this.shadow.w:w,ch=shadow?this.shadow.h:h;g.bindFramebuffer(g.FRAMEBUFFER,shadow?this.shadow.fbo:this.fbo);g.viewport(0,0,cw,ch);g.enable(g.DEPTH_TEST);g.depthFunc(g.ALWAYS);g.clearDepth(1);g.clear(g.DEPTH_BUFFER_BIT);this.common(this.coreProgram,s,camera,cw,ch);this.field(this.coreProgram,s,solid);this.tex(this.coreProgram,'uScene',this.scene,5);this.u(this.coreProgram,'uBound',extent);this.u(this.coreProgram,'uCore',s.filCore*(1-s.transparency));g.drawArrays(g.TRIANGLES,0,3);g.depthFunc(g.LEQUAL);if(!shadow){if(opaqueFilaments(s)){g.enable(g.SAMPLE_ALPHA_TO_COVERAGE);yield* this.hair(s,{...camera,opaque:true},cw,ch,phase);g.disable(g.SAMPLE_ALPHA_TO_COVERAGE);}
   g.bindFramebuffer(g.READ_FRAMEBUFFER,this.fbo);
-  if(s.transparency===0&&s.bgMode!=='transparent'&&this.tubeBlend(s,camera,ch)>0&&!(s.focusBlur>0)){
+  if(opaqueFilaments(s)&&s.bgMode!=='transparent'&&this.tubeBlend(s,camera,ch)>0&&!(s.focusBlur>0)){
    // A fully covered opaque tube can resolve straight to the canvas.
    g.bindFramebuffer(g.DRAW_FRAMEBUFFER,null);g.blitFramebuffer(0,0,w,h,0,0,w,h,g.COLOR_BUFFER_BIT,g.NEAREST);
    g.bindFramebuffer(g.FRAMEBUFFER,null);g.disable(g.DEPTH_TEST);g.bindVertexArray(null);g.activeTexture(g.TEXTURE0);return;

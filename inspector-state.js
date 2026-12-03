@@ -1,9 +1,9 @@
-import {structureSupport} from './structure-support.js?v=22d775812d2d';
-import {controlCondition,conditionActivation} from './control-help.js?v=22d775812d2d';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=22d775812d2d';
-import {syncMaterialControl} from './studio-model.js?v=22d775812d2d';
-import {hasMotionPoints} from './motion-keyframes.js?v=22d775812d2d';
-import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=22d775812d2d';
+import {structureSupport} from './structure-support.js?v=aacc30c43841';
+import {controlCondition,conditionActivation} from './control-help.js?v=aacc30c43841';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=aacc30c43841';
+import {syncMaterialControl} from './studio-model.js?v=aacc30c43841';
+import {hasMotionPoints} from './motion-keyframes.js?v=aacc30c43841';
+import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=aacc30c43841';
 // Inspector actions are explicit state edits, recorded by the app's undo history.
 export const SHAPE_ZERO=[...BOTANICAL_GROWTH_KEYS,'deform','asymmetry','twist','waves','hole','cut','roundness','taper','bendX','bendY','lobeAmount','pinch','rimRound','petalAmount','stemAmount','loopAmount','veilAmount','structWeaveCradle','structWeaveNodes','structWeaveMembrane','structShell','structFibres','structWeft','structSlices','structRadial','structLayers','structGrowth','structCurl','structFold','structBreath','structFlap','structScallop','structSpiral','structStagger','structRuffle','structTaper','filLength'];
 const PARTICLE_ZERO=['pOpening','pCloudCore','pCloudHalo','pCellAmount','pClumps','pLobeDepth','pOrganic','pWarp','pNeural','pTentacle','pOuter','pBundleAmount','pFoldDepth','pInflate','pContract','pPores','pSkinOpening'];
@@ -68,7 +68,7 @@ export function decorateInspector({root,state,baseline,tab,edit}){
   enable.onclick=()=>{const patch=conditionActivation(state,key);if(patch)edit(s=>{for(const [k,v] of Object.entries(patch))assign(s,k,v);},'Condizione applicata');};
   rangeRows.push({host,el,key,base,reset,note,details,enable});
  }
- const flags=[...root.querySelectorAll('[data-check],[data-path-check],[data-particle-select],[data-path-select],[data-finish-select]')].map(el=>({el,key:el.dataset.check||el.dataset.pathCheck||el.dataset.particleSelect||el.dataset.pathSelect||el.dataset.finishSelect,host:el.closest('.check,.field')})).filter(r=>r.host&&at(baseline,r.key)!==undefined);
+ const flags=[...root.querySelectorAll('[data-color],[data-check],[data-path-check],[data-particle-select],[data-path-select],[data-finish-select]')].map(el=>({el,key:el.dataset.color||el.dataset.check||el.dataset.pathCheck||el.dataset.particleSelect||el.dataset.pathSelect||el.dataset.finishSelect,host:el.closest('.check,.field,.color-field')})).filter(r=>r.host&&at(baseline,r.key)!==undefined);
  const toolbar=document.createElement('div');toolbar.className='inspector-overview';
  root.classList.remove('only-changed');
  const heading=document.createElement('div');heading.className='overview-heading';heading.innerHTML='<strong>In uso</strong>';

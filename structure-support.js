@@ -1,7 +1,7 @@
-import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalActive,botanicalAges,botanicalMotion} from './botanical-model.js?v=22d775812d2d';
-import {MAX_COLORS} from './studio-model.js?v=22d775812d2d';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=22d775812d2d';
-import {usesBotanicalWeb} from './surface-web-model.js?v=22d775812d2d';
+import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalActive,botanicalAges,botanicalMotion} from './botanical-model.js?v=aacc30c43841';
+import {MAX_COLORS} from './studio-model.js?v=aacc30c43841';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=aacc30c43841';
+import {usesBotanicalWeb} from './surface-web-model.js?v=aacc30c43841';
 
 // Return only missing inputs, so applying a suggestion preserves an artist's
 // existing strengths, lights and colour choices.
@@ -38,7 +38,7 @@ export function structureSupport(s,key){
    growthInput('botLeafGrowth');
    if(key!=='botLeaves')require(on('botLeaves'),'botLeaves',.45,BOTANICAL_META.botLeaves[0]);
   }
-  if(key.startsWith('botBloom')||key.startsWith('botFlower')){
+  if(key.startsWith('botBloom')||key.startsWith('botFlower')||key.startsWith('botPetal')){
    growthInput('botFlowerGrowth');
    if(key!=='botBloom')require(on('botBloom'),'botBloom',.8,BOTANICAL_META.botBloom[0]);
   }

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import {BOTANICAL_META,BOTANICAL_DEFAULTS,BOTANICAL_GROWTH_KEYS,botanicalAges} from '../botanical-model.js';
 import {newCreation, normalizeCreation, hasMotion} from '../creative-model.js';
 import {controlCondition, conditionActivation, controlHelp} from '../control-help.js';
-import {parameterCatalog} from '../playground-model.js';
+import {parameterCatalog,writeParameter} from '../playground-model.js';
+import {META} from '../model.js';
 import {simplifyShape, simplifyMotion} from '../inspector-state.js';
 import {sampleFrame} from '../solid-renderer.js';
 import {presetDocument, readPreset} from '../preset-files.js';
@@ -18,6 +19,27 @@ for (const cloud of [false, true]) {
   assert(controlHelp(key,scene.engine)?.length > 20, key+' has help');
  }
  for(const key of BOTANICAL_GROWTH_KEYS)assert.equal(controlCondition(scene,key),'');
+ const edits={botPetalCount:9,botPetalWidth:1.55,botPetalTip:-.82,botPetalFoldVariation:-1,
+  botPetalSizeVariation:-.8,botPetalColorVariation:.68,botPetalTintColor:'#b35165',botPetalTintAmount:.54,botPetalOpacity:.37,
+  filTintColor:'#366291',filTintAmount:.74,filOpacity:.63,filCurlTurns:3.25};
+ const edited=structuredClone(scene);
+ const catalog=parameterCatalog(edited);
+ for(const [key,value] of Object.entries(edits)){
+  const entry=catalog.find(row=>row.path===key);
+  assert.equal(entry?.kind,typeof value==='number'?'number':'color',key);
+  assert(writeParameter(edited,entry,value),key);
+  if(typeof value==='number'){
+   assert(paths.has('motions.'+key+'.enabled'),key+' has a motion track');
+   Object.assign(edited.motions[key],{enabled:true,mode:'points',points:[{at:0,offset:0},{at:.5,offset:META[key][3]}]});
+  }
+ }
+ const imported=readPreset(JSON.stringify(presetDocument({state:edited,name:'Petali e filamenti',ratio:1,phase:0}))).state;
+ for(const [key,value] of Object.entries(edits)){
+  assert.equal(imported[key],value,key+' persisted');
+  if(typeof value==='number')assert.deepEqual(imported.motions[key].points,edited.motions[key].points,key+' curve persisted');
+ }
+ assert.equal(normalizeCreation({...edited,botPetalCount:8.6}).botPetalCount,9);
+ assert.equal(normalizeCreation({...edited,filTintColor:'red',botPetalTintColor:'invalid'}).botPetalTintColor,'#ffffff');
  assert.deepEqual(conditionActivation(scene,'botBranching'),{botBranchGrowth:.75});
  Object.assign(scene,{botGrowth:.62,botBranchGrowth:.54,botLeafGrowth:.73,botFlowerGrowth:.19,botShoots:4,botBranching:.86,botBloom:.7,filWind:.3});
  assert(hasMotion(scene),'wind plays from the current pose');
@@ -96,6 +118,36 @@ if (process.argv.includes('--ui')) {
    assert.equal(saved.seed,584924);assert.equal(saved.engine,scene.engine);
    assert.equal(saved.grainSource,scene.grainSource);assert.deepEqual(saved.palette,scene.palette);
    for(const key of BOTANICAL_GROWTH_KEYS)assert.equal(await page.locator('#controls #animation-list [data-animate-path="motions.'+key+'"]').count(),1,key);
+   for(const key of ['botPetalCount','botPetalOpacity','filOpacity','filCurlTurns']){
+    assert.equal(await page.locator('#add-animation option[value="motions.'+key+'"]').count(),1,key);
+   }
+   await page.locator('#tabs [data-tab="shape"]').click();
+   await page.locator('#sections-open').click();
+   const count=page.locator('#controls [data-param="botPetalCount"]');
+   assert.equal(await count.getAttribute('aria-valuetext'),'Automatico');
+   await page.locator('#controls [data-number="botPetalCount"]').fill('7');
+   assert.equal(await count.getAttribute('aria-valuetext'),'7 petali');
+   await page.locator('#controls [data-jump-param="botPetalTintAmount"]').click();
+   for(const [key,shade] of [['botPetal','#f56381'],['fil','#37919c']]){
+    const swatch=page.locator('#controls [data-color="'+key+'TintColor"]');
+    await swatch.evaluate(el=>{for(let node=el.closest('details');node;node=node.parentElement.closest('details'))node.open=true;});
+    assert(await swatch.isVisible(),key+' tint is reachable');
+    await swatch.fill(shade);
+    assert.equal(await page.locator('#controls [data-number="'+key+'TintAmount"]').inputValue(),'1');
+    await page.locator('#controls [data-number="'+key+'TintAmount"]').fill('.41');
+    await swatch.fill('#c78592');
+    assert.equal(Number(await page.locator('#controls [data-number="'+key+'TintAmount"]').inputValue()),.41);
+    await page.locator('#controls [data-number="'+key+'Opacity"]').fill('.52');
+   }
+   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('prisma-current-v2')).state.filOpacity===.52);
+   const colors=await page.evaluate(()=>JSON.parse(localStorage.getItem('prisma-current-v2')).state);
+   assert.equal(colors.botPetalOpacity,.52);assert.equal(colors.botPetalCount,7);
+   assert.deepEqual(colors.palette,scene.palette);assert.equal(colors.transparency,scene.transparency);
+   for(const [query,label] of [['capelli','Lunghezza dei filamenti'],['ricci','Giri del riccio'],
+    ['trasparenza dei petali','Opacità dei petali'],['forma dei fiori','Numero di petali per fiore']]){
+    await page.locator('#control-search').fill(query);
+    assert(await page.locator('#control-search-results').getByText(label,{exact:true}).isVisible(),query);
+   }
    console.log(name+': scene seed and Movimento → Movimenti pronti → Sviluppo dei germogli verified');
   }
   assert.deepEqual(errors,[]);

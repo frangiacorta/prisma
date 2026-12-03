@@ -1,20 +1,21 @@
-import {META} from './model.js?v=22d775812d2d';
-import {PARTICLE_META} from './particle-model.js?v=22d775812d2d';
-import {PATH_META} from './particle-paths.js?v=22d775812d2d';
-import {LIGHT_META,TRACK_META} from './studio-model.js?v=22d775812d2d';
-import {descriptionCatalog,applyDescriptionPlan} from './description.js?v=22d775812d2d';
-import {BOTANICAL_META} from './botanical-model.js?v=22d775812d2d';
-import {BASE_FORMS} from './base-forms.js?v=22d775812d2d';
+import {META} from './model.js?v=aacc30c43841';
+import {PARTICLE_META} from './particle-model.js?v=aacc30c43841';
+import {PATH_META} from './particle-paths.js?v=aacc30c43841';
+import {LIGHT_META,TRACK_META} from './studio-model.js?v=aacc30c43841';
+import {descriptionCatalog,applyDescriptionPlan} from './description.js?v=aacc30c43841';
+import {FILAMENT_META,FILAMENT_TRACKS} from './filament-model.js?v=aacc30c43841';
+import {BOTANICAL_META} from './botanical-model.js?v=aacc30c43841';
+import {BASE_FORMS} from './base-forms.js?v=aacc30c43841';
 
 // Shared by the local assistant and browser. Generated text can only propose these controls.
 const sharedParticleKeys='volume stretchX stretchY stretchZ deform twist waves waveScale scale positionX positionY rotateX rotateY rotateZ duration speed motion metal roughness gloss iridescence transparency emission glow environmentPower environmentAngle environmentCycles gradientAngle gradientScale gradientOffset colorSoftness colorWaveAmount colorWaveBands colorWavePhase colorWaveHeight colorWaveRadius colorWaveSwirl colorWaveWarp bgAngle bgHeight bgSoftness bgWash exposure brightness contrast saturation grain temperature photoTint gamma blacks highlights vignette lensDistortion'.split(' ');
 const botanicalKeys=Object.keys(BOTANICAL_META);
-const botanicalControls=[...botanicalKeys,'structWeaveReach','stemRadius','stemBend','filWind'];
+const botanicalControls=[...botanicalKeys,'structWeaveReach','stemRadius','stemBend'];
 const sharedShapeControls='baseForm roundness asymmetry taper bendX bendY pinch lobeAmount lobes hole holeX holeY holeAspect holeShape cut cutX cutY cutAspect rimRound'.split(' ');
-const particleTracks=[...'rotateX rotateY rotateZ volume stretchX stretchY stretchZ deform twist waves gradientOffset gradientAngle gradientScale colorWavePhase colorWaveAmount metal roughness gloss iridescence transparency emission'.split(' '),...botanicalControls];
+const particleTracks=[...'rotateX rotateY rotateZ volume stretchX stretchY stretchZ deform twist waves gradientOffset gradientAngle gradientScale colorWavePhase colorWaveAmount metal roughness gloss iridescence transparency emission'.split(' '),...botanicalControls,...Object.keys(FILAMENT_TRACKS)];
 export function assistantCatalog(s){
  const all=descriptionCatalog(),particles=s.engine==='particles'||s.pLiving>0;
- const allowed=particles?[...Object.keys(PARTICLE_META),...sharedParticleKeys,...sharedShapeControls,...botanicalControls]:Object.keys(META).filter(k=>!Object.hasOwn(PARTICLE_META,k));
+ const allowed=particles?[...Object.keys(PARTICLE_META),...sharedParticleKeys,...sharedShapeControls,...botanicalControls,...Object.keys(FILAMENT_META)]:Object.keys(META).filter(k=>!Object.hasOwn(PARTICLE_META,k));
  return {...all,engine:s.engine,parameters:Object.fromEntries(allowed.filter(k=>META[k]).map(k=>[k,{...all.parameters[k],value:s[k]}])),
   motionTracks:Object.fromEntries(Object.entries(all.motionTracks).filter(([k])=>!particles||particleTracks.includes(k))),
   shapes:particles?[]:all.shapes,materials:particles?[]:all.materials,textureStyles:particles?[]:all.textureStyles,
@@ -24,7 +25,8 @@ export function assistantCatalog(s){
    'La pianta nasce da steli e ramificazioni. Per scegliere il supporto modifica soltanto baseForm ('+BASE_FORMS.map((name,index)=>index+' '+name).join(', ')+'). botAttach a zero lascia la pianta libera. Torsione, curvatura e ritaglio agiscono sulla pianta anche libera.',
    'botGrowth, botBranchGrowth, botLeafGrowth e botFlowerGrowth sono quattro sviluppi indipendenti tra 0 e 1. botBranching, botLeaves e botBloom regolano le quantità. botBranchDepth aggiunge fino a tre ordini di rametti. botBloomDelay ritarda la fioritura.',
    'Ogni organo ha inclinazione Direction da −1 (giù) a +1 (su), Azimuth da −180° a +180° e Variation casuale riproducibile con il seme. Zero conserva la posa originale. Le tracce di azimut accettano il giro continuo (mode cycle) nei due sensi. stemBend curva il fusto da −3 a +3. botBranchBend, botLeafBend e botFlowerBend curvano rami, foglie e petali.',
-   'botStemLength/Width e botBranchLength/Width moltiplicano lunghezza e spessore di fusto e rami. botLeafSize e botLeafWidth regolano dimensione e larghezza delle foglie. botFlowerSize e botFlowerDepth regolano dimensione e profondità della corolla. Questi moltiplicatori vanno da 0,05 a 6 e valgono 1 nella forma originale. Ogni parametro ha una traccia animabile.'
+   'botStemLength/Width e botBranchLength/Width moltiplicano lunghezza e spessore di fusto e rami. botLeafSize e botLeafWidth regolano dimensione e larghezza delle foglie. botFlowerSize e botFlowerDepth regolano dimensione e profondità della corolla. Questi moltiplicatori vanno da 0,05 a 6 e valgono 1 nella forma originale. Ogni parametro ha una traccia animabile.',
+   'Per i petali botanici, botPetalCount=0 sceglie il numero naturale, 1–12 il numero esatto. botPetalSizeVariation e botPetalFoldVariation valgono −1 per petali uniformi, 0 per il profilo naturale, +1 per la massima variazione. botPetalOpacity regola solo i petali. Per peli e capelli, filCurl apre il riccio, filCurlTurns indica i giri e filOpacity regola la visibilità dei fili.'
   ],particles?[
    'Unico nucleo Pathfinder: deforma la stessa materia, non sostituire con altri effetti. La posa corrente e i colori vanno conservati salvo richiesta.',
    'pMotionSoftness distende accelerazioni e filtra armoniche rapide. pFollow sfalsa le fibre. speed cambia durata effettiva=duration/speed.',
