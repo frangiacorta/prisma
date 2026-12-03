@@ -1,5 +1,5 @@
-import {createPresetTransport} from './preset-sync-transport.js?v=e46089bd24e2';
-import {favoriteName} from './preset-files.js?v=e46089bd24e2';
+import {createPresetTransport} from './preset-sync-transport.js?v=9abd17b98ada';
+import {favoriteName} from './preset-files.js?v=9abd17b98ada';
 
 const LEGACY = 'prisma-favorites-v2';
 const ENABLED = 'prisma-preset-sync-enabled';

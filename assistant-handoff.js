@@ -1,4 +1,4 @@
-import {MAX_PRESET_BYTES,presetDocument,readPreset,uniqueDownloadName} from './preset-files.js?v=e46089bd24e2';
+import {MAX_PRESET_BYTES,presetDocument,readPreset,uniqueDownloadName} from './preset-files.js?v=9abd17b98ada';
 
 export const ASSISTANT_TRANSFER_HASH='#prisma-assistant=';
 const PC_URL='http://127.0.0.1:8242/';

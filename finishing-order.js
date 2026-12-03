@@ -1,4 +1,4 @@
-import {FINISH_FILTERS,FINISH_ORDER,normalizeFinishOrder} from './finishing.js?v=e46089bd24e2';
+import {FINISH_FILTERS,FINISH_ORDER,normalizeFinishOrder} from './finishing.js?v=9abd17b98ada';
 
 export function finishingOrderPanel(s){
  const order=normalizeFinishOrder(s.finishOrder);

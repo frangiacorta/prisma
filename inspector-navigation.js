@@ -1,5 +1,5 @@
-import {PANEL_GUIDES} from './workspace-layout.js?v=e46089bd24e2';
-import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=e46089bd24e2';
+import {PANEL_GUIDES} from './workspace-layout.js?v=9abd17b98ada';
+import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=9abd17b98ada';
 // Navigation only: the creation and its renderer are never changed here.
 export const NAV_GROUPS=[
  {id:'shape',label:'Forma',tabs:[['shape','Forma','shape']]},

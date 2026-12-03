@@ -1,15 +1,15 @@
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion} from './botanical-model.js?v=e46089bd24e2';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=e46089bd24e2';
-import {AUDIO_HELP} from './audio-model.js?v=e46089bd24e2';
-import {EXTRA_HELP} from './control-help-extra.js?v=e46089bd24e2';
-import {FRACTAL_HELP} from './fractal-form.js?v=e46089bd24e2';
-import {CELLULAR_HELP} from './cellular-form.js?v=e46089bd24e2';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=e46089bd24e2';
-import {livingWeights} from './living-composition.js?v=e46089bd24e2';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=e46089bd24e2';
-import {trailLightCompensation} from './particle-model.js?v=e46089bd24e2';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=e46089bd24e2';
-import {META} from './model.js?v=e46089bd24e2';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion} from './botanical-model.js?v=9abd17b98ada';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=9abd17b98ada';
+import {AUDIO_HELP} from './audio-model.js?v=9abd17b98ada';
+import {EXTRA_HELP} from './control-help-extra.js?v=9abd17b98ada';
+import {FRACTAL_HELP} from './fractal-form.js?v=9abd17b98ada';
+import {CELLULAR_HELP} from './cellular-form.js?v=9abd17b98ada';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=9abd17b98ada';
+import {livingWeights} from './living-composition.js?v=9abd17b98ada';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=9abd17b98ada';
+import {trailLightCompensation} from './particle-model.js?v=9abd17b98ada';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=9abd17b98ada';
+import {META} from './model.js?v=9abd17b98ada';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  ...BOTANICAL_HELP,
