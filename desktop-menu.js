@@ -2,6 +2,24 @@
 // and is dismissed by the browser when the user clicks somewhere else.
 let current;
 
+// Each surface supplies actions for the item under the pointer or keyboard focus.
+export function bindDesktopMenu(root, resolve) {
+  function open(event) {
+    if (event.defaultPrevented || !(event.target instanceof Element)) return;
+    if (event.type === 'keydown' && !(event.key === 'ContextMenu' || event.key === 'F10' && event.shiftKey)) return;
+    const config = resolve(event.target, event);
+    if (!config?.anchor?.isConnected || !config.items?.length) return;
+    event.stopPropagation();
+    showDesktopMenu({...config, event});
+  }
+  root.addEventListener('contextmenu', open);
+  root.addEventListener('keydown', open);
+  return () => {
+    root.removeEventListener('contextmenu', open);
+    root.removeEventListener('keydown', open);
+  };
+}
+
 export function showDesktopMenu({event, anchor, items, label}) {
   if (!anchor?.isConnected || !items.length) return;
   event?.preventDefault();
@@ -45,13 +63,16 @@ export function showDesktopMenu({event, anchor, items, label}) {
   container.append(menu);
   current = {node: menu, close};
   menu.showPopover();
-  const anchorRect = anchor.getBoundingClientRect();
   const pointer = event?.type === 'contextmenu' && (event.clientX || event.clientY);
-  const x = pointer ? event.clientX : anchorRect.left;
-  const y = pointer ? event.clientY : anchorRect.bottom + 3;
-  const bounds = menu.getBoundingClientRect();
-  menu.style.left = Math.max(6, Math.min(x, innerWidth - bounds.width - 6)) + 'px';
-  menu.style.top = Math.max(6, Math.min(y, innerHeight - bounds.height - 6)) + 'px';
+  let anchorRect = anchor.getBoundingClientRect();
+  function position(rect) {
+    const bounds = menu.getBoundingClientRect();
+    const x = pointer ? event.clientX : rect.left;
+    const y = pointer ? event.clientY : rect.bottom + 3;
+    menu.style.left = Math.max(6, Math.min(x, innerWidth - bounds.width - 6)) + 'px';
+    menu.style.top = Math.max(6, Math.min(y, innerHeight - bounds.height - 6)) + 'px';
+  }
+  position(anchorRect);
   observer.observe(container, {childList:true, subtree:true});
   menu.addEventListener('toggle', e => { if (e.newState === 'closed') close(false); });
   menu.addEventListener('keydown', e => {
@@ -67,8 +88,14 @@ export function showDesktopMenu({event, anchor, items, label}) {
     }
   });
   // Canvas regions, inspectors and scrollable racks have different scroll owners.
-  document.addEventListener('scroll', e => { if (!menu.contains(e.target)) close(false); },
-    {capture:true, passive:true, signal:controller.signal});
+  document.addEventListener('scroll', e => {
+    if (!e.target.contains?.(anchor)) return;
+    const rect = anchor.getBoundingClientRect();
+    if (Math.abs(rect.top-anchorRect.top)<.5 && Math.abs(rect.left-anchorRect.left)<.5) return;
+    const clip = e.target === document ? {top:0,bottom:innerHeight,left:0,right:innerWidth} : e.target.getBoundingClientRect();
+    if (pointer || rect.bottom < clip.top || rect.top > clip.bottom || rect.right < clip.left || rect.left > clip.right) close(false);
+    else { anchorRect = rect; position(rect); }
+  }, {capture:true, passive:true, signal:controller.signal});
   window.addEventListener('resize', () => close(false), {signal:controller.signal});
   buttons[0]?.focus({preventScroll:true});
 }

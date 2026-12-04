@@ -179,3 +179,12 @@
  .pg-desk .pg-header{display:flex}.pg-desk .pg-mode-switch{width:auto}.pg-desk .pg-monitor-head,.pg-desk .pg-status{display:none}
  .pg-desk .pg-monitor{grid-template-rows:minmax(0,22dvh) auto}.pg-desk .pg-headers button{min-height:30px}
 }
+.pg-live-value,.pg-route-value{display:inline-flex;align-items:center;gap:4px;min-width:0}
+.pg-live-value input[type=number]{min-width:0;width:100%}
+.pg-unit{color:#bdc4cc;font:11px/1.2 system-ui;white-space:nowrap;flex-shrink:0}
+.pg-param-value>.pg-unit{margin-left:-5px}
+.pg-track:focus-visible,.pg-lfo-strip:focus-visible,.pg-link-line:focus-visible{outline:2px solid var(--pg-lime,#bef07b);outline-offset:2px}
+@media(min-width:761px){
+ .pg-desk .pg-control{grid-template-columns:minmax(0,1fr) minmax(88px,auto) auto}
+ .pg-desk .pg-control .pg-live-value input{width:63px}
+}

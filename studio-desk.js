@@ -1,7 +1,8 @@
-import {trackSampler} from './modulation-view.js?v=211dc5eb9cd0';
-import {timelineGraph} from './timeline-lane.js?v=211dc5eb9cd0';
-import {GROUPS} from './model.js?v=211dc5eb9cd0';
-import {mountWorkspaceNavigation} from './workspace-navigation.js?v=211dc5eb9cd0';
+import {trackSampler} from './modulation-view.js?v=ea6d9c0521f3';
+import {timelineGraph} from './timeline-lane.js?v=ea6d9c0521f3';
+import {GROUPS} from './model.js?v=ea6d9c0521f3';
+import {mountWorkspaceNavigation} from './workspace-navigation.js?v=ea6d9c0521f3';
+import {bindDesktopMenu} from './desktop-menu.js?v=ea6d9c0521f3';
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('prisma-desk-'+key))??fallback;}catch{return fallback;}};
@@ -203,6 +204,21 @@ export function mountDesk({getState,showTab,openTrack,seek,getPosition,icon,reme
   if(on){previousTracks='';schedule();}
  }
  toggle.onclick=()=>fold(!opened);
+ const undoAction=()=>{const undo=document.getElementById('undo');return {label:'Annulla ultima modifica',shortcut:'Ctrl+Z',disabled:!undo||undo.disabled,action:()=>undo.click()};};
+ bindDesktopMenu(rack,(target,event)=>{
+  if(target.closest('[data-lane],.desk-divider,.desk-size-grip'))return null;
+  const isRuler=ruler.contains(target),isEmpty=lanes.contains(target);
+  if(!isRuler&&!isEmpty&&!target.closest('.rack-head'))return null;
+  const bounds=ruler.getBoundingClientRect();
+  const mouse=event.type==='contextmenu'&&(event.clientX||event.clientY);
+  const position=isRuler&&mouse?clamp((event.clientX-bounds.left)/bounds.width,0,1):getPosition();
+  const items=[];
+  if(isRuler)items.push({label:'Porta la testina a '+number(position*(getState().duration/getState().speed))+' s',action:()=>seek(position)},
+   {label:'Vai a inizio loop',action:()=>seek(0)},{label:'Vai a fine loop',action:()=>seek(1)});
+  items.push({label:'Aggiungi traccia',action:()=>rack.querySelector('.rack-add').click()},
+   {label:opened?'Richiudi timeline':'Apri timeline',action:()=>{fold(!opened);toggle.focus();}},undoAction());
+  return {anchor:isRuler?ruler:isEmpty?target.closest('.rack-empty')||lanes:target.closest('button')||toggle,label:'Timeline',items};
+ });
  rack.querySelector('.rack-add').onclick=()=>{
   setPanel(true);showTab('motion');const add=controls.querySelector('#add-animation');if(!add)return;
   for(let p=add.closest('details');p;p=p.parentElement.closest('details'))p.open=true;
@@ -259,7 +275,10 @@ export function mountDesk({getState,showTab,openTrack,seek,getPosition,icon,reme
     toggleTrack.setAttribute('aria-label',title);toggleTrack.setAttribute('aria-checked',String(!!track.enabled));
     toggleTrack.title=(track.enabled?'Disattiva ':'Attiva ')+title;
     const heading=document.createElement('div');heading.className='rack-track-heading';heading.append(toggleTrack,name);
-    const strip=timelineGraph(state,path,track,title,sampler,{openTrack,seek,remember,mark,setPlaying,editing:on=>{editingTimeline=on;if(!on)schedule();}});
+    const trackActions=()=>[{label:'Apri automazione',action:()=>openTrack(path,title)},
+     {label:track.enabled?'Disattiva traccia':'Attiva traccia',action:()=>toggleTrack.click()},undoAction()];
+    bindDesktopMenu(heading,target=>({anchor:target.closest('button')||name,label:title,items:trackActions()}));
+    const strip=timelineGraph(state,path,track,title,sampler,{openTrack,seek,getPosition,remember,mark,setPlaying,trackActions,editing:on=>{editingTimeline=on;if(!on)schedule();}});
     lane.dataset.kind=lightTrack?'light':track.mode||'wave';lane.classList.toggle('rack-muted',!track.enabled);
     const group=Object.keys(GROUPS).find(name=>GROUPS[name].includes(key));if(group)lane.dataset.group=group;
     lane.append(heading,strip);fragment.append(lane);
@@ -269,7 +288,7 @@ export function mountDesk({getState,showTab,openTrack,seek,getPosition,icon,reme
      else restoreFocus=name;
     }
    }
-   if(!fragment.childNodes.length){const empty=document.createElement('p');empty.className='rack-empty';empty.textContent='Nessuna traccia. Scegli un parametro con + Traccia.';fragment.append(empty);}
+   if(!fragment.childNodes.length){const empty=document.createElement('p');empty.className='rack-empty';empty.tabIndex=0;empty.textContent='Nessuna traccia. Scegli un parametro con + Traccia.';fragment.append(empty);}
    lanes.replaceChildren(fragment);lanes.scrollTop=position;restoreFocus?.focus({preventScroll:true});
   }
   lastPosition=null;position();

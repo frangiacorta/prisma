@@ -1,8 +1,9 @@
-import {animationPhase} from './animation-clock.js?v=211dc5eb9cd0';
-import {META} from './model.js?v=211dc5eb9cd0';
-import {motionParameterRange, motionPointOffset, motionPointValue, pointCycles, pointTurns} from './motion-keyframes.js?v=211dc5eb9cd0';
-import {motionClock, motionWave, sampleFrame} from './solid-renderer.js?v=211dc5eb9cd0';
-import {italianNumber,parameterUnits} from './parameter-units.js?v=211dc5eb9cd0';
+import {animationPhase} from './animation-clock.js?v=ea6d9c0521f3';
+import {META} from './model.js?v=ea6d9c0521f3';
+import {motionParameterRange, motionPointOffset, motionPointValue, pointCycles, pointTurns} from './motion-keyframes.js?v=ea6d9c0521f3';
+import {motionClock, motionWave, sampleFrame} from './solid-renderer.js?v=ea6d9c0521f3';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=ea6d9c0521f3';
+import {bindDesktopMenu} from './desktop-menu.js?v=ea6d9c0521f3';
 
 const TAU=Math.PI*2;
 const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
@@ -121,6 +122,7 @@ export function oscillatorView(path,api){
   const f=api.getLoopPosition(),x=f*360;
   cursor.setAttribute('x1',x);cursor.setAttribute('x2',x);
   current.textContent=fmt(f*seconds)+' s · '+units.format(sampler.valueAt(api.getTimelineTurns()));
+  seek.setAttribute('aria-valuetext',fmt(f*seconds)+' s');
   if(document.activeElement!==seek)seek.value=Math.round(f*10000);
  }
  function refresh(){
@@ -159,6 +161,15 @@ export function oscillatorView(path,api){
   }
   box.append(shapes);
  }
+ bindDesktopMenu(frame,(source,event)=>{
+  const rect=frame.getBoundingClientRect();
+  const mouse=event.type==='contextmenu'&&(event.clientX||event.clientY);
+  const at=mouse?clamp((event.clientX-rect.left)/rect.width,0,1):api.getLoopPosition();
+  const items=[{label:'Porta la testina a '+fmt(at*seconds)+' s',action:()=>{api.setPlaying(false);api.seekLoop(at);}}];
+  for(const button of shapes.children)items.push({label:'Forma d’onda · '+button.textContent,disabled:button.value===target.curve,action:()=>button.click()});
+  items.push({label:'Annulla ultima modifica',shortcut:'Ctrl+Z',disabled:!api.history.length,action:()=>api.undo()});
+  return {anchor:seek,label:'Oscillatore',items};
+ });
  refresh();return {box,playhead,refresh,dispose(){}};
 }
 
@@ -216,6 +227,18 @@ export function sequenceView(path,track,api){
  function write(i,value){
   track.points[i]={...track.points[i],offset:snapped(value)-base};paintCell(i);select(i);
  }
+ bindDesktopMenu(frame,(target,event)=>{
+  const cell=target.closest('.mod-step');if(!cell)return null;
+  const i=[...frame.children].indexOf(cell),rect=frame.getBoundingClientRect();
+  const exact=snapped(max-(event.clientY-rect.top)/rect.height*(max-min));
+  const set=v=>{api.remember(undefined,'Valore del passo');write(i,v);api.mark();playhead();};
+  const items=[{label:'Modifica valore del passo',action:()=>{select(i);input.focus();input.select();}},
+   {label:'Vai all’inizio del passo',action:()=>{api.setPlaying(false);api.seekLoop(i/track.points.length);}},
+   {label:'Ripristina valore base',disabled:valueAt(i)===base,action:()=>set(base)}];
+  if(event.type==='contextmenu'&&(event.clientX||event.clientY))items.splice(1,0,{label:'Imposta '+units.format(exact),disabled:exact===valueAt(i),action:()=>set(exact)});
+  items.push({label:'Annulla ultima modifica',shortcut:'Ctrl+Z',disabled:!api.history.length,action:()=>api.undo()});
+  return {anchor:cell,label:'Passo '+(i+1),items};
+ });
  count.onchange=e=>{
   e.stopPropagation();
   const points=sequencePoints(api.getState(),path,Number(count.value));

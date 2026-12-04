@@ -1,10 +1,12 @@
 import {
  LIGHT_ORBIT_RANGE,MAX_MOTION_POINTS,MOTION_SEGMENTS,isMotionAngle,
  motionPointOffset,motionPointValue,normalizeMotionPoints,pointCycles
-} from './motion-keyframes.js?v=211dc5eb9cd0';
-import {italianNumber as format,parameterUnits} from './parameter-units.js?v=211dc5eb9cd0';
+} from './motion-keyframes.js?v=ea6d9c0521f3';
+import {italianNumber as format,parameterUnits} from './parameter-units.js?v=ea6d9c0521f3';
+import {bindDesktopMenu} from './desktop-menu.js?v=ea6d9c0521f3';
 
 const ns='http://www.w3.org/2000/svg';
+let nextChoiceList=0;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const wrap=v=>v-Math.floor(v);
 const order=(a,b)=>a.at-b.at;
@@ -30,7 +32,7 @@ function niceStep(span,count){
  return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*unit;
 }
 
-export function automationEditor(key,track,range,api,baseValue){
+export function automationEditor(key,track,range,api,baseValue,selectedAt){
  const state=api.getState(),base=baseValue??(key==='orbit'?0:(state[key]??0)),angular=isMotionAngle(key);
  range=key==='orbit'?LIGHT_ORBIT_RANGE:range;
  const units=parameterUnits(key,range);
@@ -38,7 +40,7 @@ export function automationEditor(key,track,range,api,baseValue){
  const bounds={left:54,right:404,top:13,bottom:200,axis:221};
  const seconds=(state.duration||12)/(state.speed||1),cycles=pointCycles(track,state);
  const readingTitle=key==='orbit'?'Angolo':'Valore';
- let active=track.points[0]?.at, viewBase=false, offsets=false, snap=false, drag=null, scale;
+ let active=track.points.find(p=>p.at===selectedAt)?.at??track.points[0]?.at, viewBase=false, offsets=false, snap=false, drag=null, scale;
  const box=tag('div',{class:'automation'});
  const toolbar=tag('div',{class:'automation-tools'});
  const button=(label,action)=>{
@@ -65,7 +67,7 @@ export function automationEditor(key,track,range,api,baseValue){
  const caption=tag('div',{class:'automation-axis-caption'});
  const axisName=tag('span'),baseName=tag('span',{class:'automation-reference'});
  caption.append(axisName,baseName);
- const plot=svgTag('svg',{class:'automation-graph',viewBox:'0 0 420 230',preserveAspectRatio:'none'});
+ const plot=svgTag('svg',{class:'automation-graph',tabindex:'0',role:'group',viewBox:'0 0 420 230',preserveAspectRatio:'none'});
  const grid=svgTag('g'),line=svgTag('path',{class:'automation-curve'}),keys=svgTag('g'),cursor=svgTag('line',{class:'automation-cursor',y1:bounds.top,y2:bounds.bottom});
  plot.append(grid,line,cursor,keys);
  const timeBar=tag('div',{class:'automation-transport'});
@@ -83,6 +85,11 @@ export function automationEditor(key,track,range,api,baseValue){
  const time=numeric('Tempo (s)',0,seconds,'any');
  const value=numeric(units.field(readingTitle),units.number(range[1]),units.number(range[2]),'any');
  value.dataset.automationValue='';
+ const names=units.choices?tag('datalist',{id:'automation-choices-'+(++nextChoiceList)}):null;
+ if(names){
+  for(const choice of units.choices)names.append(tag('option',{value:units.number(choice.value),label:choice.label}));
+  value.parentElement.append(names);
+ }
  const shapeLabel=tag('label',{class:'automation-field'},'Curva in uscita');
  const shape=tag('select',{'aria-label':'Curva in uscita'});
  for(const [kind,label] of MOTION_SEGMENTS)shape.append(tag('option',{value:kind},label));
@@ -130,7 +137,8 @@ export function automationEditor(key,track,range,api,baseValue){
   const minimum=Math.min(...values),maximum=Math.max(...values);
   const pad=Math.max((range[2]-range[1])*.085,(maximum-minimum)*.16);
   const count=clamp(Math.floor((bounds.bottom-bounds.top)/30),3,8);
-  const step=niceStep((maximum-minimum+2*pad)*units.multiplier,count)/units.multiplier;
+  const rawStep=niceStep((maximum-minimum+2*pad)*units.multiplier,count)/units.multiplier;
+  const step=units.kind==='choice'||units.kind==='count'?Math.max(1,Math.ceil(rawStep)):rawStep;
   const [min,max]=limits();
   return {low:Math.max(min,Math.floor((minimum-pad)/step)*step),high:Math.min(max,Math.ceil((maximum+pad)/step)*step),step};
  }
@@ -146,7 +154,13 @@ export function automationEditor(key,track,range,api,baseValue){
  function drawGrid(){
   grid.replaceChildren();
   const ys=[];
-  for(let v=Math.ceil((scale.low-1e-8)/scale.step)*scale.step;v<=scale.high+1e-8;v+=scale.step)ys.push(v);
+  if(names&&!offsets){
+   const visible=units.choices.map(option=>option.value).filter(v=>v>=scale.low&&v<=scale.high);
+   const stride=Math.max(1,Math.ceil(visible.length/Math.max(2,Math.floor((bounds.bottom-bounds.top)/22))));
+   ys.push(...visible.filter((v,i)=>i%stride===0));
+  }else{
+   for(let v=Math.ceil((scale.low-1e-8)/scale.step)*scale.step;v<=scale.high+1e-8;v+=scale.step)ys.push(v);
+  }
   if(ys.length<2)ys.splice(0,ys.length,scale.low,scale.high);
   bounds.left=clamp(Math.max(...ys.map(v=>rendered(v).length))*6.7+12,44,viewWidth*.35);
   const dt=niceStep(duration(),Math.max(2,Math.floor((bounds.right-bounds.left)/64)));
@@ -186,30 +200,37 @@ export function automationEditor(key,track,range,api,baseValue){
   }).join(' '));
  }
  function drawKeys(){
-  keys.replaceChildren();
+  // Resize and scale changes must preserve the focused node and its open menu.
+  const existing=new Map([...keys.children].map(node=>[node.dataset.at??'slope',node]));
+  function drawNode(id,attrs,children){
+   let node=existing.get(id);
+   if(node)existing.delete(id);
+   else{node=svgTag('g');node.append(...children());if(id==='slope')keys.prepend(node);else keys.append(node);}
+   for(const [name,value] of Object.entries(attrs))node.setAttribute(name,value);
+   return node;
+  }
   const list=points(),selectedPoint=current();
   if(selectedPoint&&['ease','smooth'].includes(selectedPoint.shape)){
    const index=list.indexOf(selectedPoint),next=list[(index+1)%list.length];
    const end=next.at>selectedPoint.at?next.at:next.at+1;
    const middle=(selectedPoint.at+end)*.5;
    if(middle<=span()){
-    const el=svgTag('g',{class:'automation-handle',tabindex:'0',role:'slider','data-tension':'true',
+    drawNode('slope',{class:'automation-handle',tabindex:'0',role:'slider','data-tension':'true',
      'aria-label':'Pendenza della curva','aria-valuemin':-100,'aria-valuemax':100,
-     'aria-valuenow':Math.round((selectedPoint.tension||0)*100),transform:'translate('+x(middle)+' '+y(plotted(offsetAt(middle)))+')'});
-    el.append(svgTag('rect',{x:-18,y:-16,width:36,height:32,rx:10,class:'automation-hit'}),
-     svgTag('path',{d:'M0 -7L9 0 0 7 -9 0Z'}));
-    keys.append(el);
+     'aria-valuenow':Math.round((selectedPoint.tension||0)*100),transform:'translate('+x(middle)+' '+y(plotted(offsetAt(middle)))+')'},
+     ()=>[svgTag('rect',{x:-18,y:-16,width:36,height:32,rx:10,class:'automation-hit'}),svgTag('path',{d:'M0 -7L9 0 0 7 -9 0Z'})]);
    }
   }
   for(const p of list){
    if(p.at>span())continue;
    const reading=format(p.at/cycles*seconds,2)+' s · '+rendered(plotted(p.offset));
-   const el=svgTag('g',{class:'automation-key',tabindex:'0',role:'button',
+   const el=drawNode(String(p.at),{class:'automation-key',tabindex:'0',role:'button',
     'data-at':p.at,'aria-pressed':String(p.at===active),'aria-label':reading,
-    transform:'translate('+x(p.at)+' '+y(plotted(p.offset))+')'});
-   el.append(svgTag('title',{},reading),svgTag('circle',{r:15,class:'automation-hit'}),svgTag('circle',{r:5,class:'automation-dot'}));
-   keys.append(el);
+    transform:'translate('+x(p.at)+' '+y(plotted(p.offset))+')'},
+    ()=>[svgTag('title'),svgTag('circle',{r:15,class:'automation-hit'}),svgTag('circle',{r:5,class:'automation-dot'})]);
+   el.firstElementChild.textContent=reading;
   }
+  for(const node of existing.values())node.remove();
  }
  function editFields(){
   const point=current();
@@ -225,6 +246,8 @@ export function automationEditor(key,track,range,api,baseValue){
   value.setAttribute('aria-label',valueLabel);
   value.min=units.number(min);value.max=units.number(max);
   value.value=units.number(plotted(point.offset));
+  value.title=rendered(plotted(point.offset));
+  if(names){if(offsets)value.removeAttribute('list');else value.setAttribute('list',names.id);}
   shape.value=point.shape||'auto';
   slopeLabel.hidden=!['ease','smooth'].includes(shape.value);
   slope.value=Math.round((point.tension||0)*100);
@@ -261,6 +284,41 @@ export function automationEditor(key,track,range,api,baseValue){
   if(next.at!==point.at&&points().some(p=>p.at===next.at)){api.toast('C’è già un punto a questo tempo.');paint();return;}
   active=next.at;updated(points().map(p=>p===point?next:p),label);
  }
+ function focusField(input){input.focus({preventScroll:true});if(input.type==='number')input.select();}
+ bindDesktopMenu(plot,(target,event)=>{
+  const node=target.closest('[data-at]'),handle=target.closest('[data-tension]');
+  const mouse=event.type==='contextmenu'&&(event.clientX||event.clientY);
+  const p=mouse?position(event):null,head=api.getLoopPosition();
+  if(p&&!node&&!handle&&(p.x<bounds.left||p.x>bounds.right||p.y<bounds.top))return null;
+  const clicked=p?plotTime(p.x):Math.min(span(),head*cycles);
+  const at=node?Number(node.dataset.at):atTime(wrap(Math.min(span()-.000001,clicked)));
+  const fraction=node?at/cycles:clicked/cycles;
+  const items=[];
+  if(!p||p.y<=bounds.bottom||node||handle){
+   const segment=node?points().find(item=>item.at===at):handle?current():points().filter(item=>item.at<=at).at(-1)||points().at(-1);
+   const select=()=>{active=segment.at;paint();};
+   if(node){
+    const destination=atTime(wrap(head*cycles));
+    items.push({label:'Modifica valore',action:()=>{select();focusField(value);}},
+     {label:'Modifica tempo',action:()=>{select();focusField(time);}},
+     {label:'Sposta il punto alla testina',disabled:points().some(item=>item.at===destination),action:()=>{select();changePoint({at:destination},'Sposta punto alla testina');}},
+     {label:'Elimina punto',disabled:points().length<=2,action:()=>{select();deletePoint();}});
+   }else if(!handle){
+    const unavailable=points().length>=MAX_MOTION_POINTS||points().some(point=>point.at===at);
+    items.push({label:'Inserisci punto sulla curva',disabled:unavailable,action:()=>addPoint(at,offsetAt(at))});
+    if(p){const offset=offsetFromPlot(yValue(p.y));items.push({label:'Inserisci al valore '+rendered(plotted(offset)),disabled:unavailable,action:()=>addPoint(at,offset)});}
+   }
+   if(segment){
+    items.push({label:'Modifica curva del segmento',action:()=>{select();focusField(shape);}});
+    if(['ease','smooth'].includes(segment.shape))items.push({label:'Modifica pendenza',action:()=>{select();focusField(slope);}});
+   }
+  }
+  items.push({label:'Porta la testina a '+format(fraction*seconds,2)+' s',action:()=>{api.setPlaying(false);api.seekLoop(fraction);}});
+  const enabled=box.parentElement?.querySelector('[data-path-check$=".enabled"]');
+  if(enabled)items.push({label:track.enabled?'Disattiva traccia':'Attiva traccia',action:()=>enabled.click()});
+  items.push({label:'Annulla ultima modifica',shortcut:'Ctrl+Z',disabled:!api.history.length,action:()=>api.undo()});
+  return {anchor:node||handle||plot,label:range[0],items};
+ });
  time.onchange=e=>{
   e.stopPropagation();
   if(Number.isFinite(time.valueAsNumber))changePoint({at:atTime(time.valueAsNumber/seconds*cycles)},'Tempo del punto');else paint();
@@ -381,5 +439,5 @@ export function automationEditor(key,track,range,api,baseValue){
   paint();
  });
  resize.observe(plot);paint();
- return {box,playhead,dispose:()=>resize.disconnect()};
+ return {box,playhead,focusValue:()=>focusField(value),dispose:()=>resize.disconnect()};
 }

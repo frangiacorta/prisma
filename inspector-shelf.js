@@ -1,10 +1,11 @@
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=211dc5eb9cd0';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=211dc5eb9cd0';
-import {controlCondition} from './control-help.js?v=211dc5eb9cd0';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=211dc5eb9cd0';
-import {META} from './model.js?v=211dc5eb9cd0';
-import {syncMaterialControl} from './studio-model.js?v=211dc5eb9cd0';
-import {italianNumber,parameterUnits} from './parameter-units.js?v=211dc5eb9cd0';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=ea6d9c0521f3';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=ea6d9c0521f3';
+import {controlCondition} from './control-help.js?v=ea6d9c0521f3';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=ea6d9c0521f3';
+import {META} from './model.js?v=ea6d9c0521f3';
+import {syncMaterialControl} from './studio-model.js?v=ea6d9c0521f3';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=ea6d9c0521f3';
+import {pathMeta} from './path-meta.js?v=ea6d9c0521f3';
 
 const groups={
  shape:['sceneGrains','deform','asymmetry','twist','bendX','bendY','taper','roundness','pinch','hole','cut','lobeAmount','waves','filLength','petalAmount','stemAmount','veilAmount','cellMorph','fractalAmount','loopAmount','structShell','structFibres','structWeft','structRadial','structSlices','structLayers','structWeaveCradle','structWeaveNodes','structWeaveMembrane',...BOTANICAL_GROWTH_KEYS,'pCloudCore','pCloudHalo','pCellAmount','pClumps','pNeural','pLiving','pLinks','pTrailCount'],
@@ -32,7 +33,8 @@ export function formatControl(key,value){
  if(typeof value==='boolean')return value?'Acceso':'Spento';
  if(typeof value==='string')return value;
  if(!Number.isFinite(value))return '';
- return META[key]?parameterUnits(key,META[key]).format(value):italianNumber(value);
+ const meta=META[key]||(/^(lights|motions)\./.test(key)?pathMeta(key):null);
+ return meta?parameterUnits(key,meta).format(value):italianNumber(value);
 }
 export function sceneEffects(s){
  const result=[],grains=hasGrainLayer(s);
@@ -186,21 +188,42 @@ export function createParameterShelf({root,getState,getTab,showTab,openTrack,rev
    const row=document.createElement('div');row.className='control-shelf-row';
    const link=makeButton('',()=>go(entry));link.dataset.shelfKey=entry.key;link.dataset.shelfAction='open';link.title='Apri '+entry.title;
    const title=document.createElement('span'),value=document.createElement('span');title.textContent=entry.title;value.textContent=entry.value;value.className='shelf-value';link.append(title);row.append(link);
-   const range=mode==='pinned'&&getRange(entry.key);
+   const original=controlValue(getState(),entry.key);
+   const nested=/^(lights|motions)\./.test(entry.key);
+   const range=mode==='pinned'&&Number.isFinite(original)&&(nested?pathMeta(entry.key,getState()):getRange(entry.key));
    if(range){
     const units=parameterUnits(entry.key,range),field=document.createElement('input'),wrapper=document.createElement('label');
     wrapper.className='shelf-edit';field.type='number';field.dataset.shelfEdit=entry.key;
-    field.min=units.number(range[1]);field.max=units.number(range[2]);field.step=units.number(range[3]);field.value=units.number(controlValue(getState(),entry.key));
-    field.setAttribute('aria-label',units.field(entry.title));field.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();field.blur();}if(e.key==='Escape'){field.value=field.defaultValue;field.blur();}});
+    field.min=units.displayMin;field.max=units.displayMax;field.step=units.numberStep;field.value=units.number(original);
+    field.setAttribute('aria-label',units.field(entry.title));
+    // The shelf commits on change; the underlying inspector owns a separate
+    // before/after snapshot for its live sliders.
+    for(const type of ['pointerdown','focusin'])field.addEventListener(type,e=>e.stopPropagation());
+    field.addEventListener('keydown',e=>{
+     if(e.key==='Enter'||e.key==='Escape'){
+      e.preventDefault();e.stopPropagation();if(e.key==='Escape')field.value=field.defaultValue;
+      field.blur();return;
+     }
+     if(field.step==='any'&&(e.key==='ArrowUp'||e.key==='ArrowDown')){
+      e.preventDefault();e.stopPropagation();const v=field.valueAsNumber;
+      field.value=units.number(units.nudge(Number.isFinite(v)?units.raw(v):original,e.key==='ArrowUp'?1:-1,0));
+     }
+    });
     field.defaultValue=field.value;
     field.oninput=e=>e.stopPropagation();
-    field.onchange=e=>{
-     e.stopPropagation();
+    const commit=()=>{
+     if(field.value===field.defaultValue)return;
      if(field.value===''||!Number.isFinite(field.valueAsNumber)){field.value=field.defaultValue;return;}
-     const raw=units.raw(Math.min(+field.max,Math.max(+field.min,field.valueAsNumber)));
-     if(raw!==controlValue(getState(),entry.key))setValue(entry.key,raw);
-     record({key:entry.key,title:entry.title,tab:entry.tab});
+     const current=controlValue(getState(),entry.key),raw=units.snap(units.raw(field.valueAsNumber));
+     if(!Number.isFinite(current))return;
+     field.value=units.number(raw);field.defaultValue=field.value;
+     if(raw!==current){
+      setValue(entry.key,raw);
+      record({key:entry.key,title:entry.title,tab:entry.tab});
+     }
     };
+    field.onchange=e=>{e.stopPropagation();commit();};
+    field.onblur=commit;
     wrapper.append(field);if(units.unit){const suffix=document.createElement('span');suffix.textContent=units.unit;wrapper.append(suffix);}
     row.append(wrapper);
    }else link.append(value);

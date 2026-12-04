@@ -1,4 +1,5 @@
-import {MAX_FINISH_REGIONS,MAX_BRUSH_POINTS,MAX_BRUSH_STROKES} from './finishing.js?v=211dc5eb9cd0';
+import {MAX_FINISH_REGIONS,MAX_BRUSH_POINTS,MAX_BRUSH_STROKES} from './finishing.js?v=ea6d9c0521f3';
+import {bindDesktopMenu} from './desktop-menu.js?v=ea6d9c0521f3';
 
 // Editor handles are DOM-only; exported pixels contain the effect, never its handles.
 export function mountFinishingAreas({board,getState,getTab,remember,mark,renderControls,toast}){
@@ -13,6 +14,18 @@ export function mountFinishingAreas({board,getState,getTab,remember,mark,renderC
  const current=()=>regions().find(r=>r.id===selected);
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const nextId=()=>Math.max(0,...regions().map(r=>r.id))+1;
+ const fields={x:'Sinistra',y:'Alto',w:'Larghezza',h:'Altezza'};
+ const sizing={x:'w',y:'h',w:'x',h:'y'};
+ const minimum=key=>key==='w'||key==='h'?1:0;
+ // Region coordinates are percentages of the frame. An edge follows its
+ // opposite side, so resizing at 75% cannot grow past the last 25% of it.
+ const maximum=(r,key)=>Math.max(minimum(key),Math.round((100-r[sizing[key]])*1e8)/1e8);
+ function regionFields(r){
+  return Object.entries(fields).map(([key,label])=>{
+   const value=Number(r[key].toFixed(1)),min=minimum(key),max=maximum(r,key),bounds=`min="${min}" max="${max}" step=".1" value="${value}"`;
+   return `<div><label for="region-number-${key}">${label} (%)</label><input id="region-number-${key}" type="number" data-region-key="${key}" ${bounds}><input type="range" aria-label="Riquadro · ${label} (%)" data-region-range="${key}" ${bounds} aria-valuetext="${value}%"></div>`;
+  }).join('');
+ }
  const strokes=()=>getState().finishBrushStrokes||[];
  function brushPanel(){
   return `<div class="finish-area-actions"><button type="button" id="finish-brush-edit" class="outline" aria-pressed="${painting}" ${strokes().length>=MAX_BRUSH_STROKES?'disabled':''}>${painting?'Chiudi pennello':'Dipingi sulla scena'}</button><button type="button" id="finish-brush-clear" class="quiet" ${strokes().length?'':'disabled'}>Cancella tratti</button></div><p class="help">Trascina per spostare l’immagine localmente. Raggio e forza valgono per il prossimo tratto. Con una penna, la pressione cambia raggio e forza. I tratti seguono l’inquadratura e si salvano con i filtri. Usa Annulla per rimuovere l’ultimo tratto.</p>`;
@@ -20,7 +33,7 @@ export function mountFinishingAreas({board,getState,getTab,remember,mark,renderC
  function panel(){
   if(!current())selected=regions()[0]?.id??null;
   const r=current();
-  return `<p class="help">Disegna fino a ${MAX_FINISH_REGIONS} riquadri. Restano fermi nell’immagine durante il movimento della scena e si salvano nel preset.</p><div class="finish-area-actions"><button id="finish-area-add" class="outline" ${regions().length>=MAX_FINISH_REGIONS?'disabled':''}>+ Riquadro</button><button id="finish-area-draw" class="outline" ${regions().length>=MAX_FINISH_REGIONS?'disabled':''}>${drawing?'Annulla disegno':'Disegna sulla scena'}</button><button id="finish-area-edit" class="quiet" aria-pressed="${editing}">${editing?'Nascondi riquadri':'Modifica sulla scena'}</button></div><p class="help">${drawing?'Trascina su una zona libera della scena per disegnare.':'Trascina il riquadro per spostarlo, l’angolo per cambiarne la dimensione.'}</p><div class="finish-area-list">${regions().map((a,i)=>`<button data-region-select="${a.id}" class="${selected===a.id?'selected':''}" aria-pressed="${selected===a.id}">Riquadro ${i+1}</button>`).join('')}</div>${r?`<div class="finish-area-numbers">${[['x','Sinistra'],['y','Alto'],['w','Larghezza'],['h','Altezza']].map(([k,label])=>`<label>${label} %<input type="number" data-region-key="${k}" aria-label="Riquadro: ${label}" value="${+r[k].toFixed(1)}" min="${k==='w'||k==='h'?1:0}" max="100" step=".1"></label>`).join('')}</div><button id="finish-area-remove" class="quiet danger">Rimuovi riquadro selezionato</button>`:'<p class="help">Nessun riquadro: gli effetti limitati alle aree rimangono nascosti.</p>'}`;
+  return `<p class="help">Disegna fino a ${MAX_FINISH_REGIONS} riquadri. Restano fermi nell’immagine durante il movimento della scena e si salvano nel preset.</p><div class="finish-area-actions"><button id="finish-area-add" class="outline" ${regions().length>=MAX_FINISH_REGIONS?'disabled':''}>+ Riquadro</button><button id="finish-area-draw" class="outline" ${regions().length>=MAX_FINISH_REGIONS?'disabled':''}>${drawing?'Annulla disegno':'Disegna sulla scena'}</button><button id="finish-area-edit" class="quiet" aria-pressed="${editing}">${editing?'Nascondi riquadri':'Modifica sulla scena'}</button></div><p class="help">${drawing?'Trascina su una zona libera della scena per disegnare.':'Trascina il riquadro per spostarlo, l’angolo per cambiarne la dimensione.'}</p><div class="finish-area-list">${regions().map((a,i)=>`<button data-region-select="${a.id}" class="${selected===a.id?'selected':''}" aria-pressed="${selected===a.id}">Riquadro ${i+1}</button>`).join('')}</div>${r?`<div class="finish-area-numbers">${regionFields(r)}</div><button id="finish-area-remove" class="quiet danger">Rimuovi riquadro selezionato</button>`:'<p class="help">Nessun riquadro: gli effetti limitati alle aree rimangono nascosti.</p>'}`;
  }
  function sync(){
   if(!current())selected=regions()[0]?.id??null;
@@ -31,9 +44,60 @@ export function mountFinishingAreas({board,getState,getTab,remember,mark,renderC
   const focused=document.activeElement?.dataset?.region;
   overlay.innerHTML=regions().map((r,i)=>`<button type="button" class="finish-area-box ${r.id===selected?'selected':''}" data-region="${r.id}" aria-label="Sposta riquadro ${i+1}" style="left:${r.x}%;top:${r.y}%;width:${r.w}%;height:${r.h}%"><span class="finish-area-label">${i+1}</span><span class="finish-area-resize" data-resize="true" aria-hidden="true"></span></button>`).join('')+'<button type="button" class="finish-area-done" data-finish-done>Fine riquadri</button>';
   if(focused&&!drag)overlay.querySelector(`[data-region="${Number(focused)}"]`)?.focus({preventScroll:true});
-  const r=current();if(r)controls.querySelectorAll('[data-region-key]').forEach(el=>{if(el!==document.activeElement)el.value=+r[el.dataset.regionKey].toFixed(1);});
+  const r=current();
+  if(r)for(const input of controls.querySelectorAll('[data-region-key],[data-region-range]')){
+   const key=input.dataset.regionKey||input.dataset.regionRange,value=Number(r[key].toFixed(1));
+   input.max=maximum(r,key);
+   if(input.type==='range'||input!==document.activeElement)input.value=value;
+   if(input.type==='range')input.setAttribute('aria-valuetext',value.toLocaleString('it-IT')+'%');
+  }
  }
  function activate(){const s=getState();s.finishRegionsEnabled=true;s.finishEnabled=true;editing=true;}
+ function focusRegion(fromBoard){
+  const box=fromBoard&&!overlay.hidden?overlay.querySelector(`[data-region="${selected}"]`):null;
+  (box||controls.querySelector(`[data-region-select="${selected}"]`)||controls.querySelector('#finish-area-add'))?.focus({preventScroll:true});
+ }
+ function changeRegion(r,label,change,fromBoard){
+  remember(getState(),label);
+  selected=r.id;drawing=false;
+  change();
+  mark();
+  renderControls();
+  focusRegion(fromBoard);
+ }
+ function removeRegion(r,fromBoard){
+  const index=regions().indexOf(r);
+  changeRegion(r,'Rimuovi riquadro',()=>{
+   getState().finishRegions=regions().filter(item=>item!==r);
+   selected=regions()[Math.min(index,regions().length-1)]?.id??null;
+  },fromBoard);
+ }
+ function regionMenu(node){
+  const anchor=node.closest('[data-region],[data-region-select]');
+  const r=anchor&&regions().find(item=>item.id===Number(anchor.dataset.region??anchor.dataset.regionSelect));
+  if(!r||drag||stroke)return;
+  const fromBoard=overlay.contains(anchor);
+  const update=(label,action)=>()=>changeRegion(r,label,action,fromBoard);
+  const center=()=>({x:(100-r.w)/2,y:(100-r.h)/2});
+  const offset=(v,limit)=>clamp(v+4<=limit?v+4:v-4,0,limit);
+  return {anchor,label:'Riquadro '+(regions().indexOf(r)+1),items:[
+   {label:'Modifica coordinate',action:()=>{
+    selected=r.id;drawing=false;renderControls();
+    const number=controls.querySelector('[data-region-key="x"]');
+    for(let d=number?.closest('details');d;d=d.parentElement.closest('details'))d.open=true;
+    number?.focus();number?.select();
+   }},
+   {label:'Centra nell’immagine',disabled:r.x===center().x&&r.y===center().y,action:update('Centra riquadro',()=>Object.assign(r,center()))},
+   {label:'Estendi a tutta l’immagine',disabled:r.w===100&&r.h===100,action:update('Estendi riquadro',()=>Object.assign(r,{x:0,y:0,w:100,h:100}))},
+   {label:'Duplica riquadro',disabled:regions().length>=MAX_FINISH_REGIONS,action:update('Duplica riquadro',()=>{
+    selected=nextId();
+    getState().finishRegions=[...regions(),{...r,id:selected,x:offset(r.x,100-r.w),y:offset(r.y,100-r.h)}];
+   })},
+   {label:'Rimuovi riquadro',action:()=>removeRegion(r,fromBoard)}
+  ]};
+ }
+ bindDesktopMenu(overlay,regionMenu);
+ bindDesktopMenu(controls,regionMenu);
  controls.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='finish-brush-edit'){
@@ -49,10 +113,24 @@ export function mountFinishingAreas({board,getState,getTab,remember,mark,renderC
   }
   if(b.id==='finish-area-draw'){if(!drawing&&regions().length>=MAX_FINISH_REGIONS)return;remember();activate();drawing=!drawing;mark();renderControls();if(drawing)toast('Trascina sulla scena per disegnare il riquadro');}
   if(b.id==='finish-area-edit'){if(!editing&&!getState().finishRegionsEnabled){remember();getState().finishRegionsEnabled=true;mark();}editing=!editing;drawing=false;renderControls();}
-  if(b.id==='finish-area-remove'){remember();getState().finishRegions=regions().filter(r=>r.id!==selected);selected=null;mark();renderControls();}
+  if(b.id==='finish-area-remove'&&current())removeRegion(current(),false);
  });
- controls.addEventListener('input',e=>{const k=e.target.dataset.regionKey,r=current();if(!k||!r||e.target.value===''||!Number.isFinite(+e.target.value))return;const v=+e.target.value;if(k==='x')r.x=clamp(v,0,100-r.w);if(k==='y')r.y=clamp(v,0,100-r.h);if(k==='w')r.w=clamp(v,1,100-r.x);if(k==='h')r.h=clamp(v,1,100-r.y);mark();});
- controls.addEventListener('change',e=>{if(e.target.dataset.regionKey){const r=current();if(r)e.target.value=+r[e.target.dataset.regionKey].toFixed(1);sync();}});
+ let activeField=null;
+ controls.addEventListener('input',e=>{
+  const input=e.target,key=input.dataset.regionKey||input.dataset.regionRange,r=current();
+  if(!key||!r||!Number.isFinite(input.valueAsNumber))return;
+  const next=clamp(Math.round(input.valueAsNumber*10)/10,minimum(key),maximum(r,key));
+  if(next===r[key])return;
+  if(activeField!==input){remember(getState(),'Riquadro · '+fields[key]);activeField=input;}
+  r[key]=next;mark();
+ });
+ function commitField(e){
+  const input=e.target,key=input.dataset.regionKey||input.dataset.regionRange,r=current();
+  if(!key||!r)return;
+  input.value=Number(r[key].toFixed(1));activeField=null;sync();
+ }
+ controls.addEventListener('change',commitField);
+ controls.addEventListener('focusout',commitField);
  const point=e=>{const b=overlay.getBoundingClientRect();return {x:clamp((e.clientX-b.left)/b.width*100,0,100),y:clamp((e.clientY-b.top)/b.height*100,0,100)};};
  overlay.addEventListener('click',e=>{if(e.target.closest('[data-finish-done]')){editing=false;drawing=false;renderControls();}});
  overlay.addEventListener('pointerdown',e=>{

@@ -1,14 +1,35 @@
-import {showDesktopMenu} from './desktop-menu.js?v=211dc5eb9cd0';
-import {describeControl,primaryControl} from './inspector-shelf.js?v=211dc5eb9cd0';
+import {showDesktopMenu,bindDesktopMenu} from './desktop-menu.js?v=ea6d9c0521f3';
+import {schemaFor,fieldRaw} from './parameter-fields.js?v=ea6d9c0521f3';
+import {describeControl,primaryControl} from './inspector-shelf.js?v=ea6d9c0521f3';
 
 const rowSelector='.param,.color-field,.check,.field';
 const actionHost=row=>row?.closest('.control-with-help')||row;
 
 export function installParameterActions({root,getTab,getState,shelf,remember,mark}){
+ let copied=null;
  function open(row,anchor,event){
-  const input=primaryControl(row),entry=describeControl(row,getTab());if(!entry)return;
-  const host=actionHost(row),state=getState(),key=entry.key,items=[];
+  const input=primaryControl(row),entry=describeControl(row,getTab()),units=schemaFor(row),num=row?.querySelector('input[type=number]');
+  if(!entry&&!(num&&units))return;
+  const host=actionHost(row),state=getState(),key=entry?.key,items=[];
   const item=(label,action,options={})=>items.push({label,action,...options});
+  if(units&&num){
+   const range=row.querySelector('input[type=range]'),raw=fieldRaw(range||num);
+   const id=JSON.parse(row.dataset.scaleSchema)[0],title=entry?.title||row.querySelector('label')?.textContent;
+   function write(value){
+    num.focus({preventScroll:true});num.value=units.number(units.snap(value));
+    num.dispatchEvent(new Event('input',{bubbles:true}));num.dispatchEvent(new Event('change',{bubbles:true}));
+   }
+   const compatible=copied&&(copied.id===id||(!['choice','native','count'].includes(units.kind)&&copied.unit===units.unit&&copied.kind===units.kind));
+   const pasteValue=compatible?units.raw(copied.display):NaN;
+   item('Modifica valore…',()=>{num.focus({preventScroll:true});num.select();});
+   item('Copia valore',()=>{
+    copied={id,display:units.number(raw),formatted:units.format(raw),kind:units.kind,unit:units.unit};
+    navigator.clipboard?.writeText(copied.formatted).catch(()=>{});
+   },{shortcut:units.format(raw)});
+   if(copied)item('Incolla valore',()=>write(pasteValue),{disabled:!compatible||copied.display<units.displayMin||copied.display>units.displayMax,shortcut:copied.formatted});
+   if(units.displayMin<0&&units.displayMax>0&&!units.choices)item('Porta a zero',()=>write(0),{disabled:raw===0});
+   if(!entry){showDesktopMenu({event,anchor:anchor||num,items,label:title});return;}
+  }
   const animation=row.querySelector('[data-animate-path]');
   if(animation)item(animation.getAttribute('aria-pressed')==='true'?'Modifica animazione…':'Anima parametro…',()=>animation.click());
   item(shelf.isPinned(key)?'Rimuovi dai fissati':'Fissa parametro',()=>shelf.pin(entry));
@@ -32,16 +53,22 @@ export function installParameterActions({root,getTab,getState,shelf,remember,mar
   if(trigger)return trigger.closest('.param')||trigger.closest('.control-with-help')?.querySelector(rowSelector);
   return target.closest(rowSelector);
  }
- root.addEventListener('contextmenu',e=>{
-  if(e.target.matches('input:not([type=range]):not([type=checkbox]):not([type=color]),textarea'))return;
-  const row=getRow(e.target);if(!primaryControl(row))return;
-  e.preventDefault();open(row,actionHost(row).querySelector('[data-parameter-menu]'),e);
- });
+ function context(e){
+  if(e.defaultPrevented||e.target.matches('textarea,input:not([type=range]):not([type=checkbox]):not([type=color]):not([type=number])'))return;
+  const row=getRow(e.target);if(!primaryControl(row)&&!schemaFor(row))return;
+  open(row,e.target.matches('input')?e.target:actionHost(row).querySelector('[data-parameter-menu]'),e);
+ }
+ root.addEventListener('contextmenu',context);
  root.addEventListener('click',e=>{const b=e.target.closest('[data-parameter-menu]');if(!b)return;e.preventDefault();open(getRow(b),b);});
- root.addEventListener('keydown',e=>{if(e.key==='ContextMenu'||e.shiftKey&&e.key==='F10'){
-  const row=getRow(e.target);if(!primaryControl(row))return;
-  e.preventDefault();open(row,actionHost(row).querySelector('[data-parameter-menu]'));
- }});
+ root.addEventListener('keydown',e=>{if(e.key==='ContextMenu'||e.shiftKey&&e.key==='F10')context(e);});
+ bindDesktopMenu(root,target=>{
+  const summary=target.closest('summary');if(!summary)return;
+  const section=summary.parentElement,subs=[...section.querySelectorAll('details')];
+  const items=[{label:section.open?'Richiudi sezione':'Apri sezione',action:()=>{section.open=!section.open;}}];
+  if(subs.length)items.push({label:'Apri tutte le sottosezioni',action:()=>{section.open=true;subs.forEach(s=>s.open=true);}},
+   {label:'Richiudi le sottosezioni',action:()=>subs.forEach(s=>s.open=false)});
+  return {anchor:summary,label:summary.textContent.trim(),items};
+ });
  root.addEventListener('change',e=>{
   const row=getRow(e.target),entry=describeControl(row,getTab());if(entry)shelf.record(entry);
  },true);

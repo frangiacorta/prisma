@@ -78,7 +78,9 @@
 .rack-mute:before{content:'';width:14px;height:14px;border:1px solid #9a9da7;border-radius:50%;background:#272931}
 .rack-mute[aria-checked=true]:before{background:#c9eb96;border-color:#c9eb96}
 .rack-muted .rack-strip{opacity:.59}
-.rack-strip{--lane-color:#b6a7e4;position:relative;display:flex;align-items:center;background:repeating-linear-gradient(90deg,#ffffff12 0 1px,transparent 1px 12.5%),#302e3a;overflow:hidden;border-left:2px solid var(--lane-color)}
+.rack-strip{--lane-color:#b6a7e4;position:relative;display:flex;align-items:center;background:repeating-linear-gradient(90deg,#ffffff12 0 1px,transparent 1px 12.5%),#302e3a;overflow:clip;border-left:2px solid var(--lane-color)}
+.rack-strip:focus-visible,.rack-empty:focus-visible,.automation-graph:focus-visible{outline:2px solid #a8c8bc;outline-offset:-2px}
+.automation .automation-graph text{stroke:none}
 .rack-lane[data-kind=wave] .rack-strip{--lane-color:#91c7c1;background-color:#273738}
 .rack-lane[data-kind=cycle] .rack-strip,.rack-lane[data-kind=light] .rack-strip{--lane-color:#deb285;background-color:#3c342f}
 .rack-lane[data-group=material] .rack-strip{--lane-color:#dfb594;background-color:#3a312d}

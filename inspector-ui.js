@@ -1,5 +1,6 @@
-import {controlHelp} from './control-help.js?v=211dc5eb9cd0';
-import {formatControl} from './inspector-shelf.js?v=211dc5eb9cd0';
+import {controlHelp} from './control-help.js?v=ea6d9c0521f3';
+import {formatControl} from './inspector-shelf.js?v=ea6d9c0521f3';
+import {fieldRaw,schemaFor} from './parameter-fields.js?v=ea6d9c0521f3';
 const STORE='prisma-interface-v2';
 let preferences={};try{preferences=JSON.parse(localStorage.getItem(STORE)||'{}')||{};}catch{}
 const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(preferences));}catch{}};
@@ -17,9 +18,11 @@ function showTip(button,pin=false){
  const slider=row?.querySelector('input[type=range]'),input=slider&&(row.querySelector('input[type=number]')||slider);
  if(input){
   const key=button.dataset.helpKey,values=document.createElement('dl');values.className='parameter-help-values';
-  const data=[['Valore',Number(input.value)]];
-  if(input.hasAttribute('min')&&input.hasAttribute('max'))data.push(['Intervallo',[Number(input.min),Number(input.max)]]);
-  for(const [label,value] of data){const term=document.createElement('dt'),definition=document.createElement('dd');term.textContent=label;definition.textContent=Array.isArray(value)?value.map(v=>formatControl(key,v)).join(' – '):formatControl(key,value);values.append(term,definition);}
+  const units=schemaFor(input);
+  const describe=value=>units?units.format(value):formatControl(key,value);
+  const data=[['Valore',fieldRaw(input)]];
+  if(input.hasAttribute('min')&&input.hasAttribute('max'))data.push(['Intervallo',units?[units.raw(units.displayMin),units.raw(units.displayMax)]:[Number(input.min),Number(input.max)]]);
+  for(const [label,value] of data){const term=document.createElement('dt'),definition=document.createElement('dd');term.textContent=label;definition.textContent=Array.isArray(value)?value.map(describe).join(' – '):describe(value);values.append(term,definition);}
   tip.append(values);
  }
  if(button.dataset.helpCondition){const condition=document.createElement('p');condition.className='parameter-help-condition';condition.textContent=button.dataset.helpCondition;tip.append(condition);}

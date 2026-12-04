@@ -1,9 +1,10 @@
-import {SignalRecorder,sampleAudioClip,emptySignals} from './audio-recording.js?v=211dc5eb9cd0';
-import {RhythmClock,TapTempo} from './audio-rhythm.js?v=211dc5eb9cd0';
-import {OrbAudioInput,silentBands} from './vendor/orb/orb-audio.js?v=211dc5eb9cd0';
-import {AUDIO_BANDS,AUDIO_META,normalizeAudio,audioPreset,audioTargets,audioTargetGroups,audioMappingHint,audioPreviewState} from './audio-model.js?v=211dc5eb9cd0';
-import {META} from './model.js?v=211dc5eb9cd0';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=211dc5eb9cd0';
+import {parameterRow,fieldRaw,syncField} from './parameter-fields.js?v=ea6d9c0521f3';
+import {SignalRecorder,sampleAudioClip,emptySignals} from './audio-recording.js?v=ea6d9c0521f3';
+import {RhythmClock,TapTempo} from './audio-rhythm.js?v=ea6d9c0521f3';
+import {OrbAudioInput,silentBands} from './vendor/orb/orb-audio.js?v=ea6d9c0521f3';
+import {AUDIO_BANDS,AUDIO_META,normalizeAudio,audioPreset,audioTargets,audioTargetGroups,audioMappingHint,audioPreviewState} from './audio-model.js?v=ea6d9c0521f3';
+import {META} from './model.js?v=ea6d9c0521f3';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=ea6d9c0521f3';
 const targetName=key=>CONTROL_NAMES[key]||META[key][0];
 
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -88,9 +89,10 @@ export function mountAudioReactive({getState,remember,mark,renderControls,showTa
     }
   }
 
-  const slider=(key,value,attr='data-audio-setting',label,min,max,step)=>{
-    const meta=AUDIO_META[key]||[label,min,max,step],[name,lo,hi,increment]=meta,id='audio-'+key.replaceAll('.','-');
-    return `<div class="param"><div class="param-line"><label for="${id}">${name}</label><input data-audio class="number" type="number" ${attr}="${key}" aria-label="${name}: valore" min="${lo}" max="${hi}" step="${increment}" value="${Number(value.toFixed(3))}"></div><input data-audio id="${id}" type="range" ${attr}="${key}" min="${lo}" max="${hi}" step="${increment}" value="${value}"></div>`;
+  const slider=(key,value,attr='data-audio-setting',label,min,max,step,target)=>{
+    const meta=target?META[target]:AUDIO_META[key]||[label,min,max,step],semantic=target||'audio.'+key.split('.').at(-1);
+    const binding=attr+'="'+key+'"';
+    return parameterRow({key:semantic,meta,label:label||meta[0],value,id:'audio-'+key.replaceAll('.','-'),rangeAttr:binding,numberAttr:binding,inputAttr:'data-audio'});
   };
   const options=(values,current)=>Object.entries(values).map(([id,label])=>`<option value="${escape(id)}" ${id===current?'selected':''}>${escape(label)}</option>`).join('');
   const targetList=Object.entries(audioTargetGroups()).map(([group,keys])=>`<optgroup label="${escape(group)}">${options(Object.fromEntries(keys.map(key=>[key,targetName(key)])))}</optgroup>`).join('');
@@ -139,7 +141,7 @@ export function mountAudioReactive({getState,remember,mark,renderControls,showTa
         <label class="field">Parametro<select data-audio data-audio-map="${i}.target"><option selected value="${escape(row.target)}">${escape(targetName(row.target))}</option></select></label>
         <p class="help">Base → valore live: <output data-audio-value="${row.target}"></output></p>
         <label class="field">Tipo di controllo<select data-audio data-audio-map="${i}.mode">${options({add:'Scostamento dalla base',range:'Intervallo scelto'},row.mode)}</select></label>
-        ${row.mode==='range'?slider(i+'.from',row.from,'data-audio-map','Da',META[row.target][1],META[row.target][2],META[row.target][3])+slider(i+'.to',row.to,'data-audio-map','A',META[row.target][1],META[row.target][2],META[row.target][3]):''}
+        ${row.mode==='range'?slider(i+'.from',row.from,'data-audio-map','Da',META[row.target][1],META[row.target][2],META[row.target][3],row.target)+slider(i+'.to',row.to,'data-audio-map','A',META[row.target][1],META[row.target][2],META[row.target][3],row.target):''}
         ${slider(i+'.amount',row.amount*100,'data-audio-map','Forza del collegamento · %',0,200,1)}${slider(i+'.curve',row.curve,'data-audio-map','Curva del collegamento',.25,4,.05)}
         ${audioMappingHint(getState(),row)?`<p class="help audio-hint">${escape(audioMappingHint(getState(),row))}</p>`:''}
         <label class="field">Direzione<select data-audio data-audio-map="${i}.reverse">${options({false:'Aumenta rispetto alla base',true:'Diminuisci rispetto alla base'},String(row.reverse))}</select></label>
@@ -155,7 +157,7 @@ export function mountAudioReactive({getState,remember,mark,renderControls,showTa
       const key=el.dataset.audioSetting,path=el.dataset.audioMap?.split('.');
       let value=key?c[key]:c.mappings[+path[0]]?.[path[1]];if(path?.[1]==='amount')value*=100;
       if(el.type==='checkbox'){el.checked=value;continue;}if(value===undefined)continue;
-      if(el!==document.activeElement)el.value=Number(value.toFixed(3));
+      syncField(el,value);
     }
   }
   controls.addEventListener('input',event=>{
@@ -163,12 +165,13 @@ export function mountAudioReactive({getState,remember,mark,renderControls,showTa
     if(el.type==='number'&&(el.value===''||!Number.isFinite(el.valueAsNumber)))return;
     if(!el.dataset.audioEditing){remember();el.dataset.audioEditing='1';}
     const c=settings();
-    if(key)c[key]=el.type==='checkbox'?el.checked:key==='source'?el.value:Number(el.value);
-    else {const row=c.mappings[+path[0]];if(!row)return;const k=path[1];row[k]=k==='enabled'?el.checked:k==='reverse'?el.value==='true':k==='amount'?Number(el.value)/100:['from','to','curve'].includes(k)?Number(el.value):el.value;if(k==='target'){row.from=META[row.target][1];row.to=META[row.target][2];}}
+    if(key)c[key]=el.type==='checkbox'?el.checked:key==='source'?el.value:fieldRaw(el);
+    else {const row=c.mappings[+path[0]];if(!row)return;const k=path[1];row[k]=k==='enabled'?el.checked:k==='reverse'?el.value==='true':k==='amount'?fieldRaw(el)/100:['from','to','curve'].includes(k)?fieldRaw(el):el.value;if(k==='target'){row.from=META[row.target][1];row.to=META[row.target][2];}}
     saveSettings(c);syncSliders(settings());
   });
   controls.addEventListener('change',event=>{
     const el=event.target;if(el.dataset.audioEditing)delete el.dataset.audioEditing;
+    if(el.type==='number'&&(el.dataset.audioSetting||el.dataset.audioMap)){const c=settings(),pair=el.dataset.audioMap?.split('.');const value=pair?c.mappings[+pair[0]]?.[pair[1]]:c[el.dataset.audioSetting];syncField(el,pair?.[1]==='amount'?value*100:value,true);}
     if(el.id==='audio-device'){deviceId=el.value;stop();return;}
     if(el.id==='audio-file'){const file=el.files?.[0];if(file)void start(file);el.value='';return;}
     if(el.dataset.audioSetting==='source')stop();

@@ -1,16 +1,17 @@
 // Project-only data: never retain devices, canvases or a nested performance.
-import {META,GROUPS} from './model.js?v=211dc5eb9cd0';
-import {cloudBody,grainMix} from './body-layers.js?v=211dc5eb9cd0';
-import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=211dc5eb9cd0';
-import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=211dc5eb9cd0';
-import {migrateFiberMaterial} from './fiber-material.js?v=211dc5eb9cd0';
-import {LIGHT_META,TRACK_META,syncMaterialControl} from './studio-model.js?v=211dc5eb9cd0';
-import {FORCE_META} from './particle-forces.js?v=211dc5eb9cd0';
-import {PATH_META} from './particle-paths.js?v=211dc5eb9cd0';
-import {normalizeFlow} from './flow-model.js?v=211dc5eb9cd0';
-import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=211dc5eb9cd0';
-import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=211dc5eb9cd0';
-export {normalizeBinding,bindingName} from './playground-mapping.js?v=211dc5eb9cd0';
+import {META,GROUPS} from './model.js?v=ea6d9c0521f3';
+import {cloudBody,grainMix} from './body-layers.js?v=ea6d9c0521f3';
+import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=ea6d9c0521f3';
+import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=ea6d9c0521f3';
+import {migrateFiberMaterial} from './fiber-material.js?v=ea6d9c0521f3';
+import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=ea6d9c0521f3';
+import {pathMeta} from './path-meta.js?v=ea6d9c0521f3';
+import {FORCE_META} from './particle-forces.js?v=ea6d9c0521f3';
+import {PATH_META} from './particle-paths.js?v=ea6d9c0521f3';
+import {normalizeFlow} from './flow-model.js?v=ea6d9c0521f3';
+import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=ea6d9c0521f3';
+import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=ea6d9c0521f3';
+export {normalizeBinding,bindingName} from './playground-mapping.js?v=ea6d9c0521f3';
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const number=(x,f,a,b)=>Number.isFinite(x)?clamp(x,a,b):f;
 const label=(x,f='',n=80)=>typeof x==='string'?x.replace(/[\x00-\x1f<>]/g,'').slice(0,n):f;
@@ -76,7 +77,7 @@ export function defaultPlayground(snapshot){
  const s=sceneOnly(snapshot.state),b=sceneOnly(snapshot.state);
  Object.assign(b,{sceneGrains:grainMix(s)>.5?.16:1,pCount:28000,pTrailCount:0,pOpacity:.55,pSize:2.3,pFill:.15});
  b.palette=s.palette.length>1?s.palette.slice().reverse():['#3249a3',s.palette[0], '#c2faff'];
- const specs=[['Dimensione','scale',.5,1.7],['Deformazione','deform',0,1],['Velocità','speed',.25,2],['Colore','gradientOffset',-1,1],['Metallo','metal',0,1],['Luce','environmentPower',0,2],['Bagliore','glow',0,1],['Granelli','sceneGrains',0,1]];
+ const specs=[['Dimensione','scale',.5,1.7],['Deformazione','deform',0,.75],['Velocità','speed',.25,2],['Colore','gradientOffset',0,1],['Metallo','metal',0,1],['Luce','environmentPower',0,2],['Bagliore','glow',0,1],['Granelli','sceneGrains',0,1]];
  const seed=globalThis.crypto?.getRandomValues(new Uint32Array(1))[0]??Math.floor(Math.random()*4294967296);
  const c=normalizePlayground({flow:{seed},resolution:1080,ratio:snapshot.ratio,decks:{A:{name:snapshot.name,state:s,phase:snapshot.phase,ratio:snapshot.ratio},B:{name:snapshot.name+' · B',state:b,phase:snapshot.phase,ratio:snapshot.ratio}},macros:specs.map(([name,path,min,max])=>({name,value:clamp(((s[path]??min)-min)/(max-min)),routes:[{deck:'A',path,min,max}]}))});
  c.macros[7].value=grainMix(s);
@@ -95,18 +96,26 @@ export function parameterCatalog(s){
   else if(Object.hasOwn(enumValues,key)&&enumValues[key].includes(value))add(key,CONTROL_NAMES[key]||key,'enum',0,enumValues[key].length-1,1,enumValues[key]);
  }
  for(const [i,color]of (s.palette||[]).entries())if(/^#[a-f\d]{6}$/i.test(color))add('palette.'+i,'Palette · colore '+(i+1),'color');
- for(const [key,t]of Object.entries(s.motions||{})){
-  if(key==='pVeilMorph')continue;
-  const m=Object.hasOwn(TRACK_META,key)?TRACK_META[key]:Object.hasOwn(meta,key)?meta[key]:[key,0,1,.01];
-  const targetName=CONTROL_NAMES[key]||meta[key]?.[0]||m[0];
-  for(const [prop,min,max,step]of [['enabled',0,1,1],['amplitude',0,Math.max(Math.abs(m[1]),Math.abs(m[2])),m[3]],['cycles',.05,16,.05],['phase',0,360,1],['direction',-1,1,2],['pace',-1,1,.01],['pacePhase',0,360,1],['hold',0,.95,.01]])if(Object.hasOwn(t,prop))add(`motions.${key}.${prop}`,`Moto · ${targetName} · ${{enabled:'attivo',amplitude:'ampiezza',cycles:'cicli',phase:'fase',direction:'verso',pace:'ritmo',pacePhase:'fase ritmo',hold:'sosta'}[prop]}`,prop==='enabled'?'boolean':'number',min,max,step);
-  for(const prop of ['mode','curve'])if(enumValues[prop].includes(t[prop]))add(`motions.${key}.${prop}`,`Moto · ${targetName} · ${prop}`,'enum',0,enumValues[prop].length-1,1,enumValues[prop]);
+ function addTrack(path,name,track){
+  if(!track)return;
+  for(const prop of ['enabled','amplitude','cycles','phase','direction','pace','pacePhase','hold']){
+   if(!Object.hasOwn(track,prop))continue;
+   const key=path+'.'+prop,range=pathMeta(key);
+   if(range)add(key,name+' · '+range[0],prop==='enabled'?'boolean':'number',...range.slice(1));
+  }
+  for(const [prop,label] of [['mode','Modalità'],['curve','Curva'],['axis','Asse']]){
+   const values=enumValues[prop];
+   if(values.includes(track[prop]))add(path+'.'+prop,name+' · '+label,'enum',0,values.length-1,1,values);
+  }
+ }
+ for(const [key,track] of Object.entries(s.motions||{})){
+  if(key!=='pVeilMorph')addTrack('motions.'+key,'Moto · '+(CONTROL_NAMES[key]||meta[key]?.[0]||key),track);
  }
  for(const [i,l]of (s.lights||[]).entries()){
   for(const [k,m]of Object.entries(LIGHT_META))if(Number.isFinite(l[k]))add(`lights.${i}.${k}`,`Luce ${i+1} · ${m[0]}`,'number',m[1],m[2],m[3]);
   for(const k of ['enabled','visible'])if(typeof l[k]==='boolean')add(`lights.${i}.${k}`,`Luce ${i+1} · ${k}`,'boolean',0,1,1);
   if(/^#[a-f\d]{6}$/i.test(l.color))add(`lights.${i}.color`,`Luce ${i+1} · colore`,'color');
-  for(const k of ['orbit','pulse'])for(const [p,v]of Object.entries(l[k]||{}))if(typeof v==='number'||typeof v==='boolean')add(`lights.${i}.${k}.${p}`,`Luce ${i+1} · ${k} · ${p}`,typeof v==='boolean'?'boolean':'number',p==='direction'?-1:0,p==='phase'?360:p==='cycles'?16:1,p==='phase'?1:.01);
+  for(const [kind,name] of [['orbit','Orbita'],['pulse','Pulsazione']])addTrack('lights.'+i+'.'+kind,'Luce '+(i+1)+' · '+name,l[kind]);
  }
  // Individual force controls retain their existing fields and dimensions.
  for(const collection of ['forcePoints','forcePaths'])for(const [i,f]of (s[collection]||[]).entries())for(const [k,v]of Object.entries(f)){

@@ -1,6 +1,7 @@
-import {trackSampler,tracePath} from './modulation-view.js?v=211dc5eb9cd0';
-import {isMotionAngle,MAX_MOTION_POINTS,motionPointValue,normalizeMotionPoints,pointCycles} from './motion-keyframes.js?v=211dc5eb9cd0';
-import {parameterUnits,italianNumber} from './parameter-units.js?v=211dc5eb9cd0';
+import {trackSampler,tracePath} from './modulation-view.js?v=ea6d9c0521f3';
+import {isMotionAngle,MAX_MOTION_POINTS,motionPointOffset,motionPointValue,normalizeMotionPoints,pointCycles} from './motion-keyframes.js?v=ea6d9c0521f3';
+import {parameterUnits,italianNumber} from './parameter-units.js?v=ea6d9c0521f3';
+import {bindDesktopMenu} from './desktop-menu.js?v=ea6d9c0521f3';
 
 const svgNS='http://www.w3.org/2000/svg';
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
@@ -9,7 +10,8 @@ const pointTime=time=>Math.round(time*timePrecision)/timePrecision;
 
 export function timelineGraph(state,path,track,title,sampler,api){
  const strip=document.createElement('div');
- strip.className='rack-strip';
+ strip.className='rack-strip';strip.tabIndex=0;
+ strip.setAttribute('role','group');strip.setAttribute('aria-label','Curva · '+title);
  const graph=document.createElementNS(svgNS,'svg'),wave=document.createElementNS(svgNS,'path');
  graph.setAttribute('viewBox','0 0 640 100');graph.setAttribute('preserveAspectRatio','none');
  graph.setAttribute('aria-hidden','true');graph.append(wave);strip.append(graph);
@@ -49,6 +51,37 @@ export function timelineGraph(state,path,track,title,sampler,api){
   const rect=strip.getBoundingClientRect();
   return {fraction:clamp((event.clientX-rect.left)/rect.width,0,.999999),y:clamp((event.clientY-rect.top)/rect.height*100,0,100)};
  }
+ function atFraction(fraction){const phase=fraction*cycles;return pointTime(Math.min(.999999,phase-Math.floor(phase)));}
+ function occupied(at,except){return track.points?.some(point=>point!==except&&Math.abs(point.at-at)<.000001);}
+ function insert(at,offset,fraction){
+  if(track.points.length>=MAX_MOTION_POINTS||occupied(at))return;
+  commit([...track.points,{at,offset}],'Aggiungi punto');api.seek(fraction);
+ }
+ bindDesktopMenu(strip,(target,event)=>{
+  const handle=target.closest('.rack-point'),point=handle&&track.points[Number(handle.dataset.point)];
+  const mouse=event.type==='contextmenu'&&(event.clientX||event.clientY);
+  const fraction=point?(Number(handle.dataset.repeat)+point.at)/cycles:mouse?locate(event).fraction:api.getPosition();
+  const at=atFraction(fraction);
+  const items=[];
+  if(point){
+   const head=atFraction(api.getPosition());
+   items.push({label:'Modifica tempo e valore',action:()=>api.openTrack(path,title,point.at)},
+    {label:'Porta la testina al punto',action:()=>api.seek(fraction)},
+    {label:'Sposta il punto alla testina',disabled:occupied(head,point)||Math.abs(head-point.at)<.000001,
+     action:()=>commit(track.points.map(p=>p===point?{...p,at:head}:p),'Sposta punto alla testina')},
+    {label:'Elimina punto',disabled:track.points.length<=2,action:()=>commit(track.points.filter(p=>p!==point),'Elimina punto')});
+  }else if(points){
+   const unavailable=track.points.length>=MAX_MOTION_POINTS||occupied(at);
+   items.push({label:'Inserisci punto sulla curva',disabled:unavailable,action:()=>insert(at,motionPointOffset(track.points,at,angular),fraction)});
+   if(mouse){
+    const offset=valueOffset(null,valueFromY(locate(event).y));
+    items.push({label:'Inserisci al valore '+units.format(motionPointValue(key,base,offset,range)),disabled:unavailable,action:()=>insert(at,offset,fraction)});
+   }
+  }
+  if(!point)items.push({label:'Porta la testina qui',action:()=>api.seek(fraction)});
+  items.push(...api.trackActions());
+  return {anchor:handle||strip,label:title,items};
+ });
  if(!points){
   strip.ondblclick=()=>api.openTrack(path,title);
   strip.title='Doppio clic per aprire i controlli di '+title;
@@ -58,11 +91,8 @@ export function timelineGraph(state,path,track,title,sampler,api){
  strip.title='Tocca per aggiungere un punto. Trascina un punto per modificarlo.';
  strip.onclick=event=>{
   if(event.target.closest('button')||track.points.length>=MAX_MOTION_POINTS)return;
-  const {fraction,y}=locate(event),phase=fraction*cycles;
-  const at=pointTime(Math.min(.999999,phase-Math.floor(phase)));
-  if(track.points.some(point=>Math.abs(point.at-at)<.00001))return;
-  commit([...track.points,{at,offset:valueOffset(null,valueFromY(y))}],'Aggiungi punto');
-  api.seek(fraction);
+  const {fraction,y}=locate(event);
+  insert(atFraction(fraction),valueOffset(null,valueFromY(y)),fraction);
  };
  let drag=null,suppressSeek=false;
  function addHandle(point,index,repeat){

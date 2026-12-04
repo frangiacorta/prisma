@@ -1,10 +1,12 @@
-import {sphereOverlay} from './force-sphere-overlay.js?v=211dc5eb9cd0';
-import {supportsManualFields as usesParticleSurface} from './living-composition.js?v=211dc5eb9cd0';
-import {MAX_FORCE_POINTS,FORCE_META,addForcePoint,screenToForce,forceToScreen,forcePanel} from './particle-forces.js?v=211dc5eb9cd0';
+import {bindDesktopMenu} from './desktop-menu.js?v=ea6d9c0521f3';
+import {syncField,fieldRaw} from './parameter-fields.js?v=ea6d9c0521f3';
+import {sphereOverlay} from './force-sphere-overlay.js?v=ea6d9c0521f3';
+import {supportsManualFields as usesParticleSurface} from './living-composition.js?v=ea6d9c0521f3';
+import {MAX_FORCE_POINTS,FORCE_META,addForcePoint,screenToForce,forceToScreen,forcePanel} from './particle-forces.js?v=ea6d9c0521f3';
 
 
 
-export function mountParticleForces({canvas,board,getState,getMode,setMode,remember,mark,renderControls,showTab,toast}){
+export function mountParticleForces({canvas,board,getState,getMode,setMode,remember,mark,renderControls,showTab,toast,undo,canUndo}){
 
  const overlay=document.querySelector('#force-handles'),controls=document.querySelector('#controls');
 
@@ -17,6 +19,23 @@ export function mountParticleForces({canvas,board,getState,getMode,setMode,remem
  const clamp=(key,v)=>Math.max(FORCE_META[key][1],Math.min(FORCE_META[key][2],v));
 
  const pointer=e=>{const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height,aspect:r.width/r.height};};
+
+ function createAt(kind,x,y){
+  const state=getState(),r=canvas.getBoundingClientRect();
+  if(!usesParticleSurface(state)||!['attract','repel'].includes(kind)||!Number.isFinite(x)||!Number.isFinite(y)||!r.width||!r.height)return null;
+  if((state.forcePoints||[]).length>=MAX_FORCE_POINTS){toast('Hai già 8 campi. Rimuovine uno per aggiungerne un altro.');return null;}
+  remember(state,kind==='attract'?'Aggiungi attrattore':'Aggiungi repulsore');
+  if(state.engine!=='particles')state.renderVersion=2;
+  const p=addForcePoint(state,kind,Math.max(0,Math.min(1,x)),Math.max(0,Math.min(1,y)),r.width/r.height);
+  selected=p.id;
+  return p;
+ }
+ function addAt(kind,x,y){
+  const p=createAt(kind,x,y);
+  if(!p)return null;
+  setMode(kind);mark();renderControls();sync();
+  return p;
+ }
 
  function sync(){
 
@@ -53,21 +72,43 @@ export function mountParticleForces({canvas,board,getState,getMode,setMode,remem
 
  }
 
- function syncInputs(){const p=current();if(!p)return;for(const key of Object.keys(FORCE_META)){const v=p[key];for(const el of controls.querySelectorAll(`[data-force-param="${key}"],[data-force-number="${key}"]`)){if(el!==document.activeElement)el.value=Number(v.toFixed(3));}}}
+ function syncInputs(){const p=current();if(!p)return;for(const key of Object.keys(FORCE_META)){const v=p[key];for(const el of controls.querySelectorAll(`[data-force-param="${key}"],[data-force-number="${key}"]`)){syncField(el,v);}}}
 
  function start(e,p,element){selected=p.id;drag={id:p.id,pointerId:e.pointerId,start:{...p},...pointer(e),clientY:e.clientY};element.setPointerCapture(e.pointerId);renderControls();sync();}
 
  canvas.addEventListener('pointerdown',e=>{
 
-  if(!active())return;e.preventDefault();e.stopImmediatePropagation();if(drag||e.button>0)return;
+  if(!active()||drag||e.button!==0)return;e.preventDefault();e.stopImmediatePropagation();
 
-  if((getState().forcePoints||[]).length>=MAX_FORCE_POINTS){toast('Puoi usare fino a 8 punti. Trascinane uno o rimuovilo in Punti e percorsi.');return;}
-
-  remember();if(getState().engine!=='particles')getState().renderVersion=2;const q=pointer(e),p=addForcePoint(getState(),getMode(),q.x,q.y,q.aspect);start(e,p,canvas);mark();
+  const q=pointer(e),p=createAt(getMode(),q.x,q.y);if(p){start(e,p,canvas);mark();}
 
  },true);
 
  overlay.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-force-id]');if(!el||drag||e.button!==0)return;e.preventDefault();e.stopPropagation();const p=(getState().forcePoints||[]).find(p=>p.id===+el.dataset.forceId);remember();start(e,p,el);});
+
+ function fieldMenu(target){
+  const anchor=target.closest('[data-force-id],[data-force-select]');
+  if(!anchor||!usesParticleSurface(getState())||drag)return;
+  const p=getState().forcePoints?.find(q=>q.id===Number(anchor.dataset.forceId||anchor.dataset.forceSelect));
+  if(!p)return;
+  const change=(label,action)=>({
+   label,action:()=>{
+    const state=getState();
+    if(!state.forcePoints?.includes(p))return;
+    remember(state,label);selected=p.id;action(state);
+    mark();renderControls();sync();
+   }
+  });
+  const kind=p.strength<0?'attract':'repel';
+  return {anchor,label:'Campo '+p.id,items:[
+   {label:'Modifica campo',action:()=>{selected=p.id;setMode(p.strength<0?'repel':'attract');showTab('fields');renderControls();sync();}},
+   change(kind==='repel'?'Rendi repulsore':'Rendi attrattore',()=>{p.strength=(Math.abs(p.strength)||1)*(kind==='repel'?-1:1);setMode(kind);}),
+   change(p.enabled?'Disattiva campo':'Attiva campo',()=>{p.enabled=!p.enabled;}),
+   change('Elimina campo',state=>{state.forcePoints=state.forcePoints.filter(q=>q.id!==p.id);}),
+   ...(undo?[{label:'Annulla',shortcut:'Ctrl+Z',disabled:canUndo?!canUndo():false,action:undo}]:[])
+  ]};
+ }
+ const unbindOverlay=bindDesktopMenu(overlay,fieldMenu),unbindList=bindDesktopMenu(controls,fieldMenu);
 
  function move(e){if(!drag||drag.pointerId!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();const p=current();if(!p)return;const q=pointer(e);
 
@@ -93,9 +134,9 @@ export function mountParticleForces({canvas,board,getState,getMode,setMode,remem
 
  controls.addEventListener('focusout',e=>{if(isInput(e.target)){before=null;recorded=false;}});
 
- controls.addEventListener('input',e=>{const el=e.target,key=el.dataset.forceParam||el.dataset.forceNumber;if(!key||!current()||el.value===''||!Number.isFinite(+el.value))return;if(!recorded){remember(before||getState());recorded=true;}current()[key]=clamp(key,+el.value);mark();syncInputs();});
+ controls.addEventListener('input',e=>{const el=e.target,key=el.dataset.forceParam||el.dataset.forceNumber;if(!key||!current()||el.value===''||!Number.isFinite(+el.value))return;if(!recorded){remember(before||getState());recorded=true;}current()[key]=clamp(key,fieldRaw(el));mark();syncInputs();});
 
- controls.addEventListener('change',e=>{if(!isInput(e.target)||!current())return;if(e.target.hasAttribute('data-force-enabled')){remember(before||getState());current().enabled=e.target.checked;mark();}before=null;recorded=false;syncInputs();});
+ controls.addEventListener('change',e=>{if(!isInput(e.target)||!current())return;if(e.target.hasAttribute('data-force-enabled')){remember(before||getState());current().enabled=e.target.checked;mark();}before=null;recorded=false;if(e.target.dataset.forceNumber)syncField(e.target,current()[e.target.dataset.forceNumber],true);syncInputs();});
 
  controls.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;before=null;recorded=false;
 
@@ -108,6 +149,6 @@ export function mountParticleForces({canvas,board,getState,getMode,setMode,remem
 
  });
 
- return {sync,panel:()=>forcePanel(getState(),selected),get dragging(){return !!drag;},activate(kind){setMode(kind);showTab('fields');const group=document.getElementById('force-controls');if(group){group.open=true;group.scrollIntoView({block:'nearest'});}},dispose(){clearTimeout(wheelTimer);}};
+ return {sync,addAt,panel:()=>forcePanel(getState(),selected),get dragging(){return !!drag;},activate(kind){setMode(kind);showTab('fields');const group=document.getElementById('force-controls');if(group){group.open=true;group.scrollIntoView({block:'nearest'});}},dispose(){unbindOverlay();unbindList();clearTimeout(wheelTimer);}};
 
 }

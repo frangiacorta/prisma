@@ -1,47 +1,50 @@
-import {presetFamily,familyName} from './preset-families.js?v=211dc5eb9cd0';
-import {closeLivingSkin} from './living-panel.js?v=211dc5eb9cd0';
-import {mountDynamicsOverlay} from './dynamics-overlay.js?v=211dc5eb9cd0';
-import {DYNAMICS_DEFAULTS} from './dynamics.js?v=211dc5eb9cd0';
-import {animationPhase,setDuration,setKeepMotionSpeed,trackSeconds,usesFixedCadence,clockStatus,exportLoop,loopSeamAmount,loopStatus} from './animation-clock.js?v=211dc5eb9cd0';
-import {VeilTransition} from './veil-transition.js?v=211dc5eb9cd0';
-import {mountSavedPresets,mountGalleryReferences} from './preset-library.js?v=211dc5eb9cd0';
-import {REFERENCE_PRESETS} from './reference-presets.js?v=211dc5eb9cd0';
-import {mountPresetSync} from './preset-sync.js?v=211dc5eb9cd0';
-import {composePanel,refinePanel} from './workflow-panels.js?v=211dc5eb9cd0';
-import {mountDesk} from './studio-desk.js?v=211dc5eb9cd0';
-import {mountWorkflowTools} from './workflow-tools.js?v=211dc5eb9cd0';
-import {decorateInspector} from './inspector-state.js?v=211dc5eb9cd0';
-import {GROWTH_DEFAULTS,GROWTH_STUDIES} from './growth-material.js?v=211dc5eb9cd0';
-import {BASE_FORMS} from './base-forms.js?v=211dc5eb9cd0';
-import {BOTANICAL_GROWTH_KEYS,hasBotanicalGrowth,petalCountLabel} from './botanical-model.js?v=211dc5eb9cd0';
-import {integrateStructure} from './structure-model.js?v=211dc5eb9cd0';
-import {applyVeilLook,applyVeilGeometry,beginVeilTransform,VEIL_LOOKS} from './veil-model.js?v=211dc5eb9cd0';
-import {mountFinishingOrder} from './finishing-order.js?v=211dc5eb9cd0';
-import {mountFinishingAreas} from './finishing-areas.js?v=211dc5eb9cd0';
-import {FINISH_DEFAULTS,FINISH_FILTERS,GLYPH_DEFAULTS,EDGE_DEFAULTS,GLITCH_DEFAULTS,TONE_NEUTRAL,PHOTO_NEUTRAL,luminousPrintEnabled,feedbackWarmupFrames} from './finishing.js?v=211dc5eb9cd0';
-import {Renderer,fieldAt,sampleFrame} from './renderer.js?v=211dc5eb9cd0';
-import {showDesktopMenu} from './desktop-menu.js?v=211dc5eb9cd0';
-import {setGrainMotion,cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=211dc5eb9cd0';
-import {buildPanel,pathValue,pathMeta,writePath} from './panels.js?v=211dc5eb9cd0';
-import {MAX_COLORS,MAX_LIGHTS,newLight,MATERIAL_STYLES,LEGACY_MATERIAL_STYLES,EXTRA_BASE,BACKDROPS,SHAPE_TRACKS,LIGHT_SOURCES,INTERFERENCE_STYLE,activateEditedTint,syncMaterialControl} from './studio-model.js?v=211dc5eb9cd0';
-import {mountPaletteWorkbench,mountPaletteBrowser,paletteCount} from './palette-workbench.js?v=211dc5eb9cd0';
-import {BASE,PRESETS,META,GROUPS,preset,randomize} from './model.js?v=211dc5eb9cd0';
-import {newCreation,material,upgrade,motionPreset,surprise,similar,varyCreation,hasMotion,normalizeCreation,sculpt,bloomExample,lightRig,textureStyle} from './creative-model.js?v=211dc5eb9cd0';
-import {animateCellular} from './cellular-form.js?v=211dc5eb9cd0';
-import {interpretDescription,applyDescriptionPlan,descriptionCatalog} from './description.js?v=211dc5eb9cd0';
-import {PreviewQuality,PREVIEW_MODES} from './preview-quality.js?v=211dc5eb9cd0';
-import {MAX_PRESET_BYTES,cleanPresetName,favoriteName,favoriteDate,uniqueDownloadName,presetDocument,readPreset} from './preset-files.js?v=211dc5eb9cd0';
-import {VideoExportSession} from './video-export.js?v=211dc5eb9cd0';
-import {RenderSession} from './render-session.js?v=211dc5eb9cd0';
-import {usesParticleSurface} from './living-composition.js?v=211dc5eb9cd0';
-import {applyLivingStyle} from './living-panel.js?v=211dc5eb9cd0';
-import {PARTICLE_META,PARTICLE_STUDIES,particleSphere,particleCreation,varyParticles,varyParticleMotion,FIBER_STYLES,FILM_STYLES,LINK_STYLES,LIVING_STYLES} from './particle-model.js?v=211dc5eb9cd0';
-import {assistantCatalog} from './assistant-model.js?v=211dc5eb9cd0';
-import {readAssistantHistory} from './assistant-history.js?v=211dc5eb9cd0';
-import {mountParticlePaths} from './particle-path-interaction.js?v=211dc5eb9cd0';
-import {mountParticleForces} from './particle-interaction.js?v=211dc5eb9cd0';
-import {renderNavigation,navigationTabs,mountControlSearch} from './inspector-navigation.js?v=211dc5eb9cd0';
-import {prepareInspector,captureInspector,mountStudioLayout} from './inspector-ui.js?v=211dc5eb9cd0';
+import {presetFamily,familyName} from './preset-families.js?v=ea6d9c0521f3';
+import {closeLivingSkin} from './living-panel.js?v=ea6d9c0521f3';
+import {mountDynamicsOverlay} from './dynamics-overlay.js?v=ea6d9c0521f3';
+import {DYNAMICS_DEFAULTS} from './dynamics.js?v=ea6d9c0521f3';
+import {animationPhase,setDuration,setKeepMotionSpeed,trackSeconds,usesFixedCadence,clockStatus,exportLoop,loopSeamAmount,loopStatus} from './animation-clock.js?v=ea6d9c0521f3';
+import {VeilTransition} from './veil-transition.js?v=ea6d9c0521f3';
+import {mountSavedPresets,mountGalleryReferences} from './preset-library.js?v=ea6d9c0521f3';
+import {REFERENCE_PRESETS} from './reference-presets.js?v=ea6d9c0521f3';
+import {mountPresetSync} from './preset-sync.js?v=ea6d9c0521f3';
+import {composePanel,refinePanel} from './workflow-panels.js?v=ea6d9c0521f3';
+import {mountDesk} from './studio-desk.js?v=ea6d9c0521f3';
+import {mountWorkflowTools} from './workflow-tools.js?v=ea6d9c0521f3';
+import {decorateInspector} from './inspector-state.js?v=ea6d9c0521f3';
+import {GROWTH_DEFAULTS,GROWTH_STUDIES} from './growth-material.js?v=ea6d9c0521f3';
+import {BASE_FORMS} from './base-forms.js?v=ea6d9c0521f3';
+import {BOTANICAL_GROWTH_KEYS,hasBotanicalGrowth,petalCountLabel} from './botanical-model.js?v=ea6d9c0521f3';
+import {integrateStructure} from './structure-model.js?v=ea6d9c0521f3';
+import {applyVeilLook,applyVeilGeometry,beginVeilTransform,VEIL_LOOKS} from './veil-model.js?v=ea6d9c0521f3';
+import {mountFinishingOrder} from './finishing-order.js?v=ea6d9c0521f3';
+import {mountFinishingAreas} from './finishing-areas.js?v=ea6d9c0521f3';
+import {FINISH_DEFAULTS,FINISH_FILTERS,GLYPH_DEFAULTS,EDGE_DEFAULTS,GLITCH_DEFAULTS,TONE_NEUTRAL,PHOTO_NEUTRAL,luminousPrintEnabled,feedbackWarmupFrames} from './finishing.js?v=ea6d9c0521f3';
+import {Renderer,fieldAt,sampleFrame} from './renderer.js?v=ea6d9c0521f3';
+import {showDesktopMenu,bindDesktopMenu} from './desktop-menu.js?v=ea6d9c0521f3';
+import {parameterUnits} from './parameter-units.js?v=ea6d9c0521f3';
+import {parameterRow,fieldRaw,syncField,installScaleKeys} from './parameter-fields.js?v=ea6d9c0521f3';
+import {setGrainMotion,cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=ea6d9c0521f3';
+import {buildPanel,pathValue,pathMeta,writePath} from './panels.js?v=ea6d9c0521f3';
+import {MAX_COLORS,MAX_LIGHTS,newLight,MATERIAL_STYLES,LEGACY_MATERIAL_STYLES,EXTRA_BASE,BACKDROPS,SHAPE_TRACKS,LIGHT_SOURCES,INTERFERENCE_STYLE,activateEditedTint,syncMaterialControl} from './studio-model.js?v=ea6d9c0521f3';
+import {mountPaletteWorkbench,mountPaletteBrowser,paletteCount} from './palette-workbench.js?v=ea6d9c0521f3';
+import {BASE,PRESETS,META,GROUPS,preset,randomize} from './model.js?v=ea6d9c0521f3';
+import {newCreation,material,upgrade,motionPreset,surprise,similar,varyCreation,hasMotion,normalizeCreation,sculpt,bloomExample,lightRig,textureStyle} from './creative-model.js?v=ea6d9c0521f3';
+import {animateCellular} from './cellular-form.js?v=ea6d9c0521f3';
+import {interpretDescription,applyDescriptionPlan,descriptionCatalog} from './description.js?v=ea6d9c0521f3';
+import {PreviewQuality,PREVIEW_MODES} from './preview-quality.js?v=ea6d9c0521f3';
+import {MAX_PRESET_BYTES,cleanPresetName,favoriteName,favoriteDate,uniqueDownloadName,presetDocument,readPreset} from './preset-files.js?v=ea6d9c0521f3';
+import {VideoExportSession} from './video-export.js?v=ea6d9c0521f3';
+import {RenderSession} from './render-session.js?v=ea6d9c0521f3';
+import {usesParticleSurface,supportsManualFields} from './living-composition.js?v=ea6d9c0521f3';
+import {MAX_FORCE_POINTS} from './particle-forces.js?v=ea6d9c0521f3';
+import {applyLivingStyle} from './living-panel.js?v=ea6d9c0521f3';
+import {PARTICLE_META,PARTICLE_STUDIES,particleSphere,particleCreation,varyParticles,varyParticleMotion,FIBER_STYLES,FILM_STYLES,LINK_STYLES,LIVING_STYLES} from './particle-model.js?v=ea6d9c0521f3';
+import {assistantCatalog} from './assistant-model.js?v=ea6d9c0521f3';
+import {readAssistantHistory} from './assistant-history.js?v=ea6d9c0521f3';
+import {mountParticlePaths} from './particle-path-interaction.js?v=ea6d9c0521f3';
+import {mountParticleForces} from './particle-interaction.js?v=ea6d9c0521f3';
+import {renderNavigation,navigationTabs,mountControlSearch} from './inspector-navigation.js?v=ea6d9c0521f3';
+import {prepareInspector,captureInspector,mountStudioLayout} from './inspector-ui.js?v=ea6d9c0521f3';
 let studioDesk,inspectorStatus,workflowTools,playground,playgroundModule,playgroundSuspended=false;let panelCache=new Map();
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const paths={photo:'M4 7h4l2-3h4l2 3h4v14H4ZM12 10a4 4 0 1 0 0 8 4 4 0 0 0 0-8',undo:'M3 9h10a7 7 0 0 1 0 14M3 9l5-5M3 9l5 5',redo:'M21 9H11a7 7 0 0 0 0 14M21 9l-5-5M21 9l-5 5',download:'M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5',reset:'M3 11a9 9 0 1 1 2 7M3 4v7h7',frame:'M5 3H3v5m16-5h2v5M3 16v5h5m13-5v5h-5',expand:'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5',orbit:'M12 3a9 9 0 1 0 9 9M3 12h18M12 3c-5 5-5 13 0 18 4-4 5-10 2-15M18 3h3v3',move:'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3',sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',focus:'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8',play:'m9 5 11 7-11 7Z',pause:'M8 5v14M16 5v14',sliders:'M4 5h6m4 0h6M4 12h11m4 0h1M4 19h1m4 0h11M10 2v6m5 1v6M5 16v6',shuffle:'M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c2 0 3-2 5-5m3-5c1-1 2-2 4-2h3m-4-4 4 4-4 4',shape:'M12 3c6-2 12 7 8 13-4 8-17 3-17-3 0-4 5-9 9-10Z',material:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M5 7c9-1 5 9 14 10M7 5c8 1 2 11 10 14',palette:'M12 3a9 9 0 0 0 0 18c3 0 3-3 2-4-2-2 0-4 2-3 7 1 5-11-4-11M7 10h.01M10 6h.01M15 6h.01',motion:'M3 8c4-9 8 14 12 5s5-6 6-4M3 16c4-9 8 7 12 3',background:'M3 3h18v18H3ZM3 16l6-7 5 6 3-3 4 4',lock:'M6 10h12v11H6ZM8 10V6a4 4 0 0 1 8 0v4',unlock:'M6 10h12v11H6ZM8 10V6a4 4 0 0 1 8 0'};
@@ -86,15 +89,20 @@ if(startupAddress.searchParams.has('engine')){
 randomAnchor=structuredClone(state);
 const canvas=$('#art'),board=$('#artboard');
 canvas.tabIndex=0;
-const previewActions=event=>showDesktopMenu({event,anchor:canvas,label:'Anteprima',items:[
- {label:playing?'Pausa':'Riproduci',shortcut:'Spazio',action:()=>$('#play').click()},
- {label:'Centra la scena',action:()=>$('#fit').click()},
- {label:'Modifica le luci',action:()=>{showTab('light');setMode('light');}},
- {label:'Apri inquadratura',action:()=>showTab('background')},
- {label:document.fullscreenElement?'Esci da schermo intero':'Schermo intero',shortcut:'F',action:()=>$('#fullscreen').click()}
-]});
-canvas.addEventListener('contextmenu',previewActions);
-canvas.addEventListener('keydown',e=>{if(e.key==='F10'&&e.shiftKey)previewActions(e);});
+bindDesktopMenu(canvas,(_,event)=>{
+ const r=canvas.getBoundingClientRect(),atPointer=event.type==='contextmenu'&&(event.clientX||event.clientY);
+ const x=atPointer?(event.clientX-r.left)/r.width:.5,y=atPointer?(event.clientY-r.top)/r.height:.5;
+ const items=[{label:playing?'Pausa':'Riproduci',shortcut:'Spazio',action:()=>$('#play').click()}];
+ if(supportsManualFields(state)){
+  for(const [kind,name] of [['attract','attrattore'],['repel','repulsore']])items.push({label:'Aggiungi '+name+(atPointer?' qui':' al centro'),disabled:(state.forcePoints?.length||0)>=MAX_FORCE_POINTS,action:()=>forceEditor.addAt(kind,x,y)});
+  items.push({label:'Disegna un percorso…',action:()=>$('#guide-tool').click()});
+ }
+ items.push({label:'Centra la scena',action:()=>$('#fit').click()},
+  {label:'Modifica le luci',action:()=>{showTab('light');setMode('light');}},
+  {label:'Apri inquadratura',action:()=>showTab('background')},
+  {label:document.fullscreenElement?'Esci da schermo intero':'Schermo intero',shortcut:'F',action:()=>$('#fullscreen').click()});
+ return {anchor:canvas,label:'Anteprima',items};
+});
 // A complete paused preview replaces the interactive image only when ready.
 // Its bounded tiles run on a separate surface, so cancellation never exposes
 // a half-rendered image or changes the current creation.
@@ -139,32 +147,14 @@ function controlMeta(key){
  if(key==='roundness'&&hasBotanicalGrowth(state))return ['Squadratura',...m.slice(1)];
  return m&&['environmentCycles','filmCycles'].includes(key)&&state.perfectLoop!==false?[m[0],1,m[2],1]:m;
 }
-function clampValue(key,value){if(key==='pDirection')return Number(value)<0?-1:1;const m=controlMeta(key);return m?Math.max(m[1],Math.min(m[2],Number((m[1]+Math.round((Number(value)-m[1])/m[3])*m[3]).toFixed(7)))):value}
+function clampValue(key,value){if(key==='pDirection')return Number(value)<0?-1:1;const meta=controlMeta(key);return meta?parameterUnits(key,meta).snap(Number(value)):value;}
 function parameterValue(key,s=state){if(key==='sceneGrains')return grainMix(s);if(key==='thinFilm'&&cloudBody(s)&&grainMix(s)>=1)return s.pFilm;return s[key];}
 function setValue(key,value,record=false){if(record)remember();if(GROUPS.material.includes(key)||/^(dyn|fil|loop|struct|environment|film|petal|stem|colorWave|ground)/.test(key))upgrade(state);if(key==='duration'){const ratio=setDuration(state,clampValue(key,value));if(usesFixedCadence(state)){phase*=ratio;if(loopStatus(state).closed)phase%=Math.PI*2;}}else state[key]=clampValue(key,value);syncMaterialControl(state,key);mark();syncValue(key)}
-function format(key,v){return controlMeta(key)?.[3]>=1?Math.round(v):Number(v.toFixed(controlMeta(key)?.[3]<.001?4:3))}
-const logSliders=new Set(['pCount','pLargeCount','pSize','pSizeRatio','pNodeRatio','pTrailWidth','pLinkWidth','filWidth']);
-const logAnchor=key=>key==='pCount'||key==='pLargeCount'?18000:.01;
-function sliderPosition(key,value){
- const [,min,max]=controlMeta(key),anchor=logAnchor(key);
- return min===0?Math.log1p(value/anchor)/Math.log1p(max/anchor):Math.log(value/min)/Math.log(max/min);
-}
-function sliderValue(key,position){
- const [,min,max]=controlMeta(key),anchor=logAnchor(key);
- return min===0?anchor*Math.expm1(position*Math.log1p(max/anchor)):min*Math.pow(max/min,position);
-}
+function format(key,value){return parameterUnits(key,controlMeta(key)).format(value);}
 function slider(key,ends){
- const [label,min,max,step]=controlMeta(key),val=parameterValue(key),log=logSliders.has(key);
- if(log&&!ends){
-  const labels={pCount:['0','2 milioni'],pLargeCount:['0','2 milioni'],filWidth:['Fili sottili','Spine'],pSizeRatio:['Più piccoli','Più grandi'],pNodeRatio:['0 · distribuzione comune','Più grandi']};
-  ends=labels[key]||['Micro · '+min+' px',max+' px'];
- }
- const range=log?'data-log="true" min="0" max="1" step=".001" value="'+sliderPosition(key,val)+'"':'min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"';
- const autoPetals=key==='botPetalCount'?'<output data-petal-auto'+(val===0?'':' hidden')+'>Automatico</output>':'';
- const spokenCount=key==='botPetalCount'?' aria-valuetext="'+petalCountLabel(val)+'"':'';
- const milliseconds=key==='finishGlitchFlashMs'?'<output data-flash-ms>'+Math.round(val)+' ms</output>':'';
- const captions=ends?'<div class="range-ends"><span>'+ends[0]+'</span><span>'+ends[1]+'</span></div>':'';
- return '<div class="param"><div class="param-line"><label for="range-'+key+'">'+label+'</label>'+milliseconds+autoPetals+'<input class="number" aria-label="'+label+': valore" data-number="'+key+'" type="number" min="'+min+'" max="'+max+'" step="'+step+'" value="'+format(key,val)+'"></div><input id="range-'+key+'" data-param="'+key+'" type="range" '+range+spokenCount+'>'+captions+'</div>';
+ const meta=controlMeta(key),value=parameterValue(key);
+ const extra=key==='botPetalCount'?'<output data-petal-auto'+(value===0?'':' hidden')+'>Automatico</output>':'';
+ return parameterRow({key,meta,value,ends,extra,id:'range-'+key,rangeAttr:'data-param="'+key+'"',numberAttr:'data-number="'+key+'"'});
 }
 const heading=name=>name===name.toLocaleUpperCase('it')?name.charAt(0)+name.slice(1).toLocaleLowerCase('it'):name;
 const section=(name,content)=>`<details class="control-section control-details primary-section"><summary>${heading(name)}</summary>${content}</details>`;
@@ -191,23 +181,25 @@ function renderControls(){dynamicsOverlay?.sync();
 }
 function syncMasterStates(){state.animateRotation=['rotateX','rotateY','rotateZ'].some(k=>state.motions[k].enabled);state.animateShape=SHAPE_TRACKS.some(k=>state.motions[k].enabled);state.animateColor=state.motions.gradientOffset.enabled||state.motions.colorWavePhase.enabled;state.animateLight=state.lights.some(l=>l.orbit.enabled)}
 function syncMotionPeriods(){for(const el of $$('[data-motion-period]'))el.textContent=trackSeconds(state,pathValue(state,el.dataset.motionPeriod)).toFixed(2);}
-function syncNested(path){syncMotionPeriods();const meta=pathMeta(path,state),value=pathValue(state,path);const input=$(`[data-path="${path}"]`),number=$(`[data-number-path="${path}"]`);if(input)input.value=value;if(number&&number!==document.activeElement)number.value=Number(value.toFixed(meta[3]<.001?4:3))}
-function setNested(path,value){const meta=pathMeta(path,state);if(!meta||!Number.isFinite(+value))return;let v=Math.max(meta[1],Math.min(meta[2],+value));if(meta[3]>=1)v=Math.round(v);writePath(state,path,v);mark();syncNested(path)}
+function syncNested(path){syncMotionPeriods();const value=pathValue(state,path);syncField($(`[data-path="${path}"]`),value);syncField($(`[data-number-path="${path}"]`),value);}
+function setNested(path,value){const meta=pathMeta(path,state);if(!meta||!Number.isFinite(+value))return;writePath(state,path,parameterUnits(path,meta).snap(+value));mark();syncNested(path);}
 function syncValue(key){
  syncMotionPeriods();
  const value=parameterValue(key);
- if(key==='finishGlitchFlashMs'&&$('[data-flash-ms]'))$('[data-flash-ms]').textContent=Math.round(value)+' ms';
  const range=$(`[data-param="${key}"]`),number=$(`[data-number="${key}"]`);
- if(range)range.value=range.dataset.log?sliderPosition(key,value):value;
+ syncField(range,value);
  if(key==='botPetalCount'&&range){range.setAttribute('aria-valuetext',petalCountLabel(value));range.closest('.param').querySelector('[data-petal-auto]').hidden=value!==0;}
- if(number&&number!==document.activeElement)number.value=format(key,value);
+ syncField(number,value);
 }
 $('#tabs').addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t)showTab(t.dataset.tab)});
-$('#controls').addEventListener('pointerdown',e=>{if(e.target.matches('input:not([data-palette]):not([data-palette-hex]):not([data-layer-toggle]):not([data-audio]):not([data-force-param]):not([data-force-number]):not([data-force-enabled]):not([data-guide-param]):not([data-guide-number]):not([data-guide-flag])'))dragBefore=structuredClone(state)});
-$('#controls').addEventListener('focusin',e=>{if(e.target.matches('input:not([data-palette]):not([data-palette-hex]):not([data-layer-toggle]):not([data-audio]):not([data-force-param]):not([data-force-number]):not([data-force-enabled]):not([data-guide-param]):not([data-guide-number]):not([data-guide-flag])')&&!dragBefore)dragBefore=structuredClone(state)});
-$('#controls').addEventListener('input',e=>{const el=e.target;if(el.dataset.param){setValue(el.dataset.param,el.dataset.log?sliderValue(el.dataset.param,+el.value):el.value)}if(el.dataset.number&&el.value!==''&&Number.isFinite(+el.value)){setValue(el.dataset.number,el.value)}if(el.dataset.color){if(el.dataset.color==='internalColor'||el.dataset.color==='sssColor')upgrade(state);state[el.dataset.color]=el.value;const strength=activateEditedTint(state,el.dataset.color);if(strength)syncValue(strength);mark()}});
+installScaleKeys($('#controls'));
+// These editors keep their own undo snapshots for a complete drag or numeric edit.
+const projectHistoryInput='input:not([data-palette],[data-palette-hex],[data-layer-toggle],[data-audio],[data-force-param],[data-force-number],[data-force-enabled],[data-guide-param],[data-guide-number],[data-guide-flag],[data-body-param],[data-body-number],[data-body-check],[data-region-key],[data-region-range],[data-shelf-edit])';
+$('#controls').addEventListener('pointerdown',e=>{if(e.button===0&&e.target.matches(projectHistoryInput))dragBefore=structuredClone(state)});
+$('#controls').addEventListener('focusin',e=>{if(e.target.matches(projectHistoryInput)&&!dragBefore)dragBefore=structuredClone(state)});
+$('#controls').addEventListener('input',e=>{const el=e.target;if(el.dataset.param){setValue(el.dataset.param,fieldRaw(el))}if(el.dataset.number&&el.value!==''&&Number.isFinite(+el.value)){setValue(el.dataset.number,fieldRaw(el))}if(el.dataset.color){if(el.dataset.color==='internalColor'||el.dataset.color==='sssColor')upgrade(state);state[el.dataset.color]=el.value;const strength=activateEditedTint(state,el.dataset.color);if(strength)syncValue(strength);mark()}});
 $('#controls').addEventListener('click',e=>{if(e.target.closest('[data-uniform-grains]')){remember();Object.assign(state,{pSizeVar:0,pSizeSpread:0,pSizeBias:0,pLargeCount:0,pNodeRatio:0});mark();renderControls();toast('Diametri uniformi · quantità e forma conservate');return;}if(e.target.closest('[data-close-skin]')){remember();closeLivingSkin(state);mark();renderControls();toast('Pelle chiusa · aperture e pori azzerati');return;}if(e.target.closest('[data-dynamics-reset]')){remember();Object.assign(state,DYNAMICS_DEFAULTS);mark();renderControls();toast('Dinamica ripristinata');}});
-$('#controls').addEventListener('change',e=>{const el=e.target;if(el.dataset.grainMotion!==undefined){remember(undefined,el.checked?'Avvia movimento granelli':'Ferma movimento granelli');setGrainMotion(state,el.checked,animationPhase(state,phase));mark();persistCurrent();renderControls();return;}if(el.id==='finish-preset-file'){importFinishPreset(el);return;}if(el.dataset.finishSelect){remember();state[el.dataset.finishSelect]=Number(el.value);mark();renderControls();return;}if(el.id==='glyph-characters'){remember();state.finishGlyphChars=el.value||' .:-=+*#%@';mark();return;}if(el.dataset.livingEnabled){remember();state.pLiving=el.checked?2:0;mark();renderControls();return;}if(el.matches('input:not([data-palette]):not([data-palette-hex]):not([data-layer-toggle]):not([data-audio]):not([data-force-param]):not([data-force-number]):not([data-force-enabled]):not([data-guide-param]):not([data-guide-number]):not([data-guide-flag])')){const key=el.dataset.param||el.dataset.number,before=dragBefore||state;const label=key?controlMeta(key)[0]+' '+format(key,parameterValue(key,before))+' → '+format(key,parameterValue(key)):undefined;remember(before,label);dragBefore=null}if(el.dataset.particleSelect){remember();if(el.dataset.particleSelect==='pLiving')applyLivingStyle(state,['off','fibres','tissue','membrane','veils'][Number(el.value)]);else state[el.dataset.particleSelect]=Number(el.value);mark();renderControls();}if(el.dataset.check){if(el.dataset.check==='keepMotionSpeed')setKeepMotionSpeed(state,el.checked);if(el.dataset.check==='thinShellMode'){upgrade(state);state.thinShell=el.checked?1:0;}if(el.dataset.check==='environmentRotate')upgrade(state);state[el.dataset.check]=el.checked;finishOrderEditor?.sync();if(['finishGlyphSource','finishEdgeSource','finishGlitchAnimate','finishGlitchFlash','keepMotionSpeed','finishScanSource','perfectLoop'].includes(el.dataset.check))renderControls();mark()}if(el.id==='material-picker'&&el.value!==''){remember();material(state,+el.value);mark();renderControls();$('#art-name').textContent=state.materialName;}if(el.id==='environment'){remember();upgrade(state);state.environment=el.value;mark();renderControls()}if(el.id==='light-rig'&&el.value!==''){remember();lightRig(state,+el.value);selectedLightId=state.lights[0]?.id;syncMasterStates();mark();renderControls();setMode('light');toast('Schema di luci applicato')}if(el.id==='bg-mode'){remember();state.bgMode=el.value;mark();renderControls()}if(el.dataset.number){el.value=format(el.dataset.number,parameterValue(el.dataset.number))}if(tab==='motion'&&(['growthFlow','filmFlow','filmSwirl','pTravel','pVortex','pReentry','pLife','pBreath','pPulse','pSignal','pRandom','pJitter','pWander','pSpaceWarp'].includes(el.dataset.param||el.dataset.number)||el.dataset.check==='environmentRotate'))renderControls()});
+$('#controls').addEventListener('change',e=>{const el=e.target;if(el.dataset.grainMotion!==undefined){remember(undefined,el.checked?'Avvia movimento granelli':'Ferma movimento granelli');setGrainMotion(state,el.checked,animationPhase(state,phase));mark();persistCurrent();renderControls();return;}if(el.id==='finish-preset-file'){importFinishPreset(el);return;}if(el.dataset.finishSelect){remember();state[el.dataset.finishSelect]=Number(el.value);mark();renderControls();return;}if(el.id==='glyph-characters'){remember();state.finishGlyphChars=el.value||' .:-=+*#%@';mark();return;}if(el.dataset.livingEnabled){remember();state.pLiving=el.checked?2:0;mark();renderControls();return;}if(el.matches(projectHistoryInput)){const key=el.dataset.param||el.dataset.number,before=dragBefore||state;const label=key?controlMeta(key)[0]+' '+format(key,parameterValue(key,before))+' → '+format(key,parameterValue(key)):undefined;remember(before,label);dragBefore=null}if(el.dataset.particleSelect){remember();if(el.dataset.particleSelect==='pLiving')applyLivingStyle(state,['off','fibres','tissue','membrane','veils'][Number(el.value)]);else state[el.dataset.particleSelect]=Number(el.value);mark();renderControls();}if(el.dataset.check){if(el.dataset.check==='keepMotionSpeed')setKeepMotionSpeed(state,el.checked);if(el.dataset.check==='thinShellMode'){upgrade(state);state.thinShell=el.checked?1:0;}if(el.dataset.check==='environmentRotate')upgrade(state);state[el.dataset.check]=el.checked;finishOrderEditor?.sync();if(['finishGlyphSource','finishEdgeSource','finishGlitchAnimate','finishGlitchFlash','keepMotionSpeed','finishScanSource','perfectLoop'].includes(el.dataset.check))renderControls();mark()}if(el.id==='material-picker'&&el.value!==''){remember();material(state,+el.value);mark();renderControls();$('#art-name').textContent=state.materialName;}if(el.id==='environment'){remember();upgrade(state);state.environment=el.value;mark();renderControls()}if(el.id==='light-rig'&&el.value!==''){remember();lightRig(state,+el.value);selectedLightId=state.lights[0]?.id;syncMasterStates();mark();renderControls();setMode('light');toast('Schema di luci applicato')}if(el.id==='bg-mode'){remember();state.bgMode=el.value;mark();renderControls()}if(el.dataset.number){syncField(el,parameterValue(el.dataset.number),true)}if(tab==='motion'&&(['growthFlow','filmFlow','filmSwirl','pTravel','pVortex','pReentry','pLife','pBreath','pPulse','pSignal','pRandom','pJitter','pWander','pSpaceWarp'].includes(el.dataset.param||el.dataset.number)||el.dataset.check==='environmentRotate'))renderControls()});
 const paletteTools=mountPaletteWorkbench($('#controls'),{
  read:()=>state.palette,
  begin:label=>remember(undefined,label),
@@ -217,8 +209,8 @@ const paletteTools=mountPaletteWorkbench($('#controls'),{
  browse:()=>showGallery(true,'palette')
 });
 $('#controls').addEventListener('click',e=>{if(e.target.closest('#show-lights'))setMode('light')});
-$('#controls').addEventListener('input',e=>{const el=e.target;if(el.dataset.path)setNested(el.dataset.path,el.value);if(el.dataset.numberPath&&el.value!=='')setNested(el.dataset.numberPath,el.value);if(el.dataset.pathColor){writePath(state,el.dataset.pathColor,el.value);mark()}});
-$('#controls').addEventListener('change',e=>{const el=e.target;if(el.dataset.pathCheck){writePath(state,el.dataset.pathCheck,el.checked);syncMasterStates();mark();renderControls();if(el.checked&&(/motions|orbit|pulse/.test(el.dataset.pathCheck)))setPlaying(true)}if(el.dataset.pathSelect){remember();writePath(state,el.dataset.pathSelect,el.dataset.pathSelect.endsWith('.direction')?Number(el.value):el.value);mark();renderControls()}if(el.dataset.numberPath)el.value=pathValue(state,el.dataset.numberPath);if(el.dataset.finishPaletteHex!==undefined){const i=Number(el.dataset.finishPaletteHex);if(/^#[0-9a-f]{6}$/i.test(el.value)){remember();state.finishPaletteColors[i]=el.value.toLowerCase();mark();renderControls()}else{el.value=state.finishPaletteColors[i];toast('Usa un codice come #7c85ff')}}});
+$('#controls').addEventListener('input',e=>{const el=e.target;if(el.dataset.path)setNested(el.dataset.path,fieldRaw(el));if(el.dataset.numberPath&&el.value!=='')setNested(el.dataset.numberPath,fieldRaw(el));if(el.dataset.pathColor){writePath(state,el.dataset.pathColor,el.value);mark()}});
+$('#controls').addEventListener('change',e=>{const el=e.target;if(el.dataset.pathCheck){writePath(state,el.dataset.pathCheck,el.checked);syncMasterStates();mark();renderControls();if(el.checked&&(/motions|orbit|pulse/.test(el.dataset.pathCheck)))setPlaying(true)}if(el.dataset.pathSelect){remember();writePath(state,el.dataset.pathSelect,el.dataset.pathSelect.endsWith('.direction')?Number(el.value):el.value);mark();renderControls()}if(el.dataset.numberPath)syncField(el,pathValue(state,el.dataset.numberPath),true);if(el.dataset.finishPaletteHex!==undefined){const i=Number(el.dataset.finishPaletteHex);if(/^#[0-9a-f]{6}$/i.test(el.value)){remember();state.finishPaletteColors[i]=el.value.toLowerCase();mark();renderControls()}else{el.value=state.finishPaletteColors[i];toast('Usa un codice come #7c85ff')}}});
 $('#controls').addEventListener('change',e=>{
  const key=e.target.dataset.param||e.target.dataset.number;
  if(tab!=='shape'||!BOTANICAL_GROWTH_KEYS.includes(key)||hasBotanicalGrowth(state)===!!$('#shape-botanical'))return;
@@ -323,6 +315,20 @@ async function openReference(event){
  }catch(error){if(current())toast(error.message);}
  finally{if(recipe.dataset.openRequest===String(request)){recipe.removeAttribute('aria-busy');delete recipe.dataset.openRequest;}}
 }
+function referenceMenu(target){
+ const card=target.closest('[data-recipe-file]');if(!card)return;
+ const url=new URL(location.pathname,location.origin);url.searchParams.set('preset',card.dataset.recipeFile);
+ const name=card.querySelector('.preset-name')?.textContent||card.getAttribute('aria-label');
+ return {anchor:card,label:name,items:[
+  {label:'Carica nella scena',action:()=>card.click()},
+  {label:'Apri in una nuova scheda',action:()=>window.open(url.href,'_blank','noopener')},
+  {label:'Copia link al preset',disabled:!navigator.clipboard?.writeText,action:async()=>{
+   try{await navigator.clipboard.writeText(url.href);toast('Link al preset copiato');}catch{toast('Il browser non ha consentito la copia del link');}
+  }}
+ ]};
+}
+bindDesktopMenu($('#controls'),referenceMenu);
+bindDesktopMenu($('#gallery-dialog'),referenceMenu);
 $('#controls').addEventListener('click',openReference);
 $('#presets').addEventListener('click',e=>{
  ++presetRequest;
@@ -371,6 +377,25 @@ let drag=null;const pointers=new Map();canvas.addEventListener('pointerdown',e=>
 canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId)||!drag)return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){const a=[...pointers.values()];state.scale=clampValue('scale',drag.baseScale*Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)/drag.pinch)}else{const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(mode==='rotate'&&!e.shiftKey){state.rotateY=((drag.s.rotateY+dx*.45+540)%360)-180;state.rotateX=clampValue('rotateX',drag.s.rotateX+dy*.45)}else if(mode==='move'||e.shiftKey){const size=Math.min(board.clientWidth,board.clientHeight);state.positionX=clampValue('positionX',drag.s.positionX+dx/size*3.4);state.positionY=clampValue('positionY',drag.s.positionY-dy/size*3.4)}else{const l=state.lights.find(l=>l.id===selectedLightId),origin=drag.s.lights.find(l=>l.id===selectedLightId);if(l&&origin){l.x=Math.max(-5,Math.min(5,origin.x+dx/Math.min(board.clientWidth,board.clientHeight)*3.4));l.y=Math.max(-5,Math.min(5,origin.y-dy/Math.min(board.clientWidth,board.clientHeight)*3.4))}}}mark();['scale','rotateX','rotateY','positionX','positionY','lightAngle','lightHeight'].forEach(syncValue)});
 function endDrag(e){pointers.delete(e.pointerId);if(!pointers.size)drag=null;else if(drag){const pt=[...pointers.values()][0];drag={x:pt.x,y:pt.y,s:structuredClone(state)}}}canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
 canvas.addEventListener('wheel',e=>{e.preventDefault();if(!canvas.wheelTimer)remember();clearTimeout(canvas.wheelTimer);canvas.wheelTimer=setTimeout(()=>canvas.wheelTimer=null,300);setValue('scale',state.scale-e.deltaY*.001)},{passive:false});
+function lightMenu(target){
+ const anchor=target.closest('[data-light-id],[data-light-select]');
+ if(!anchor)return;
+ const id=Number(anchor.dataset.lightId||anchor.dataset.lightSelect),light=state.lights.find(item=>item.id===id);
+ if(!light)return;
+ function change(label,edit){remember(undefined,label);edit();syncMasterStates();mark();renderControls();syncHandles();}
+ return {anchor,label:'Luce '+(state.lights.indexOf(light)+1),items:[
+  {label:'Modifica luce…',action:()=>{selectedLightId=id;showTab('light');setMode('light');}},
+  {label:light.enabled?'Spegni luce':'Accendi luce',action:()=>change('Attivazione luce',()=>{light.enabled=!light.enabled;})},
+  {label:'Duplica luce',disabled:state.lights.length>=MAX_LIGHTS,action:()=>change('Duplica luce',()=>{
+   const copy=structuredClone(light);copy.id=1+Math.max(0,...state.lights.map(l=>l.id));state.lights.push(copy);selectedLightId=copy.id;
+  })},
+  {label:'Rimuovi luce',action:()=>change('Rimuovi luce',()=>{
+   state.lights=state.lights.filter(l=>l.id!==id);if(state.pShadowLight===id)state.pShadowLight=-1;if(selectedLightId===id)selectedLightId=state.lights[0]?.id;
+  })}
+ ]};
+}
+bindDesktopMenu($('#controls'),lightMenu);
+bindDesktopMenu($('#light-handles'),lightMenu);
 let lightDrag=null;
 $('#light-handles').addEventListener('pointerdown',e=>{const handle=e.target.closest('[data-light-id]');if(!handle||e.button!==0)return;e.stopPropagation();handle.setPointerCapture(e.pointerId);const l=state.lights.find(l=>l.id===Number(handle.dataset.lightId));selectedLightId=l.id;if(playing)setPlaying(false);remember();lightDrag={id:l.id,x:e.clientX,y:e.clientY,start:{...l}};renderControls();syncHandles()});
 $('#light-handles').addEventListener('pointermove',e=>{if(!lightDrag)return;const l=state.lights.find(l=>l.id===lightDrag.id);if(!l)return;const scale=3.4/Math.min(board.clientWidth,board.clientHeight);if(e.shiftKey)l.z=Math.max(-5,Math.min(5,lightDrag.start.z+(e.clientY-lightDrag.y)*scale));else{l.x=Math.max(-5,Math.min(5,lightDrag.start.x+(e.clientX-lightDrag.x)*scale));l.y=Math.max(-5,Math.min(5,lightDrag.start.y-(e.clientY-lightDrag.y)*scale))}mark();['x','y','z'].forEach(k=>syncNested(`lights.${l.id}.${k}`))});
@@ -381,10 +406,23 @@ function setPlaying(value){if(playing!==value){renderer?.cancelCooperative();can
 $('#play').onclick=()=>setPlaying(!playing);$('#motion-tab').onclick=()=>showTab('motion');$('#timeline').oninput=e=>seekLoop(+e.target.value/1000);
 function seekLoop(turns){
  renderer?.resetLiveDynamics();turns=Math.max(0,Math.min(1,turns));
- phase=turns*Math.PI*2;$('#timeline').value=turns*1000;mark(false);workflowTools?.syncPlayhead();studioDesk?.position();
+ phase=turns*Math.PI*2;mark(false);workflowTools?.syncPlayhead();studioDesk?.position();
 }
 function loopPosition(){return phase===Math.PI*2?1:((phase/(Math.PI*2))%1+1)%1;}
-function syncTransport(){$('#timeline').value=loopPosition()*1000;if($('#motion-clock-status'))$('#motion-clock-status').textContent=clockStatus(state);$('#loop-time').textContent=`${Number((state.duration/state.speed).toFixed(1))} s`;if($('#effective-duration'))$('#effective-duration').textContent=`${(state.duration/state.speed).toFixed(1)} s`}
+const playheadSlider=$('#timeline'),loopTimeLabel=$('#loop-time');
+const loopSeconds=new Intl.NumberFormat('it-IT',{maximumFractionDigits:1});
+let shownElapsed=-1,shownDuration=-1;
+function syncPlayTime(){
+ const position=loopPosition(),duration=state.duration/state.speed;
+ playheadSlider.value=position*1000;
+ const elapsed=Math.round(position*duration*10)/10;
+ if(shownElapsed===elapsed&&shownDuration===duration)return;
+ shownElapsed=elapsed;shownDuration=duration;
+ const current=loopSeconds.format(elapsed),total=loopSeconds.format(duration);
+ loopTimeLabel.textContent=current+' / '+total+' s';
+ playheadSlider.setAttribute('aria-valuetext',current+' s su '+total+' s');
+}
+function syncTransport(){syncPlayTime();if($('#motion-clock-status'))$('#motion-clock-status').textContent=clockStatus(state);if($('#effective-duration'))$('#effective-duration').textContent=`${(state.duration/state.speed).toFixed(1)} s`;}
 let previewHasFrame=false;
 function renderMessage(message,recover=false){
  const box=$('#render-error');box.classList.toggle('has-frame',!recover&&previewHasFrame&&canvas.width>1);box.replaceChildren();const text=document.createElement('p');text.textContent=message;box.append(text);box.hidden=false;box.classList.toggle('preparing',!recover);
@@ -416,7 +454,7 @@ function frame(time){
   }
   if(!lastTick)lastTick=time;const dt=Math.max(0,(time-lastTick)/1000);lastTick=time;
   const trackedState=bodyTracking?.preview(state)||state,previewState=audioReactive?.preview(trackedState)||trackedState;
-  if(playing){phase+=(previewState.dynAmount>0?Math.min(dt,.1):dt)*previewState.speed/state.duration*Math.PI*2;if(loopStatus(previewState).closed)phase%=Math.PI*2;dirty=true;refined=false;$('#timeline').value=(phase%(Math.PI*2))/(Math.PI*2)*1000;workflowTools?.syncPlayhead();studioDesk?.position();}
+  if(playing){phase+=(previewState.dynAmount>0?Math.min(dt,.1):dt)*previewState.speed/state.duration*Math.PI*2;if(loopStatus(previewState).closed)phase%=Math.PI*2;dirty=true;refined=false;syncPlayTime();workflowTools?.syncPlayhead();studioDesk?.position();}
   // Keep at most one preview draw in flight. Idle refinement drains a cancelled
   // tile before returning this shared GPU slot to the interactive canvas.
   if(renderer.completionSync||refining||idleJob||busy||thumbnailWork)return;
@@ -446,7 +484,12 @@ $('#performance-open').onclick=()=>{const info=renderer?.hardwareInfo();$('#gpu-
 $('#preview-quality').onchange=e=>{previewQuality.setMode(e.target.value);try{localStorage.setItem('prisma-preview-quality',previewQuality.mode);}catch{}mark(false);toast('Qualità dell’anteprima aggiornata');};
 const groupNames={shape:'Forma',material:'Materiale',color:'Colori',light:'Luci',background:'Sfondo',tone:'Colore ed esposizione',photo:'Filtri',motion:'Movimento'};
 function renderLocks(){$('#lock-options').innerHTML=Object.entries(groupNames).map(([g,name])=>`<button class="lock ${locks[g]?'locked':''}" data-lock="${g}" aria-pressed="${!!locks[g]}">${icon(locks[g]?'lock':'unlock')}${name}</button>`).join('')}
-$('#lock-options').onclick=e=>{const b=e.target.closest('[data-lock]');if(b){locks[b.dataset.lock]=!locks[b.dataset.lock];renderLocks()}};$('#random-settings').onclick=()=>{renderLocks();$('#random-dialog').showModal()};$('#variation').oninput=e=>{randomAmount=+e.target.value/100;$('#variation-value').textContent=`${e.target.value}%`};$('#random-scope').onchange=e=>randomScope=e.target.value;
+function bindPercentReadout(id,onInput){
+ const range=document.getElementById(id),output=document.getElementById(id+'-value');
+ function sync(){const value=range.valueAsNumber,label=value+'%';range.setAttribute('aria-valuetext',label);output.textContent=label;onInput?.(value);}
+ range.addEventListener('input',sync);sync();
+}
+$('#lock-options').onclick=e=>{const b=e.target.closest('[data-lock]');if(b){locks[b.dataset.lock]=!locks[b.dataset.lock];renderLocks()}};$('#random-settings').onclick=()=>{renderLocks();$('#random-dialog').showModal()};bindPercentReadout('variation',value=>{randomAmount=value/100;});$('#random-scope').onchange=e=>randomScope=e.target.value;
 function doRandom(){remember();let seed=Number($('#seed').value)>>>0;if(!$('#repeat-seed').checked)seed=crypto.getRandomValues(new Uint32Array(1))[0];
  const source=$('#repeat-seed').checked?{...randomAnchor,engine:state.engine,pLiving:state.pLiving}:state;
  const next=varyCreation(source,seed,randomAmount,randomScope,locks);
@@ -588,7 +631,7 @@ async function download(){if(busy)return;let rendererFailed=false,seam=null;cons
  try{if(exportType!=='wallpaper'){exportWidth=+$('#export-width').value;exportHeight=+$('#export-height').value;if(!Number.isInteger(exportWidth)||!Number.isInteger(exportHeight)||exportWidth<64||exportHeight<64||exportWidth>4096||exportHeight>4096)throw new Error('Scegli dimensioni intere tra 64 e 4096 pixel.');if(exportType==='video'){exportWidth+=exportWidth%2;exportHeight+=exportHeight%2;}updateExportSize(exportWidth,exportHeight)}
  busyUI(true);progress(0,'Preparo la tua creazione…');await awaitIdleStop();await primingExport;await thumbnailQueue;await waitPaint();if(exportType!=='wallpaper'&&renderer&&!renderer.gl.isContextLost())await renderer.waitForGpu({cancelled:()=>cancelled});if(cancelled)return;
  if(exportType==='wallpaper'){
-  const {createWallpaper}=await import('./wallpaper-export.js?v=211dc5eb9cd0');
+  const {createWallpaper}=await import('./wallpaper-export.js?v=ea6d9c0521f3');
   const file=await createWallpaper(snapshot);
   if(cancelled)return;
   save(file,uniqueDownloadName('prisma-wallpaper','html'));toast('Wallpaper HTML scaricato');return;
@@ -641,7 +684,7 @@ async function download(){if(busy)return;let rendererFailed=false,seam=null;cons
  }catch(error){if(cancelled||error.name==='AbortError'){toast('Esportazione interrotta');$('#export-message').textContent='Esportazione interrotta. La creazione è conservata.';}else{rendererFailed=true;$('#export-message').textContent=error.message||'L’esportazione non è riuscita. Prova una risoluzione inferiore.';console.error(error)}}finally{if(cancelled)$('#export-message').textContent='Esportazione interrotta. La creazione è conservata.';videoSession?.dispose();videoSession=null;seam?.dispose();if(exportRenderer){try{if(!rendererFailed&&!exportRenderer.gl.isContextLost())await exportRenderer.waitForGpu();if(rendererFailed||!exportRenderer.releaseSurface()){exportRenderer.dispose();exportRenderer=null;}}catch{exportRenderer.dispose();exportRenderer=null;}}busyUI(false);if(resumePlaying)setPlaying(true);dirty=true}
 }$('#download').onclick=download;
 // The current workspace is local. Saved presets can also sync with the private library.
-let saveTimer,thumbnailRenderer,variants=[],variantGeneration=0,thumbnailQueue=Promise.resolve();
+let saveTimer,thumbnailRenderer,variants=[],variantGeneration=0,variantStrength=null,thumbnailQueue=Promise.resolve();
 function persistCurrent(){try{localStorage.setItem('prisma-current-v2',JSON.stringify({...projectSnapshot(),assistantPrompt:$('#creation-description').value}));workflowTools?.saved();}catch{workflowTools?.saveFailed();}}
 function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(persistCurrent,500);}
 window.addEventListener('pagehide',()=>{clearTimeout(saveTimer);persistCurrent();});
@@ -684,7 +727,7 @@ function recordAssistantTurn(entry,sceneChanged,previousPlayback){
 }
 const assistantOptions={getState:()=>state,applyPlan:applyTextPlan,quickCommand:applyTextDescription,setPlaying,getPlaying:()=>playing,getSnapshot:projectSnapshot,getHistory:()=>assistantHistory,recordTurn:recordAssistantTurn};
 let assistantModule;
-function loadAssistant(){return assistantModule??=import('./assistant-client.js?v=211dc5eb9cd0').then(m=>{refreshAssistant=m.mountCreativeAssistant(assistantOptions);}).catch(()=>{assistantModule=null;$('#description-status').textContent='Assistente non disponibile. Chiudi e riapri per riprovare.';});}
+function loadAssistant(){return assistantModule??=import('./assistant-client.js?v=ea6d9c0521f3').then(m=>{refreshAssistant=m.mountCreativeAssistant(assistantOptions);}).catch(()=>{assistantModule=null;$('#description-status').textContent='Assistente non disponibile. Chiudi e riapri per riprovare.';});}
 // Block normal form navigation even when Enter is pressed before the lazy
 // assistant module finishes loading on the first opening of the panel.
 async function submitWhenAssistantReady(event){
@@ -721,14 +764,16 @@ function thumbnail(s,atPhase=0,atRatio=ratio,cancelled=()=>false,maxSize=160){
 }
 async function showVariants(){
  const generation=++variantGeneration,captured=structuredClone(state),capturedPhase=phase,capturedRatio=ratio,capturedHistory=structuredClone(assistantHistory);variants=[];$('#variants-grid').replaceChildren();$('#variants-status').textContent='Creo otto varianti vicine…';$('#similar-again').disabled=true;if(!$('#variants-dialog').open)$('#variants-dialog').showModal();
- const seed=crypto.getRandomValues(new Uint32Array(1))[0],options=usesParticleSurface(captured)?Array.from({length:8},(_,i)=>varyParticles(captured,seed+i,+$('#similar-intensity').value/100)):similar(captured,seed,8,+$('#similar-intensity').value/100);
+ variantStrength=$('#similar-intensity').valueAsNumber;
+ const seed=crypto.getRandomValues(new Uint32Array(1))[0],options=usesParticleSurface(captured)?Array.from({length:8},(_,i)=>varyParticles(captured,seed+i,variantStrength/100)):similar(captured,seed,8,variantStrength/100);
  try{for(let i=0;i<options.length;i++){
   if(generation!==variantGeneration||!$('#variants-dialog').open)break;const s=options[i];for(const [group,keys] of Object.entries(GROUPS))if(locks[group])for(const key of keys)s[key]=structuredClone(captured[key]);
   for(const key of captured.controlLocks||[])if(Object.hasOwn(captured,key))s[key]=structuredClone(captured[key]);if(locks.shape)s.seed=captured.seed;const url=await thumbnail(s,capturedPhase,capturedRatio,()=>generation!==variantGeneration||!$('#variants-dialog').open);if(!url||generation!==variantGeneration||!$('#variants-dialog').open)break;const button=document.createElement('button');button.className='creation-card';button.dataset.variant=String(i);const img=document.createElement('img');img.src=url;img.alt=`Variante ${i+1}`;const label=document.createElement('span');label.textContent=`Variante ${i+1}`;button.append(img,label);$('#variants-grid').append(button);variants.push({state:s,phase:capturedPhase,ratio:capturedRatio,assistantHistory:capturedHistory});$('#variants-status').textContent=`${i+1} / 8 · Tocca quella che preferisci`;await waitPaint();
  }}catch(error){if(generation===variantGeneration)$('#variants-status').textContent=error.message;}finally{if(generation===variantGeneration)$('#similar-again').disabled=false;}
 }
 $('#similar').onclick=showVariants;$('#similar-again').onclick=showVariants;
-$('#similar-intensity').oninput=e=>$('#similar-intensity-value').textContent=e.target.value+'%';$('#similar-intensity').onchange=showVariants;
+bindPercentReadout('similar-intensity');
+$('#similar-intensity').onchange=e=>{if(e.target.valueAsNumber!==variantStrength)showVariants();};
 $('#variants-dialog').addEventListener('close',()=>variantGeneration++);
 $('#variants-grid').onclick=e=>{const b=e.target.closest('[data-variant]');if(!b)return;const v=variants[+b.dataset.variant];if(!v)return;remember();adopt(structuredClone(v.state),'Variante',v);$('#variants-dialog').close();};
 function refreshOpenGallery(){
@@ -866,32 +911,32 @@ $('#wallpaper-guide').onchange=e=>{const mode=e.target.value;guide.hidden=mode==
 
 finishOrderEditor=mountFinishingOrder({getState:()=>state,remember,mark,renderControls});
 finishAreas=mountFinishingAreas({board,getState:()=>state,getTab:()=>tab,remember,mark,renderControls,toast});
-guideEditor=mountParticlePaths({canvas,board,getState:()=>state,getMode:()=>mode,setMode,remember,mark,renderControls,showTab,toast});
+guideEditor=mountParticlePaths({canvas,board,getState:()=>state,getMode:()=>mode,setMode,remember,mark,renderControls,showTab,toast,undo,canUndo:()=>history.length>0});
 for(const kind of ['guide','avoid'])$('#'+kind+'-tool').onclick=()=>guideEditor.activate(kind);
 dynamicsOverlay=mountDynamicsOverlay({board,getState:()=>state,getTab:()=>tab});
-forceEditor=mountParticleForces({canvas,board,getState:()=>state,getMode:()=>mode,setMode,remember,mark,renderControls,showTab,toast});
+forceEditor=mountParticleForces({canvas,board,getState:()=>state,getMode:()=>mode,setMode,remember,mark,renderControls,showTab,toast,undo,canUndo:()=>history.length>0});
 for(const kind of ['attract','repel'])$('#'+kind+'-tool').onclick=()=>forceEditor.activate(kind);
 const interactionModules={};
 function loadInteractionPanel(id){
  if(id!=='audio'&&id!=='body')return;
  const invalidate=()=>{cancelIdlePreview();dirty=true;refined=false;};
  return interactionModules[id]??=(id==='audio'
-  ?import('./audio-reactive.js?v=211dc5eb9cd0').then(m=>{audioReactive=m.mountAudioReactive({getState:()=>state,remember,mark,renderControls,showTab,toast,setPlaying,invalidate});})
-  :import('./body-tracking.js?v=211dc5eb9cd0').then(m=>{bodyTracking=m.mountBodyTracking({board,getState:()=>state,remember,mark,renderControls,showTab,toast,invalidate});})
+  ?import('./audio-reactive.js?v=ea6d9c0521f3').then(m=>{audioReactive=m.mountAudioReactive({getState:()=>state,remember,mark,renderControls,showTab,toast,setPlaying,invalidate});})
+  :import('./body-tracking.js?v=ea6d9c0521f3').then(m=>{bodyTracking=m.mountBodyTracking({board,getState:()=>state,remember,mark,renderControls,showTab,toast,invalidate});})
  ).then(()=>{if(tab===id)renderControls();}).catch(()=>{delete interactionModules[id];if(tab===id)$('#controls').textContent='Controlli non disponibili. Riapri la scheda per riprovare.';});
 }
 try{tab=localStorage.getItem('prisma-last-tab')||'shape';}catch{}
 makePresets();mountStudioLayout();mountControlSearch({getEngine:inspectorEngine,getMarkup:panelMarkup,showTab,revealControl:entry=>workflowTools?.revealControl(entry),prepare:()=>Promise.all([loadInteractionPanel('audio'),loadInteractionPanel('body')])});renderTabs();renderControls();renderLocks();syncHandles();syncTransport();syncAspect();
 $('#seed').value=state.seed;
-workflowTools=mountWorkflowTools({setValue,controlMeta,mountAutomation:(el,request)=>studioDesk.mountEditor(el,request),getState:()=>state,getTab:()=>tab,getLoopPosition:loopPosition,getTimelineTurns:()=>phase/(2*Math.PI),seekLoop,syncMasterStates,showTab,renderControls,rawPanelMarkup,remember,mark,toast,history,future,undo,redo,getSnapshot:()=>structuredClone(projectSnapshot()),adopt,thumbnail,showGallery,showVariants,setPlaying,exportPreset});
-studioDesk=mountDesk({getState:()=>state,showTab,openTrack:(path,label)=>workflowTools.openTrack(path,label),
+workflowTools=mountWorkflowTools({setValue,setNested,controlMeta,mountAutomation:(el,request)=>studioDesk.mountEditor(el,request),getState:()=>state,getTab:()=>tab,getLoopPosition:loopPosition,getTimelineTurns:()=>phase/(2*Math.PI),seekLoop,syncMasterStates,showTab,renderControls,rawPanelMarkup,remember,mark,toast,history,future,undo,redo,getSnapshot:()=>structuredClone(projectSnapshot()),adopt,thumbnail,showGallery,showVariants,setPlaying,exportPreset});
+studioDesk=mountDesk({getState:()=>state,showTab,openTrack:(path,label,pointAt)=>workflowTools.openTrack(path,label,pointAt),
  seek:seekLoop,getPosition:loopPosition,icon,remember,mark,setPlaying,
  onTrackChange:()=>{syncMasterStates();renderControls();}});
 const playgroundOptions={getSnapshot:()=>structuredClone(projectSnapshot()),suspend:async()=>{playgroundSuspended=true;await awaitIdleStop();await renderer?.waitForGpu();},resume:()=>{playgroundSuspended=false;lastTick=0;dirty=true;lastEdit=performance.now();},save:config=>{state.playground=config;persistCurrent();},savePerformance,exportProject:()=>exportCurrentPreset(),favorites,adopt:q=>{remember();adopt(q.state,q.name,q);},toast};
 async function openPlayground(){
  const button=$('#playground-open');button.disabled=true;
  try{
-  playgroundModule??=import('./playground.js?v=211dc5eb9cd0');
+  playgroundModule??=import('./playground.js?v=ea6d9c0521f3');
   const {mountPlayground}=await playgroundModule;
   playground??=mountPlayground(playgroundOptions);
   window.prismaPlayground=playground;
@@ -923,7 +968,7 @@ async function openLinkedScene(){
    ||document.querySelector('meta[name="prisma-director-provider"]')?.content==='online';
   if(receivesTransfer){
    try{
-    const {readAssistantTransfer}=await import('./assistant-handoff.js?v=211dc5eb9cd0');
+    const {readAssistantTransfer}=await import('./assistant-handoff.js?v=ea6d9c0521f3');
     const project=await readAssistantTransfer(url.hash);
     importProject(project);
     toast('Creazione trasferita');

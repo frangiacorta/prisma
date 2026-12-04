@@ -1,16 +1,16 @@
-import {organizeWorkspace} from './workspace-layout.js?v=211dc5eb9cd0';
-import {mountPresetLibrary} from './preset-library.js?v=211dc5eb9cd0';
-import {newCreation,material} from './creative-model.js?v=211dc5eb9cd0';
-import {addHelp} from './inspector-ui.js?v=211dc5eb9cd0';
-import {META} from './model.js?v=211dc5eb9cd0';
-import {automationEditor} from './automation-editor.js?v=211dc5eb9cd0';
-import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=211dc5eb9cd0';
-import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=211dc5eb9cd0';
-import {pathValue} from './panels.js?v=211dc5eb9cd0';
-import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=211dc5eb9cd0';
-import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=211dc5eb9cd0';
-import {createParameterShelf} from './inspector-shelf.js?v=211dc5eb9cd0';
-import {installParameterActions} from './inspector-actions.js?v=211dc5eb9cd0';
+import {organizeWorkspace} from './workspace-layout.js?v=ea6d9c0521f3';
+import {mountPresetLibrary} from './preset-library.js?v=ea6d9c0521f3';
+import {newCreation,material} from './creative-model.js?v=ea6d9c0521f3';
+import {addHelp} from './inspector-ui.js?v=ea6d9c0521f3';
+import {META} from './model.js?v=ea6d9c0521f3';
+import {automationEditor} from './automation-editor.js?v=ea6d9c0521f3';
+import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=ea6d9c0521f3';
+import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=ea6d9c0521f3';
+import {pathValue} from './panels.js?v=ea6d9c0521f3';
+import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=ea6d9c0521f3';
+import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=ea6d9c0521f3';
+import {createParameterShelf} from './inspector-shelf.js?v=ea6d9c0521f3';
+import {installParameterActions} from './inspector-actions.js?v=ea6d9c0521f3';
 const get=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 const put=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
 export function mountWorkflowTools(api){
@@ -19,7 +19,7 @@ export function mountWorkflowTools(api){
  const sectionHome=document.querySelector('.inspector-tools'),sectionButtons=[document.getElementById('sections-open'),document.getElementById('sections-close')];
  const presets=document.getElementById('presets'),presetHome=presets.parentElement;let thumbnailObserver=null;const materialThumbs=new Map();document.body.classList.add('unified-library');
  const shelf=createParameterShelf({root,getState,getTab:api.getTab,showTab,openTrack:(path,label)=>openEditor({path,label}),revealControl,get,put,getRange:api.controlMeta,
-  setValue:(key,value)=>{remember(undefined,'Modifica parametro fissato');api.setValue(key,value);renderControls();},
+  setValue:(key,value)=>{remember(undefined,'Modifica parametro fissato');if(key.includes('.'))api.setNested(key,value);else api.setValue(key,value);renderControls();},
   edit:(change,label)=>{remember(undefined,label);change(getState());api.syncMasterStates();mark();renderControls();}});
  const parameterActions=installParameterActions({root,getTab:api.getTab,getState,shelf,remember,mark});
  let popup=null,popupRequest=null,popupAdvanced=false,curveEditor=null;
@@ -118,9 +118,10 @@ export function mountWorkflowTools(api){
     }
    }
    if(stepsActive)curveEditor=sequenceView(request.path,pointTrack,api);
-   else if(pointsActive)curveEditor=automationEditor(key,pointTrack,range,api,trackSampler(getState(),request.path).base);
+   else if(pointsActive)curveEditor=automationEditor(key,pointTrack,range,api,trackSampler(getState(),request.path).base,request.pointAt);
    else if(range)curveEditor=oscillatorView(request.path,api);
    if(curveEditor)body.append(curveEditor.box);
+   if(request.focusPoint&&curveEditor?.focusValue){delete request.focusPoint;const editor=curveEditor;queueMicrotask(()=>{if(editor.box.isConnected)editor.focusValue();});}
    if(advanced.querySelector('input,select'))body.append(advanced);advanced.addEventListener('toggle',()=>popupAdvanced=advanced.open);
   }else if(request.group!==undefined){const group=motionGroups(raw)[request.group];if(!group)return;title.textContent=group.querySelector('summary').textContent;group.querySelector('summary').remove();body.append(...group.childNodes);for(const details of body.querySelectorAll('details'))details.open=false;
   }else if(request.omitted){title.textContent='Altri parametri modificati';for(const item of root.omittedControls||[])if(item.changed){const b=button('',item.label,()=>openEditor({key:item.key,expert:item.expert,label:item.label,markup:item.html}));b.className='animation-link';body.append(b);}
@@ -185,5 +186,5 @@ export function mountWorkflowTools(api){
  }
  function beforeRender(){root.refreshParameterShelf=null;sectionHome.append(...sectionButtons);if(popup){curveEditor?.dispose();curveEditor=null;if(popup.tagName==='DIALOG'&&!popup.open)popupRequest=null;popup.remove();popup=null;}thumbnailObserver?.disconnect();thumbnailObserver=null;if(presets.isConnected)presetHome.append(presets);}
  function afterRender(){if(popupRequest)openEditor(popupRequest);}
- return {beforeRender,afterRender,get editingTrack(){return popupRequest?.path;},openTrack:(path,label)=>openEditor({path,label}),syncPlayhead:()=>curveEditor?.playhead(),revealControl,closeEditor,get level(){return level;},get lastAction(){return lastAction;},get lockedKeys(){return getState().controlLocks||[];},decorate,dirty:()=>{status.textContent='Salvataggio…';},saved:()=>{status.textContent='Sessione salvata in questo browser';},saveFailed:()=>{status.textContent='Salvataggio locale non riuscito · esporta un preset';},refreshStatus:()=>{status.textContent='Sessione locale · preset salvati in I miei preset';}};
+ return {beforeRender,afterRender,get editingTrack(){return popupRequest?.path;},openTrack:(path,label,pointAt)=>openEditor({path,label,...(Number.isFinite(pointAt)?{pointAt,pointView:'curve',focusPoint:true}:{})}),syncPlayhead:()=>curveEditor?.playhead(),revealControl,closeEditor,get level(){return level;},get lastAction(){return lastAction;},get lockedKeys(){return getState().controlLocks||[];},decorate,dirty:()=>{status.textContent='Salvataggio…';},saved:()=>{status.textContent='Sessione salvata in questo browser';},saveFailed:()=>{status.textContent='Salvataggio locale non riuscito · esporta un preset';},refreshStatus:()=>{status.textContent='Sessione locale · preset salvati in I miei preset';}};
 }
