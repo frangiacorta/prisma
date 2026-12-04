@@ -1,6 +1,7 @@
-import {trackSampler} from './modulation-view.js?v=d61e3d184513';
-import {timelineGraph} from './timeline-lane.js?v=d61e3d184513';
-import {GROUPS} from './model.js?v=d61e3d184513';
+import {trackSampler} from './modulation-view.js?v=211dc5eb9cd0';
+import {timelineGraph} from './timeline-lane.js?v=211dc5eb9cd0';
+import {GROUPS} from './model.js?v=211dc5eb9cd0';
+import {mountWorkspaceNavigation} from './workspace-navigation.js?v=211dc5eb9cd0';
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('prisma-desk-'+key))??fallback;}catch{return fallback;}};
@@ -75,6 +76,7 @@ export function mountDesk({getState,showTab,openTrack,seek,getPosition,icon,reme
   workspace.classList.toggle('desk-panel-closed',!on);reopen.hidden=on;
   if(!on)reopen.focus({preventScroll:true});
  }
+ const deskNavigation=mountWorkspaceNavigation({workspace,tabs,head,controls,showTab,openPanel:()=>setPanel(true)});
  function navigation(){
   const active=tabs.querySelector('[aria-pressed=true]');
   navLabel.textContent=tabs.querySelector('.nav-subtabs [aria-pressed=true]')?.textContent||active?.textContent||'Parametri';
@@ -83,7 +85,15 @@ export function mountDesk({getState,showTab,openTrack,seek,getPosition,icon,reme
    el.innerHTML=icon(icons[el.dataset.tab]);el.append(document.createTextNode(label));
   }
   const subs=tabs.querySelector('.nav-subtabs');subslot.replaceChildren(...(subs?[subs]:[]));
+  deskNavigation.update(subslot.querySelector('[aria-pressed=true]')?.dataset.tab||active?.dataset.tab||'shape');
  }
+ tabs.addEventListener('keydown',e=>{
+  if(compact.matches||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  const buttons=[...tabs.querySelectorAll('.nav-group'),tabs.querySelector('.library-entry')].filter(Boolean);
+  const i=buttons.indexOf(e.target);if(i<0)return;
+  const index=e.key==='Home'?0:e.key==='End'?buttons.length-1:(i+(e.key==='ArrowLeft'?-1:1)+buttons.length)%buttons.length;
+  e.preventDefault();const id=buttons[index].dataset.tab;showTab(id);tabs.querySelector('[data-tab="'+id+'"]')?.focus({preventScroll:true});
+ });
  tabs.addEventListener('click',()=>setPanel(true),true);
  tabs.addEventListener('click',e=>{if(compact.matches&&e.target.closest('[data-tab]'))requestAnimationFrame(()=>{
   const top=window.scrollY+inspector.getBoundingClientRect().top-tabs.getBoundingClientRect().height;
@@ -158,7 +168,8 @@ export function mountDesk({getState,showTab,openTrack,seek,getPosition,icon,reme
  const toggle=rack.querySelector('.rack-toggle'),count=rack.querySelector('.rack-count'),content=rack.querySelector('#rack-body');
  const ruler=rack.querySelector('.rack-time'),lanes=rack.querySelector('.rack-lanes'),divider=rack.querySelector('.desk-divider');
  const mobileDefault=compact.matches;
- let opened=read(mobileDefault?'mobile-timeline':'timeline',!mobileDefault),height=read('timeline-height',204);
+ let timelinePreference=read(mobileDefault?'mobile-timeline':'timeline',null);
+ let opened=timelinePreference??false,height=read('timeline-height',204);
  let previousTracks='',previousDuration=0,frame=0,lastPosition=null;
  let editingTimeline=false;
  const muted=new Set(read('muted-tracks',[]));
@@ -188,7 +199,7 @@ export function mountDesk({getState,showTab,openTrack,seek,getPosition,icon,reme
   opened=on;content.hidden=!on;toggle.setAttribute('aria-expanded',String(on));divider.hidden=!on;
   timelineCorner.hidden=!on;
   toggle.innerHTML=icon('motion')+'Timeline <span aria-hidden="true">'+(on?'⌄':'›')+'</span>';
-  if(save)write(compact.matches?'mobile-timeline':'timeline',on);
+  if(save){timelinePreference=on;write(compact.matches?'mobile-timeline':'timeline',on);}
   if(on){previousTracks='';schedule();}
  }
  toggle.onclick=()=>fold(!opened);
@@ -220,6 +231,7 @@ export function mountDesk({getState,showTab,openTrack,seek,getPosition,icon,reme
    if(light[kind]&&retain(path,light[kind]))tracks.push([path,light[kind],light.power]);
   }
   count.textContent=tracks.length===1?'1 traccia':tracks.length+' tracce';
+  if(!compact.matches&&timelinePreference===null&&opened!==(tracks.length>0))fold(tracks.length>0,false);
   if(!opened)return;
   if(duration!==previousDuration){
    previousDuration=duration;ruler.replaceChildren();ruler.setAttribute('aria-valuemax',String(duration));
@@ -263,7 +275,7 @@ export function mountDesk({getState,showTab,openTrack,seek,getPosition,icon,reme
   lastPosition=null;position();
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(paint);}
- compact.addEventListener('change',()=>{sizes=getSizes();sizePanel();fold(read(compact.matches?'mobile-timeline':'timeline',!compact.matches),false);layoutWindow();});
+ compact.addEventListener('change',()=>{sizes=getSizes();sizePanel();timelinePreference=read(compact.matches?'mobile-timeline':'timeline',null);fold(timelinePreference??false,false);schedule();layoutWindow();});
  resize(height);fold(opened,false);navigation();setPanel(true);sizePanel();
  // On desktop, keep the editor and its event handlers inside the inspector DOM.
  // The popover top layer releases it from scrolling and clipping ancestors.

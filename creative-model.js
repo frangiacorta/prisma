@@ -1,22 +1,22 @@
-import {surfaceWebStrength} from './surface-web-model.js?v=d61e3d184513';
-import {botanicalActive,BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=d61e3d184513';
-import {migrateFiberMaterial} from './fiber-material.js?v=d61e3d184513';
-import {normalizeFinishPalette} from './finish-palette.js?v=d61e3d184513';
-import {normalizePlayground} from './playground-model.js?v=d61e3d184513';
-import {hasGrainLayer,normalizeBodyLayers} from './body-layers.js?v=d61e3d184513';
-import {integrateStructure,STRUCTURE_META} from './structure-model.js?v=d61e3d184513';
-import {FRACTAL_META} from './fractal-form.js?v=d61e3d184513';
-import {CELLULAR_META,restoreNacre} from './cellular-form.js?v=d61e3d184513';
-import {normalizeFinishRegions,normalizeFinishOrder,normalizeBrushStrokes} from './finishing.js?v=d61e3d184513';
-import {normalizeAudioClip} from './audio-recording.js?v=d61e3d184513';
-import {normalizeBodyTracking} from './body-tracking-model.js?v=d61e3d184513';
-import {hasMotionPoints,motionParameterRange,normalizeMotionPoints} from './motion-keyframes.js?v=d61e3d184513';
-import {normalizeAudio} from './audio-model.js?v=d61e3d184513';
-import {PARTICLE_META,PARTICLE_VERSION,varyParticles,migrateGrainSizes} from './particle-model.js?v=d61e3d184513';
-import {normalizeForcePaths} from './particle-paths.js?v=d61e3d184513';
-import {normalizeForcePoints} from './particle-forces.js?v=d61e3d184513';
-import {preset,MOODS,META,GROUPS,random,randomize} from './model.js?v=d61e3d184513';
-import {newLight,MATERIAL_STYLES,MODERN_BASE,EXTRA_BASE,SHAPE_TRACKS,LIGHT_RIGS,TEXTURE_STYLES,ORGANIC_DETAIL_DEFAULTS,TRACK_META,syncMaterialControl} from './studio-model.js?v=d61e3d184513';
+import {surfaceWebStrength} from './surface-web-model.js?v=211dc5eb9cd0';
+import {botanicalActive,BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=211dc5eb9cd0';
+import {migrateFiberMaterial} from './fiber-material.js?v=211dc5eb9cd0';
+import {normalizeFinishPalette} from './finish-palette.js?v=211dc5eb9cd0';
+import {normalizePlayground} from './playground-model.js?v=211dc5eb9cd0';
+import {cloudBody,hasGrainLayer,normalizeBodyLayers} from './body-layers.js?v=211dc5eb9cd0';
+import {integrateStructure,STRUCTURE_META} from './structure-model.js?v=211dc5eb9cd0';
+import {FRACTAL_META} from './fractal-form.js?v=211dc5eb9cd0';
+import {CELLULAR_META,restoreNacre} from './cellular-form.js?v=211dc5eb9cd0';
+import {normalizeFinishRegions,normalizeFinishOrder,normalizeBrushStrokes} from './finishing.js?v=211dc5eb9cd0';
+import {normalizeAudioClip} from './audio-recording.js?v=211dc5eb9cd0';
+import {normalizeBodyTracking} from './body-tracking-model.js?v=211dc5eb9cd0';
+import {hasMotionPoints,motionParameterRange,normalizeMotionPoints} from './motion-keyframes.js?v=211dc5eb9cd0';
+import {normalizeAudio} from './audio-model.js?v=211dc5eb9cd0';
+import {PARTICLE_META,PARTICLE_VERSION,varyParticles,migrateGrainSizes} from './particle-model.js?v=211dc5eb9cd0';
+import {normalizeForcePaths} from './particle-paths.js?v=211dc5eb9cd0';
+import {normalizeForcePoints} from './particle-forces.js?v=211dc5eb9cd0';
+import {preset,MOODS,META,GROUPS,random,randomize} from './model.js?v=211dc5eb9cd0';
+import {newLight,MATERIAL_STYLES,MODERN_BASE,EXTRA_BASE,SHAPE_TRACKS,LIGHT_RIGS,TEXTURE_STYLES,ORGANIC_DETAIL_DEFAULTS,TRACK_META,syncMaterialControl} from './studio-model.js?v=211dc5eb9cd0';
 
 export function setFullness(s,value){s.fullness=value;syncMaterialControl(s,'fullness');}
 export function upgrade(s){if((s.renderVersion||1)<2){Object.assign(s,MODERN_BASE,{fullness:1-(s.hollow||0)*(1-(s.wallThickness??.08))});}return s;}
@@ -57,7 +57,7 @@ export function motionPreset(s,key){
  if(key==='chromatic'){s.colorWaveAmount=1;s.motions.colorWavePhase={...s.motions.colorWavePhase,enabled:true,mode:'cycle',cycles:1,phase:0,direction:1};}
  return s;
 }
-export function hasMotion(s){return (botanicalActive(s)&&s.filWind>0)||(s.veilAmount>0&&(s.pVeilFlow>0||s.pVeilBreath>0||s.pVeilRipple>0))||(s.grainMotion!==false&&s.structWeaveFlex>0&&surfaceWebStrength(s)>0)||s.dynAmount>0||(hasGrainLayer(s)&&s.grainDispersal>0)||(s.filLength>0&&s.filPulse>0)||(s.finishEnabled!==false&&s.finishScan&&s.finishScanMix>0&&s.finishScanAnimate&&s.finishScanCycles!==0)||(s.growthAmount>0&&s.growthFlow>0)||(s.finishEnabled!==false&&((s.finishWarp&&s.finishWarpMix>0&&s.finishWarpMotion>0)||(s.finishGlass&&s.finishGlassMix>0&&s.finishGlassMotion>0)))||(s.finishEnabled!==false&&s.finishGlitch&&s.finishGlitchAnimate&&s.finishGlitchMix>0&&s.finishGlitchCoverage>0&&(s.finishGlitchAmount>0||s.finishGlitchSplit>0))||(s.finishEnabled!==false&&s.finishGlyph&&s.finishGlyphMix>0&&s.finishGlyphVariation>0)||s.engine==='particles'||s.pLiving>0|| Object.values(s.motions||{}).some(t=>t.enabled)||s.lights.some(l=>l.orbit?.enabled||l.pulse?.enabled)||!!s.environmentRotate||(s.filmFlow||0)>0||(s.filmSwirl||0)>0;}
+export function hasMotion(s){return (botanicalActive(s)&&s.filWind>0)||(s.veilAmount>0&&(s.pVeilFlow>0||s.pVeilBreath>0||s.pVeilRipple>0))||(s.grainMotion!==false&&s.structWeaveFlex>0&&surfaceWebStrength(s)>0)||s.dynAmount>0||(s.grainMotion!==false&&(hasGrainLayer(s)&&s.grainDispersal>0||cloudBody(s)||s.pLiving>0))||(s.filLength>0&&s.filPulse>0)||(s.finishEnabled!==false&&s.finishScan&&s.finishScanMix>0&&s.finishScanAnimate&&s.finishScanCycles!==0)||(s.growthAmount>0&&s.growthFlow>0)||(s.finishEnabled!==false&&((s.finishWarp&&s.finishWarpMix>0&&s.finishWarpMotion>0)||(s.finishGlass&&s.finishGlassMix>0&&s.finishGlassMotion>0)))||(s.finishEnabled!==false&&s.finishGlitch&&s.finishGlitchAnimate&&s.finishGlitchMix>0&&s.finishGlitchCoverage>0&&(s.finishGlitchAmount>0||s.finishGlitchSplit>0))||(s.finishEnabled!==false&&s.finishGlyph&&s.finishGlyphMix>0&&s.finishGlyphVariation>0)|| Object.values(s.motions||{}).some(t=>t.enabled)||s.lights.some(l=>l.orbit?.enabled||l.pulse?.enabled)||!!s.environmentRotate||(s.filmFlow||0)>0||(s.filmSwirl||0)>0;}
 function hue(hex,angle){let [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255),max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=d?(max===r?(g-b)/d:max===g?(b-r)/d+2:(r-g)/d+4)/6:0;h=(h+angle/360+1)%1;const sat=max?d/max:0,x=h*6,j=Math.floor(x),f=x-j,p=max*(1-sat),q=max*(1-f*sat),t=max*(1-(1-f)*sat);const c=[[max,t,p],[q,max,p],[p,max,t],[p,q,max],[t,p,max],[max,p,q]][j%6];return '#'+c.map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');}
 const clamp=(key,value)=>META[key]?Math.max(META[key][1],Math.min(META[key][2],value)):value;
 export function similar(s,seed,count=8,strength=.7){const r=random(seed),profiles=[[1,.4,.45],[.45,1,.45],[.5,.45,1],[.9,.9,.5],[.6,.9,.9],[1,.5,.9],[.7,1,.6],[1,1,1]],amount=Math.max(0,Math.min(1,strength));return Array.from({length:count},(_,i)=>{
@@ -140,7 +140,7 @@ export function surprise(seed){
 }
 export function normalizeCreation(raw){
  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Il file non contiene una creazione Prisma.');
- const s=preset(0);s.playground=normalizePlayground(raw.playground);s.layerMemory={};for(const key of ['pLinks','pTrailCount','pLiving'])if(Number.isFinite(raw.layerMemory?.[key]))s.layerMemory[key]=Math.max(0,Math.min(key==='pLinks'?1:key==='pLiving'?4:60000,raw.layerMemory[key]));s.controlLocks=Array.isArray(raw.controlLocks)?[...new Set(raw.controlLocks.map(k=>({pLargeSize:'pSizeRatio',pLinkNodeSize:'pNodeRatio'}[k]||k)).filter(k=>typeof k==='string'&&(META[k]||PARTICLE_META[k])))].slice(0,1000):[];s.audioClip=normalizeAudioClip(raw.audioClip);s.audioReactive=normalizeAudio(raw.audioReactive,raw.engine);s.bodyTracking=normalizeBodyTracking(raw.bodyTracking);s.forcePoints=normalizeForcePoints(raw.forcePoints);s.forcePaths=normalizeForcePaths(raw.forcePaths);s.keepMotionSpeed=raw.keepMotionSpeed!==false;s.motionPeriod=Number.isFinite(raw.motionPeriod)&&raw.motionPeriod>0?Math.max(2,Math.min(300,raw.motionPeriod)):0;s.perfectLoop=raw.perfectLoop!==false;for(const [k,meta] of Object.entries(META)){if(Number.isFinite(raw[k]))s[k]=clamp(k,raw[k]);}
+ const s=preset(0);s.playground=normalizePlayground(raw.playground);s.layerMemory={};for(const key of ['pLinks','pTrailCount','pLiving'])if(Number.isFinite(raw.layerMemory?.[key]))s.layerMemory[key]=Math.max(0,Math.min(key==='pLinks'?1:key==='pLiving'?4:60000,raw.layerMemory[key]));s.controlLocks=Array.isArray(raw.controlLocks)?[...new Set(raw.controlLocks.map(k=>({pLargeSize:'pSizeRatio',pLinkNodeSize:'pNodeRatio'}[k]||k)).filter(k=>typeof k==='string'&&(META[k]||PARTICLE_META[k])))].slice(0,1000):[];s.audioClip=normalizeAudioClip(raw.audioClip);s.audioReactive=normalizeAudio(raw.audioReactive,raw.engine);s.bodyTracking=normalizeBodyTracking(raw.bodyTracking,raw.engine);s.forcePoints=normalizeForcePoints(raw.forcePoints);s.forcePaths=normalizeForcePaths(raw.forcePaths);s.keepMotionSpeed=raw.keepMotionSpeed!==false;s.motionPeriod=Number.isFinite(raw.motionPeriod)&&raw.motionPeriod>0?Math.max(2,Math.min(300,raw.motionPeriod)):0;s.perfectLoop=raw.perfectLoop!==false;for(const [k,meta] of Object.entries(META)){if(Number.isFinite(raw[k]))s[k]=clamp(k,raw[k]);}
  for(const k of ['finishGlitchAttack','finishGlitchRelease'])if(!Number.isFinite(raw[k]))s[k]=Number.isFinite(raw.finishGlitchSoftness)?Math.max(0,Math.min(1,raw.finishGlitchSoftness)):.35;
  for(const k of ['background','background2','internalColor','sssColor','filTintColor','botPetalTintColor','finishGlyphColor','finishEdgeColor','finishScanColor'])if(typeof raw[k]==='string'&&/^#[0-9a-f]{6}$/i.test(raw[k]))s[k]=raw[k];
  s.finishPaletteColors=normalizeFinishPalette(raw.finishPaletteColors);
@@ -235,13 +235,13 @@ function safeTrack(base,raw,pointRange=null,legacyCadence=true){const t={...base
 // Scoped variations never switch renderer or revive unrelated controls from a stale anchor.
 export function varyCreation(source,seed,amount=.45,scope='all',locks={}){
  if(amount<=0)return structuredClone(source);
- const particle=source.engine==='particles'||source.pLiving>0;
+ const varyGrains=hasGrainLayer(source)||source.grainSource==='cloud'||source.pLiving>0;
  let out=randomize(source,seed,amount,scope,locks);
- if(particle){const p=varyParticles(source,seed,amount,scope);for(const k of Object.keys(PARTICLE_META))out[k]=p[k];}
+ if(varyGrains){const p=varyParticles(source,seed,amount,scope);for(const k of Object.keys(PARTICLE_META))out[k]=p[k];}
  const allowed=g=>!locks[g]&&(scope==='all'||scope===g);
- if(!particle&&allowed('shape')){const target=surprise(seed);for(const k of GROUPS.shape){if(Object.hasOwn(PARTICLE_META,k))continue;if(typeof source[k]==='number'&&typeof target[k]==='number'){const m=META[k];out[k]=source[k]+(target[k]-source[k])*amount;if(m?.[3]>=1)out[k]=Math.round(out[k]);}}}
+ if(allowed('shape')){const target=surprise(seed);for(const k of GROUPS.shape){if(Object.hasOwn(PARTICLE_META,k))continue;if(typeof source[k]==='number'&&typeof target[k]==='number'){const m=META[k];out[k]=source[k]+(target[k]-source[k])*amount;if(m?.[3]>=1)out[k]=Math.round(out[k]);}}}
  if((allowed('motion')||scope==='sceneMotion')&&!locks.motion){
-  const r=random(seed^0x72963),keys=scope==='sceneMotion'?['rotateX','rotateY','rotateZ','positionX','positionY','scale']:Object.keys(TRACK_META).filter(k=>(source.engine==='particles'||!k.startsWith('pCell'))&&(!k.startsWith('petal')&&!k.startsWith('struct')&&!k.startsWith('fil')&&!k.startsWith('loop')||source[k]>0||source.motions[k]?.enabled));
+  const r=random(seed^0x72963),keys=scope==='sceneMotion'?['rotateX','rotateY','rotateZ','positionX','positionY','scale']:Object.keys(TRACK_META).filter(k=>(varyGrains||!k.startsWith('pCell'))&&(!k.startsWith('petal')&&!k.startsWith('struct')&&!k.startsWith('fil')&&!k.startsWith('loop')||source[k]>0||source.motions[k]?.enabled));
   out.motions=structuredClone(source.motions);
   const active=keys.filter(k=>source.motions[k]?.enabled),chosen=active.length?active:keys.filter(k=>['rotateY','positionY','scale'].includes(k));
   for(const k of chosen){const t=out.motions[k],m=TRACK_META[k];if(!t||!m)continue;if(hasMotionPoints(t)){const factor=1+(r()-.5)*amount;t.points=t.points.map(point=>({...point,offset:point.offset*factor}));continue;}t.enabled=true;t.amplitude=Math.max(m[1],Math.min(m[2],t.amplitude+(m[2]*(.08+r()*.3)-t.amplitude)*amount));t.cycles=1+Math.floor(r()*3);t.phase=Math.round(r()*360);t.direction=r()<.5?-1:1;t.curve=['sine','soft','triangle'][Math.floor(r()*3)];}

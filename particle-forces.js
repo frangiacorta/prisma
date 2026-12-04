@@ -1,9 +1,14 @@
 // Scene-space artistic fields. Coordinates match the particle camera at every aspect ratio.
 export const MAX_FORCE_POINTS=8;
+export const MAX_LIVE_FIELDS=MAX_FORCE_POINTS+4;
+export function scenePointFields(state){
+ const manual=(state.forcePoints||[]).filter(point=>point.enabled).slice(0,MAX_FORCE_POINTS);
+ return state.bodyForces?.length ? manual.concat(state.bodyForces.filter(point=>point.enabled).slice(0,4)) : manual;
+}
 // The upper end of repulsion becomes an exclusion volume. Lower forces retain
 // the existing soft field; increasing force grows the protected core smoothly.
 export const forceBarrierGLSL=`
-uniform highp int uForceCount,uForcePasses;uniform vec4 uForcePoints[11];uniform vec2 uForceOptions[11];
+uniform highp int uForceCount,uForcePasses;uniform vec4 uForcePoints[${MAX_LIVE_FIELDS}];uniform vec2 uForceOptions[${MAX_LIVE_FIELDS}];
 float forceCore(int i){return uForceOptions[i].x*smoothstep(1.2,3.,-uForcePoints[i].w);}
 bool insideForceCore(vec3 p){
  for(int i=0;i<uForceCount;i++){float r=forceCore(i);if(r>0.&&distance(p,uForcePoints[i].xyz)<r*.99999)return true;}return false;
@@ -45,8 +50,13 @@ export function normalizeForcePoints(raw){
   return q;
  });
 }
-export function screenToForce(x,y,aspect,z=0,state=null){if(state?.engine!=='particles'&&!(state?.pLiving>0)&&state){let px=(x-.5)*3.4*Math.max(1,aspect),py=(.5-y)*3.4*Math.max(1,1/aspect);const lens=1+(state.lensDistortion||0)*(px*px+py*py)*.18;return{x:px*lens,y:py*lens};}const depth=Math.max(2,7.5-z);return {x:(2*x-1)*aspect*depth/2.6,y:(1-2*y)*depth/2.6};}
-export function forceToScreen(p,aspect,state=null){if(state?.engine!=='particles'&&!(state?.pLiving>0)&&state){let factor=1;for(let i=0;i<12;i++){const r2=(p.x*p.x+p.y*p.y)/(factor*factor);factor=Math.max(.15,1+(state.lensDistortion||0)*r2*.18);}return{x:.5+p.x/factor/(3.4*Math.max(1,aspect)),y:.5-p.y/factor/(3.4*Math.max(1,1/aspect)),radius:p.radius/(3.4*Math.max(1,1/aspect))};}const depth=Math.max(2,7.5-p.z);return {x:.5+p.x*2.6/depth/aspect*.5,y:.5-p.y*2.6/depth*.5,radius:p.radius*2.6/depth*.5};}
+function usesSurfaceProjection(state){
+ if(!state||state.pLiving===4)return false;
+ if((state.sceneGrains!==undefined||state.motions?.sceneGrains?.enabled)&&state.grainSource)return state.grainSource==='body';
+ return state.engine!=='particles'&&!(state.pLiving>0);
+}
+export function screenToForce(x,y,aspect,z=0,state=null){if(usesSurfaceProjection(state)){let px=(x-.5)*3.4*Math.max(1,aspect),py=(.5-y)*3.4*Math.max(1,1/aspect);const lens=1+(state.lensDistortion||0)*(px*px+py*py)*.18;return{x:px*lens,y:py*lens};}const depth=Math.max(2,7.5-z);return {x:(2*x-1)*aspect*depth/2.6,y:(1-2*y)*depth/2.6};}
+export function forceToScreen(p,aspect,state=null){if(usesSurfaceProjection(state)){let factor=1;for(let i=0;i<12;i++){const r2=(p.x*p.x+p.y*p.y)/(factor*factor);factor=Math.max(.15,1+(state.lensDistortion||0)*r2*.18);}return{x:.5+p.x/factor/(3.4*Math.max(1,aspect)),y:.5-p.y/factor/(3.4*Math.max(1,1/aspect)),radius:p.radius/(3.4*Math.max(1,1/aspect))};}const depth=Math.max(2,7.5-p.z);return {x:.5+p.x*2.6/depth/aspect*.5,y:.5-p.y*2.6/depth*.5,radius:p.radius*2.6/depth*.5};}
 export function addForcePoint(state,kind,x=.5,y=.5,aspect=1){
  const points=state.forcePoints||(state.forcePoints=[]);if(points.length>=MAX_FORCE_POINTS)return null;
  const p={id:Math.max(0,...points.map(p=>p.id))+1,enabled:true,...screenToForce(x,y,aspect,0,state),z:0,strength:kind==='repel'?-1.2:1.2,radius:1.2,swirl:0};points.push(p);return p;

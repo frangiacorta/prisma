@@ -1,4 +1,4 @@
-import {MAX_PRESET_BYTES,presetDocument,readPreset,uniqueDownloadName} from './preset-files.js?v=d61e3d184513';
+import {MAX_PRESET_BYTES,presetDocument,readPreset,uniqueDownloadName} from './preset-files.js?v=211dc5eb9cd0';
 
 export const ASSISTANT_TRANSFER_HASH='#prisma-assistant=';
 const PC_URL='http://127.0.0.1:8242/';
@@ -72,7 +72,6 @@ export function openPCHandoff(snapshot,{prompt,playground=false}={}){
  status.textContent='Preparo il collegamento per questo computer…';
  dialog.showModal();
  const url=new URL(PC_URL);
- url.searchParams.set('engine',project.state.engine==='particles'?'particles':'solid');
  if(playground)url.searchParams.set('playground','1');
  void file.text().then(compressedLink).then(payload=>{
   if(!dialog.open||download.href!==fileUrl)return;

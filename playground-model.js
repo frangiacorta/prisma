@@ -1,16 +1,16 @@
 // Project-only data: never retain devices, canvases or a nested performance.
-import {META,GROUPS} from './model.js?v=d61e3d184513';
-import {cloudBody,grainMix} from './body-layers.js?v=d61e3d184513';
-import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=d61e3d184513';
-import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=d61e3d184513';
-import {migrateFiberMaterial} from './fiber-material.js?v=d61e3d184513';
-import {LIGHT_META,TRACK_META,syncMaterialControl} from './studio-model.js?v=d61e3d184513';
-import {FORCE_META} from './particle-forces.js?v=d61e3d184513';
-import {PATH_META} from './particle-paths.js?v=d61e3d184513';
-import {normalizeFlow} from './flow-model.js?v=d61e3d184513';
-import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=d61e3d184513';
-import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=d61e3d184513';
-export {normalizeBinding,bindingName} from './playground-mapping.js?v=d61e3d184513';
+import {META,GROUPS} from './model.js?v=211dc5eb9cd0';
+import {cloudBody,grainMix} from './body-layers.js?v=211dc5eb9cd0';
+import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=211dc5eb9cd0';
+import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=211dc5eb9cd0';
+import {migrateFiberMaterial} from './fiber-material.js?v=211dc5eb9cd0';
+import {LIGHT_META,TRACK_META,syncMaterialControl} from './studio-model.js?v=211dc5eb9cd0';
+import {FORCE_META} from './particle-forces.js?v=211dc5eb9cd0';
+import {PATH_META} from './particle-paths.js?v=211dc5eb9cd0';
+import {normalizeFlow} from './flow-model.js?v=211dc5eb9cd0';
+import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=211dc5eb9cd0';
+import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=211dc5eb9cd0';
+export {normalizeBinding,bindingName} from './playground-mapping.js?v=211dc5eb9cd0';
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const number=(x,f,a,b)=>Number.isFinite(x)?clamp(x,a,b):f;
 const label=(x,f='',n=80)=>typeof x==='string'?x.replace(/[\x00-\x1f<>]/g,'').slice(0,n):f;
@@ -73,10 +73,10 @@ export function normalizePlayground(raw){
  return c;
 }
 export function defaultPlayground(snapshot){
- const s=sceneOnly(snapshot.state),b=sceneOnly(snapshot.state),engine=s.engine;
+ const s=sceneOnly(snapshot.state),b=sceneOnly(snapshot.state);
  Object.assign(b,{sceneGrains:grainMix(s)>.5?.16:1,pCount:28000,pTrailCount:0,pOpacity:.55,pSize:2.3,pFill:.15});
  b.palette=s.palette.length>1?s.palette.slice().reverse():['#3249a3',s.palette[0], '#c2faff'];
- const specs=[['Dimensione','scale',.5,1.7],['Deformazione',engine==='particles'?'pOrganic':'deform',0,1],['Velocità','speed',.25,2],['Colore','gradientOffset',-1,1],['Metallo','metal',0,1],['Luce','environmentPower',0,2],['Bagliore','glow',0,1],['Granelli','sceneGrains',0,1]];
+ const specs=[['Dimensione','scale',.5,1.7],['Deformazione','deform',0,1],['Velocità','speed',.25,2],['Colore','gradientOffset',-1,1],['Metallo','metal',0,1],['Luce','environmentPower',0,2],['Bagliore','glow',0,1],['Granelli','sceneGrains',0,1]];
  const seed=globalThis.crypto?.getRandomValues(new Uint32Array(1))[0]??Math.floor(Math.random()*4294967296);
  const c=normalizePlayground({flow:{seed},resolution:1080,ratio:snapshot.ratio,decks:{A:{name:snapshot.name,state:s,phase:snapshot.phase,ratio:snapshot.ratio},B:{name:snapshot.name+' · B',state:b,phase:snapshot.phase,ratio:snapshot.ratio}},macros:specs.map(([name,path,min,max])=>({name,value:clamp(((s[path]??min)-min)/(max-min)),routes:[{deck:'A',path,min,max}]}))});
  c.macros[7].value=grainMix(s);

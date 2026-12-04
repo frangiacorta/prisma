@@ -1,0 +1,220 @@
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=211dc5eb9cd0';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=211dc5eb9cd0';
+import {controlCondition} from './control-help.js?v=211dc5eb9cd0';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=211dc5eb9cd0';
+import {META} from './model.js?v=211dc5eb9cd0';
+import {syncMaterialControl} from './studio-model.js?v=211dc5eb9cd0';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=211dc5eb9cd0';
+
+const groups={
+ shape:['sceneGrains','deform','asymmetry','twist','bendX','bendY','taper','roundness','pinch','hole','cut','lobeAmount','waves','filLength','petalAmount','stemAmount','veilAmount','cellMorph','fractalAmount','loopAmount','structShell','structFibres','structWeft','structRadial','structSlices','structLayers','structWeaveCradle','structWeaveNodes','structWeaveMembrane',...BOTANICAL_GROWTH_KEYS,'pCloudCore','pCloudHalo','pCellAmount','pClumps','pNeural','pLiving','pLinks','pTrailCount'],
+ material:['transparency','cellPearl','thinFilm','iridescence','coat','subsurface','translucency','scattering','emission','fiberPile','growthAmount','growthFlow','textureWrinkles','textureFolds','textureWear','textureRipples','surfaceTexture','filmFlow','filmSwirl'],
+ color:['structCoreDark','colorLayers','colorWaveAmount','glow'],
+ light:['lightWrap','pSelfShadow','environmentRotate'],
+ background:['pCaustic','pShadow','focusBlur','exposure','brightness','vignette','grain'],
+ photo:['finishFeedback','finishScan','finishWarp','finishGlass','finishGlitch','finishGlyph','finishEdge','finishMosaic','finishRgb','finishPalette'],
+ motion:['dynAmount','filWind','grainDispersal','pOrganic','pWarp','pTentacle','pOuter','pTravel','pVortex','pCounterflow','pReentry','pLife','pBreath','pRandom','pJitter','pWander','pSpaceWarp']
+};
+const labels={sceneGrains:'Granelli',pLiving:'Pelle',pLinks:'Connessioni',pTrailCount:'Scie',finishFeedback:'Persistenza',finishScan:'Linee modulate',finishWarp:'Distorsione ricorsiva',finishGlass:'Vetro ottico',finishGlitch:'Glitch',finishGlyph:'Segni e caratteri',finishEdge:'Contorni',finishMosaic:'Mosaico',finishRgb:'Separazione RGB',finishPalette:'Mappa tonale',environmentRotate:'Rotazione dei riflessi'};
+const tabLabels={shape:'Forma',material:'Materiale',color:'Colori',light:'Luci',background:'Scena',photo:'Filtri',motion:'Movimento',fields:'Campi',body:'Gesti',audio:'Audio'};
+const cloudEffects=new Set(['pCloudHalo','pClumps','pNeural']);
+const movedToMotion=new Set(['pOrganic','pFrequency','pDetail','pRough','pWarp','pTentacle','pTentacleCount','pTentacleLength','pTentacleTaper','pTentacleCurl','pOuter','pReach','pBranches']);
+const nameFor=key=>labels[key]||CONTROL_NAMES[key]||META[key]?.[0]||key;
+const nonzero=v=>v===true||Number.isFinite(v)&&Math.abs(v)>1e-7;
+export function controlValue(s,key){
+ if(key==='sceneGrains')return grainMix(s);
+ if(key==='thinFilm'&&cloudBody(s)&&grainMix(s)>=1)return s.pFilm;
+ let value=s;
+ for(const part of key.split('.'))value=Array.isArray(value)?value.find(item=>String(item?.id)===part):value?.[part];
+ return value;
+}
+export function formatControl(key,value){
+ if(typeof value==='boolean')return value?'Acceso':'Spento';
+ if(typeof value==='string')return value;
+ if(!Number.isFinite(value))return '';
+ return META[key]?parameterUnits(key,META[key]).format(value):italianNumber(value);
+}
+export function sceneEffects(s){
+ const result=[],grains=hasGrainLayer(s);
+ for(const [tab,keys] of Object.entries(groups)){
+  for(const key of keys){
+   const value=controlValue(s,key);
+   if(!nonzero(value)||controlCondition(s,key))continue;
+   if(cloudEffects.has(key)&&!cloudBody(s))continue;
+   if(key==='pCloudCore'&&!cloudBody(s)&&!grains)continue;
+   if(key==='pCellAmount'&&!cloudBody(s)&&!grains)continue;
+   if(['pLinks','pLiving','pTrailCount'].includes(key)&&!grains)continue;
+   if(key==='pTrailCount'&&!(s.pTrailOpacity>0&&s.pTrailLength>0))continue;
+   if(tab==='photo'&&(s[key+'Mix']===0||key==='finishPalette'&&s.finishPaletteMap===0))continue;
+   const entry={key,tab,title:nameFor(key),value:formatControl(key,value)};
+   if(key==='pLiving')entry.selector='[data-living-enabled],[data-layer-toggle="skin"],[data-particle-select="pLiving"]';
+   result.push(entry);
+  }
+ }
+ for(const [key,track] of Object.entries(s.motions||{})){
+  if(track.enabled)result.push({key:'motions.'+key,tab:'motion',title:nameFor(key),track:true,value:track.mode==='points'?(track.points?.length||0)+' punti':(track.cycles??1)+'×'});
+ }
+ for(const light of s.lights||[]){
+  if(!light.enabled||!(light.power>0))continue;
+  const title='Luce '+light.id,key='lights.'+light.id;
+  result.push({key:key+'.enabled',tab:'light',title,value:italianNumber(light.power),light:light.id});
+  for(const [type,label] of [['orbit','Orbita'],['pulse','Pulsazione']])if(light[type]?.enabled)result.push({key:key+'.'+type,tab:'motion',title:label+' · '+title,track:true,value:(light[type].cycles??1)+'×'});
+ }
+ for(const [collection,picker,selector] of [['forcePoints','data-force-select','[data-force-enabled]'],['forcePaths','data-guide-pick','[data-guide-flag="enabled"]']]){
+  for(const field of s[collection]||[]){
+   if(!field.enabled||!nonzero(field.strength))continue;
+   const type=collection==='forcePoints'?(field.strength<0?'Repulsione':'Attrazione'):'Percorso';
+   result.push({key:collection+'.'+field.id+'.enabled',tab:'fields',title:type+' '+field.id,value:italianNumber(field.strength),picker:'['+picker+'="'+field.id+'"]',selector});
+  }
+ }
+ return result;
+}
+
+const representation=['data-param','data-check','data-particle-select','data-finish-select','data-color','data-path','data-path-check','data-path-select','data-path-color'];
+export const parameterSelector=key=>representation.map(attr=>'['+attr+'="'+CSS.escape(key)+'"]').join(',');
+export const primaryControl=row=>row?.querySelector(representation.map(attr=>'['+attr+']').join(','));
+export function describeControl(row,tab){
+ const control=primaryControl(row);
+ if(!control)return null;
+ const attr=representation.find(attr=>control.hasAttribute(attr)),key=control.getAttribute(attr);
+ const info=(row.closest('.control-with-help')||row).querySelector('[data-help-label]');
+ const label=row.matches('label')?row:row.querySelector('label');
+ const words=label&&[...label.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(' ').trim();
+ const title=info?.dataset.helpLabel||words||control.getAttribute('aria-label')||nameFor(key);
+ return {key,tab,title};
+}
+
+const modeNames={active:'Attivi',pinned:'Fissati',recent:'Recenti'};
+const emptyText={active:'Nessun effetto o animazione in uso.',pinned:'Scegli un parametro e usa «Fissa parametro» nel suo menu.',recent:'Qui trovi gli ultimi parametri che hai modificato.'};
+const makeButton=(label,action)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;return b;};
+export function createParameterShelf({root,getState,getTab,showTab,openTrack,revealControl,edit,setValue,getRange,get,put}){
+ // Old shortcuts (stored as tab/key/title) are valid here as well.
+ const read=storage=>{
+  const list=get(storage,[]);
+  if(!Array.isArray(list))return [];
+  return list.filter(x=>x&&typeof x.key==='string'&&tabLabels[x.tab]).map(entry=>movedToMotion.has(entry.key)?{...entry,tab:'motion'}:entry);
+ };
+ const pinned=read('prisma-pinned-controls'),recent=read('prisma-recent-controls');
+ let mode=null,host,strip,results,buttons={},effects=[],signature='',scope='';
+ const persist=()=>{put('prisma-pinned-controls',pinned);put('prisma-recent-controls',recent);};
+ function pin(entry){
+  const i=pinned.findIndex(p=>p.key===entry.key);
+  if(i>=0)pinned.splice(i,1);else pinned.push(entry);
+  persist();refresh();
+ }
+ function record(entry){
+  const i=recent.findIndex(p=>p.key===entry.key);
+  if(i>=0)recent.splice(i,1);
+  recent.unshift(entry);recent.splice(12);persist();refresh();
+ }
+ function go(entry){
+  if(entry.track){openTrack(entry.key,entry.title);return;}
+  mode=null;
+  if(getTab()!==entry.tab)showTab(entry.tab);
+  const selector=entry.selector||parameterSelector(entry.key);
+  if(entry.picker)root.querySelector(entry.picker)?.click();
+  const light=entry.key.match(/^lights\.(\d+)\./);
+  if(light&&!root.querySelector(selector))root.querySelector('[data-light-select="'+light[1]+'"]')?.click();
+  const input=root.querySelector(selector);
+  if(!input){refresh();revealControl({tab:entry.tab,selector,label:entry.title});return;}
+  refresh();
+  root.classList.remove('only-changed');
+  root.querySelector('#controls-changed')?.setAttribute('aria-pressed','false');
+  for(let d=input.closest('details');d;d=d.parentElement.closest('details'))d.open=true;
+  const row=input.closest('.param,.field,.check,.color-field')||input;
+  row.classList.add('search-highlight');
+  requestAnimationFrame(()=>{input.focus({preventScroll:true});row.scrollIntoView({block:'center',behavior:'smooth'});});
+  setTimeout(()=>row.classList.remove('search-highlight'),1600);
+ }
+ function off(entry){
+  edit(s=>{
+   const parts=entry.key.split('.'),key=parts.pop(),parent=parts.length?controlValue(s,parts.join('.')):s;
+   if(!parent)return;
+   if(entry.track)parent[key].enabled=false;
+   else{
+    parent[key]=typeof parent[key]==='boolean'?false:0;
+    if(parent===s){if(key==='thinFilm')s.pFilm=0;syncMaterialControl(s,key);if(s.motions?.[key])s.motions[key].enabled=false;}
+   }
+  },entry.title+' disattivato');
+ }
+ function attach(node){
+  host=node;mode=mode&&modeNames[mode]?mode:null;
+  strip=document.createElement('div');strip.className='control-shelf-bar';strip.setAttribute('role','group');strip.setAttribute('aria-label','Parametri della scena');
+  results=document.createElement('div');results.className='control-shelf-results';results.id='control-shelf-results';
+  buttons={};signature='';
+  for(const [key,label] of Object.entries(modeNames)){
+   const b=makeButton(label,()=>{mode=mode===key?null:key;refresh();});
+   b.dataset.controlShelf=key;b.setAttribute('aria-controls',results.id);
+   const count=document.createElement('span');count.className='shelf-count';b.append(count);
+   buttons[key]={b,count};strip.append(b);
+  }
+  const view=host.querySelector('.control-display-menu');if(view)strip.append(view);
+  host.prepend(strip,results);
+  refresh();
+ }
+ function refresh(updatedEffects){
+  if(!host?.isConnected)return;
+  effects=updatedEffects||sceneEffects(getState());
+  const collections={active:effects,pinned,recent};
+  for(const [key,{b,count}] of Object.entries(buttons)){
+   const countText=String(collections[key].length);if(count.textContent!==countText)count.textContent=countText;
+   b.setAttribute('aria-expanded',String(mode===key));
+   b.title=({active:'Effetti, luci e animazioni in uso in tutta la scena',pinned:'Parametri che hai fissato',recent:'Ultimi parametri modificati'})[key];
+  }
+  results.hidden=!mode;if(!mode){signature='';return;}
+  const entries=collections[mode],view=entries.map(e=>({...e,value:e.value??formatControl(e.key,controlValue(getState(),e.key))}));
+  const next=JSON.stringify([mode,scope,view]);if(signature===next)return;signature=next;
+  const focus=results.contains(document.activeElement)?[document.activeElement.dataset.shelfKey,document.activeElement.dataset.shelfAction]:null;
+  const fragment=document.createDocumentFragment(),sections=new Map();
+  if(mode==='active'&&view.length){
+   const categories=[...new Set(view.map(e=>e.track?'automation':e.tab))];
+   if(!categories.includes(scope))scope='';
+   if(categories.length>1){
+    const filter=document.createElement('select');filter.className='shelf-scope';filter.setAttribute('aria-label','Categoria dei parametri attivi');
+    filter.add(new Option('Tutta la scena',''));for(const id of categories)filter.add(new Option(id==='automation'?'Automazioni':tabLabels[id],id));
+    filter.value=scope;filter.onchange=()=>{scope=filter.value;refresh();results.querySelector('.shelf-scope')?.focus({preventScroll:true});};fragment.append(filter);
+   }
+  }
+  for(const entry of view){
+   if(mode==='active'&&scope&&scope!==(entry.track?'automation':entry.tab))continue;
+   const group=mode==='recent'?'':entry.track?'Automazioni':tabLabels[entry.tab];
+   if(!sections.has(group)){
+    const section=document.createElement('div');section.className='control-shelf-group';
+    if(group){const title=document.createElement('h3');title.textContent=group;section.append(title);}
+    sections.set(group,section);fragment.append(section);
+   }
+   const row=document.createElement('div');row.className='control-shelf-row';
+   const link=makeButton('',()=>go(entry));link.dataset.shelfKey=entry.key;link.dataset.shelfAction='open';link.title='Apri '+entry.title;
+   const title=document.createElement('span'),value=document.createElement('span');title.textContent=entry.title;value.textContent=entry.value;value.className='shelf-value';link.append(title);row.append(link);
+   const range=mode==='pinned'&&getRange(entry.key);
+   if(range){
+    const units=parameterUnits(entry.key,range),field=document.createElement('input'),wrapper=document.createElement('label');
+    wrapper.className='shelf-edit';field.type='number';field.dataset.shelfEdit=entry.key;
+    field.min=units.number(range[1]);field.max=units.number(range[2]);field.step=units.number(range[3]);field.value=units.number(controlValue(getState(),entry.key));
+    field.setAttribute('aria-label',units.field(entry.title));field.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();field.blur();}if(e.key==='Escape'){field.value=field.defaultValue;field.blur();}});
+    field.defaultValue=field.value;
+    field.oninput=e=>e.stopPropagation();
+    field.onchange=e=>{
+     e.stopPropagation();
+     if(field.value===''||!Number.isFinite(field.valueAsNumber)){field.value=field.defaultValue;return;}
+     const raw=units.raw(Math.min(+field.max,Math.max(+field.min,field.valueAsNumber)));
+     if(raw!==controlValue(getState(),entry.key))setValue(entry.key,raw);
+     record({key:entry.key,title:entry.title,tab:entry.tab});
+    };
+    wrapper.append(field);if(units.unit){const suffix=document.createElement('span');suffix.textContent=units.unit;wrapper.append(suffix);}
+    row.append(wrapper);
+   }else link.append(value);
+   if(mode!=='active'&&controlValue(getState(),entry.key)===undefined){value.textContent='Assente nella scena';link.disabled=true;}
+   if(mode==='recent'){const hint=document.createElement('small');hint.textContent=tabLabels[entry.tab];title.append(hint);}
+   if(mode!=='recent'){
+    const action=mode==='active'?'Spegni':'Rimuovi',kind=mode;
+    const button=makeButton(action,()=>kind==='active'?off(entry):pin(entry));button.className='shelf-secondary';button.dataset.shelfKey=entry.key;button.dataset.shelfAction='remove';button.setAttribute('aria-label',action+' '+entry.title);row.append(button);
+   }
+   sections.get(group).append(row);
+  }
+  if(!view.length){const empty=document.createElement('p');empty.textContent=emptyText[mode];fragment.append(empty);}
+  results.replaceChildren(fragment);
+  if(focus){const nextButton=[...results.querySelectorAll('button')].find(b=>b.dataset.shelfKey===focus[0]&&b.dataset.shelfAction===focus[1]);(nextButton||buttons[mode].b).focus({preventScroll:true});}
+ }
+ return {attach,refresh,go,pin,record,isPinned:key=>pinned.some(p=>p.key===key)};
+}

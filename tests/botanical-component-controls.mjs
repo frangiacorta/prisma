@@ -31,7 +31,7 @@ for(const engine of engines){
   assert.equal(controlCondition(initial,key),'',key);
   assert.deepEqual(conditionActivation(initial,companion),{[key]:.75},companion);
   assert(audioTargets(engine).includes(key),key);
-  assert(essentialKeys(engine,'shape').has(key),key);
+  assert(essentialKeys('shape').has(key),key);
   assert(BOTANICAL_SEARCH_ALIASES[key].length,key);
   assert(catalog.parameters[key]&&catalog.motionTracks[key],key);
   assert.equal(parameterUnits(key,BOTANICAL_META[key]).format(.75),'75%',key);

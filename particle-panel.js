@@ -1,8 +1,8 @@
-import {veilPanel} from './veil-panel.js?v=d61e3d184513';
-import {livingPanel,livingComposition,livingMotion} from './living-panel.js?v=d61e3d184513';
-import {SPRITES,COLOR_MODES} from './particle-model.js?v=d61e3d184513';
+import {veilPanel} from './veil-panel.js?v=211dc5eb9cd0';
+import {livingPanel,livingComposition,livingMotion} from './living-panel.js?v=211dc5eb9cd0';
+import {SPRITES,COLOR_MODES} from './particle-model.js?v=211dc5eb9cd0';
 export function particlePanel(tab,s,h,shared,selectedLight){
- const veil=s.pLiving===4?veilPanel(tab,s,{...h,baseShapePanel:()=>particlePanel('shape',{...s,pLiving:s.pVeilSourceKind===4?0:s.pVeilSourceKind,engine:'solid'},h,shared,selectedLight)},shared,selectedLight):null;if(veil!==null)return veil;
+ const veil=s.pLiving===4&&tab!=='color'?veilPanel(tab,s,{...h,baseShapePanel:()=>particlePanel('shape',{...s,pLiving:s.pVeilSourceKind===4?0:s.pVeilSourceKind,engine:'solid'},h,shared,selectedLight)},shared,selectedLight):null;if(veil!==null)return veil;
  const {slider,section,details,colorField,check}=h;
  const sliders=keys=>keys.map(k=>slider(k)).join('');
  const select=(key,label,items)=>`<label class="field">${label}<select data-particle-select="${key}">${items.map((n,i)=>`<option value="${i}" ${s[key]===i?'selected':''}>${n}</option>`).join('')}</select></label>`;
@@ -16,18 +16,15 @@ export function particlePanel(tab,s,h,shared,selectedLight){
   return (h.cloud?livingComposition(s,h):'')+section('Granelli',
    sliders(['pCount','pSize','pOpacity'])+(!h.cloud?sliders(['pFill','pCloudCore']):'')+sizes+
    details('Sagoma e bordi',select('pSprite','Sagoma',SPRITES)+slider('pSoftness'))+
-   (h.cloud?details('Distribuzione nello spazio',sliders(['pGrainSpacing','pGroupSpacing','pDistributionCells'])+
-    '<p class="help">Dispersione nei gruppi regola la distanza dal centro di ciascun gruppo. Distanza tra gruppi separa i centri. Il valore 1 mantiene la distribuzione iniziale.</p>'):''));
+   details('Distribuzione nello spazio',sliders(['pGrainSpacing','pGroupSpacing','pDistributionCells'])+
+    '<p class="help">Dispersione allarga ogni gruppo attorno al suo centro. Distanza sposta i gruppi tra loro. Con entrambi i valori a 1 ritrovi la distribuzione iniziale.</p>')+
+   details('Cellule di granelli',sliders(['pCellAmount','pCellDensity','pCellSize'])+slider('pCellAspect',['Schiacciate','Allungate'])+sliders(['pCellRelief','pCellVariation'])+'<p class="help">Raccoglie i granelli della forma in cellule. Regola il numero di suddivisioni, il raggio e il rilievo di ogni gruppo.</p>'));
  }
  if(tab==='shape')return section('Nucleo della nuvola',slider('pOpening',['Chiuso','Anello aperto'])+sliders(['pFill','pThickness'])+`<button id="particle-sphere" class="outline full">Ripristina distribuzione</button><p class="help">Ripristina la distribuzione, azzera le deformazioni di base e disattiva i campi. Conserva materia, palette e durata.</p>`)
   +details('Trasformazione',sliders(['scale','positionX','positionY','rotateX','rotateY','rotateZ'])+details('Proporzioni',sliders(['volume','stretchX','stretchY','stretchZ'])))
   +details('Volume particellare',sliders(['pCloudCore','pCloudHalo','pCloudRadius'])+'<p class="help">La concentrazione dipende anche dal riempimento. L’alone sposta una quota dei granelli già presenti verso l’esterno. Regola le ombre in Luci.</p>')
-  +details('Cellule di granelli',sliders(['pCellAmount','pCellDensity','pCellSize'])+slider('pCellAspect',['Schiacciate','Allungate'])+sliders(['pCellRelief','pCellVariation'])+'<p class="help">Raggruppamento trasforma la stessa nube in cellule. A zero nelle Proporzioni le cellule sono sferiche; Rilievo aggiunge lobi e pieghe. Variazione sposta leggermente i centri e sfalsa il respiro. Il gradiente fra cellule è in Luci.</p>')
   +details('Lobi, rami e addensamenti',sliders(['pLobes','pLobeDepth','pClumps','pSymmetry']))
-  +details('Rumore multiscala',sliders(['pOrganic','pFrequency','pDetail','pRough','pWarp'])+'<p class="help">Scala del campo decide la grandezza delle pieghe. Le ottave sovrappongono dettagli più fini; il loro peso è indipendente.</p>')
   +details('Rete di percorsi',sliders(['pNeural','pNodes','pConnect'])+'<p class="help">Raggruppa i percorsi del nucleo in fibre collegate. Nodi e connettività agiscono quando Rete di percorsi è maggiore di zero. I segnali si regolano in Moto.</p>')
-  +details('Tentacoli del nucleo',sliders(['pTentacle','pTentacleCount','pTentacleLength','pTentacleTaper','pTentacleCurl'])+'<p class="help">La stessa materia si allunga in bracci. Porta Tentacolarità sopra 0; in Moto puoi farli ondeggiare.</p>')
-  +details('Fasci esterni',sliders(['pOuter','pReach','pBranches'])+'<p class="help">Porta Fasci esterni a 0 per tenere tutta la materia nel nucleo.</p>')
   +details('Deformazioni',sliders(['deform','twist','waves','waveScale']))+details('Pelle',livingPanel(s,h));
  if(tab==='trails'){
   const links=section('Connessioni',
@@ -57,7 +54,9 @@ export function particlePanel(tab,s,h,shared,selectedLight){
   +details('Orbite',sliders(['pTravel','pOrbitOval','pOrbitTilt'])+details('Precessione e dispersione',sliders(['pOrbitPrecession','pOrbitSpread','pOrbitDrift']))+details('Rotazione e ricircolo',sliders(['pVortex','pCounterflow','pReentry']))+'<p class="help">Ampiezza regola quanto si allontanano le particelle; ovalità e inclinazione disegnano le orbite. Precessione ne fa ruotare il piano. Con Rientro verso il nucleo oltre 1 il bordo si ripiega e torna verso la cavità.</p>')
   +details('Pulsazione',sliders(['pLife','pBreath','pPulse'])+details('Segnali lungo le fibre',sliders(['pSignal','pPropagation','pTrailPulse','pTrailPulseWidth']))+'<p class="help">Vitalità deforma la materia con pulsazioni coordinate. I segnali viaggiano lungo i filamenti; Propagazione ne sfalsa l’arrivo tra le zone.</p>')
   +details('Casualità del movimento',sliders(['pWander','pFlowBalance','pRandom'])+'<button id="vary-motion" type="button" class="secondary full">Varia solo il movimento</button>'+details('Scala, frequenza e seed',sliders(['pWanderScale','pWanderCycles','pJitter','pMotionSeed']))+'<p class="help">Esplorazione casuale attiva le correnti. Corale / individuale: 0 muove le zone insieme, 1 rende indipendenti le particelle. Il seed cambia i percorsi conservando materia e colori.</p>')
-  +details('Tentacoli in movimento',sliders(['pTentacleWave','pTentacleCycles'])+'<p class="help">Con Tentacolarità sopra 0, le onde viaggiano lungo i bracci. Numero, lunghezza e arricciamento sono in Forma.</p>')
+  +details('Correnti organiche',sliders(['pOrganic','pFrequency','pDetail','pRough','pWarp'])+'<p class="help">Ampiezza del movimento dosa quanto le correnti spostano i granelli dalla forma.</p>')
+  +details('Fasci esterni',sliders(['pOuter','pReach','pBranches'])+'<p class="help">Una parte dei granelli segue percorsi verso l’esterno. Regola la distanza con Portata e il numero di percorsi con Rami.</p>')
+  +details('Tentacoli in movimento',sliders(['pTentacle','pTentacleCount','pTentacleLength','pTentacleTaper','pTentacleCurl','pTentacleWave','pTentacleCycles'])+'<p class="help">Aumenta l’ampiezza del movimento per far viaggiare le onde lungo i bracci.</p>')
   +details('Distorsione',sliders(['pSpaceWarp','pWarpScale','pWarpCycles','pWarpTwist'])+'<p class="help">Attiva Distorsione per piegare il campo intero. Scala e torsione decidono dove e quanto si avvolge.</p>')
   +details('Scorrimento pellicola',sliders(['filmFlow','filmSwirl','filmCycles']))+details('Ritmo e cadenze',sliders(['pRhythm','pPause','pSpeedSpread']))
 

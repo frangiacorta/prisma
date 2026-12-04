@@ -1,0 +1,68 @@
+/* Inspector utilities live above the current section. Only the open list takes
+   vertical space. All three lists address the same scene. */
+.studio-desk #controls .inspector-overview {
+  display: block; position: relative; z-index: 4; min-height: 0;
+  margin: 0 0 12px; padding: 0 !important;
+  border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent;
+}
+.control-shelf-bar { display: flex; align-items: center; gap: 1px; min-width: 0; }
+.control-shelf-bar > button, #controls .control-display-menu > summary {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-width: 0; min-height: 32px; padding: 4px 7px;
+  color: #b6b9c0; font-size: 12px; line-height: 1.25; white-space: nowrap;
+}
+.control-shelf-bar > button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; }
+.control-shelf-bar > button:hover, #controls .control-display-menu > summary:hover { background: #ffffff09; color: #fff; }
+.control-shelf-bar > button[aria-expanded=true] { border-color: var(--accent); color: var(--text); }
+.shelf-count { color: #959ba4; font: 10px/1 ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+#controls .control-display-menu { position: relative; margin: 0 0 0 auto; padding: 0; border: 0; }
+#controls .control-display-menu > summary { cursor: pointer; list-style: none; }
+#controls .control-display-menu > summary::after { content: '⌄'; margin: 0; }
+.control-display-menu > .section-visibility { position: absolute; z-index: 5; right: 0; top: 100%; display: grid; width: max-content; max-width: 240px; padding: 5px; background: #21242a; border: 1px solid #494d55; border-radius: 5px; box-shadow: 0 6px 20px #0005; }
+.control-display-menu > .section-visibility button { justify-content: flex-start; padding: 6px 10px; min-height: 30px; text-align: left; }
+.control-shelf-results { overflow: auto; overscroll-behavior: contain; max-height: min(320px,40dvh); padding: 3px 4px 10px; scrollbar-width: thin; }
+.control-shelf-results[hidden], .omitted-changes[hidden] { display: none; }
+.control-shelf-results p { margin: 12px 4px 4px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.shelf-scope { min-height: 26px; padding: 2px 6px; margin: 4px 0 2px; font-size: 11px; }
+.control-shelf-group + .control-shelf-group { margin-top: 9px; }
+.control-shelf-group h3 { margin: 7px 4px 2px; color: var(--muted); font-size: 11px; font-weight: 500; }
+.control-shelf-row { display: flex; align-items: center; gap: 5px; border-bottom: 1px solid #ffffff0b; }
+.control-shelf-row button { background: transparent; padding: 5px 4px; line-height: 1.3; min-height: 29px; text-align: left; font-size: 12px; border-radius: 3px; }
+.control-shelf-row button:hover { background: #ffffff0a; }
+.control-shelf-row button:first-child { flex: 1; min-width: 0; justify-content: space-between; gap: 5px; }
+.control-shelf-row small { display: block; color: var(--muted); font-size: 10px; }
+.shelf-value { color: #c1c6c9; font-size: 11px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.shelf-edit { display: flex; align-items: center; gap: 3px; color: var(--muted); font-size: 11px; }
+.shelf-edit input { width: 68px; min-height: 25px; padding: 2px 4px; background: #17191d; color: var(--text); border: 1px solid #474b52; border-radius: 3px; font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; }
+.control-shelf-row .shelf-secondary { color: var(--muted); font-size: 11px; }
+.control-shelf-row .shelf-secondary:hover { color: #fff; }
+.omitted-changes { display: flex; flex-wrap: wrap; gap: 4px; }
+.omitted-changes button { font-size: 11px; }
+
+#controls .param-line { gap: 4px; align-items: center; }
+#controls .param-line > label { flex: 1; min-width: 0; line-height: 1.3; }
+#controls .param-line > .number { order: 2; flex: 0 0 auto; }
+#controls .param-line > .animate-toggle { order: 1; min-width: 0; }
+#controls .param-line > .parameter-more { order: 3; }
+#controls .parameter-reset[hidden] { display: none !important; }
+#controls .parameter-more { flex: 0 0 23px; width: 23px; min-width: 23px; height: 24px; min-height: 24px; padding: 0 0 6px; border-radius: 4px; color: #969ba4; font: 20px/1 system-ui,sans-serif; }
+#controls .parameter-more:hover, #controls .parameter-more:focus-visible { background: #ffffff12; color: #fff; }
+#controls .control-with-help:has(> .parameter-more) > :is(.field,.check,.color-field) { padding-right: 53px; }
+#controls .control-with-help:has(> .parameter-more) > .parameter-info { right: 26px; }
+#controls .control-with-help > .parameter-more { position: absolute; right: 0; top: 0; }
+#controls .param-line .animate-toggle { font: 500 10px/1.15 system-ui,sans-serif !important; color: #9b9ba8; border: 0; min-height: 23px; padding: 3px 4px; }
+#controls .param-line .animate-toggle[aria-pressed=true] { background: #aca2dc19; color: #d3cbf0 !important; }
+#controls .parameter-info { width: 18px; min-width: 18px; height: 18px; min-height: 18px; font: 600 11px/1 Georgia,serif; color: #959aa2; border-color: #555b64; background: transparent; }
+#controls .parameter-info.condition-unmet { color: #d6bc8b; border-color: #82715a; }
+#controls .parameter-info:hover { color: #fff; border-color: #959aa2; }
+#controls .is-variation-locked .parameter-more { color: var(--accent); }
+#controls .param .condition-note { display: none; }
+#controls .param:focus-within .condition-note:not([hidden]) { display: block; margin: 4px 0 0; }
+#controls .condition-action { padding: 0 2px; }
+#controls .effect-status[hidden] { display: none; }
+.parameter-tooltip { max-width: min(316px,calc(100vw - 20px)); background: #25282e; border: 1px solid #585e65; color: #e0e1e4; border-radius: 5px; }
+.parameter-tooltip strong { margin-bottom: 5px; color: #fff; font-size: 13px; }
+.parameter-help-values { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 8px 0 0; padding-top: 6px; border-top: 1px solid #ffffff15; font-size: 11px; }
+.parameter-help-values dt { color: var(--muted); }
+.parameter-help-values dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.parameter-help-condition { margin: 9px 0 0; padding-left: 8px; border-left: 2px solid #ac936b; color: #e6d3ad; }

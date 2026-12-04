@@ -1,26 +1,27 @@
-import {botanicalPanel,petalColorPanel,BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth,sceneSeedButton} from './botanical-model.js?v=d61e3d184513';
-import {sharedVeilControls} from './veil-panel.js?v=d61e3d184513';
-import {FIBER_TARGETS} from './control-vocabulary.js?v=d61e3d184513';
-import {paletteTonePanel} from './finish-palette-panel.js?v=d61e3d184513';
-import {dynamicsPanel} from './dynamics-panel.js?v=d61e3d184513';
-import {trackSeconds,usesMotionClock} from './animation-clock.js?v=d61e3d184513';
-import {GROWTH_STUDIES} from './growth-material.js?v=d61e3d184513';
-import {GLYPH_FONTS} from './finishing.js?v=d61e3d184513';
-import {BASE_FORMS} from './base-forms.js?v=d61e3d184513';
-import {structurePanel,weavePanel,STRUCTURE_TRACKS,WEAVE_TRACKS} from './structure-model.js?v=d61e3d184513';
-import {FRACTAL_FORMULAS,FRACTAL_TRACKS} from './fractal-form.js?v=d61e3d184513';
-import {CELLULAR_TRACKS,CELLULAR_PHASES} from './cellular-form.js?v=d61e3d184513';
-import {finishingOrderPanel} from './finishing-order.js?v=d61e3d184513';
-import {rootMotionSuspended} from './solid-renderer.js?v=d61e3d184513';
-import {MAX_COLORS,MAX_LIGHTS,LIGHT_META,LIGHT_TYPES,TRACK_META,MATERIAL_STYLES,LEGACY_MATERIAL_STYLES,ENVIRONMENTS,BACKDROPS,LIGHT_SOURCES,LIGHT_RIGS,TEXTURE_STYLES} from './studio-model.js?v=d61e3d184513';
-import {META,MOODS} from './model.js?v=d61e3d184513';
-import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=d61e3d184513';
-import {MOTION_PRESETS,SCULPT_EXAMPLES} from './creative-model.js?v=d61e3d184513';
+import {botanicalPanel,petalColorPanel,BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth,sceneSeedButton} from './botanical-model.js?v=211dc5eb9cd0';
+import {sharedVeilControls} from './veil-panel.js?v=211dc5eb9cd0';
+import {FIBER_TARGETS} from './control-vocabulary.js?v=211dc5eb9cd0';
+import {paletteTonePanel} from './finish-palette-panel.js?v=211dc5eb9cd0';
+import {dynamicsPanel} from './dynamics-panel.js?v=211dc5eb9cd0';
+import {trackSeconds,usesMotionClock} from './animation-clock.js?v=211dc5eb9cd0';
+import {GROWTH_STUDIES} from './growth-material.js?v=211dc5eb9cd0';
+import {GLYPH_FONTS} from './finishing.js?v=211dc5eb9cd0';
+import {BASE_FORMS} from './base-forms.js?v=211dc5eb9cd0';
+import {structurePanel,weavePanel,STRUCTURE_TRACKS,WEAVE_TRACKS} from './structure-model.js?v=211dc5eb9cd0';
+import {FRACTAL_FORMULAS,FRACTAL_TRACKS} from './fractal-form.js?v=211dc5eb9cd0';
+import {CELLULAR_TRACKS,CELLULAR_PHASES} from './cellular-form.js?v=211dc5eb9cd0';
+import {finishingOrderPanel} from './finishing-order.js?v=211dc5eb9cd0';
+import {rootMotionSuspended} from './solid-renderer.js?v=211dc5eb9cd0';
+import {MAX_LIGHTS,LIGHT_META,LIGHT_TYPES,TRACK_META,MATERIAL_STYLES,LEGACY_MATERIAL_STYLES,ENVIRONMENTS,BACKDROPS,LIGHT_SOURCES,LIGHT_RIGS,TEXTURE_STYLES} from './studio-model.js?v=211dc5eb9cd0';
+import {META} from './model.js?v=211dc5eb9cd0';
+import {paletteWorkbench} from './palette-workbench.js?v=211dc5eb9cd0';
+import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=211dc5eb9cd0';
+import {MOTION_PRESETS,SCULPT_EXAMPLES} from './creative-model.js?v=211dc5eb9cd0';
 export function pathValue(s,path){const parts=path.split('.');let value=s;for(let i=0;i<parts.length;i++){if(i===1&&parts[0]==='lights')value=value.find(l=>l.id===Number(parts[i]));else value=value?.[parts[i]];}return value}
 export function pathMeta(path,state){const parts=path.split('.'),last=parts.at(-1);if(last==='cycles'){const label=state&&usesMotionClock(pathValue(state,parts.slice(0,-1).join('.')))?'Ripetizioni nel periodo':'Ripetizioni nel loop';return [label,.1,8,.1];}if(last==='pace')return['Accelerazione / decelerazione',0,.95,.01];if(last==='pacePhase')return['Punto di massima velocità',0,360,1];if(last==='hold')return['Pausa a ogni giro',0,.8,.01];if(last==='phase')return['Fase di partenza',0,360,1];if(last==='amplitude'){if(parts[0]==='motions'){const m=TRACK_META[parts[1]];return ['Ampiezza',m[1],m[2],m[3]]}return parts[2]==='orbit'?['Ampiezza orbita',0,180,1]:['Ampiezza pulsazione',0,1,.01]}return LIGHT_META[last]}
 export function writePath(s,path,value){const parts=path.split('.');let object=s;for(let i=0;i<parts.length-1;i++){if(i===1&&parts[0]==='lights')object=object.find(l=>l.id===Number(parts[i]));else object=object[parts[i]];}if(object)object[parts.at(-1)]=value}
-import {livingChooser} from './living-panel.js?v=d61e3d184513';
-import {particlePanel} from './particle-panel.js?v=d61e3d184513';
+import {livingChooser} from './living-panel.js?v=211dc5eb9cd0';
+import {particlePanel} from './particle-panel.js?v=211dc5eb9cd0';
 function uniqueControls(primary,extra){
  const main=document.createElement('div'),addition=document.createElement('div');
  main.innerHTML=primary;addition.innerHTML=extra;
@@ -40,7 +41,7 @@ function uniqueControls(primary,extra){
  for(const p of addition.querySelectorAll(':scope > p.help,:scope > p.control-intro'))p.remove();
  return main.innerHTML+addition.innerHTML;
 }
-import {cloudBody,grainMix} from './body-layers.js?v=d61e3d184513';
+import {cloudBody,grainMix} from './body-layers.js?v=211dc5eb9cd0';
 export function buildPanel(tab,s,h,selectedLight){
  const cloud=cloudBody(s),base=(id=tab)=>sharedPanel(id,s,h,selectedLight),particles=(id=tab)=>particlePanel(id,s,{...h,cloud,grainMix:grainMix(s)},sharedPanel,selectedLight);
  if(tab==='shape'){
@@ -75,12 +76,6 @@ export function buildPanel(tab,s,h,selectedLight){
 export function sharedPanel(tab,s,h,selectedLight){
  const {slider,section,details,colorField,check,icon}=h;
  if(tab==='fields')return (h.forcePanel?.()||'')+(h.guidePanel?.()||'')+(s.pLiving===4?'':details('Poli del campo',['pAttract','pRepel','pMagnet','pPoles','pRadius','pField'].map(key=>slider(key)).join('')+'<p class="help">Attrazione, repulsione e vortice agiscono attorno ai poli del campo di particelle. Il raggio distribuisce i poli nello spazio. L’influenza regola la loro portata.</p>'));
- const regularMoods=MOODS.map((m,i)=>({m,i})).filter(({m})=>!m.referenceFamily);
- const referenceMoods=MOODS.map((m,i)=>({m,i})).filter(({m})=>m.referenceFamily);
- const referenceFamilies=[...new Set(referenceMoods.map(({m})=>m.referenceFamily))];
- const paletteLibrary=()=>details('Palette',`<div class="mood-grid">${regularMoods.slice(0,8).map(({m,i})=>moodButton(m,i)).join('')}</div>`+details(`Altre ${regularMoods.length-8} palette`,`<div class="mood-grid">${regularMoods.slice(8).map(({m,i})=>moodButton(m,i)).join('')}</div>`)+`<button class="quiet full" id="random-palette">${icon('shuffle')}Palette casuale</button>`)
-  +details(`Palette di riferimento · ${referenceMoods.length}`,`<p class="help">Palette ispirate ai colori dei tuoi video e delle tue immagini.</p>`+referenceFamilies.map(family=>details(family,`<div class="mood-grid">${referenceMoods.filter(({m})=>m.referenceFamily===family).map(({m,i})=>moodButton(m,i)).join('')}</div>`)).join(''));
-
  const ps=path=>{const [label,min,max,step]=pathMeta(path,s),v=pathValue(s,path)??0,id='nested-'+path.replaceAll('.','-');return `<div class="param"><div class="param-line"><label for="${id}">${label}</label><input class="number" data-number-path="${path}" type="number" aria-label="${label}: valore" min="${min}" max="${max}" step="${step}" value="${Number(v.toFixed(step<.001?4:3))}"></div><input id="${id}" type="range" data-path="${path}" min="${min}" max="${max}" step="${step}" value="${v}"></div>`};
  const pc=(path,label)=>`<label class="check"><input type="checkbox" data-path-check="${path}" ${pathValue(s,path)?'checked':''}>${label}</label>`;
  const select=(path,label,items)=>`<label class="field">${label}<select data-path-select="${path}">${items.map(([v,n])=>`<option value="${v}" ${String(pathValue(s,path))===String(v)?'selected':''}>${n}</option>`).join('')}</select></label>`;
@@ -131,7 +126,11 @@ export function sharedPanel(tab,s,h,selectedLight){
  +details('Bump procedurale',slider('textureDepth',['Liscio','In rilievo'])+slider('textureScale',['Dettagli ampi','Dettagli fini'])+slider('textureWrinkles')+slider('textureFolds')+slider('textureWear')+slider('textureRipples')+slider('surfaceTexture')+details('Irregolarità',slider('textureOrganic')+slider('textureRandomness')+slider('textureWarp')+slider('textureLink')+slider('texturePatch')+slider('textureAngle')+slider('textureSeed')+'<p class="help">Le direzioni irregolari e la torsione locale rompono il parallelismo. Connessione fa seguire alle grinze le pieghe principali; Chiazze crea zone dense e zone lisce. Variazione cambia il disegno senza cambiare la forma. Il rilievo modifica la luce sulla superficie, non il contorno.</p>')+details('Esempi di texture',`<div class="mood-grid">${TEXTURE_STYLES.map((t,i)=>`<button class="mood" data-texture-style="${i}">${t.name}</button>`).join('')}</div>`)+`<button id="reset-texture" class="quiet">Superficie liscia · azzera texture</button>`)
  +details('Reazione-diffusione',slider('growthAmount',['Assente','Completa'])+['growthScale','growthVeins','growthDepth','growthColor','growthContrast','growthCoverage','growthRoughness','growthWarp'].map(k=>slider(k)).join('')+'<p class="help">La trama nasce da una simulazione di reazione e diffusione nello spazio della forma. Usa i colori della tua palette. Il rilievo modifica la luce sulla superficie, senza cambiare il contorno.</p>'+details('Geometria della trama',slider('growthExtrusion')+slider('growthOpening')+'<p class="help">La trama diventa un rilievo 3D e può aprire fori. Per ottenere fasce separate, usa le lamelle in Forma.</p>')+details('Generazione',['growthFeed','growthKill','growthDiffusion','growthAge','growthSeed'].map(k=>slider(k)).join('')+'<p class="help">Questi valori ricalcolano la trama quando smetti di trascinare. Alimentazione (feed) e Rimozione (kill) cambiano il tipo di crescita: alcune combinazioni possono diventare uniformi o spegnersi.</p>')+details('Scorrimento',slider('growthFlow')+slider('growthCycles')+'<p class="help">Muove la trama lungo un percorso chiuso. Lo sviluppo della simulazione si regola separatamente in Generazione.</p>')+details('Esempi di crescita',`<div class="mood-grid">${GROWTH_STUDIES.map((q,i)=>`<button class="mood" data-growth-study="${i}">${q.name}</button>`).join('')}</div><p class="help">Applica solo i parametri della crescita. Palette, forma e materia restano modificabili.</p>`)+`<button id="reset-growth" class="quiet">Azzera crescita</button>`)
  +details('Satinatura ed emissione',['anisotropy','anisotropyAngle','emission'].map(k=>slider(k)).join(''));
- if(tab==='color')return structurePanel(tab,s,h)+section(`Palette · ${s.palette.length} / ${MAX_COLORS}`,`<div class="editable-palette">${s.palette.map((c,i)=>`<div class="palette-item"><label class="color-swatch"><input type="color" data-palette="${i}" value="${c}" aria-label="Colore ${i+1} della palette"></label><input class="hex-input" data-palette-hex="${i}" value="${c}" aria-label="Codice esadecimale colore ${i+1}" maxlength="7"><div class="color-actions"><button data-color-move="${i}" data-direction="-1" ${i===0?'disabled':''} aria-label="Sposta colore ${i+1} a sinistra">‹</button><button data-color-move="${i}" data-direction="1" ${i===s.palette.length-1?'disabled':''} aria-label="Sposta colore ${i+1} a destra">›</button><button data-color-remove="${i}" ${s.palette.length===1?'disabled':''} aria-label="Rimuovi colore ${i+1}">×</button></div></div>`).join('')}</div><button id="add-color" class="outline full" ${s.palette.length>=MAX_COLORS?'disabled':''}>+ Aggiungi colore</button>`)+(h.particleColorPanel?.()||'')+section('Fusione',slider('colorSoftness',['Bande nette','Fusione completa'])+'<p class="help">Fino a 1 sfuma i colori vicini; da 1 a 3 li fonde progressivamente fino a un colore comune.</p>'+slider('gradientScale')+slider('gradientAngle')+slider('gradientOffset'))+(details('Strati di colore',['colorLayers','colorLayerScale','colorLayerShift','colorLayerMix'].map(k=>slider(k)).join('')+'<p class="help">Usa almeno due colori. La palette si distribuisce anche in profondità; Sovrapposizione mescola i pigmenti. Trasparenza, Assorbimento, Tinta interna e Diffusione in Materia ne regolano la visibilità attraverso la forma. Su Particelle gli strati distribuiscono il pigmento nello spazio, senza simulare il passaggio della luce dentro un solido.</p>'))+paletteLibrary()+details('Onde di colore',slider('colorWaveAmount')+slider('colorWaveBands')+slider('colorWavePhase')+details('Distribuzione del colore',slider('colorWaveHeight')+slider('colorWaveRadius')+slider('colorWaveSwirl')+slider('colorWaveWarp')))+details('Alone',slider('glow'));
+ if(tab==='color')return section('Palette',paletteWorkbench(s.palette))+structurePanel(tab,s,h)+(h.particleColorPanel?.()||'')
+  +section('Gradiente',slider('colorSoftness',['Bande nette','Fusione completa'])+slider('gradientAngle')+slider('gradientScale')+slider('gradientOffset')+'<p class="help">Scegli due o più colori per vedere un gradiente. A fusione 1 i bordi tra le tinte sono morbidi. Sopra 1 le tinte si mescolano verso un colore comune.</p>')
+  +details('Strati di colore',['colorLayers','colorLayerScale','colorLayerShift','colorLayerMix'].map(k=>slider(k)).join('')+'<p class="help">Distribuisci due o più tinte in profondità. La sovrapposizione mescola strati vicini. Trasparenza e assorbimento in Materiale regolano quanto si vede attraverso la superficie.</p>')
+  +details('Onde di colore',['colorWaveAmount','colorWaveBands','colorWavePhase','colorWaveHeight','colorWaveRadius','colorWaveSwirl','colorWaveWarp'].map(k=>slider(k)).join(''))
+  +details('Alone',slider('glow'));
  if(tab==='light'){
   const light=s.lights.find(l=>l.id===selectedLight)||s.lights[0],index=light?s.lights.indexOf(light):-1,prefix=light?'lights.'+light.id:'';
   const shadowSource=`<label class="field">Luce delle ombre<select data-particle-select="pShadowLight"><option value="-1" ${s.pShadowLight<0?'selected':''}>Automatica · più intensa</option>${s.pShadowLight>=0&&!s.lights.some(l=>l.id===s.pShadowLight)?'<option selected value="'+Number(s.pShadowLight)+'">Luce rimossa · scegli una sorgente</option>':''}${s.lights.map((l,i)=>`<option value="${l.id}" ${s.pShadowLight===l.id?'selected':''}>Luce ${i+1}${l.enabled?'':' · spenta'}</option>`).join('')}</select></label>`;
@@ -165,4 +164,3 @@ const opticalPanels=h=>details('Persistenza',check('finishFeedback','Attiva pers
  }
  return '';
 }
-function moodButton(m,i){return `<button class="mood" data-mood="${i}"><span class="mood-dots">${m.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</span>${m.name}</button>`}

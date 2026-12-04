@@ -1,0 +1,74 @@
+// One contextual menu across the desk. A native popover stays above dialogs
+// and is dismissed by the browser when the user clicks somewhere else.
+let current;
+
+export function showDesktopMenu({event, anchor, items, label}) {
+  if (!anchor?.isConnected || !items.length) return;
+  event?.preventDefault();
+  current?.close(false);
+  const menu = document.createElement('div');
+  menu.className = 'desktop-action-menu';
+  menu.popover = 'auto';
+  menu.setAttribute('role', 'menu');
+  menu.setAttribute('aria-label', label || 'Azioni');
+  const buttons = [];
+  const controller = new AbortController();
+  const previous = document.activeElement;
+  const returnTo = previous && anchor.contains(previous) ? previous : anchor;
+  function close(restore = true) {
+    if (current?.node !== menu) return;
+    current = null;
+    controller.abort();
+    observer.disconnect();
+    menu.remove();
+    if (restore && returnTo.isConnected) returnTo.focus({preventScroll: true});
+  }
+  for (const {label: name, action, disabled, shortcut} of items) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('role', 'menuitem');
+    b.textContent = name;
+    b.disabled = !!disabled;
+    if (shortcut) {
+      const key = document.createElement('small');
+      key.textContent = shortcut;
+      b.append(key);
+    }
+    b.addEventListener('click', () => { close(); action(); });
+    menu.append(b);
+    if (!disabled) buttons.push(b);
+  }
+  const observer = new MutationObserver(() => {
+    if (!anchor.isConnected || !anchor.getClientRects().length) close(false);
+  });
+  const container = anchor.closest('dialog[open], :fullscreen') || document.body;
+  container.append(menu);
+  current = {node: menu, close};
+  menu.showPopover();
+  const anchorRect = anchor.getBoundingClientRect();
+  const pointer = event?.type === 'contextmenu' && (event.clientX || event.clientY);
+  const x = pointer ? event.clientX : anchorRect.left;
+  const y = pointer ? event.clientY : anchorRect.bottom + 3;
+  const bounds = menu.getBoundingClientRect();
+  menu.style.left = Math.max(6, Math.min(x, innerWidth - bounds.width - 6)) + 'px';
+  menu.style.top = Math.max(6, Math.min(y, innerHeight - bounds.height - 6)) + 'px';
+  observer.observe(container, {childList:true, subtree:true});
+  menu.addEventListener('toggle', e => { if (e.newState === 'closed') close(false); });
+  menu.addEventListener('keydown', e => {
+    const i = buttons.indexOf(document.activeElement);
+    const next = {ArrowDown:i+1, ArrowUp:i-1, Home:0, End:buttons.length-1}[e.key];
+    if (next !== undefined && buttons.length) {
+      e.preventDefault(); e.stopPropagation();
+      buttons[(next+buttons.length)%buttons.length].focus();
+    } else if (e.key === 'Escape' || e.key === 'Tab') {
+      e.stopPropagation();
+      if (e.key === 'Escape') e.preventDefault();
+      close();
+    }
+  });
+  // Canvas regions, inspectors and scrollable racks have different scroll owners.
+  document.addEventListener('scroll', e => { if (!menu.contains(e.target)) close(false); },
+    {capture:true, passive:true, signal:controller.signal});
+  window.addEventListener('resize', () => close(false), {signal:controller.signal});
+  buttons[0]?.focus({preventScroll:true});
+}

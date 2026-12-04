@@ -1,12 +1,13 @@
-import {DYNAMICS_GLSL} from './dynamics.js?v=d61e3d184513';
-import {livingOcclusionGLSL,livingAttachmentGLSL} from './living-composition.js?v=d61e3d184513';
-import {buildLinks3D,makeLinkBuffers} from './vendor/particle-hero/links-3d.js?v=d61e3d184513';
-import {guideGLSL} from './particle-path-field.js?v=d61e3d184513';
-import {forceBarrierGLSL} from './particle-forces.js?v=d61e3d184513';
+import {DYNAMICS_GLSL} from './dynamics.js?v=211dc5eb9cd0';
+import {livingOcclusionGLSL,livingAttachmentGLSL} from './living-composition.js?v=211dc5eb9cd0';
+import {buildLinks3D,makeLinkBuffers} from './vendor/particle-hero/links-3d.js?v=211dc5eb9cd0';
+import {guideGLSL} from './particle-path-field.js?v=211dc5eb9cd0';
+import {forceBarrierGLSL} from './particle-forces.js?v=211dc5eb9cd0';
 
 // Stable topology in the nucleus rest configuration. Movement, fields and
 // materials are evaluated by the same GLSL as the visible particles each frame.
 const GRAPH_KEYS=['pGrainSpacing','pGroupSpacing','pDistributionCells','seed','pLinkNodes','pLinkReach','pLinkMinReach','pLinkNeighbors','pOpening','pThickness','pFill','pClumps','pLobes','pLobeDepth','pNeural','pNodes','pConnect','stretchX','stretchY','stretchZ','volume'];
+export const PLACEMENT_CELL_KEYS=['pCellAmount','pCellDensity','pCellSize','pCellVariation','pCellAspect','pCellRelief'];
 export class ParticleLinks {
  constructor(owner,common){
   this.owner=owner;this.gl=owner.gl;this.count=0;this.builds=0;this.key='';
@@ -93,7 +94,9 @@ void main(){vec3 barrierPoint=guidePixelPosition(gl_FragCoord.xy,vPosition);if(d
  }
  prepare(s){
   s=this.owner.linkRestState||s;
-  const key=JSON.stringify([this.owner.studioLayer?.attachment?.kind||0,...GRAPH_KEYS.map(k=>s[k])]);if(key===this.key)return;
+  const attachment=this.owner.studioLayer?.attachment;
+  const keys=attachment&&s.grainPlacementVersion===1?GRAPH_KEYS.concat(PLACEMENT_CELL_KEYS):GRAPH_KEYS;
+  const key=JSON.stringify([attachment?.kind||0,...keys.map(k=>s[k])]);if(key===this.key)return;
   const start=performance.now(),o=this.owner,gl=this.gl,n=Math.max(2,Math.min(4000,Math.round(s.pLinkNodes)));
   o.settings(this.capture,{...s,dynAmount:0,_dynamics:null},0);
   gl.bindVertexArray(o.pointVAO);gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,this.feedback);

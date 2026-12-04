@@ -1,6 +1,6 @@
-import {newCreation,motionPreset} from './creative-model.js?v=d61e3d184513';
-import {particleCreation} from './particle-model.js?v=d61e3d184513';
-import {FLOW_PALETTES,flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition} from './flow-model.js?v=d61e3d184513';
+import {newCreation,motionPreset} from './creative-model.js?v=211dc5eb9cd0';
+import {particleCreation} from './particle-model.js?v=211dc5eb9cd0';
+import {FLOW_PALETTES,flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition} from './flow-model.js?v=211dc5eb9cd0';
 
 const names={volume:'Volume',ring:'Anello',layers:'Strati',fibres:'Fili',branches:'Ramificazioni',disc:'Disco',polyhedron:'Poliedro',ribbon:'Nastro',cells:'Cellule',shell:'Gusci'};
 export function flowScene(flow,ratio=16/9){
@@ -71,9 +71,13 @@ export function flowScene(flow,ratio=16/9){
   Object.assign(s,{sceneGrains:.28+noise(92)*.32,pCount:20000,pTrailCount:0,pOpacity:.5,pSize:1.8+noise(93)*.9,pFill:.14,grainDispersal:.08});
   move('sceneGrains',.18+i*.13,'wave',1);
  }
+ if(Number.isFinite(flow.grainMix)){
+  s.sceneGrains=flow.grainMix;
+  if(s.motions.sceneGrains)s.motions.sceneGrains.enabled=false;
+ }
  return {name:'Flow · '+(engine==='particles'&&family==='polyhedron'?'Aggregati':names[family]),state:s,ratio,phase:noise(9)*Math.PI*2,playing:true};
 }
-const scenePlan=f=>JSON.stringify({...flowChoice(f),seed:f.seed,mood:f.mood,variety:f.variety});
+const scenePlan=f=>JSON.stringify({...flowChoice(f),grainMix:f.grainMix,seed:f.seed,mood:f.mood,variety:f.variety});
 const mixColor=(a,b,t)=>'#'+[1,3,5].map(k=>Math.round(parseInt(a.slice(k,k+2),16)*(1-t)+parseInt(b.slice(k,k+2),16)*t).toString(16).padStart(2,'0')).join('');
 
 export class FlowDirector{
@@ -95,7 +99,7 @@ export class FlowDirector{
    const motion=f.mood==='calm'?.45:f.mood==='electric'?1.25:.75;
    const envelope=1+score.rhythm*(.32*Math.sin(phase+score.phase*Math.PI/180)+.16*Math.sin(phase*2));
    const targets={speed:Math.max(.08,f.speed*motion*score.pace*envelope),glow:Math.max(0,base.glow+(f.intensity-base.intensity)*.15)};
-   if(generated){const factor=(.25+f.intensity)/(.25+base.intensity);targets[d.state.engine==='particles'?'pOrganic':'deform']=(d.state.engine==='particles'?base.organic:base.deform)*factor;}
+   if(generated){const factor=(.25+f.intensity)/(.25+base.intensity);targets.deform=base.deform*factor;targets.pOrganic=base.organic*factor;}
    let changed=false;if(generated)for(const [key,value]of Object.entries(base.amplitudes)){const tr=d.state.motions[key],target=value*(.3+f.intensity)/(.3+base.intensity);if(Math.abs(tr.amplitude-target)>.0001){tr.amplitude+=(target-tr.amplitude)*t;changed=true;}}for(const [key,value]of Object.entries(targets))if(Math.abs(d.state[key]-value)>.0001){d.state[key]+=(value-d.state[key])*t;changed=true;}
    const palette=flowPalette(f,d.state.seed);
    if(palette.length){const key=palette.join();if(base.colorKey!==key){base.colorKey=key;base.colorFrom=d.state.palette?.length?[...d.state.palette]:[...palette];base.colorTime=0;}base.colorTime+=dt;

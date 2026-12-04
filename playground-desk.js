@@ -1,5 +1,5 @@
-import {clamp,ease} from './playground-model.js?v=d61e3d184513';
-import {flowTiming,flowTransition} from './flow-model.js?v=d61e3d184513';
+import {clamp,ease} from './playground-model.js?v=211dc5eb9cd0';
+import {flowTiming,flowTransition} from './flow-model.js?v=211dc5eb9cd0';
 
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const makeButton=(cls,text,click)=>{const b=make('button',cls,text);b.type='button';b.onclick=click;return b;};
@@ -19,13 +19,15 @@ function icon(key){
  s.setAttribute('viewBox','0 0 20 20');s.setAttribute('aria-hidden','true');p.setAttribute('d',glyphs[key]);s.append(p);return s;
 }
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-const labels={mix:'Mixer',scenes:'Scene',macros:'Macro / XY',fx:'Effetti',mod:'LFO / Seq',out:'Uscita',flow:'Flow',director:'Regia'};
+const labels={mix:'Mixer',scenes:'Scene',macros:'Macro',fx:'Effetti',mod:'Modulazione',out:'Uscita',flow:'Flow',director:'Regia'};
 const views={manual:['mix','scenes','macros','fx','mod','out'],flow:['flow','fx','mod','out'],director:['director','fx','mod','out']};
 
 function divider(shell){
  const grip=make('div','pg-monitor-grip');grip.tabIndex=0;grip.setAttribute('role','separator');
  grip.setAttribute('aria-label','Dimensione anteprima');const phone=matchMedia('(max-width:760px)');
  let desktop=56,mobile=28;
+ try{const stored=Number(localStorage.getItem('prisma-playground-monitor-width'));if(stored>=33&&stored<=68)desktop=stored;}catch{}
+ function save(){if(!phone.matches)try{localStorage.setItem('prisma-playground-monitor-width',String(desktop));}catch{}}
  function resize(value){
   const narrow=phone.matches,v=clamp(Math.round(value),narrow?17:33,narrow?60:68);
   if(narrow)mobile=v;else desktop=v;
@@ -37,8 +39,8 @@ function divider(shell){
  let origin,initial;
  grip.onpointerdown=e=>{if(e.button!==0)return;grip.setPointerCapture(e.pointerId);origin=phone.matches?e.clientY:e.clientX;initial=phone.matches?mobile:desktop;};
  grip.onpointermove=e=>{if(!grip.hasPointerCapture(e.pointerId))return;const rect=shell.getBoundingClientRect();resize(initial+100*((phone.matches?e.clientY:e.clientX)-origin)/(phone.matches?rect.height:rect.width));};
- grip.ondblclick=()=>resize(phone.matches?28:56);
- grip.onkeydown=e=>{const key=e.key,delta=(phone.matches?{ArrowUp:-1,ArrowDown:1}:{ArrowLeft:-1,ArrowRight:1})[key];if(!delta&&key!=='Home'&&key!=='End')return;e.preventDefault();resize(key==='Home'?0:key==='End'?100:(phone.matches?mobile:desktop)+delta*(e.shiftKey?5:1));};
+ grip.onpointerup=save;grip.ondblclick=()=>{resize(phone.matches?28:56);save();};
+ grip.onkeydown=e=>{const key=e.key,delta=(phone.matches?{ArrowUp:-1,ArrowDown:1}:{ArrowLeft:-1,ArrowRight:1})[key];if(!delta&&key!=='Home'&&key!=='End')return;e.preventDefault();resize(key==='Home'?0:key==='End'?100:(phone.matches?mobile:desktop)+delta*(e.shiftKey?5:1));save();};
  return grip;
 }
 
@@ -58,21 +60,31 @@ export function mountPerformanceDesk({shell,header,stage,status,consolePanel,pan
   meter.setAttribute('aria-hidden','true');text.append(name,meter);card.append(thumb,letter,text,share);channelStrip.append(card);channels[id]={card,thumb,name,share};
  }
  const foot=make('div','pg-monitor-foot'),gestures=make('span','pg-gesture-legend');foot.append(gestures,status);monitor.append(head,stage,channelStrip,foot);
- const nav=make('nav','pg-panel-rail');nav.setAttribute('aria-label','Pannelli Playground');
+ const nav=make('nav','pg-panel-rail');nav.setAttribute('aria-label','Pannelli Playground');nav.setAttribute('role','tablist');
  const viewport=make('div','pg-rack-viewport'),tabs={};
  for(const [key,panel] of Object.entries(panels)){
   panel.id='pg-panel-'+key;panel.classList.add('pg-rack-panel');panel.dataset.rack=key;
   if(panel.tagName==='DETAILS')panel.open=true;
   const tab=makeButton('pg-panel-tab','',()=>choose(key));tab.dataset.pgView=key;tab.setAttribute('aria-controls',panel.id);
+  tab.id='pg-tab-'+key;tab.setAttribute('role','tab');
+  panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',tab.id);
   tab.append(icon(key),make('span','',labels[key]));nav.append(tab);tabs[key]=tab;viewport.append(panel);
  }
  consolePanel.append(nav,viewport);header.after(monitor,divider(shell));
+ nav.addEventListener('keydown',e=>{
+  const index=views[mode].indexOf(e.target.dataset.pgView),count=views[mode].length;
+  if(index<0)return;
+  const next={ArrowRight:(index+1)%count,ArrowLeft:(index-1+count)%count,Home:0,End:count-1}[e.key];
+  if(next===undefined)return;
+  e.preventDefault();e.stopPropagation();
+  const key=views[mode][next];choose(key);tabs[key].focus();
+ });
  function choose(key){
   if(!views[mode].includes(key))return;
   const switched=view!==key;view=key;remembered[mode]=key;shell.dataset.pgView=key;
   for(const [k,panel]of Object.entries(panels)){
    const on=k===key;panel.hidden=!on;tabs[k].hidden=!views[mode].includes(k);
-   tabs[k].style.order=String(views[mode].indexOf(k));tabs[k].setAttribute('aria-pressed',String(on));if(on&&panel.tagName==='DETAILS')panel.open=true;
+   tabs[k].style.order=String(views[mode].indexOf(k));tabs[k].setAttribute('aria-selected',String(on));tabs[k].tabIndex=on?0:-1;if(on&&panel.tagName==='DETAILS')panel.open=true;
   }
   if(switched)viewport.scrollTop=0;
   for(const id of ['A','B'])channels[id].card.setAttribute('aria-pressed',String(key==='scenes'&&selectedChannel===id));

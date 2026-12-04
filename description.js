@@ -1,10 +1,11 @@
-import {META,MOODS,GROUPS} from './model.js?v=d61e3d184513';
-import {isBotanicalAzimuth} from './motion-keyframes.js?v=d61e3d184513';
-import {BASE_FORMS} from './base-forms.js?v=d61e3d184513';
-import {particleSphere} from './particle-model.js?v=d61e3d184513';
-import {PATH_META} from './particle-paths.js?v=d61e3d184513';
-import {newLight,MAX_LIGHTS,MAX_COLORS,LIGHT_META,LIGHT_TYPES,MATERIAL_STYLES,SHAPE_TRACKS,TRACK_META,track,TEXTURE_STYLES,syncMaterialControl} from './studio-model.js?v=d61e3d184513';
-import {material,sculpt,motionPreset,upgrade,SCULPT_EXAMPLES,MOTION_PRESETS,textureStyle} from './creative-model.js?v=d61e3d184513';
+import {META,MOODS,GROUPS} from './model.js?v=211dc5eb9cd0';
+import {isBotanicalAzimuth} from './motion-keyframes.js?v=211dc5eb9cd0';
+import {BASE_FORMS} from './base-forms.js?v=211dc5eb9cd0';
+import {particleSphere} from './particle-model.js?v=211dc5eb9cd0';
+import {cloudBody,grainMix} from './body-layers.js?v=211dc5eb9cd0';
+import {PATH_META} from './particle-paths.js?v=211dc5eb9cd0';
+import {newLight,MAX_LIGHTS,MAX_COLORS,LIGHT_META,LIGHT_TYPES,MATERIAL_STYLES,SHAPE_TRACKS,TRACK_META,track,TEXTURE_STYLES,syncMaterialControl} from './studio-model.js?v=211dc5eb9cd0';
+import {material,sculpt,motionPreset,upgrade,SCULPT_EXAMPLES,MOTION_PRESETS,textureStyle} from './creative-model.js?v=211dc5eb9cd0';
 
 const normalize=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').trim();
 const primitiveNames=BASE_FORMS.map(normalize);
@@ -18,9 +19,14 @@ const namedColors={nero:'#000000',nera:'#000000',bianco:'#ffffff',bianca:'#fffff
 for(const [forms,base] of [['neri nere','nero'],['bianchi bianche','bianco'],['rossi rosse','rosso'],['azzurri azzurre','azzurro'],['verdi','verde'],['gialli gialle','giallo'],['grigi grigie','grigio'],['arancioni','arancione']])for(const word of forms.split(' '))namedColors[word]=namedColors[base];
 function colorsIn(text){const result=[];const re=new RegExp('#(?:[0-9a-f]{6}|[0-9a-f]{3})\\b|\\b(?:'+Object.keys(namedColors).join('|')+')\\b','gi');for(const m of text.matchAll(re)){let c=m[0][0]==='#'?m[0].toLowerCase():namedColors[m[0].toLowerCase()];if(c.length===4)c='#'+c.slice(1).split('').map(q=>q+q).join('');result.push(c);}return result;}
 function scalar(key,value){const m=Object.hasOwn(META,key)?META[key]:null;if(!m||!Number.isFinite(value)||value<m[1]||value>m[2])throw Error('Valore non valido per '+(m?.[0]||key));return m[3]>=1?Math.round(value):value;}
-const shapeNames=[...new Set(['sfera','goccia','blob','macchia','disco','anello','semiluna',...SCULPT_EXAMPLES.map(q=>normalize(q.name))])];
-function shape(s,name){if((s.engine==='particles'||s.pLiving>0)&&name==='sfera')return particleSphere(s);if(!shapeNames.includes(name))throw Error('Forma non disponibile');for(const k of ['deform','asymmetry','twist','waves','hole','cut','edge','roundness','taper','bendX','bendY','lobeAmount','pinch','rimRound','petalAmount','petalBlend','petalRoot','petalRandom','petalWander','petalCoil','petalReentry','petalKnots','petalRidges','petalDisorder','petalDirectionSpread','petalWeave','petalFlow','petalFlowPhase','petalOrbitPhase','stemAmount'])s[k]=0;s.petalGrowth=1;for(const k of ['volume','stretchX','stretchY','stretchZ','holeAspect','cutAspect'])s[k]=1;for(const k of SHAPE_TRACKS)if(s.motions[k])s.motions[k].enabled=false;
- if(name==='goccia')Object.assign(s,{taper:.38,stretchY:1.18,stretchX:.9});if(name==='blob')Object.assign(s,{deform:.3,asymmetry:.13,twist:.3});if(name==='macchia')Object.assign(s,{volume:.08,stretchX:1.2,deform:.34,edge:.22});if(name==='disco')s.volume=.1;if(name==='anello')Object.assign(s,{hole:.55,volume:.45});if(name==='semiluna')Object.assign(s,{cut:.9,cutX:.4,cutY:.1,volume:.5});const i=SCULPT_EXAMPLES.findIndex(q=>normalize(q.name)===name);if(i>=0)sculpt(s,i);return s;}
+const shapeNames=[...new Set([...primitiveNames,'goccia','blob','macchia','disco','anello','semiluna',...SCULPT_EXAMPLES.map(q=>normalize(q.name))])];
+function shape(s,name){
+ if(!shapeNames.includes(name))throw Error('Forma non disponibile');
+ const primitive=primitiveNames.indexOf(name);
+ if(primitive>=0)s.baseForm=primitive;
+ if(cloudBody(s)&&name==='sfera')return particleSphere(s);
+ for(const k of ['deform','asymmetry','twist','waves','hole','cut','edge','roundness','taper','bendX','bendY','lobeAmount','pinch','rimRound','petalAmount','petalBlend','petalRoot','petalRandom','petalWander','petalCoil','petalReentry','petalKnots','petalRidges','petalDisorder','petalDirectionSpread','petalWeave','petalFlow','petalFlowPhase','petalOrbitPhase','stemAmount'])s[k]=0;s.petalGrowth=1;for(const k of ['volume','stretchX','stretchY','stretchZ','holeAspect','cutAspect'])s[k]=1;for(const k of SHAPE_TRACKS)if(s.motions[k])s.motions[k].enabled=false;
+ if(name==='goccia')Object.assign(s,{taper:.38,stretchY:1.18,stretchX:.9});if(name==='blob')Object.assign(s,{deform:.3,asymmetry:.13,twist:.3});if(name==='macchia')Object.assign(s,{volume:.08,stretchX:1.2,deform:.34,edge:.22});if(name==='anello')Object.assign(s,{hole:.55,volume:.45});if(name==='semiluna')Object.assign(s,{cut:.9,cutX:.4,cutY:.1,volume:.5});const i=SCULPT_EXAMPLES.findIndex(q=>normalize(q.name)===name);if(i>=0)sculpt(s,i);return s;}
 
 // Atomic, allowlisted operations shared by text commands and browser agents.
 // No generated code is evaluated and an invalid plan never changes the editor.
@@ -39,14 +45,16 @@ export function applyDescriptionPlan(current,plan){
   else if(o.type==='environment'){if(!['studio','sky','sunset','neon','aurora','aquarium','city'].includes(o.name))throw Error('Ambiente non valido');upgrade(s);s.environment=o.name;notes.push('Ambiente riflesso');}
   else if(o.type==='light'){upgrade(s);if(o.action==='remove'){const i=s.lights.findIndex(l=>l.id===o.id);if(i<0)throw Error('Luce non trovata');s.lights.splice(i,1);notes.push('Luce rimossa');continue;}let l;if(o.action==='add'){if(s.lights.length>=MAX_LIGHTS)throw Error('Puoi usare fino a 8 luci');l=newLight(Math.max(0,...s.lights.map(q=>q.id))+1);}else if(o.action==='edit'){l=s.lights.find(q=>q.id===o.id);if(!l)throw Error('Luce non trovata');}else throw Error('Azione luce non valida');for(const [k,v] of Object.entries(o.values||{})){if(Object.hasOwn(LIGHT_META,k)){const m=LIGHT_META[k];if(!Number.isFinite(v)||v<m[1]||v>m[2])throw Error('Valore luce non valido');l[k]=m[3]>=1?Math.round(v):v;}else if(k==='color'&&isColor(v))l.color=v;else if(k==='type'&&LIGHT_TYPES.some(q=>q[0]===v))l.type=v;else if(['visible','enabled'].includes(k)&&typeof v==='boolean')l[k]=v;else throw Error('Proprietà luce non valida');}if(o.action==='add')s.lights.push(l);notes.push(o.action==='add'?'Luce aggiunta':'Luce spostata / modificata');}
   else if(o.type==='path'){
-   const p=(s.engine==='particles'||s.pLiving>0)&&(s.forcePaths||[]).find(p=>p.id===o.id);if(!p||!o.values||typeof o.values!=='object'||Array.isArray(o.values))throw Error('Percorso non disponibile');
+   const p=(s.forcePaths||[]).find(p=>p.id===o.id);if(!p||!o.values||typeof o.values!=='object'||Array.isArray(o.values))throw Error('Percorso non disponibile');
    for(const [key,value] of Object.entries(o.values)){
     if(Object.hasOwn(PATH_META,key)){const m=PATH_META[key];if(!Number.isFinite(value)||value<m[1]||value>m[2]||m[3]===1&&!Number.isInteger(value))throw Error('Valore percorso non valido');p[key]=value;}
-    else if(key==='mode'&&['follow','avoid'].includes(value))p.mode=value;
+    else if(key==='mode'&&['follow','avoid','contain'].includes(value))p.mode=value;
     else if(['enabled','closed'].includes(key)&&typeof value==='boolean'){if(key==='closed'&&value&&p.points.length<3)throw Error('Servono almeno tre nodi per chiudere il percorso');p[key]=value;}
     else if(key==='direction'&&[1,-1].includes(value))p.direction=value;
     else throw Error('Proprietà del percorso non valida');
-   }notes.push('Percorso '+p.id);
+   }
+   if(p.mode==='contain'&&!p.closed)throw Error('Chiudi il percorso per contenere la forma.');
+   notes.push('Percorso '+p.id);
   }
   else if(o.type==='motionPreset'){if(!MOTION_PRESETS.some(q=>q[0]===o.name))throw Error('Movimento non disponibile');motionPreset(s,o.name);notes.push('Movimento');}
   else if(o.type==='loop'){if(typeof o.perfect!=='boolean')throw Error('Modalità loop non valida');s.perfectLoop=o.perfect;notes.push(o.perfect?'Loop perfetto attivo':'Movimento libero');}
@@ -110,6 +118,7 @@ const textureKeys=['textureWrinkles','textureFolds','textureWear','textureRipple
 const textureAliases=[['grinze','textureWrinkles'],['rughe','textureWrinkles'],['pieghe','textureFolds'],['abrasioni','textureWear'],['usura','textureWear'],['graffi','textureWear'],['increspature della superficie','textureRipples'],['increspature superficie','textureRipples'],['increspature della texture','textureRipples'],['rilievo della superficie','textureDepth'],['rilievo superficie','textureDepth'],['rilievo texture','textureDepth'],['profondita texture','textureDepth'],['scala della texture','textureScale'],['scala texture','textureScale'],['scala della trama','textureScale'],['scala trama','textureScale'],['densita texture','textureScale'],['organicita texture','textureOrganic'],['irregolarita della texture','textureOrganic'],['irregolarita della superficie','textureOrganic'],['irregolarita texture','textureOrganic'],['regolarita della texture','textureOrganic',true],['regolarita della superficie','textureOrganic',true],['regolarita texture','textureOrganic',true],['direzione texture','textureAngle']];
 const typoWords={nerborute:'nerborute',nervorute:'nerborute',nerborutee:'nerborute',raidi:'radici',radic:'radici',spie:'spine',spnie:'spine',petaali:'petali',petli:'petali',attorcigliarsdi:'attorcigliarsi',gradualemnte:'gradualmente',comuqne:'comunque',sfodo:'sfondo',rabdomizzazione:'randomizzazione',traspareza:'trasparenza',trasparenxa:'trasparenza',metalllo:'metallo',nerveose:'nervose',nerboruti:'nerborute',irregikarita:'irregolarita',amniera:'maniera'};
 const commandText=text=>normalize(text).replace(/\b[a-z]+\b/g,w=>typoWords[w]||w).replace(/\bsfondo di base\b/g,'sfondo').replace(/\b(dallas|dellas)\b/g,'dalla');
+const paletteNames=new RegExp('\\b(?:palette|mood)\\s+(?:'+MOODS.map(q=>escapeRe(normalize(q.name))).sort((a,b)=>b.length-a.length).join('|')+')\\b','g');
 function escapeRe(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
 const setting=(key,value)=>({type:'set',key,value:Math.max(META[key][1],Math.min(META[key][2],value))});
 const aliases=[...textureAliases,['metallo','metal'],['trasparente','transparency'],['iridescente','iridescence'],['lucido','gloss'],['rugosita','roughness'],['spessore','fullness'],['vuotezza','hollow'],['scattering','scattering'],['sss','subsurface'],['sfumatura','edge'],['alone','glow'],['caustica','groundCaustic'],['ombra','groundShadow'],['dimensione','scale'],['lunghezza spine','petalLength'],['acutezza','petalSharp'],['curvatura spine','petalCurl'],['fusione','petalBlend'],['radici','petalRoot'],['irregolarita','petalRandom'],['crescita','petalGrowth'],['sinuosita','petalWander'],['avvolgimento','petalCoil'],['rientro','petalReentry'],['nodi','petalKnots'],['nervature','petalRidges'],['disordine','petalDisorder'],['durata','duration'],['durata del loop','duration'],['durata del ciclo','duration'],['loop di','duration'],['loop da','duration'],['velocita del movimento','speed'],['velocita animazione','speed'],['velocita','speed'],['intensita del movimento','motion'],['intensita moto','motion'],...Object.entries(META).flatMap(([key,m])=>[[normalize(key),key],[normalize(m[0]).replace(/\s*·.*$/,''),key]])].sort((a,b)=>b[0].length-a[0].length);
@@ -118,7 +127,9 @@ const aliases=[...textureAliases,['metallo','metal'],['trasparente','transparenc
 // in the UI, including when another part of the same sentence was understood.
 export function interpretDescription(text,current){
  if(typeof text!=='string'||text.trim().length<2||text.length>1600)throw Error('Scrivi una descrizione tra 2 e 1600 caratteri.');
- const clauses=commandText(text).split(/[,;\n](?!\d)|\s+(?:ma|pero)\s+|\s+e\s+(?=(?:sfondo|fondale|palette|luce|luci|texture|trama|superficie|movimento|moto|animazione|rotazione|aggiung\w*|tog\w*|rimuov\w*|rend\w*|fai|metti|sposta\w*|senza|non|meno|piu|con\s+(?:sfondo|palette|luce|texture|trama|superficie)|spine|petali|radici|corde)\b)|\s+(?:con|su)\s+(?=(?:sfondo|fondale|palette|luce|luci)\b)/).map(q=>q.trim()).filter(Boolean);
+ // Commas inside named palettes belong to the preset name, not the command list.
+ const prepared=commandText(text).replace(paletteNames,m=>m.replaceAll(',',' '));
+ const clauses=prepared.split(/[,;\n](?!\d)|\s+(?:ma|pero)\s+|\s+e\s+(?=(?:sfondo|fondale|palette|luce|luci|texture|trama|superficie|movimento|moto|animazione|rotazione|aggiung\w*|tog\w*|rimuov\w*|rend\w*|fai|metti|sposta\w*|senza|non|meno|piu|con\s+(?:sfondo|palette|luce|texture|trama|superficie)|spine|petali|radici|corde)\b)|\s+(?:con|su)\s+(?=(?:sfondo|fondale|palette|luce|luci)\b)/).map(q=>q.trim()).filter(Boolean);
  const operations=[],unrecognized=[];let working=structuredClone(current),scope=current.petalAmount>0?'growth':'shape';
  const push=(...ops)=>{operations.push(...ops);working=applyDescriptionPlan(working,{operations:ops}).state;};
  for(const clause of clauses){
@@ -128,8 +139,38 @@ export function interpretDescription(text,current){
   const claim=(pattern,callback)=>{const re=new RegExp(pattern.source||pattern,'g');let any=false;for(const m of remaining().matchAll(re)){any=true;consume(m.index,m[0].length);callback?.(m);}return any;};
   const values=()=>colorsIn(remaining());
   const flags=index=>{const prefix=clause.slice(0,index),last=prefix.split(/\b(?:con|di colore)\b/).at(-1);return {negative:/\b(?:senza|togli\w*|rimuov\w*|elimina\w*|spegni|zero|nessun\w*|no|non)\b/.test(last),less:/\bmeno\b/.test(last),factor:/\b(?:molto|tant\w*|massim\w*|completamente)\b/.test(last)?1.7:/\b(?:poco|leggermente|appena)\b/.test(last)?.5:1,max:/\b(?:massim\w*|completamente)\b/.test(last)};};
-  const adjust=(key,delta,m)=>{const f=flags(m.index);push(setting(key,f.negative?(delta<0?META[key][2]:Math.max(0,META[key][1])):f.max?META[key][delta<0?1:2]:(working[key]??0)+delta*(f.less?-1:1)*f.factor));};
+  const adjust=(key,delta,m)=>{
+   const f=flags(m.index),suffix=clause.slice(m.index+m[0].length).match(/^\s*(?:(?:al|a)\s+)?(massim[ao]|minim[ao])\b/);
+   if(suffix)consume(m.index+m[0].length,suffix[0].length);
+   const value=f.negative?(delta<0?META[key][2]:Math.max(0,META[key][1])):suffix?META[key][suffix[1].startsWith('massim')?2:1]:f.max?META[key][delta<0?1:2]:(working[key]??0)+delta*(f.less?-1:1)*f.factor;
+   push(setting(key,value));
+  };
   if(/\b(?:non (?:cambiare|toccare|modificare)|mantieni|conserva|lascia invariat)/.test(clause))continue;
+  const named=clause.match(/\b(?:palette|mood)\s+(.+?)\s*[.!?]?$/);
+  const exact=named&&MOODS.find(q=>normalize(q.name).replaceAll(',','').replace(/\s+/g,' ')===named[1].replace(/\s+/g,' '));
+  if(exact&&/^(?:(?:usa|applica|imposta|metti|scegli)\s+(?:la\s+)?)?$/.test(clause.slice(0,named.index))){
+   push({type:'palette',colors:exact.colors});continue;
+  }
+  const pathTarget=clause.match(/\b(?:percorso|tracciato)\s+(\d+)\b/);
+  if(pathTarget){
+   const path=(working.forcePaths||[]).find(p=>p.id===Number(pathTarget[1]));
+   if(!path){unrecognized.push(clause);continue;}
+   const edits={};
+   for(const [key,words] of Object.entries({strength:'forza',radius:'raggio|distanza di influenza',coverage:'copertura',adherence:'aderenza',release:'tempo libero',softness:'morbidezza',cycles:'passaggi',z:'profondita'})){
+    claim(new RegExp('\\b(?:'+words+')\\s*(?:a|al|=|:)?\\s*(-?\\d+(?:[.,]\\d+)?)\\s*(%)?'),m=>{
+     const [label,min,max,step]=PATH_META[key];
+     const input=Number(m[1].replace(',','.')),value=m[2]?min+(max-min)*input/100:input;
+     if(value<min||value>max||step===1&&!Number.isInteger(value))throw Error(label+' fuori intervallo');
+     edits[key]=value;
+    });
+   }
+   if(Object.keys(edits).length){
+    push({type:'path',id:path.id,values:edits});claim(/\b(?:percorso|tracciato)\s+\d+\b/);
+    const rest=remaining().replace(/\b(?:imposta|porta|metti|del|il|a|la|l|e|sul|al)\b/g,'').replace(/[,.:]/g,'').trim();
+    if(rest)unrecognized.push(rest);
+   }else unrecognized.push(clause);
+   continue;
+  }
   const lightTarget=/\b(?:luce|luci|neon|faro|softbox|alogeno)\b/.test(clause)&&!/\b(?:luce propria|luce centrale|alte luci|luce interna della materia)\b/.test(clause);
   const backgroundTarget=/\b(?:sfondo|background|fondale)\b/.test(clause)&&!/\b(?:ombra|caustica)\b/.test(clause);
   const explicitGrowth=growthRe.test(clause),colorTarget=/\b(?:palette|colore|colori|mood)\b/.test(clause);
@@ -144,21 +185,32 @@ export function interpretDescription(text,current){
   const scopedAliases=texture?[['irregolarita','textureOrganic'],['regolarita','textureOrganic',true],['scala','textureScale'],['densita','textureScale'],['rilievo','textureDepth'],['direzione','textureAngle']]:[];
   if(!lightTarget&&!backgroundTarget){for(const [label,key,inverse] of [...scopedAliases,...aliases]){if(!META[key]||label==='increspature'&&(key==='textureRipples'&&!texture||key==='waves'&&texture))continue;claim(new RegExp('(?:^|\\b)'+escapeRe(label)+'\\s*(?:[:=]|(?:a|al|di|del|circa)\\s+)?\\s*(-?\\d+(?:[.,]\\d+)?)\\s*(%|percento|per cento)?(?:\\s*(?:secondi|secondo|sec|gradi|nm|px|x)\\b)?(?=\\s|$|[.!?])'),m=>{let value=Number(m[1].replace(',','.'));if(m[2])value=META[key][1]+(META[key][2]-META[key][1])*value/100;if(inverse)value=META[key][1]+META[key][2]-value;const op=setting(key,value);if(key==='speed'||key==='motion')motionNumbers.push(op);else push(op);});}}
 
-  if(current.engine==='particles'||current.pLiving>0){
-   // Particle clauses are consumed before the solid-shape vocabulary.
+  // Unqualified adjectives describe the current subject. Explicit grain edits
+  // work on any scene, including a surface whose grains are still hidden.
+  const mentionsGrains=/\b(?:granell[io]|particell[ae]|nuvola|orbit[ae]|scie?|fasci esterni|neuronale|neurale|sinapsi|magnetismo|repulsione|attrazione|rifless[oi] setos[oi]|fibr[ae] (?:piu |meno )?setos[ei]|fili (?:piu |meno )?setos[ei])\b/.test(clause);
+  if(mentionsGrains||grainMix(working)>0&&!growth&&!texture&&!backgroundTarget&&!lightTarget&&!colorTarget){
+   claim(/\b(?:aggiungi|attiva|mostra)\s+(?:(?:dei|i|le|delle)\s+)?(?=(?:granell[io]|particell[ae])\b)/,()=>{
+    if(grainMix(working)===0)push(setting('sceneGrains',.5));
+    if(working.pCount===0)push(setting('pCount',16000));
+    if(working.pOpacity===0)push(setting('pOpacity',.5));
+   });
    claim(/\b(?:senza|togli|elimina)\s+(?:il\s+|i\s+)?rifless[oi]\s+setos[oi]\b/,()=>push(setting('pFiberSheen',0)));
    claim(/\b(?:fibre|fili|riflessi)\s+(piu\s+|meno\s+)?setos[ei]\b/,m=>push(setting('pFiberSheen',m[1]?working.pFiberSheen+(m[1].startsWith('meno')?-.25:.25):.75)));
    claim(/\brifless[oi]\s+(piu\s+)?(strett[oi]|diffus[oi])\b/,m=>push(setting('pFiberSpread',m[2].startsWith('strett')?.1:.8)));
-   for(const [label,key] of [['diametro particelle','pSize'],['dimensione particelle','pSize'],['densita','pCount'],['scie','pTrailCount'],['rientro','pReentry'],['magnetismo','pMagnet'],['repulsione','pRepel'],['attrazione','pAttract'],['vitalita','pLife'],['connettivita','pConnect'],['neuronale','pNeural']]){
+   for(const [label,key] of [['diametro particelle','pSize'],['dimensione particelle','pSize'],['diametro granelli','pSize'],['dimensione granelli','pSize'],['numero granelli','pCount'],['densita','pCount'],['scie','pTrailCount'],['rientro','pReentry'],['magnetismo','pMagnet'],['repulsione','pRepel'],['attrazione','pAttract'],['vitalita','pLife'],['connettivita','pConnect'],['neuronale','pNeural']]){
     claim(new RegExp('\\b'+label+'\\s*(?:[:=]|a|al)?\\s*(-?\\d+(?:[.,]\\d+)?)\\s*(%|percento)?(?:\\s*px)?(?=\\s|$|[.!?])'),m=>{const n=Number(m[1].replace(',','.'));push(setting(key,m[2]?META[key][1]+n/100*(META[key][2]-META[key][1]):n));});
    }
-   claim(/\bparticelle\s+(finissime|microscopiche|piccolissime|piccole|grandi)\b/,m=>push(setting('pSize',m[1]==='grandi'?4:m[1]==='piccole'?.7:.25)));
+   claim(/\b(?:granell[io]|particell[ae])\s+(?:(piu|meno)\s+)?(finissim[ei]|microscopich[ei]|piccolissim[ei]|piccol[ei]|grandi|gross[ei])\b/,m=>{
+    const large=/^(grandi|gross)/.test(m[2]),size=m[1]?(working.pSize||1)*((m[1]==='piu')===large?1.5:2/3):large?4:/^piccol[ei]$/.test(m[2])?.7:.25;
+    push(setting('pSize',size));
+   });
    claim(/\b(?:piu|meno)\s+(vivo|viva|vivente|neuronale|neurale|organico|organica|denso|densa|compatto|compatta|frattale)\b/,m=>{const less=m[0].startsWith('meno'),word=m[1];let key=/neuron|neural/.test(word)?'pNeural':/viv/.test(word)?'pLife':/organic/.test(word)?'pOrganic':/dens/.test(word)?'pCount':/compatt/.test(word)?'pCohesion':'pDetail';const delta=key==='pCount'?30000:key==='pDetail'?1:.25;push(setting(key,working[key]+(less?-1:1)*delta));});
    for(const [word,key,delta]of [['repulsione','pRepel',.4],['attrazione','pAttract',.4],['magnetismo','pMagnet',.5],['rientro','pReentry',.25],['segnali','pSignal',.25],['connettivita','pConnect',.25],['organicita','pOrganic',.3],['coesione','pCohesion',.25],['casualita','pRandom',.25],['scie','pTrailCount',500]])claim(new RegExp('\\b(piu|meno)\\s+'+word+'\\b'),m=>push(setting(key,working[key]+(m[1]==='meno'?-1:1)*delta)));
    claim(/\b(?:senza|togli|elimina)\s+(?:le\s+|i\s+)?(scie|fasci esterni|particelle)\b/,m=>push(setting(m[1]==='scie'?'pTrailCount':m[1]==='particelle'?'pCount':'pOuter',0)));
    claim(/\bscie\s+(sottili|finissime|spesse|lunghe|corte)\b/,m=>push(setting(/lunghe|corte/.test(m[1])?'pTrailLength':'pTrailWidth',m[1]==='lunghe'?.22:m[1]==='corte'?.03:m[1]==='spesse'?3:.2)));
    claim(/\b(?:rete neuronale|rete neurale|sinapsi|neuronale|neurale)\b/,()=>push(setting('pNeural',Math.min(1,working.pNeural+.3)),setting('pSignal',Math.max(.4,working.pSignal))));
    claim(/\b(?:colore|colori|gradiente)\s+(?:solidale|solidali|sulle particelle|alle particelle)\b/,()=>push(setting('pColorMode',0)));
+   if(operations.length>start)claim(/\b(?:granell[io]|particell[ae])\b/);
   }
 
   // Interpret how a motion should feel before interpreting isolated words such
@@ -216,7 +268,7 @@ export function interpretDescription(text,current){
    const form=shapeNames.filter(name=>!(name==='sfera'&&explicitGrowth)).sort((a,b)=>b.length-a.length).find(name=>new RegExp('\\b'+escapeRe(name)+'\\b').test(shapeText));
    const relational=/\b(?:attorno|intorno|dalla|della|nella|sulla|sotto|dentro|avvol\w*|attorcigl\w*|rientr\w*|entr\w*|usc\w*)\b/.test(clause);
    const descriptive=/\b(?:piu|meno|senza|non|curv\w*|cort\w*|lung\w*|appuntit\w*|organic\w*|nod\w*|sinuos\w*|nerborut\w*)\b/.test(clause);
-   if(!motionQualityAdjusted&&form&&(!texture||/\b(?:crea|trasforma|diventa|diventino)\b/.test(clause))&&!flags(clause.indexOf(form)).negative&&!(form==='sfera'&&(relational||growth))&&(!descriptive||/\b(?:crea|trasforma|diventa|diventino|tipo|come)\b/.test(clause))){
+   if(!motionQualityAdjusted&&form&&(!texture||/\b(?:crea|trasforma|diventa|diventino)\b/.test(clause))&&!flags(clause.indexOf(form)).negative&&!(relational||colorTarget||form==='sfera'&&growth)&&(!descriptive||/\b(?:crea|trasforma|diventa|diventino|tipo|come)\b/.test(clause))){
     const sculptIndex=SCULPT_EXAMPLES.findIndex(q=>normalize(q.name)===form);
     if(sculptIndex>=0&&working.petalAmount>0){for(const [key,value] of Object.entries(SCULPT_EXAMPLES[sculptIndex].values))push(setting(key,value));}
     else push({type:'shape',name:form});claim(new RegExp('\\b'+escapeRe(form)+'\\b'));if(form==='sfera')claim(/\bperfett[ao]\b/);
@@ -225,7 +277,12 @@ export function interpretDescription(text,current){
     if(claim(new RegExp('\\b(?:senza|togli\\w*|rimuov\\w*|elimina\\w*)\\s+(?:(?:le|i|gli|tutte|tutti)\\s+)*(?:'+growthWords+')\\b')))push(setting('petalAmount',0));
     const growthRequest=remaining();
     const attributesRequested=growthAttributes.some(([p])=>new RegExp('\\b(?:'+p+')\\b').test(growthRequest))||/organic|integrat|fuse|fusi|raccordat|naturali|entrano|escono/.test(growthRequest);
-    if(working.petalAmount===0&&attributesRequested)push({type:'shape',name:/\b(?:radici|corde)\b/.test(clause)?(/corde/.test(clause)?'corde':'radici'):'riccio'});
+    if(working.petalAmount===0&&attributesRequested){
+     const style=/\bcorde\b/.test(clause)?'corde':/\bradici\b/.test(clause)?'radici':'riccio';
+     const example=SCULPT_EXAMPLES.find(q=>normalize(q.name)===style);
+     push(setting('petalAmount',1));
+     for(const [key,value] of Object.entries(example?.values||{}))if(key.startsWith('petal'))push(setting(key,value));
+    }
     claim(/\b(?:organic\w*|integrat\w*|fus[aei]|raccordat\w*|naturali)\b/,m=>{adjust('petalBlend',.25,m);adjust('petalRoot',.2,m);adjust('petalRandom',.12,m);});
     let reentryClaimed=false;claim(/\b(?:entr\w*|usc\w*|escono|esca\w*)\b/g,m=>{if(!reentryClaimed){adjust('petalReentry',.45,m);reentryClaimed=true;}});
     for(const [pattern,key,delta] of growthAttributes)claim(new RegExp('\\b(?:'+pattern+')\\b'),m=>adjust(key,delta,m));
@@ -248,6 +305,8 @@ export function interpretDescription(text,current){
     }
     if(operations.slice(start).some(o=>o.type==='textureStyle'||o.type==='set'&&/^(texture|surfaceTexture)/.test(o.key)))claim(/\b(?:texture|trama|superficie|materia|materiale|maniera)\b/);
    }
+   const namedPalette=MOODS.find(q=>new RegExp('\\b(?:palette|mood)\\s+'+escapeRe(normalize(q.name))+'\\s*[.!?]?$').test(clause));
+   if(namedPalette){push({type:'palette',colors:namedPalette.colors});claim(new RegExp('\\b(?:palette|mood)\\s+'+escapeRe(normalize(namedPalette.name))+'\\b'));}
    const colors=values();
    if(/\b(?:rimuov\w*|togli\w*|elimina\w*)\b/.test(clause)&&/\b(?:colore\s*(?:\d+|ultimo|finale)|ultimo colore)\b/.test(clause)){const m=clause.match(/colore\s*(\d+)/);push({type:'removeColor',index:m?Number(m[1])-1:working.palette.length-1});claim(/\b(?:colore\s*(?:\d+|ultimo|finale)|ultimo colore)\b/);}
    else if(colors.length){
@@ -257,7 +316,8 @@ export function interpretDescription(text,current){
     else if(/\b(?:rimuov\w*|togli\w*|elimina\w*|senza)\b/.test(clause)){for(const color of colors){const index=working.palette.indexOf(color);if(index>=0)push({type:'removeColor',index});}}
     else push({type:'palette',colors});claimColors();
    }
-   const mood=MOODS.find(q=>new RegExp('\\b'+escapeRe(normalize(q.name))+'\\b').test(clause));if(mood&&/\b(?:palette|mood)\b/.test(clause)){push({type:'palette',colors:mood.colors});claim(new RegExp('\\b'+escapeRe(normalize(mood.name))+'\\b'));}
+   claim(/\bmadreperla\s*(?:(?:al|a)\s*)?(-?\d+(?:[.,]\d+)?)\s*(%)?/,(m)=>push(setting('cellPearl',Number(m[1].replace(',','.'))/(m[2]?100:1))));
+   claim(/\b(?:madreperla|madreperlace[aeio])\b/,m=>adjust('cellPearl',.2,m));
    for(const [pattern,key,delta] of attributes){if(growth&&['deform','scale','roughness'].includes(key)||texture&&['deform','scale'].includes(key))continue;claim(new RegExp('\\b(?:'+pattern+')\\b'),m=>adjust(key,delta,m));}
   }
   if(claim(/\b(?:ferma(?:re)?|stop|senza movimento|senza animazione)\b/))push({type:'stopMotion'});

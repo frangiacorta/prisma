@@ -1,7 +1,7 @@
-import {PANEL_GUIDES} from './workspace-layout.js?v=d61e3d184513';
-import {referenceCards} from './preset-library.js?v=d61e3d184513';
-import {hasBotanicalGrowth} from './botanical-model.js?v=d61e3d184513';
-import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=d61e3d184513';
+import {PANEL_GUIDES} from './workspace-layout.js?v=211dc5eb9cd0';
+import {referenceCards} from './preset-library.js?v=211dc5eb9cd0';
+import {hasBotanicalGrowth} from './botanical-model.js?v=211dc5eb9cd0';
+import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=211dc5eb9cd0';
 // Navigation only: the creation and its renderer are never changed here.
 export const NAV_GROUPS=[
  {id:'shape',label:'Forma',tabs:[['shape','Forma','shape']]},
@@ -12,7 +12,7 @@ export const NAV_GROUPS=[
  {id:'photo',label:'Filtri',tabs:[['photo','Filtri','photo']]},
  {id:'motion',label:'Movimento',tabs:[['motion','Movimento','motion']]},
  {id:'interaction',label:'Interazione',tabs:[['fields','Campi','move'],['body','Mani e braccia','orbit'],['audio','Audio','audio']]},
- {id:'library',label:'Preset',tabs:[['library','Preset','palette']]}
+ {id:'library',label:'Libreria',tabs:[['library','Libreria','palette']]}
 ];
 const PROCEDURES=[{"label": "Guscio e spessore", "aliases": ["Membrana", "Membrane vive"], "description": "Svuota il volume della forma mantenendo una parete di spessore regolabile. È una costruzione geometrica; non simula una membrana fisica."}, {"label": "Reticolo di fibre", "aliases": ["Fibre e tessitura", "Tessuto e connessioni"], "description": "Modella fili portanti, ponti di microfibre e noduli. Dagli stessi noduli puoi far crescere steli e coppe."}, {"label": "Suddivisione radiale e strati", "aliases": ["Lamelle e strati", "Veli e aureole", "Veli trasparenti e aureole"], "description": "Apre intervalli radiali, sezioni e gusci concentrici nella forma corrente. Trasparenza ed emissione si regolano nel materiale."}, {"label": "Filamenti su superficie", "aliases": ["Filamenti e spine", "Pianeti di filamenti"], "description": "Distribuisce filamenti ancorati alla superficie. Lunghezza, diametro, curvatura e raggruppamento permettono pelo, ciuffi e spine."}, {"label": "Curve toroidali e nodi", "aliases": ["Anelli e nodi", "Nodi morbidi"], "description": "Costruisce tubi o nastri lungo percorsi chiusi. Raggio, sezione, torsione e intreccio sono indipendenti."}, {"label": "Reazione-diffusione", "aliases": ["Crescita organica", "Gray Scott"], "description": "Il modello Gray–Scott genera un campo 3D. Qui il campo modifica colore, rugosità e normali (bump), non il contorno. Scorrimento trasporta il campo già calcolato."}, {"label": "Interferenza di pellicola", "aliases": ["Interferenza e iridescenza", "Cobalto e oro", "Pellicola madreperlacea"], "description": "I riflessi dipendono dallo spessore ottico e dalla variazione della pellicola. Cobalto e oro è un esempio di valori, non una modalità."}, {"label": "Bump procedurale", "aliases": ["Texture organica", "Grinze", "Pieghe della materia"], "description": "Una trama perturba le normali usate dalla luce. Produce l’aspetto di un rilievo senza cambiare la silhouette della geometria."}, {"label": "Distorsione ricorsiva 2D", "aliases": ["Warp ricorsivo", "Warp"], "description": "Ripete una deformazione delle coordinate dell’immagine nello stesso fotogramma. Non conserva immagini precedenti: il feedback temporale è un’altra funzione."}, {"label": "Rifrazione 2D", "aliases": ["Vetro", "Vetro ottico"], "description": "Deforma e filtra l’immagine della scena. È un trattamento finale, distinto dalla rifrazione del materiale 3D."}, {"label": "Oscillazione delle fibre", "aliases": ["Fibre che respirano", "Respiro delle fibre"], "description": "Varia periodicamente la posa delle fibre. Ampiezza, fase e ritardo regolano il movimento; non implica una simulazione di vento."}];
 export const navigationTabs=engine=>NAV_GROUPS.flatMap(g=>g.tabs.map(t=>({id:t[0],label:t[1],icon:t[2],group:g.id,groupLabel:g.label})));
@@ -69,10 +69,20 @@ export function organizeSections(root,tab,state={}){
   if(base){base.id='shape-base';rename(base,'Forma di base');}
   const geometry=find('Trasformazione')||find('Inquadratura');if(base&&geometry&&base!==geometry)merge(base,geometry);
   const representation=find('Rappresentazione');
-  if(representation){representation.id='shape-representation';nest(representation,['Granelli','Integrazione con la struttura','Connessioni','Scie']);}
+  if(representation){
+   representation.id='shape-representation';
+   if(base){
+    const blend=representation.querySelector('[data-param="sceneGrains"]')?.closest('.param');
+    const firstParameter=base.querySelector(':scope > .param');
+    if(blend)base.insertBefore(blend,firstParameter);
+    representation.querySelector(':scope > .help')?.remove();
+   }
+   nest(representation,['Granelli','Integrazione con la struttura','Connessioni','Scie']);
+   rename(representation,'Granelli, connessioni e scie');
+  }
   const growth=find('Appendici: petali e radici');
   if(growth){growth.id='shape-growth';nest(growth,['Gambo']);}
-  group('Deformazioni e ritagli','shape-profile',['Deformazioni','Lobi e onde','Lobi, rami e addensamenti','Rumore multiscala','Foro','Ritaglio','Piegatura e curvatura']);
+  group('Deformazioni e ritagli','shape-profile',['Deformazioni','Lobi e onde','Lobi, rami e addensamenti','Foro','Ritaglio','Piegatura e curvatura']);
   group('Strutture','shape-structure',['Composizione della struttura','Nucleo della nuvola','Volume particellare','Guscio e spessore','Curve toroidali e nodi','Suddivisione radiale e strati','Veli','Dalla forma ai veli','Disposizione degli strati','Cellule e spine','Cellule di granelli','Frattali 3D']);
   if(plant){
    root.prepend(plant);plant.id='shape-botanical';
@@ -81,8 +91,8 @@ export function organizeSections(root,tab,state={}){
    const support=base?.querySelector('[data-base-form]')?.closest('details');
    if(support)rename(support,'Forma di supporto');
   }
-  group('Fibre e ramificazioni','shape-fibres',[...(plant?[]:['Crescita botanica','Dimensioni degli steli']),'Reticolo di fibre','Filamenti su superficie','Appendici: petali e radici','Pelle','Rete di percorsi','Tentacoli del nucleo','Fasci esterni']);
-  order(['Crescita botanica','Forma di supporto','Forma di base','Rappresentazione','Deformazioni e ritagli','Strutture','Fibre e ramificazioni']);
+  group('Fibre e ramificazioni','shape-fibres',[...(plant?[]:['Crescita botanica','Dimensioni degli steli']),'Reticolo di fibre','Filamenti su superficie','Appendici: petali e radici','Pelle','Rete di percorsi']);
+  order(['Crescita botanica','Forma di supporto','Forma di base','Granelli, connessioni e scie','Deformazioni e ritagli','Strutture','Fibre e ramificazioni']);
  }
  if(tab==='material'){
   const [film,...layers]=top().filter(d=>title(d)==='Iridescenza');
@@ -105,12 +115,12 @@ export function organizeSections(root,tab,state={}){
   order(['Superficie','Trasparenza e luce interna','Rivestimento','Iridescenza','Madreperla','Trame e rilievi','Fibre, veli e granelli']);
  }
  if(tab==='color'){
-  const palette=top().find(d=>d.querySelector('.editable-palette'));
-  if(palette){const choices=find('Palette');if(choices!==palette)merge(palette,choices);rename(palette,'Palette');palette.id='color-palette';}
+  const palette=find('Palette');
+  if(palette){palette.id='color-palette';palette.dataset.defaultOpen='true';}
+  const gradient=find('Gradiente');if(gradient)gradient.id='color-distribution';
+  rename(find('Distribuzione sulle particelle'),'Colore dei granelli');
   rename(find('Colore sui veli'),'Colore dei veli');
-  group('Distribuzione del colore','color-distribution',['Fusione','Strati di colore','Onde di colore','Distribuzione sulle particelle']);
-  group('Colore per elemento','color-elements',['Colore dei petali','Colore dei filamenti','Colore dei veli','Fasce dell’anello','Nucleo scuro']);
-  order(['Palette','Distribuzione del colore','Colore per elemento','Alone']);
+  order(['Palette','Gradiente','Strati di colore','Onde di colore','Colore dei granelli','Colore dei petali','Colore dei filamenti','Colore dei veli','Fasce dell’anello','Nucleo scuro','Alone']);
  }
  if(tab==='light'){
   const lights=find('Luci'),selected=top().find(d=>/^luce [0-9]+$/i.test(title(d)));
@@ -126,7 +136,7 @@ export function organizeSections(root,tab,state={}){
  }
  if(tab==='motion'){
   const grains=root.querySelector('[data-grain-motion-panel]');
-  nest(grains,['Interpolazione del moto','Orbite','Pulsazione','Casualità del movimento','Tentacoli in movimento','Distorsione','Ritmo e cadenze','Vincoli di distanza e flessione']);
+  nest(grains,['Interpolazione del moto','Orbite','Pulsazione','Casualità del movimento','Correnti organiche','Tentacoli in movimento','Fasci esterni','Distorsione','Ritmo e cadenze','Vincoli di distanza e flessione']);
   group('Movimento della forma','motion-structure',['Posa','Vento','Crescita botanica','Curve toroidali e nodi','Filamenti su superficie','Impulsi sui filamenti','Radici: scorrimento','Radici: crescita','Radici: distribuzione','Reticolo di fibre','Cellule e spine','Movimento dei veli']);
   order(['Tempo del loop','Animazioni','Movimento della forma','Movimento dei granelli','Dinamica','Movimenti pronti']);
  }
@@ -160,7 +170,7 @@ function entryLabel(el){
  return el.getAttribute('aria-label')||el.textContent.trim();
 }
 export function mountControlSearch({getEngine,getMarkup,showTab,revealControl,prepare}){
- const input=document.getElementById('control-search'),results=document.getElementById('control-search-results'),status=document.getElementById('control-search-status');let entries=[];
+ const input=document.getElementById('control-search'),results=document.getElementById('control-search-results'),status=document.getElementById('control-search-status');let entries=[],needsRefresh=true,loadingPanels=null;
  function close(){results.hidden=true;status.textContent='';}
  function refresh(){
   entries=[];
@@ -186,16 +196,24 @@ export function mountControlSearch({getEngine,getMarkup,showTab,revealControl,pr
     const haystack=clean([label,...ancestors,...oldNames,el.dataset.searchAliases||'',tab.label,({structure:'geometria forma',look:'materiale luce aspetto',post:'post processing filtri',interaction:'modulazione interazione'})[tab.group]||'',aliases[tab.id]||''].join(' '));
     const key=recipeKey(el);
     if(key&&recipes.has(key)){recipes.get(key).haystack+=' '+haystack;continue;}
-    const entry={tab:tab.id,label,path:[...(tab.groupLabel===tab.label?[tab.label]:[tab.groupLabel,tab.label]),...ancestors].join(' › '),selector,haystack};
+    const entry={tab:tab.id,label,parameter:el.matches('input,select'),path:[...(tab.groupLabel===tab.label?[tab.label]:[tab.groupLabel,tab.label]),...ancestors].join(' › '),selector,haystack};
     entries.push(entry);if(key)recipes.set(key,entry);
    }
   }
  }
  function search(){
   const words=clean(input.value).split(' ').filter(Boolean);if(!words.length){close();return;}
+  if(needsRefresh){refresh();needsRefresh=false;}
+  if(prepare&&!loadingPanels){
+   loadingPanels=prepare().then(()=>{
+    needsRefresh=true;
+    if(document.activeElement===input&&input.value.trim())search();
+   }).catch(()=>{loadingPanels=null;});
+  }
   const full=words.join(' '),score=entry=>{
    const label=clean(entry.label),tokens=entry.haystack.split(' ');
-   if(label===full)return 100;
+   if(label===full)return entry.tab==='library'?84:100;
+   if(entry.parameter&&words.every(word=>label.split(' ').includes(word)))return 90;
    if(label.startsWith(full))return 70;
    if(words.every(w=>tokens.includes(w)))return 50;
    if(words.every(w=>tokens.some(t=>t.startsWith(w))))return 30;
@@ -211,10 +229,7 @@ export function mountControlSearch({getEngine,getMarkup,showTab,revealControl,pr
     let d=target.closest('details');while(d){d.open=true;d=d.parentElement.closest('details');}const host=target.closest('.param,.field,.check,.color-field')||target;host.classList.add('search-highlight');requestAnimationFrame(()=>{document.getElementById('controls').classList.add('search-reveal');target.focus({preventScroll:true});target.scrollIntoView({block:'center',behavior:'smooth'});});setTimeout(()=>host.classList.remove('search-highlight'),2200);};results.append(b);
   }
  }
- input.addEventListener('focus',()=>{
-  refresh();search();
-  if(prepare)void prepare().then(()=>{if(document.activeElement===input){refresh();search();}});
- });input.addEventListener('input',search);
+ input.addEventListener('focus',()=>{needsRefresh=true;search();});input.addEventListener('input',search);
  document.getElementById('control-search-clear').onclick=()=>{input.value='';close();input.focus();};
  input.addEventListener('keydown',e=>{if(e.key==='Escape'){input.value='';close();}if(e.key==='ArrowDown'){e.preventDefault();results.querySelector('button')?.focus();}if(e.key==='Enter'){e.preventDefault();results.querySelector('button')?.click();}});
  results.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();const buttons=[...results.querySelectorAll('button')],i=buttons.indexOf(document.activeElement),next=e.key==='Home'?0:e.key==='End'?buttons.length-1:Math.max(0,Math.min(buttons.length-1,i+(e.key==='ArrowDown'?1:-1)));buttons[next]?.focus();}if(e.key==='Escape'){input.value='';close();input.focus();}});

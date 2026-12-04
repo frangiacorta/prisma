@@ -22,7 +22,7 @@ try{
  }
  await page.locator('#playground-open').click();
  await page.waitForFunction(()=>window.prismaPlayground?.engine?.decks.B?.frames>0,null,{timeout:150000});
- const shell=page.locator('#playground'),rail=page.getByRole('navigation',{name:'Pannelli Playground'});
+ const shell=page.locator('#playground'),rail=page.getByRole('tablist',{name:'Pannelli Playground'});
  const view=key=>rail.locator('[data-pg-view="'+key+'"]');
  async function shot(name){if(shots){await mkdir(shots,{recursive:true});await page.screenshot({path:path.join(shots,'playground-'+name+'.png')});}}
  const measure=()=>page.locator('.pg-stage').boundingBox();

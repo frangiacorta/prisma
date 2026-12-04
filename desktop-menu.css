@@ -1,0 +1,16 @@
+.desktop-action-menu:popover-open {
+  display:grid; position:fixed; inset:auto; margin:0; z-index:100;
+  min-width:190px; width:max-content; max-width:calc(100vw - 12px);
+  max-height:calc(100vh - 12px); overflow:auto;
+  padding:4px; background:#26292e; border:1px solid #52575d;
+  border-radius:6px; box-shadow:0 6px 24px #0007;
+  color:#f1f2f3; font:13px/1.35 "Segoe UI",sans-serif;
+}
+.desktop-action-menu > button[role=menuitem] {
+  display:flex; gap:18px; align-items:center; justify-content:space-between;
+  width:100%; min-height:30px; padding:5px 9px; color:inherit; font:inherit;
+  border:0; border-radius:3px; background:transparent; text-align:left; cursor:pointer;
+}
+.desktop-action-menu > button[role=menuitem]:is(:focus-visible,:hover) {background:#3a4143;outline:none}
+.desktop-action-menu > button[role=menuitem]:disabled {opacity:.45;cursor:default}
+.desktop-action-menu small {color:#b0b8bf;font:11px/1.2 ui-monospace,Consolas,monospace}

@@ -1,14 +1,16 @@
-import {organizeWorkspace} from './workspace-layout.js?v=d61e3d184513';
-import {mountPresetLibrary} from './preset-library.js?v=d61e3d184513';
-import {newCreation,material} from './creative-model.js?v=d61e3d184513';
-import {addHelp} from './inspector-ui.js?v=d61e3d184513';
-import {META,MOODS} from './model.js?v=d61e3d184513';
-import {automationEditor} from './automation-editor.js?v=d61e3d184513';
-import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=d61e3d184513';
-import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=d61e3d184513';
-import {pathValue} from './panels.js?v=d61e3d184513';
-import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=d61e3d184513';
-import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=d61e3d184513';
+import {organizeWorkspace} from './workspace-layout.js?v=211dc5eb9cd0';
+import {mountPresetLibrary} from './preset-library.js?v=211dc5eb9cd0';
+import {newCreation,material} from './creative-model.js?v=211dc5eb9cd0';
+import {addHelp} from './inspector-ui.js?v=211dc5eb9cd0';
+import {META} from './model.js?v=211dc5eb9cd0';
+import {automationEditor} from './automation-editor.js?v=211dc5eb9cd0';
+import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=211dc5eb9cd0';
+import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=211dc5eb9cd0';
+import {pathValue} from './panels.js?v=211dc5eb9cd0';
+import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=211dc5eb9cd0';
+import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=211dc5eb9cd0';
+import {createParameterShelf} from './inspector-shelf.js?v=211dc5eb9cd0';
+import {installParameterActions} from './inspector-actions.js?v=211dc5eb9cd0';
 const get=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 const put=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
 export function mountWorkflowTools(api){
@@ -16,8 +18,10 @@ export function mountWorkflowTools(api){
  const root=document.getElementById('controls'),head=document.querySelector('.inspector-head');
  const sectionHome=document.querySelector('.inspector-tools'),sectionButtons=[document.getElementById('sections-open'),document.getElementById('sections-close')];
  const presets=document.getElementById('presets'),presetHome=presets.parentElement;let thumbnailObserver=null;const materialThumbs=new Map();document.body.classList.add('unified-library');
- const pinned=get('prisma-pinned-controls',[]),recent=get('prisma-recent-controls',[]);
- let quickControlsOpen=false;
+ const shelf=createParameterShelf({root,getState,getTab:api.getTab,showTab,openTrack:(path,label)=>openEditor({path,label}),revealControl,get,put,getRange:api.controlMeta,
+  setValue:(key,value)=>{remember(undefined,'Modifica parametro fissato');api.setValue(key,value);renderControls();},
+  edit:(change,label)=>{remember(undefined,label);change(getState());api.syncMasterStates();mark();renderControls();}});
+ const parameterActions=installParameterActions({root,getTab:api.getTab,getState,shelf,remember,mark});
  let popup=null,popupRequest=null,popupAdvanced=false,curveEditor=null;
  const savedLevel=get('prisma-control-level','expert');
  let level=['simple','complete','expert'].includes(savedLevel)?savedLevel:'expert',lastAction='Modifica',comparison=null;
@@ -33,7 +37,7 @@ export function mountWorkflowTools(api){
  async function compareAB(){if(!comparison){toast('Prima conserva una versione A.');return;}const current=getSnapshot();compare.body.replaceChildren();compare.d.showModal();const views=document.createElement('div');views.className='comparison-views';compare.body.append(views);for(const [label,snapshot] of [['A · conservata',comparison],['B · attuale',current]]){const card=document.createElement('figure');card.innerHTML='<figcaption>'+label+'</figcaption>';views.append(card);const image=document.createElement('img');image.alt=label;card.append(image);try{const url=await api.thumbnail(snapshot.state,snapshot.phase,snapshot.ratio,()=>!compare.d.open,600);if(!compare.d.open)return;if(url)image.src=url;}catch{image.alt='Anteprima non disponibile';}const b=button('',label.startsWith('A')?'Usa A':'Mantieni B',()=>{if(label.startsWith('A')){remember(undefined,'Ripristina versione A');adopt(structuredClone(snapshot.state),snapshot.name,snapshot);}compare.d.close();});card.append(b);}}
  content.append(button('compare-pin','Conserva versione A',()=>{comparison=getSnapshot();put('prisma-comparison-a',comparison);toast('Versione A conservata nel browser');}),button('compare-open','Confronta A / B',compareAB));comparison=get('prisma-comparison-a',null);const compareActions=document.createElement('span');compareActions.className='compare-actions';compareActions.append(document.getElementById('compare-pin'),document.getElementById('compare-open'));document.querySelector('.random-bar').append(compareActions);document.getElementById('compare-pin').textContent='Conserva A';document.getElementById('compare-open').textContent='A / B';
  const keyboard=dialog('shortcut-dialog','Scorciatoie');keyboard.body.innerHTML='<p>Spazio: riproduci / pausa<br>Ctrl o ⌘ Z: annulla<br>Maiusc + Ctrl o ⌘ Z: ripeti<br>R: variazione casuale<br>V: opzioni di variazione<br>F: schermo intero<br>1–8: schede principali<br>?: questo elenco</p>';
- content.append(button('tips-reset','Mostra i suggerimenti',()=>{put('prisma-context-tips',[]);toast('Suggerimenti riattivati');}),button('shortcuts-open','Scorciatoie',()=>keyboard.d.showModal()));
+ content.append(button('shortcuts-open','Scorciatoie',()=>keyboard.d.showModal()));
  try{localStorage.removeItem('prisma-start-guide-seen');}catch{}
  document.getElementById('reset').textContent='Ricomincia';document.getElementById('random-settings').textContent='Variazione…';
  document.querySelector('#similar-dialog h2')?.replaceChildren(document.createTextNode('Varianti della creazione'));
@@ -46,7 +50,7 @@ export function mountWorkflowTools(api){
  const moodboard=document.querySelector('.moodboard-link');if(moodboard)mobileButtons.push(moodboard);
  const homes=new Map(mobileButtons.map(el=>{const anchor=document.createComment('Toolbar control');el.before(anchor);return [el,anchor];}));
  const moved=document.createElement('div');moved.className='compact-menu-actions';content.prepend(moved);
- const arrange=()=>{tools.open=false;for(const [el,anchor] of homes){if(compact.matches){if(el.id==='play')header.prepend(el);else moved.append(el);}else anchor.after(el);}moved.hidden=!compact.matches;};
+ const arrange=()=>{tools.open=false;for(const [el,anchor] of homes){if(compact.matches){if(el.id==='play')header.prepend(el);else moved.append(el);}else if(el.id==='wallpaper-guide'&&matchMedia('(min-width:901px)').matches&&document.querySelector('.desk-view-guide'))document.querySelector('.desk-view-guide').append(el);else anchor.after(el);}moved.hidden=!compact.matches;};
  arrange();compact.addEventListener('change',arrange);
  requestAnimationFrame(()=>{const el=document.getElementById('playground-open');if(el){const anchor=document.createComment('Playground');el.before(anchor);homes.set(el,anchor);arrange();}});
  function closeEditor(){popupRequest=null;popupAdvanced=false;curveEditor?.dispose();curveEditor=null;popup?.close?.();popup?.remove();popup=null;}
@@ -140,12 +144,6 @@ export function mountWorkflowTools(api){
   activateEditor(path,b.dataset.animationLabel||b.textContent);
  }if(b.dataset.animationGroup!==undefined)openEditor({group:Number(b.dataset.animationGroup)});if(b.dataset.revealOmitted){const item=(root.omittedControls||[]).find(r=>r.key===b.dataset.revealOmitted);if(item)openEditor({key:item.key,expert:item.expert,label:item.label,markup:item.html});}if(b.dataset.openLibrary){closeEditor();showTab('library');root.querySelector(`[data-library-category="${b.dataset.openLibrary}"]`)?.setAttribute('open','');}if(b.id==='library-saved')api.showGallery(true,'saved');});
  root.addEventListener('change',e=>{
-  const key=e.target.dataset.param||e.target.dataset.number;
-  if(key){
-   const title=e.target.closest('.param')?.querySelector('label')?.textContent||key;
-   const entry={tab:api.getTab(),key,title};const index=recent.findIndex(x=>x.key===key);if(index>=0)recent.splice(index,1);
-   recent.unshift(entry);recent.splice(8);put('prisma-recent-controls',recent);refreshQuickControls();
-  }
   if(e.target.id==='add-animation'&&e.target.value){
    const path=e.target.value;openEditor({path});activateEditor(path,'Nuova animazione');
   }
@@ -166,46 +164,18 @@ export function mountWorkflowTools(api){
  const endNumberDrag=e=>{const d=numericDrag;if(!d||e.pointerId!==d.id)return;numericDrag=null;if(d.active){d.input.classList.remove('number-dragging');if(d.input.valueAsNumber!==d.value)d.input.dispatchEvent(new Event('change',{bubbles:true}));}};
  document.addEventListener('pointerup',endNumberDrag);
  document.addEventListener('pointercancel',endNumberDrag);
- const tipSeen=()=>get('prisma-context-tips',[]);
- function showContextTip(e){const target=e.target.closest('[data-animate-open],[data-lock-parameter],#random-settings');if(!target)return;const key=target.id==='random-settings'?'vary':target.dataset.lockParameter?'lock':'animate';if(tipSeen().includes(key))return;put('prisma-context-tips',[...tipSeen(),key]);const text={animate:'Anima questo valore senza cambiare gli altri parametri.',lock:'Conserva questo valore durante Casuale e Varianti.',vary:'Scegli quanto cambiare e quali valori conservare.'}[key];target.title=text;toast(text);}
- document.addEventListener('pointerover',showContextTip);document.addEventListener('focusin',showContextTip);
  document.getElementById('random-settings').addEventListener('click',()=>{const box=document.getElementById('parameter-locks')||document.createElement('details');box.id='parameter-locks';box.innerHTML='<summary>Valori da conservare</summary>';const seen=new Set();for(const [tab] of WORK_TABS.filter(([t])=>t!=='library')){const d=document.createElement('div');d.innerHTML=composePanel(tab,api.rawPanelMarkup,getState());for(const input of d.querySelectorAll('[data-param]')){const key=input.dataset.param;if(seen.has(key))continue;seen.add(key);const label=document.createElement('label');label.className='check';const check=document.createElement('input');check.type='checkbox';check.checked=(getState().controlLocks||[]).includes(key);label.append(check,input.closest('.param').querySelector('label').textContent);check.onchange=()=>{remember(undefined,'Blocco parametro');const keys=new Set(getState().controlLocks||[]);check.checked?keys.add(key):keys.delete(key);getState().controlLocks=[...keys];mark(false);};box.append(label);}}document.querySelector('#random-dialog .dialog-body').append(box);});
  document.addEventListener('pointerdown',e=>{const target=e.target.closest('.param,.check,.field,button');if(target)lastAction=(target.querySelector('label')?.textContent||target.getAttribute('aria-label')||target.textContent||'Modifica').replace(/\s+/g,' ').trim().slice(0,90);},true);
- function refreshQuickControls(){
-  const old=root.querySelector('.quick-controls');if(old){quickControlsOpen=old.open;old.remove();}
-  if(!pinned.length&&!recent.length||api.getTab()==='library')return;
-  const list=document.createElement('details'),summary=document.createElement('summary');
-  list.className='quick-controls';list.open=quickControlsOpen;summary.textContent='Comandi fissati e recenti';list.append(summary);
-  list.ontoggle=()=>{if(list.isConnected)quickControlsOpen=list.open;};
-  for(const entry of [...pinned,...recent.filter(x=>!pinned.some(p=>p.key===x.key))]){
-   const selector='[data-param="'+CSS.escape(entry.key)+'"]';
-   const link=button('',entry.title,()=>{
-    quickControlsOpen=list.open;showTab(entry.tab);
-    const param=root.querySelector(selector);
-    if(!param){revealControl({tab:entry.tab,selector,label:entry.title});return;}
-    for(let d=param.closest('details');d;d=d.parentElement.closest('details'))d.open=true;
-    param.scrollIntoView({block:'center'});param.focus({preventScroll:true});
-   });
-   link.title=pinned.includes(entry)?'Comando fissato':'Comando recente';list.append(link);
-  }
-  root.querySelector('.section-jumps,.inspector-overview')?.after(list);
- }
  function decorate(panel){
   const seed=document.querySelector('.seed');
   if(!seed.closest('[data-seed-editor]'))(document.getElementById('workspace-variants')||document.querySelector('#random-dialog .dialog-body')).append(seed);
   const actions=panel.querySelector('.section-visibility');if(actions)actions.append(...sectionButtons);
-  for(const input of panel.querySelectorAll('input[data-param]')){
-   const key=input.dataset.param,row=input.closest('.param'),line=row.querySelector('.param-line'),locked=(getState().controlLocks||[]).includes(key);
-   const b=button('',locked?'Bloccato':'Blocca',()=>{remember(undefined,'Blocco del parametro');const keys=new Set(getState().controlLocks||[]);keys.has(key)?keys.delete(key):keys.add(key);getState().controlLocks=[...keys];mark(false);renderControls();});b.textContent=locked?'Bloccato':'Blocca';b.className='parameter-lock';b.dataset.lockParameter=key;b.setAttribute('aria-pressed',String(locked));b.title='Conserva questo valore durante la variazione casuale';line.append(b);
-   const title=row.querySelector('label')?.textContent||key,entry={tab:api.getTab(),key,title};
-   const pin=button('','◇',()=>{const index=pinned.findIndex(x=>x.key===key);if(index>=0)pinned.splice(index,1);else pinned.push(entry);put('prisma-pinned-controls',pinned);pin.setAttribute('aria-pressed',String(index<0));refreshQuickControls();});
-   pin.className='pin-control';pin.setAttribute('aria-label','Fissa '+title);pin.setAttribute('aria-pressed',String(pinned.some(x=>x.key===key)));line.append(pin);
-   input.addEventListener('dblclick',()=>row.querySelector('.parameter-reset:not([disabled])')?.click());
-  }
-  refreshQuickControls();
+  const overview=panel.querySelector('.inspector-overview');
+  if(overview){shelf.attach(overview);panel.refreshParameterShelf=shelf.refresh;}
+  parameterActions.decorate();
   if(api.getTab()==='library'){
    panel.querySelector('#complete-presets-slot')?.append(presets);
-   thumbnailObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const card=entry.target;thumbnailObserver?.unobserve(card);const id=(card.dataset.material!==undefined?'material:':'palette:')+(card.dataset.material??card.dataset.mood);const img=document.createElement('img');img.className='library-thumb';img.alt='';card.prepend(img);if(materialThumbs.has(id)){img.src=materialThumbs.get(id);continue;}const state=newCreation();if(card.dataset.material!==undefined)material(state,Number(card.dataset.material));else state.palette=[...MOODS[Number(card.dataset.mood)].colors];api.thumbnail(state,0,1,()=>!card.isConnected).then(url=>{if(url&&card.isConnected){materialThumbs.set(id,url);img.src=url;}else img.remove();}).catch(()=>img.remove());}},{root:panel});for(const card of panel.querySelectorAll('button[data-material],button[data-mood]'))thumbnailObserver.observe(card);
+   thumbnailObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const card=entry.target;thumbnailObserver?.unobserve(card);const id=card.dataset.material;const img=document.createElement('img');img.className='library-thumb';img.alt='';card.prepend(img);if(materialThumbs.has(id)){img.src=materialThumbs.get(id);continue;}const state=newCreation();material(state,Number(id));api.thumbnail(state,0,1,()=>!card.isConnected).then(url=>{if(url&&card.isConnected){materialThumbs.set(id,url);img.src=url;}else img.remove();}).catch(()=>img.remove());}},{root:panel});for(const card of panel.querySelectorAll('button[data-material]'))thumbnailObserver.observe(card);
    mountPresetLibrary(panel,WORK_TABS);
   }
 
@@ -213,7 +183,7 @@ export function mountWorkflowTools(api){
    const target=panel.querySelector('[data-color=background]');if(target){const pipette=button('background-eyedropper','Preleva colore dallo schermo',async()=>{if(!window.EyeDropper){toast('La pipetta non è disponibile in questo browser. Usa il selettore colore.');return;}try{const result=await new EyeDropper().open();remember(undefined,'Colore prelevato');getState().background=result.sRGBHex;mark();renderControls();}catch{}});target.closest('.color-field').after(pipette);}
   }
  }
- function beforeRender(){sectionHome.append(...sectionButtons);if(popup){curveEditor?.dispose();curveEditor=null;if(popup.tagName==='DIALOG'&&!popup.open)popupRequest=null;popup.remove();popup=null;}thumbnailObserver?.disconnect();thumbnailObserver=null;if(presets.isConnected)presetHome.append(presets);}
+ function beforeRender(){root.refreshParameterShelf=null;sectionHome.append(...sectionButtons);if(popup){curveEditor?.dispose();curveEditor=null;if(popup.tagName==='DIALOG'&&!popup.open)popupRequest=null;popup.remove();popup=null;}thumbnailObserver?.disconnect();thumbnailObserver=null;if(presets.isConnected)presetHome.append(presets);}
  function afterRender(){if(popupRequest)openEditor(popupRequest);}
  return {beforeRender,afterRender,get editingTrack(){return popupRequest?.path;},openTrack:(path,label)=>openEditor({path,label}),syncPlayhead:()=>curveEditor?.playhead(),revealControl,closeEditor,get level(){return level;},get lastAction(){return lastAction;},get lockedKeys(){return getState().controlLocks||[];},decorate,dirty:()=>{status.textContent='Salvataggio…';},saved:()=>{status.textContent='Sessione salvata in questo browser';},saveFailed:()=>{status.textContent='Salvataggio locale non riuscito · esporta un preset';},refreshStatus:()=>{status.textContent='Sessione locale · preset salvati in I miei preset';}};
 }

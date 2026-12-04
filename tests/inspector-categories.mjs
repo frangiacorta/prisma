@@ -69,8 +69,8 @@ try{
   assert(r.negativeEditor,r.project+' uses the automation editor for imprint negative');
   assert.match(r.paths.structWeaveCradle,/^shape\/Fibre e ramificazioni\/Reticolo di fibre/);
   if(r.project!=='legacy veil'){
-   assert.deepEqual(r.headings.shape,['Forma di base','Rappresentazione','Deformazioni e ritagli','Strutture','Fibre e ramificazioni']);
-   assert.match(r.paths.pSize,/^shape\/Rappresentazione\/Granelli$/);
+   assert.deepEqual(r.headings.shape,['Forma di base','Granelli, connessioni e scie','Deformazioni e ritagli','Strutture','Fibre e ramificazioni']);
+   assert.match(r.paths.pSize,/^shape\/Granelli, connessioni e scie\/Granelli$/);
    assert.match(r.paths.pAttract,/^fields\/Poli del campo$/);
    assert.match(r.paths.pTravel,/^motion\/Movimento dei granelli\/Orbite$/);
   }

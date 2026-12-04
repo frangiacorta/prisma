@@ -1,9 +1,10 @@
-import {organizeSections} from './inspector-navigation.js?v=d61e3d184513';
-import {BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth} from './botanical-model.js?v=d61e3d184513';
-import {VEIL_GROUPS} from './veil-model.js?v=d61e3d184513';
-import {clockStatus} from './animation-clock.js?v=d61e3d184513';
-import {hasMotionPoints} from './motion-keyframes.js?v=d61e3d184513';
-import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=d61e3d184513';
+import {paletteCollectionMarkup} from './palette-workbench.js?v=211dc5eb9cd0';
+import {organizeSections} from './inspector-navigation.js?v=211dc5eb9cd0';
+import {BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth} from './botanical-model.js?v=211dc5eb9cd0';
+import {VEIL_GROUPS} from './veil-model.js?v=211dc5eb9cd0';
+import {clockStatus} from './animation-clock.js?v=211dc5eb9cd0';
+import {hasMotionPoints} from './motion-keyframes.js?v=211dc5eb9cd0';
+import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=211dc5eb9cd0';
 export const WORK_TABS=[['shape','Forma'],['material','Materiale'],['color','Colori'],['light','Luci'],['background','Scena'],['photo','Filtri'],['motion','Movimento'],['library','Preset']];
 const html=s=>{const d=document.createElement('div');d.innerHTML=s;return d;};
 const section=(title,id)=>{const d=document.createElement('details');d.className='control-details';if(id)d.id=id;const h=document.createElement('summary');h.textContent=title;d.append(h);return d;};
@@ -11,7 +12,6 @@ const exampleSelector='#load-bloom-example,[data-sculpt],[data-material],#materi
 const transforms=['scale','positionX','positionY','rotateX','rotateY','rotateZ','stretchX','stretchY','stretchZ'];
 const rowFor=e=>e.closest('.control-with-help')||e.closest('.param,.field,.check,.color-field')||e;
 export function stripEmpty(root){for(const d of [...root.querySelectorAll('details')].reverse())if(!d.querySelector('input,select,button:not(.parameter-info):not([data-help-text]),details,output')&&!d.querySelector('canvas,video'))d.remove();}
-const isParticle=s=>s.engine==='particles'||s.pLiving>0;
 const labelFor=(key,fallback)=>CONTROL_NAMES[key]||fallback||key;
 const botanicalTrackGroup=new Map(Object.entries(BOTANICAL_MOTION_GROUPS).flatMap(([name,keys])=>keys.map(key=>[key,name])));
 function listMotionTracks(list,tracks,state){
@@ -119,6 +119,7 @@ export function composePanel(id,getRaw,state){
  if(id==='library'){
   const root=html('<button type="button" id="library-saved" class="outline full">I miei preset</button><details class="control-details" open data-default-open="true" data-library-category="reference"><summary>Dalla moodboard <span class="reference-total"></span></summary><div id="library-reference-grid"></div></details><details class="control-details" data-library-category="complete"><summary>Scene di base</summary><div id="complete-presets-slot"></div></details>');
   const seen=new Set();for(const [tab,label]of WORK_TABS.filter(([t])=>t!=='library')){const source=baseMarkup(tab,raw,state),group=section(label),subgroups=new Map();group.dataset.libraryCategory=tab;
+   if(tab==='color'){group.querySelector('summary').textContent='Preset di colore';group.insertAdjacentHTML('beforeend',paletteCollectionMarkup());root.append(group);continue;}
    for(const e of [...source.querySelectorAll(exampleSelector)]){const key=recipeKey(e)||e.id;if(seen.has(key))continue;seen.add(key);if(e.id==='material-picker'){for(const o of e.options)if(o.value!==''){const b=document.createElement('button');b.type='button';b.className='outline library-card';b.dataset.material=o.value;b.textContent=o.textContent;group.append(b);}continue;}const title=e.closest('details')?.querySelector(':scope > summary')?.textContent||label;let target=subgroups.get(title);if(!target){target=section(title);target.dataset.librarySubgroup=title;subgroups.set(title,target);group.append(target);}target.append(e.matches('select')?rowFor(e):e);}
    const cards=[...group.querySelectorAll(':scope > [data-material],:scope > [data-mood]')];if(cards.length){const grid=document.createElement('div');grid.className='library-card-grid';cards[0].before(grid);for(const c of cards)c.classList.add('library-card');grid.append(...cards);}if(group.querySelector('button,select'))root.append(group);
   }return root.innerHTML;
@@ -136,12 +137,11 @@ export function composePanel(id,getRaw,state){
  // The editor is created on demand; no animation form is hidden in the panel DOM.
  for(const e of [...root.querySelectorAll('[data-path-check$=".enabled"]')]){const path=e.dataset.pathCheck.replace(/\.enabled$/,'');if(!/\.(orbit|pulse)$/.test(path))continue;const d=e.closest('details'),b=document.createElement('button');b.type='button';b.className='animation-link';b.dataset.animatePath=path;b.textContent=d.querySelector('summary').textContent;d.replaceWith(b);}
  nameControls(root);if(id==='shape'){const first=root.querySelector(':scope > details');if(first)first.dataset.defaultOpen='true';}
- if(id==='material'&&isParticle(state))for(const d of root.querySelectorAll('details')){const h=d.querySelector(':scope > summary');if(h?.textContent==='Riflessi delle fibre')h.textContent='Fibre · riflessi';}
  addAnimationLinks(root,tracks,state);
  stripEmpty(root);organizeSections(root,id,state);return root.innerHTML;
 }
 export function refinePanel(root,level='simple',{state={},baseline={},tab='shape'}={}){
- root.dataset.level=level;root.omittedControls=[];const essential=essentialKeys(isParticle(state)?'particles':'solid',tab);
+ root.dataset.level=level;root.omittedControls=[];const essential=essentialKeys(tab);
  if(tab==='shape'&&hasBotanicalGrowth(state)){essential.add('botAttach');essential.add('roundness');essential.add('edge');}
  if(['body','audio','fields','library'].includes(tab))return;
  for(const e of [...root.querySelectorAll('input[data-param],input[data-path]')]){
@@ -153,7 +153,7 @@ export function refinePanel(root,level='simple',{state={},baseline={},tab='shape
  // Detail levels choose parameters, never remove precision or help from a visible one.
  if(level==='simple'){
   for(const e of [...root.querySelectorAll('input[data-check],select')]){const key=e.dataset.check||e.dataset.particleSelect||e.dataset.finishSelect||e.id;if(!(e.matches('select')?ESSENTIAL_FIELDS.has(key)||key==='add-animation':ESSENTIAL_FLAGS.has(key)))rowFor(e).remove();}
-  for(const e of [...root.querySelectorAll('button')])if(!e.matches(ESSENTIAL_BUTTONS+',.parameter-info,[data-help-text],[data-color-move],[data-color-remove]')&&!e.closest('.base-form-grid,.light-list,.finish-order'))e.remove();
+  for(const e of [...root.querySelectorAll('button')])if(!e.matches(ESSENTIAL_BUTTONS+',.parameter-info,[data-help-text],[data-color-move],[data-color-remove]')&&!e.closest('.base-form-grid,.light-list,.finish-order,.palette-workbench'))e.remove();
  }
  if(level==='simple')for(const layer of root.querySelectorAll('[data-particle-layer]'))for(const d of [...layer.querySelectorAll('details')].reverse()){d.querySelector(':scope > summary')?.remove();for(const p of d.querySelectorAll(':scope > .help'))p.remove();d.replaceWith(...d.childNodes);}
  if(level==='simple')for(const [i,keys]of [['pOpening','pFill','pThickness','pOrganic'],['pCount','pSize','pSprite','pOpacity'],['pLinks','pLinkNodes','pLinkWidth','pLinkReach'],['pTrailLength','pTrailWidth','pTrailCount'],['pSkin','pFoldDepth','pPores']].entries()){const layer=root.querySelector('[data-particle-layer="'+i+'"]');if(!layer)continue;let anchor=layer.querySelector('summary');for(const key of keys){const input=layer.querySelector('[data-param="'+key+'"],[data-particle-select="'+key+'"]');if(input){const row=rowFor(input);anchor.after(row);anchor=row;}}}

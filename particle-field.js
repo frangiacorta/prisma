@@ -1,9 +1,9 @@
-import {bodySampleGLSL} from './body-samples.js?v=d61e3d184513';
-import {DYNAMICS_GLSL} from './dynamics.js?v=d61e3d184513';
+import {bodySampleGLSL} from './body-samples.js?v=211dc5eb9cd0';
+import {DYNAMICS_GLSL} from './dynamics.js?v=211dc5eb9cd0';
 // Analytic periodic fields, not an accumulating particle simulation: any frame is seekable.
-import {guideGLSL} from './particle-path-field.js?v=d61e3d184513';
-import {forceBarrierGLSL} from './particle-forces.js?v=d61e3d184513';
-import {geometryOperatorsGLSL} from './geometry-operators.js?v=d61e3d184513';
+import {guideGLSL} from './particle-path-field.js?v=211dc5eb9cd0';
+import {forceBarrierGLSL} from './particle-forces.js?v=211dc5eb9cd0';
+import {geometryOperatorsGLSL} from './geometry-operators.js?v=211dc5eb9cd0';
 export const grainSizingGLSL=`
 uniform vec2 uNodeStyle,uLargeGrains,uGrainDistribution;
 float grainDiameter(vec4 seed,int index){
@@ -131,7 +131,36 @@ vec3 shape(vec4 r,float t,float family){
 }
 // Shape families share the same continuous sphere/ring kernel. Evaluate it once.
 vec3 cloudRestPoint(vec4 r){return shape(r,0.,uShape.x);}
-vec3 restPoint(vec4 r){return uStudioBody.x>0.?studioRestPoint(r):cloudRestPoint(r);}
+uniform vec4 uBodyPlacement; // local spacing, group spacing, grid divisions, cell blend
+vec3 placementCell(vec3 p,float count,out vec3 index,out vec3 span){
+ vec3 size=max(uStudioMax-uStudioMin,vec3(.001));
+ span=size/count;
+ index=floor(clamp((p-uStudioMin)/size,0.,.999999)*count);
+ return uStudioMin+(index+.5)*span;
+}
+vec3 bodyPlacedPoint(vec4 r){
+ vec3 p=studioRestPoint(r);
+ if(p.z< -100.)return p;
+ vec3 original=p,index,span;
+ if(abs(uBodyPlacement.x-1.)+abs(uBodyPlacement.y-1.)>.00001){
+  vec3 center=placementCell(p,max(2.,uBodyPlacement.z),index,span);
+  vec3 origin=.5*(uStudioMin+uStudioMax);
+  p=origin+(center-origin)*uBodyPlacement.y+(p-center)*uBodyPlacement.x;
+ }
+ if(uBodyPlacement.w>0.){
+  vec3 center=placementCell(original,max(2.,uCloudCells.y),index,span);
+  float seed=cellIdentity(index);
+  center+=span*uCloudCells.w*.48*(fract(seed*vec3(3.43,7.37,11.31))-.5);
+  // The sites follow occupied regions of the sampled shape, even when its
+  // surface is cut, hollow or disconnected. No sphere is substituted here.
+  vec3 random=fract(r.xyz*vec3(79.13,53.79,31.71)+r.w*vec3(17.39,83.17,41.73));
+  float z=1.-2.*random.x,angle=TAU*random.y,circle=sqrt(max(0.,1.-z*z));
+  vec3 profile=cellProfile(vec3(circle*cos(angle),z,circle*sin(angle)),seed)*uCloudCells.z*pow(random.z,1./3.);
+  p+=(center+profile-original)*uBodyPlacement.w;
+ }
+ return p;
+}
+vec3 restPoint(vec4 r){return uStudioBody.x>0.?bodyPlacedPoint(r):cloudRestPoint(r);}
 // Repulsive volumes have priority over positive routes. Final depth escape
 // resolves intersections between point spheres and path tubes without undoing either.
 vec3 sceneBarriers(vec3 p,vec4 r,float phase){
@@ -336,7 +365,7 @@ vec3 scenePointOffset(vec3 p){
 vec3 positionUnconstrained(vec4 r,float phase){
  vec3 p;
  if(uStudioBody.x>0.){
-  vec3 anchor=studioRestPoint(r);
+  vec3 anchor=bodyPlacedPoint(r);
   if(anchor.z< -100.)return anchor;
   if(uStudioBody.y>0.){
    vec3 rest=cloudRestPoint(r);
@@ -402,6 +431,13 @@ vec3 constrainedDynamics(vec3 p,vec4 r,float phase){
 vec3 position(vec4 r,float phase){return constrainedDynamics(positionUnconstrained(r,phase),r,phase);}
 vec4 project(vec3 p){float depth=max(2.,7.5-p.z);float fit=min(uResolution.x,uResolution.y);vec2 scale=mix(vec2(uResolution.y/uResolution.x,1.)*2.6/depth,vec2(fit)/uResolution*(2./3.4),uStudioPerspective);return vec4(p.xy*scale,(depth-3.)/12.,1.);}
 float cellLightFactor(vec4 r){
+ if(uStudioBody.x>0.&&uBodyPlacement.w>0.&&abs(uCellDetail.z)>.00001){
+  vec3 index,span,center=placementCell(studioRestPoint(r),max(2.,uCloudCells.y),index,span);
+  vec3 middle=.5*(uStudioMin+uStudioMax);
+  vec2 size=max(.5*(uStudioMax-uStudioMin).xy,vec2(.001));
+  float position=dot((center.xy-middle.xy)/size,vec2(cos(uGradient.x),sin(uGradient.x)));
+  return exp2(2.5*clamp(position,-1.,1.)*uCellDetail.z*uBodyPlacement.w);
+ }
  if(uCloudCells.x<=0.||abs(uCellDetail.z)<.00001)return 1.;
  vec3 index=floor(r.xyz*uCloudCells.y);
  vec3 center=shapeBase(vec4(cellAnchor(index,cellIdentity(index)),.5),0.,uShape.x);

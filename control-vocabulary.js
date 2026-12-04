@@ -1,4 +1,4 @@
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=d61e3d184513';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=211dc5eb9cd0';
 
 // Public wording and search aliases share one source. State/preset keys stay stable.
 export const FIBER_TARGETS={all:'Tutta la superficie',nodes:'Solo noduli'};
@@ -110,30 +110,85 @@ const basicBotanical=[
  'structWeaveReach','stemRadius'
 ];
 export const ESSENTIALS={
- solid:{
-  shape:{botanical:basicBotanical,veils:['veilAmount','pVeilStyle','pVeilLayers'],base:['volume','deform'],profile:['twist','hole','cut'],shell:['structShell','structThickness'],fibre:['structWeaveCradle','structWeaveNodes','structWeaveMembrane','structWeaveCupSize','structFibres','structWeft'],layers:['structRadial','structLayers'],folds:['structCurl','structFold'],appendices:['petalAmount','petalLength','petalOpen'],filaments:['filLength','filWidth','filTaper','filVariation','filCurl','filCurlTurns','filFrizz'],curves:['loopAmount','loopRadius'],fractals:['fractalAmount','fractalPower','fractalLevels','fractalFold','fractalDetail'],cells:['cellMorph','cellBubbles','cellSize','cellSpines','cellSpineLength']},
-  material:{surface:['metal','roughness','gloss','fiberPile','fiberLength'],glass:['transparency','refraction'],film:['iridescence','filmThickness'],relief:['textureDepth','textureScale'],growth:['growthAmount','growthScale'],emission:['emission'],nacre:['cellPearl','cellFilm','cellColorSpread']},
-  color:{flowers:['botPetalTintAmount','botPetalOpacity','botPetalColorVariation'],filaments:['filTintAmount','filOpacity','filColorScatter'],core:['structCoreDark','structCoreRadius'],gradient:['gradientAngle','gradientScale'],layers:['colorLayers'],waves:['colorWaveAmount'],glow:['glow']},
-  light:{environment:['environmentPower','lightWrap','pSelfShadow','structWeaveCupLight'],source:['power','size'],motion:['environmentCycles']},
-  background:{frame:['scale','positionX','positionY','rotateY'],tone:['exposure','saturation','contrast'],shadow:['grounding']},
-  photo:{palette:['finishPaletteMap','finishPaletteScale','finishPaletteOffset','finishPaletteBlur'],feedback:['finishFeedbackMix','finishFeedbackMemory','finishFeedbackZoom','finishFeedbackAngle','finishFeedbackInk','finishFeedbackLumen','finishFeedbackThreshold','finishPrintLife','finishPrintOverlap','finishPrintSoftness','finishPrintNegative'],scan:['finishScanMix','finishScanSpacing','finishScanDepth','finishScanSmooth','finishScanWidth','finishScanCycles'],warp:['finishWarpMix'],glass:['finishGlassMix'],glyph:['finishGlyphMix','finishGlyphCell'],edge:['finishEdgeMix'],glitch:['finishGlitchMix','finishGlitchAmount','finishGlitchBand','finishGlitchWidth','finishGlitchAngle','finishGlitchDirectionRandom','finishGlitchCross','finishGlitchSizeRandom','finishGlitchCycles','finishGlitchFlashMs','finishGlitchDuty'],mosaic:['finishMosaicMix','finishCellX','finishCellY'],rgb:['finishRgbMix']},
-  motion:{wind:['filWind'],time:['duration','speed','motion'],dynamics:['dynAmount','dynStiffness','dynDamping','dynGravity','dynWind','dynPin','dynFloor','dynFloorY','dynObstacle','dynObstacleX','dynObstacleY','dynObstacleZ','dynObstacleSize']}
+ shape:{
+  botanical:basicBotanical,
+  veils:['veilAmount','pVeilStyle','pVeilLayers'],
+  base:['volume','deform'],
+  profile:['twist','hole','cut'],
+  shell:['structShell','structThickness'],
+  fibre:['structWeaveCradle','structWeaveNodes','structWeaveMembrane','structWeaveCupSize','structFibres','structWeft'],
+  layers:['structRadial','structLayers'],
+  folds:['structCurl','structFold'],
+  appendices:['petalAmount','petalLength','petalOpen'],
+  filaments:['filLength','filWidth','filTaper','filVariation','filCurl','filCurlTurns','filFrizz'],
+  curves:['loopAmount','loopRadius'],
+  fractals:['fractalAmount','fractalPower','fractalLevels','fractalFold','fractalDetail'],
+  cells:['cellMorph','cellBubbles','cellSize','cellSpines','cellSpineLength'],
+  core:['pCloudCore','pCloudHalo','pCloudRadius','pCellAmount','pCellDensity','pCellSize','pCellAspect','pCellRelief','pCellVariation','pOpening','pFill','pThickness','pOrganic'],
+  grains:['pSizeRatio','pNodeRatio','pLargeCount','pSizeVar','pCount','pSize','pOpacity','pGrainSpacing','pGroupSpacing','pDistributionCells'],
+  links:['pLinks','pLinkNodes','pLinkWidth','pLinkReach','pLinkNeighbors','pLinkMinReach','pLinkSurface','pLinkTurns'],
+  trails:['pTrailLength','pTrailWidth','pTrailCount'],
+  skin:['pSkin','pSkinScale','pSkinThickness','pSkinFollow','pFoldDepth','pPores']
  },
- particles:{
-  shape:{core:['pCloudCore','pCloudHalo','pCloudRadius','pCellAmount','pCellDensity','pCellSize','pCellAspect','pCellRelief','pCellVariation','pOpening','pFill','pThickness','pOrganic'],grains:['pSizeRatio','pNodeRatio','pLargeCount','pSizeVar','pCount','pSize','pOpacity','pGrainSpacing','pGroupSpacing','pDistributionCells'],links:['pLinks','pLinkNodes','pLinkWidth','pLinkReach','pLinkNeighbors','pLinkMinReach','pLinkSurface','pLinkTurns'],trails:['pTrailLength','pTrailWidth','pTrailCount'],skin:['pSkin','pSkinScale','pSkinThickness','pSkinFollow','pFoldDepth','pPores']},
-  material:{surface:['metal','roughness','gloss'],trails:['pFiberSheen','pFiberSpread'],nacre:['cellPearl','cellFilm','cellColorSpread'],film:['pFilm','filmThickness'],opacity:['transparency','refraction','emission']},
-  color:{core:['structCoreDark','structCoreRadius'],gradient:['gradientAngle','gradientScale'],particles:['pColorScatter'],layers:['colorLayers','colorLayerScale','colorLayerShift','colorLayerMix'],glow:['glow']},
-  light:{environment:['environmentPower'],source:['power','size'],particles:['pLighting','pCellLight']},
-  background:{frame:['scale','positionX','positionY','rotateY'],tone:['exposure','saturation','contrast'],shadow:['pShadow','pShadowHeight','pShadowSoftness','pSelfShadow','pVolumeShadow','pCaustic']},
-  photo:{palette:['finishPaletteMap','finishPaletteScale','finishPaletteOffset','finishPaletteBlur'],feedback:['finishFeedbackMix','finishFeedbackMemory','finishFeedbackZoom','finishFeedbackAngle','finishFeedbackInk','finishFeedbackLumen','finishFeedbackThreshold','finishPrintLife','finishPrintOverlap','finishPrintSoftness','finishPrintNegative'],scan:['finishScanMix','finishScanSpacing','finishScanDepth','finishScanSmooth','finishScanWidth','finishScanCycles'],mosaic:['finishMosaicMix','finishCellX'],glitch:['finishGlitchMix','finishGlitchAmount','finishGlitchBand','finishGlitchWidth','finishGlitchAngle','finishGlitchDirectionRandom','finishGlitchCross','finishGlitchSizeRandom','finishGlitchCycles','finishGlitchFlashMs','finishGlitchDuty'],glyph:['finishGlyphMix','finishGlyphCell'],glass:['finishGlassMix'],warp:['finishWarpMix'],rgb:['finishRgbMix'],edge:['finishEdgeMix']},
-  motion:{time:['duration','speed','pCycles'],dynamics:['dynAmount','dynStiffness','dynDamping','dynGravity','dynWind','dynPin','dynFloor','dynFloorY','dynObstacle','dynObstacleX','dynObstacleY','dynObstacleZ','dynObstacleSize']}
- }
+ material:{
+  surface:['metal','roughness','gloss','fiberPile','fiberLength'],
+  glass:['transparency','refraction'],
+  film:['iridescence','filmThickness','pFilm'],
+  relief:['textureDepth','textureScale'],
+  growth:['growthAmount','growthScale'],
+  emission:['emission'],
+  nacre:['cellPearl','cellFilm','cellColorSpread'],
+  trails:['pFiberSheen','pFiberSpread'],
+  opacity:['transparency','refraction','emission']
+ },
+ color:{
+  flowers:['botPetalTintAmount','botPetalOpacity','botPetalColorVariation'],
+  filaments:['filTintAmount','filOpacity','filColorScatter'],
+  core:['structCoreDark','structCoreRadius'],
+  gradient:['gradientAngle','gradientScale'],
+  layers:['colorLayers','colorLayerScale','colorLayerShift','colorLayerMix'],
+  waves:['colorWaveAmount'],
+  glow:['glow'],
+  particles:['pColorScatter']
+ },
+ light:{
+  environment:['environmentPower','lightWrap','pSelfShadow','structWeaveCupLight'],
+  source:['power','size'],
+  motion:['environmentCycles'],
+  particles:['pLighting','pCellLight']
+ },
+ background:{
+  frame:['scale','positionX','positionY','rotateY'],
+  tone:['exposure','saturation','contrast'],
+  shadow:['grounding','pShadow','pShadowHeight','pShadowSoftness','pSelfShadow','pVolumeShadow','pCaustic']
+ },
+ photo:{
+  palette:['finishPaletteMap','finishPaletteScale','finishPaletteOffset','finishPaletteBlur'],
+  feedback:['finishFeedbackMix','finishFeedbackMemory','finishFeedbackZoom','finishFeedbackAngle','finishFeedbackInk','finishFeedbackLumen','finishFeedbackThreshold','finishPrintLife','finishPrintOverlap','finishPrintSoftness','finishPrintNegative'],
+  scan:['finishScanMix','finishScanSpacing','finishScanDepth','finishScanSmooth','finishScanWidth','finishScanCycles'],
+  warp:['finishWarpMix'],
+  glass:['finishGlassMix'],
+  glyph:['finishGlyphMix','finishGlyphCell'],
+  edge:['finishEdgeMix'],
+  glitch:['finishGlitchMix','finishGlitchAmount','finishGlitchBand','finishGlitchWidth','finishGlitchAngle','finishGlitchDirectionRandom','finishGlitchCross','finishGlitchSizeRandom','finishGlitchCycles','finishGlitchFlashMs','finishGlitchDuty'],
+  mosaic:['finishMosaicMix','finishCellX','finishCellY'],
+  rgb:['finishRgbMix']
+ },
+ motion:{
+  currents:['pOrganic','pWarp','pOuter','pReach','pTentacle','pTravel','pVortex','pReentry'],
+  wind:['filWind'],
+  time:['duration','speed','motion','pCycles'],
+  dynamics:['dynAmount','dynStiffness','dynDamping','dynGravity','dynWind','dynPin','dynFloor','dynFloorY','dynObstacle','dynObstacleX','dynObstacleY','dynObstacleZ','dynObstacleSize']
+ },
 };
 export const EXPERT_KEYS=new Set(['seed','textureSeed','growthSeed','growthFeed','growthKill','growthDiffusion','growthAge','pMotionSeed','finishWarpSeed','finishGlyphSeed','finishGlitchSeed','petalCollision','petalSphereCollision','petalContactPasses','petalContactGap','petalContactDamping','petalContactFriction','pTrailQuality']);
 export const ESSENTIAL_FLAGS=new Set(['finishPalette','animateRotation','animateShape','animateColor','animateLight','keepMotionSpeed','finishGlitchFlash','perfectLoop','thinShellMode','environmentRotate','finishScan','finishScanOnly','finishScanSource','finishScanAnimate','finishEnabled','finishWarp','finishGlass','finishFeedback','finishPrintOnly','finishGlyph','finishEdge','finishGlitch','finishGlitchAnimate','finishMosaic','finishRgb']);
 export const ESSENTIAL_FIELDS=new Set(['fiber-target','dynObstacle','bg-mode','environment','glyph-characters','pSprite','pColorMode','pDirection','pShadowLight','finishGlitchShape']);
 export const ESSENTIAL_BUTTONS='[data-edit-scene-seed],#finish-palette-add,#finish-palette-copy,#reset-palette-map,[data-finish-palette-move],[data-finish-palette-remove],#finish-save-preset,#finish-load-preset,#finish-brush-edit,#finish-brush-clear,[data-uniform-grains],[data-dynamics-reset],[data-base-form],[data-fractal-formula],#particle-sphere,#add-color,[data-remove-color],#add-light,[data-light-select],#show-lights,[data-remove-light],[data-animate-open],[data-animate-path],[data-animation-group],[data-parameter-jump],[data-open-library],[data-motion-preset],[data-jump-tab],#add-animation';
-export function essentialKeys(engine,tab){
- return new Set(['sceneGrains','grainDispersal',...['solid','particles'].flatMap(e=>Object.values(ESSENTIALS[e]?.[tab]||{}).flat())]);
+export function essentialKeys(tab,legacyTab){
+ // Older integrations supplied a renderer name first. Both forms resolve
+ // against the same category map.
+ tab=legacyTab??tab;
+ return new Set(['sceneGrains','grainDispersal',...Object.values(ESSENTIALS[tab]||{}).flat()]);
 }
 

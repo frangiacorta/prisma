@@ -1,6 +1,6 @@
-import {sphereOverlay} from './force-sphere-overlay.js?v=d61e3d184513';
-import {supportsManualFields as usesParticleSurface} from './living-composition.js?v=d61e3d184513';
-import {MAX_FORCE_POINTS,FORCE_META,addForcePoint,screenToForce,forceToScreen,forcePanel} from './particle-forces.js?v=d61e3d184513';
+import {sphereOverlay} from './force-sphere-overlay.js?v=211dc5eb9cd0';
+import {supportsManualFields as usesParticleSurface} from './living-composition.js?v=211dc5eb9cd0';
+import {MAX_FORCE_POINTS,FORCE_META,addForcePoint,screenToForce,forceToScreen,forcePanel} from './particle-forces.js?v=211dc5eb9cd0';
 
 
 
@@ -67,7 +67,7 @@ export function mountParticleForces({canvas,board,getState,getMode,setMode,remem
 
  },true);
 
- overlay.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-force-id]');if(!el||drag)return;e.preventDefault();e.stopPropagation();const p=(getState().forcePoints||[]).find(p=>p.id===+el.dataset.forceId);remember();start(e,p,el);});
+ overlay.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-force-id]');if(!el||drag||e.button!==0)return;e.preventDefault();e.stopPropagation();const p=(getState().forcePoints||[]).find(p=>p.id===+el.dataset.forceId);remember();start(e,p,el);});
 
  function move(e){if(!drag||drag.pointerId!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();const p=current();if(!p)return;const q=pointer(e);
 

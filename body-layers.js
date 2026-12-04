@@ -1,9 +1,9 @@
-import {FIGURE_SCALE} from './base-forms.js?v=d61e3d184513';
-import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META} from './structure-model.js?v=d61e3d184513';
-import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META} from './cellular-form.js?v=d61e3d184513';
-import {FRACTAL_DEFAULTS,FRACTAL_META} from './fractal-form.js?v=d61e3d184513';
-import {PARTICLE_DEFAULTS,PARTICLE_META} from './particle-model.js?v=d61e3d184513';
-import {hasMotionPoints,normalizeMotionPoints} from './motion-keyframes.js?v=d61e3d184513';
+import {FIGURE_SCALE} from './base-forms.js?v=211dc5eb9cd0';
+import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META} from './structure-model.js?v=211dc5eb9cd0';
+import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META} from './cellular-form.js?v=211dc5eb9cd0';
+import {FRACTAL_DEFAULTS,FRACTAL_META} from './fractal-form.js?v=211dc5eb9cd0';
+import {PARTICLE_DEFAULTS,PARTICLE_META} from './particle-model.js?v=211dc5eb9cd0';
+import {hasMotionPoints,normalizeMotionPoints} from './motion-keyframes.js?v=211dc5eb9cd0';
 
 export const BODY_LAYER_META = {
  sceneGrains:['Superficie ↔ granelli',0,1,.001],
@@ -14,7 +14,7 @@ export const BODY_LAYER_META = {
 // Phases/offsets are measured in turns, not wrapped: fractional pCycles and
 // animationPhase values beyond one turn must retain their exact current time.
 // These are transport state, deliberately not animatable parameter tracks.
-export const GRAIN_MOTION_DEFAULTS={grainMotionVersion:1,grainMotion:true,grainMotionPhase:0,grainMotionOffset:0};
+export const GRAIN_MOTION_DEFAULTS={grainMotionVersion:1,grainMotion:true,grainMotionPhase:0,grainMotionOffset:0,grainPlacementVersion:1};
 const TAU=Math.PI*2;
 function finitePhase(value){if(!Number.isFinite(value))throw new TypeError('La fase del movimento deve essere finita.');return value;}
 function savedTurns(value){return Number.isFinite(value)&&Number.isFinite(value*TAU)?value:0;}
@@ -72,6 +72,12 @@ const cloudNeutral={
 const cloudKeys=[...new Set([...Object.keys(cloudNeutral),...'pCloudRadius pCellDensity pCellSize pCellVariation pCellAspect pCellRelief pFrequency pDetail pRough pCohesion pMotionSoftness pFollow pWanderScale pWanderCycles pFlowBalance pMotionSeed pTentacleCount pTentacleLength pTentacleTaper pTentacleCurl pTentacleWave pTentacleCycles pWarpScale pWarpCycles pWarpTwist pPoles pRadius pField pReach pBranches pCycles pDirection pRhythm pPause pSpeedSpread pPulse pPropagation pNodes pConnect pDistributionCells'.split(' ')])];
 export function grainFrame(source,phaseRadians,sampleFrame){
  const internalPhase=grainPhaseRadians(source,phaseRadians),common=sampleFrame(source,phaseRadians);
+ const legacy=source.legacyGrainField;
+ if(legacy&&!cloudBody(source)){
+  common._grainField=Object.keys(legacy.motions||{}).length
+   ?sampleFrame({...source,pGrainSpacing:1,pGroupSpacing:1,pCellAmount:0,...legacy.values,motions:legacy.motions},internalPhase)
+   :legacy.values;
+ }
  if(internalPhase===phaseRadians)return common;
  const internal=sampleFrame(source,internalPhase);
  // Freeze internal geometry/kinematics, not the common scene's camera, shape
@@ -169,6 +175,21 @@ export function normalizeBodyLayers(s,raw){
  if(Number.isFinite(raw.sceneGrains))s.sceneGrains=grainMix(raw);
  else delete s.sceneGrains;
  if(raw.grainSource==='cloud'||raw.grainSource==='body')s.grainSource=raw.grainSource;
+ s.grainPlacementVersion=1;
+ // Before spatial placement these values shaped the motion field only. Keep
+ // its authored values and curves without projecting an extra layer on import.
+ const upgraded=!cloudBody(raw)&&raw.grainPlacementVersion!==1;
+ const old=upgraded?{values:raw,motions:raw.motions}:raw.legacyGrainField;
+ if(old?.values&&!cloudBody(raw)){
+  const values={},motions={};
+  for(const [key,neutral] of Object.entries({pGrainSpacing:1,pGroupSpacing:1,pCellAmount:0})){
+   const value=safeNumber(key,old.values[key]),curve=safeTrack(old.motions?.[key],key);
+   if(value!==undefined&&value!==neutral||curve?.enabled)values[key]=value??neutral;
+   if(curve?.enabled)motions[key]=upgraded&&s.motions?.[key]?structuredClone(s.motions[key]):curve;
+   if(upgraded){s[key]=neutral;if(s.motions?.[key]?.enabled)s.motions[key]={...s.motions[key],enabled:false};}
+  }
+  if(Object.keys(values).length)s.legacyGrainField={values,motions};
+ }
  const memory=readMemory(raw.grainSourceMemory);
  if(memory)s.grainSourceMemory=memory;else delete s.grainSourceMemory;
  return s;

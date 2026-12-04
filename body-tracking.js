@@ -1,5 +1,5 @@
-import {BODY_META,BODY_LABELS,normalizeBodyTracking,BodyTrackingState,bodyPreviewState} from './body-tracking-model.js?v=d61e3d184513';
-import {BodyCamera} from './body-camera.js?v=d61e3d184513';
+import {BODY_META,BODY_LABELS,normalizeBodyTracking,BodyTrackingState,bodyPreviewState} from './body-tracking-model.js?v=211dc5eb9cd0';
+import {BodyCamera} from './body-camera.js?v=211dc5eb9cd0';
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function mountBodyTracking({board,getState,remember,mark,renderControls,showTab,toast,invalidate}){
  const runtime=new BodyTrackingState(),overlay=document.createElement('div');
@@ -29,7 +29,7 @@ export function mountBodyTracking({board,getState,remember,mark,renderControls,s
   for(const [id,t] of runtime.tracks){if(performance.now()-t.seen>500)continue;ctx.fillStyle=id.startsWith('arm')?'#ffe2a8':'#a6efcd';ctx.beginPath();ctx.arc(t.raw.x*canvas.width,t.raw.y*canvas.height,4,0,Math.PI*2);ctx.fill();ctx.font='12px sans-serif';ctx.fillText(BODY_LABELS[id],Math.min(canvas.width-65,Math.max(2,t.raw.x*canvas.width+6)),Math.max(14,t.raw.y*canvas.height-6));}
  }
  function panel(){
-  const c=settings(),isFields=getState().engine==='particles'&&c.target==='fields';
+  const c=settings(),isFields=c.target==='fields';
   const slider=(key,path=key,value=c[key])=>{const [name,min,max,step]=BODY_META[key];return `<div class="param"><div class="param-line"><label for="body-${path}">${name}</label><input class="number" type="number" data-body-number="${path}" aria-label="${name}: valore" min="${min}" max="${max}" step="${step}" value="${value}"></div><input id="body-${path}" type="range" data-body-param="${path}" min="${min}" max="${max}" step="${step}" value="${value}"></div>`;};
   const check=(key,label,value)=>`<label class="check"><input type="checkbox" data-body-check="${key}" ${value?'checked':''}>${label}</label>`;
   return `<details id="body-tracking-controls" class="control-details" open><summary>Mani e braccia</summary>
@@ -40,7 +40,7 @@ export function mountBodyTracking({board,getState,remember,mark,renderControls,s
    <p class="help">Inquadra mani, gomiti e spalle. I punti A e B sono indicati nel video. Il riconoscimento avviene sul dispositivo; il video non viene registrato né inviato.</p>
    <button class="outline full" data-body-action="centre">Fissa posizione neutra</button>
    <p class="help">Mettiti comodo e premi per partire da qui. La prima posizione rilevata è usata automaticamente come riferimento.</p>
-   ${getState().engine==='particles'?`<label class="field">Risposta<select data-body-select="target"><option value="fields" ${c.target==='fields'?'selected':''}>Attrazione e repulsione locali</option><option value="move" ${c.target==='move'?'selected':''}>Muovi l’intera forma</option></select></label>`:''}
+   <label class="field">Risposta<select data-body-select="target"><option value="fields" ${c.target==='fields'?'selected':''}>Attrazione e repulsione locali</option><option value="move" ${c.target==='move'?'selected':''}>Muovi l’intera scena</option></select></label>
    <details class="control-details" open><summary>${isFields?'Risposta dei campi':'Movimento della forma'}</summary>${isFields?'<p class="help">Mani e braccia spostano quattro campi indipendenti. Regola forza e raggio nelle sezioni sotto.</p>':`<p class="help">Sposta le mani o le braccia per traslare e orientare la forma. Allontana A e B per ingrandirla; inclinale per ruotarla. Imposta a zero le risposte che non vuoi usare.</p>${['moveAmount','turnAmount','sizeAmount'].map(k=>slider(k)).join('')}`}${slider('smoothing')}</details>
    ${Object.entries(BODY_LABELS).map(([id,label])=>{const p=c.sources[id];return `<details class="control-details"><summary>${label}</summary>${check('sources.'+id+'.enabled','Usa '+label.toLowerCase(),p.enabled)}<label class="field">Azione<select data-body-select="sources.${id}.mode"><option value="attract" ${p.mode==='attract'?'selected':''}>${isFields?'Attira':'Segue il gesto'}</option><option value="repel" ${p.mode==='repel'?'selected':''}>${isFields?'Respingi':'Movimento opposto'}</option></select></label>${(isFields?['strength','radius','swirl','z']:['strength']).map(k=>slider(k,'sources.'+id+'.'+k,p[k])).join('')}</details>`;}).join('')}
    <details class="control-details"><summary>Inquadratura e sensibilità</summary>${['gainX','gainY','offsetX','offsetY','rotation','deadzone'].map(k=>slider(k)).join('')}${check('mirrorX','Inverti destra e sinistra',c.mirrorX)}${check('mirrorY','Inverti alto e basso',c.mirrorY)}<p class="help">Dopo aver cambiato gli assi, fissa di nuovo la posizione neutra. L’anteprima video mostra sempre l’inquadratura originale.</p></details>
@@ -59,7 +59,7 @@ export function mountBodyTracking({board,getState,remember,mark,renderControls,s
   if(action==='freeze'){
    if(!fields.length){toast('Attendi un punto visibile o avvia la demo.');return;}
    const s=getState(),c=settings();
-   if(s.engine==='particles'&&c.target==='fields'){
+   if(c.target==='fields'){
     const original=s.forcePoints||[];if(original.length+fields.length>8){toast('Libera '+(original.length+fields.length-8)+' punti manuali prima di congelare.');return;}
     remember();let id=Math.max(0,...original.map(p=>p.id));s.forcePoints=[...original,...fields.map(p=>({id:++id,enabled:true,x:p.x,y:p.y,z:p.z,strength:p.strength,radius:p.radius,swirl:p.swirl}))];
    }else{remember();const moved=bodyPreviewState(s,fields);for(const key of ['positionX','positionY','rotateX','rotateY','rotateZ','scale'])s[key]=moved[key];}
@@ -67,13 +67,14 @@ export function mountBodyTracking({board,getState,remember,mark,renderControls,s
   }
   renderControls();
  });
- const button=document.createElement('button');button.id='body-tracking-tool';button.className='tool';button.innerHTML='◉<span class="tool-label">Mani e braccia</span>';button.title='Controllo mani e braccia';button.setAttribute('aria-label','Controllo mani e braccia');document.querySelector('.canvas-tools .tool-separator').before(button);
+ const button=document.getElementById('body-tracking-tool')||document.createElement('button');button.id='body-tracking-tool';button.className='tool';button.innerHTML='◉<span class="tool-label">Mani e braccia</span>';button.title='Controllo mani e braccia';button.setAttribute('aria-label','Controllo mani e braccia');if(!button.isConnected)document.querySelector('.canvas-tools .tool-separator').before(button);
  button.onclick=()=>{showTab('body');const panel=document.querySelector('#body-tracking-controls');panel.open=true;panel.scrollIntoView({block:'nearest'});};
  addEventListener('pagehide',stop);
  return {panel,get active(){return mode!=='off';},preview:s=>bodyPreviewState(s,fields),tick(now){
   if(mode==='off'){updateStatus();return false;}
   if(mode==='demo'){const t=now*.0006;runtime.receive({cameraActive:true,points:Object.keys(BODY_LABELS).map((id,i)=>({id,x:.5+(i%2?1:-1)*(.22+.08*Math.sin(t))+.09*Math.sin(t*.7),y:.5+.1*Math.cos(t+(i%2))+(i>1?-.12:0),ageMs:0}))},now);}
-  fields=runtime.sample(getState().bodyTracking,board.clientWidth/Math.max(1,board.clientHeight),now);
+  const scene=getState();
+  fields=runtime.sample(scene.bodyTracking,board.clientWidth/Math.max(1,board.clientHeight),now,scene);
   const next=JSON.stringify([settings(),...fields.map(p=>[p.id,...['x','y','z','strength','radius','swirl','opacity'].map(k=>Math.round(p[k]*10000)),p.origin,p.lost,p.unstable])]);const changed=next!==signature;signature=next;
   if(changed){const visible=settings().show?fields:[],ids=new Set(visible.map(p=>p.id));for(const dot of [...overlay.children])if(!ids.has(dot.dataset.point))dot.remove();for(const p of visible){let dot=overlay.querySelector(`[data-point="${p.id}"]`);if(!dot){dot=document.createElement('span');dot.dataset.point=p.id;dot.textContent=p.label;overlay.append(dot);}dot.className='body-tracking-point'+(p.lost?' lost':'');dot.style.cssText=`left:${p.screen.x*100}%;top:${p.screen.y*100}%;opacity:${p.opacity}`;}}
   if(now-lastStatus>100){updateStatus();drawCamera();lastStatus=now;}

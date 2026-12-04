@@ -1,7 +1,7 @@
-import {migratePathfinder} from './particle-model.js?v=d61e3d184513';
-import {newCreation} from './creative-model.js?v=d61e3d184513';
-import {normalizeCreation} from './creative-model.js?v=d61e3d184513';
-import {readAssistantHistory} from './assistant-history.js?v=d61e3d184513';
+import {migratePathfinder} from './particle-model.js?v=211dc5eb9cd0';
+import {newCreation} from './creative-model.js?v=211dc5eb9cd0';
+import {normalizeCreation} from './creative-model.js?v=211dc5eb9cd0';
+import {readAssistantHistory} from './assistant-history.js?v=211dc5eb9cd0';
 
 export const MAX_PRESET_BYTES=16*1024*1024;
 let downloadSerial=0;

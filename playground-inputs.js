@@ -1,5 +1,5 @@
-import {axisValue,catchesValue,normalizeBinding} from './playground-model.js?v=d61e3d184513';
-import {LIVE_LFOS,mappedSequenceControl,setLfoControl,setSequenceUnit} from './playground-signals.js?v=d61e3d184513';
+import {axisValue,catchesValue,normalizeBinding} from './playground-model.js?v=211dc5eb9cd0';
+import {LIVE_LFOS,mappedSequenceControl,setLfoControl,setSequenceUnit} from './playground-signals.js?v=211dc5eb9cd0';
 export class PlaygroundInputs{
  constructor(config,targets,notify=()=>{},surface=null){this.config=config;this.targets=targets;this.notify=notify;this.previous=new Map();this.picked=new Set();this.held=new Map();this.padBaseline=new Map();this.learning=null;this.closed=false;this.controller=new AbortController();const signal=this.controller.signal;
   window.addEventListener('keydown',e=>this.key(e,true),{capture:true,signal});window.addEventListener('keyup',e=>this.key(e,false),{capture:true,signal});window.addEventListener('blur',()=>this.release(),{signal});document.addEventListener('visibilitychange',()=>{if(document.hidden)this.release();},{signal});window.addEventListener('gamepaddisconnected',()=>{this.release();this.notify('Joystick scollegato');},{signal});this.poll=this.poll.bind(this);this.raf=requestAnimationFrame(this.poll);
@@ -33,7 +33,7 @@ export class PlaygroundInputs{
   if(e.code==='Escape'&&this.learning){e.preventDefault();e.stopImmediatePropagation();this.learning=null;this.notify('Assegnazione annullata');return;}
   const input={kind:'key',code:e.code};
   if(!normalizeBinding(input)||e.isComposing)return;
-  if(down&&!this.learning&&(document.querySelector('dialog[open]')||e.target.closest?.('input,select,textarea,[contenteditable=true]')||e.ctrlKey||e.metaKey||e.altKey))return;
+  if(down&&!this.learning&&(document.querySelector('dialog[open]')||e.target.closest?.('input,select,textarea,[role=menu],[role=tablist],[contenteditable=true]')||e.ctrlKey||e.metaKey||e.altKey))return;
   if(this.learning&&(e.ctrlKey||e.metaKey||e.altKey))return;
   if(this.learning||Object.entries(this.config.bindings).some(([k,b])=>b.input.kind==='key'&&b.input.code===e.code&&(this.targets(k)||this.held.has(k)))){
    if(down&&!this.learning&&(e.code==='Space'&&e.target.closest?.('button,summary,[role=button]')||e.code.startsWith('Arrow')&&e.target.closest?.('.pg-xy,[role=separator]')))return;

@@ -1,20 +1,20 @@
-import {CooperativePreview} from './cooperative-preview.js?v=d61e3d184513';
-import {surfaceDecorationActive} from './surface-web-model.js?v=d61e3d184513';
-import {botanicalMotion} from './botanical-model.js?v=d61e3d184513';
-import {PaletteFinishPass} from './finish-palette.js?v=d61e3d184513';
-import {Dynamics,disposeDynamics} from './dynamics.js?v=d61e3d184513';
-import {motionPeriod} from './animation-clock.js?v=d61e3d184513';
-import {animationPhase} from './animation-clock.js?v=d61e3d184513';
-import {ScanlinePass} from './finish-scanlines.js?v=d61e3d184513';
-import {FilamentPass} from './filament-renderer.js?v=d61e3d184513';
-import {VeilTransition} from './veil-transition.js?v=d61e3d184513';
-import {BodySamples} from './body-samples.js?v=d61e3d184513';
-import {BodyComposite} from './body-composite.js?v=d61e3d184513';
-import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=d61e3d184513';
-import {sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=d61e3d184513';
-import {ParticleRenderer} from './particle-renderer.js?v=d61e3d184513';
-import {FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=d61e3d184513';
-export {fieldAt,sampleFrame} from './solid-renderer.js?v=d61e3d184513';
+import {CooperativePreview} from './cooperative-preview.js?v=211dc5eb9cd0';
+import {surfaceDecorationActive} from './surface-web-model.js?v=211dc5eb9cd0';
+import {botanicalMotion} from './botanical-model.js?v=211dc5eb9cd0';
+import {PaletteFinishPass} from './finish-palette.js?v=211dc5eb9cd0';
+import {Dynamics,disposeDynamics} from './dynamics.js?v=211dc5eb9cd0';
+import {motionPeriod} from './animation-clock.js?v=211dc5eb9cd0';
+import {animationPhase} from './animation-clock.js?v=211dc5eb9cd0';
+import {ScanlinePass} from './finish-scanlines.js?v=211dc5eb9cd0';
+import {FilamentPass} from './filament-renderer.js?v=211dc5eb9cd0';
+import {VeilTransition} from './veil-transition.js?v=211dc5eb9cd0';
+import {BodySamples} from './body-samples.js?v=211dc5eb9cd0';
+import {BodyComposite} from './body-composite.js?v=211dc5eb9cd0';
+import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=211dc5eb9cd0';
+import {sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=211dc5eb9cd0';
+import {ParticleRenderer} from './particle-renderer.js?v=211dc5eb9cd0';
+import {FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=211dc5eb9cd0';
+export {fieldAt,sampleFrame} from './solid-renderer.js?v=211dc5eb9cd0';
 function printPreviewOptions(s,o){
  return o.preview&&s.bgMode==='transparent'&&!finishingOff(s,o)&&s.finishFeedback&&s.finishFeedbackMix>0&&luminousPrintEnabled(s)?{...o,alphaPreview:true}:o;
 }

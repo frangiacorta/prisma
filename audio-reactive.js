@@ -1,9 +1,9 @@
-import {SignalRecorder,sampleAudioClip,emptySignals} from './audio-recording.js?v=d61e3d184513';
-import {RhythmClock,TapTempo} from './audio-rhythm.js?v=d61e3d184513';
-import {OrbAudioInput,silentBands} from './vendor/orb/orb-audio.js?v=d61e3d184513';
-import {AUDIO_BANDS,AUDIO_META,normalizeAudio,audioPreset,audioTargets,audioTargetGroups,audioMappingHint,audioPreviewState} from './audio-model.js?v=d61e3d184513';
-import {META} from './model.js?v=d61e3d184513';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=d61e3d184513';
+import {SignalRecorder,sampleAudioClip,emptySignals} from './audio-recording.js?v=211dc5eb9cd0';
+import {RhythmClock,TapTempo} from './audio-rhythm.js?v=211dc5eb9cd0';
+import {OrbAudioInput,silentBands} from './vendor/orb/orb-audio.js?v=211dc5eb9cd0';
+import {AUDIO_BANDS,AUDIO_META,normalizeAudio,audioPreset,audioTargets,audioTargetGroups,audioMappingHint,audioPreviewState} from './audio-model.js?v=211dc5eb9cd0';
+import {META} from './model.js?v=211dc5eb9cd0';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=211dc5eb9cd0';
 const targetName=key=>CONTROL_NAMES[key]||META[key][0];
 
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -21,7 +21,7 @@ export function mountAudioReactive({getState,remember,mark,renderControls,showTa
   function cancelRecording(){recorder=null;recordOwner=null;}
 
   let bands=silentBands(),mode='off',pending=false,request=0,lastTime=0,lastUi=0,signature='',notice='',fileName='',devices=[],deviceId='',calibration=null;
-  const settings=()=>normalizeAudio(getState().audioReactive,getState().engine);
+  const settings=()=>normalizeAudio(getState().audioReactive);
   const hasSignal=()=>Object.values(bands).some(value=>value>0);
   const hasAudio=()=>Object.entries(input.smoothed).some(([key,value])=>key!=='beat'&&value>0);
   const status=()=>pending?'Attendo la sorgente audio…':notice|| (mode==='microphone'?'Microfono attivo':mode==='file'?(input.player?.ended?'File terminato · ritorno alla base':input.player?.paused?'File in pausa':'File in riproduzione'):hasAudio()?'Ascolto fermato · ritorno alla base':'Ascolto spento');
@@ -93,9 +93,18 @@ export function mountAudioReactive({getState,remember,mark,renderControls,showTa
     return `<div class="param"><div class="param-line"><label for="${id}">${name}</label><input data-audio class="number" type="number" ${attr}="${key}" aria-label="${name}: valore" min="${lo}" max="${hi}" step="${increment}" value="${Number(value.toFixed(3))}"></div><input data-audio id="${id}" type="range" ${attr}="${key}" min="${lo}" max="${hi}" step="${increment}" value="${value}"></div>`;
   };
   const options=(values,current)=>Object.entries(values).map(([id,label])=>`<option value="${escape(id)}" ${id===current?'selected':''}>${escape(label)}</option>`).join('');
-  const targetOptions=current=>Object.entries(audioTargetGroups(getState().engine)).map(([group,keys])=>`<optgroup label="${escape(group)}">${options(Object.fromEntries(keys.filter(k=>META[k]).map(k=>[k,targetName(k)])),current)}</optgroup>`).join('')+(!audioTargets(getState().engine).includes(current)?`<option selected value="${escape(current)}">${escape(targetName(current))} · altro motore</option>`:'');
+  const targetList=Object.entries(audioTargetGroups()).map(([group,keys])=>`<optgroup label="${escape(group)}">${options(Object.fromEntries(keys.map(key=>[key,targetName(key)])))}</optgroup>`).join('');
+  controls.addEventListener('toggle',event=>{
+    const row=event.target;
+    if(!row.matches('.audio-mapping[open]'))return;
+    const select=row.querySelector('select[data-audio-map$=".target"]');
+    if(select.querySelector('optgroup'))return;
+    const key=select.value;
+    select.innerHTML=targetList;
+    select.value=key;
+  },true);
   function panel() {
-    const c=settings(),targets=Object.fromEntries(audioTargets(getState().engine).map(key=>[key,targetName(key)]));
+    const c=settings();
     return `<details id="audio-input-controls" class="control-details primary-section"><summary>Ascolto</summary>
       <label class="field">Sorgente<select data-audio data-audio-setting="source">${options({microphone:'Microfono · voce e ambiente',file:'File musicale sul dispositivo'},c.source)}</select></label>
       ${c.source==='microphone'?'<label class="field">Microfono<select data-audio id="audio-device" aria-label="Microfono"><option value="">Microfono predefinito</option></select></label>':''}
@@ -127,20 +136,20 @@ export function mountAudioReactive({getState,remember,mark,renderControls,showTa
       ${c.mappings.map((row,i)=>`<details class="control-details audio-mapping"><summary>${escape(AUDIO_BANDS[row.band])} → ${escape(targetName(row.target))}${row.enabled?'':' · spento'}</summary>
         <label class="check"><input data-audio type="checkbox" data-audio-map="${i}.enabled" ${row.enabled?'checked':''}>Usa questo collegamento</label>
         <label class="field">Segnale<select data-audio data-audio-map="${i}.band">${options(AUDIO_BANDS,row.band)}</select></label>
-        <label class="field">Parametro<select data-audio data-audio-map="${i}.target">${targetOptions(row.target)}</select></label>
+        <label class="field">Parametro<select data-audio data-audio-map="${i}.target"><option selected value="${escape(row.target)}">${escape(targetName(row.target))}</option></select></label>
         <p class="help">Base → valore live: <output data-audio-value="${row.target}"></output></p>
         <label class="field">Tipo di controllo<select data-audio data-audio-map="${i}.mode">${options({add:'Scostamento dalla base',range:'Intervallo scelto'},row.mode)}</select></label>
         ${row.mode==='range'?slider(i+'.from',row.from,'data-audio-map','Da',META[row.target][1],META[row.target][2],META[row.target][3])+slider(i+'.to',row.to,'data-audio-map','A',META[row.target][1],META[row.target][2],META[row.target][3]):''}
         ${slider(i+'.amount',row.amount*100,'data-audio-map','Forza del collegamento · %',0,200,1)}${slider(i+'.curve',row.curve,'data-audio-map','Curva del collegamento',.25,4,.05)}
         ${audioMappingHint(getState(),row)?`<p class="help audio-hint">${escape(audioMappingHint(getState(),row))}</p>`:''}
         <label class="field">Direzione<select data-audio data-audio-map="${i}.reverse">${options({false:'Aumenta rispetto alla base',true:'Diminuisci rispetto alla base'},String(row.reverse))}</select></label>
-        ${!Object.hasOwn(targets,row.target)?'<p class="help">Questo parametro appartiene all’altro motore: collegamento conservato, senza influenza sulla scena attuale.</p>':''}<button type="button" class="quiet" data-audio-remove="${i}">Rimuovi collegamento</button></details>`).join('')}
+        <button type="button" class="quiet" data-audio-remove="${i}">Rimuovi collegamento</button></details>`).join('')}
       <button type="button" class="outline full" data-audio-action="add" ${c.mappings.length>=24?'disabled':''}>Aggiungi collegamento</button></details>
       <details id="audio-filter-controls" class="control-details primary-section"><summary>Analisi del segnale</summary><button type="button" class="outline full" data-audio-action="noise">Calibra rumore · 2 secondi in silenzio</button>${slider('threshold',c.threshold)}${slider('lowCut',c.lowCut)}${slider('highCut',c.highCut)}${slider('onsetSensitivity',c.onsetSensitivity)}${slider('onsetHold',c.onsetHold)}<p class="help">Impulsi segue gli attacchi dello spettro: non è una stima del BPM.</p></details>
       <details id="audio-save-controls" class="control-details primary-section"><summary>Preset ed esportazione</summary><p class="help">I collegamenti audio si salvano con il preset Prisma. Aprire l’editor non avvia l’ascolto. Il file musicale e i suoni non vengono inseriti nel preset.</p><button type="button" class="outline full" data-audio-action="freeze">Congela risposta nella scena</button><p class="help">Congela l’influenza attuale per includerla negli export. Puoi registrare e ripetere la reazione nella sezione dedicata. Gli export attuali usano la scena di base o lo stato congelato; il replay animato e il suono nel video sono ancora da collegare.</p></details>`;
   }
 
-  function saveSettings(c) {getState().audioReactive=normalizeAudio(c,getState().engine);mark();}
+  function saveSettings(c) {getState().audioReactive=normalizeAudio(c);mark();}
   function syncSliders(c) {
     for(const el of controls.querySelectorAll('input[data-audio-setting],input[data-audio-map]')) {
       const key=el.dataset.audioSetting,path=el.dataset.audioMap?.split('.');
@@ -170,7 +179,7 @@ export function mountAudioReactive({getState,remember,mark,renderControls,showTa
     const action=button.dataset.audioAction,preset=button.dataset.audioPreset,remove=button.dataset.audioRemove;
     const linked=button.dataset.audioLink;
     if(linked){const c=settings();let i=c.mappings.findIndex(r=>r.target===linked);if(i<0){if(c.mappings.length>=24){toast('Hai già 24 collegamenti: rimuovine uno in Audio.');return;}remember();i=c.mappings.length;c.mappings.push({band:'all',target:linked,amount:.35,reverse:getState()[linked]>=META[linked][2]});saveSettings(c);}showTab('audio');const section=document.getElementById('audio-response-controls');section.open=true;const row=section.querySelectorAll('.audio-mapping')[i];row.open=true;row.scrollIntoView({block:'nearest'});return;}
-    if(preset){remember();const c=settings(),p=audioPreset(preset,getState().engine);saveSettings({...c,mappings:p.mappings,attack:p.attack,release:p.release,mix:p.mix,curve:p.curve,autoLevel:true});renderControls();if(mode!=='off'&&c.animate)setPlaying?.(true);toast('Risposta '+button.textContent+' applicata');return;}
+    if(preset){remember();const c=settings(),p=audioPreset(preset);saveSettings({...c,mappings:p.mappings,attack:p.attack,release:p.release,mix:p.mix,curve:p.curve,autoLevel:true});renderControls();if(mode!=='off'&&c.animate)setPlaying?.(true);toast('Risposta '+button.textContent+' applicata');return;}
     if(remove!==undefined){remember();const c=settings();c.mappings.splice(+remove,1);saveSettings(c);renderControls();return;}
     if(action==='record'){
       if(replay){toast('Ferma il replay e avvia una sorgente live prima di registrare.');return;}
@@ -190,7 +199,7 @@ export function mountAudioReactive({getState,remember,mark,renderControls,showTa
       stopReplay(false);
       const c=settings();
       if(!c.mappings.some(r=>r.band==='beat'&&r.enabled)){
-        const rows=audioPreset('ritmo',getState().engine).mappings;
+        const rows=audioPreset('ritmo').mappings;
         if(c.mappings.length+rows.length>24){toast('Servono quattro posti per i collegamenti Ritmo: libera spazio oppure applica Risposta Ritmo.');return;}
         remember();c.mappings.push(...rows);saveSettings(c);renderControls();
       }
@@ -207,14 +216,14 @@ export function mountAudioReactive({getState,remember,mark,renderControls,showTa
     }
     if(action==='start'){if(settings().source==='file')document.getElementById('audio-file').click();else void start();}
     if(action==='stop')stop();
-    if(action==='add'){const c=settings();if(c.mappings.length>=24)return;remember();c.mappings.push({band:'all',target:getState().engine==='particles'?'pWander':'deform',amount:.35,reverse:false,enabled:true});saveSettings(c);renderControls();const rows=controls.querySelectorAll('.audio-mapping');rows[rows.length-1].open=true;rows[rows.length-1].scrollIntoView({block:'nearest'});}
+    if(action==='add'){const c=settings();if(c.mappings.length>=24)return;remember();c.mappings.push({band:'all',target:'scale',amount:.35,reverse:false,enabled:true});saveSettings(c);renderControls();const rows=controls.querySelectorAll('.audio-mapping');rows[rows.length-1].open=true;rows[rows.length-1].scrollIntoView({block:'nearest'});}
     if(action==='noise'&&mode==='microphone'){calibration={start:performance.now(),samples:[]};syncUi();}
     if(action==='freeze'){
       const base=getState(),view=audioPreviewState(base,bands);if(view===base){toast('Nessuna influenza audio da congelare in questo momento.');return;}
-      remember();for(const key of audioTargets(base.engine))if(view[key]!==base[key])base[key]=view[key];cancelRecording();stopReplay(false);rhythm.stop(false);stop(false);mark();renderControls();toast('Risposta congelata · inclusa nel preset e negli export.');
+      remember();for(const key of audioTargets())if(view[key]!==base[key])base[key]=view[key];cancelRecording();stopReplay(false);rhythm.stop(false);stop(false);mark();renderControls();toast('Risposta congelata · inclusa nel preset e negli export.');
     }
   });
-  const tool=document.createElement('button');tool.id='audio-tool';tool.className='tool';tool.innerHTML='<span class="tool-label">Audio</span>';tool.title='Voce e musica';tool.setAttribute('aria-label','Audio · voce e musica');document.querySelector('.canvas-tools .tool-separator').before(tool);
+  const tool=document.getElementById('audio-tool')||document.createElement('button');tool.id='audio-tool';tool.className='tool';tool.innerHTML='<span class="tool-label">Audio</span>';tool.title='Voce e musica';tool.setAttribute('aria-label','Audio · voce e musica');if(!tool.isConnected)document.querySelector('.canvas-tools .tool-separator').before(tool);
   tool.onclick=()=>{showTab('audio');const section=document.getElementById('audio-input-controls');section.open=true;section.scrollIntoView({block:'nearest'});};
   addEventListener('pagehide',()=>{cancelRecording();stopReplay(false);rhythm.stop(false);stop(false);});
   return {

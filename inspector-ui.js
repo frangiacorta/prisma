@@ -1,4 +1,5 @@
-import {controlHelp} from './control-help.js?v=d61e3d184513';
+import {controlHelp} from './control-help.js?v=211dc5eb9cd0';
+import {formatControl} from './inspector-shelf.js?v=211dc5eb9cd0';
 const STORE='prisma-interface-v2';
 let preferences={};try{preferences=JSON.parse(localStorage.getItem(STORE)||'{}')||{};}catch{}
 const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(preferences));}catch{}};
@@ -8,7 +9,21 @@ function hideTip(){if(tip)tip.hidden=true;owner=null;pinned=false;}
 function showTip(button,pin=false){
  if(!tip){tip=document.createElement('div');tip.id='parameter-tooltip';tip.className='parameter-tooltip';tip.setAttribute('role','tooltip');document.body.append(tip);}
  const surface=button.closest('dialog[open]')||document.body;if(tip.parentElement!==surface)surface.append(tip);
- owner=button;pinned=pin;tip.replaceChildren();const title=document.createElement('strong');title.textContent=button.dataset.helpLabel;const body=document.createElement('span');body.textContent=button.dataset.helpText;tip.append(title,body);tip.hidden=false;
+ owner=button;pinned=pin;tip.replaceChildren();
+ const title=document.createElement('strong');title.textContent=button.dataset.helpLabel;
+ const body=document.createElement('span');body.textContent=button.dataset.helpText;
+ tip.append(title,body);
+ const row=button.closest('.param,.control-with-help');
+ const slider=row?.querySelector('input[type=range]'),input=slider&&(row.querySelector('input[type=number]')||slider);
+ if(input){
+  const key=button.dataset.helpKey,values=document.createElement('dl');values.className='parameter-help-values';
+  const data=[['Valore',Number(input.value)]];
+  if(input.hasAttribute('min')&&input.hasAttribute('max'))data.push(['Intervallo',[Number(input.min),Number(input.max)]]);
+  for(const [label,value] of data){const term=document.createElement('dt'),definition=document.createElement('dd');term.textContent=label;definition.textContent=Array.isArray(value)?value.map(v=>formatControl(key,v)).join(' – '):formatControl(key,value);values.append(term,definition);}
+  tip.append(values);
+ }
+ if(button.dataset.helpCondition){const condition=document.createElement('p');condition.className='parameter-help-condition';condition.textContent=button.dataset.helpCondition;tip.append(condition);}
+ tip.hidden=false;
  const r=button.getBoundingClientRect(),box=tip.getBoundingClientRect();
  tip.style.left=Math.max(10,Math.min(innerWidth-box.width-10,r.right-box.width))+'px';
  tip.style.top=Math.max(10,r.bottom+box.height+16>innerHeight?r.top-box.height-8:r.bottom+8)+'px';
@@ -24,7 +39,7 @@ export function addHelp(root,state){
  for(const el of root.querySelectorAll('input:not(.number):not(.hex-input),select')){
   const key=keyFor(el),engine=root.dataset.inspectorEngine||root.closest('[data-inspector-engine]')?.dataset.inspectorEngine,text=controlHelp(key||'',engine,state);if(!text)continue;
   const host=el.closest('.param,.field,.color-field,.check,.palette-item');if(!host||host.querySelector('[data-help-text]'))continue;
-  const labelNode=host.querySelector('label')?.cloneNode(true);labelNode?.querySelectorAll('output,[hidden],button,.sr-only').forEach(e=>e.remove());
+  const labelNode=(host.matches('label')?host:host.querySelector('label'))?.cloneNode(true);labelNode?.querySelectorAll('output,[hidden],button,.sr-only,input,select').forEach(e=>e.remove());
   const label=labelNode?.textContent.trim()||el.getAttribute('aria-label')||[...host.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()||key;
   const button=document.createElement('button');button.type='button';button.className='parameter-info';button.textContent='i';button.dataset.helpText=text;button.dataset.helpLabel=label;button.dataset.helpKey=key;button.setAttribute('aria-label','Informazioni: '+label);
   const desc=document.createElement('span');desc.id='parameter-help-'+(++serial);desc.className='sr-only';desc.textContent=text;button.setAttribute('aria-describedby',desc.id);
