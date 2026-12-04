@@ -1,9 +1,10 @@
 import {
  LIGHT_ORBIT_RANGE,MAX_MOTION_POINTS,MOTION_SEGMENTS,isMotionAngle,
  motionPointOffset,motionPointValue,normalizeMotionPoints,pointCycles
-} from './motion-keyframes.js?v=ea6d9c0521f3';
-import {italianNumber as format,parameterUnits} from './parameter-units.js?v=ea6d9c0521f3';
-import {bindDesktopMenu} from './desktop-menu.js?v=ea6d9c0521f3';
+} from './motion-keyframes.js?v=b0d44d6b46a0';
+import {italianNumber as format,parameterUnits} from './parameter-units.js?v=b0d44d6b46a0';
+import {updateRangeReadout} from './parameter-fields.js?v=b0d44d6b46a0';
+import {bindDesktopMenu} from './desktop-menu.js?v=b0d44d6b46a0';
 
 const ns='http://www.w3.org/2000/svg';
 let nextChoiceList=0;
@@ -96,6 +97,8 @@ export function automationEditor(key,track,range,api,baseValue,selectedAt){
  shapeLabel.append(shape);selected.append(shapeLabel);
  const slopeLabel=tag('label',{class:'automation-field automation-slope'},'Pendenza');
  const slope=tag('input',{type:'range',min:-100,max:100,step:1,'aria-label':'Regola pendenza'});
+ const slopeUnits=parameterUnits('tension',['Pendenza (%)',-100,100,1]);
+ slope.oninput=()=>updateRangeReadout(slope,slopeUnits,slope.valueAsNumber);
  slopeLabel.append(slope);selected.append(slopeLabel);
  const actions=tag('div',{class:'automation-options'});
  const add=button('Aggiungi alla testina',()=>{
@@ -134,6 +137,7 @@ export function automationEditor(key,track,range,api,baseValue,selectedAt){
  }
  function ticks(){
   const values=points().map(p=>plotted(p.offset)).concat(origin());
+  if(units.bipolar||offsets)values.push(0);
   const minimum=Math.min(...values),maximum=Math.max(...values);
   const pad=Math.max((range[2]-range[1])*.085,(maximum-minimum)*.16);
   const count=clamp(Math.floor((bounds.bottom-bounds.top)/30),3,8);
@@ -245,12 +249,13 @@ export function automationEditor(key,track,range,api,baseValue,selectedAt){
   value.parentElement.firstChild.textContent=valueLabel;
   value.setAttribute('aria-label',valueLabel);
   value.min=units.number(min);value.max=units.number(max);
-  value.value=units.number(plotted(point.offset));
+  value.value=units.inputNumber(plotted(point.offset));
   value.title=rendered(plotted(point.offset));
   if(names){if(offsets)value.removeAttribute('list');else value.setAttribute('list',names.id);}
   shape.value=point.shape||'auto';
   slopeLabel.hidden=!['ease','smooth'].includes(shape.value);
   slope.value=Math.round((point.tension||0)*100);
+  updateRangeReadout(slope,slopeUnits,slope.valueAsNumber);
  }
  function paint(){
   if(!drag)scale=ticks();
@@ -299,7 +304,7 @@ export function automationEditor(key,track,range,api,baseValue,selectedAt){
    const select=()=>{active=segment.at;paint();};
    if(node){
     const destination=atTime(wrap(head*cycles));
-    items.push({label:'Modifica valore',action:()=>{select();focusField(value);}},
+    items.push({label:'Modifica valore',icon:'edit',action:()=>{select();focusField(value);}},
      {label:'Modifica tempo',action:()=>{select();focusField(time);}},
      {label:'Sposta il punto alla testina',disabled:points().some(item=>item.at===destination),action:()=>{select();changePoint({at:destination},'Sposta punto alla testina');}},
      {label:'Elimina punto',disabled:points().length<=2,action:()=>{select();deletePoint();}});
@@ -309,14 +314,14 @@ export function automationEditor(key,track,range,api,baseValue,selectedAt){
     if(p){const offset=offsetFromPlot(yValue(p.y));items.push({label:'Inserisci al valore '+rendered(plotted(offset)),disabled:unavailable,action:()=>addPoint(at,offset)});}
    }
    if(segment){
-    items.push({label:'Modifica curva del segmento',action:()=>{select();focusField(shape);}});
+    items.push({label:'Modifica curva del segmento',separatorBefore:true,icon:'motion',action:()=>{select();focusField(shape);}});
     if(['ease','smooth'].includes(segment.shape))items.push({label:'Modifica pendenza',action:()=>{select();focusField(slope);}});
    }
   }
-  items.push({label:'Porta la testina a '+format(fraction*seconds,2)+' s',action:()=>{api.setPlaying(false);api.seekLoop(fraction);}});
+  items.push({label:'Porta la testina a '+format(fraction*seconds,2)+' s',separatorBefore:true,action:()=>{api.setPlaying(false);api.seekLoop(fraction);}});
   const enabled=box.parentElement?.querySelector('[data-path-check$=".enabled"]');
   if(enabled)items.push({label:track.enabled?'Disattiva traccia':'Attiva traccia',action:()=>enabled.click()});
-  items.push({label:'Annulla ultima modifica',shortcut:'Ctrl+Z',disabled:!api.history.length,action:()=>api.undo()});
+  items.push({label:'Annulla ultima modifica',separatorBefore:true,icon:'undo',shortcut:'Ctrl+Z',disabled:!api.history.length,action:()=>api.undo()});
   return {anchor:node||handle||plot,label:range[0],items};
  });
  time.onchange=e=>{
@@ -326,6 +331,16 @@ export function automationEditor(key,track,range,api,baseValue,selectedAt){
  value.onchange=e=>{
   e.stopPropagation();
   if(Number.isFinite(value.valueAsNumber))changePoint({offset:offsetFromPlot(units.raw(value.valueAsNumber))},'Valore del punto');else paint();
+ };
+ value.onkeydown=e=>{
+  if(e.key!=='ArrowUp'&&e.key!=='ArrowDown'||e.ctrlKey||e.altKey||e.metaKey||!current())return;
+  e.preventDefault();
+  const direction=e.key==='ArrowUp'?1:-1;
+  const raw=units.raw(value.valueAsNumber);
+  if(Number.isFinite(raw)){
+   const offset=offsetFromPlot(raw+direction*range[3]*(e.shiftKey?10:1));
+   if(offset!==current().offset)changePoint({offset},'Valore del punto');
+  }
  };
  shape.onchange=e=>{
   e.stopPropagation();

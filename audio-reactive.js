@@ -1,11 +1,15 @@
-import {parameterRow,fieldRaw,syncField} from './parameter-fields.js?v=ea6d9c0521f3';
-import {SignalRecorder,sampleAudioClip,emptySignals} from './audio-recording.js?v=ea6d9c0521f3';
-import {RhythmClock,TapTempo} from './audio-rhythm.js?v=ea6d9c0521f3';
-import {OrbAudioInput,silentBands} from './vendor/orb/orb-audio.js?v=ea6d9c0521f3';
-import {AUDIO_BANDS,AUDIO_META,normalizeAudio,audioPreset,audioTargets,audioTargetGroups,audioMappingHint,audioPreviewState} from './audio-model.js?v=ea6d9c0521f3';
-import {META} from './model.js?v=ea6d9c0521f3';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=ea6d9c0521f3';
+import {parameterRow,fieldRaw,syncField} from './parameter-fields.js?v=b0d44d6b46a0';
+import {parameterUnits} from './parameter-units.js?v=b0d44d6b46a0';
+import {icon} from './studio-icons.js?v=b0d44d6b46a0';
+import {SignalRecorder,sampleAudioClip,emptySignals} from './audio-recording.js?v=b0d44d6b46a0';
+import {RhythmClock,TapTempo} from './audio-rhythm.js?v=b0d44d6b46a0';
+import {OrbAudioInput,silentBands} from './vendor/orb/orb-audio.js?v=b0d44d6b46a0';
+import {AUDIO_BANDS,AUDIO_META,normalizeAudio,audioPreset,audioTargets,audioTargetGroups,audioMappingHint,audioPreviewState} from './audio-model.js?v=b0d44d6b46a0';
+import {META} from './model.js?v=b0d44d6b46a0';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=b0d44d6b46a0';
 const targetName=key=>CONTROL_NAMES[key]||META[key][0];
+const targetUnits=new Map();
+function audioTargetUnits(key){if(!targetUnits.has(key))targetUnits.set(key,parameterUnits(key,META[key]));return targetUnits.get(key);}
 
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function mountAudioReactive({getState,remember,mark,renderControls,showTab,toast,invalidate,setPlaying}) {
@@ -64,7 +68,11 @@ export function mountAudioReactive({getState,remember,mark,renderControls,showTa
       const el=controls.querySelector('[data-audio-action="'+action+'"]');if(el)el.disabled=disabled;
     }
     const view=audioPreviewState(getState(),bands);
-    for(const node of controls.querySelectorAll('[data-audio-value]')){const key=node.dataset.audioValue;node.textContent=`${Number(getState()[key].toFixed(3))} → ${Number(view[key].toFixed(3))}`;}
+    for(const node of controls.querySelectorAll('[data-audio-value]')){
+     const key=node.dataset.audioValue,units=audioTargetUnits(key);
+     const value=units.format(getState()[key])+' → '+units.format(view[key]);
+     if(node.textContent!==value)node.textContent=value;
+    }
   }
   function beforeRender() {resumePlayer=!!input.player&&!input.player.paused&&!input.player.ended;input.attachPlayer(parking);}
   function afterRender() {
@@ -226,7 +234,7 @@ export function mountAudioReactive({getState,remember,mark,renderControls,showTa
       remember();for(const key of audioTargets())if(view[key]!==base[key])base[key]=view[key];cancelRecording();stopReplay(false);rhythm.stop(false);stop(false);mark();renderControls();toast('Risposta congelata · inclusa nel preset e negli export.');
     }
   });
-  const tool=document.getElementById('audio-tool')||document.createElement('button');tool.id='audio-tool';tool.className='tool';tool.innerHTML='<span class="tool-label">Audio</span>';tool.title='Voce e musica';tool.setAttribute('aria-label','Audio · voce e musica');if(!tool.isConnected)document.querySelector('.canvas-tools .tool-separator').before(tool);
+  const tool=document.getElementById('audio-tool')||document.createElement('button');tool.id='audio-tool';tool.className='tool';tool.innerHTML=icon('audio')+'<span class="tool-label">Audio</span>';tool.title='Voce e musica';tool.setAttribute('aria-label','Audio · voce e musica');if(!tool.isConnected)document.querySelector('.canvas-tools .tool-separator').before(tool);
   tool.onclick=()=>{showTab('audio');const section=document.getElementById('audio-input-controls');section.open=true;section.scrollIntoView({block:'nearest'});};
   addEventListener('pagehide',()=>{cancelRecording();stopReplay(false);rhythm.stop(false);stop(false);});
   return {

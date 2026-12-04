@@ -116,3 +116,63 @@
  .unified-library .workspace.studio-desk.desk-header-nav,.unified-library .workspace.studio-desk.desk-header-nav:has(>#inspector-section-rail:not([hidden])){grid-template-rows:minmax(0,1fr)}
  .studio-desk.desk-header-nav>.studio,.studio-desk.desk-header-nav>.inspector{grid-row:1}
 }
+
+/* The monitor, its instruments and the inspector have separate work surfaces. */
+@media(min-width:901px){
+ .topbar:has(+.studio-desk){background:#16191a}
+ .topbar.desk-header-nav #tabs,.studio-desk>#tabs{background:transparent}
+ .studio-icon{display:inline-block;width:17px;height:17px;flex-shrink:0;vertical-align:middle}
+ .topbar #playground-open{display:inline-flex;align-items:center;gap:7px}
+ .topbar #tabs .nav-group,.topbar #tabs .library-entry{letter-spacing:0}
+ :is(.studio-desk,.topbar.desk-header-nav) #tabs :is(.nav-group,.library-entry) .studio-icon{display:block;width:15px;height:15px;opacity:.8}
+ :is(.studio-desk,.topbar.desk-header-nav) #tabs [aria-pressed=true] .studio-icon{opacity:1}
+ .studio-desk .inspector-head{background:#242929;min-height:44px}
+ .studio-desk .inspector-head :is(.desk-icon,.desk-go-back),.desk-picker-close{display:inline-grid;place-items:center}
+ .studio-desk .inspector-head .desk-go-back:disabled{display:none}
+ .desk-section-index{gap:7px;padding-inline:8px}
+ .desk-section-index .studio-icon{width:14px;height:14px}
+ .studio-desk .controls>details.control-details>summary{min-height:36px;padding:8px 4px}
+ .studio-desk .controls>details.control-details[open]>summary{box-shadow:inset 2px 0 #9fb791;padding-left:9px}
+ .studio-desk .stage-foot{position:relative;z-index:5;display:flex;align-items:center;gap:12px;min-height:39px;height:auto;background:#171c1b}
+ .studio-desk .stage-foot .canvas-tools{position:static;inset:auto;transform:none;display:flex;flex-wrap:nowrap;gap:2px;max-width:none;padding:0;border:0;border-radius:0;background:transparent;backdrop-filter:none;box-shadow:none}
+ .scene-tools-docked > .tool,.scene-tools-docked > details > summary{display:flex;align-items:center;gap:5px;height:29px;min-height:29px;padding:3px 7px;border:1px solid transparent;border-radius:4px;background:transparent;color:#bec8c2;font:500 12px/1.1 Inter,"Segoe UI",sans-serif}
+ .scene-tools-docked > .tool.active,.scene-tools-docked > details > summary.tool-in-use{background:#24342b;color:#d4efa9;border-color:#51684c}
+ .scene-tools-docked > .tool:hover,.scene-tools-docked > details > summary:hover{background:#2c3430;color:#f0f3ef}
+ .scene-tools-docked .tool-label,.scene-tools-docked .active-scene-tool{font:500 12px/1.2 Inter,"Segoe UI",sans-serif}
+ .scene-tools-docked .tool-separator{height:15px;background:#414a43;margin:0 3px}
+ .studio-desk .scene-tools-docked .scene-interaction-options{inset:auto auto calc(100% + 6px) 0;z-index:12;display:grid;grid-template-columns:1fr;width:max-content;min-width:184px;max-width:250px;gap:1px;padding:4px;background:#252b29;border-color:#515b53;border-radius:5px}
+ .studio-desk .scene-tools-docked .scene-interactions:not([open]) .scene-interaction-options{display:none}
+ .studio-desk .scene-tools-docked .scene-interaction-options .tool{display:flex;gap:9px;justify-content:flex-start;padding:5px 8px;min-height:30px}
+ .studio-desk .scene-tools-docked .scene-interaction-options .tool[hidden]{display:none}
+ .studio-desk .stage-foot #gesture-hint{flex:1;min-width:0;color:#99a59c;font-size:11px}
+ .studio-desk .stage-foot .preview-performance{margin-left:auto;white-space:nowrap;flex-shrink:0}
+ .compact-stage-tools #gesture-hint{display:none}
+ .compact-stage-tools .scene-tools-docked>.tool:not(.active) .tool-label{display:none}
+ .studio-desk .inspector{container:studio-inspector / inline-size}
+ .control-shelf-bar>button .studio-icon{width:13px;height:13px;opacity:.82}
+ .studio-desk .control-shelf-bar>button{padding-inline:6px;gap:4px}
+ .studio-desk .control-shelf-bar .shelf-count{font-size:11px;color:#b1bcb2}
+ .studio-desk .control-shelf-bar>button[aria-expanded=true]{background:#2a342c;color:#e3efd9}
+ @container studio-inspector (max-width:350px){.control-shelf-bar>button .studio-icon{display:none}.studio-desk .control-shelf-bar>button{padding-inline:4px}}
+ .desk-index-columns{display:flex;min-height:0;overflow:hidden}
+ #desk-section-picker{width:min(562px,calc(100vw - 20px));max-height:min(65vh,490px);background:#222827;border-color:#59635c}
+ #desk-section-picker>header{padding:9px 12px 4px}
+ #desk-section-picker .desk-index-search{display:flex;align-items:center;gap:7px;background:#161c19;color:#aab8ae;border:1px solid #48564b;border-radius:4px;margin:4px 12px 10px;padding:0 8px;flex:none}
+ #desk-section-picker .desk-index-search:focus-within{outline:2px solid #acc58e;outline-offset:1px}
+ #desk-section-filter{background:transparent;color:#ecf0ea;border:0;outline:0;margin:0;padding:7px 0;min-width:0;flex:1;box-shadow:none;font:13px/1.35 Inter,"Segoe UI",sans-serif}
+ .desk-index-groups,.desk-index-list{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ .desk-index-groups{flex:0 0 42%;border-top:1px solid #3c463e;border-right:1px solid #424b43;background:#1a201d;padding:5px}
+ .desk-index-groups button{display:block;width:100%;text-align:left;padding:7px 8px;border:0;border-radius:3px;font-size:12px;line-height:1.35;background:transparent;color:#cbd2cb}
+ .desk-index-groups button[aria-pressed=true]{color:#e4eedb;background:#354334;box-shadow:inset 2px 0 #b9d995}
+ .desk-index-groups button:hover,.desk-index-groups button:focus-visible{background:#2e392e}
+ .desk-index-list{flex:1;padding:0 7px 7px}
+ .desk-index-list section{grid-template-columns:1fr;padding:5px 0;gap:0}
+ .desk-index-list small{font-size:11px;color:#aab5ac}
+ #desk-section-picker:not(.index-browsing) .desk-index-list section{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .desk-index-list button{min-height:30px}
+ .desk-index-groups[hidden],.desk-index-list[hidden]{display:none}
+}
+@media(min-width:1280px) and (max-width:1380px){
+ .topbar.desk-header-nav #tabs .nav-group:not([aria-pressed=true]) .studio-icon{display:none}
+ .topbar.desk-header-nav{gap:8px;padding-inline:12px}
+}

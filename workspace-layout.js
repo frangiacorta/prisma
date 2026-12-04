@@ -13,6 +13,7 @@ export function organizeWorkspace(){
  document.querySelector('.compare-actions')?.remove();
  const rename=(id,name)=>{const e=document.getElementById(id);if(e)e.textContent=name;};
  rename('randomize','Applica variazione casuale');rename('random-settings','Regola variazione…');rename('similar','Genera otto varianti');rename('compare-pin','Conserva versione attuale');rename('compare-open','Confronta con la conservata');rename('reset','Nuova creazione');
+ rename('gallery-open','Apri preset');
  document.addEventListener('pointerdown',e=>{for(const d of menus)if(!d.contains(e.target))d.open=false;});
 }
 export const PANEL_GUIDES={

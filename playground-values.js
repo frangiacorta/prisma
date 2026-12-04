@@ -1,4 +1,5 @@
-import {parameterUnits} from './parameter-units.js?v=ea6d9c0521f3';
+import {parameterUnits} from './parameter-units.js?v=b0d44d6b46a0';
+import {keyboardParameterValue,updateRangeReadout} from './parameter-fields.js?v=b0d44d6b46a0';
 
 // Only the editor uses these scales. MIDI, gamepad and saved macro endpoints
 // keep the native range declared by the scene's parameter catalogue.
@@ -25,24 +26,24 @@ export function parameterEditor(parameter,initial,write,{slider=true,label=param
  const curved=scale.curve!=='linear';
  let current=initial;
  function display(value){
-  current=value;input.value=scale.number(value);input.title=scale.format(value);
+  current=value;input.value=scale.inputNumber(value);input.title=scale.format(value);
   if(!range)return;
   range.value=curved?scale.toFraction(value):scale.number(value);
-  range.setAttribute('aria-valuetext',scale.format(value));
+  updateRangeReadout(range,scale,value);
  }
  function change(value){display(value);write(value);}
  if(range){
-  range.type='range';range.min=curved?0:scale.displayMin;range.max=curved?1:scale.displayMax;range.step=curved?.0001:scale.displayStep;
+  range.type='range';range.min=curved?0:scale.displayMin;range.max=curved?1:scale.displayMax;range.step=curved?'any':scale.displayStep;
   range.setAttribute('aria-label',label);host.append(range);
   range.oninput=()=>change(curved?scale.fromFraction(range.valueAsNumber):scale.raw(range.valueAsNumber));
   if(curved)range.onkeydown=event=>{
-   const sign={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[event.key];
-   if(sign){event.preventDefault();change(scale.nudge(current,sign));}
+   const next=keyboardParameterValue(event,scale,current,false);
+   if(next!==undefined){event.preventDefault();if(next!==current)change(next);}
   };
  }
  if(scale.numberStep==='any')input.onkeydown=event=>{
-  const direction={ArrowUp:1,ArrowDown:-1}[event.key];if(!direction)return;
-  event.preventDefault();change(scale.nudge(current,direction));
+  const next=keyboardParameterValue(event,scale,scale.raw(input.valueAsNumber),true);
+  if(next!==undefined){event.preventDefault();if(next!==current)change(next);}
  };
  input.onchange=()=>{
   if(!Number.isFinite(input.valueAsNumber)){display(current);return;}

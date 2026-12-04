@@ -1,6 +1,6 @@
-import {showDesktopMenu,bindDesktopMenu} from './desktop-menu.js?v=ea6d9c0521f3';
-import {schemaFor,fieldRaw} from './parameter-fields.js?v=ea6d9c0521f3';
-import {describeControl,primaryControl} from './inspector-shelf.js?v=ea6d9c0521f3';
+import {showDesktopMenu,bindDesktopMenu} from './desktop-menu.js?v=b0d44d6b46a0';
+import {schemaFor,fieldRaw} from './parameter-fields.js?v=b0d44d6b46a0';
+import {describeControl,primaryControl} from './inspector-shelf.js?v=b0d44d6b46a0';
 
 const rowSelector='.param,.color-field,.check,.field';
 const actionHost=row=>row?.closest('.control-with-help')||row;
@@ -21,18 +21,20 @@ export function installParameterActions({root,getTab,getState,shelf,remember,mar
    }
    const compatible=copied&&(copied.id===id||(!['choice','native','count'].includes(units.kind)&&copied.unit===units.unit&&copied.kind===units.kind));
    const pasteValue=compatible?units.raw(copied.display):NaN;
-   item('Modifica valore…',()=>{num.focus({preventScroll:true});num.select();});
+   item('Modifica valore…',()=>{num.focus({preventScroll:true});num.select();},{icon:'edit'});
    item('Copia valore',()=>{
     copied={id,display:units.number(raw),formatted:units.format(raw),kind:units.kind,unit:units.unit};
     navigator.clipboard?.writeText(copied.formatted).catch(()=>{});
-   },{shortcut:units.format(raw)});
-   if(copied)item('Incolla valore',()=>write(pasteValue),{disabled:!compatible||copied.display<units.displayMin||copied.display>units.displayMax,shortcut:copied.formatted});
+   },{hint:units.format(raw)});
+   if(copied)item('Incolla valore',()=>write(pasteValue),{disabled:!compatible||copied.display<units.displayMin||copied.display>units.displayMax,hint:copied.formatted});
    if(units.displayMin<0&&units.displayMax>0&&!units.choices)item('Porta a zero',()=>write(0),{disabled:raw===0});
    if(!entry){showDesktopMenu({event,anchor:anchor||num,items,label:title});return;}
   }
+  const reset=host.querySelector('.parameter-reset');
+  if(reset)item('Ripristina valore iniziale',()=>reset.click(),{disabled:reset.disabled,hint:reset.dataset.initialDisplay});
   const animation=row.querySelector('[data-animate-path]');
-  if(animation)item(animation.getAttribute('aria-pressed')==='true'?'Modifica animazione…':'Anima parametro…',()=>animation.click());
-  item(shelf.isPinned(key)?'Rimuovi dai fissati':'Fissa parametro',()=>shelf.pin(entry));
+  if(animation)item(animation.getAttribute('aria-pressed')==='true'?'Modifica animazione…':'Anima parametro…',()=>animation.click(),{separatorBefore:true,icon:'motion'});
+  item(shelf.isPinned(key)?'Rimuovi dai fissati':'Fissa parametro',()=>shelf.pin(entry),{separatorBefore:!animation,icon:'pin'});
   if(input.hasAttribute('data-param')){
    const locked=(state.controlLocks||[]).includes(key);
    item(locked?'Sblocca nelle variazioni':'Blocca nelle variazioni',()=>{
@@ -40,10 +42,8 @@ export function installParameterActions({root,getTab,getState,shelf,remember,mar
     remember(undefined,locked?'Sblocca '+entry.title:'Blocca '+entry.title);state.controlLocks=[...lockedKeys];mark(false);row.classList.toggle('is-variation-locked',!locked);
    });
   }
-  const reset=host.querySelector('.parameter-reset');
-  if(reset)item('Ripristina valore iniziale',()=>reset.click(),{disabled:reset.disabled,shortcut:reset.dataset.initialDisplay});
   const info=host.querySelector('[data-help-text]');
-  if(info)item('Informazioni',()=>{info.focus({preventScroll:true});info.click();});
+  if(info)item('Informazioni',()=>{info.focus({preventScroll:true});info.click();},{separatorBefore:true});
   const activation=row.querySelector('.condition-action:not([hidden])');
   if(activation)item(activation.textContent,()=>activation.click());
   showDesktopMenu({event,anchor:anchor||input,items,label:entry.title});

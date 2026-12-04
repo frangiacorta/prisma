@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import {mkdir} from 'node:fs/promises';
+import {chromium} from 'playwright';
+import {startRegiaServer} from '../pc/server.mjs';
+const startCreativeServer=(port,options)=>startRegiaServer(port,options?.studioRoot);
+
+const server=await startCreativeServer(0,{studioRoot:path.resolve(process.env.PRISMA_STUDIO_ROOT||'.')});
+let browser;
+try{
+ browser=await chromium.launch({channel:'chrome',headless:true});
+ const page=await browser.newPage({viewport:{width:1512,height:982}});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(server.url+'?playground=1');
+ await page.waitForFunction(()=>window.prismaPlayground?.engine?.decks.B?.frames>0,null,{timeout:120000});
+ const desk=page.locator('#playground'),strip=desk.getByRole('region',{name:'Comandi in diretta'});
+ const tab=key=>desk.locator('[role=tab][data-pg-view="'+key+'"]');
+ const snap=()=>page.evaluate(()=>window.prismaPlayground.getSnapshot());
+ const map=desk.getByRole('button',{name:'Mappature',exact:true});
+ const mix=strip.locator('[data-control=mix]'),current=desk.locator('[data-channel=B] .pg-channel-state');
+ assert.equal(await desk.locator('[data-control=mix]').count(),1);
+ const dir=desk.locator('[data-control=direction]');
+ await desk.locator('[data-transition-pad=fade]').click();await dir.waitFor({state:'hidden'});
+ await desk.locator('[data-transition-pad=wipe]').click();await dir.waitFor();
+ await dir.selectOption('3');assert.equal((await snap()).direction,3);
+ await desk.locator('[data-transition-pad=iris]').click();await dir.getByText('Dal bordo').waitFor({state:'attached'});
+ assert.equal(await dir.inputValue(),'2');assert.equal((await snap()).direction,3);
+ await dir.selectOption('0');assert.equal((await snap()).direction,0);
+ await desk.locator('[data-transition-pad=wipe]').click();
+ for(const key of ['mix','scenes','fx','mod','out','macros']){
+  await tab(key).click();
+  assert(await mix.isVisible());
+ }
+ await strip.getByRole('button',{name:'B subito',exact:true}).click();
+ await page.waitForFunction(()=>window.prismaPlayground.getSnapshot().mix===1);
+ await current.getByText('In onda').waitFor();
+ await tab('macros').focus();await page.keyboard.press('ArrowRight');
+ assert.equal(await desk.getAttribute('data-pg-view'),'fx');
+ await desk.locator('.pg-stage').click();await page.keyboard.press('a');
+ assert.equal((await snap()).mix,0);
+ await map.click();await desk.getByRole('dialog',{name:'Mappature'}).waitFor();
+ await page.keyboard.press('Escape');
+ assert.equal(await desk.getAttribute('data-pg-view'),'fx');
+ const screen=desk.locator('.pg-screen-menu > summary');
+ await screen.click();await desk.getByRole('button',{name:'Schermo intero',exact:true}).click();
+ await page.waitForFunction(()=>document.fullscreenElement?.id==='playground');
+ await screen.click();await desk.getByRole('button',{name:'Schermo intero',exact:true}).click();
+ await page.waitForFunction(()=>document.fullscreenElement===null);
+ await screen.click();await desk.getByRole('button',{name:'Solo scena',exact:true}).click();
+ assert(!await strip.isVisible());assert(!await map.isVisible());
+ await desk.getByRole('button',{name:'Controlli',exact:true}).press('Enter');
+ assert(await strip.isVisible());assert(await screen.evaluate(e=>document.activeElement===e));
+ await desk.locator('[data-pg-mode=flow]').click();
+ const pause=strip.locator('[data-flow-pause]');
+ await tab('fx').click();assert(await pause.isVisible());assert(!await mix.isVisible());
+ await pause.click();assert.equal((await snap()).flow.paused,true);
+ await tab('flow').click();assert(await desk.getByLabel('Colore Flow 1').isVisible());
+ await desk.locator('[data-pg-mode=manual]').click();assert(await mix.isVisible());
+ await page.setViewportSize({width:900,height:800});
+ await strip.waitFor({state:'hidden'});assert(await desk.locator('#pg-panel-mix [data-control=mix]').isVisible());
+ await page.setViewportSize({width:1512,height:982});
+ await mix.waitFor();assert.equal(await desk.locator('[data-control=mix]').count(),1);
+ const out=process.env.PRISMA_PG_SCREENSHOT_DIR;
+ if(out){
+  await tab('scenes').click();
+  const card=desk.locator('[data-pg-deck=A]'),source=card.locator('.pg-source');
+  await source.locator('summary').click();
+  const before=await page.evaluate(()=>window.prismaPlayground.engine.decks.A.name);
+  await card.getByLabel('Preset dalla moodboard · scena A').selectOption({label:'Nodo laccato'});
+  await page.waitForFunction(old=>{const e=window.prismaPlayground.engine;return !e.pending.A&&e.decks.A.name!==old&&e.decks.A.frames>1;},before,{timeout:120000});
+  await tab('mix').click();await mkdir(out,{recursive:true});
+  assert.equal(await tab('mix').getAttribute('aria-selected'),'true');
+  await page.screenshot({path:path.join(out,'playground.png'),animations:'disabled'});
+  await desk.locator('[data-pg-mode=flow]').click();await strip.locator('[data-flow-pause]').waitFor();
+  if((await snap()).flow.paused)await strip.locator('[data-flow-pause]').click();
+  await page.screenshot({path:path.join(out,'flow.png'),animations:'disabled'});
+ }
+ assert.deepEqual(errors,[]);
+ console.log('PASS desktop: live mix and Flow across racks, shortcuts, projection, map focus, resizing and single controls');
+}finally{await browser?.close();server.server.closeAllConnections();await new Promise(r=>server.server.close(r));}

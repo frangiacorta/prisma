@@ -1,7 +1,7 @@
-import {trackSampler,tracePath} from './modulation-view.js?v=ea6d9c0521f3';
-import {isMotionAngle,MAX_MOTION_POINTS,motionPointOffset,motionPointValue,normalizeMotionPoints,pointCycles} from './motion-keyframes.js?v=ea6d9c0521f3';
-import {parameterUnits,italianNumber} from './parameter-units.js?v=ea6d9c0521f3';
-import {bindDesktopMenu} from './desktop-menu.js?v=ea6d9c0521f3';
+import {trackSampler,tracePath} from './modulation-view.js?v=b0d44d6b46a0';
+import {isMotionAngle,MAX_MOTION_POINTS,motionPointOffset,motionPointValue,normalizeMotionPoints,pointCycles} from './motion-keyframes.js?v=b0d44d6b46a0';
+import {parameterUnits,italianNumber} from './parameter-units.js?v=b0d44d6b46a0';
+import {bindDesktopMenu} from './desktop-menu.js?v=b0d44d6b46a0';
 
 const svgNS='http://www.w3.org/2000/svg';
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
@@ -24,6 +24,11 @@ export function timelineGraph(state,path,track,title,sampler,api){
  const valueFromY=y=>bounds.min+(bounds.max-bounds.min)*(1-(y-verticalPad)/(100-2*verticalPad));
  const valueAt=point=>motionPointValue(key,base,point.offset,range);
  const units=parameterUnits(key,range);
+ if(units.bipolar&&bounds.min<=0&&bounds.max>=0){
+  const zero=document.createElementNS(svgNS,'line'),y=yFromValue(0);
+  zero.setAttribute('class','rack-neutral');zero.setAttribute('x1','0');zero.setAttribute('x2','640');
+  zero.setAttribute('y1',y);zero.setAttribute('y2',y);graph.prepend(zero);
+ }
  function draw(){
   const {min,max}=bounds,padding=(max-min)*verticalPad/(100-2*verticalPad);
   const recent=trackSampler(state,path);

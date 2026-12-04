@@ -1,8 +1,8 @@
-import {bindDesktopMenu} from './desktop-menu.js?v=ea6d9c0521f3';
-import {parameterRow,fieldRaw,syncField} from './parameter-fields.js?v=ea6d9c0521f3';
-import {supportsManualFields as usesParticleSurface} from './living-composition.js?v=ea6d9c0521f3';
-import {MAX_FORCE_PATHS,MAX_PATH_KNOTS,PATH_META,pathValue,newForcePath,samplePath,ellipseKnots} from './particle-paths.js?v=ea6d9c0521f3';
-import {screenToForce,forceToScreen} from './particle-forces.js?v=ea6d9c0521f3';
+import {bindDesktopMenu} from './desktop-menu.js?v=b0d44d6b46a0';
+import {parameterRow,fieldRaw,syncField} from './parameter-fields.js?v=b0d44d6b46a0';
+import {supportsManualFields as usesParticleSurface} from './living-composition.js?v=b0d44d6b46a0';
+import {MAX_FORCE_PATHS,MAX_PATH_KNOTS,PATH_META,pathValue,newForcePath,samplePath,ellipseKnots} from './particle-paths.js?v=b0d44d6b46a0';
+import {screenToForce,forceToScreen} from './particle-forces.js?v=b0d44d6b46a0';
 
 // Locate the hit along the very spline used for the rendered overlay. Nearest
 // straight knot-to-knot chords can select a different branch on a sharp turn.
@@ -102,12 +102,12 @@ export function mountParticlePaths({canvas,board,getState,getMode,setMode,rememb
    },!insert)
   ];
   if(knot!==null)body.push(change(p.closed&&p.points.length===3?'Rimuovi nodo e apri il percorso':'Rimuovi nodo',()=>removeKnot(p,knot),p.points.length<=2));
-  body.push(change(p.closed?'Apri percorso':'Chiudi percorso',()=>{if(p.closed)openCurve(p);else p.closed=true;},!p.closed&&p.points.length<3));
+  body.push({...change(p.closed?'Apri percorso':'Chiudi percorso',()=>{if(p.closed)openCurve(p);else p.closed=true;},!p.closed&&p.points.length<3),separatorBefore:true,icon:'guide'});
   if(p.mode==='follow')body.push(change('Inverti verso di percorrenza',()=>{p.direction=p.direction===-1?1:-1;}));
   body.push(change(p.mode==='avoid'?'Attira lungo il percorso':'Respingi dal percorso',()=>{p.mode=p.mode==='avoid'?'follow':'avoid';setMode(p.mode==='avoid'?'avoid':'guide');}),
    change(p.enabled?'Disattiva percorso':'Attiva percorso',()=>{p.enabled=!p.enabled;}),
-   change('Elimina percorso',()=>{getState().forcePaths=paths().filter(q=>q!==p);redraw=false;}));
-  if(undo)body.push({label:'Annulla',shortcut:'Ctrl+Z',disabled:canUndo?!canUndo():false,action:undo});
+   {...change('Elimina percorso',()=>{getState().forcePaths=paths().filter(q=>q!==p);redraw=false;}),separatorBefore:true});
+  if(undo)body.push({label:'Annulla',icon:'undo',shortcut:'Ctrl+Z',disabled:canUndo?!canUndo():false,action:undo});
   return {anchor,items:body,label:knot===null?'Percorso '+p.id:'Nodo '+(knot+1)+' del percorso '+p.id};
  }
  const unbindOverlay=bindDesktopMenu(overlay,guideMenu),unbindList=bindDesktopMenu(controls,guideMenu);

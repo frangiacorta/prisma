@@ -1,5 +1,5 @@
-import {clamp,ease} from './playground-model.js?v=ea6d9c0521f3';
-import {flowTiming,flowTransition} from './flow-model.js?v=ea6d9c0521f3';
+import {clamp,ease} from './playground-model.js?v=b0d44d6b46a0';
+import {flowTiming,flowTransition} from './flow-model.js?v=b0d44d6b46a0';
 
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const makeButton=(cls,text,click)=>{const b=make('button',cls,text);b.type='button';b.onclick=click;return b;};
@@ -19,7 +19,7 @@ function icon(key){
  s.setAttribute('viewBox','0 0 20 20');s.setAttribute('aria-hidden','true');p.setAttribute('d',glyphs[key]);s.append(p);return s;
 }
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-const labels={mix:'Mixer',scenes:'Scene',macros:'Macro',fx:'Effetti',mod:'Modulazione',out:'Uscita',flow:'Flow',director:'Regia'};
+const labels={mix:'Transizioni',scenes:'Scene',macros:'Macro',fx:'Effetti',mod:'Modulazione',out:'Uscita',flow:'Sequenza',director:'Regia'};
 const views={manual:['mix','scenes','macros','fx','mod','out'],flow:['flow','fx','mod','out'],director:['director','fx','mod','out']};
 
 function divider(shell){
@@ -44,22 +44,37 @@ function divider(shell){
  return grip;
 }
 
-export function mountPerformanceDesk({shell,header,stage,status,consolePanel,panels,blackout}){
+export function mountPerformanceDesk({shell,header,stage,status,consolePanel,panels,blackout,screenMenu}){
  shell.classList.add('pg-desk');
  let mode='manual',view='mix',selectedChannel='A';const remembered={...Object.fromEntries(Object.entries(views).map(([m,v])=>[m,v[0]]))};
  const monitor=make('section','pg-monitor');monitor.setAttribute('aria-label','Monitor di uscita');
  const head=make('header','pg-monitor-head'),caption=make('strong','','Uscita video'),spec=make('span','pg-monitor-spec'),clock=make('time','pg-clock','0:00');
  const transport=make('span','pg-beat-clock'),tempo=make('span','pg-tempo'),beats=Array.from({length:4},()=>make('i'));
  const lamps=make('span','pg-beat-lamps');lamps.setAttribute('aria-hidden','true');lamps.append(...beats);transport.append(tempo,lamps);
- head.append(caption,spec,transport,clock,blackout);const channelStrip=make('div','pg-channels'),channels={};
+ head.append(caption,spec,transport,clock,blackout,screenMenu);const channelStrip=make('div','pg-channels'),channels={};
  for(const id of ['A','B']){
   const card=makeButton('pg-channel','',()=>{selectedChannel=id;choose('scenes');panels.scenes.querySelector('[data-pg-deck="'+id+'"]')?.focus({preventScroll:true});});
   card.dataset.channel=id;card.setAttribute('aria-label','Controlli scena '+id);
   const thumb=make('canvas','pg-preview');thumb.width=320;thumb.height=180;thumb.setAttribute('aria-label','Anteprima scena '+id);
   const text=make('span','pg-channel-text'),name=make('strong','','Scena '+id),meter=make('span','pg-channel-meter'),share=make('small','','0%'),letter=make('b','pg-channel-letter',id);
-  meter.setAttribute('aria-hidden','true');text.append(name,meter);card.append(thumb,letter,text,share);channelStrip.append(card);channels[id]={card,thumb,name,share};
+  const channelState=make('span','pg-channel-state');
+  meter.setAttribute('aria-hidden','true');text.append(channelState,name,meter);card.append(thumb,letter,text,share);channelStrip.append(card);channels[id]={card,thumb,name,share,channelState};
  }
- const foot=make('div','pg-monitor-foot'),gestures=make('span','pg-gesture-legend');foot.append(gestures,status);monitor.append(head,stage,channelStrip,foot);
+ const live=make('section','pg-live-strip');live.setAttribute('aria-label','Comandi in diretta');
+ const foot=make('div','pg-monitor-foot'),gestures=make('span','pg-gesture-legend');foot.append(gestures,status);monitor.append(head,stage,channelStrip,live,foot);
+ const wide=matchMedia('(min-width:961px)'),transports=new Map();
+ function positionTransport(){
+  for(const [key,{node,home}] of transports){
+   if(wide.matches&&key===mode){if(node.parentElement!==live)live.append(node);}
+   else if(node.previousSibling!==home&&home.parentNode)home.after(node);
+  }
+  live.hidden=!wide.matches||!transports.has(mode);
+ }
+ function dock(key,node){
+  const home=document.createComment('Comandi in diretta');
+  node.before(home);transports.get(key)?.node.remove();transports.set(key,{node,home});positionTransport();
+ }
+ wide.addEventListener('change',positionTransport);
  const nav=make('nav','pg-panel-rail');nav.setAttribute('aria-label','Pannelli Playground');nav.setAttribute('role','tablist');
  const viewport=make('div','pg-rack-viewport'),tabs={};
  for(const [key,panel] of Object.entries(panels)){
@@ -90,7 +105,7 @@ export function mountPerformanceDesk({shell,header,stage,status,consolePanel,pan
   for(const id of ['A','B'])channels[id].card.setAttribute('aria-pressed',String(key==='scenes'&&selectedChannel===id));
   if(key==='scenes'){const node=panels.scenes.querySelector('[data-pg-deck="'+selectedChannel+'"]');if(node)viewport.scrollTop=Math.max(0,node.offsetTop-panels.scenes.offsetTop);}
  }
- function setMode(next,force=false){if(mode===next&&!force)return;mode=next;shell.dataset.deskMode=mode;choose(remembered[mode]);}
+ function setMode(next,force=false){if(mode===next&&!force)return;mode=next;shell.dataset.deskMode=mode;positionTransport();choose(remembered[mode]);}
  setMode('manual',true);
  function sync(engine,next){
   setMode(next);
@@ -99,6 +114,9 @@ export function mountPerformanceDesk({shell,header,stage,status,consolePanel,pan
    const share=Math.round((id==='A'?1-mix:mix)*100);const name=engine.decks[id]?.name||engine.config.decks[id]?.name||'Scena '+id;
    if(n.name.textContent!==name)n.name.textContent=name;
    if(n.share.textContent!==share+'%'){n.share.textContent=share+'%';n.card.style.setProperty('--share',share+'%');}
+   const state=engine.pending[id]?'Caricamento':!engine.decks[id]?'In attesa':engine.config.blackout||share===0?'Pronta':share===100?'In onda':'In mix';
+   if(n.channelState.textContent!==state)n.channelState.textContent=state;
+   n.card.classList.toggle('pg-on-air',!engine.config.blackout&&share>0);
    n.card.disabled=mode!=='manual';
   }
   const c=engine.mixer.canvas;const dimensions=c.width+' × '+c.height,elapsed=mmss(engine.clock),bpm=Math.round(engine.config.bpm)+' BPM';
@@ -108,7 +126,7 @@ export function mountPerformanceDesk({shell,header,stage,status,consolePanel,pan
   if(spec.textContent!==dimensions)spec.textContent=dimensions;if(clock.textContent!==elapsed)clock.textContent=elapsed;
  }
  function showGestures(labels){const line=labels.join('  ·  ');if(gestures.textContent!==line){gestures.textContent=line;gestures.hidden=!line;stage.title=line;}}
- return {sync,choose,channels,setMode,showGestures,view:()=>view};
+ return {sync,choose,channels,setMode,dock,live,showGestures,view:()=>view};
 }
 
 // Both monitors use the renderer's easing and transition length. Flow adds

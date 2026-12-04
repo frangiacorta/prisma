@@ -1,9 +1,9 @@
-import {animationPhase} from './animation-clock.js?v=ea6d9c0521f3';
-import {META} from './model.js?v=ea6d9c0521f3';
-import {motionParameterRange, motionPointOffset, motionPointValue, pointCycles, pointTurns} from './motion-keyframes.js?v=ea6d9c0521f3';
-import {motionClock, motionWave, sampleFrame} from './solid-renderer.js?v=ea6d9c0521f3';
-import {italianNumber,parameterUnits} from './parameter-units.js?v=ea6d9c0521f3';
-import {bindDesktopMenu} from './desktop-menu.js?v=ea6d9c0521f3';
+import {animationPhase} from './animation-clock.js?v=b0d44d6b46a0';
+import {META} from './model.js?v=b0d44d6b46a0';
+import {motionParameterRange, motionPointOffset, motionPointValue, pointCycles, pointTurns} from './motion-keyframes.js?v=b0d44d6b46a0';
+import {motionClock, motionWave, sampleFrame} from './solid-renderer.js?v=b0d44d6b46a0';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=b0d44d6b46a0';
+import {bindDesktopMenu} from './desktop-menu.js?v=b0d44d6b46a0';
 
 const TAU=Math.PI*2;
 const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
@@ -25,9 +25,14 @@ function svgElement(kind,attributes){
 function chartAxis(box,frame,legend){
  const chart=element('div','mod-chart'),axis=element('div','mod-y-axis');
  const max=element('span','mod-ymax'),min=element('span','mod-ymin');
- const base=element('p','mod-base');
- axis.append(max,min);chart.append(axis,frame,legend);box.append(base,chart);
- return {max,min,base};
+ const base=element('p','mod-base'),zero=element('span','mod-yzero');
+ zero.hidden=true;axis.append(max,zero,min);chart.append(axis,frame,legend);box.append(base,chart);
+ function markZero(units,lo,hi){
+  const y=100*hi/(hi-lo);
+  zero.hidden=!units.bipolar||y<17||y>83;
+  if(!zero.hidden){zero.style.top=y+'%';zero.textContent=units.format(0);}
+ }
+ return {max,min,base,markZero};
 }
 export function trackSampler(state,path){
  const [group,id,field]=path.split('.');
@@ -66,7 +71,7 @@ export function trackSampler(state,path){
    }
   }
  }
- return {valueAt,base,range,label:range[0],times};
+ return {valueAt,base,range,label:range[0],times,bipolar:parameterUnits(key,range).bipolar};
 }
 
 export function tracePath(sampler,{width,height,samples=96,min,max}){
@@ -75,9 +80,11 @@ export function tracePath(sampler,{width,height,samples=96,min,max}){
  const regular=Array.from({length:samples+1},(_,i)=>Math.min(i/samples,1-1e-8));
  const times=sampler.times?.length?[...new Set([...regular,...sampler.times])].sort((a,b)=>a-b):regular;
  const values=times.map(sampler.valueAt);
- const lo=Math.min(sampler.base,...values),hi=Math.max(sampler.base,...values);
+ const reference=sampler.bipolar?0:sampler.base;
+ const lo=Math.min(reference,sampler.base,...values),hi=Math.max(reference,sampler.base,...values);
  const pad=Math.max((hi-lo)*.085,(sampler.range[2]-sampler.range[1])*.016,.00001);
- min??=lo-pad;max??=hi+pad;
+ min??=sampler.bipolar&&lo===0&&hi>0?0:Math.max(lo-pad,Math.min(lo,sampler.range[1]));
+ max??=sampler.bipolar&&hi===0&&lo<0?0:Math.min(hi+pad,Math.max(hi,sampler.range[2]));
  const d=values.map((v,i)=>(i?'L':'M')+(times[i]*width).toFixed(2)+' '+(height*(1-(v-min)/(max-min))).toFixed(2)).join(' ');
  return {d,min,max};
 }
@@ -131,13 +138,10 @@ export function oscillatorView(path,api){
   seconds=s.duration/s.speed;name.textContent=track.mode==='cycle'?'Scorrimento continuo':'Oscillatore LFO';
   const drawing={width:360,height:110,samples:256};
   graphData=tracePath(sampler,drawing);
-  if(units.multiplier===100){
-   const min=Math.max(sampler.range[1],graphData.min),max=Math.min(sampler.range[2],graphData.max);
-   if(min!==graphData.min||max!==graphData.max)graphData=tracePath(sampler,{...drawing,min,max});
-  }
   curve.setAttribute('d',graphData.d);
   axis.max.textContent=units.format(graphData.max);
   axis.min.textContent=units.format(graphData.min);
+  axis.markZero(units,graphData.min,graphData.max);
   axis.base.textContent='Valore base · '+units.format(sampler.base);
   const y=value=>110*(1-(value-graphData.min)/(graphData.max-graphData.min));
   baseline.setAttribute('y1',y(sampler.base));baseline.setAttribute('y2',y(sampler.base));
@@ -189,9 +193,11 @@ export function sequenceView(path,track,api){
  box.append(heading);
  const axis=chartAxis(box,frame,ruler);
  axis.min.textContent=units.format(min);axis.max.textContent=units.format(max);axis.base.textContent='Valore base · '+units.format(base);
+ axis.markZero(units,min,max);
+ if(units.bipolar){frame.dataset.signed='';frame.style.setProperty('--step-zero',(100*(0-min)/(max-min))+'%');}
  box.append(edit,note);
  const valueAt=i=>motionPointValue(key,base,track.points[i].offset,sampler.range);
- const snapped=v=>Number(clamp(min+Math.round((v-min)/step)*step,min,max).toFixed(6));
+ const snapped=units.snap;
  let selected=0,gesture=null;
  function playhead(){
   const f=api.getLoopPosition(),n=track.points.length,index=Math.min(n-1,Math.floor(f*n));
@@ -201,18 +207,18 @@ export function sequenceView(path,track,api){
  }
  function paintCell(i){
   const cell=frame.children[i],value=valueAt(i);
-  const pct=(value-min)/(max-min)*100,zero=(base-min)/(max-min)*100;
+  const reference=units.bipolar?0:base,pct=(value-min)/(max-min)*100,zero=(reference-min)/(max-min)*100;
   cell.style.setProperty('--step-bottom',Math.min(pct,zero)+'%');
   cell.style.setProperty('--step-height',Math.max(1,Math.abs(pct-zero))+'%');
-  cell.classList.toggle('below',value<base);
-  cell.setAttribute('aria-valuenow',units.number(value));cell.setAttribute('aria-valuetext',units.format(value));
+  cell.classList.toggle('below',value<reference);
+  cell.setAttribute('aria-valuenow',units.inputNumber(value));cell.setAttribute('aria-valuetext',units.format(value));
   cell.title='Passo '+(i+1)+' · '+units.format(value);
  }
  function select(i){
   selected=i;
   for(const [index,cell] of [...frame.children].entries()){cell.tabIndex=index===i?0:-1;cell.classList.toggle('selected-step',index===i);}
   label.textContent=units.field('Valore del passo '+(i+1));input.setAttribute('aria-label',label.textContent);
-  input.value=units.number(valueAt(i));
+  input.value=units.inputNumber(valueAt(i));
  }
  function paint(){
   const n=track.points.length;frame.replaceChildren();frame.style.setProperty('--step-count',n);
@@ -222,7 +228,7 @@ export function sequenceView(path,track,api){
    b.setAttribute('aria-valuemin',units.number(min));b.setAttribute('aria-valuemax',units.number(max));b.setAttribute('aria-orientation','vertical');
    b.append(element('span','mod-step-bar'));frame.append(b);paintCell(i);
   }
-  count.value=String(n);input.min=units.number(min);input.max=units.number(max);input.step=units.number(step);select(Math.min(selected,n-1));playhead();
+  count.value=String(n);input.min=units.displayMin;input.max=units.displayMax;input.step=units.numberStep;select(Math.min(selected,n-1));playhead();
  }
  function write(i,value){
   track.points[i]={...track.points[i],offset:snapped(value)-base};paintCell(i);select(i);
@@ -248,6 +254,12 @@ export function sequenceView(path,track,api){
   e.stopPropagation();
   if(!Number.isFinite(input.valueAsNumber)){select(selected);return;}
   api.remember(undefined,'Valore del passo');write(selected,units.raw(input.valueAsNumber));api.mark();playhead();
+ };
+ if(units.numberStep==='any')input.onkeydown=e=>{
+  if(e.key!=='ArrowUp'&&e.key!=='ArrowDown'||!Number.isFinite(input.valueAsNumber))return;
+  e.preventDefault();
+  const value=units.nudge(units.raw(input.valueAsNumber),e.key==='ArrowUp'?1:-1,0);
+  api.remember(undefined,'Valore del passo');write(selected,value);api.mark();playhead();
  };
  function draw(e){
   const r=frame.getBoundingClientRect(),n=track.points.length;

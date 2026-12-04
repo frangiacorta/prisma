@@ -44,7 +44,7 @@ try{
  const newly=strip.locator('[data-point="1"]').first();
  await keyboardMenu(newly);await action('Modifica tempo e valore');
  const value=editor.locator('[data-automation-value]');
- await value.waitFor();assert(await value.evaluate(el=>el===document.activeElement));assert.equal(Number(await value.inputValue()),Math.round((.4+added.offset)*1e8)/1e6);
+ await value.waitFor();assert(await value.evaluate(el=>el===document.activeElement));assert.equal(Number(await value.inputValue()),Number(((.4+added.offset)*100).toFixed(2)));
  const point=graph.locator('[data-at="'+added.at+'"]');
  await keyboardMenu(point);await action('Modifica valore');
  await value.fill('67');await value.press('Enter');

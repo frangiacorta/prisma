@@ -1,6 +1,6 @@
-import {BASE_FORMS} from './base-forms.js?v=ea6d9c0521f3';
-import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=ea6d9c0521f3';
-import {sliderTransfer} from './parameter-scales.js?v=ea6d9c0521f3';
+import {BASE_FORMS} from './base-forms.js?v=b0d44d6b46a0';
+import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=b0d44d6b46a0';
+import {sliderTransfer} from './parameter-scales.js?v=b0d44d6b46a0';
 
 // Renderer units and display units are deliberately separate. For example a
 // point radius lives in scene coordinates, while a sprite diameter is measured
@@ -191,9 +191,17 @@ export function parameterUnits(key,range){
  const {factor:multiplier}=def;
  const unit=def.kind==='percent'&&amplitude?'pp':def.unit;
  const kind=enumeration?'choice':def.kind;
+ const transfer=sliderTransfer(id,lo,hi,step,kind);
  const number=raw=>clean(raw*multiplier),raw=value=>clean(value/multiplier);
  const displayMin=number(lo),displayMax=number(hi),displayStep=number(step);
  const precision=Math.max(decimals(displayStep),decimals(displayMin),decimals(displayMax));
+ // Keep useful sub-step values from imported projects readable. This is a
+ // display decision only; raw(), number() and the scene retain full precision.
+ function placesFor(value){
+  if(kind==='count'||kind==='identifier'||kind==='choice')return precision;
+  return value===lo||value===hi?precision:Math.min(12,decimals(displayStep)+2);
+ }
+ const inputNumber=value=>Number(number(value).toFixed(placesFor(value)));
  const axisUnit=offset=>offset&&kind==='percent'?'pp':unit;
  function format(value,{offset=false,digits}={}){
   if(!Number.isFinite(value))return '—';
@@ -204,13 +212,14 @@ export function parameterUnits(key,range){
    if(id==='pNodeRatio'&&value===0)return 'Come i granelli';
    if(id==='pShadowLight')return value<0?'Automatica':'Luce '+italianNumber(value,0);
   }
-  const scaled=number(value),suffix=axisUnit(offset),places=digits??precision;
-  const sign=offset&&scaled>0?'+':'';
-  return sign+italianNumber(scaled,places)+(suffix?(['°','%','×'].includes(suffix)?'':' ')+suffix:'');
+  const scaled=number(value),suffix=axisUnit(offset),places=digits??placesFor(value);
+  const shown=Number(scaled.toFixed(Math.min(14,Math.max(0,places))));
+  const sign=(offset||transfer.bipolar)&&shown>0?'+':'';
+  return sign+italianNumber(shown,places)+(suffix?(['°','%','×'].includes(suffix)?'':' ')+suffix:'');
  }
- return {...sliderTransfer(id,lo,hi,step),kind,unit,multiplier,choices:enumeration,
+ return {...transfer,kind,unit,multiplier,choices:enumeration,
   classified:definitions.has(id)||!!enumeration,
-  displayMin,displayMax,displayStep,precision,number,raw,format,
+  displayMin,displayMax,displayStep,precision,number,inputNumber,raw,format,
   numberStep:Math.abs(displayMin/displayStep-Math.round(displayMin/displayStep))>1e-8?'any':displayStep,
   field:(name,offset=false)=>name+(axisUnit(offset)?' ('+axisUnit(offset)+')':'')
  };

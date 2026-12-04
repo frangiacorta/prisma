@@ -25,6 +25,10 @@
 .mod-grid,.mod-baseline { stroke:var(--mod-grid);stroke-width:1;vector-effect:non-scaling-stroke }
 .mod-baseline { stroke:#64727c;stroke-dasharray:3 4 }
 .mod-zero { stroke:#43515d;stroke-dasharray:2 4;vector-effect:non-scaling-stroke }
+.mod-y-axis { position:relative }
+.mod-yzero { position:absolute;right:0;transform:translateY(-50%);color:#bac8d1 }
+.rack-strip .rack-neutral {stroke:#626d78;stroke-dasharray:2 3;vector-effect:non-scaling-stroke}
+.mod-steps[data-signed]::before { content:'';position:absolute;pointer-events:none;z-index:1;left:0;right:0;bottom:var(--step-zero);border-top:1px solid #626d78 }
 .mod-wave { stroke:var(--mod-line);fill:none;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round }
 .mod-position { stroke:#f5c984;stroke-width:1.5;vector-effect:non-scaling-stroke }
 .mod-oscillator input.mod-seek {

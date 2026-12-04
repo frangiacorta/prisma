@@ -1,8 +1,8 @@
-import {bindDesktopMenu} from './desktop-menu.js?v=ea6d9c0521f3';
-import {syncField,fieldRaw} from './parameter-fields.js?v=ea6d9c0521f3';
-import {sphereOverlay} from './force-sphere-overlay.js?v=ea6d9c0521f3';
-import {supportsManualFields as usesParticleSurface} from './living-composition.js?v=ea6d9c0521f3';
-import {MAX_FORCE_POINTS,FORCE_META,addForcePoint,screenToForce,forceToScreen,forcePanel} from './particle-forces.js?v=ea6d9c0521f3';
+import {bindDesktopMenu} from './desktop-menu.js?v=b0d44d6b46a0';
+import {syncField,fieldRaw} from './parameter-fields.js?v=b0d44d6b46a0';
+import {sphereOverlay} from './force-sphere-overlay.js?v=b0d44d6b46a0';
+import {supportsManualFields as usesParticleSurface} from './living-composition.js?v=b0d44d6b46a0';
+import {MAX_FORCE_POINTS,FORCE_META,addForcePoint,screenToForce,forceToScreen,forcePanel} from './particle-forces.js?v=b0d44d6b46a0';
 
 
 
@@ -101,11 +101,11 @@ export function mountParticleForces({canvas,board,getState,getMode,setMode,remem
   });
   const kind=p.strength<0?'attract':'repel';
   return {anchor,label:'Campo '+p.id,items:[
-   {label:'Modifica campo',action:()=>{selected=p.id;setMode(p.strength<0?'repel':'attract');showTab('fields');renderControls();sync();}},
+   {label:'Modifica campo',icon:'edit',action:()=>{selected=p.id;setMode(p.strength<0?'repel':'attract');showTab('fields');renderControls();sync();}},
    change(kind==='repel'?'Rendi repulsore':'Rendi attrattore',()=>{p.strength=(Math.abs(p.strength)||1)*(kind==='repel'?-1:1);setMode(kind);}),
    change(p.enabled?'Disattiva campo':'Attiva campo',()=>{p.enabled=!p.enabled;}),
-   change('Elimina campo',state=>{state.forcePoints=state.forcePoints.filter(q=>q.id!==p.id);}),
-   ...(undo?[{label:'Annulla',shortcut:'Ctrl+Z',disabled:canUndo?!canUndo():false,action:undo}]:[])
+   {...change('Elimina campo',state=>{state.forcePoints=state.forcePoints.filter(q=>q.id!==p.id);}),separatorBefore:true},
+   ...(undo?[{label:'Annulla',icon:'undo',shortcut:'Ctrl+Z',disabled:canUndo?!canUndo():false,action:undo}]:[])
   ]};
  }
  const unbindOverlay=bindDesktopMenu(overlay,fieldMenu),unbindList=bindDesktopMenu(controls,fieldMenu);

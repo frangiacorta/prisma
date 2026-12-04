@@ -1,7 +1,7 @@
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=ea6d9c0521f3';
-import {prismaPaletteGLSL} from './particle-shading.js?v=ea6d9c0521f3';
-import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=ea6d9c0521f3';
-import {hasMotionPoints} from './motion-keyframes.js?v=ea6d9c0521f3';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=b0d44d6b46a0';
+import {prismaPaletteGLSL} from './particle-shading.js?v=b0d44d6b46a0';
+import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=b0d44d6b46a0';
+import {hasMotionPoints} from './motion-keyframes.js?v=b0d44d6b46a0';
 
 const header=`#version 300 es
 precision highp float;

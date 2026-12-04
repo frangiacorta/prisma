@@ -73,3 +73,34 @@
 :is(#random-dialog,#variants-dialog) .param-line:has(#variation-number,#similar-intensity-number) { align-items: center; gap: 5px; }
 :is(#random-dialog,#variants-dialog) .param-line:has(#variation-number,#similar-intensity-number)::after { content: '%'; color: var(--muted); font-size: .75rem; }
 #loop-time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* The painted track spans the travel of the thumb centre. Negative values
+   fill left from zero, positive values fill right; the neutral rest is empty. */
+input[type="range"][data-bipolar] {
+ --range-thumb: 12px;
+ --range-track: #596068;
+ --range-ink: var(--accent,#cce69e);
+ appearance: none; padding: 0; border: 0; min-height: 16px;
+ background:
+  linear-gradient(#acb2ba,#acb2ba) center / 1px 9px no-repeat,
+  linear-gradient(to right,
+   var(--range-track) 0 min(50%,var(--signed-pos)),
+   var(--range-ink) min(50%,var(--signed-pos)) max(50%,var(--signed-pos)),
+   var(--range-track) max(50%,var(--signed-pos)) 100%)
+  center / calc(100% - var(--range-thumb)) 4px no-repeat;
+}
+input[type="range"][data-bipolar]::-webkit-slider-runnable-track { height: 4px; background: transparent; }
+input[type="range"][data-bipolar]::-webkit-slider-thumb {
+ appearance: none; box-sizing: border-box; width: var(--range-thumb); height: var(--range-thumb);
+ margin-top: -4px; border: 0; border-radius: 50%; background: var(--range-ink);
+}
+input[type="range"][data-bipolar]::-moz-range-track, input[type="range"][data-bipolar]::-moz-range-progress {
+ height: 4px; background: transparent;
+}
+input[type="range"][data-bipolar]::-moz-range-thumb {
+ box-sizing: border-box; width: var(--range-thumb); height: var(--range-thumb);
+ border: 0; border-radius: 50%; background: var(--range-ink);
+}
+@media (forced-colors: active) {
+ input[type="range"][data-bipolar] { --range-track: GrayText; --range-ink: Highlight; forced-color-adjust: none; }
+}

@@ -1,3 +1,4 @@
+import {icon} from './studio-icons.js?v=b0d44d6b46a0';
 // Index the sections that are actually editable in this scene and detail level.
 const normalized=text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('it');
 const sectionSelector='details[data-disclosure-key]';
@@ -33,15 +34,20 @@ export function mountWorkspaceNavigation({workspace,tabs,head,controls,showTab,o
  const panelName=head.querySelector('span');
  const back=makeButton('‹','desk-go-back'),trigger=makeButton('Sezioni','desk-section-index');
  back.setAttribute('aria-label','Torna alla vista precedente');back.title='Torna alla vista precedente';
+ back.innerHTML=icon('chevronLeft');trigger.insertAdjacentHTML('afterbegin',icon('sections'));
  trigger.id='desk-section-index';trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-expanded','false');
  trigger.setAttribute('aria-controls','desk-section-picker');
  panelName.before(back);panelName.after(trigger);
  const picker=document.createElement('div');picker.id='desk-section-picker';
  picker.setAttribute('popover','auto');picker.setAttribute('role','dialog');picker.setAttribute('aria-labelledby','desk-section-caption');
- picker.innerHTML='<header><h2 id="desk-section-caption">Sezioni</h2><button type="button" class="desk-picker-close" aria-label="Chiudi indice delle sezioni">×</button></header><label class="sr-only" for="desk-section-filter">Cerca una sezione</label><input id="desk-section-filter" type="search" placeholder="Cerca una sezione" autocomplete="off"><div class="desk-index-list"></div><p class="desk-index-empty" hidden>Nessuna sezione trovata.</p>';
+ picker.innerHTML='<header><h2 id="desk-section-caption">Sezioni</h2><button type="button" class="desk-picker-close" aria-label="Chiudi indice delle sezioni">'+icon('close')+'</button></header>'+
+  '<label class="desk-index-search">'+icon('search')+'<input id="desk-section-filter" type="search" aria-label="Cerca una sezione" placeholder="Cerca una sezione" autocomplete="off"></label>'+
+  '<div class="desk-index-columns"><nav class="desk-index-groups" aria-label="Gruppi di sezioni"></nav><div class="desk-index-list" id="desk-section-results" aria-label="Sezioni disponibili"></div></div>'+
+  '<p class="desk-index-empty" role="status" hidden>Nessuna sezione trovata.</p>';
  document.body.append(picker);
  const filter=picker.querySelector('input'),list=picker.querySelector('.desk-index-list'),empty=picker.querySelector('.desk-index-empty');
  let currentTab='',entries=[],returning=false;
+ const groupList=picker.querySelector('.desk-index-groups'),chosenGroups=new Map();
  const history=[];
  const positions=new Map();
  const interactionChoices=workspace.querySelector('.scene-interaction-options');
@@ -49,7 +55,7 @@ export function mountWorkspaceNavigation({workspace,tabs,head,controls,showTab,o
   if(!desktop.matches||!interactionChoices)return;
   for(const [id,tab,label] of [['body-tracking-tool','body','Mani e braccia'],['audio-tool','audio','Audio']]){
    let launch=document.getElementById(id);
-   if(!launch){launch=makeButton(label,'tool');launch.id=id;launch.onclick=()=>showTab(tab);}
+   if(!launch){launch=makeButton(label,'tool');launch.id=id;launch.insertAdjacentHTML('afterbegin',icon(tab==='body'?'hands':'audio'));launch.onclick=()=>showTab(tab);}
    interactionChoices.append(launch);
   }
  }
@@ -90,44 +96,52 @@ export function mountWorkspaceNavigation({workspace,tabs,head,controls,showTab,o
   if(last?.tab===point.tab&&Math.abs(last.top-point.top)<5)return;
   history.push(point);if(history.length>40)history.shift();back.disabled=false;
  }
+ function goToSection(entry){
+  closePicker();remember();
+  if(controls.classList.contains('only-changed'))controls.querySelector('#controls-changed')?.click();
+  for(let parent=entry.section;parent;parent=parent.parentElement?.closest('details'))parent.open=true;
+  entry.summary.focus({preventScroll:true});
+  requestAnimationFrame(()=>{
+   if(entry.section.isConnected)controls.scrollTop+=entry.section.getBoundingClientRect().top-controls.getBoundingClientRect().top-6;
+  });
+ }
  function renderIndex(){
-  const query=normalized(filter.value.trim()).split(/\s+/).filter(Boolean);
-  const groups=new Map();
+  const words=normalized(filter.value.trim()).split(/\s+/).filter(Boolean);
+  const families=new Map();
   for(const entry of entries){
-   const path=normalized(entry.path.join(' '));
-   if(!query.every(word=>path.includes(word)))continue;
-   const key=entry.path[0];
-   if(!groups.has(key))groups.set(key,[]);
-   groups.get(key).push(entry);
+   if(!words.every(word=>normalized([...entry.path,entry.summary.dataset.searchAliases||''].join(' ')).includes(word)))continue;
+   const name=entry.path[0];if(!families.has(name))families.set(name,[]);
+   families.get(name).push(entry);
   }
-  const fragment=document.createDocumentFragment();
-  for(const [name,items] of groups){
-   const group=document.createElement('section');
-   group.setAttribute('aria-label',name);
-   if(items[0].path.length>1){
-    const heading=document.createElement('h3');heading.textContent=name;group.append(heading);
+  const browsing=!words.length&&families.size>1;
+  let active=chosenGroups.get(currentTab);
+  if(!families.has(active))active=[...families.keys()][0];
+  const headings=document.createDocumentFragment(),rows=document.createDocumentFragment();
+  for(const [name,items] of families){
+   if(browsing){
+    const select=makeButton(name,'desk-index-group');select.dataset.indexGroup=name;
+    select.setAttribute('aria-pressed',String(name===active));select.setAttribute('aria-controls','desk-section-results');
+    select.onclick=()=>{
+     if(items.length===1){goToSection(items[0]);return;}
+     chosenGroups.set(currentTab,name);renderIndex();
+     [...groupList.children].find(button=>button.dataset.indexGroup===name)?.focus({preventScroll:true});
+    };
+    headings.append(select);if(name!==active)continue;
+   }
+   const group=document.createElement('section');group.setAttribute('aria-label',name);
+   if(!browsing&&items.every(entry=>entry.path.length>1)){
+    const title=document.createElement('h3');title.textContent=name;group.append(title);
    }
    for(const entry of items){
-    const button=makeButton(entry.name,entry.path.length===1?'desk-index-family':'desk-index-item');
-    if(entry.path.length>2){
-     const context=document.createElement('small');context.textContent=entry.path.slice(1,-1).join(' / ');button.append(context);
-    }
-    button.addEventListener('click',()=>{
-     closePicker();remember();
-     const changed=controls.querySelector('#controls-changed');
-     if(controls.classList.contains('only-changed'))changed?.click();
-     for(let parent=entry.section;parent;parent=parent.parentElement?.closest('details'))parent.open=true;
-     entry.summary.focus({preventScroll:true});
-     requestAnimationFrame(()=>{
-      if(!entry.section.isConnected)return;
-      controls.scrollTop+=entry.section.getBoundingClientRect().top-controls.getBoundingClientRect().top-6;
-     });
-    });
-    group.append(button);
+    const link=makeButton(entry.name,entry.path.length===1?'desk-index-family':'desk-index-item');
+    if(entry.path.length>2){const context=document.createElement('small');context.textContent=entry.path.slice(1,-1).join(' / ');link.append(context);}
+    link.onclick=()=>goToSection(entry);group.append(link);
    }
-   fragment.append(group);
+   rows.append(group);
   }
-  list.replaceChildren(fragment);empty.hidden=groups.size!==0;
+  groupList.replaceChildren(headings);groupList.hidden=!browsing;
+  list.replaceChildren(rows);list.scrollTop=0;list.hidden=!families.size;
+  empty.hidden=!!families.size;picker.classList.toggle('index-browsing',browsing);
  }
  trigger.onclick=()=>{
   if(picker.matches(':popover-open')){closePicker(true);return;}
@@ -140,10 +154,16 @@ export function mountWorkspaceNavigation({workspace,tabs,head,controls,showTab,o
  filter.oninput=renderIndex;
  picker.addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closePicker(true);return;}
-  const options=[...list.querySelectorAll('button')],i=options.indexOf(document.activeElement);
+  const family=groupList.contains(e.target);
+  const options=[...(family?groupList:list).querySelectorAll('button')],i=options.indexOf(document.activeElement);
   if(e.key==='Enter'&&e.target===filter&&options.length){e.preventDefault();options[0].click();return;}
-  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
-   e.preventDefault();options[Math.min(options.length-1,Math.max(0,i+(e.key==='ArrowDown'?1:-1)))]?.focus();
+  if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)&&!(e.target===filter&&['Home','End'].includes(e.key))){
+   e.preventDefault();const n=e.key==='Home'?0:e.key==='End'?options.length-1:i+(e.key==='ArrowDown'?1:-1);
+   options[Math.min(options.length-1,Math.max(0,n))]?.focus();
+  }else if(e.key==='ArrowRight'&&family){
+   e.preventDefault();e.target.click();if(picker.matches(':popover-open'))list.querySelector('button')?.focus();
+  }else if(e.key==='ArrowLeft'&&list.contains(e.target)&&!groupList.hidden){
+   e.preventDefault();groupList.querySelector('[aria-pressed=true]')?.focus();
   }
   e.stopPropagation();
  });
@@ -170,18 +190,32 @@ export function mountWorkspaceNavigation({workspace,tabs,head,controls,showTab,o
  const ratioObserver=new MutationObserver(syncAspect);
  ratioObserver.observe(aspect,{childList:true});
  const studio=workspace.querySelector('.studio'),toolbar=studio.querySelector('.stage-toolbar'),actions=studio.querySelector('.random-bar');
+ const foot=studio.querySelector('.stage-foot'),viewport=studio.querySelector('#viewport'),sceneTools=studio.querySelector('.canvas-tools');
+ const sceneHome=document.createComment('Strumenti anteprima');sceneTools.before(sceneHome);
+ sceneTools.setAttribute('role','group');sceneTools.setAttribute('aria-label','Strumenti della scena');
+ const interactionSummary=sceneTools.querySelector('.scene-interactions > summary');
+ interactionSummary.innerHTML=icon('fields')+'<span class="active-scene-tool">Interagisci</span>';
+ function dockSceneTools(){
+  const docked=desktop.matches&&document.fullscreenElement!==viewport;
+  if(docked&&sceneTools.parentElement!==foot)foot.prepend(sceneTools);
+  else if(!docked&&sceneTools.parentElement!==viewport)sceneHome.after(sceneTools);
+  sceneTools.classList.toggle('scene-tools-docked',docked);
+ }
+ document.addEventListener('fullscreenchange',dockSceneTools);
  const actionsHome=document.createComment('Comandi del progetto');actions.before(actionsHome);
  function fitProjectToolbar(){
   const inline=desktop.matches&&studio.clientWidth>=820;
   if(inline&&actions.parentElement!==toolbar)toolbar.insertBefore(actions,options);
   else if(!inline&&actions.parentElement===toolbar)actionsHome.after(actions);
   toolbar.classList.toggle('desk-inline-actions',inline);
+  foot.classList.toggle('compact-stage-tools',studio.clientWidth<760);
  }
  // mountDesk lays out the transport before the first observer delivery.
  queueMicrotask(()=>{if(actions.parentElement===studio)actions.before(actionsHome);fitProjectToolbar();});
  const widthObserver=new ResizeObserver(fitProjectToolbar);widthObserver.observe(studio);
 
  function arrange(){
+  dockSceneTools();
   interactionShortcuts();
   const pageHeader=wide.matches;
   if(pageHeader&&tabs.parentElement!==header)header.insertBefore(tabs,headerActions);

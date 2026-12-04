@@ -1,8 +1,8 @@
-import {trackSampler} from './modulation-view.js?v=ea6d9c0521f3';
-import {timelineGraph} from './timeline-lane.js?v=ea6d9c0521f3';
-import {GROUPS} from './model.js?v=ea6d9c0521f3';
-import {mountWorkspaceNavigation} from './workspace-navigation.js?v=ea6d9c0521f3';
-import {bindDesktopMenu} from './desktop-menu.js?v=ea6d9c0521f3';
+import {trackSampler} from './modulation-view.js?v=b0d44d6b46a0';
+import {timelineGraph} from './timeline-lane.js?v=b0d44d6b46a0';
+import {GROUPS} from './model.js?v=b0d44d6b46a0';
+import {mountWorkspaceNavigation} from './workspace-navigation.js?v=b0d44d6b46a0';
+import {bindDesktopMenu} from './desktop-menu.js?v=b0d44d6b46a0';
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('prisma-desk-'+key))??fallback;}catch{return fallback;}};
@@ -55,7 +55,7 @@ function range(grip,current,min,max){
  grip.setAttribute('aria-valuemax',String(Math.round(max)));
  grip.setAttribute('aria-valuenow',String(Math.round(current)));
 }
-const icons={shape:'shape',material:'material',color:'palette',light:'sun',background:'background',photo:'sliders',motion:'motion',fields:'move',library:'frame'};
+const icons={shape:'shape',material:'material',color:'palette',light:'sun',background:'background',photo:'photo',motion:'motion',fields:'fields',library:'library'};
 
 export function mountDesk({getState,showTab,openTrack,seek,getPosition,icon,remember,mark,setPlaying,onTrackChange}){
  const workspace=document.querySelector('.workspace'),studio=workspace.querySelector('.studio');
@@ -68,9 +68,9 @@ export function mountDesk({getState,showTab,openTrack,seek,getPosition,icon,reme
  if(guide)inspector.insertBefore(guide,controls);
  const navLabel=head.querySelector('span');
  const panelClose=button('×',()=>setPanel(false));panelClose.className='desk-icon';
- panelClose.title='Chiudi pannello';panelClose.setAttribute('aria-label',panelClose.title);head.append(panelClose);
+ panelClose.title='Chiudi pannello';panelClose.setAttribute('aria-label',panelClose.title);head.append(panelClose);panelClose.innerHTML=icon('close');
  const monitorLink=button('Anteprima',()=>window.scrollTo({top:0,behavior:'instant'}));monitorLink.className='desk-monitor-link';panelClose.before(monitorLink);
- const reopen=button('Pannelli',()=>setPanel(true));reopen.id='desk-reopen';toolbar.append(reopen);
+ const reopen=button('Pannelli',()=>setPanel(true));reopen.id='desk-reopen';toolbar.append(reopen);reopen.insertAdjacentHTML('afterbegin',icon('panel'));
  const subslot=document.createElement('div');subslot.className='desk-subtabs';head.after(subslot);
  subslot.onclick=e=>{const el=e.target.closest('[data-tab]');if(el)showTab(el.dataset.tab);};
  function setPanel(on){

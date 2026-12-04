@@ -1,0 +1,15 @@
+.parameter-tooltip:popover-open { position: fixed; inset: auto; margin: 0; width: min(310px,calc(100vw - 24px)); box-sizing: border-box; overflow-y: auto; max-height: calc(100dvh - 16px); }
+.parameter-tooltip[hidden] { display: none; }
+.parameter-tooltip.is-pinned { pointer-events: auto; }
+.parameter-tooltip .help-heading { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.parameter-tooltip .help-heading strong { margin: 0 0 5px; }
+.parameter-tooltip .help-context,.parameter-tooltip .help-available { display: block; margin: 9px 0 0; color: #b6bbc3; font-size: 11px; }
+.parameter-tooltip button { flex: none; min-height: 23px; border: 1px solid #636970; border-radius: 4px; background: #30343a; color: #f0f1f3; font: inherit; cursor: pointer; }
+.parameter-tooltip .help-dismiss { width: 24px; padding: 0; line-height: 1; font-size: 16px; }
+.parameter-tooltip .help-apply { margin-top: 9px; padding: 4px 8px; text-align: left; }
+.parameter-tooltip .help-changes { margin: 3px 0 0; padding-left: 17px; }
+.parameter-tooltip button:focus-visible, .parameter-info:focus-visible { outline: 2px solid #c9dfa7; outline-offset: 2px; }
+.automation-selected .control-with-help,.mod-sequence .control-with-help { position: relative; min-width: 0; display: flex; align-items: start; gap: 4px; }
+.automation-selected .control-with-help .parameter-info,.mod-sequence .control-with-help .parameter-info { position: static; flex: 0 0 18px; }
+.automation-selected .control-with-help>.automation-field { flex: 1 1 auto; min-width: 0; }
+.automation-selected .control-with-help:has(> .automation-field[hidden]) { display: none; }

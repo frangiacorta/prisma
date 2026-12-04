@@ -1,5 +1,6 @@
 // One contextual menu across the desk. A native popover stays above dialogs
 // and is dismissed by the browser when the user clicks somewhere else.
+import {icon} from './studio-icons.js?v=b0d44d6b46a0';
 let current;
 
 // Each surface supplies actions for the item under the pointer or keyboard focus.
@@ -41,16 +42,31 @@ export function showDesktopMenu({event, anchor, items, label}) {
     menu.remove();
     if (restore && returnTo.isConnected) returnTo.focus({preventScroll: true});
   }
-  for (const {label: name, action, disabled, shortcut} of items) {
+  const grouped=items.some((item,index)=>index>0&&item.separatorBefore);
+  if(label&&grouped){
+    const heading=document.createElement('div');
+    heading.className='desktop-menu-heading';
+    heading.setAttribute('aria-hidden','true');
+    heading.textContent=label;menu.append(heading);
+  }
+  menu.classList.toggle('has-menu-icons',items.some(item=>item.icon));
+  for (const [index,{label:name,action,disabled,shortcut,hint,icon:glyph,separatorBefore}] of items.entries()) {
+    if(index>0&&separatorBefore){
+      const rule=document.createElement('div');
+      rule.setAttribute('role','separator');menu.append(rule);
+    }
     const b = document.createElement('button');
     b.type = 'button';
     b.setAttribute('role', 'menuitem');
-    b.textContent = name;
+    if(glyph)b.insertAdjacentHTML('beforeend',icon(glyph));
+    const caption=document.createElement('span');
+    caption.className='desktop-menu-label';caption.textContent=name;b.append(caption);
     b.disabled = !!disabled;
-    if (shortcut) {
-      const key = document.createElement('small');
-      key.textContent = shortcut;
+    if (shortcut || hint) {
+      const key = document.createElement(shortcut?'kbd':'small');
+      key.textContent = shortcut || hint;
       b.append(key);
+      if(shortcut)b.setAttribute('aria-keyshortcuts',shortcut.replace(/^Ctrl\+/,'Control+').replace(/^Spazio$/,'Space'));
     }
     b.addEventListener('click', () => { close(); action(); });
     menu.append(b);

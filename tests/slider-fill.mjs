@@ -21,7 +21,8 @@ async function checkFill(page,range,label){
  const screenshot=(await range.screenshot()).toString('base64');
  const actual=await range.evaluate(input=>(input.valueAsNumber-Number(input.min))/(Number(input.max)-Number(input.min)));
  const crossfader=await range.evaluate(input=>!!input.closest('.pg-crossfader'));
- const {fill,colors}=await page.evaluate(async({payload,crossfader})=>{
+ const bipolar=await range.evaluate(input=>input.hasAttribute('data-bipolar'));
+ const {fill,colors}=await page.evaluate(async({payload,crossfader,bipolar})=>{
   const img=new Image();img.src=`data:image/png;base64,${payload}`;await img.decode();
   const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;
   const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);
@@ -41,8 +42,26 @@ async function checkFill(page,range,label){
    const first=thumb[0],last=thumb.at(-1),travel=img.width-(last-first+1);
    return {fill:first/travel,colors:[...colors]};
   }
+  if(bipolar){
+   // Above the track the green pixels belong only to the 12px thumb. The
+   // active track between the thumb and zero may extend in either direction.
+   const cap=[],row=Math.max(0,y-4);
+   for(let x=0;x<img.width;x++){
+    const [r,g,b]=rgba.subarray((row*img.width+x)*4,(row*img.width+x)*4+3);
+    if(g>110&&g-r>10&&g-b>6)cap.push(x);
+   }
+   if(cap.length<2)throw Error('Cursore con segno assente');
+   const centre=img.width/2,pointer=(cap[0]+cap.at(-1)+1)/2;
+   for(let x=8;x<img.width-8;x+=3){
+    if(Math.abs(x-centre)<3||Math.abs(x-pointer)<8)continue;
+    const [r,g,b]=rgba.subarray((y*img.width+x)*4,(y*img.width+x)*4+3);
+    const active=g>110&&g-r>10&&g-b>6;
+    if(active!==(x>Math.min(centre,pointer)&&x<Math.max(centre,pointer)))throw Error('Riempimento errato fra lo zero e il cursore a '+x+' pixel');
+   }
+   return {fill:(pointer-6)/(img.width-12),colors:[...colors]};
+  }
   return {fill:(end+1)/img.width,colors:[...colors]};
- },{payload:screenshot,crossfader});
+ },{payload:screenshot,crossfader,bipolar});
  assert(Math.abs(fill-actual)<=.1,`${label}: posizione letta dai pixel ${fill.toFixed(2)}, valore ${actual.toFixed(2)}, pixel ${colors.slice(0,15).join(' / ')}`);
  checks.push({label,actual:+actual.toFixed(2),fill:+fill.toFixed(2)});
  return actual;
@@ -72,11 +91,30 @@ async function setNumber(page,range,number,label,fraction){
  assert(actual>.34&&actual<.7,`${label}: digitazione fuori posizione`);
 }
 
+async function checkFocusScale(page,range,number,label){
+ await expose(range);
+ assert.equal(await range.getAttribute('aria-valuemin'),'-3');
+ assert.equal(await range.getAttribute('aria-valuemax'),'4.7');
+ for(const [text,position] of [['-1.5',.25],['0',.5],['2.35',.75]]){
+  await number.fill(text);await number.press('Enter');
+  assert.equal(await range.getAttribute('aria-valuenow'),text);
+  assert(Math.abs(await checkFill(page,range,label+' · '+text+' u')-position)<.001);
+ }
+ await number.fill('0');await number.press('Enter');
+ await range.focus();await range.press('ArrowLeft');assert.equal(await number.inputValue(),'-0.01');
+ await range.press('ArrowRight');assert.equal(await number.inputValue(),'0');
+ await range.press('ArrowRight');assert.equal(await number.inputValue(),'0.01');
+ await range.press('Home');assert.equal(await number.inputValue(),'-3');
+ await range.press('End');assert.equal(await number.inputValue(),'4.7');
+ await number.fill('0');await number.press('Enter');
+ await number.press('ArrowDown');await number.press('Enter');assert.equal(await range.getAttribute('aria-valuenow'),'-0.01');
+}
+
 try{
  for(const [name,mix,width] of [['Superficie',0,1440],['Granelli',1,1180]]){
   const page=await browser.newPage({viewport:{width,height:906},deviceScaleFactor:1});
   page.setDefaultTimeout(10000);
-  page.on('pageerror',error=>errors.push(error.message));
+  page.on('pageerror',error=>{errors.push(error.message);console.error(name,error.message);});
   if(!target)await page.route(base+'**',route=>{
    const file=new URL(route.request().url()).pathname.slice(1)||'index.html';
    return route.fulfill({path:fileURLToPath(new URL(file,studio))}).catch(()=>route.fulfill({status:404}));
@@ -100,6 +138,7 @@ try{
   await expose(position);
   const undone=await checkFill(page,position,`${name} · annulla`);
   assert(undone>.7&&undone<.88);
+  if(mix===0)await checkFocusScale(page,param('focusDepth'),page.locator('#controls [data-number="focusDepth"]').first(),'Studio · piano di fuoco');
   await dragAcross(page,page.locator('#timeline'),`${name} · timeline`);
   if(mix===1){
    await tab('shape');
@@ -131,6 +170,11 @@ try{
    await mixFader.waitFor({state:'visible',timeout:85000});
    await page.waitForFunction(()=>{const s=window.prismaPlayground.getStatus();return s?.decks.A&&s.decks.B;},null,{timeout:85000});
    await dragAcross(page,mixFader,'Playground · mix');
+   await page.locator('[data-channel="A"]:visible').first().click({button:'right'});
+   await page.getByRole('menuitem',{name:'Parametri della scena A'}).click();
+   await page.getByRole('searchbox',{name:'Cerca parametri scena A'}).fill('focusDepth');
+   const focus=page.locator('.pg-param').filter({has:page.getByRole('slider',{name:'Piano di fuoco',exact:true})});
+   await checkFocusScale(page,focus.locator('input[type="range"]'),focus.locator('input[type="number"]'),'Playground · piano di fuoco');
   }
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.close();

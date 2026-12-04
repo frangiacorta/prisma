@@ -1,15 +1,16 @@
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=ea6d9c0521f3';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=ea6d9c0521f3';
-import {AUDIO_HELP} from './audio-model.js?v=ea6d9c0521f3';
-import {EXTRA_HELP} from './control-help-extra.js?v=ea6d9c0521f3';
-import {FRACTAL_HELP} from './fractal-form.js?v=ea6d9c0521f3';
-import {CELLULAR_HELP} from './cellular-form.js?v=ea6d9c0521f3';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=ea6d9c0521f3';
-import {livingWeights} from './living-composition.js?v=ea6d9c0521f3';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=ea6d9c0521f3';
-import {trailLightCompensation} from './particle-model.js?v=ea6d9c0521f3';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=ea6d9c0521f3';
-import {META} from './model.js?v=ea6d9c0521f3';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=b0d44d6b46a0';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=b0d44d6b46a0';
+import {AUDIO_HELP} from './audio-model.js?v=b0d44d6b46a0';
+import {EXTRA_HELP} from './control-help-extra.js?v=b0d44d6b46a0';
+import {FRACTAL_HELP} from './fractal-form.js?v=b0d44d6b46a0';
+import {CELLULAR_HELP} from './cellular-form.js?v=b0d44d6b46a0';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=b0d44d6b46a0';
+import {livingWeights} from './living-composition.js?v=b0d44d6b46a0';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=b0d44d6b46a0';
+import {trailLightCompensation} from './particle-model.js?v=b0d44d6b46a0';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=b0d44d6b46a0';
+import {META} from './model.js?v=b0d44d6b46a0';
+import {selectionSupport} from './control-help-context.js?v=b0d44d6b46a0';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  ...BOTANICAL_HELP,
@@ -26,13 +27,13 @@ const HELP={
  pLargeSize:'Diametro dei granelli grandi a 1080p. È indipendente dal fondo. I nodi con diametro dedicato mantengono la priorità: imposta Diametro nodi a 0 per usare queste dimensioni anche sui nodi.',
 
  pSkinScale:'Ingrandisce la pelle e il suo reticolo rispetto al centro della figura, senza cambiare la distribuzione dei granelli. 1 conserva la scala originale.',
- pSkinFollow:'0 conserva la pelle indipendente. 1 porta i suoi vertici su un campione stabile dei granelli reali e ne segue il moto. Non ricostruisce una superficie attorno a ogni singola particella. Richiede particelle presenti; Dimensione pelle 1 mantiene la scala degli ancoraggi.',
+ pSkinFollow:'Allo 0% la pelle si muove da sola. Al 100% i suoi vertici seguono un campione di granelli. Imposta la scala della pelle a 1× per far coincidere gli ancoraggi.',
  pSkinThickness:'Distanza 3D tra le due facce della pelle. Zero mantiene la superficie sottile originale. Richiede Visibilità della pelle sopra zero.',
- pLinkSurface:'0 mantiene i collegamenti diretti e la loro curvatura. 1 fa percorrere ai fili la stessa distribuzione procedurale dei granelli, mantenendo i nodi iniziali e finali.',
+ pLinkSurface:'Allo 0% i fili collegano direttamente i nodi. Al 100% seguono la distribuzione dei granelli da un nodo all’altro.',
  pLinkTurns:'Giri completi aggiuntivi lungo la distribuzione. Richiede Percorso sulla distribuzione sopra zero. Valori negativi invertono il verso; fino a tre giri oltre il collegamento iniziale.',
  pLinkMinReach:'Esclude i nodi più vicini di questa distanza dalla costruzione della rete. Se supera la distanza massima non nasce alcun collegamento.',
- finishGlitchAttack:'Durata della comparsa: 0 è istantanea, 1 occupa la metà iniziale dell’impulso. Indipendente dalla scomparsa; richiede Anima glitch.',
- finishGlitchRelease:'Durata della scomparsa: 0 è istantanea, 1 occupa la metà finale dell’impulso. Indipendente dalla comparsa; richiede Anima glitch.',
+ finishGlitchAttack:'Allunga la comparsa del glitch fino alla metà iniziale dell’impulso. A zero compare di colpo.',
+ finishGlitchRelease:'Allunga la scomparsa del glitch fino alla metà finale dell’impulso. A zero sparisce di colpo.',
  finishGlitchHorizontal:'Intensità delle bande orizzontali quando sovrapponi entrambe le direzioni. Zero lascia soltanto quelle verticali.',
 
  finishScanSmooth:'Legge una versione più morbida del chiaroscuro senza sfocare l’immagine originale. Aumentala per collegare le linee fra i granelli; zero conserva i dettagli più fini.',finishScanMix:'Miscela il trattamento a linee con la scena. Zero conserva esattamente il risultato precedente.',finishScanSpacing:'Distanza fra le linee a 1080 px sul lato corto. Valori piccoli producono una trama più fitta.',finishScanWidth:'Spessore delle linee. Il filtro attenua le frequenze troppo fitte per evitare sfarfallii.',finishScanDepth:'La luminosità sposta la fase delle linee: zero le lascia dritte; valori negativi invertono rilievi e avvallamenti.',finishScanAngle:'Ruota insieme trama e direzione delle onde. Zero produce linee orizzontali.',finishScanThreshold:'Nasconde le linee nelle zone più scure. Abbassala se scompaiono dettagli del soggetto.',finishScanWave:'Aggiunge ondulazioni lungo le linee, più marcate nelle zone luminose.',finishScanFrequency:'Numero di onde lungo una distanza pari al lato corto della scena. Richiede Ondulazione sopra zero.',finishScanCycles:'Scorrimenti completi durante il loop. Il segno cambia il verso; zero ferma il filtro. Attiva Anima le linee e premi Riproduci.',
@@ -50,10 +51,10 @@ const HELP={
  filLength:'Allunga i filamenti dal punto in cui nascono. A zero rimane il solo supporto.',
  filBaseWidth:'Allargamento della base rispetto al raggio del filo. Zero elimina la svasatura. Non modifica lo spessore del resto del filamento.',
  filBaseHeight:'Estensione del raccordo lungo il filo, misurata rispetto al suo raggio. Non cambia la lunghezza complessiva.',
- filBaseCurve:'Zero produce una base conica; uno un raccordo arrotondato. La svasatura deve essere maggiore di zero.',
- filBaseBlend:'Quanto il colore della base si raccorda alla superficie visibile. Zero mantiene il materiale del filo; uno raccorda completamente il bordo. Non cambia la geometria.',
+ filBaseCurve:'Passa da una base conica a un raccordo arrotondato aumentando il valore. La base cambia profilo quando il filamento è svasato.',
+ filBaseBlend:'Fonde il colore alla base con quello della superficie. Allo 0% la base mantiene il colore del filo.',
  filWidth:'Diametro alla base: valori piccoli producono pelo e filamenti; valori maggiori aghi e spine con volume e ombre.',
- filCore:'Presenza della superficie sotto i filamenti. Uno conserva il corpo pieno; zero lascia i soli filamenti. Non cambia i punti di nascita e non agisce con Lunghezza zero.',
+ filCore:'Regola quanta superficie si vede sotto i filamenti. Al 100% resta visibile tutto il corpo. Allo 0% si vedono solo i filamenti.',
  filClump:'Raccoglie i fili intorno a guide distribuite sull’intera forma. Numero di ciuffi ne regola la scala; Apertura separa le estremità.',
  filPhase:'Fase dell’oscillazione delle punte. Richiede Ampiezza di oscillazione sopra zero. Zero e uno coincidono; attiva la traccia Fase di oscillazione per il movimento continuo.',
  filWind:'Regola l’oscillazione dei germogli e delle punte dei filamenti. Le radici restano ancorate. Premi Riproduci per vedere gli steli muoversi al vento.',
@@ -68,7 +69,7 @@ const HELP={
  loopWave:'Varia lo spessore lungo il percorso chiuso. Scorrimento sposta queste variazioni senza invertire il verso.',
  loopPhase:'Posizione della torsione e della variazione di spessore lungo il percorso. Zero e uno coincidono. Un tubo uniforme e circolare non cambia aspetto scorrendo.',
 
- textureRandomness:'Varia localmente la direzione delle grinze: rompe le righe parallele mantenendo una superficie continua.',textureWarp:'Piega il disegno della texture con un campo irregolare continuo. Non modifica il contorno della forma.',textureLink:'Collega le grinze piccole alle pieghe grandi. A 1 condividono lo stesso andamento; regola entrambe le quantità per vederle insieme.',texturePatch:'Alterna zone ricche di rilievo e zone lisce, senza spostare la geometria.',textureSeed:'Cambia la disposizione della texture in modo ripetibile. Lo stesso valore torna allo stesso disegno.',
+ textureRandomness:'Varia localmente la direzione delle grinze: rompe le righe parallele mantenendo una superficie continua.',textureWarp:'Piega il disegno della texture con un campo irregolare continuo. Non modifica il contorno della forma.',textureLink:'Fa seguire alle grinze fini il percorso delle pieghe più ampie. Alza sia Grinze sia Pieghe per distinguere il raccordo.',texturePatch:'Alterna zone ricche di rilievo e zone lisce, senza spostare la geometria.',textureSeed:'Cambia la disposizione della texture in modo ripetibile. Lo stesso valore torna allo stesso disegno.',
  colorLayers:'Distribuisce i pigmenti della palette anche in profondità. Usa almeno due colori; aumenta trasparenza e tinta interna per vedere attraverso la materia.',colorLayerScale:'Aumenta il numero di variazioni cromatiche attraversando la profondità della forma.',colorLayerShift:'Fa scorrere i pigmenti stratificati senza spostare la forma.',colorLayerMix:'Sovrappone due distribuzioni della palette con una miscela di pigmenti. Può scurire le zone dove i colori si sovrappongono.',
 
  structScallop:'Arrotonda la sagoma in lobi morbidi, sulla forma corrente. Il numero si regola con Divisioni radiali. Si combina con svuotamento, strati e ritagli.',
@@ -78,17 +79,17 @@ const HELP={
  structTaper:'Assottiglia progressivamente la membrana verso il bordo. Richiede Svuotamento sopra zero; non modifica la trasparenza della materia.',
  structThickness:'Spessore geometrico dell’involucro. La trasparenza si regola separatamente in Materia. I bordi sottilissimi possono richiedere più risoluzione.',
 
- finishEdge:'Estrae i profili dal fotogramma finale. Funziona su Forme e Particelle e rileva anche i bordi della trasparenza.',
+ finishEdge:'Estrae i contorni dal fotogramma finale, compresi i bordi fra materia e trasparenza.',
  finishEdgeWidth:'Distanza di campionamento dei contorni, riferita a 1080 px sul lato corto. Aumenta lo spessore dei dettagli rilevati; minimo mezzo pixel effettivo.',
  finishEdgeThreshold:'Soglia bassa mostra i contrasti leggeri, alta conserva soltanto quelli forti.',
  finishEdgeSoftness:'Rende più graduale il passaggio tra bordo rilevato e immagine senza bordo.',
  finishEdgeOnly:'Mostra i contorni su nero, oppure su trasparenza se lo sfondo è trasparente. Disattiva per sovrapporli alla scena.',
  finishEdgeSource:'Disattiva per una tinta unica; attiva per campionare il colore della scena.',
- finishEdgeMix:'Zero conserva la sorgente; uno applica completamente il trattamento dei contorni.',
+ finishEdgeMix:'Sfuma fra l’immagine di partenza e i contorni rilevati. Al 100% il filtro è applicato per intero.',
  finishGlitch:'Sposta bande orizzontali e separa i colori. È un filtro sul fotogramma completo, dopo segni e bagliore.',
  finishGlitchAmount:'Distanza massima di spostamento delle bande, in pixel a 1080p. A zero può restare visibile la separazione dei colori.',
  finishGlitchBand:'Altezza delle bande riferita a 1080 px. Valori piccoli producono più righe sottili.',
- finishGlitchCoverage:'Quota delle bande interessate. Zero elimina tutto il glitch, uno interessa tutte le bande.',
+ finishGlitchCoverage:'Sceglie la quota di bande interessate. Allo 0% nessuna banda si sposta, al 100% possono spostarsi tutte.',
  finishGlitchSplit:'Separazione rossa e blu nelle bande attive. Zero conserva i canali uniti.',
  finishGlitchSeed:'Cambia in modo ripetibile la disposizione e la direzione delle bande, senza modificare la scena.',
  finishGlitchMix:'Mescola glitch e sorgente. Zero mantiene esattamente il fotogramma originale.',
@@ -98,12 +99,12 @@ const HELP={
  finishGlitchSoftness:'Zero rende brusca entrata e uscita; uno le rende graduali per tutta la durata dell’impulso.',
  finishRegionEdge:'Limita la composizione dei contorni ai riquadri, con inversione e sfumatura condivise.',
  finishRegionGlitch:'Limita il risultato del glitch ai riquadri: i pixel esterni restano invariati anche con spostamento e separazione colori.',
- finishGlyph:'Trasforma il fotogramma finale in caratteri, crocette o punti; funziona con Forme e Particelle. I parametri della scena restano conservati.',
+ finishGlyph:'Ricostruisce il fotogramma finale con caratteri, crocette o punti. I segni seguono la luminosità dell’immagine.',
  finishGlyphCell:'Celle grandi producono meno segni. Valore riferito a 1080 px sul lato corto, con minimo di 2 pixel effettivi.',
  finishGlyphScale:'Dimensione del segno dentro la cella, senza cambiare il numero di celle.',
  finishGlyphDensity:'Aumenta quanto sono pieni i segni a parità di luminosità; le zone nere rimangono vuote.',
  finishGlyphSoftness:'Per ASCII: sfuma fra caratteri di densità vicine. Zero sceglie un carattere netto; uno rende il passaggio graduale.',
- finishGlyphMix:'Zero mostra la sorgente; uno applica completamente segni e bagliore. Vale anche per l’export.',
+ finishGlyphMix:'Miscela i segni con l’immagine di partenza. Al 100% si vede il risultato completo del filtro.',
  finishGlyphGlow:'Bagliore solo dei segni, separato dalle luci e dall’emissione della scena.',
  finishGlyphRadius:'Estensione del bagliore; ha effetto quando Intensità bagliore è sopra zero. Scala con la risoluzione.',
  finishGlyphVariation:'Varia la densità con un’onda continua attraverso la griglia. Zero segue solo la scena; sopra zero usa il tempo del loop.',
@@ -124,8 +125,8 @@ const HELP={
  petalFlowPhase:'Sposta la materia lungo la radice. Da 0 a 1 compie un ciclo chiuso; Movimento permette un avanzamento continuo o inverso.',
  petalOrbitPhase:'Sposta i fili lungo i loro percorsi attorno alla sfera. Zero e uno coincidono; non cambia il grado di avvolgimento.',
 
- pLivingBlend:'Passaggio continuo: 0 mostra solo particelle, scie e connessioni; 0,5 le mescola con la struttura; 1 mostra solo fibre e pelle. Non cancella i parametri delle componenti.',
- pSurfaceBind:'Porta granelli e nodi dei legami sulla superficie realmente deformata. A 1 seguono esattamente la sua apertura e le sue pieghe. Le scie restano percorsi indipendenti.',
+ pLivingBlend:'Allo 0% vedi granelli, scie e connessioni. Al 50% si mescolano a fibre e pelle. Al 100% vedi soltanto la struttura connessa.',
+ pSurfaceBind:'Avvicina granelli e nodi dei collegamenti alla pelle. Al 100% seguono l’apertura e le pieghe della superficie.',
  pLivingOcclusion:'Attenua la materia dietro la pelle, rispettando pori, continuità e trasparenza. A 0 il nucleo resta visibile attraverso la struttura.',
  finishRegionsEnabled:'Limita mosaico, RGB e/o segni ai riquadri disegnati. Disattivalo per trattare di nuovo tutta l’immagine, conservando le aree.',
  finishRegionMosaic:'Il mosaico appare solo nelle aree selezionate. Gli altri trattamenti conservano le proprie impostazioni.',
@@ -134,7 +135,7 @@ const HELP={
  finishFeather:'Sfuma il bordo verso l’interno delle aree, in percentuale del lato corto. Zero crea un bordo netto.',
  finishEnabled:'Attiva o esclude tutti i filtri senza perdere i valori scelti. Vale anche per l’export.',
  finishTone:'Attiva esposizione, contrasto, saturazione e bilanciamento mantenendo i valori memorizzati.',
- finishRgb:'Sposta i tre canali di colore sull’immagine finale. Funziona su Forme, Particelle e sfondo.',
+ finishRgb:'Sposta separatamente rosso, verde e blu sull’immagine finale, incluso lo sfondo.',
  finishMosaic:'Ricampiona il fotogramma in celle nette. Non cambia il numero o la dimensione delle particelle nella scena.',
  finishCellX:'Larghezza delle celle, in pixel riferiti al lato corto di 1080 px. Scala con la risoluzione di export.',
  finishCellY:'Altezza delle celle. Usa lo stesso valore della larghezza per celle quadrate.',
@@ -149,7 +150,7 @@ const HELP={
  pCounterflow:'Fa ruotare nucleo e guscio in direzioni opposte in fasi diverse del loop.',
  pVeilCrease:'Estende l’ondulazione dei bordi verso il centro. Regola prima Ondulazione dei bordi.',
  loopBands:'Mescola la palette con le fasce dell’anello. Usa Apertura ad anello per farlo emergere.',
- loopBandAxis:'Ruota la direzione delle fasce sulla sezione del tubo. A 1 seguono la curva del nodo.',
+ loopBandAxis:'Ruota le fasce attorno alla sezione del tubo. Al 100% seguono la curva del nodo.',
  filWrap:'Avvolge i filamenti intorno al corpo. Il segno cambia il verso e il numero indica quanti giri compie una fibra di lunghezza massima. Pettinatura orienta i percorsi, Curvatura e Arricciamento li differenziano.',
  filRibbon:'Appiattisce la sezione dei filamenti. Aumenta lo spessore per vederla da lontano.',
  pVolumeHold:'Mantiene il volume di riferimento mentre la struttura si deforma. Per misurarlo considera chiusa l’apertura della pelle; valori alti contrastano il respiro.',
@@ -193,14 +194,14 @@ const HELP={
  waves:'Aggiunge increspature sulla forma. La loro frequenza si regola separatamente.',waveScale:'Aumentando il valore le increspature diventano più fitte.',
  roundness:'A 0 la base è sferica; aumentando si avvicina a un cubo con angoli morbidi.',taper:'Assottiglia una delle estremità; il segno cambia il lato.',bendX:'Piega la figura lateralmente.',bendY:'Piega la figura in verticale.',pinch:'Stringe la parte centrale della forma.',
  hole:'Apre un foro attraverso la forma. A 0 il foro scompare.',holeX:'Sposta il foro orizzontalmente.',holeY:'Sposta il foro verticalmente.',holeShape:'Trasforma il contorno del foro da circolare a squadrato.',holeAspect:'Allarga o stringe il foro senza spostarlo.',rimRound:'Ammorbidisce l’incontro tra superficie e ritagli.',cut:'Sottrae una porzione di forma; a 0 elimina il ritaglio.',cutX:'Sposta il ritaglio lateralmente.',cutY:'Sposta il ritaglio verticalmente.',cutAspect:'Cambia le proporzioni del ritaglio.',edge:'Sfuma il bordo esterno della figura.',lobeAmount:'Fa emergere lobi dalla superficie.',lobes:'Numero dei lobi; visibile quando Petali e lobi è sopra 0.',
- metal:'Aumentando il metallo, la luce diffusa lascia spazio ai riflessi. I riflessi prendono il colore della superficie.',roughness:'Allarga e ammorbidisce i riflessi. A 0 sono più nitidi, a 1 più diffusi.',gloss:'Regola l’intensità dei riflessi delle luci e dell’ambiente.',iridescence:'Aggiunge variazioni cromatiche ai riflessi secondo l’angolo di luce e vista. La palette resta il colore di base.',
+ metal:'Aumentando il metallo, la luce diffusa lascia spazio ai riflessi. I riflessi prendono il colore della superficie.',roughness:'Allarga il riflesso sulla superficie. A zero la luce disegna un bordo nitido, al 100% si distribuisce in una macchia più morbida.',gloss:'Regola l’intensità dei riflessi delle luci e dell’ambiente.',iridescence:'Aggiunge variazioni cromatiche ai riflessi secondo l’angolo di luce e vista. La palette resta il colore di base.',
  emission:'Luce prodotta dalla materia stessa. Se alta, rende meno visibili le ombre delle luci.',transparency:'Lascia passare la luce attraverso la materia. Per attenuare anche i singoli granelli, regola Opacità dei granelli.',
  refraction:'Indice ottico: cambia quanto la materia trasparente devia la luce.',thickness:'Aumenta il percorso ottico dentro la materia.',fullness:'Regola quanto materiale resta intorno alla cavità, da parete sottile a pieno.',hollow:'Svuota l’interno di superficie, granelli e scie. I granelli trasparenti mantengono un bordo più denso.',wallThickness:'Regola quanto materiale resta attorno alla cavità.',thinShellMode:'Usa il passaggio diretto della luce attraverso la superficie, con poca distorsione dello sfondo.',
  filmDuo:'Orienta i riflessi verso blu cobalto, ciano e oro. A zero usa i colori spettrali originali; non cambia la palette della materia.',filmIslands:'Distribuisce lo spessore ottico fra venature collegate e isole. È continuo e si combina con Densità, Distorsione e Dettaglio; non modifica la forma. A zero conserva esattamente le venature precedenti. Serve Venature di interferenza sopra zero.',filmPattern:'Mescola il disegno organico nello spessore della pellicola: a zero conserva la distribuzione precedente.',filmPatternScale:'Densità delle venature sulla forma 3D: basso per macchie ampie, alto per bande fitte.',filmPatternWarp:'Piega e intreccia le bande di colore senza deformare la geometria.',filmPatternDetail:'Aggiunge increspature più piccole alle venature grandi.',filmChroma:'Separa e intensifica i colori riflessi dalla pellicola. È un accento artistico, non una nuova palette.',thinFilm:'Intensità della pellicola che produce riflessi iridescenti.',filmThickness:'Spessore ottico in nanometri: cambia i colori di interferenza della pellicola.',iridShift:'Sposta le tinte del riflesso iridescente senza cambiare la palette.',iridScale:'Cambia la variazione cromatica dell’iridescenza sulla superficie.',
  coat:'Aggiunge uno strato di vernice trasparente sopra la materia.',coatRoughness:'Sfoca i riflessi dello strato di vernice.',fresnel:'Aumenta i riflessi visti di taglio, lungo i bordi.',dispersion:'Separa i colori della luce che attraversa la materia. Nelle pieghe trasparenti una luce laterale o da dietro rende visibili le frange lungo il bordo.',absorption:'Attenua la luce che attraversa la materia. Nei lembi ripiegati aumenta la profondità delle ombre colorate sotto il riflesso bianco.',tintStrength:'Intensità del colore interno nelle parti trasparenti.',internalColor:'Tinta della luce che attraversa la materia.',
  translucency:'Lascia filtrare la luce dal lato opposto della superficie.',scattering:'Diffonde la luce dentro la materia. Su un guscio di granelli in ricircolo distribuisce anche la luce rifratta vicino alla piega.',scatterDirection:'Orienta la diffusione interna in avanti o all’indietro.',subsurface:'Aumenta la luce diffusa sotto la superficie.',sssRadius:'Distanza percorsa dalla luce sotto la superficie.',sssColor:'Colore della diffusione sotto la superficie.',anisotropy:'Allunga i riflessi. Nei risvolti di granelli con Morbidezza oltre 1 orienta la luce diffusa lungo le fibre.',anisotropyAngle:'Ruota la direzione dei riflessi allungati.',surfaceTexture:'Regola la grana fine della superficie.',
  textureDepth:'Intensità del rilievo. A 0 la superficie è liscia.',textureScale:'Aumentando, la texture diventa più fitta e fine.',textureOrganic:'Rende meno regolare la distribuzione della texture.',textureAngle:'Ruota la direzione della texture.',textureWrinkles:'Quantità di grinze sottili.',textureFolds:'Quantità di pieghe ampie.',textureWear:'Quantità di abrasioni irregolari.',textureRipples:'Quantità di increspature ripetute.',
- petalAmount:'Mescola la sfera di base con petali, punte e appendici.',petalGrowth:'Fa emergere le appendici dalla superficie: 0 rientrate, 1 sviluppate.',petalCount:'Numero di appendici in ogni corona.',petalOpen:'Apre i petali verso l’esterno.',petalCurl:'Curva le estremità verso l’interno o l’esterno.',petalLength:'Allunga le appendici.',petalWidth:'Larghezza delle appendici.',petalInflate:'Gonfia il corpo dei petali.',petalSharp:'Assottiglia le estremità fino a punte acute.',petalCoverage:'Da una sola corona a distribuzione su tutta la sfera.',petalRows:'Numero di file di appendici sulla sfera.',petalPhase:'Ruota la disposizione delle appendici.',petalBlend:'Ammorbidisce il raccordo tra appendici e sfera.',petalRoot:'Allarga la base di innesto delle appendici.',petalRandom:'Rende irregolare la lunghezza delle appendici.',petalWander:'Rende sinuoso il percorso delle appendici.',petalCoil:'Avvolge le appendici attorno alla sfera; il segno cambia verso.',petalReentry:'Curva le estremità per farle rientrare nella sfera.',petalKnots:'Aggiunge rigonfiamenti alle appendici.',petalRidges:'Aggiunge nervature lungo le appendici.',petalDisorder:'Sfalsa la disposizione regolare delle appendici.',stemAmount:'Fa crescere un gambo opzionale.',stemRadius:'Regola lo spessore degli steli botanici e del gambo delle appendici.',stemBend:'Piega gli steli botanici e il gambo delle appendici.',
+ petalAmount:'Mescola la sfera di base con petali, punte e appendici.',petalGrowth:'Fa emergere le appendici dalla superficie. Allo 0% sono ritirate, al 100% sono completamente sviluppate.',petalCount:'Numero di appendici in ogni corona.',petalOpen:'Apre i petali verso l’esterno.',petalCurl:'Curva le estremità verso l’interno o l’esterno.',petalLength:'Allunga le appendici.',petalWidth:'Larghezza delle appendici.',petalInflate:'Gonfia il corpo dei petali.',petalSharp:'Assottiglia le estremità fino a punte acute.',petalCoverage:'Da una sola corona a distribuzione su tutta la sfera.',petalRows:'Numero di file di appendici sulla sfera.',petalPhase:'Ruota la disposizione delle appendici.',petalBlend:'Ammorbidisce il raccordo tra appendici e sfera.',petalRoot:'Allarga la base di innesto delle appendici.',petalRandom:'Rende irregolare la lunghezza delle appendici.',petalWander:'Rende sinuoso il percorso delle appendici.',petalCoil:'Avvolge le appendici attorno alla sfera; il segno cambia verso.',petalReentry:'Curva le estremità per farle rientrare nella sfera.',petalKnots:'Aggiunge rigonfiamenti alle appendici.',petalRidges:'Aggiunge nervature lungo le appendici.',petalDisorder:'Sfalsa la disposizione regolare delle appendici.',stemAmount:'Fa crescere un gambo opzionale.',stemRadius:'Regola lo spessore degli steli botanici e del gambo delle appendici.',stemBend:'Piega gli steli botanici e il gambo delle appendici.',
  gradientAngle:'Ruota la direzione in cui i colori attraversano la materia.',gradientScale:'Cambia quante volte il gradiente attraversa la figura.',gradientOffset:'Fa scorrere i colori lungo il gradiente.',colorSoftness:'Da 0 a 1 sfuma i colori vicini. Da 1 a 3 li fonde sempre più ampiamente; a 3 la palette diventa un unico colore medio.',colorWaveAmount:'Deforma la distribuzione dei colori in onde.',colorWaveBands:'Numero delle fasce cromatiche; richiede Onde di colore sopra 0.',colorWavePhase:'Sposta le onde cromatiche lungo il loro ciclo.',colorWaveHeight:'Distribuisce le onde cromatiche lungo l’altezza.',colorWaveRadius:'Distribuisce le onde cromatiche per distanza dal centro 3D: punti alla stessa distanza hanno la stessa fase radiale, anche in profondità. Puoi combinarle con altezza e vortice.',colorWaveSwirl:'Avvolge i colori in un vortice.',colorWaveWarp:'Rende ondulati i confini delle fasce cromatiche.',glow:'Diffonde un alone attorno alle zone luminose. Un valore alto può nascondere dettagli e colori.',
  environmentPower:'Intensità delle luci diffuse e dei riflessi dell’ambiente.',environmentAngle:'Ruota l’ambiente attorno alla figura, spostando i riflessi.',environmentRefraction:'Quanto l’ambiente è visibile attraverso le rifrazioni. Richiede materia trasparente e non completamente metallica.',environmentRotate:'Fa ruotare l’ambiente nel loop.',environmentCycles:'Numero di giri dell’ambiente in un loop.',filmFlow:'Fa scorrere i colori della pellicola nel tempo.',filmSwirl:'Anima i vortici della pellicola.',filmCycles:'Ripetizioni del movimento della pellicola in un loop.',
  duration:'Durata di base del loop. La durata esportata è questo valore diviso Velocità globale.',speed:'Accelera o rallenta l’intero loop. A 0,5 la durata raddoppia.',motion:'Moltiplica l’ampiezza delle oscillazioni attive. Non modifica i giri continui.',perfectLoop:'Fa completare cicli interi a forma, luci e colori per raccordare inizio e fine.',animateRotation:'Attiva una rotazione completa della figura.',animateShape:'Attiva oscillazioni di forma e volume.',animateColor:'Fa scorrere la palette nel tempo.',animateLight:'Attiva l’orbita delle luci.',
@@ -216,13 +217,13 @@ const HELP={
  pOpening:'A 0 il nucleo è sferico e senza foro. Aumentando apre gradualmente un anello. Le deformazioni restano indipendenti.',pThickness:'Raggio del corpo sferico o spessore del tubo dell’anello.',pFill:'A 0 distribuisce le particelle sulla superficie; a 1 le distribuisce anche dentro il volume.',pClumps:'Concentra la materia in addensamenti lungo la forma.',pLobes:'Numero dei lobi; agisce quando Profondità lobi è sopra 0.',pLobeDepth:'Fa crescere lobi sulla forma. A 0 elimina le sporgenze regolari.',
  pOrganic:'Intensità delle pieghe organiche del campo. A 0 conserva la base geometrica.',pFrequency:'Aumentando, le pieghe organiche diventano più fitte.',pDetail:'Numero di scale di dettaglio sovrapposte al campo organico.',pRough:'Quanto contano le scale più piccole del dettaglio.',pWarp:'Deforma il campo che genera le pieghe organiche.',pNeural:'Raggruppa i percorsi in fasci simili a connessioni neuronali.',pNodes:'Numero dei gruppi della rete; richiede Rete di percorsi sopra 0.',pConnect:'Avvolge e collega i fasci neuronali.',pSymmetry:'Ripete il campo in settori radiali. A 1 non impone simmetria.',
  pLife:'Intensità delle pulsazioni coordinate della materia.',pPulse:'Quante pulsazioni si completano nel loop.',pSignal:'Enfatizza segnali luminosi che attraversano i filamenti.',pPropagation:'Sfalsa l’arrivo delle pulsazioni tra le zone.',pCohesion:'Rende il campo organico più coordinato tra le particelle.',pRandom:'Irregolarità e sfasamento dei percorsi individuali.',pJitter:'Piccoli tremolii della materia.',pVortex:'Avvolge il nucleo in un vortice; il segno cambia il verso.',pReentry:'Da 0 a 1 richiama i granelli verso il nucleo. Tra 1 e 2 il flusso ripiega la superficie e ne arrotola il bordo. Usa Spessore e Apertura per modellare la cavità. Ampiezza del movimento regola quanto i granelli seguono il percorso.',pBreath:'Espande e contrae il nucleo insieme.',pTravel:'Ampiezza delle orbite lungo il percorso condiviso da superficie e granelli. A zero elimina la componente orbitale, lasciando le altre correnti e pulsazioni. Il controllo Movimento dei granelli ferma il moto locale nella posa attuale.',pMotionSoftness:'Riduce accelerazioni brusche, dettagli rapidi e microfluttuazioni.',pFollow:'Sfalsa la risposta delle fibre, come un ritardo elastico.',
- pOrbitOval:'Da orbite circolari a ellittiche.',pOrbitTilt:'Inclina i piani delle orbite.',pOrbitPrecession:'Fa oscillare i piani orbitali nel tempo.',pOrbitSpread:'Sfalsa le partenze delle orbite tra le particelle.',pOrbitDrift:'Sposta lentamente i centri delle orbite.',pWander:'Intensità delle correnti casuali periodiche.',pWanderScale:'Scala spaziale delle correnti casuali.',pWanderCycles:'Evoluzioni delle correnti in un loop.',pFlowBalance:'A 0 le zone si muovono insieme, a 1 prevalgono percorsi individuali.',pMotionSeed:'Sceglie una nuova coreografia deterministica, conservando la materia e i colori.',
+ pOrbitOval:'Da orbite circolari a ellittiche.',pOrbitTilt:'Inclina i piani delle orbite.',pOrbitPrecession:'Fa oscillare i piani orbitali nel tempo.',pOrbitSpread:'Sfalsa le partenze delle orbite tra le particelle.',pOrbitDrift:'Sposta lentamente i centri delle orbite.',pWander:'Intensità delle correnti casuali periodiche.',pWanderScale:'Scala spaziale delle correnti casuali.',pWanderCycles:'Evoluzioni delle correnti in un loop.',pFlowBalance:'Allo 0% le zone si muovono insieme. Verso il 100% prevalgono traiettorie individuali.',pMotionSeed:'Sceglie una nuova coreografia deterministica, conservando la materia e i colori.',
  pTentacle:'Allunga la stessa materia in bracci; a 0 li disattiva.',pTentacleCount:'Numero dei bracci quando Tentacolarità è attiva.',pTentacleLength:'Quanto lontano si estendono i bracci.',pTentacleTaper:'Concentra la materia in bracci più stretti.',pTentacleCurl:'Avvolge i bracci; il segno inverte il verso.',pTentacleWave:'Ampiezza delle onde che scorrono lungo i bracci.',pTentacleCycles:'Numero delle onde dei tentacoli in un loop.',pSpaceWarp:'Piega l’intero spazio della materia.',pWarpScale:'Scala delle pieghe nello spazio.',pWarpCycles:'Ripetizioni del warp nel loop.',pWarpTwist:'Avvolge le pieghe dello spazio in una torsione.',
  pAttract:'Forza con cui i poli richiamano la materia.',pRepel:'Forza con cui i poli allontanano la materia.',pMagnet:'Avvolge la materia attorno ai poli; il segno cambia verso.',pPoles:'Numero dei poli mobili del campo.',pRadius:'Distanza dei poli dal centro.',pField:'Ampiezza dell’area influenzata da ciascun polo.',pOuter:'Quantità di materia proiettata nei fasci esterni. A 0 li elimina.',pReach:'Estensione dei fasci esterni, quando attivi.',pBranches:'Numero dei fasci esterni, quando attivi.',
  pCycles:'Ripetizioni del moto del campo nel loop.',pDirection:'Inverte il verso del movimento del campo e delle scie.',pRhythm:'Alterna accelerazioni e rallentamenti. A 0 il ritmo è uniforme.',pPause:'Frazione del ciclo trascorsa in pausa.',pSpeedSpread:'Fa compiere a gruppi diversi un numero diverso di giri.',
- pTrailCount:'Numero delle fibre. L’anteprima ne mostra fino a 8.000; l’export usa il numero scelto.',pTrailLength:'Durata della coda come frazione del loop: 1 conserva un giro intero.',pTrailWidth:'Spessore a 1080p. Il cursore offre maggiore precisione sulle fibre più sottili.',pTrailOpacity:'Visibilità delle fibre, indipendente dai granelli.',pTrailFade:'Quanto rapidamente la coda si spegne verso la fine.',pTrailTaper:'Quanto la fibra si assottiglia verso la coda.',pTrailScatter:'Sfalsa il campionamento delle fibre rispetto ai granelli.',pTrailPersistence:'Mantiene luminosa anche la parte più vecchia della coda.',pTrailSoftness:'Sfuma i bordi delle fibre.',pTrailStraighten:'Stende gradualmente la traiettoria in un fascio lineare. Coda ne regola l’estensione; Rotazione orienta il fascio; i campi e gli impulsi rimangono attivi.',pTrailCoherence:'Avvicina i percorsi delle fibre per creare una trama coesa.',pTrailDensity:'Compensa l’accumulo di luce nelle trame dense. Con poche fibre corte non attenua nulla; aumenta il numero, la lunghezza o la persistenza delle scie per vedere la compensazione.',pTrailQuality:'Segmenti usati per ogni curva. Più segmenti rendono lisce le code lunghe; aumentano il costo del rendering.',
+ pTrailCount:'Numero di granelli che lasciano una scia. Per vedere le code, aumenta anche lunghezza e opacità delle scie.',pTrailLength:'Lunghezza temporale della scia. Il 25% conserva un quarto del percorso, il 100% un giro intero.',pTrailWidth:'Spessore a 1080p. Il cursore offre maggiore precisione sulle fibre più sottili.',pTrailOpacity:'Visibilità delle fibre, indipendente dai granelli.',pTrailFade:'Quanto rapidamente la coda si spegne verso la fine.',pTrailTaper:'Quanto la fibra si assottiglia verso la coda.',pTrailScatter:'Sfalsa il campionamento delle fibre rispetto ai granelli.',pTrailPersistence:'Mantiene luminosa anche la parte più vecchia della coda.',pTrailSoftness:'Sfuma i bordi delle fibre.',pTrailStraighten:'Stende gradualmente la traiettoria in un fascio lineare. Coda ne regola l’estensione; Rotazione orienta il fascio; i campi e gli impulsi rimangono attivi.',pTrailCoherence:'Avvicina i percorsi delle fibre per creare una trama coesa.',pTrailDensity:'Compensa l’accumulo di luce nelle trame dense. Con poche fibre corte non attenua nulla; aumenta il numero, la lunghezza o la persistenza delle scie per vedere la compensazione.',pTrailQuality:'Segmenti usati per ogni curva. Più segmenti rendono lisce le code lunghe; aumentano il costo del rendering.',
  pFiberSheen:'Orienta i riflessi secondo la direzione 3D dei fili. A 0 conserva la resa precedente. Richiede fibre visibili, Lucentezza e Risposta alle luci sopra 0.',pFiberSpread:'Da un riflesso stretto e lucido a una fascia luminosa diffusa. Agisce con Riflesso setoso sopra 0; anche rugosità e dimensione delle luci lo ammorbidiscono.',
- pColorMode:'Sceglie se il colore segue ogni particella, la forma, i fasci oppure una posizione nello spazio.',pColorScatter:'Mescola la palette assegnando colori individuali alle particelle.',pLumaVar:'Varia la luminosità dei singoli granelli senza cambiare la palette.',pDepthFade:'Attenua la materia più lontana dalla vista.',pLighting:'A 0 mostra il colore della palette senza illuminazione. A 1 applica pienamente luci, metallo e iridescenza.',
+ pColorMode:'Sceglie se il colore segue ogni particella, la forma, i fasci oppure una posizione nello spazio.',pColorScatter:'Mescola la palette assegnando colori individuali alle particelle.',pLumaVar:'Varia la luminosità dei singoli granelli senza cambiare la palette.',pDepthFade:'Attenua la materia più lontana dalla vista.',pLighting:'Allo 0% i granelli mostrano il colore della palette. Al 100% ricevono pienamente luce, riflessi metallici e iridescenza.',
  environment:'Sceglie la luce ambientale riflessa. Studio è neutro; gli altri ambienti possono aggiungere dominanti.',
  'bg-mode':'Sceglie fondo uniforme, gradiente, fondale o trasparenza per PNG.',
  'material-picker':'Applica una combinazione di parametri della materia.', 'light-rig':'Sostituisce le luci con uno schema pronto.', 'guide-kind':'Sceglie come disegnare il percorso: mano libera, orbita o linea.',
@@ -234,8 +235,8 @@ const TRACK={pace:'Varia la velocità dentro ogni giro. Zero è uniforme; aument
 Object.assign(HELP,{
  finishWarpAmount:'Sposta i pixel del risultato. Aumenta poco alla volta: valori alti possono ripiegare e ripetere parti dell’immagine.',
  finishWarpLayers:'Ripete la deformazione dentro lo stesso fotogramma, fino a sei passaggi. Non conserva i fotogrammi precedenti.',
- finishWarpDecay:'Quanto resta dell’ampiezza a ogni passaggio successivo. Zero usa soltanto il primo; uno mantiene tutta la forza.',
- finishWarpImage:'A zero guida la deformazione un campo ondulato. Verso uno la guidano le differenze di colore della scena.',
+ finishWarpDecay:'Regola quanto spostamento rimane dopo ogni passaggio. Allo 0% agisce solo il primo, al 100% ogni passaggio mantiene la stessa ampiezza.',
+ finishWarpImage:'Allo 0% l’immagine segue un campo ondulato. Al 100% lo spostamento segue le differenze di colore nel fotogramma.',
  finishWarpMotion:'Fa evolvere il campo quando premi Riproduci. Zero mantiene il filtro fermo.',
  finishPrintNegative:'A zero conserva le tracce luminose. Verso uno inverte il colore composto: le luci diventano inchiostro scuro e il fondo nero diventa chiaro. Lo sfondo trasparente conserva la sua trasparenza.',
  finishGlassSize:'Distanza tra le scanalature o le lenti. Più piccolo crea una trama più fitta.',
@@ -246,7 +247,7 @@ Object.assign(HELP,{
  finishGlitchRhythm:'Varia gli intervalli tra gli impulsi durante il loop, mantenendo il raccordo finale.',
  finishGlitchScatter:'Sfalsa il momento degli impulsi fra le diverse zone: da un colpo sincronizzato a interruzioni sparse.',
  finishGlitchRenew:'Cambia le zone e gli spostamenti a ogni impulso. Usa almeno due impulsi per vedere disposizioni diverse nello stesso loop.',
- finishGlyphRandom:'A zero i caratteri seguono la luminosità. Verso uno la scelta diventa casuale, mantenendo il colore della cella.',
+ finishGlyphRandom:'Allo 0% il filtro sceglie i caratteri in base alla luminosità. Alzando il valore aumenta la probabilità di usare un segno casuale.',
  finishGlyphFontRandom:'Mescola i quattro font disponibili fra le celle. A zero usa soltanto il font scelto.',
  finishGlyphRhythm:'Rende meno regolari e più sfalsati i cambi animati. Richiede Variazione animata sopra zero e Riproduci.',
  finishGlyphJitter:'Sposta ogni segno all’interno della sua cella. Dimensioni e rotazione hanno cursori indipendenti.'
@@ -324,7 +325,9 @@ function shapeSupport(s,key){
 
 // Conditions are explanatory: controls remain editable so a disabled effect can
 // be prepared without altering the user's composition or enabling it silently.
-export function controlCondition(s,key){
+export function controlCondition(s,key,selection){
+ const context=selectionSupport(s,key,selection);
+ if(context)return context.message;
  const support=structureSupport(s,key)||shapeSupport(s,key);
  if(support)return support.message;
  const positive=k=>parameterHasSignal(s,k);
@@ -334,7 +337,7 @@ export function controlCondition(s,key){
  if(['dynWindAngle','dynGust','dynFrequency','dynTurbulence'].includes(key)&&!positive('dynWind'))return 'Aumenta Vento.';
  if(key==='dynFloorY'&&!positive('dynFloor'))return 'Attiva il piano di contatto.';
  if(/^dynObstacle(X|Y|Z|Size|Aspect)$/.test(key)&&!positive('dynObstacle'))return 'Scegli un ostacolo.';
- if(key==='dynObstacleAspect'&&s.dynObstacle===1)return 'L’altezza relativa agisce con scatola e cilindro.';
+ if(key==='dynObstacleAspect'&&s.dynObstacle===1)return 'L’altezza relativa agisce con scatola e capsula.';
  if(['dynBounce','dynFriction','dynMargin'].includes(key)&&!positive('dynFloor')&&!positive('dynObstacle'))return 'Attiva un piano o un ostacolo per vedere il contatto.';
  if(key==='dynFields'&&![...s.forcePoints||[],...s.forcePaths||[]].some(f=>f.enabled&&Math.abs(f.strength||0)>1e-6))return 'Posiziona un campo attivo in Interazione → Campi.';
  if(key==='wallThickness'&&!positive('hollow'))return 'Apri una cavità nella materia.';
@@ -355,10 +358,11 @@ export function controlCondition(s,key){
  if(key==='filmIslands'&&!positive('filmPattern'))return 'Aumenta Venature di interferenza.';
  if(['filmIslands','filmThickness','iridShift','iridScale','filmPattern','pFilmScale','pFilmVariation'].includes(key)&&!positive('thinFilm')&&!positive('pFilm')&&!positive('iridescence'))return 'Attiva la pellicola o aumenta l’iridescenza.';
  if(key==='pLighting'&&!particles&&!positive('structWeaveNodes')&&!positive('veilAmount')&&!positive('structWeaveMembrane')&&!positive('structWeaveCradle'))return 'Porta Superficie ↔ granelli sopra zero in Forma.';
- if(['pColorMode','pColorScatter','pLumaVar','pDepthFade','pLinks','pTrailCount','pOpacity','pCount','pSize'].includes(key)&&!particles)return 'Porta Superficie ↔ granelli sopra zero in Forma.';
+ const cloudSurface=cloudBody(s)&&!s.pLiving&&surface;
+ if(['pColorMode','pColorScatter','pLumaVar','pDepthFade','pLinks','pTrailCount','pOpacity','pCount','pSize'].includes(key)&&!particles&&!(cloudSurface&&['pCount','pOpacity'].includes(key)))return 'Porta Superficie ↔ granelli sopra zero in Forma.';
  if(['pCount','pSize'].includes(key)&&!positive('pOpacity')&&!s.motions?.pOpacity?.enabled)return 'Aumenta Opacità dei granelli per vederli.';
  if(key==='pSize'&&!positive('pCount'))return 'Imposta un numero di granelli maggiore di zero.';
- if(key==='pFill'&&!particles)return 'Porta Superficie ↔ granelli sopra zero in Forma.';
+ if(key==='pFill'&&!particles&&!cloudSurface)return 'Porta Superficie ↔ granelli sopra zero in Forma.';
  if(key==='refraction'&&!positive('transparency'))return 'Aumenta Trasparenza per vedere la rifrazione.';
  if(key==='dispersion'&&!surface&&!positive('pLighting'))return 'Attiva Risposta alle luci per separare i colori sui granelli.';
  if(key==='refraction'&&!surface&&!positive('pLighting')&&!positive('pCaustic'))return 'Attiva Risposta alle luci per vedere l’indice dei granelli.';
@@ -475,9 +479,16 @@ const conditionValues={
   'Aggiungi granelli in Forma.':{pCount:400},
   'Aumenta Escursione dei diametri sopra zero.':{pSizeSpread:.7},
   'Aumenta la sfocatura fuori fuoco.':{focusBlur:.48},
+  'Aumenta Granelli in Forma → Rappresentazione.':{sceneGrains:.5},
+  'Aumenta Continuità del volume.':{pVolumeContinuity:.5},
+  'Aumenta Intensità madreperla in Materia.':{cellPearl:.6},
+  'Aumenta Ondulazione sopra zero.':{finishScanWave:.35},
+  'Aumenta Venature di interferenza.':{filmPattern:.5},
+  'Aumenta Opacità dei granelli per vederli.':{pOpacity:.65},
+  'Imposta un numero di granelli maggiore di zero.':{pCount:2400},
   'Aumenta l’intensità della dinamica.':{dynAmount:.55},'Aumenta Vento.':{dynWind:.8},
   'Attiva il piano di contatto.':{dynFloor:1},'Scegli un ostacolo.':{dynObstacle:2},
-  'L’altezza relativa agisce con scatola e cilindro.':{dynObstacle:2},'Attiva un piano o un ostacolo per vedere il contatto.':{dynFloor:1},
+  'L’altezza relativa agisce con scatola e capsula.':{dynObstacle:2},'Attiva un piano o un ostacolo per vedere il contatto.':{dynFloor:1},
   'Apri una cavità nella materia.':{hollow:1},
   'Attiva Risposta alle luci per separare i colori sui granelli.':{pLighting:1},
  'Aumenta la vernice.':{coat:.64},'Aumenta i riflessi allungati.':{anisotropy:.65},
@@ -494,14 +505,16 @@ const conditionValues={
   'Attiva ombre reciproche o caustiche.':{pSelfShadow:.75,pLighting:1},
   'Porta Dispersione o Distanza dei gruppi a un valore diverso da 1.':{pGrainSpacing:1.8},
   'Attiva i fili: questo rapporto riguarda i granelli usati come nodi.':{pLinks:.52},
-  'Attiva il movimento delle linee e premi Riproduci.':{finishScanAnimate:true,finishScanWave:.42},
+  'Attiva il movimento delle linee e premi Riproduci.':{finishScanAnimate:true},
   'Disattiva Usa i colori della scena per scegliere il colore dei segni.':{finishGlyphSource:false},
   'Attiva Impulsi brevi in millisecondi.':{finishGlitchFlash:true},'Disattiva Impulsi brevi in millisecondi per impostare una durata relativa.':{finishGlitchFlash:false},
   'Scegli Orizzontali + verticali per regolare le due intensità.':{finishGlitchShape:3},
   'Attiva l’animazione del glitch e premi Riproduci.':{finishGlitchAnimate:true},'Attiva Ruota ambiente e premi Riproduci.':{environmentRotate:true}
 };
-export function conditionActivation(s,key,condition=controlCondition(s,key)){
+export function conditionActivation(s,key,condition=controlCondition(s,key),selection){
  if(!condition)return null;
+ const context=selectionSupport(s,key,selection);
+ if(context?.message===condition)return context.patch;
  const support=structureSupport(s,key)||shapeSupport(s,key);
  if(support?.message===condition)return support.patch;
  if(Object.hasOwn(conditionValues,condition))return conditionValues[condition];
@@ -513,9 +526,9 @@ export function conditionActivation(s,key,condition=controlCondition(s,key)){
  if(key==='pSizeRatio'&&condition==='Scegli quanti granelli usano una misura diversa, in Distribuzione dimensioni.'){
   return {pLargeCount:Math.min(s.pCount,Math.max(100,Math.round(s.pCount/400)*100))};
  }
- if(condition==='Aggiungi un secondo colore nella palette.')return {palette:[...(s.palette||[]),'#35a5c0']};
- if(condition==='Aumenta lo spessore dei filamenti per distinguere il profilo.')return {filWidth:.045,filLength:Math.max(.25,s.filLength||0)};
- if(condition==='Aumenta Quota di scie ramificate.')return {pTrailFork:.52,pTrailCount:Math.max(100,s.pTrailCount||0)};
+ if(condition==='Aggiungi un secondo colore nella palette.')return {palette:[...(s.palette||[]),s.palette?.[0]?.toLowerCase()==='#35a5c0'?'#ecc289':'#35a5c0']};
+ if(condition==='Aumenta lo spessore dei filamenti per distinguere il profilo.')return {filWidth:.045};
+ if(condition==='Aumenta Quota di scie ramificate.')return {pTrailFork:.52};
  if(condition==='Aumenta Quantità e Opacità delle scie.')return {pTrailCount:s.pTrailCount||320,pTrailOpacity:s.pTrailOpacity||.7};
  if(condition==='Aumenta le scie per vedere la compensazione della luce.')return {pTrailCount:100*Math.ceil(42/(Math.max(1,s.pTrailLength/.2)*(1+s.pTrailPersistence)))};
  if(condition==='Accendi il filtro nella catena effetti.'){
@@ -535,7 +548,7 @@ export function controlHelp(key,engine,state){
  if(key==='focusDepth')return 'Sposta il piano nitido lungo la profondità della scena. I valori positivi sono più vicini alla camera.';
 
  if(key==='sceneGrains')return 'A sinistra vedi la superficie continua, a destra i granelli. Durante il passaggio entrambi seguono la stessa forma in movimento.';
- if(key==='pFill')return 'Distribuisce i granelli sulla superficie a 0 e anche dentro il volume a 1. Cambia il riempimento interno dei granelli, non l’involucro esterno mostrato come superficie.';
+ if(key==='pFill')return 'Allo 0% i granelli seguono la superficie. Al 100% occupano anche l’interno del volume.';
  if(key==='grainMotion')return 'Ferma il movimento locale nella posa attuale e lo riprende da lì. Vale per superficie e granelli; rotazione dell’insieme, luci, colori e altre animazioni restano indipendenti.';
  if(key==='grainDispersal')return 'Aumenta l’escursione di orbite, correnti e pulsazioni. A zero la forma torna alla posa di riposo.';
  if(key==='refraction')return 'Piega la luce che attraversa la materia trasparente. Un indice più alto devia maggiormente i raggi.';
@@ -543,7 +556,7 @@ export function controlHelp(key,engine,state){
  if(((state&&!cloudBody(state))||(!state&&engine==='solid'))&&key==='guide.radius')return 'Raggio del tubo 3D che circonda la curva. Regola la zona di superficie influenzata, anche in profondità.';
  if(EXTRA_HELP[key])return EXTRA_HELP[key];
  if(key.startsWith('audio.'))return AUDIO_HELP[key.split('.').at(-1)];
- if(key.startsWith('body.'))return ({moveAmount:'Quanto il gesto sposta la forma rispetto alla posizione neutra. Zero disattiva lo spostamento.',turnAmount:'Quanto i movimenti e l’inclinazione della coppia A/B ruotano la forma. Zero disattiva la rotazione.',sizeAmount:'Quanto la distanza tra A e B modifica la dimensione. Fissa una posizione neutra con entrambe visibili.',gainX:'Amplifica gli spostamenti orizzontali della camera nel campo creativo.',gainY:'Amplifica gli spostamenti verticali.',offsetX:'Sposta il campo rispetto al centro della scena.',offsetY:'Alza o abbassa il campo rispetto al centro.',rotation:'Ruota gli assi del controllo per compensare la camera obliqua. La calibrazione metrica 4D resta separata.',smoothing:'Tempo di risposta del campo: valori alti rendono i movimenti più morbidi e ritardati.',deadzone:'Ignora oscillazioni molto piccole del punto misurato.',hold:'Dopo la perdita mantiene brevemente la forza prima di attenuarla.',fade:'Tempo impiegato per spegnere il campo dopo l’attesa.',mirrorX:'Inverte la direzione orizzontale.',mirrorY:'Inverte la direzione verticale.',show:'Mostra sulla scena i punti delle mani e delle braccia, esclusi dagli export.',loss:'Mantieni conserva il campo fermo fino al rientro. Attenua riduce progressivamente la forza.',target:'Campi piega particelle e fibre localmente. Sposta trascina tutta la creazione.',enabled:'Abilita l’influenza di questa parte del corpo.',mode:'Attira avvicina la materia al punto; respingi la allontana. Nello spostamento globale inverte il verso.',strength:'Intensità della risposta a questo punto del corpo.',radius:'Quanto lontano il punto del corpo influenza le particelle.',swirl:'Avvolge le particelle attorno al punto mobile.',z:'Profondità artistica del campo, impostata manualmente.'})[key.split('.').at(-1)];
+ if(key.startsWith('body.'))return ({moveAmount:'Quanto il gesto sposta la forma rispetto alla posizione neutra. Zero disattiva lo spostamento.',turnAmount:'Quanto i movimenti e l’inclinazione della coppia A/B ruotano la forma. Zero disattiva la rotazione.',sizeAmount:'Quanto la distanza tra A e B modifica la dimensione. Fissa una posizione neutra con entrambe visibili.',gainX:'Amplifica gli spostamenti orizzontali della camera nel campo creativo.',gainY:'Amplifica gli spostamenti verticali.',offsetX:'Sposta il campo rispetto al centro della scena.',offsetY:'Alza o abbassa il campo rispetto al centro.',rotation:'Ruota gli assi del controllo per compensare la camera obliqua. ',smoothing:'Tempo di risposta del campo: valori alti rendono i movimenti più morbidi e ritardati.',deadzone:'Ignora oscillazioni molto piccole del punto misurato.',hold:'Dopo la perdita mantiene brevemente la forza prima di attenuarla.',fade:'Tempo impiegato per spegnere il campo dopo l’attesa.',mirrorX:'Inverte la direzione orizzontale.',mirrorY:'Inverte la direzione verticale.',show:'Mostra sulla scena i punti delle mani e delle braccia, esclusi dagli export.',loss:'Mantieni conserva il campo fermo fino al rientro. Attenua riduce progressivamente la forza.',target:'Attrazione e repulsione deformano la materia vicino alle mani e alle braccia. Muovi l’intera scena sposta, ruota o ridimensiona la figura.',enabled:'Abilita l’influenza di questa parte del corpo.',mode:'Attira avvicina la materia al punto; respingi la allontana. Nello spostamento globale inverte il verso.',strength:'Intensità della risposta a questo punto del corpo.',radius:'Raggio della zona influenzata dal gesto. Aumentalo per raggiungere anche le parti più lontane della figura.',swirl:'Fa ruotare la materia vicino al punto tracciato. Il segno inverte il verso.',z:'Profondità artistica del campo, impostata manualmente.'})[key.split('.').at(-1)];
  if(/^light2?Angle$/.test(key))return 'Sposta la sorgente attorno alla figura in orizzontale.';
  if(/^light2?Height$/.test(key))return 'Regola l’altezza della sorgente luminosa.';
  if(/^light2?Power$/.test(key))return LIGHT.power;

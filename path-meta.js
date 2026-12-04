@@ -1,5 +1,5 @@
-import {usesMotionClock} from './animation-clock.js?v=ea6d9c0521f3';
-import {LIGHT_META,TRACK_META} from './studio-model.js?v=ea6d9c0521f3';
+import {usesMotionClock} from './animation-clock.js?v=b0d44d6b46a0';
+import {LIGHT_META,TRACK_META} from './studio-model.js?v=b0d44d6b46a0';
 
 // Editor paths address lights by their saved id. Playground catalogues may
 // supply just a path to obtain bounds without resolving the addressed light.

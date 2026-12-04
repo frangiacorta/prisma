@@ -1,6 +1,7 @@
-import {parameterRow,fieldRaw,syncField} from './parameter-fields.js?v=ea6d9c0521f3';
-import {BODY_META,BODY_LABELS,normalizeBodyTracking,BodyTrackingState,bodyPreviewState} from './body-tracking-model.js?v=ea6d9c0521f3';
-import {BodyCamera} from './body-camera.js?v=ea6d9c0521f3';
+import {parameterRow,fieldRaw,syncField} from './parameter-fields.js?v=b0d44d6b46a0';
+import {icon} from './studio-icons.js?v=b0d44d6b46a0';
+import {BODY_META,BODY_LABELS,normalizeBodyTracking,BodyTrackingState,bodyPreviewState} from './body-tracking-model.js?v=b0d44d6b46a0';
+import {BodyCamera} from './body-camera.js?v=b0d44d6b46a0';
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function mountBodyTracking({board,getState,remember,mark,renderControls,showTab,toast,invalidate}){
  const runtime=new BodyTrackingState(),overlay=document.createElement('div');
@@ -68,7 +69,7 @@ export function mountBodyTracking({board,getState,remember,mark,renderControls,s
   }
   renderControls();
  });
- const button=document.getElementById('body-tracking-tool')||document.createElement('button');button.id='body-tracking-tool';button.className='tool';button.innerHTML='◉<span class="tool-label">Mani e braccia</span>';button.title='Controllo mani e braccia';button.setAttribute('aria-label','Controllo mani e braccia');if(!button.isConnected)document.querySelector('.canvas-tools .tool-separator').before(button);
+ const button=document.getElementById('body-tracking-tool')||document.createElement('button');button.id='body-tracking-tool';button.className='tool';button.innerHTML=icon('hands')+'<span class="tool-label">Mani e braccia</span>';button.title='Controllo mani e braccia';button.setAttribute('aria-label','Controllo mani e braccia');if(!button.isConnected)document.querySelector('.canvas-tools .tool-separator').before(button);
  button.onclick=()=>{showTab('body');const panel=document.querySelector('#body-tracking-controls');panel.open=true;panel.scrollIntoView({block:'nearest'});};
  addEventListener('pagehide',stop);
  return {panel,get active(){return mode!=='off';},preview:s=>bodyPreviewState(s,fields),tick(now){

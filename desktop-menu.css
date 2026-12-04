@@ -1,16 +1,27 @@
 .desktop-action-menu:popover-open {
   display:grid; position:fixed; inset:auto; margin:0; z-index:100;
-  min-width:190px; width:max-content; max-width:calc(100vw - 12px);
+  min-width:min(208px,calc(100vw - 12px)); width:max-content; max-width:calc(100vw - 12px);
   max-height:calc(100vh - 12px); overflow:auto;
-  padding:4px; background:#26292e; border:1px solid #52575d;
-  border-radius:6px; box-shadow:0 6px 24px #0007;
-  color:#f1f2f3; font:13px/1.35 "Segoe UI",sans-serif;
+  padding:4px; background:#25282a; border:1px solid #525957;
+  border-radius:5px; box-shadow:0 6px 24px #0007;
+  color:#edf0ed; font:13px/1.35 "Segoe UI",sans-serif;
 }
+.desktop-menu-heading {
+  padding:5px 9px 7px; color:#b8c2bb; font-size:11px; font-weight:600; overflow:hidden;
+  text-overflow:ellipsis; white-space:nowrap; border-bottom:1px solid #ffffff15; margin-bottom:3px;
+}
+.desktop-action-menu > [role=separator] { height:1px; background:#ffffff1a; margin:4px 5px; pointer-events:none; }
 .desktop-action-menu > button[role=menuitem] {
-  display:flex; gap:18px; align-items:center; justify-content:space-between;
-  width:100%; min-height:30px; padding:5px 9px; color:inherit; font:inherit;
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 12px; align-items:center;
+  width:100%; min-height:29px; padding:4px 9px; color:inherit; font:inherit;
   border:0; border-radius:3px; background:transparent; text-align:left; cursor:pointer;
 }
-.desktop-action-menu > button[role=menuitem]:is(:focus-visible,:hover) {background:#3a4143;outline:none}
-.desktop-action-menu > button[role=menuitem]:disabled {opacity:.45;cursor:default}
-.desktop-action-menu small {color:#b0b8bf;font:11px/1.2 ui-monospace,Consolas,monospace}
+.desktop-action-menu.has-menu-icons > button { grid-template-columns:16px minmax(0,1fr) auto; column-gap:8px; }
+.desktop-action-menu.has-menu-icons .desktop-menu-label { grid-column:2; }
+.desktop-action-menu button>.studio-icon { grid-column:1; grid-row:1; width:15px; height:15px; color:#bec8bf; }
+.desktop-action-menu button>.desktop-menu-label { grid-row:1; justify-self:start; }
+.desktop-action-menu button>:is(small,kbd) { grid-row:1; grid-column:-2/-1; justify-self:end; white-space:nowrap; color:#b7c1bd; font:11px/1.2 ui-monospace,Consolas,monospace; }
+.desktop-action-menu kbd { padding:2px 4px; border:1px solid #646e69; border-radius:3px; background:#292d2d; }
+.desktop-action-menu > button[role=menuitem]:is(:focus-visible,:hover):enabled { background:#39433c; outline:none; }
+.desktop-action-menu > button[role=menuitem]:focus-visible { box-shadow:inset 2px 0 #b8d398; }
+.desktop-action-menu > button[role=menuitem]:disabled { opacity:.45; cursor:default; }

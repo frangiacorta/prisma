@@ -8,6 +8,7 @@ import {PATH_META} from '../particle-paths.js';
 import {parameterUnits} from '../parameter-units.js';
 import {pathMeta} from '../path-meta.js';
 import {newCreation,normalizeCreation} from '../creative-model.js';
+import {sampleFrame} from '../solid-renderer.js';
 
 const near=(a,b)=>Math.abs(a-b)<=1e-10*Math.max(1,Math.abs(a),Math.abs(b));
 const sections={
@@ -25,7 +26,7 @@ for(const path of ['lights.17.orbit','lights.17.pulse','motions.transparency']){
   sections.motion[path+'.'+field]=pathMeta(path+'.'+field);
  }
 }
-let checked=0;
+let checked=0,signed=0;
 const reports={};
 for(const [section,entries] of Object.entries(sections)){
  for(const [key,meta] of Object.entries(entries)){
@@ -38,6 +39,17 @@ for(const [section,entries] of Object.entries(sections)){
   assert.equal(unit.toFraction(hi),1,key);
   assert.equal(unit.fromFraction(0),lo,key);
   assert.equal(unit.fromFraction(1),hi,key);
+  const bipolar=lo<0&&hi>0&&!['choice','identifier'].includes(unit.kind);
+  assert.equal(unit.bipolar,bipolar,key+' neutral axis classification');
+  if(bipolar){
+   signed++;
+   assert.equal(unit.toFraction(0),.5,key+' zero at physical midpoint');
+   assert.equal(unit.fromFraction(.5),0,key+' exact zero');
+   assert.ok(near(unit.toFraction(lo/2),.25)&&near(unit.toFraction(hi/2),.75),key+' both sides use full travel');
+   assert.ok(near(unit.nudge(0,1),step)&&near(unit.nudge(0,-1),-step),key+' fine keyboard adjustment either side of zero');
+   assert.ok(near(unit.snap(0),0),key+' snapped midpoint');
+   assert.ok(unit.format(hi).startsWith('+')&&unit.format(lo).startsWith('-'),key+' labelled sign');
+  }
   if(lo<hi){
    assert.ok(unit.nudge(lo,1)>lo,key+' lower keyboard boundary');
    assert.ok(unit.nudge(hi,-1)<hi,key+' upper keyboard boundary');
@@ -92,6 +104,24 @@ for(const key of ['pCount','filWidth','pSize','pSizeRatio','pNodeRatio','pTrailW
 assert.equal(u('pSizeRatio').fromFraction(.5),1);
 assert.equal(u('pNodeRatio').fromFraction(.5),1);
 assert.equal(u('textureSeed').curve,'linear');
+assert.equal(u('pDirection').bipolar,false);
+assert.equal(u('pShadowLight').bipolar,false);
+for(const key of ['pShadowHeight','pSkinOffset','focusDepth'])assert.equal(u(key).curve,'bipolar');
+assert.equal(u('focusDepth').format(2.35),'+2,35 u');
+assert.equal(u('rotateY').inputNumber(-50.08007812499977),-50.08);
+assert.equal(u('rotateY').format(-50.08007812499977),'-50,08°');
+assert.equal(u('transparency').inputNumber(.584),58.4);
+assert.equal(u('pSizeRatio').inputNumber(.0003125),.0003125);
+for(const [key,meta] of Object.entries(TRACK_META))assert.equal(meta[1],0,'LFO amplitude must reach zero: '+key);
+// Serialization and frame evaluation must preserve both extremes, also with
+// an enabled wave of zero amplitude. The direction enum has only two states.
+const signedScene=Object.entries(META).filter(([key,meta])=>u(key,meta).bipolar);
+for(const end of [1,2]){
+ const source=Object.assign(newCreation(),Object.fromEntries(signedScene.map(([key,m])=>[key,m[end]])));
+ for(const [key] of signedScene)if(source.motions[key])Object.assign(source.motions[key],{enabled:true,mode:'wave',amplitude:0});
+ const restored=normalizeCreation(source),frame=sampleFrame(restored,.63);
+ for(const [key,m] of signedScene){assert.equal(restored[key],m[end],key+' restored end');assert.equal(frame[key],m[end],key+' rendered range');}
+}
 assert.equal(u('pVeilStyle').choices,null,'interpolated petal/halo/fan remains continuous');
 const original=normalizeCreation({...newCreation(),pSizeRatio:.0003125,pCount:85000,transparency:.584,gradientAngle:-50.08007812499977});
 const saved=structuredClone(original);
@@ -102,4 +132,4 @@ for(const [key,meta] of Object.entries(META)){
  unit.format(v);unit.toFraction(v);
 }
 assert.deepEqual(original,saved,'display never edits a preset');
-console.log(JSON.stringify({passed:true,checked,...reports}));
+console.log(JSON.stringify({passed:true,checked,signed,...reports}));

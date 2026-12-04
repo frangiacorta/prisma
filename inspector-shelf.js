@@ -1,11 +1,12 @@
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=ea6d9c0521f3';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=ea6d9c0521f3';
-import {controlCondition} from './control-help.js?v=ea6d9c0521f3';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=ea6d9c0521f3';
-import {META} from './model.js?v=ea6d9c0521f3';
-import {syncMaterialControl} from './studio-model.js?v=ea6d9c0521f3';
-import {italianNumber,parameterUnits} from './parameter-units.js?v=ea6d9c0521f3';
-import {pathMeta} from './path-meta.js?v=ea6d9c0521f3';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=b0d44d6b46a0';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=b0d44d6b46a0';
+import {controlCondition} from './control-help.js?v=b0d44d6b46a0';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=b0d44d6b46a0';
+import {META} from './model.js?v=b0d44d6b46a0';
+import {syncMaterialControl} from './studio-model.js?v=b0d44d6b46a0';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=b0d44d6b46a0';
+import {pathMeta} from './path-meta.js?v=b0d44d6b46a0';
+import {icon} from './studio-icons.js?v=b0d44d6b46a0';
 
 const groups={
  shape:['sceneGrains','deform','asymmetry','twist','bendX','bendY','taper','roundness','pinch','hole','cut','lobeAmount','waves','filLength','petalAmount','stemAmount','veilAmount','cellMorph','fractalAmount','loopAmount','structShell','structFibres','structWeft','structRadial','structSlices','structLayers','structWeaveCradle','structWeaveNodes','structWeaveMembrane',...BOTANICAL_GROWTH_KEYS,'pCloudCore','pCloudHalo','pCellAmount','pClumps','pNeural','pLiving','pLinks','pTrailCount'],
@@ -147,6 +148,7 @@ export function createParameterShelf({root,getState,getTab,showTab,openTrack,rev
   for(const [key,label] of Object.entries(modeNames)){
    const b=makeButton(label,()=>{mode=mode===key?null:key;refresh();});
    b.dataset.controlShelf=key;b.setAttribute('aria-controls',results.id);
+   b.insertAdjacentHTML('afterbegin',icon({active:'active',pinned:'pin',recent:'recent'}[key]));
    const count=document.createElement('span');count.className='shelf-count';b.append(count);
    buttons[key]={b,count};strip.append(b);
   }
@@ -194,7 +196,7 @@ export function createParameterShelf({root,getState,getTab,showTab,openTrack,rev
    if(range){
     const units=parameterUnits(entry.key,range),field=document.createElement('input'),wrapper=document.createElement('label');
     wrapper.className='shelf-edit';field.type='number';field.dataset.shelfEdit=entry.key;
-    field.min=units.displayMin;field.max=units.displayMax;field.step=units.numberStep;field.value=units.number(original);
+    field.min=units.displayMin;field.max=units.displayMax;field.step=units.numberStep;field.value=units.inputNumber(original);
     field.setAttribute('aria-label',units.field(entry.title));
     // The shelf commits on change; the underlying inspector owns a separate
     // before/after snapshot for its live sliders.
@@ -206,7 +208,7 @@ export function createParameterShelf({root,getState,getTab,showTab,openTrack,rev
      }
      if(field.step==='any'&&(e.key==='ArrowUp'||e.key==='ArrowDown')){
       e.preventDefault();e.stopPropagation();const v=field.valueAsNumber;
-      field.value=units.number(units.nudge(Number.isFinite(v)?units.raw(v):original,e.key==='ArrowUp'?1:-1,0));
+      field.value=units.inputNumber(units.nudge(Number.isFinite(v)?units.raw(v):original,e.key==='ArrowUp'?1:-1,0));
      }
     });
     field.defaultValue=field.value;
@@ -216,7 +218,7 @@ export function createParameterShelf({root,getState,getTab,showTab,openTrack,rev
      if(field.value===''||!Number.isFinite(field.valueAsNumber)){field.value=field.defaultValue;return;}
      const current=controlValue(getState(),entry.key),raw=units.snap(units.raw(field.valueAsNumber));
      if(!Number.isFinite(current))return;
-     field.value=units.number(raw);field.defaultValue=field.value;
+     field.value=units.inputNumber(raw);field.defaultValue=field.value;
      if(raw!==current){
       setValue(entry.key,raw);
       record({key:entry.key,title:entry.title,tab:entry.tab});

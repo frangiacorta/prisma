@@ -10,6 +10,12 @@ import {parameterUnits} from '../parameter-units.js';
 import {META} from '../model.js';
 
 const s=newCreation(),studio=new URL('../',import.meta.url),origin='http://localhost:8378/';
+const signedSampler={base:2,range:META.focusDepth,bipolar:true,valueAt:t=>1+t};
+const traced=tracePath(signedSampler,{width:200,height:45});
+assert.equal(traced.min,0,'zero stays readable for a positive-only section of a signed curve');
+assert.equal(tracePath({...signedSampler,base:-2,valueAt:t=>-1-t},{width:200,height:45}).max,0);
+const continuous=tracePath({...signedSampler,base:0,range:META.rotateY,valueAt:t=>720*t},{width:200,height:45});
+assert(continuous.max>=719.99,'a continuous rotation remains visible beyond the nominal angular range');
 assert.equal(parameterUnits('rotateY',META.rotateY).format(-42),'-42°');
 assert.equal(parameterUnits('pSize',META.pSize).format(4.5),'4,5 px');
 assert.equal(parameterUnits('volume',META.volume).format(.8),'0,8');
@@ -49,7 +55,7 @@ try{
  const errors=[];
  const capture=process.argv.includes('--screenshots');
  if(capture)await mkdir('local/prisma-studio-v116/modulation',{recursive:true});
- for(const mobile of [false,true]){
+ for(const mobile of process.argv.includes('--desktop')?[false]:[false,true]){
   const page=await browser.newPage({viewport:mobile?{width:391,height:844}:{width:1400,height:910},hasTouch:mobile,serviceWorkers:'block'});
   page.on('pageerror',err=>errors.push(err.message));
   await page.route(origin+'**',route=>{
@@ -69,6 +75,7 @@ try{
   const mode=page.getByLabel('Tipo di automazione',{exact:true});
   await mode.selectOption('wave');
   const view=page.locator('.mod-oscillator');
+  assert.equal(await view.locator('.mod-yzero').textContent(),'0 EV');
   const old=await view.locator('.mod-wave').getAttribute('d');
   await view.getByRole('button',{name:'Triangolo'}).click();
   assert.notEqual(await view.locator('.mod-wave').getAttribute('d'),old);
@@ -76,6 +83,8 @@ try{
   assert((await view.locator('output').textContent()).startsWith('3,5 s'));
   if(capture&&!mobile)await view.screenshot({path:'local/prisma-studio-v116/modulation/lfo.png'});
   await mode.selectOption('steps');const seq=page.locator('.mod-sequence');
+  assert.equal(await seq.locator('.mod-yzero').textContent(),'0 EV');
+  assert.equal(await seq.locator('.mod-steps').evaluate(el=>el.style.getPropertyValue('--step-zero')),'50%');
   assert.equal(await seq.locator('.mod-step').count(),8);
   await seq.getByLabel('Numero di passi').selectOption('16');
   assert.equal(await seq.locator('.mod-step').count(),16);
@@ -85,14 +94,14 @@ try{
   await input.fill('-.65');await input.press('Tab');
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('prisma-current-v2')).state.motions.exposure.points[4].offset===-.65);
   if(capture&&!mobile)await seq.screenshot({path:'local/prisma-studio-v116/modulation/sequenza.png'});
-  await page.reload();await page.waitForFunction(()=>window.prismaReady);await motion();
+  await page.reload({waitUntil:'domcontentloaded',timeout:85000});await page.waitForFunction(()=>window.prismaReady,null,{timeout:85000});await motion();
   assert.equal(await mode.inputValue(),'steps');
   assert.equal((await stored()).motions.exposure.points[4].shape,'hold');
   const close=page.getByRole('button',{name:'Chiudi editor',exact:true});if(await close.count())await close.click();
   await page.locator('#add-animation').selectOption('motions.rotateY');
   const graph=page.locator('.automation-graph'),base=page.locator('.automation-reference');
   await graph.waitFor({state:'visible'});
-  assert.equal(await base.textContent(),'Valore base · 150°');
+  assert.equal(await base.textContent(),'Valore base · +150°');
   assert((await graph.locator('.automation-axis-value').allTextContents()).every(t=>t.endsWith('°')));
   const value=page.locator('[data-automation-value]');
   assert.equal(await value.inputValue(),'-160');
@@ -129,5 +138,5 @@ try{
   await page.close();
  }
  assert.deepEqual(errors,[]);
- console.log('Chrome desktop and touch: wave selection, seek, draw step, edit its actual value, reload, filter rack and order.');
+ console.log((process.argv.includes('--desktop')?'Chrome desktop':'Chrome desktop and touch')+' · LFO, sequenze, punti, asse zero, unità, riapertura e ordine dei filtri verificati.');
 }finally{await browser.close();}

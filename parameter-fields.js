@@ -1,8 +1,20 @@
-import {parameterUnits} from './parameter-units.js?v=ea6d9c0521f3';
+import {parameterUnits} from './parameter-units.js?v=b0d44d6b46a0';
 
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const schemas=new Map();
 export const schemaFor=row=>schemas.get(row?.closest('[data-scale-schema]')?.dataset.scaleSchema);
+const position=(units,value)=>(100*units.toFraction(value))+'%';
+
+export function updateRangeReadout(el,units,value){
+ el.setAttribute('aria-valuemin',units.displayMin);
+ el.setAttribute('aria-valuemax',units.displayMax);
+ el.setAttribute('aria-valuenow',units.inputNumber(value));
+ el.setAttribute('aria-valuetext',units.format(value));
+ if(units.bipolar){
+  el.dataset.bipolar='';
+  el.style.setProperty('--signed-pos',position(units,value));
+ }
+}
 
 export function parameterRow({key,meta,value,id,rangeAttr,numberAttr,label=meta[0],ends,extra='',inputAttr=''}){
  const schema=JSON.stringify([key,...meta]);
@@ -15,8 +27,9 @@ export function parameterRow({key,meta,value,id,rangeAttr,numberAttr,label=meta[
  const named=units.choices?'<output class="parameter-choice">'+escape(units.format(value))+'</output>':'';
  const captions=ends?'<div class="range-ends"><span>'+escape(ends[0])+'</span><span>'+escape(ends[1])+'</span></div>':'';
  return '<div class="param" data-scale-schema="'+escape(schema)+'"><div class="param-line"><label for="'+escape(id)+'">'+escape(title)+'</label>'+extra+named+
-  '<input class="number" type="number" '+inputAttr+' '+numberAttr+' aria-label="'+escape(units.field(title))+'" min="'+units.displayMin+'" max="'+units.displayMax+'" step="'+units.numberStep+'" value="'+units.number(value)+'">'+suffix+'</div>'+
-  '<input type="range" id="'+escape(id)+'" '+inputAttr+' '+rangeAttr+' '+range+' value="'+(nonlinear?units.toFraction(value):value)+'" aria-valuetext="'+escape(units.format(value))+'">'+captions+'</div>';
+  '<input class="number" type="number" '+inputAttr+' '+numberAttr+' aria-label="'+escape(units.field(title))+'" min="'+units.displayMin+'" max="'+units.displayMax+'" step="'+units.numberStep+'" value="'+units.inputNumber(value)+'">'+suffix+'</div>'+
+  '<input type="range" id="'+escape(id)+'" '+inputAttr+' '+rangeAttr+' '+range+' value="'+(nonlinear?units.toFraction(value):value)+'" '+
+  (units.bipolar?'data-bipolar style="--signed-pos:'+position(units,value)+'" ':'')+'aria-valuemin="'+units.displayMin+'" aria-valuemax="'+units.displayMax+'" aria-valuenow="'+units.inputNumber(value)+'" aria-valuetext="'+escape(units.format(value))+'">'+captions+'</div>';
 }
 
 export function fieldRaw(el){
@@ -31,21 +44,38 @@ export function syncField(el,value,commit=false){
  if(!units){if(commit||el!==document.activeElement)el.value=value;return;}
  if(el.type==='range'){
   el.value=el.dataset.log?units.toFraction(value):value;
-  el.setAttribute('aria-valuetext',units.format(value));
+  updateRangeReadout(el,units,value);
   const choice=el.closest('.param')?.querySelector('.parameter-choice');if(choice)choice.value=units.format(value);
- }else if(commit||el!==document.activeElement)el.value=units.number(value);
+ }else if(commit||el!==document.activeElement)el.value=units.inputNumber(value);
+}
+
+export function keyboardParameterValue(event,units,raw,number){
+ if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||!Number.isFinite(raw))return;
+ // Keep standard cursor navigation, selection and editing keys in number fields.
+ if(number&&event.key!=='ArrowUp'&&event.key!=='ArrowDown')return;
+ if(!number&&event.key==='Home')return units.fromFraction(0);
+ if(!number&&event.key==='End')return units.fromFraction(1);
+ const direction={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:1,PageDown:-1}[event.key];
+ if(direction===undefined)return;
+ return units.nudge(raw,direction,event.key.startsWith('Page')?.1:number||units.bipolar?0:.001);
 }
 
 export function installScaleKeys(root){
+ root.addEventListener('input',event=>{
+  const el=event.target;
+  if(el.type!=='range')return;
+  const units=schemaFor(el);
+  if(units)updateRangeReadout(el,units,fieldRaw(el));
+ });
  root.addEventListener('keydown',event=>{
   const el=event.target;
   if(!el.matches?.('input[type=range][data-log],input.number[step=any]')||event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey)return;
   const units=schemaFor(el);if(!units)return;
-  const direction={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:1,PageDown:-1}[event.key];
-  if(direction===undefined&&event.key!=='Home'&&event.key!=='End')return;
+  const number=el.type==='number';
+  const next=keyboardParameterValue(event,units,fieldRaw(el),number);
+  if(next===undefined)return;
   event.preventDefault();
-  const next=event.key==='Home'?units.fromFraction(0):event.key==='End'?units.fromFraction(1):units.nudge(fieldRaw(el),direction,event.key.startsWith('Page')?.1:.001);
-  const display=el.type==='number'?units.number(next):units.toFraction(next);
+  const display=number?units.number(next):units.toFraction(next);
   if(Number(el.value)===display)return;
   el.value=display;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));
  });
