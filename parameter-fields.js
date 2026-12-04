@@ -1,4 +1,4 @@
-import {parameterUnits} from './parameter-units.js?v=b0d44d6b46a0';
+import {parameterUnits} from './parameter-units.js?v=08a063d3095a';
 
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const schemas=new Map();
@@ -23,7 +23,7 @@ export function parameterRow({key,meta,value,id,rangeAttr,numberAttr,label=meta[
  const nonlinear=units.curve!=='linear';
  const range=nonlinear?'data-log="true" min="0" max="1" step="any"':'min="'+meta[1]+'" max="'+meta[2]+'" step="'+meta[3]+'"';
  const title=String(label).replace(/\s*·\s*(%|°|px|nm|s|ms|EV|×|Hz|BPM|secondi)\s*$/i,(match,unit)=>unit===units.unit||unit==='secondi'&&units.unit==='s'?'':match);
- const suffix=units.unit?'<span class="parameter-unit" aria-hidden="true">'+escape(units.unit)+'</span>':'';
+ const suffix=units.unit?'<span class="parameter-unit" aria-hidden="true" title="'+escape(units.unitName)+'">'+escape(units.unit)+'</span>':'';
  const named=units.choices?'<output class="parameter-choice">'+escape(units.format(value))+'</output>':'';
  const captions=ends?'<div class="range-ends"><span>'+escape(ends[0])+'</span><span>'+escape(ends[1])+'</span></div>':'';
  return '<div class="param" data-scale-schema="'+escape(schema)+'"><div class="param-line"><label for="'+escape(id)+'">'+escape(title)+'</label>'+extra+named+

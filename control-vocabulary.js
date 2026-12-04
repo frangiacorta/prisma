@@ -1,4 +1,4 @@
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=b0d44d6b46a0';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=08a063d3095a';
 
 // Public wording and search aliases share one source. State/preset keys stay stable.
 export const FIBER_TARGETS={all:'Tutta la superficie',nodes:'Solo noduli'};
@@ -73,6 +73,7 @@ export function recipeKey(element){
  return '';
 }
 export const CONTROL_NAMES={
+ petalWidth:'Larghezza delle appendici',
  botPetalTintColor:'Tinta dei petali',filTintColor:'Tinta dei filamenti',
  stemRadius:'Spessore comune di steli e rami',stemBend:'Curvatura degli steli',structWeaveReach:'Scala della pianta e degli steli del reticolo',filWind:'Oscillazione al vento',
  fiberTarget:'Peluria · applica a',veilAmount:'Trasformazione in veli',

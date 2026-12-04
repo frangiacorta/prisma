@@ -1,10 +1,10 @@
-import {conditionActivation,controlCondition,controlHelp} from './control-help.js?v=b0d44d6b46a0';
-import {controlContext} from './control-help-context.js?v=b0d44d6b46a0';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=b0d44d6b46a0';
-import {META} from './model.js?v=b0d44d6b46a0';
-import {FINISH_FILTERS} from './finishing.js?v=b0d44d6b46a0';
-import {fieldRaw,schemaFor} from './parameter-fields.js?v=b0d44d6b46a0';
-import {italianNumber,parameterUnits} from './parameter-units.js?v=b0d44d6b46a0';
+import {conditionActivation,controlCondition,controlHelp} from './control-help.js?v=08a063d3095a';
+import {controlContext} from './control-help-context.js?v=08a063d3095a';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=08a063d3095a';
+import {META} from './model.js?v=08a063d3095a';
+import {FINISH_FILTERS} from './finishing.js?v=08a063d3095a';
+import {fieldRaw,schemaFor} from './parameter-fields.js?v=08a063d3095a';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=08a063d3095a';
 
 let api={},tip,owner,pinned=false,queued=false;
 let sequence=0;
@@ -108,6 +108,7 @@ function open(button,pin=false,focus=false){
   const pair=(label,value)=>values.append(build('dt','',label),build('dd','',value));
   if(!el.matches('.automation-transport input,.mod-ruler input')){
    pair('Valore',format(fieldRaw(field)));
+   if(units?.unitName)pair('Unità',units.unitName);
    if(field.hasAttribute('min')&&field.hasAttribute('max'))pair('Intervallo',units?[units.displayMin,units.displayMax].map(n=>units.format(units.raw(n))).join(' – '):[field.min,field.max].map(Number).map(format).join(' – '));
    content.push(values);
   }

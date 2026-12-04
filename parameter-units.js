@@ -1,6 +1,6 @@
-import {BASE_FORMS} from './base-forms.js?v=b0d44d6b46a0';
-import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=b0d44d6b46a0';
-import {sliderTransfer} from './parameter-scales.js?v=b0d44d6b46a0';
+import {BASE_FORMS} from './base-forms.js?v=08a063d3095a';
+import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=08a063d3095a';
+import {sliderTransfer} from './parameter-scales.js?v=08a063d3095a';
 
 // Renderer units and display units are deliberately separate. For example a
 // point radius lives in scene coordinates, while a sprite diameter is measured
@@ -178,6 +178,9 @@ const decimals=n=>Math.min(12,((String(n).split('e')[0].split('.')[1]||'').lengt
 const native={kind:'native',unit:'',factor:1},count={kind:'count',unit:'',factor:1};
 const namedUnit=/[·(]\s*(°|px|nm|s|ms|EV|×|Hz|BPM|%|secondi)\s*\)?$/i;
 const kinds={secondi:'seconds',s:'seconds',ms:'milliseconds',Hz:'frequency',BPM:'tempo',px:'pixels',nm:'length','°':'angle','×':'multiplier','%':'percent',EV:'exposure'};
+const unitNames={u:'Unità di scena',pp:'Punti percentuali','×':'Moltiplicatore',EV:'Stop di esposizione',
+ Hz:'Hertz (cicli al secondo)',BPM:'Battiti al minuto',px:'Pixel',nm:'Nanometri',s:'Secondi',ms:'Millisecondi',
+ '°':'Gradi','%':'Percentuale'};
 
 export function parameterUnits(key,range){
  const [label,lo,hi,step]=range;
@@ -217,7 +220,7 @@ export function parameterUnits(key,range){
   const sign=(offset||transfer.bipolar)&&shown>0?'+':'';
   return sign+italianNumber(shown,places)+(suffix?(['°','%','×'].includes(suffix)?'':' ')+suffix:'');
  }
- return {...transfer,kind,unit,multiplier,choices:enumeration,
+ return {...transfer,kind,unit,unitName:unitNames[unit]||unit,multiplier,choices:enumeration,
   classified:definitions.has(id)||!!enumeration,
   displayMin,displayMax,displayStep,precision,number,inputNumber,raw,format,
   numberStep:Math.abs(displayMin/displayStep-Math.round(displayMin/displayStep))>1e-8?'any':displayStep,

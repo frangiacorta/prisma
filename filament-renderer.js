@@ -1,15 +1,15 @@
-import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=b0d44d6b46a0';
-import {linearRgb as rgb} from './material-color.js?v=b0d44d6b46a0';
-import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=b0d44d6b46a0';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=b0d44d6b46a0';
-import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=b0d44d6b46a0';
-import {BASE_FORM_GLSL} from './base-forms.js?v=b0d44d6b46a0';
-import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=b0d44d6b46a0';
-import {FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=b0d44d6b46a0';
-import {FILAMENT_DEFAULTS} from './filament-model.js?v=b0d44d6b46a0';
-import {materialCavity} from './particle-shading.js?v=b0d44d6b46a0';
-import {focusSlope} from './finishing.js?v=b0d44d6b46a0';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=b0d44d6b46a0';
+import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=08a063d3095a';
+import {linearRgb as rgb} from './material-color.js?v=08a063d3095a';
+import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=08a063d3095a';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=08a063d3095a';
+import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=08a063d3095a';
+import {BASE_FORM_GLSL} from './base-forms.js?v=08a063d3095a';
+import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=08a063d3095a';
+import {FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=08a063d3095a';
+import {FILAMENT_DEFAULTS} from './filament-model.js?v=08a063d3095a';
+import {materialCavity} from './particle-shading.js?v=08a063d3095a';
+import {focusSlope} from './finishing.js?v=08a063d3095a';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=08a063d3095a';
 
 // Instanced tapered strands attached to the existing implicit surface. Geometry,
 // depth, shadows and colour share the same pass for preview and export.

@@ -80,7 +80,11 @@ try{
  selected.lights[0].enabled=false;
  selected.bodyTracking.sources['arm-a'].enabled=false;
  selected.audioReactive.mappings[0].enabled=false;
- await page.addInitScript(state=>localStorage.setItem('prisma-current-v2',JSON.stringify({name:'Campi e sorgenti',state,ratio:16/9,phase:0})),selected);
+ selected.motions.rotateY={enabled:true,mode:'points',clock:'loop',points:[{at:.2,offset:12,shape:'ease'},{at:.65,offset:58,shape:'linear'}]};
+ await page.addInitScript(state=>{
+  localStorage.setItem('prisma-current-v2',JSON.stringify({name:'Campi e sorgenti',state,ratio:16/9,phase:0}));
+  localStorage.setItem('prisma-desk-timeline','true');
+ },selected);
  await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.prismaReady,null,{timeout:60000});
  async function clickClosed(selector){const target=page.locator(selector).first();await target.evaluate(el=>{for(let node=el.closest('details');node;node=node.parentElement.closest('details'))node.open=true;});await target.click();}
  await page.locator('#nav-light').click();await open('lights.'+selected.lights[0].id+'.size');
@@ -95,6 +99,11 @@ try{
  await page.locator('[data-tab=audio]').click();await open('audio.0.amount');
  assert.match(await dialog.locator('.parameter-help-condition').innerText(),/collegamento audio 1/i);await dialog.locator('.help-apply').click();
  assert.match(await dialog.locator('.help-context').innerText(),/collegamento 1/i);await page.keyboard.press('Escape');
+ await page.locator('[data-lane="motions.rotateY"] .rack-name').click();
+ await open('editor.value');
+ assert.match(await dialog.innerText(),/punto selezionato/);
+ assert(await dialog.evaluate(el=>el.matches(':popover-open')&&el.closest('#animation-editor')!==null));
+ await page.keyboard.press('Escape');assert(await page.locator('#animation-editor').isVisible());
  assert.deepEqual(errors,[]);
  console.log('PASS Chrome material, undo, keyboard, focus, live units, selected field, individual light, arm and audio mapping');
 }finally{await browser.close();}
