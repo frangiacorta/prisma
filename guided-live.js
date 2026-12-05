@@ -1,5 +1,5 @@
-import {FLOW_MOODS,FLOW_COLORS,FLOW_CAMERA_MODES} from './flow-model.js?v=b1846682a65b';
-import {TRANSITIONS} from './playground-model.js?v=b1846682a65b';
+import {FLOW_MOODS,FLOW_COLORS,FLOW_CAMERA_MODES} from './flow-model.js?v=0775e5fed81b';
+import {TRANSITIONS} from './playground-model.js?v=0775e5fed81b';
 
 const ready=s=>!!s&&s.mode==='manual';
 const inFlow=s=>s?.mode==='flow';
@@ -26,6 +26,13 @@ export const GUIDED_LIVE_STEPS=[
    const cue=pg.getStatus().cue;
    return pg.loadCue(cue.availableDeck)?(cue.name||'Proposta')+' sul banco '+cue.availableDeck+'. La scena è pronta per il mix.':false;
   },s=>ready(s)&&s.cue?.status==='ready'&&!!s.cue.availableDeck)
+ ]},
+ {id:'colore-b',section:'Playground',title:'Prepara il colore sul monitor B',instruction:'Porta il mix su A e apri il monitor B. Su una scena colorata, imposta la desaturazione massima all’80%. A segnale zero il monitor applica il 40%. Muovi il segnale da −1 a +1, poi alza il mix per portare il risultato in onda.',controls:[
+  goManual,
+  {id:'monitor',label:'Monitor B',type:'toggle',enabled:ready,read:s=>!!s?.previewB,run:(pg,on)=>pg.setControl('preview.B',Number(on))},
+  range('dose','Desaturazione massima di B',0,100,1,'%',s=>(s?.bColor?.dose??0)*100,'bDesaturation',ready),
+  range('signal','Segnale di modulazione',-1,1,.01,'',s=>s?.bColor?.signal??1,'bSignal',ready),
+  range('mix','Mix A → B',0,100,.1,'%',s=>(s?.mix??0)*100,'mix',ready)
  ]},
  {id:'mix',section:'Playground',title:'Scegli quando cambiare',instruction:'A sinistra va in onda A, a destra B. Muovi il cursore per miscelare a mano, oppure scegli una durata e premi il banco di arrivo.',controls:[
   goManual,

@@ -23,7 +23,7 @@ section{padding:1.45rem 0;border-top:1px solid #3c463e}.flow{margin:.75rem 0 0;p
 </style>
 </head>
 <body><main>
-<nav aria-label="Navigazione"><a href="./index.html">TouchDesigner e Prisma</a><a href="#prove149">Regia e modulazione</a><a href="#prove148">Geometria</a><a href="#prove147">Rendering</a><a href="#ambiti">Sviluppo per ambito</a><a href="../../moodboard/">Moodboard</a></nav>
+<nav aria-label="Navigazione"><a href="./index.html">TouchDesigner e Prisma</a><a href="#mixer-prisma">Mixer A/B</a><a href="#prove149">Regia e modulazione</a><a href="#prove148">Geometria</a><a href="#prove147">Rendering</a><a href="#ambiti">Sviluppo per ambito</a><a href="../../moodboard/">Moodboard</a></nav>
 <header>
  <div><h1>Immagini, segnali e geometria</h1>
  <p>Il campo ora muove e torce la parte di materia che attraversa. Nel confronto la punta inferiore resta quasi ferma mentre la piega centrale ruota e il riflesso si sposta sulla superficie. Entrambi i lati usano le stesse luci e la stessa camera.</p>
@@ -33,6 +33,13 @@ section{padding:1.45rem 0;border-top:1px solid #3c463e}.flow{margin:.75rem 0 0;p
 <section aria-labelledby="processo"><h2 id="processo">Come si forma un fotogramma</h2>
  <p>In <b>Forma → Campo spaziale</b> scegli sfera, gradiente o rumore. Il campo usa le coordinate locali dell’oggetto, così la zona di influenza segue il corpo quando lo ruoti. Per muovere la zona all’interno del corpo anima il suo centro. In <b>Movimento → Collegamenti</b> puoi far seguire a un secondo parametro il segnale del primo con un ritardo da 0 a 4 secondi.</p>
  <ol class="flow" aria-label="Percorso principale"><li><span>Curve e segnali</span></li><li><span>Campo 3D e geometria</span></li><li><span>Materiali e luci</span></li><li><span>Composizione GPU</span></li><li><span>Anteprima o export</span></li></ol>
+</section>
+<section aria-labelledby="mixer-prisma"><h2 id="mixer-prisma">Il mixer A/B in Prisma</h2>
+ <p>Apri Playground e scegli <strong>Visualizza → Monitor B</strong>. Con il mix tutto su A, regola <strong>Effetti → Scena B → Colore del banco B</strong>. Prova una desaturazione massima dell’80%: con il segnale a −1, 0 e +1 ottieni rispettivamente 0%, 40% e 80%. Il pubblico vede il risultato quando muovi il fader verso B. <a href="../../index.html?playground=1&amp;guida=colore-b">Provalo sulla tua scena</a>.</p>
+ <figure><a href="confronto-scene-mixer.png"><img src="confronto-scene-mixer.png" alt="Cobalto e oro, dissolvenza a metà e Corrente di granelli nelle uscite di Prisma e TouchDesigner" loading="lazy" style="max-width:100%;height:auto"></a><figcaption>Gli stessi due fotogrammi generati da Prisma, miscelati nei due programmi.</figcaption></figure>
+ <p>Su «Cobalto e oro · interferenza viva» e «Rete di studio · Corrente di granelli», nove posizioni del fader fra 0 e 100% hanno dato gli stessi 921.600 valori RGBA a 160 × 160. Il confronto misura l’uscita della dissolvenza prima degli effetti applicati al programma. <a href="confronto-scene-mixer.json">Misure per posizione</a>.</p>
+ <p>Una seconda prova comprende colori sotto alfa zero, alte luci e canali negativi. La sostituzione di B con A in onda ha modificato 2.048 pixel nell’anteprima e zero nell’uscita. Su cinque valori del segnale di desaturazione lo scarto massimo fra i due programmi è stato 0,00000012. <a href="confronto-mixer-prisma.json">Prova del monitor e della modulazione</a>.</p>
+ <p class="source">In Chrome sulla GPU di prova, i banchi live trasportano i quattro canali in virgola mobile a 16 bit e la dissolvenza li combina a 32 bit. Prisma usa un formato a 8 bit quando il formato superiore non è disponibile. La precisione della finestra visualizzata dipende dal browser e dal monitor.</p>
 </section>
 <section aria-labelledby="prove149"><h2 id="prove149">Preparare una scena e decidere quando mostrarla</h2>
  <p class="source">Schermate della prova in Prisma · <a href="guida-studio.png">Sfera trasformata e composizione della luce</a> · <a href="guida-fuori-onda.png">Uscita e proposta sul banco di preparazione</a>.</p>

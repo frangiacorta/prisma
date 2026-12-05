@@ -1,4 +1,5 @@
-import {FinishingPass,normalizeFinishRegions} from './finishing.js?v=b1846682a65b';
+import {allocateCanvasColor} from './playground-deck-buffer.js?v=0775e5fed81b';
+import {FinishingPass,normalizeFinishRegions} from './finishing.js?v=0775e5fed81b';
 
 // Luminance-modulated carrier contours, evaluated from the composed frame.
 // Original shader: no code from the referenced TouchDesigner component.
@@ -45,7 +46,7 @@ export class ScanlinePass extends FinishingPass{
  draw(s,w,h,phase=0){
   const g=this.gl,u=this.uniforms;g.bindFramebuffer(g.FRAMEBUFFER,null);g.activeTexture(g.TEXTURE0);
   if(!this.texture){this.texture=g.createTexture();g.bindTexture(g.TEXTURE_2D,this.texture);for(const k of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(g.TEXTURE_2D,k,g.LINEAR);for(const k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,k,g.CLAMP_TO_EDGE);}else g.bindTexture(g.TEXTURE_2D,this.texture);
-  if(this.width!==w||this.height!==h){g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,w,h,0,g.RGBA,g.UNSIGNED_BYTE,null);this.width=w;this.height=h;}
+  if(this.width!==w||this.height!==h){allocateCanvasColor(g,w,h);this.width=w;this.height=h;}
   g.copyTexSubImage2D(g.TEXTURE_2D,0,0,0,0,0,w,h);
   const radius=(s.finishScanSmooth||0)*Math.min(w,h)/1080;g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,radius>1?g.LINEAR_MIPMAP_LINEAR:g.LINEAR);if(radius>1)g.generateMipmap(g.TEXTURE_2D);
   g.disable(g.BLEND);g.disable(g.DEPTH_TEST);g.disable(g.CULL_FACE);g.disable(g.SCISSOR_TEST);g.colorMask(true,true,true,true);g.viewport(0,0,w,h);g.bindVertexArray(this.vao);g.useProgram(this.program);

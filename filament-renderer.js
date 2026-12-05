@@ -1,22 +1,23 @@
-import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=b1846682a65b';
-import {linearRgb as rgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=b1846682a65b';
-import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=b1846682a65b';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=b1846682a65b';
-import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=b1846682a65b';
-import {BASE_FORM_GLSL} from './base-forms.js?v=b1846682a65b';
-import {flowWarpBound} from './flow-warp.js?v=b1846682a65b';
-import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=b1846682a65b';
-import {specializeLightRig,FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=b1846682a65b';
-import {FILAMENT_DEFAULTS} from './filament-model.js?v=b1846682a65b';
-import {materialCavity} from './particle-shading.js?v=b1846682a65b';
-import {focusSlope} from './finishing.js?v=b1846682a65b';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=b1846682a65b';
-import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=b1846682a65b';
-import {spatialFieldGLSL,spatialFieldScale,setSpatialFieldUniforms} from './spatial-field.js?v=b1846682a65b';
+import {canvasColorFormat,canvasColorType} from './playground-deck-buffer.js?v=0775e5fed81b';
+import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=0775e5fed81b';
+import {linearRgb as rgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=0775e5fed81b';
+import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=0775e5fed81b';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=0775e5fed81b';
+import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=0775e5fed81b';
+import {BASE_FORM_GLSL} from './base-forms.js?v=0775e5fed81b';
+import {flowWarpBound} from './flow-warp.js?v=0775e5fed81b';
+import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=0775e5fed81b';
+import {specializeLightRig,FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=0775e5fed81b';
+import {FILAMENT_DEFAULTS} from './filament-model.js?v=0775e5fed81b';
+import {materialCavity} from './particle-shading.js?v=0775e5fed81b';
+import {focusSlope} from './finishing.js?v=0775e5fed81b';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=0775e5fed81b';
+import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=0775e5fed81b';
+import {spatialFieldGLSL,spatialFieldScale,setSpatialFieldUniforms} from './spatial-field.js?v=0775e5fed81b';
 
 // Instanced tapered strands attached to the existing implicit surface. Geometry,
 // depth, shadows and colour share the same pass for preview and export.
-import {spatialDeformationDefines} from './spatial-deformation.js?v=b1846682a65b';
+import {spatialDeformationDefines} from './spatial-deformation.js?v=0775e5fed81b';
 const HEADER='#version 300 es\nprecision highp float;precision highp int;\n';
 const QUAD=HEADER+`void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
 const SPACE=`
@@ -440,7 +441,7 @@ export class FilamentPass{
   }
  }
  target(w,h,roots=false,shadow=false){const g=this.gl,fbo=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,fbo);const t={fbo,w,h,textures:[]};if(shadow){t.depth=this.texture(w,h,g.DEPTH_COMPONENT,g.DEPTH_COMPONENT24,g.UNSIGNED_INT);g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.TEXTURE_2D,t.depth,0);g.drawBuffers([g.NONE]);g.readBuffer(g.NONE);}else{for(let i=0;i<(roots?2:1);i++){const tex=this.texture(w,h,g.RGBA,roots?g.RGBA16F:g.RGBA8,roots?g.HALF_FLOAT:g.UNSIGNED_BYTE);t.textures.push(tex);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0+i,g.TEXTURE_2D,tex,0);}g.drawBuffers(t.textures.map((_,i)=>g.COLOR_ATTACHMENT0+i));}if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)throw Error('Buffer filamenti incompleto');g.bindFramebuffer(g.FRAMEBUFFER,null);return t;}
- resize(w,h){if(this.width===w&&this.height===h)return;this.release();const g=this.gl;g.deleteTexture(this.scene);g.activeTexture(g.TEXTURE0);this.scene=this.texture(w,h,g.RGBA,g.RGBA8,g.UNSIGNED_BYTE);this.width=w;this.height=h;this.coreDepth=this.target(w,h,false,true);this.oit=this.target(w,h,true);this.oit.depth=g.createRenderbuffer();g.bindFramebuffer(g.FRAMEBUFFER,this.oit.fbo);g.bindRenderbuffer(g.RENDERBUFFER,this.oit.depth);g.renderbufferStorage(g.RENDERBUFFER,g.DEPTH_COMPONENT24,w,h);g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,this.oit.depth);this.fbo=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,this.fbo);this.color=g.createRenderbuffer();this.depth=g.createRenderbuffer();const samples=Math.min(4,g.getParameter(g.MAX_SAMPLES));for(const [r,format,attachment] of [[this.color,g.RGBA8,g.COLOR_ATTACHMENT0],[this.depth,g.DEPTH_COMPONENT24,g.DEPTH_ATTACHMENT]]){g.bindRenderbuffer(g.RENDERBUFFER,r);g.renderbufferStorageMultisample(g.RENDERBUFFER,samples,format,w,h);g.framebufferRenderbuffer(g.FRAMEBUFFER,attachment,g.RENDERBUFFER,r);}if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)throw Error('Antialias filamenti non disponibile');const floatSamples=[...g.getInternalformatParameter(g.RENDERBUFFER,g.RGBA16F,g.SAMPLES)];
+ resize(w,h){if(this.width===w&&this.height===h)return;this.release();const g=this.gl;g.deleteTexture(this.scene);g.activeTexture(g.TEXTURE0);this.scene=this.texture(w,h,g.RGBA,canvasColorFormat(g),canvasColorType(g));this.width=w;this.height=h;this.coreDepth=this.target(w,h,false,true);this.oit=this.target(w,h,true);this.oit.depth=g.createRenderbuffer();g.bindFramebuffer(g.FRAMEBUFFER,this.oit.fbo);g.bindRenderbuffer(g.RENDERBUFFER,this.oit.depth);g.renderbufferStorage(g.RENDERBUFFER,g.DEPTH_COMPONENT24,w,h);g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,this.oit.depth);this.fbo=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,this.fbo);this.color=g.createRenderbuffer();this.depth=g.createRenderbuffer();const colorFormat=canvasColorFormat(g),sampleCounts=g.getInternalformatParameter(g.RENDERBUFFER,colorFormat,g.SAMPLES);const samples=[...sampleCounts].find(n=>n<=4)??0;for(const [r,format,attachment] of [[this.color,colorFormat,g.COLOR_ATTACHMENT0],[this.depth,g.DEPTH_COMPONENT24,g.DEPTH_ATTACHMENT]]){g.bindRenderbuffer(g.RENDERBUFFER,r);g.renderbufferStorageMultisample(g.RENDERBUFFER,samples,format,w,h);g.framebufferRenderbuffer(g.FRAMEBUFFER,attachment,g.RENDERBUFFER,r);}if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)throw Error('Antialias filamenti non disponibile');const floatSamples=[...g.getInternalformatParameter(g.RENDERBUFFER,g.RGBA16F,g.SAMPLES)];
  if(w*h<=4194304&&floatSamples.includes(samples)&&samples>1){this.oitMs={fbo:g.createFramebuffer(),buffers:[]};g.bindFramebuffer(g.FRAMEBUFFER,this.oitMs.fbo);for(const [format,attachment]of [[g.RGBA16F,g.COLOR_ATTACHMENT0],[g.RGBA16F,g.COLOR_ATTACHMENT1]]){const buffer=g.createRenderbuffer();this.oitMs.buffers.push(buffer);g.bindRenderbuffer(g.RENDERBUFFER,buffer);g.renderbufferStorageMultisample(g.RENDERBUFFER,samples,format,w,h);g.framebufferRenderbuffer(g.FRAMEBUFFER,attachment,g.RENDERBUFFER,buffer);}g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,this.depth);g.drawBuffers([g.COLOR_ATTACHMENT0,g.COLOR_ATTACHMENT1]);if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)throw Error('Antialias trasparenza incompleto');}
  g.bindFramebuffer(g.FRAMEBUFFER,null);}
  field(p,s,solid){if(this.ellipsoid)return;this.tex(p,'uField',solid.fieldTexture,3);this.u(p,'uAtlas',...solid.fieldAtlas);this.u(p,'uFieldMin',...solid.fieldMin);this.u(p,'uFieldMax',...solid.fieldMax);this.u(p,'uFieldWarp',...(solid.fieldWarp||[0,0]));this.u(p,'uPrimitive',+solid.cachedBasePrimitive);this.u(p,'uFloat',+solid.fieldHalfFloat);this.u(p,'uDeferred',+solid.deferredStructure);this.u(p,'uBaseForm',s.baseForm||0);}

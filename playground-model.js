@@ -1,25 +1,25 @@
 // Project-only data: never retain devices, canvases or a nested performance.
-import {META,GROUPS} from './model.js?v=b1846682a65b';
-import {cloudBody,grainMix} from './body-layers.js?v=b1846682a65b';
-import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=b1846682a65b';
-import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=b1846682a65b';
-import {migrateFiberMaterial} from './fiber-material.js?v=b1846682a65b';
-import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=b1846682a65b';
-import {pathMeta} from './path-meta.js?v=b1846682a65b';
-import {IMAGE_OPERATORS} from './image-graph.js?v=b1846682a65b';
-import {FORCE_META} from './particle-forces.js?v=b1846682a65b';
-import {PATH_META} from './particle-paths.js?v=b1846682a65b';
-import {normalizeFlow} from './flow-model.js?v=b1846682a65b';
-import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=b1846682a65b';
-import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=b1846682a65b';
-export {normalizeBinding,bindingName} from './playground-mapping.js?v=b1846682a65b';
+import {META,GROUPS} from './model.js?v=0775e5fed81b';
+import {cloudBody,grainMix} from './body-layers.js?v=0775e5fed81b';
+import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=0775e5fed81b';
+import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=0775e5fed81b';
+import {migrateFiberMaterial} from './fiber-material.js?v=0775e5fed81b';
+import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=0775e5fed81b';
+import {pathMeta} from './path-meta.js?v=0775e5fed81b';
+import {IMAGE_OPERATORS} from './image-graph.js?v=0775e5fed81b';
+import {FORCE_META} from './particle-forces.js?v=0775e5fed81b';
+import {PATH_META} from './particle-paths.js?v=0775e5fed81b';
+import {normalizeFlow} from './flow-model.js?v=0775e5fed81b';
+import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=0775e5fed81b';
+import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=0775e5fed81b';
+export {normalizeBinding,bindingName} from './playground-mapping.js?v=0775e5fed81b';
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const number=(x,f,a,b)=>Number.isFinite(x)?clamp(x,a,b):f;
 const label=(x,f='',n=80)=>typeof x==='string'?x.replace(/[\x00-\x1f<>]/g,'').slice(0,n):f;
 const forbidden=new Set(['__proto__','prototype','constructor','playground']);
 const legacyLight=/^light(?:2)?(?:Angle|Height|Power|Size|Color)?$/;
 export const MOD_SOURCES=[['sine','LFO 1'],['triangle','LFO 2'],['beat','Battito'],['low','Bassi'],['high','Alti'],['x','Pad X'],['y','Pad Y']];
-export const modTarget=key=>typeof key==='string'&&/^(?:macro:[0-7]|mix|master|variant\.[AB]|fx\.(?:A|B|output)\.(?:mosaic|rgb|glitch|glyph|edge|warp|glass|feedback|scan|palette))$/.test(key);
+export const modTarget=key=>typeof key==='string'&&/^(?:macro:[0-7]|mix|master|bDesaturation|bSignal|variant\.[AB]|fx\.(?:A|B|output)\.(?:mosaic|rgb|glitch|glyph|edge|warp|glass|feedback|scan|palette))$/.test(key);
 export const TRANSITIONS=['fade','wipe','luma','add','iris','swirl','zoom'];
 export const LIVE_FILTERS=[
  ['mosaic','Mosaico'],['rgb','RGB'],['glitch','Glitch'],['glyph','Segni'],
@@ -41,6 +41,9 @@ export function normalizePlayground(raw){
  const c={version:2,decks:{A:deck(raw.decks?.A),B:deck(raw.decks?.B)},mix:number(raw.mix,0,0,1),transition:TRANSITIONS.includes(raw.transition)?raw.transition:'fade',direction:number(raw.direction,0,0,3)|0,duration:number(raw.duration,2,.05,64),unit:raw.unit==='beats'?'beats':'seconds',bpm:number(raw.bpm,120,30,300),curve:['linear','smooth','in','out'].includes(raw.curve)?raw.curve:'smooth',quantize:!!raw.quantize,master:number(raw.master,1,0,1),blackout:false,resolution:[360,540,720,1080].includes(raw.resolution)?raw.resolution:540,autoQuality:raw.autoQuality!==false,macros:[],bindings:{},xyX:number(raw.xyX,0,0,7)|0,xyY:number(raw.xyY,1,0,7)|0};
  c.ratio=number(raw.ratio,16/9,.1,10);const old=Array.isArray(raw.slots)?raw.slots:[];
  c.flow=normalizeFlow(raw.flow);
+ c.bDesaturation=number(raw.bDesaturation,0,0,1);
+ c.bSignal=number(raw.bSignal,1,-1,1);
+ c.previewB=raw.previewB===true;
  // A prepared scene is reproducible from its recipe. Store that recipe instead
  // of a third copy of the complete render state in every performance project.
  const manual=raw.cue||{};

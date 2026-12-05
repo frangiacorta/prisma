@@ -1,3 +1,4 @@
+import {canvasColorFormat} from './playground-deck-buffer.js?v=0775e5fed81b';
 export const PALETTE_DEFAULTS={finishPalette:false,finishPaletteMap:1,finishPaletteScale:1,finishPaletteOffset:0,finishPaletteBlur:0,finishPaletteColors:['#10131c','#697a9d','#f5eee5']};
 export const PALETTE_META={finishPaletteMap:['Intensità della mappa',0,1,.01],finishPaletteScale:['Scala del chiaroscuro',0,4,.01],finishPaletteOffset:['Spostamento del chiaroscuro',-1,1,.01],finishPaletteBlur:['Diffusione dei colori',0,1,.01]};
 export const PALETTE_TRACKS={...PALETTE_META,finishPaletteOffset:['Spostamento del chiaroscuro',0,1,.01]};
@@ -25,7 +26,7 @@ export class PaletteFinishPass{
  uniform(p,name,...value){const g=this.gl,loc=g.getUniformLocation(p,name);g[`uniform${value.length}f`](loc,...value);}
  texture(p,name,target,unit){const g=this.gl;g.activeTexture(g.TEXTURE0+unit);g.bindTexture(g.TEXTURE_2D,target.texture);g.uniform1i(g.getUniformLocation(p,name),unit);}
  draw(s,w,h){const amount=Math.max(0,Math.min(1,s.finishPaletteMap||0));if(amount===0)return false;const g=this.gl;
-  if(this.width!==w||this.height!==h){this.release();this.width=w;this.height=h;this.input=this.target(w,h,false);this.mapped=this.target(w,h);this.horizontal=this.target(w,h);}
+  if(this.width!==w||this.height!==h){this.release();this.width=w;this.height=h;this.input=this.target(w,h,canvasColorFormat(g)===g.RGBA16F);this.mapped=this.target(w,h);this.horizontal=this.target(w,h);}
   g.bindFramebuffer(g.FRAMEBUFFER,null);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,this.input.texture);g.copyTexSubImage2D(g.TEXTURE_2D,0,0,0,0,0,w,h);
   g.disable(g.BLEND);g.disable(g.DEPTH_TEST);g.disable(g.SCISSOR_TEST);g.disable(g.CULL_FACE);g.viewport(0,0,w,h);g.bindVertexArray(this.vao);g.useProgram(this.map);
   const radius=Math.max(0,s.finishPaletteBlur||0)*amount*8*Math.min(w,h)/1080;

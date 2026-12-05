@@ -1,5 +1,6 @@
-import {Renderer} from './renderer.js?v=b1846682a65b';
-import {stillPlans,stillRefinementEnabled} from './still-preview.js?v=b1846682a65b';
+import {Renderer} from './renderer.js?v=0775e5fed81b';
+import {enableDeckPrecision} from './playground-deck-buffer.js?v=0775e5fed81b';
+import {stillPlans,stillRefinementEnabled} from './still-preview.js?v=0775e5fed81b';
 
 // Keep the interactive surfaces alive. Only a completed pass may replace a
 // mixer's input texture, so an input event never has to wait for an export.
@@ -41,6 +42,7 @@ export class PlaygroundStill{
    if(stale())return;
    if(!this.renderer||this.renderer.gl.isContextLost()){
     this.renderer?.dispose({loseContext:false});this.renderer=new Renderer(document.createElement('canvas'));
+    enableDeckPrecision(this.renderer.gl);
    }
    const scene=structuredClone(d.lastScene),phase=d.lastPhase;
    const r=this.renderer,options={...plan,preview:false,cooperative:false,geometryBudget:1,trackTiming:false,stillPreview:true,dynamicsFrame:d.renderer.dynamicsFrame,cancelled:stale};

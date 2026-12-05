@@ -1,3 +1,4 @@
+import {canvasColorFormat} from './playground-deck-buffer.js?v=0775e5fed81b';
 // All intermediate images contain premultiplied color. This also makes GPU
 // linear filtering correct across transparent edges. Prisma's canvas is straight RGBA.
 const vertex=`#version 300 es
@@ -243,7 +244,8 @@ export class ImageGraphGPU{
    g.uniform1i(this.u.imageA,0);g.uniform1i(this.u.imageB,1);g.uniform2f(this.u.size,w,h);
    const remaining=plan.remaining,images=new Map(),scale=Math.min(w,h)/1080;
    if(remaining.has('scene')){
-    this.raw??={texture:this.texture(g.RGBA8)};
+    const format=draw?(g.getFramebufferAttachmentParameter(g.DRAW_FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE)===g.FLOAT?g.RGBA16F:g.RGBA8):canvasColorFormat(g);
+    if(this.raw?.format!==format){if(this.raw)g.deleteTexture(this.raw.texture);this.raw={texture:this.texture(format),format};};
     g.bindTexture(g.TEXTURE_2D,this.raw.texture);g.bindFramebuffer(g.READ_FRAMEBUFFER,draw);
     g.copyTexSubImage2D(g.TEXTURE_2D,0,0,0,0,0,w,h);this.stats.sceneCopies++;
     const scene=this.acquire();this.pass(0,this.raw,null,scene);images.set('scene',scene);

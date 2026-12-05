@@ -1,5 +1,5 @@
-import {clamp,ease} from './playground-model.js?v=b1846682a65b';
-import {flowTiming,flowTransition} from './flow-model.js?v=b1846682a65b';
+import {clamp,ease} from './playground-model.js?v=0775e5fed81b';
+import {flowTiming,flowTransition} from './flow-model.js?v=0775e5fed81b';
 
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const makeButton=(cls,text,click)=>{const b=make('button',cls,text);b.type='button';b.onclick=click;return b;};
@@ -61,7 +61,17 @@ export function mountPerformanceDesk({shell,header,stage,status,consolePanel,pan
   meter.setAttribute('aria-hidden','true');text.append(channelState,name,meter);card.append(thumb,letter,text,share);channelStrip.append(card);channels[id]={card,thumb,name,share,channelState};
  }
  const live=make('section','pg-live-strip');live.setAttribute('aria-label','Comandi in diretta');
- const foot=make('div','pg-monitor-foot'),gestures=make('span','pg-gesture-legend');foot.append(gestures,status);monitor.append(head,stage,channelStrip,live,foot);
+ const screens=make('div','pg-monitor-images'),previewB=make('figure','pg-b-monitor');
+ previewB.hidden=true;
+ const previewCanvas=make('canvas'),previewLegend=make('figcaption','','Anteprima B');
+ previewCanvas.setAttribute('aria-label','Anteprima del banco B dopo gli effetti');
+ const enlarge=makeButton('pg-screen-action','Schermo intero',()=>{
+  if(document.fullscreenElement===previewB)document.exitFullscreen().catch(()=>{});
+  else previewB.requestFullscreen?.().catch(()=>{});
+ });
+ enlarge.setAttribute('aria-label','Schermo intero per il monitor B');
+ previewLegend.append(enlarge);previewB.append(previewLegend,previewCanvas);screens.append(stage,previewB);
+ const foot=make('div','pg-monitor-foot'),gestures=make('span','pg-gesture-legend');foot.append(gestures,status);monitor.append(head,screens,channelStrip,live,foot);
  const wide=matchMedia('(min-width:961px)'),transports=new Map();
  function positionTransport(){
   for(const [key,{node,home}] of transports){
@@ -109,6 +119,7 @@ export function mountPerformanceDesk({shell,header,stage,status,consolePanel,pan
  setMode('manual',true);
  function sync(engine,next){
   setMode(next);
+  previewB.hidden=!engine.config.previewB;
   const mix=Number.isFinite(engine.outputMix)?engine.outputMix:engine.config.mix;
   for(const [id,n] of Object.entries(channels)){
    const share=Math.round((id==='A'?1-mix:mix)*100);const name=engine.decks[id]?.name||engine.config.decks[id]?.name||'Scena '+id;
@@ -126,7 +137,7 @@ export function mountPerformanceDesk({shell,header,stage,status,consolePanel,pan
   if(spec.textContent!==dimensions)spec.textContent=dimensions;if(clock.textContent!==elapsed)clock.textContent=elapsed;
  }
  function showGestures(labels){const line=labels.join('  ·  ');if(gestures.textContent!==line){gestures.textContent=line;gestures.hidden=!line;stage.title=line;}}
- return {sync,choose,channels,setMode,dock,live,showGestures,view:()=>view};
+ return {sync,choose,channels,setMode,dock,live,showGestures,previewCanvas,view:()=>view};
 }
 
 // Both monitors use the renderer's easing and transition length. Flow adds

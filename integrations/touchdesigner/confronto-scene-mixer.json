@@ -1,0 +1,71 @@
+{
+  "touchDesigner": "2025.33230",
+  "componentSHA256": "1e2568a188efc231fe2371945484ae4855f658a7fc5be061f7c3ff32f063f074",
+  "sceneNames": [
+    "Cobalto e oro \u00b7 interferenza viva",
+    "Rete di studio \u00b7 Corrente di granelli"
+  ],
+  "sceneFiles": [
+    "cobalto-oro",
+    "rete-di-studio-granelli"
+  ],
+  "dimensions": [
+    160,
+    160
+  ],
+  "bankFormats": [
+    "rgba16f",
+    "rgba16f"
+  ],
+  "programFormat": "rgba32f",
+  "rgbaCompared": 921600,
+  "maxAbsoluteError": 0.0,
+  "rmse": 0.0,
+  "samples": [
+    {
+      "fader": 0,
+      "different": 0,
+      "maxAbsoluteError": 0.0
+    },
+    {
+      "fader": 0.125,
+      "different": 0,
+      "maxAbsoluteError": 0.0
+    },
+    {
+      "fader": 0.25,
+      "different": 0,
+      "maxAbsoluteError": 0.0
+    },
+    {
+      "fader": 0.375,
+      "different": 0,
+      "maxAbsoluteError": 0.0
+    },
+    {
+      "fader": 0.5,
+      "different": 0,
+      "maxAbsoluteError": 0.0
+    },
+    {
+      "fader": 0.625,
+      "different": 0,
+      "maxAbsoluteError": 0.0
+    },
+    {
+      "fader": 0.75,
+      "different": 0,
+      "maxAbsoluteError": 0.0
+    },
+    {
+      "fader": 0.875,
+      "different": 0,
+      "maxAbsoluteError": 0.0
+    },
+    {
+      "fader": 1,
+      "different": 0,
+      "maxAbsoluteError": 0.0
+    }
+  ]
+}

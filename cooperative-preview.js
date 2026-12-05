@@ -1,3 +1,4 @@
+import {canvasColorFormat,canvasColorType} from './playground-deck-buffer.js?v=0775e5fed81b';
 // Render a complete frame on a private surface. The visible canvas changes
 // only after the frame and all its filters have finished successfully.
 export class CooperativePreview{
@@ -33,7 +34,7 @@ export class CooperativePreview{
   if(owner.canvas.width!==job.width||owner.canvas.height!==job.height){owner.canvas.width=job.width;owner.canvas.height=job.height;}
   g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,job.width,job.height);g.disable(g.DEPTH_TEST);g.disable(g.SCISSOR_TEST);g.disable(g.BLEND);g.disable(g.DITHER);g.bindVertexArray(null);g.useProgram(this.program);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,this.texture);
   const flip=g.getParameter(g.UNPACK_FLIP_Y_WEBGL),premultiply=g.getParameter(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL),colorspace=g.getParameter(g.UNPACK_COLORSPACE_CONVERSION_WEBGL);
-  g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,true);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL,g.NONE);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,this.canvas);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,flip);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,premultiply);g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL,colorspace);
+  g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,true);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL,g.NONE);g.texImage2D(g.TEXTURE_2D,0,canvasColorFormat(g),g.RGBA,canvasColorType(g),this.canvas);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,flip);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,premultiply);g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL,colorspace);
   g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.NEAREST);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);g.uniform1i(this.imageUniform,0);g.drawArrays(g.TRIANGLES,0,3);owner.fence();
  }
  dispose(){this.cancel();this.disposed=true;this.worker.dispose();const g=this.owner.gl;if(!g.isContextLost()){if(this.texture)g.deleteTexture(this.texture);if(this.program)g.deleteProgram(this.program);}this.texture=null;this.program=null;}

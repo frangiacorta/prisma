@@ -1,5 +1,6 @@
 // Supersample subpixel geometry before applying pixel-sized finishing filters.
 // Cap intermediate float color and depth buffers even on a large monitor.
+import {canvasColorFormat} from './playground-deck-buffer.js?v=0775e5fed81b';
 export function stillRasterSize(w,h,samples){
  const scale=Math.min(2,Math.sqrt(samples),4096/Math.max(w,h),Math.sqrt(4194304/(w*h)));
  return scale>1.05?[Math.round(w*scale),Math.round(h*scale)]:null;
@@ -8,7 +9,7 @@ export function stillRasterSize(w,h,samples){
 export function resolveStillRaster(gl,canvas,w,h){
  const fbo=gl.createFramebuffer(),color=gl.createRenderbuffer();
  try{
-  gl.bindRenderbuffer(gl.RENDERBUFFER,color);gl.renderbufferStorage(gl.RENDERBUFFER,gl.RGBA8,w,h);
+  gl.bindRenderbuffer(gl.RENDERBUFFER,color);gl.renderbufferStorage(gl.RENDERBUFFER,canvasColorFormat(gl),w,h);
   gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,fbo);gl.framebufferRenderbuffer(gl.DRAW_FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,color);
   if(gl.checkFramebufferStatus(gl.DRAW_FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Superficie di rifinitura non disponibile.');
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);gl.disable(gl.SCISSOR_TEST);

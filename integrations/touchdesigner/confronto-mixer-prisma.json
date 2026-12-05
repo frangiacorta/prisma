@@ -1,0 +1,79 @@
+{
+  "touchDesigner": "2025.33230",
+  "chrome": "158.0.8127.89",
+  "componentSHA256": "1e2568a188efc231fe2371945484ae4855f658a7fc5be061f7c3ff32f063f074",
+  "referenceCaptureSHA256": "8692168272da9808a7b4efcda1285dce783c6738d3370a3f5e5efe05ca2dec08",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5090 Laptop GPU (0x00002C58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "format": "rgba32f",
+  "dimensions": [
+    64,
+    32
+  ],
+  "fader": [
+    0,
+    0.125,
+    0.25,
+    0.375,
+    0.5,
+    0.625,
+    0.75,
+    0.875,
+    1
+  ],
+  "groups": {
+    "crossProgram": {
+      "positions": 9,
+      "rgbaValues": 73728,
+      "different": 0,
+      "maxAbsoluteError": 0,
+      "rmse": 0
+    },
+    "crossCue": {
+      "positions": 9,
+      "rgbaValues": 73728,
+      "different": 0,
+      "maxAbsoluteError": 0,
+      "rmse": 0
+    },
+    "modulatedProgram": {
+      "positions": 5,
+      "rgbaValues": 40960,
+      "different": 4304,
+      "maxAbsoluteError": 1.1920928955078125e-7,
+      "rmse": 1.5674579800151045e-8
+    },
+    "modulatedCue": {
+      "positions": 5,
+      "rgbaValues": 40960,
+      "different": 5656,
+      "maxAbsoluteError": 1.1920928955078125e-7,
+      "rmse": 1.7845675250183998e-8
+    },
+    "offAirProgram": {
+      "positions": 2,
+      "rgbaValues": 16384,
+      "different": 0,
+      "maxAbsoluteError": 0,
+      "rmse": 0
+    },
+    "offAirCue": {
+      "positions": 2,
+      "rgbaValues": 16384,
+      "different": 141,
+      "maxAbsoluteError": 5.960464477539063e-8,
+      "rmse": 2.8384628789477764e-9
+    }
+  },
+  "offAir": {
+    "programChangedPixels": 0,
+    "displayChangedPixels": 0,
+    "cueChangedPixels": 2048,
+    "nativeCueChangedPixels": 2048
+  },
+  "inputCoverage": {
+    "pixelsWithColorAtZeroAlpha": 480,
+    "channelsAboveOne": 1787,
+    "channelsBelowZero": 721
+  },
+  "previewDrawChangedDisplayPixels": 0
+}

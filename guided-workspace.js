@@ -1,5 +1,5 @@
-import {GUIDED_STUDIO_STEPS,createGuidedProject,readGuidedControl,applyGuidedControl} from './guided-studio.js?v=b1846682a65b';
-import {GUIDED_LIVE_STEPS} from './guided-live.js?v=b1846682a65b';
+import {GUIDED_STUDIO_STEPS,createGuidedProject,readGuidedControl,applyGuidedControl} from './guided-studio.js?v=0775e5fed81b';
+import {GUIDED_LIVE_STEPS} from './guided-live.js?v=0775e5fed81b';
 
 const steps=[...GUIDED_STUDIO_STEPS.map(step=>({...step,section:'Studio'})),{
  id:'desktop',section:'TouchDesigner',title:'Collega una rete sul PC',
@@ -64,7 +64,7 @@ export function mountGuidedWorkspace(api){
   if(mode==='playground'||mode==='flow'){
    const section=mode==='flow'?'Flow':'Playground';
    if(steps[index].section!==section)index=steps.findIndex(s=>s.section===section);
-  }
+  }else if(mode==='colore-b')index=steps.findIndex(s=>s.id===mode);
   message='';draw();constrain();(started?jump:body.querySelector('button'))?.focus({preventScroll:true});
   clearInterval(timer);timer=setInterval(()=>{if(!panel.hidden&&!main.hidden&&!document.hidden)refresh();},350);
  }
@@ -102,6 +102,7 @@ export function mountGuidedWorkspace(api){
    status.textContent=c?.status==='ready'?(c.name||'Proposta pronta')+(c.availableDeck?' · Banco libero '+c.availableDeck:' · Porta il mix su A o B per liberare un banco.'):
     c?.status==='loading'?'Preparazione in corso…':c?.status==='saved'?'Proposta salvata nella performance.':c?.status==='error'?'Preparazione interrotta. Puoi generare un’altra proposta.':'';
   }else if(message)status.textContent=message;
+  else if(step.id==='colore-b'&&st?.mode==='manual')status.textContent='Desaturazione applicata a B · '+Math.round(100*(st.bColor?.amount??0))+'%';
   else if(live(step)&&st)status.textContent=st.mode==='flow'?(st.flowSettings.paused?'Flow · scena trattenuta':'Flow in esecuzione'):('In uscita · B '+Math.round((st.outputMix??st.mix)*100)+'%');
   else status.textContent='';
  }

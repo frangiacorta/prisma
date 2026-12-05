@@ -1,5 +1,6 @@
 // The surface writes shaded color and its first visible intersection. Particle
 // fragments read the latter while drawing into their own light buffer.
+import {allocateCanvasColor} from './playground-deck-buffer.js?v=0775e5fed81b';
 export class BodyComposite{
  constructor(gl){this.gl=gl;}
  target(width,height){
@@ -9,7 +10,8 @@ export class BodyComposite{
   this.textures=[g.createTexture(),g.createTexture()];
   this.textures.forEach((texture,i)=>{
    g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,texture);
-   g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,width,height,0,g.RGBA,g.UNSIGNED_BYTE,null);
+   if(i===0)allocateCanvasColor(g,width,height);
+   else g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,width,height,0,g.RGBA,g.UNSIGNED_BYTE,null);
    g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.NEAREST);
    g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);
    g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0+i,g.TEXTURE_2D,texture,0);

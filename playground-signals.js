@@ -116,9 +116,9 @@ export function flowControlAllowed(key){
 export function directorOverlayControl(key){
  return key.startsWith('fx.')||key.startsWith('lfo.')||
   key.startsWith('step:')||key.startsWith('sequence.')||
-  ['master','blackout','sequence','invert','impact','flash','strobe','freeze','rewind','bpm'].includes(key);
+  ['master','blackout','sequence','invert','impact','flash','strobe','freeze','rewind','bpm','bDesaturation','bSignal','preview.B'].includes(key);
 }
 
 export function flowModulationAllowed(target){
- return target==='master'||target.startsWith('fx.');
+ return ['master','bDesaturation','bSignal'].includes(target)||target.startsWith('fx.');
 }
