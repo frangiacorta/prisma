@@ -23,7 +23,7 @@ for(let baseForm=0;baseForm<=6;baseForm++){
 const intensityOnly={...distant,fieldShift:0,fieldTwist:0,motions:{fieldTwist:{enabled:true,amplitude:170}}};
 assert.deepEqual(solidSpatialSource(intensityOnly).motions,{});
 assert.equal(intensityOnly.motions.fieldTwist.enabled,true);
-for(const patch of [{fieldX:0},{fieldRadius:6},{stretchX:7},{fieldPattern:2},{structWeaveBranching:1},
+for(const patch of [{fieldX:0},{fieldX:3.5,stretchX:2},{fieldRadius:6},{stretchX:7},{fieldPattern:2},{structWeaveBranching:1},
  {deform1Kind:1,deform1Gain:1},{forcePoints:[{enabled:true,strength:1}]},{waves:1e-7},
  {motions:{fieldX:{enabled:true,amplitude:8}}},{parameterRoutes:[{source:'roughness',target:'fieldX',enabled:true}]}]){
  const source={...distant,...patch};assert.equal(solidSpatialSource(source),source);

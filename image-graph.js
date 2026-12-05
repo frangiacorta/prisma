@@ -1,4 +1,4 @@
-import {motionPointOffset,normalizeMotionPoints} from './motion-keyframes.js?v=c5ec6f21111a';
+import {motionPointOffset,normalizeMotionPoints} from './motion-keyframes.js?v=6f2653f3fda9';
 
 const number=(label,min,max,step,value)=>({label,min,max,step,default:value});
 export const MAX_IMAGE_NODES=32;

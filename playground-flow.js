@@ -1,17 +1,17 @@
-import {newCreation} from './creative-model.js?v=c5ec6f21111a';
-import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=c5ec6f21111a';
-import {composeFlowGeometry} from './flow-geometry.js?v=c5ec6f21111a';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=c5ec6f21111a';
-import {composeFlowLook} from './flow-look.js?v=c5ec6f21111a';
-import {flowLampColors} from './flow-lighting.js?v=c5ec6f21111a';
-import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=c5ec6f21111a';
-import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=c5ec6f21111a';
-import {composeFlowImageGraph} from './flow-image-graph.js?v=c5ec6f21111a';
-import {composeFlowSpatialField} from './flow-spatial-field.js?v=c5ec6f21111a';
-import {planFlowMix} from './flow-mix-style.js?v=c5ec6f21111a';
-import {FlowCamera} from './flow-camera.js?v=c5ec6f21111a';
-import {composeFlowPassage} from './flow-passages.js?v=c5ec6f21111a';
-import {composeFlowMatter} from './flow-matter.js?v=c5ec6f21111a';
+import {newCreation} from './creative-model.js?v=6f2653f3fda9';
+import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=6f2653f3fda9';
+import {composeFlowGeometry} from './flow-geometry.js?v=6f2653f3fda9';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=6f2653f3fda9';
+import {composeFlowLook} from './flow-look.js?v=6f2653f3fda9';
+import {flowLampColors} from './flow-lighting.js?v=6f2653f3fda9';
+import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=6f2653f3fda9';
+import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=6f2653f3fda9';
+import {composeFlowImageGraph} from './flow-image-graph.js?v=6f2653f3fda9';
+import {composeFlowSpatialField} from './flow-spatial-field.js?v=6f2653f3fda9';
+import {planFlowMix} from './flow-mix-style.js?v=6f2653f3fda9';
+import {FlowCamera} from './flow-camera.js?v=6f2653f3fda9';
+import {composeFlowPassage} from './flow-passages.js?v=6f2653f3fda9';
+import {composeFlowMatter} from './flow-matter.js?v=6f2653f3fda9';
 
 // A uniform ink ground keeps the same horizon at both rendering endpoints.
 const grainGround=palette=>flowColorMix('#070a11',palette[0],.19);

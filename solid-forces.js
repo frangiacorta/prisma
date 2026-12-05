@@ -1,11 +1,11 @@
-import {deformationActive} from './deformation-stack.js?v=c5ec6f21111a';
-import {flowWarpBound,flowWarpSlope} from './flow-warp.js?v=c5ec6f21111a';
-import {DYNAMICS_GLSL,bindDynamics} from './dynamics.js?v=c5ec6f21111a';
-import {scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=c5ec6f21111a';
-import {samplePath} from './particle-paths.js?v=c5ec6f21111a';
+import {deformationActive} from './deformation-stack.js?v=6f2653f3fda9';
+import {flowWarpBound,flowWarpSlope} from './flow-warp.js?v=6f2653f3fda9';
+import {DYNAMICS_GLSL,bindDynamics} from './dynamics.js?v=6f2653f3fda9';
+import {scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=6f2653f3fda9';
+import {samplePath} from './particle-paths.js?v=6f2653f3fda9';
 // Manual sculpting fields live in scene space, independently of the object transform.
 // The inverse map keeps the original material, topology and animation composable.
-import {spatialDeformationActive} from './spatial-deformation.js?v=c5ec6f21111a';
+import {spatialDeformationActive} from './spatial-deformation.js?v=6f2653f3fda9';
 export const hasSolidForces=s=>spatialDeformationActive(s)||deformationActive(s)||!!s.flowWarpAmount||!!s.motions?.flowWarpAmount?.enabled||(s.dynAmount||0)>0||(s.forcePoints||[]).some(p=>p.enabled&&(Math.abs(p.strength)>1e-6||Math.abs(p.swirl)>1e-6))||(s.bodyForces||[]).some(p=>p.enabled&&(Math.abs(p.strength)>1e-6||Math.abs(p.swirl)>1e-6))||(s.forcePaths||[]).some(p=>p.enabled&&p.mode!=='contain'&&p.strength>1e-6);
 export function solidForceSlope(s){return flowWarpSlope(s)+scenePointFields(s).reduce((n,p)=>n+Math.abs(p.strength)*.6+Math.abs(p.swirl||0)*.6,0)+(s.forcePaths||[]).filter(p=>p.enabled).reduce((n,p)=>n+p.strength*.6,0);}
 const solidCurveCache=new WeakMap();

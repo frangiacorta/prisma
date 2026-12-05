@@ -1,8 +1,8 @@
-import {bindDeformationStack,deformationActive} from './deformation-stack.js?v=c5ec6f21111a';
-import {FLOW_WARP_GLSL,flowWarpUniforms} from './flow-warp.js?v=c5ec6f21111a';
-import {projectDistance} from './vendor/xpbd/distance.js?v=c5ec6f21111a';
-import {samplePath} from './particle-paths.js?v=c5ec6f21111a';
-import {motionPeriod} from './animation-clock.js?v=c5ec6f21111a';
+import {bindDeformationStack,deformationActive} from './deformation-stack.js?v=6f2653f3fda9';
+import {FLOW_WARP_GLSL,flowWarpUniforms} from './flow-warp.js?v=6f2653f3fda9';
+import {projectDistance} from './vendor/xpbd/distance.js?v=6f2653f3fda9';
+import {samplePath} from './particle-paths.js?v=6f2653f3fda9';
+import {motionPeriod} from './animation-clock.js?v=6f2653f3fda9';
 // A deformable simulation cage, shared by implicit surfaces and explicit geometry.
 // The cage carries inertia; it is not per-grain or strand/strand self-collision.
 export const DYNAMICS_DEFAULTS={dynAmount:0,dynMass:1,dynStiffness:.5,dynDamping:.45,dynCoupling:.6,dynGravity:.35,dynWind:.7,dynWindAngle:0,dynGust:.5,dynFrequency:.6,dynTurbulence:.45,dynPin:0,dynExtent:2.4,dynFields:0,dynFloor:0,dynFloorY:-1.4,dynBounce:.15,dynFriction:.3,dynObstacle:0,dynObstacleX:.8,dynObstacleY:0,dynObstacleZ:0,dynObstacleSize:.55,dynObstacleAspect:1,dynMargin:.02};
@@ -102,6 +102,6 @@ vec3 dynamicsContact(vec3 p){if(uDynAmount<=0.)return p;if(uDynObstacle.x>.5){fl
 vec3 dynamicsForward(vec3 p){p=flowWarpForward(p);return uDynAmount>0.?dynamicsContact(p+dynamicsGrid(p,0.)):p;}
 `;
 const resources=new WeakMap();
-import {bindSpatialDeformation} from './spatial-deformation.js?v=c5ec6f21111a';
+import {bindSpatialDeformation} from './spatial-deformation.js?v=6f2653f3fda9';
 export function bindDynamics(gl,program,s){bindSpatialDeformation(gl,program,s);let r=resources.get(gl);if(!r){const texture=gl.createTexture();gl.activeTexture(gl.TEXTURE15);gl.bindTexture(gl.TEXTURE_2D,texture);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA32F,N,N*N*2);for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);r={texture,programs:new WeakMap()};resources.set(gl,r);}let l=r.programs.get(program);if(!l){l={};for(const k of ['uDynIterations','uDynField','uDynAmount','uDynDomain','uDynContact','uDynObstacle','uDynCenter','uFlowWarp','uFlowWarpCenter'])l[k]=gl.getUniformLocation(program,k);r.programs.set(program,l);}bindDeformationStack(gl,program,s);if(l.uFlowWarp){if(s.flowWarpAmount||deformationActive(s)){gl.uniform4f(l.uFlowWarp,...flowWarpUniforms(s));gl.uniform3f(l.uFlowWarpCenter,s.positionX||0,s.positionY||0,0);}else gl.uniform4f(l.uFlowWarp,0,0,0,0);}const f=s._dynamics;gl.uniform1i(l.uDynIterations,3);gl.uniform1f(l.uDynAmount,f?s.dynAmount:0);gl.activeTexture(gl.TEXTURE15);gl.bindTexture(gl.TEXTURE_2D,r.texture);if(f&&r.frame!==f){gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,N,N*N*2,gl.RGBA,gl.FLOAT,f.data);r.frame=f;}gl.uniform1i(l.uDynField,15);gl.uniform4f(l.uDynDomain,...(f?.center||[0,0,0]),f?.extent||2.4);gl.uniform4f(l.uDynContact,s.dynFloor||0,s.dynFloorY??-1.4,s.dynMargin||0,0);gl.uniform4f(l.uDynObstacle,s.dynObstacle||0,s.dynObstacleSize||.55,s.dynObstacleAspect||1,0);gl.uniform3f(l.uDynCenter,s.dynObstacleX??.8,s.dynObstacleY||0,s.dynObstacleZ||0);gl.activeTexture(gl.TEXTURE0);}
 export function disposeDynamics(gl){const r=resources.get(gl);if(r&&!gl.isContextLost())gl.deleteTexture(r.texture);resources.delete(gl);}
