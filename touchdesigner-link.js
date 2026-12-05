@@ -1,4 +1,4 @@
-import {parameterCatalog, readParameter, writeParameter} from './playground-model.js?v=4c9a2bb501a8';
+import {parameterCatalog, readParameter, writeParameter} from './playground-model.js?v=a8c3f75b2dfe';
 
 const protocol = 'prisma-td/1';
 const rgb = ['r', 'g', 'b'];

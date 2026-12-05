@@ -283,6 +283,7 @@ def install(network):
                 ('transport', [['phase', 'playing'], [0, 0]]),
                 ('status', [['stato'], ['In attesa di Prisma']]))):
             table = node.create(tableDAT, table_name)
+            table.clear()
             table.appendRows(table_rows)
             table.nodeX, table.nodeY = 360, -150 * index
         server = node.create(webserverDAT, 'server')

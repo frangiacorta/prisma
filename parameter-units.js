@@ -1,6 +1,6 @@
-import {BASE_FORMS} from './base-forms.js?v=4c9a2bb501a8';
-import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=4c9a2bb501a8';
-import {sliderTransfer} from './parameter-scales.js?v=4c9a2bb501a8';
+import {BASE_FORMS} from './base-forms.js?v=a8c3f75b2dfe';
+import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=a8c3f75b2dfe';
+import {sliderTransfer} from './parameter-scales.js?v=a8c3f75b2dfe';
 
 // Renderer units and display units are deliberately separate. For example a
 // point radius lives in scene coordinates, while a sprite diameter is measured

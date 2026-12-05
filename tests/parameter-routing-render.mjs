@@ -17,13 +17,14 @@ try{
   const r=new Renderer(document.querySelector('canvas')),result=[];
   try{
    const base={...newCreation(),grainSource:'body',pCount:5000,pOpacity:.85,pSize:3,gloss:.5};
-   for(const [name,state,target,manual] of [
+   for(const [name,state,target,manual,curve] of [
     ['superficie',{...base,sceneGrains:0},'positionX',.675],
     ['granelli',{...base,sceneGrains:1},'positionX',.675],
     ['ibrido',{...base,sceneGrains:.5},'positionX',.675],
-    ['filtro',{...base,sceneGrains:0,finishEnabled:true,finishMosaic:true,finishMosaicMix:0,finishCellX:22,finishCellY:22},'finishMosaicMix',.5]
+    ['filtro',{...base,sceneGrains:0,finishEnabled:true,finishMosaic:true,finishMosaicMix:0,finishCellX:22,finishCellY:22},'finishMosaicMix',.5],
+    ['filtro · prima metà',{...base,gloss:.25,sceneGrains:0,finishEnabled:true,finishMosaic:true,finishMosaicMix:0,finishCellX:22,finishCellY:22},'finishMosaicMix',.5,'early']
    ]){
-    const routed={...state,parameterRoutes:[{source:'gloss',target,depth:target==='positionX'?.15:1,enabled:true}]};
+    const routed={...state,parameterRoutes:[{source:'gloss',target,depth:target==='positionX'?.15:1,curve,enabled:true}]};
     for(const mode of ['live','export']){
      async function frame(input){
       const options={preview:mode==='live',quality:mode==='live'?'fit':'final',cooperative:false,trackTiming:false,samples:1};

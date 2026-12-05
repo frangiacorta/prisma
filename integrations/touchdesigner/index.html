@@ -10,6 +10,7 @@
   a{color:#cef0a6;text-underline-offset:.2em}a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
   p,ol{margin:.65rem 0}ol{padding-left:1.4rem}li+li{margin-top:.65rem}code{color:#e0edc9;overflow-wrap:anywhere}
   pre{background:#242b29;border-radius:.4rem;padding:1rem;overflow:auto;line-height:1.45}pre code{font-size:.875rem}
+  figure{margin:1rem 0}figure img{display:block;width:100%;height:auto}figcaption{margin-top:.5rem;color:#c0c9c4;font-size:.92rem}
   .download{display:inline-block;background:#cef0a6;color:#111a10;font-weight:650;text-decoration:none;padding:.55rem .95rem;border-radius:.4rem;margin:.5rem 1rem .5rem 0}
 </style>
 </head>
@@ -18,7 +19,7 @@
 <main>
 <h1>Collegare TouchDesigner</h1>
 <p>Porta l’immagine di Prisma in un network TouchDesigner e scambia i parametri della scena durante il lavoro. Apri Prisma nello stesso PC dove gira TouchDesigner.</p>
-<p><a class="download" href="./Prisma.tox?v=4c9a2bb501a8" download>Scarica il componente .tox</a> <a href="./prisma_touchdesigner.py?v=4c9a2bb501a8" download>Scarica il sorgente Python</a></p>
+<p><a class="download" href="./Prisma.tox?v=a8c3f75b2dfe" download>Scarica il componente .tox</a> <a href="./prisma_touchdesigner.py?v=a8c3f75b2dfe" download>Scarica il sorgente Python</a></p>
 <h2>Primo collegamento</h2>
 <ol>
   <li>Trascina <b>Prisma.tox</b> nel network della tua composizione. Seleziona il componente, apri la pagina <b>Prisma</b> dei suoi parametri, lascia <b>Attivo</b> acceso e premi <b>Copia codice</b>.</li>
@@ -26,6 +27,10 @@
   <li>Cambia un parametro della scena. Nella tabella <code>values</code> del componente trovi il valore, il minimo e il massimo. Quando cambi progetto, Prisma sostituisce l’elenco. Puoi salvare il componente nel tuo <code>.toe</code>.</li>
 </ol>
 <h2>Immagine e trasporto</h2>
+<figure>
+  <a href="./confronto-edge.jpg?v=a8c3f75b2dfe" aria-label="Ingrandisci il confronto Edge TOP"><img src="./confronto-edge.jpg?v=a8c3f75b2dfe" alt="Il fumo di Primary Fear e i riflessi della Membrana in ricircolo, ciascuno accanto ai contorni azzurri estratti in TouchDesigner." width="1260" height="545" loading="lazy"></a>
+  <figcaption>Lo stesso Edge TOP riceve prima Primary Fear e poi Membrana in ricircolo. In ciascuna coppia trovi il fotogramma di Prisma a sinistra e i contorni elaborati a destra.</figcaption>
+</figure>
 <p>Attiva l’invio dell’anteprima nel browser. Collega l’uscita del componente a un TOP, per esempio Level o Composite. Dentro il componente la trovi come <code>OUT_PRISMA</code>. L’anteprima RGB viaggia in JPEG, fino a 960 pixel sul lato lungo e 10 fotogrammi al secondo. Per la consegna alla risoluzione di progetto usa l’export di Prisma.</p>
 <p>La tabella <code>transport</code> riceve la posizione normalizzata del loop (0–1) e lo stato di riproduzione. Per spostare il playhead di Prisma scegli <b>Posizione loop</b> e <b>In riproduzione</b>, poi premi <b>Invia trasporto</b>.</p>
 <h2>Modulare un parametro</h2>
