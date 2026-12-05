@@ -1,11 +1,11 @@
-import {Renderer} from './renderer.js?v=08a063d3095a';
-import {activateEditedTint} from './studio-model.js?v=08a063d3095a';
-import {FlowDirector} from './playground-flow.js?v=08a063d3095a';
-import {PlaygroundMixer} from './playground-mixer.js?v=08a063d3095a';
-import {normalizeCreation} from './creative-model.js?v=08a063d3095a';
-import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=08a063d3095a';
-import {filterOverlay,mutationBetween} from './playground-performance.js?v=08a063d3095a';
-import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=08a063d3095a';
+import {Renderer} from './renderer.js?v=99a93da0f5ef';
+import {activateEditedTint} from './studio-model.js?v=99a93da0f5ef';
+import {FlowDirector} from './playground-flow.js?v=99a93da0f5ef';
+import {PlaygroundMixer} from './playground-mixer.js?v=99a93da0f5ef';
+import {normalizeCreation} from './creative-model.js?v=99a93da0f5ef';
+import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=99a93da0f5ef';
+import {filterOverlay,mutationBetween} from './playground-performance.js?v=99a93da0f5ef';
+import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=99a93da0f5ef';
 
 export class PlaygroundEngine{
  constructor(canvas,config,notify=()=>{}){
@@ -55,7 +55,7 @@ export class PlaygroundEngine{
  nextBeat(){return this.clock+(1-this.beats%1)*60/this.config.bpm;}
  async startAudio(file,host){
   const token=this.audioRevision=(this.audioRevision||0)+1;
-  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=08a063d3095a');
+  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=99a93da0f5ef');
   if(this.closed||token!==this.audioRevision)return false;
   this.audio??=new OrbAudioInput();
   this.audio.attack=.055;this.audio.release=.2;
@@ -159,6 +159,7 @@ export class PlaygroundEngine{
   const options={preview:true,quality:'fast',liveDynamics:true,geometryBudget:this.workload,cancelled};
   try{
    const canvas=document.createElement('canvas'),state=normalizeCreation(sceneOnly(definition.state)),phase=definition.phase||0;r=new Renderer(canvas);
+   r.flowPlayback=!!definition.score;
    if(!await r.prepareAsync(state,phase,options)||cancelled())return false;
    const ratio=definition.ratio||this.ratio,h=Math.min(540,Math.round(this.config.resolution*this.scale),Math.floor(960/Math.max(1,ratio))),w=Math.round(h*ratio);
    if(!r.draw(state,phase,w,h,options)||!await r.waitForGpu(options)||cancelled())return false;
@@ -187,8 +188,9 @@ export class PlaygroundEngine{
  toggle(id){const d=this.decks[id];if(d){d.playing=!d.playing;d.lastTime=this.clock;this.config.decks[id].playing=d.playing;this.notify('change',id);}}
  snapshot(){
   const saved=this.manual||this.restoring;
-  if(saved)return structuredClone({...this.config,...saved.settings,decks:saved.decks});
-  return structuredClone({...this.config,decks:{A:this.deckSnapshot('A'),B:this.deckSnapshot('B')}});
+  const {flowMixStyle,...config}=this.config;
+  if(saved)return structuredClone({...config,...saved.settings,decks:saved.decks});
+  return structuredClone({...config,decks:{A:this.deckSnapshot('A'),B:this.deckSnapshot('B')}});
  }
  useOutputWindow(output){
   if(this.closed)return;
@@ -251,13 +253,13 @@ export class PlaygroundEngine{
     }
     const modulated=this.modulatedDeck(id,d,mods);
     const delta=this.clock-d.lastTime;d.lastTime=this.clock;
-    if(d.playing&&!this.config.freeze){
+    const visible=onAir(id);
+    if(d.playing&&!this.config.freeze&&(!this.config.flow.enabled||visible)){
      d.phase+=Math.min(delta,modulated.dynAmount>0?.1:.25)*(modulated.speed??1)/Math.max(.001,modulated.duration||12)*Math.PI*2;d.dirty=true;
     }
     if(r.completionSync)continue;
     const isModulated=modulated!==d.state||Object.keys(mods).some(key=>key.startsWith('fx.'+id+'.'));
     if(isModulated||d.wasModulated)d.dirty=true;d.wasModulated=isModulated;
-    const visible=onAir(id);
     if(!visible&&d.revision===d.drawRevision)continue;
     const h=Math.min(Math.max(144,Math.round(this.config.resolution*this.scale)),Math.floor(2048/Math.max(1,d.ratio))),w=Math.round(h*d.ratio);
     if(!d.dirty&&d.canvas.width===w&&d.canvas.height===h)continue;

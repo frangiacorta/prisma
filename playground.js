@@ -1,26 +1,26 @@
-import {FIBER_TARGETS} from './control-vocabulary.js?v=08a063d3095a';
-import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=08a063d3095a';
-import {openPCHandoff} from './assistant-handoff.js?v=08a063d3095a';
-import {PlaygroundDirector} from './playground-director.js?v=08a063d3095a';
-import {FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,flowTiming,flowPalette} from './flow-model.js?v=08a063d3095a';
-import {familyName,presetFamily} from './preset-families.js?v=08a063d3095a';
-import {REFERENCE_FAMILIES,REFERENCE_PRESETS} from './reference-presets.js?v=08a063d3095a';
-import {bindDesktopMenu} from './desktop-menu.js?v=08a063d3095a';
-import {parameterEditor} from './playground-values.js?v=08a063d3095a';
-import {closeLivingSkin} from './living-panel.js?v=08a063d3095a';
-import {PlaygroundEngine} from './playground-engine.js?v=08a063d3095a';
-import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=08a063d3095a';
-import {PlaygroundInputs} from './playground-inputs.js?v=08a063d3095a';
-import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=08a063d3095a';
-import {drawMappingDialog} from './playground-mapping-view.js?v=08a063d3095a';
-import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=08a063d3095a';
-import {particleCreation} from './particle-model.js?v=08a063d3095a';
-import {readPreset} from './preset-files.js?v=08a063d3095a';
-import {controlHelp,controlCondition} from './control-help.js?v=08a063d3095a';
-import {MUTATIONS} from './playground-performance.js?v=08a063d3095a';
-import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=08a063d3095a';
-import {FINISH_ORDER} from './finishing.js?v=08a063d3095a';
-import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=08a063d3095a';
+import {FIBER_TARGETS} from './control-vocabulary.js?v=99a93da0f5ef';
+import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=99a93da0f5ef';
+import {openPCHandoff} from './assistant-handoff.js?v=99a93da0f5ef';
+import {PlaygroundDirector} from './playground-director.js?v=99a93da0f5ef';
+import {FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,flowTiming,flowPalette} from './flow-model.js?v=99a93da0f5ef';
+import {familyName,presetFamily} from './preset-families.js?v=99a93da0f5ef';
+import {REFERENCE_FAMILIES,REFERENCE_PRESETS} from './reference-presets.js?v=99a93da0f5ef';
+import {bindDesktopMenu} from './desktop-menu.js?v=99a93da0f5ef';
+import {parameterEditor} from './playground-values.js?v=99a93da0f5ef';
+import {closeLivingSkin} from './living-panel.js?v=99a93da0f5ef';
+import {PlaygroundEngine} from './playground-engine.js?v=99a93da0f5ef';
+import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=99a93da0f5ef';
+import {PlaygroundInputs} from './playground-inputs.js?v=99a93da0f5ef';
+import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=99a93da0f5ef';
+import {drawMappingDialog} from './playground-mapping-view.js?v=99a93da0f5ef';
+import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=99a93da0f5ef';
+import {particleCreation} from './particle-model.js?v=99a93da0f5ef';
+import {readPreset} from './preset-files.js?v=99a93da0f5ef';
+import {controlHelp,controlCondition} from './control-help.js?v=99a93da0f5ef';
+import {MUTATIONS} from './playground-performance.js?v=99a93da0f5ef';
+import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=99a93da0f5ef';
+import {FINISH_ORDER} from './finishing.js?v=99a93da0f5ef';
+import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=99a93da0f5ef';
 
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const button=(text,fn,cls='outline')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b;};
@@ -236,11 +236,33 @@ export function mountPlayground(api){
  }
  function choice(name,key,list){const row=el('div','pg-choice'),s=select(list,config[key],v=>touch(key,list.findIndex(x=>String(x[0])===v)/(list.length-1)));s.dataset.control=key;row.append(field(name,s),learnButton(key));controlNodes.set(key,{select:s});return row;}
  function actionButton(name,key){const row=el('span','pg-action'),b=button(name,()=>touch(key,1));b.dataset.action=key;row.append(b,learnButton(key));return row;}
+ function visibleFlowPalette(){
+  const f=config.flow;
+  return (f.colors==='auto'?engine.decks[config.mix<.5?'A':'B']?.state.palette:null)||flowPalette(f);
+ }
+ function syncFlowSwatches(host){
+  if(!host)return;
+  const palette=visibleFlowPalette(),count=Math.max(3,palette.length);
+  while(host.children.length>count)host.lastElementChild.remove();
+  for(let i=0;i<count;i++){
+   let c=host.children[i];
+   if(!c){
+    c=el('input');c.type='color';c.dataset.flowColor=String(i);c.setAttribute('aria-label','Colore Flow '+(i+1));host.append(c);
+    c.oninput=()=>{
+     const source=visibleFlowPalette();
+     const edited=Array.from({length:Math.max(source.length,i+1)},(_,j)=>source[j%source.length]||'#ffffff');
+     edited[i]=c.value;config.flow.palette=edited;config.flow.colors='custom';changed();
+    };
+   }
+   const hex=palette[i%palette.length]||'#ffffff';
+   if(document.activeElement!==c&&c.value!==hex)c.value=hex;
+  }
+ }
  function renderFlow(){
   flowPanel.replaceChildren(el('h2','','Sequenza Flow'));const f=config.flow;
   const choices=el('div','pg-grid');for(const [key,name,list]of [['mood','Mood',FLOW_MOODS],['colors','Palette',FLOW_COLORS]]){const s=select(list,f[key],v=>{f[key]=v;changed();});s.dataset.control='flow.'+key;controlNodes.set('flow.'+key,{select:s});const box=el('div','pg-choice');box.append(field(name,s),learnButton('flow.'+key));choices.append(box);}flowPanel.append(choices);
   const variants=el('details','pg-variants'),seed=numeric(f.seed,0,4294967295,1,value=>{f.seed=value;f.step=0;changed();});variants.append(el('summary','','Varianti della sequenza'),field('Variante',seed),button('Nuova sequenza',()=>{f.seed=crypto.getRandomValues(new Uint32Array(1))[0];f.step=0;seed.value=f.seed;engine.flow.next();changed();}));
-  const colors=el('div','pg-flow-colors');for(let i=0;i<3;i++){const c=el('input');c.type='color';c.dataset.flowColor=String(i);c.setAttribute('aria-label','Colore Flow '+(i+1));c.oninput=()=>{const previous=f.colors==='auto'?(engine.decks[config.mix<.5?'A':'B']?.state.palette||flowPalette(f)):flowPalette(f);f.palette=Array.from({length:3},(_,j)=>previous[j%previous.length]||'#ffffff');f.palette[i]=c.value;f.colors='custom';changed();};colors.append(c);}choices.lastElementChild.append(colors);
+  const colors=el('div','pg-flow-colors');choices.lastElementChild.append(colors);syncFlowSwatches(colors);
   flowPanel.append(slider('Velocità dei cambi','flow.speed',.25,3,.05,v=>.25+v*2.75,v=>(v-.25)/2.75),slider('Intensità','flow.intensity'),slider('Varietà','flow.variety'));
   const live=el('div','pg-flow-transport'),actions=el('div','pg-row'),pause=button('',()=>{f.paused=!f.paused;if(!f.paused&&engine.flow.phase==='error')engine.flow.next();changed();});
   pause.dataset.flowPause='';flowPause=pause;pause.append(el('span','pg-flow-pause-label','Mantieni scena'));
@@ -623,14 +645,18 @@ export function mountPlayground(api){
   if(deskMode==='manual'&&desk.view()==='mix')mixerScore.update(engine);
   const f=config.flow,fs=engine.flow.status(),visibleDeck=engine.decks[config.mix<.5?'A':'B'];
   if(flowReadout){
-   const caption=fs.error||`${visibleDeck?.name||'Preparo le scene'} · ${f.paused?'cambi in pausa':({settle:'avvio',loading:'preparo la prossima',ready:'prossimo mix fra '+Math.ceil((1-fs.progress)*flowTiming(f).hold)+' s',transition:'mix in corso',hold:'nuova scena',idle:'manuale'})[fs.phase]||''}`;
+   const upcoming=engine.decks[engine.flow.destination]?.name?.replace(/^Flow · /,'');
+   const remaining=Math.ceil((1-fs.progress)*flowTiming(f).hold);
+   const cue={settle:'avvio',loading:'preparo la prossima',ready:upcoming?upcoming+' fra '+remaining+' s':'prossimo mix fra '+remaining+' s',
+    transition:config.flowMixStyle?.label||'mix in corso',hold:'nuova scena',idle:'manuale'};
+   const caption=fs.error||[visibleDeck?.name,f.paused?'cambi in pausa':cue[fs.phase]].filter(Boolean).join(' · ');
    if(flowReadout.textContent!==caption)flowReadout.textContent=caption;
   }
   if(flowPause){
    const label=flowPause.querySelector('.pg-flow-pause-label'),caption=f.paused?'Riprendi cambi':'Mantieni scena';
    if(label.textContent!==caption)label.textContent=caption;flowPause.setAttribute('aria-pressed',String(f.paused));
   }
-  const palette=f.colors==='auto'?(engine.decks[config.mix<.5?'A':'B']?.state.palette||flowPalette(f)):flowPalette(f);for(const c of flowPanel.querySelectorAll('[data-flow-color]'))if(document.activeElement!==c)c.value=palette[Number(c.dataset.flowColor)%palette.length]||'#ffffff';
+  syncFlowSwatches(flowPanel.querySelector('.pg-flow-colors'));
   shell.querySelector('[data-blackout]')?.classList.toggle('active',config.blackout);for(const b of shell.querySelectorAll('[data-map]')){const assigned=config.bindings[b.dataset.map],text=assigned?bindingName(assigned.input):'Assegna';if(b.textContent!==text)b.textContent=text;b.classList.toggle('assigned',!!assigned);}
   updateKeycaps(header,config.bindings,bindingName);updateKeycaps(black.parentElement,config.bindings,bindingName);if(!desk.live.hidden)updateKeycaps(desk.live,config.bindings,bindingName);
   const visiblePanel=consolePanel.querySelector('.pg-rack-panel:not([hidden])');if(visiblePanel)updateKeycaps(visiblePanel,config.bindings,bindingName);

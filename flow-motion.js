@@ -1,0 +1,138 @@
+import {META} from './model.js?v=99a93da0f5ef';
+import {flowRandom} from './flow-model.js?v=99a93da0f5ef';
+
+// Each phrase is a single closed envelope. Equal neighbouring heights sustain
+// a pose; different time intervals determine acceleration and release.
+const PHRASES={
+ breath:[[0,-.8],[.13,-.8],[.40,.56],[.57,1],[.72,.54],[.90,-.5]],
+ unfold:[[0,-1],[.10,-1],[.25,-.53],[.44,.27],[.62,1],[.77,1],[.89,.16]],
+ pull:[[0,-.80],[.14,-.27],[.39,.60],[.52,1],[.62,-.52],[.70,-.11],[.84,-.74]],
+ surge:[[0,-.78],[.22,-.72],[.34,-.32],[.42,.97],[.48,.97],[.62,.12],[.75,.34],[.88,-.36]],
+ steps:[[0,-1],[.11,-1],[.20,-.26],[.32,-.26],[.43,.47],[.53,.47],[.65,1],[.75,1],[.91,-.80]],
+ ripple:[[0,-.22],[.12,.94],[.27,-.76],[.39,.60],[.54,-.48],[.66,.25],[.82,-.12]],
+ sweep:[[0,-.90],[.10,-.65],[.38,.42],[.55,1],[.68,.78],[.87,-.18]],
+ drift:[[0,-.65],[.18,-.43],[.37,.30],[.53,.78],[.73,.54],[.93,-.61]]
+};
+
+// Amplitudes are in each real parameter's native units. The second instrument
+// answers the first with a time lag. Counts, seeds and tessellation stay fixed.
+const SCORES={
+ nacre:{voice:['cellExposure',.21],answer:['cellSpineBend',.32],surface:['cellFilm',114],phrases:['unfold','breath','pull'],camera:['arc','macro'],light:'rim'},
+ mineral:{voice:['rotateY',40],answer:['rotateX',12],surface:['roughness',.15],phrases:['sweep','steps','drift'],camera:['level','rise'],light:'sweep'},
+ knot:{voice:['loopKnot',.20],answer:['loopTwist',.48],surface:['iridescence',.19],phrases:['pull','ripple','sweep'],camera:['arc','macro'],light:'cross'},
+ quills:{voice:['filComb',.34],answer:['filBend',.3],surface:['filTintAmount',.17],phrases:['ripple','pull','breath'],camera:['level','rise'],light:'rim'},
+ veil:{voice:['pVeilTwist',.34],answer:['pVeilSpread',.16],surface:['pVeilEdge',.19],phrases:['breath','drift','unfold'],camera:['fall','macro'],light:'through'},
+ petals:{voice:['structCurl',.25],answer:['structFlap',.28],surface:['roughness',.12],phrases:['unfold','breath','pull'],camera:['rise','arc'],light:'through'},
+ reaction:{voice:['growthOpening',.19],answer:['growthExtrusion',.18],surface:['gradientOffset',.20],phrases:['surge','unfold','ripple'],camera:['macro','level'],light:'sweep'},
+ plates:{voice:['structCurl',.22],answer:['structSpiral',.33],surface:['roughness',.12],phrases:['steps','sweep','surge'],camera:['fall','arc'],light:'cross'},
+ blossom:{voice:['botFlowerSize',.40],answer:['botBranchBend',.18],surface:['botPetalOpacity',.16],phrases:['unfold','breath','drift'],camera:['rise','level'],light:'through'},
+ web:{voice:['structWeaveGrowth',.24],answer:['structWeaveCup',.17],surface:['structWeaveCupLight',.26],phrases:['pull','ripple','breath'],camera:['macro','level'],light:'rim'},
+ current:{voice:['pVortex',.38],answer:['pTravel',.37],surface:['pTrailStraighten',.20],phrases:['sweep','surge','pull'],camera:['fall','arc'],light:'cross'},
+ tide:{voice:['pReentry',.23],answer:['pOpening',.18],surface:['pSoftness',.18],phrases:['breath','pull','surge'],camera:['arc','macro'],light:'through'},
+ nebula:{voice:['pVolumeTurbulence',.29],answer:['pBreath',.19],surface:['pVolumeFilaments',.16],phrases:['drift','breath','sweep'],camera:['rise','fall'],light:'through'},
+ drift:{voice:['pVortex',.40],answer:['pTravel',.35],surface:['pSoftness',.20],phrases:['sweep','ripple','surge'],camera:['arc','rise'],light:'rim'},
+ // The fibre endpoints ride the moving grains. Animate their trajectories,
+ // keeping the rest distribution (used to find neighbours) fixed on air.
+ lattice:{voice:['pTravel',.39],answer:['pVortex',.37],surface:['roughness',.14],phrases:['steps','surge','pull'],camera:['level','fall'],light:'cross'}
+};
+const FALLBACK={volume:'reaction',ring:'knot',layers:'veil',fibres:'quills',branches:'blossom',disc:'plates',polyhedron:'mineral',ribbon:'current',cells:'nacre',shell:'petals'};
+
+// Alternate articulation within the same silhouette. E.g. a second flower
+// phrase opens corollas and curls leaves instead of rocking the entire crown.
+const ARTICULATIONS={
+ nacre:[['cellSpineLength',.27],['cellCore',.14]],mineral:[['rotateZ',28],['rotateX',19]],
+ knot:[['loopFlat',.23],['loopTube',.08]],quills:[['filClump',.21],['filFrizz',.19]],
+ veil:[['pVeilSpacing',.052],['pVeilCrease',.22]],petals:[['structRuffle',.046],['structFlap',.28]],
+ reaction:[['growthExtrusion',.19],['growthOpening',.28]],plates:[['structFold',.09],['structCurl',.25]],
+ blossom:[['botFlowerGrowth',.27],['botLeafBend',.28]],web:[['structWeaveReach',.21],['structWeaveFlare',.23]],
+ current:[['pThickness',.13],['pVortex',.32]],tide:[['pTravel',.41],['pFill',.16]],
+ nebula:[['pVolumeContinuity',.16],['pVolumeTurbulence',.29]],drift:[['pReentry',.29],['pBreath',.26]],
+ lattice:[['pBreath',.24],['pReentry',.28]]
+};
+
+const GRIPS={
+ // A large soft key, a grazing strip, or a changing balance between the two.
+ rim:{axis:'z',angle:28,reply:14,power:.19,key:'bar',fill:'circle'},
+ sweep:{axis:'y',angle:49,reply:9,power:.15,key:'bar',fill:'diffuser'},
+ through:{axis:'x',angle:22,reply:13,power:.24,key:'diffuser',fill:'bar'},
+ cross:{axis:'y',angle:37,reply:27,power:.27,key:'bar',fill:'bar'}
+};
+const limit=(n,min,max)=>Math.max(min,Math.min(max,n));
+const wrap=t=>t-Math.floor(t);
+
+function pointTrack(existing,phrase,positive,negative,shift,reverse,bend){
+ const points=PHRASES[phrase].map(([time,height])=>{
+  // Warp time without reordering points. Offsetting a phrase keeps the wrap
+  // continuous and lets the light catch the form before or after it opens.
+  const at=wrap((reverse?1-time:time)+bend*Math.sin(time*Math.PI*2)/(Math.PI*2)+shift);
+  return {at:Number(at.toFixed(6))%1,offset:height*(height<0?negative:positive)};
+ }).sort((a,b)=>a.at-b.at);
+ return {...existing,enabled:true,mode:'points',clock:'loop',points,cycles:1,phase:0,direction:1,
+  amplitude:Math.max(positive,negative),pace:0,pacePhase:0,hold:0};
+}
+
+export function applyFlowMotion(state,{studyId,family,seed=state.seed,mood='organic',intensity=.55,variety=.65}={}){
+ const score=SCORES[studyId]||SCORES[FALLBACK[family]]||SCORES.mineral;
+ const random=k=>flowRandom(seed,k+140),energy=limit(intensity,0,1);
+ const drive=(mood==='calm'?.71:mood==='electric'?1.09:.94)*(.46+.74*energy)*(.86+.26*random(1));
+ const reverse=variety>.28&&random(2)>.65,lag=.075+random(3)*.10,drift=(random(4)-.5)*.24;
+ const phraseIndex=Math.min(2,Math.floor(random(5)*(1.25+1.75*variety)));
+ let phrase=score.phrases[phraseIndex];
+ if(mood==='electric'&&random(6)<.37)phrase=random(7)<.5?'steps':'surge';
+ if(mood==='calm'&&random(6)<.50)phrase=random(7)<.5?'breath':'drift';
+ const echo=phrase==='steps'?'sweep':phrase==='pull'?'ripple':phrase==='unfold'?'breath':'pull';
+ state.duration=Number(((mood==='electric'?10:mood==='calm'?19:14)*(.82+.41*random(8))).toFixed(2));
+ state.motionPeriod=state.duration;
+ for(const track of Object.values(state.motions))track.enabled=false;
+ state.environmentRotate=false;
+
+ function play([key,depth],pattern=phrase,shift=0){
+  const range=META[key],track=state.motions[key];
+  if(!range||!track||!Number.isFinite(state[key]))return;
+  const center=state[key],amp=depth*drive;
+  const pos=Math.min(amp,Math.max(0,range[2]-center)),neg=Math.min(amp,Math.max(0,center-range[1]));
+  state.motions[key]=pointTrack(track,pattern,pos,neg,shift,reverse,drift);
+ }
+ const alternate=ARTICULATIONS[studyId]&&random(10)<variety*.52?ARTICULATIONS[studyId]:null;
+ play(alternate?.[0]||score.voice);
+ play(alternate?.[1]||score.answer,echo,lag);
+ play(score.surface,'sweep',-lag);
+
+ const camera=score.camera[+(random(9)<.19+.57*variety)];
+ if(camera==='arc'){play(['rotateY',23],'sweep',lag*1.6);play(['positionX',.12],'drift',0);}
+ else if(camera==='rise'||camera==='fall'){
+  play(['positionY',.18],'sweep',camera==='rise'?0:.48);play(['rotateZ',8],'drift',lag*1.75);
+ }else if(camera==='macro'){
+  play(['scale',Math.min(.24,state.scale*.21)],'breath',-lag);play(['rotateX',12],'drift',lag);
+ }
+ // The locked camera is deliberate: its local gesture and light still move.
+ const rig=GRIPS[score.light],key=state.lights?.[0],fill=state.lights?.[1];
+ if(key){
+  key.type=rig.key;
+  key.orbit={...pointTrack(key.orbit,'sweep',rig.angle*drive,rig.angle*drive,-lag*.8,reverse,drift),axis:rig.axis};
+  const amp=key.power*rig.power*drive;
+  key.pulse=pointTrack(key.pulse,'breath',amp,amp,-lag,reverse,drift);
+ }
+ if(fill?.enabled){
+  fill.type=rig.fill;
+  fill.orbit={...pointTrack(fill.orbit,'drift',rig.reply*drive,rig.reply*drive,lag,reverse,drift),axis:rig.axis==='y'?'x':'y'};
+  const amp=fill.power*(rig.power+.1)*drive;
+  fill.pulse=pointTrack(fill.pulse,echo,amp,amp,.5+lag,reverse,drift);
+ }
+ return state;
+}
+
+export function captureFlowMotion(state){
+ const candidates=[...Object.values(state.motions),...(state.lights||[]).flatMap(l=>[l.orbit,l.pulse])];
+ return {factor:1,tracks:candidates.filter(t=>t?.enabled&&t.mode==='points'&&t.points?.length)
+  .map(t=>({points:t.points,offsets:t.points.map(p=>p.offset)}))};
+}
+
+export function scaleFlowMotion(capture,factor){
+ if(Math.abs(capture.factor-factor)<.001)return false;
+ for(const track of capture.tracks){
+  for(let i=0;i<track.points.length;i++)track.points[i].offset=track.offsets[i]*factor;
+ }
+ capture.factor=factor;
+ return true;
+}

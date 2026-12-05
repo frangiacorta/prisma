@@ -1,26 +1,28 @@
-import {CooperativePreview} from './cooperative-preview.js?v=08a063d3095a';
-import {surfaceDecorationActive} from './surface-web-model.js?v=08a063d3095a';
-import {botanicalMotion} from './botanical-model.js?v=08a063d3095a';
-import {PaletteFinishPass} from './finish-palette.js?v=08a063d3095a';
-import {Dynamics,disposeDynamics} from './dynamics.js?v=08a063d3095a';
-import {motionPeriod} from './animation-clock.js?v=08a063d3095a';
-import {animationPhase} from './animation-clock.js?v=08a063d3095a';
-import {ScanlinePass} from './finish-scanlines.js?v=08a063d3095a';
-import {FilamentPass} from './filament-renderer.js?v=08a063d3095a';
-import {VeilTransition} from './veil-transition.js?v=08a063d3095a';
-import {BodySamples} from './body-samples.js?v=08a063d3095a';
-import {BodyComposite} from './body-composite.js?v=08a063d3095a';
-import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=08a063d3095a';
-import {sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=08a063d3095a';
-import {ParticleRenderer} from './particle-renderer.js?v=08a063d3095a';
-import {FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=08a063d3095a';
-export {fieldAt,sampleFrame} from './solid-renderer.js?v=08a063d3095a';
+import {CooperativePreview} from './cooperative-preview.js?v=99a93da0f5ef';
+import {surfaceDecorationActive} from './surface-web-model.js?v=99a93da0f5ef';
+import {botanicalMotion} from './botanical-model.js?v=99a93da0f5ef';
+import {PaletteFinishPass} from './finish-palette.js?v=99a93da0f5ef';
+import {Dynamics,disposeDynamics} from './dynamics.js?v=99a93da0f5ef';
+import {motionPeriod} from './animation-clock.js?v=99a93da0f5ef';
+import {animationPhase} from './animation-clock.js?v=99a93da0f5ef';
+import {ScanlinePass} from './finish-scanlines.js?v=99a93da0f5ef';
+import {FilamentPass} from './filament-renderer.js?v=99a93da0f5ef';
+import {VeilTransition} from './veil-transition.js?v=99a93da0f5ef';
+import {BodySamples} from './body-samples.js?v=99a93da0f5ef';
+import {BodyComposite} from './body-composite.js?v=99a93da0f5ef';
+import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=99a93da0f5ef';
+import {hasSolidForces} from './solid-forces.js?v=99a93da0f5ef';
+import {analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=99a93da0f5ef';
+import {ParticleRenderer} from './particle-renderer.js?v=99a93da0f5ef';
+import {FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=99a93da0f5ef';
+export {fieldAt,sampleFrame} from './solid-renderer.js?v=99a93da0f5ef';
 function printPreviewOptions(s,o){
  return o.preview&&s.bgMode==='transparent'&&!finishingOff(s,o)&&s.finishFeedback&&s.finishFeedbackMix>0&&luminousPrintEnabled(s)?{...o,alphaPreview:true}:o;
 }
 const solidBody=s=>({...s,engine:'solid',pLiving:0});
 const focusOptions={layers:true,focusDepthOnly:true,preview:true,quality:'fast',trackTiming:false,deferCompletion:true,keepCanvas:true};
 const depthEffectsEnabled=s=>s.focusBlur>0||s.pSelfShadow>0;
+const filamentCoatings=['cellPearl','thinFilm','iridescence','growthAmount','textureWrinkles','textureFolds','textureWear','textureRipples'];
 const focusFrame=(s,p)=>s.pSelfShadow>0||s.motions?.pSelfShadow?.enabled||s.motions?.focusBlur?.enabled||s.motions?.focusDepth?.enabled||s.motions?.focusTilt?.enabled?sampleFrame(s,p):s;
 // A scene owns a clock, a simulation and a shared graphics context.
 export class Renderer{
@@ -228,11 +230,17 @@ export class Renderer{
  }
  prepare(s,p,o){if(this.needsCooperative(s,p,o))return this.cooperative().prepare(s,p,o);p=animationPhase(s,p||0);s=this.physicalState(s,p*motionPeriod(s)/(Math.PI*2),o);if(!s)return false;s=this.veilFrame(s,p);const focusReady=this.prepareFocus(s,p,o);const plan=this.layerPlan(s,p);if(plan)return this.prepareLayers(plan,p,o||{})&&focusReady;s=this.endpoint(s,p);const ready=this.select(s).prepare(s,p,o),fil=this.prepareFilaments(s,p);return ready&&fil&&focusReady;}async prepareAsync(s,p,o){if(o?.preview&&this.needsCooperative(s,p,o))return this.cooperative().worker.prepareAsync(s,p,{...o,cooperative:false});p=animationPhase(s,p||0);s=await this.physicalState(s,p*motionPeriod(s)/(Math.PI*2),o,true);if(!s)return false;s=this.veilFrame(s,p);if(!await this.prepareFocus(s,p,o,true))return false;const plan=this.layerPlan(s,p);if(plan)return this.prepareLayersAsync(plan,p,o||{});s=this.endpoint(s,p);const ready=await this.select(s).prepareAsync(s,p,o);if(!ready)return false;this.prepareFilaments(s,p);return this.needsFilaments(s,p)?this.filamentPass.prepareAsync(o):true;}
  needsFilaments(s,p){s=this.endpoint(s,p);return !(s.engine==='particles'||s.pLiving>0)&&sampleFrame(s,p).filLength>0;}
- prepareFilaments(s,p){if(!this.needsFilaments(s,p))return true;this.filamentPass??=new FilamentPass(this.gl);return this.filamentPass.prepare(!!(s.filWrap||s.motions?.filWrap?.enabled));}
+ filamentVariant(s){
+  const ellipsoid=!!this.flowPlayback&&!s.loopAmount&&!hasSolidForces(s)&&analyticShape(s)
+   &&filamentCoatings.every(key=>!s[key]&&!s.motions?.[key]?.enabled);
+  if(this.filamentPass&&this.filamentPass.ellipsoid!==ellipsoid){this.filamentPass.dispose();this.filamentPass=null;}
+  return this.filamentPass??=new FilamentPass(this.gl,ellipsoid);
+ }
+ prepareFilaments(s,p){if(!this.needsFilaments(s,p))return true;return this.filamentVariant(sampleFrame(s,p)).prepare(!!(s.filWrap||s.motions?.filWrap?.enabled));}
  filaments(s,p,w,h,o,async=false){
   if(this.kind!=='solid'||sampleFrame(s,p).filLength<=0)return true;
   this.applyFocus(s,p,w,h,null,{...o,beforeFilaments:true});
-  this.filamentPass??=new FilamentPass(this.gl);
+  this.filamentVariant(sampleFrame(s,p));
   return this.filamentPass[async?'drawAsync':'draw'](sampleFrame(finishingSource(s,o),p),p,w,h,this.impl,o);
  }
  prepareFilter(kind){

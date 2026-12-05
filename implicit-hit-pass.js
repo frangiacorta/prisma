@@ -206,18 +206,21 @@ export class ImplicitHitPass{
   this.framebuffer=bank.framebuffer;this.textures=bank.textures;
   try{
    g.bindFramebuffer(g.DRAW_FRAMEBUFFER,this.framebuffer);g.activeTexture(g.TEXTURE0);
-   if(width!==bank.width||height!==bank.height){
-    for(const texture of this.textures)g.deleteTexture(texture);this.textures=[];
+   if(width!==bank.width||height!==bank.height||!bank.textures.length){
+    for(const texture of bank.textures)g.deleteTexture(texture);
+    this.textures=bank.textures=[];bank.width=0;bank.height=0;
     for(let layer=0;layer<4;layer++){
      const texture=g.createTexture();g.bindTexture(g.TEXTURE_2D,texture);g.texStorage2D(g.TEXTURE_2D,1,g.RGBA32F,width,height);
      g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.NEAREST);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);
      g.framebufferTexture2D(g.DRAW_FRAMEBUFFER,g.COLOR_ATTACHMENT0+layer,g.TEXTURE_2D,texture,0);this.textures.push(texture);
     }
-    bank.width=width;bank.height=height;bank.textures=this.textures;
+    // Draw buffer routing is stored on the framebuffer. Only a change to
+    // these attachments requires revalidating it with a synchronous GL query.
+    g.drawBuffers([g.COLOR_ATTACHMENT0,g.COLOR_ATTACHMENT1,g.COLOR_ATTACHMENT2,g.COLOR_ATTACHMENT3]);
+    if(g.checkFramebufferStatus(g.DRAW_FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)throw new Error('Impossibile preparare gli strati della superficie.');
+    bank.width=width;bank.height=height;
    }
    this.width=width;this.height=height;
-   g.drawBuffers([g.COLOR_ATTACHMENT0,g.COLOR_ATTACHMENT1,g.COLOR_ATTACHMENT2,g.COLOR_ATTACHMENT3]);
-   if(g.checkFramebufferStatus(g.DRAW_FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)throw new Error('Impossibile preparare gli strati della superficie.');
    g.viewport(0,0,width,height);g.disable(g.SCISSOR_TEST);g.disable(g.BLEND);g.disable(g.DITHER);g.bindVertexArray(this.vao);g.useProgram(this.program);
    upload?.(g,this.locations,this.program);
    g.uniform4fv(this.locations.uHitBudget,[budget,safety,epsilon,normalOffset]);g.uniform2fv(this.locations.uHitJitter,jitter);

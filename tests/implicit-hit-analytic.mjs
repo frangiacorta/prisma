@@ -25,7 +25,9 @@ try{
   for(const [name,patch,expected,probeX=32] of trials){
    const state={...clean,structPetalCount:4,...patch},key=implicitGeometryKey(state),pass=new ImplicitHitPass(gl,implicitGeometrySource(state,{main:IMPLICIT_HIT_MAIN}));await pass.prepare();
    const minimumAxis=Math.min(state.stretchX,state.stretchY,Math.max(.06,state.volume*state.stretchZ)),featureSize=state.structFan>0?state.scale*minimumAxis*state.structThickness*.06:state.structShell>0?state.scale*minimumAxis*state.structThickness*.15:Infinity;
-   const depths=[];let startTexture=null;
+   const depths=[];let startTexture=null,validations=0,broken=false;
+   const validate=gl.checkFramebufferStatus;
+   gl.checkFramebufferStatus=function(target){validations++;return broken?gl.FRAMEBUFFER_INCOMPLETE_ATTACHMENT:validate.call(this,target);};
    for(let batch=0;batch<4;batch++){
     pass.draw(size,size,{startTexture,featureSize,budget:2400,safety:.32,epsilon:.000025,normalOffset:.0002,upload:(g,locations,program)=>{renderer.program=program;renderer.locations=locations;renderer.bindFrame(state,state,0,size,size,{},key,false);}});
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER,pass.framebuffer);
@@ -36,7 +38,19 @@ try{
    const released=pass.banks.every(bank=>bank.framebuffer===null&&bank.textures.length===0)&&pass.program===program&&pass.ready();
    pass.draw(size,size,{maxLayers:1,featureSize,upload:(g,locations,handle)=>{renderer.program=handle;renderer.locations=locations;renderer.bindFrame(state,state,0,size,size,{},key,false);}});
    gl.bindFramebuffer(gl.READ_FRAMEBUFFER,pass.framebuffer);gl.readBuffer(gl.COLOR_ATTACHMENT0);const restored=new Float32Array(4);gl.readPixels(probeX,32,1,1,gl.RGBA,gl.FLOAT,restored);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);
-   const lifecycle=released&&Math.abs(restored[3]-expected[0])<.0003;
+   let validationLifecycle=validations===3; // Two alternating banks, then one after release.
+   if(name==='sphere'){
+    const renderAt=width=>pass.draw(width,size,{maxLayers:1});
+    renderAt(size+1);renderAt(size+1);
+    validationLifecycle&&=validations===4;
+    broken=true;
+    try{renderAt(size+2);validationLifecycle=false;}catch(error){validationLifecycle&&=error.message.includes('strati della superficie');}
+    broken=false;
+    renderAt(size+2);
+    validationLifecycle&&=validations===6;
+   }
+   gl.checkFramebufferStatus=validate;
+   const lifecycle=released&&validationLifecycle&&Math.abs(restored[3]-expected[0])<.0003;
    const errors=depths.map((depth,index)=>Math.abs(depth-(expected[index]??Infinity)));
    checks.push({name,expected,actual:depths,maximumError:Math.max(0,...errors),lifecycle,glError:gl.getError(),passed:lifecycle&&depths.length===expected.length&&errors.every(error=>error<.0003)});pass.dispose();
   }
