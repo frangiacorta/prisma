@@ -1,11 +1,11 @@
-importScripts('./vendor/mediapipe/vision_bundle.js?v=99a93da0f5ef');
+importScripts('./vendor/mediapipe/vision_bundle.js?v=42e4c00899c7');
 let hands,pose,convert,backend;
 self.onmessage=async({data})=>{
  try{
   if(data.type==='init'){
-   ({limbPoints:convert}=await import('./body-landmarks.js?v=99a93da0f5ef'));
+   ({limbPoints:convert}=await import('./body-landmarks.js?v=42e4c00899c7'));
    const files=await Vision.FilesetResolver.forVisionTasks(new URL('./vendor/mediapipe/wasm/',self.location.href).href);
-   const {createLimbDetectors}=await import('./vendor/mediapipe-td/limb-detectors.js?v=99a93da0f5ef');
+   const {createLimbDetectors}=await import('./vendor/mediapipe-td/limb-detectors.js?v=42e4c00899c7');
    ({hands,pose,backend}=await createLimbDetectors(Vision,files,name=>new URL('./vendor/mediapipe/models/'+name,self.location.href).href,{cpuOnly:data.cpuOnly===true}));
    self.postMessage({type:'ready',backend});
   }else if(data.type==='frame'){

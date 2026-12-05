@@ -46,10 +46,14 @@ director.tick(.03);await new Promise(r=>setTimeout(r,0));assert.equal(director.p
 director.tick(.03);assert.equal(director.phase,'transition');assert(e.config.flowMixStyle.id);
 e.config.mix=1;e.job=null;director.tick(.03);assert.equal(e.config.flow.step,1);
 const d=e.decks.B,original=[...d.state.palette];
+const originalLights=d.state.lights.map(lamp=>lamp.color);
+assert.equal(originalLights.length,3);
 e.config.flow.paused=true;e.config.flow.colors='custom';e.config.flow.palette=['#010203','#abcdef'];
 for(let i=0;i<200;i++){d.phase+=.01;director.tick(.025);}
 assert.deepEqual(d.state.palette,e.config.flow.palette);
+assert.notEqual(d.state.lights[2].color,originalLights[2]);
 e.config.flow.colors='auto';for(let i=0;i<200;i++)director.tick(.025);
+assert.deepEqual(d.state.lights.map(lamp=>lamp.color),originalLights);
 assert.deepEqual(d.state.palette,original);assert.equal(e.config.flow.step,1);
 assert.deepEqual(normalizeFlow(JSON.parse(JSON.stringify(e.config.flow))).mixHistory,e.config.flow.mixHistory);
 director.next();director.tick(.03);await new Promise(r=>setTimeout(r,0));director.tick(.03);

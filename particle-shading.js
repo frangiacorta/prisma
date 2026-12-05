@@ -1,9 +1,9 @@
-import {FILM_PATTERN_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,FRACTAL_PARTICLE_PALETTE_GLSL} from './solid-renderer.js?v=99a93da0f5ef';
-import {LOOP_PALETTE_GLSL} from './structure-model.js?v=99a93da0f5ef';
-import {opticalGLSL} from './particle-optics.js?v=99a93da0f5ef';
-import {FIBER_MATERIAL_GLSL} from './fiber-material.js?v=99a93da0f5ef';
-import {NACRE_GLSL} from './cellular-form.js?v=99a93da0f5ef';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=99a93da0f5ef';
+import {FILM_PATTERN_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,FRACTAL_PARTICLE_PALETTE_GLSL} from './solid-renderer.js?v=42e4c00899c7';
+import {LOOP_PALETTE_GLSL} from './structure-model.js?v=42e4c00899c7';
+import {opticalGLSL} from './particle-optics.js?v=42e4c00899c7';
+import {FIBER_MATERIAL_GLSL} from './fiber-material.js?v=42e4c00899c7';
+import {NACRE_GLSL} from './cellular-form.js?v=42e4c00899c7';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=42e4c00899c7';
 export const materialCavity=s=>Math.max(0,Math.min(1,(s.hollow||0)*(1-(s.wallThickness??.08))));
 
 // Directional transmission through a folded sheet, evaluated once per grain.
@@ -121,8 +121,17 @@ vec3 prismaPaletteAt(float t){
  vec3 color=mix(uPalette[a],uPalette[b],blend);if(uColorSoftness>1.){vec3 mean=vec3(0.);for(int k=0;k<uPaletteCount;k++)mean+=uPalette[k];color=mix(color,mean/float(uPaletteCount),smoothstep(1.,3.,uColorSoftness));}return color;
 }vec3 prismaPaletteBase(vec3 p,vec3 original){
  if(uGradient.w<.5)return original;
- float theta=atan(p.y,p.x),radius=length(p);
- float waves=sin(dot(p.xy,vec2(cos(uGradient.x),sin(uGradient.x)))*uColorWave.y+uColorWave.z+p.y*uColorWave2.x+radius*uColorWave2.y+theta*uColorWave2.z+sin(p.x*3.+p.y*2.)*uColorWave2.w);
+ float radius=length(p);
+ float phase=dot(p.xy,vec2(cos(uGradient.x),sin(uGradient.x)))*uColorWave.y+uColorWave.z+p.y*uColorWave2.x+radius*uColorWave2.y+sin(p.x*3.+p.y*2.)*uColorWave2.w;
+ float waves=sin(phase);
+ if(abs(uColorWave2.z)>.00001){
+  float arm=floor(uColorWave2.z),distanceToAxis=length(p.xy);
+  float theta=distanceToAxis>.00001?atan(p.y,p.x):0.;
+  // Blend whole windings. A fractional multiplier on atan opens a visible
+  // colour seam along the negative X axis through the entire volume.
+  float spiral=mix(sin(phase+arm*theta),sin(phase+(arm+1.)*theta),fract(uColorWave2.z));
+  waves=mix(waves,spiral,smoothstep(0.,.09,distanceToAxis));
+ }
  float t=fract(.5+dot(p.xy,vec2(cos(uGradient.x),sin(uGradient.x)))*.22*uGradient.y+uGradient.z+waves*uColorWave.x*.25);
  return prismaPaletteAt(t);
 }

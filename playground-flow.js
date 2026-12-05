@@ -1,9 +1,10 @@
-import {newCreation} from './creative-model.js?v=99a93da0f5ef';
-import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix,sceneSeed} from './flow-model.js?v=99a93da0f5ef';
-import {applyFlowStudy} from './flow-studies.js?v=99a93da0f5ef';
-import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=99a93da0f5ef';
-import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=99a93da0f5ef';
-import {planFlowMix} from './flow-mix-style.js?v=99a93da0f5ef';
+import {newCreation} from './creative-model.js?v=42e4c00899c7';
+import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix,sceneSeed} from './flow-model.js?v=42e4c00899c7';
+import {applyFlowStudy} from './flow-studies.js?v=42e4c00899c7';
+import {flowLampColors} from './flow-lighting.js?v=42e4c00899c7';
+import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=42e4c00899c7';
+import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=42e4c00899c7';
+import {planFlowMix} from './flow-mix-style.js?v=42e4c00899c7';
 
 // A uniform ink ground keeps the same horizon at both rendering endpoints.
 const grainGround=palette=>flowColorMix('#070a11',palette[0],.19);
@@ -15,15 +16,6 @@ export function flowScene(flow,ratio=16/9){
  const s=newCreation();
  const options={...flow,studyId:study.id,family:study.family,seed,palette};
  applyFlowStudy(s,study.id,options);
- // Let the negative space change register as well as the object. Preserve
- // black backgrounds for wispy, additive subjects which need that contrast.
- const paleGround=['nacre','mineral','quills','plates','knot','reaction'].includes(study.id);
- if(paleGround&&random(61)<.42+.2*flow.variety){
-  s.bgMode='gradient';
-  s.background=flowColorMix(palette.at(-1),'#ebe2d5',.44);
-  s.background2=flowColorMix(palette[0],palette[1]||palette[0],.54);
-  s.bgAngle=25+Math.round(random(62)*115);
- }
  const grading={saturation:s.saturation,photoAll:s.photoAll};
  if(flow.colors==='mono'){s.photoAll=true;s.saturation=0;}
  applyFlowMotion(s,options);
@@ -54,22 +46,26 @@ export function flowScene(flow,ratio=16/9){
 const scenePlan=f=>[flowChoice(f).id,f.seed,f.step,f.grainMix,f.mood].join('/');
 
 function currentTints(s){
- return {background:s.background,background2:s.background2,key:s.lights?.[0]?.color,fill:s.lights?.[1]?.color,
-  edge:s.finishEdgeColor,internal:s.internalColor,scatter:s.sssColor,petal:s.botPetalTintColor};
+ return {background:s.background,background2:s.background2,lamps:s.lights?.map(l=>l.color)||[],
+  edge:s.finishEdgeColor,internal:s.internalColor,scatter:s.sssColor,petal:s.botPetalTintColor,fibre:s.filTintColor};
 }
 function tintBackdrop(original,pigment,dark){
  if(!original)return dark;
  const channel=i=>parseInt(original.slice(i,i+2),16)/255;
  const light=.2126*channel(1)+.7152*channel(3)+.0722*channel(5);
- if(light<.58)return dark;
- return flowColorMix('#f7f3ed',pigment,Math.max(.16,1-light));
+ // Keep the tonal separation of both stops, including mid-value studio grounds.
+ // Otherwise a custom palette can collapse a lit stage to a single dark colour.
+ const level=Math.round(light*255).toString(16).padStart(2,'0');
+ const neutral='#'+level.repeat(3);
+ const target=light<.20?dark:pigment;
+ return flowColorMix(neutral,target,.12+.27*Math.sin(light*Math.PI));
 }
 function paletteTints(state,palette,model){
  const mid=palette[Math.min(1,palette.length-1)],accent=palette.at(-1),first=palette[0];
  const ground=model.score?.fixedGround?grainGround(palette):null;
  return {background:ground??tintBackdrop(model.originalTints.background,accent,flowColorMix('#090b10',first,state.bgMode==='studio'?.57:.28)),
   background2:ground??tintBackdrop(model.originalTints.background2,mid,flowColorMix('#0a0c12',mid,state.bgMode==='studio'?.22:.11)),
-  key:flowColorMix('#faf9f2',accent,.25),fill:flowColorMix('#eeeef5',mid,.68),edge:accent,internal:mid,scatter:accent,petal:accent};
+  lamps:flowLampColors(palette),edge:accent,internal:mid,scatter:accent,petal:accent,fibre:mid};
 }
 function syncColors(d,model,flow,dt){
  const auto=flow.colors==='auto',override=auto?null:flowPalette(flow);
@@ -90,10 +86,9 @@ function syncColors(d,model,flow,dt){
  const from=model.tintFrom,to=model.tintTo;
  d.state.background=blend(from.background,to.background);
  d.state.background2=blend(from.background2,to.background2);
- if(d.state.lights?.[0])d.state.lights[0].color=blend(from.key,to.key);
- if(d.state.lights?.[1])d.state.lights[1].color=blend(from.fill,to.fill);
+ d.state.lights?.forEach((lamp,i)=>{if(to.lamps[i])lamp.color=blend(from.lamps[i],to.lamps[i]);});
  if(to.edge)d.state.finishEdgeColor=blend(from.edge,to.edge);
- for(const [key,field] of [['internal','internalColor'],['scatter','sssColor'],['petal','botPetalTintColor']]){
+ for(const [key,field] of [['internal','internalColor'],['scatter','sssColor'],['petal','botPetalTintColor'],['fibre','filTintColor']]){
   if(to[key])d.state[field]=blend(from[key],to[key]);
  }
  return true;

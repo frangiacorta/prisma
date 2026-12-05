@@ -1,11 +1,12 @@
-import {FLOW_STUDIES,flowStudyPalette} from './flow-studies.js?v=99a93da0f5ef';
+import {FLOW_STUDIES,flowStudyPalette} from './flow-studies.js?v=42e4c00899c7';
+import {mixSwatches as flowColorMix} from './material-color.js?v=42e4c00899c7';
+export {flowColorMix};
 
 export const FLOW_MOODS=[['calm','Calmo'],['organic','Organico'],['electric','Elettrico']];
 export const FLOW_COLORS=[['auto','Colori in evoluzione'],['current','Palette iniziale'],['custom','Personalizzata'],['pearl','Perla'],['ocean','Oceano'],['warm','Caldi'],['neon','Neon'],['mono','Bianco e nero']];
 export const FLOW_PALETTES={pearl:['#ddd9ff','#b4e8ed','#f4bdd7'],ocean:['#204cad','#18bbbf','#a7f3db'],warm:['#ac3854','#f78d50','#ffe5aa'],neon:['#8c47ff','#ff36a5','#32e5dd'],mono:['#707985','#d5dbe2','#ffffff']};
 const colors=value=>Array.isArray(value)&&value.length&&value.every(c=>/^#[a-f\d]{6}$/i.test(c))?value.slice(0,12):[];
 export const flowRandom=(seed,offset=0)=>{const x=Math.sin((seed+offset*131)*12.9898)*43758.5453;return x-Math.floor(x);};
-export const flowColorMix=(a,b,t)=>'#'+[1,3,5].map(k=>Math.round(parseInt(a.slice(k,k+2),16)*(1-t)+parseInt(b.slice(k,k+2),16)*t).toString(16).padStart(2,'0')).join('');
 export function sceneSeed(flow,step=flow.step){return (flow.seed+step*113)>>>0;}
 const colorScores={
  calm:[null,['#242539','#657389','#d7d4be','#f5eee1'],['#472927','#b85b47','#efa47c','#d2cdbd'],null,['#141d36','#304679','#83acf0','#f4e3c9'],['#20211a','#666848','#b4bf68','#e8edd3']],

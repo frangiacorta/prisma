@@ -1,4 +1,8 @@
-import {rng} from './particle-model.js?v=99a93da0f5ef';
+import {rng} from './particle-model.js?v=42e4c00899c7';
+import {mixSwatches as blend} from './material-color.js?v=42e4c00899c7';
+import {composeSurfaceStudy} from './flow-surface-compositions.js?v=42e4c00899c7';
+import {composeParticleStudy} from './flow-particle-compositions.js?v=42e4c00899c7';
+import {lightFlowStudy} from './flow-lighting.js?v=42e4c00899c7';
 
 // Each score describes a different construction in the scene editor. The seed
 // varies anatomical proportions, distributions and the framing independently.
@@ -58,9 +62,6 @@ const optics={
  ember:{metal:.15,roughness:.39,gloss:.66,emission:.29,glow:.075}
 };
 
-function blend(a,b,t){
- return '#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
-}
 export function flowStudyPalette(studyId,seed=0,mood='organic'){
  const row=byId.get(studyId);
  if(!row)return [];
@@ -114,7 +115,9 @@ export function applyFlowStudy(state,studyId,{seed=state.seed??417,mood='organic
  }else if(studyId==='nebula'||studyId==='tide'||studyId==='drift'){
   state.emission=.28;state.saturation=1.45;state.exposure=.32;
  }
- if(state.lights?.[0])Object.assign(state.lights[0],{enabled:true,color:blend('#fffdfa',light,.22),power:r(1.45,2.12),size:r(1.15,2.25),x:r(-2.75,-1.15),y:r(1.25,2.65),z:r(1.8,3.25)});
- if(state.lights?.[1])Object.assign(state.lights[1],{enabled:true,color:blend('#faf4ff',middle,.83),power:r(.95,1.65),size:r(.55,1.38),x:r(1.57,2.95),y:r(-1.65,1.2),z:r(-2.75,-.9)});
+ const context={r,n,mood,variety,seed,intensity};
+ if(particles&&studyId!=='blossom')composeParticleStudy(state,studyId,context);
+ else composeSurfaceStudy(state,studyId,context);
+ lightFlowStudy(state,studyId,context);
  return state;
 }

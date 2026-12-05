@@ -1,5 +1,5 @@
-import {META} from './model.js?v=99a93da0f5ef';
-import {flowRandom} from './flow-model.js?v=99a93da0f5ef';
+import {META} from './model.js?v=42e4c00899c7';
+import {flowRandom} from './flow-model.js?v=42e4c00899c7';
 
 // Each phrase is a single closed envelope. Equal neighbouring heights sustain
 // a pose; different time intervals determine acceleration and release.
@@ -52,11 +52,12 @@ const ARTICULATIONS={
 
 const GRIPS={
  // A large soft key, a grazing strip, or a changing balance between the two.
- rim:{axis:'z',angle:28,reply:14,power:.19,key:'bar',fill:'circle'},
- sweep:{axis:'y',angle:49,reply:9,power:.15,key:'bar',fill:'diffuser'},
- through:{axis:'x',angle:22,reply:13,power:.24,key:'diffuser',fill:'bar'},
- cross:{axis:'y',angle:37,reply:27,power:.27,key:'bar',fill:'bar'}
+ rim:{axis:'z',angle:28,reply:14,power:.19},
+ sweep:{axis:'y',angle:49,reply:9,power:.15},
+ through:{axis:'x',angle:22,reply:13,power:.24},
+ cross:{axis:'y',angle:37,reply:27,power:.27}
 };
+const TRACKING_SHOTS={current:[.33,4],plates:[.23,8],quills:[.19,7],web:[.22,5],tide:[.24,10]};
 const limit=(n,min,max)=>Math.max(min,Math.min(max,n));
 const wrap=t=>t-Math.floor(t);
 
@@ -98,23 +99,31 @@ export function applyFlowMotion(state,{studyId,family,seed=state.seed,mood='orga
  play(alternate?.[1]||score.answer,echo,lag);
  play(score.surface,'sweep',-lag);
 
- const camera=score.camera[+(random(9)<.19+.57*variety)];
+ let camera=score.camera[+(random(9)<.19+.57*variety)];
+ // Track along long structures so light and silhouette travel at different speeds.
+ // Other takes retain a fixed frame, particularly when the subject already fills it.
+ const tracking=TRACKING_SHOTS[studyId];
+ if(tracking&&random(12)<.38+.28*variety)camera='track';
  if(camera==='arc'){play(['rotateY',23],'sweep',lag*1.6);play(['positionX',.12],'drift',0);}
  else if(camera==='rise'||camera==='fall'){
   play(['positionY',.18],'sweep',camera==='rise'?0:.48);play(['rotateZ',8],'drift',lag*1.75);
  }else if(camera==='macro'){
   play(['scale',Math.min(.24,state.scale*.21)],'breath',-lag);play(['rotateX',12],'drift',lag);
+ }else if(camera==='track'){
+  const [travel,turn]=tracking;
+  const angle=state.rotateZ*Math.PI/180;
+  play(['positionX',travel*Math.abs(Math.cos(angle))],'sweep',lag);
+  play(['positionY',travel*Math.abs(Math.sin(angle))],'sweep',angle>=0?lag:lag+.5);
+  play(['rotateY',turn],'drift',-lag);
  }
  // The locked camera is deliberate: its local gesture and light still move.
  const rig=GRIPS[score.light],key=state.lights?.[0],fill=state.lights?.[1];
  if(key){
-  key.type=rig.key;
   key.orbit={...pointTrack(key.orbit,'sweep',rig.angle*drive,rig.angle*drive,-lag*.8,reverse,drift),axis:rig.axis};
   const amp=key.power*rig.power*drive;
   key.pulse=pointTrack(key.pulse,'breath',amp,amp,-lag,reverse,drift);
  }
  if(fill?.enabled){
-  fill.type=rig.fill;
   fill.orbit={...pointTrack(fill.orbit,'drift',rig.reply*drive,rig.reply*drive,lag,reverse,drift),axis:rig.axis==='y'?'x':'y'};
   const amp=fill.power*(rig.power+.1)*drive;
   fill.pulse=pointTrack(fill.pulse,echo,amp,amp,.5+lag,reverse,drift);
