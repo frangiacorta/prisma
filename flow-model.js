@@ -1,8 +1,9 @@
-import {flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=e01a82909814';
-import {mixSwatches as flowColorMix} from './material-color.js?v=e01a82909814';
+import {flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=bed23cf7f02d';
+import {mixSwatches as flowColorMix} from './material-color.js?v=bed23cf7f02d';
 export {flowColorMix};
 
 export const FLOW_MOODS=[['calm','Calmo'],['organic','Organico'],['electric','Elettrico']];
+export const FLOW_CAMERA_MODES=[['auto','Inquadrature variabili'],['forward','Avanti infinito']];
 export const FLOW_COLORS=[['auto','Colori in evoluzione'],['current','Palette iniziale'],['custom','Personalizzata'],['pearl','Perla'],['ocean','Oceano'],['warm','Caldi'],['neon','Neon'],['mono','Bianco e nero']];
 export const FLOW_PALETTES={pearl:['#ddd9ff','#b4e8ed','#f4bdd7'],ocean:['#204cad','#18bbbf','#a7f3db'],warm:['#ac3854','#f78d50','#ffe5aa'],neon:['#8c47ff','#ff36a5','#32e5dd'],mono:['#707985','#d5dbe2','#ffffff']};
 const colors=value=>Array.isArray(value)&&value.length&&value.every(c=>/^#[a-f\d]{6}$/i.test(c))?value.slice(0,12):[];
@@ -27,6 +28,7 @@ export function normalizeFlow(raw={}){
  raw=raw&&typeof raw==='object'?raw:{};
  const history=Array.isArray(raw.mixHistory)?raw.mixHistory.filter(id=>typeof id==='string'&&id.length<20).slice(-4):[];
  return {enabled:raw.enabled===true,paused:raw.paused===true,
+  cameraMode:raw.cameraMode==='forward'?'forward':'auto',
   mood:FLOW_MOODS.some(([k])=>k===raw.mood)?raw.mood:'organic',
   colors:FLOW_COLORS.some(([k])=>k===raw.colors)?raw.colors:'auto',engines:'both',
   grainMix:Number.isFinite(raw.grainMix)?n(raw.grainMix,0,0,1):raw.engines==='solid'?0:raw.engines==='particles'?1:null,

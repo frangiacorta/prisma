@@ -6,8 +6,9 @@ import {FACTORY_MAP,exportMapping,importMapping,installRhythmShortcuts,renameMap
 
 const fresh=()=>defaultPlayground({state:newCreation(),name:'Prova',phase:0,ratio:1});
 const source=fresh(), factory=structuredClone(source.bindings);
-assert.equal(Object.keys(factory).length,39);
-assert.equal(new Set(Object.values(factory).map(b=>JSON.stringify(b.input))).size,39);
+assert.equal(Object.keys(factory).length,40);
+assert.equal(new Set(Object.values(factory).map(b=>JSON.stringify(b.input))).size,Object.keys(factory).length);
+assert.equal(factory['flow.cameraMode'].input.code,'KeyG');
 const rhythmKeys=['sequence.1.muted','sequence.2.muted','sequence.3.muted','sequence.division','sequence.depth'];
 const previous={...source,bindings:Object.fromEntries(Object.entries(factory).filter(([key])=>!rhythmKeys.includes(key)))};
 assert.deepEqual(normalizePlayground(previous).bindings,factory);
@@ -41,7 +42,7 @@ assert(unlistMapping(destination));assert.deepEqual(destination.bindings,prior);
 assert.equal(normalizePlayground(destination).mappingProfiles.length,0);
 assert.throws(()=>importMapping(destination,{prismaMapping:1,bindings:JSON.parse('{"__proto__":{}}')}));
 assert.deepEqual(selectMapping(destination,FACTORY_MAP),true);
-console.log('PASS 39 unique factory inputs, old defaults migrate, custom keys survive rhythm setup, mapping-only JSON round trip');
+console.log('PASS unique factory inputs, old defaults migrate, custom keys survive rhythm setup, mapping-only JSON round trip');
 
 if(process.argv.includes('--ui')){
  const {chromium}=await import('playwright');

@@ -1,4 +1,4 @@
-import {junctionField,JUNCTION_GLSL} from './weave-junction.js?v=e01a82909814';
+import {junctionField,JUNCTION_GLSL} from './weave-junction.js?v=bed23cf7f02d';
 
 const TAU = Math.PI * 2;
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));

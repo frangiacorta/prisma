@@ -1,4 +1,4 @@
-import {FINISH_FILTERS} from './finishing.js?v=e01a82909814';
+import {FINISH_FILTERS} from './finishing.js?v=bed23cf7f02d';
 
 // Prefer treatments that follow the structure of the incoming image.
 const treatments={

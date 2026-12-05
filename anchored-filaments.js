@@ -1,10 +1,10 @@
-import {FILAMENT_DEFAULTS} from './filament-model.js?v=e01a82909814';
-import {linearRgb} from './material-color.js?v=e01a82909814';
-import {FILAMENT_GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=e01a82909814';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace} from './botanical-space.js?v=e01a82909814';
-import {cloudHostOpacity} from './surface-web-model.js?v=e01a82909814';
-import {PARTICLE_DEFAULTS} from './particle-model.js?v=e01a82909814';
-import {livingOcclusionGLSL} from './living-composition.js?v=e01a82909814';
+import {FILAMENT_DEFAULTS} from './filament-model.js?v=bed23cf7f02d';
+import {linearRgb} from './material-color.js?v=bed23cf7f02d';
+import {FILAMENT_GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=bed23cf7f02d';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace} from './botanical-space.js?v=bed23cf7f02d';
+import {cloudHostOpacity} from './surface-web-model.js?v=bed23cf7f02d';
+import {PARTICLE_DEFAULTS} from './particle-model.js?v=bed23cf7f02d';
+import {livingOcclusionGLSL} from './living-composition.js?v=bed23cf7f02d';
 
 const vertex=common=>`#version 300 es
 precision highp float;precision highp int;
@@ -61,15 +61,16 @@ void main(){
  vec3 direction3D=upper-lower;
  vTangent=length(direction3D)>.000001?normalize(direction3D):normal;
  vec4 clip=project(vPosition);
- vec2 direction=(project(upper).xy-project(lower).xy)*uResolution;
+ vec2 direction=(clipNdc(project(upper))-clipNdc(project(lower)))*uResolution;
  vec2 side=normalize(vec2(-direction.y,direction.x)+vec2(.000001));
  float width=strandRadius(vAlong,strandLength(id,cluster))*uFrame.x;
  if(extent>0.)width*=.56;
- float ribbon=.32+.68*abs(dot(normal,normalize(vec3(0,0,7.5)-vPosition)));
+ vec3 eye=uVolumeDolly>0.?volumeViewDirection(vPosition,uResolution,uVolumeCameraProjection,uVolumeDolly):normalize(vec3(0,0,7.5)-vPosition);
+ float ribbon=.32+.68*abs(dot(normal,eye));
  width*=mix(1.,ribbon,uHairD.z);
- vRadius=.5*uResolution.x*abs(project(vPosition+vec3(width,0,0)).x-clip.x);
+ vRadius=.5*uResolution.x*abs(clipNdc(project(vPosition+vec3(width,0,0))).x-clipNdc(clip).x);
  float filtered=sqrt(vRadius*vRadius+.30+.13*pow(particleDefocus(vPosition),2.));
- clip.xy+=vAcross*side*filtered*2./uResolution;
+ clip.xy+=vAcross*side*filtered*2.*clip.w/uResolution;
  vCoverage=clamp(vRadius/max(.001,filtered),0.,1.);
  vViewNormal=normalize(vec3(side*.45,.8)+normal*.55);
  gl_Position=clip;
@@ -114,7 +115,7 @@ void main(){
  if(optical>0.){
   // Reconstruct the visible cylindrical section. On subpixel strands a
   // single sample represents the section, so attenuate transverse variation.
-  vec3 view=normalize(vec3(0,0,7.5)-vPosition);
+  vec3 view=uVolumeDolly>0.?volumeViewDirection(vPosition,uResolution,uVolumeCameraProjection,uVolumeDolly):normalize(vec3(0,0,7.5)-vPosition);
   vec3 side=cross(view,tangent);
   if(dot(side,side)>.000001){
    side=normalize(side);

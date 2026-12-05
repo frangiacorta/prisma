@@ -299,6 +299,15 @@
       "invert": false,
       "pickup": false
     },
+    "flow.cameraMode": {
+      "input": {
+        "kind": "key",
+        "code": "KeyG"
+      },
+      "mode": "step",
+      "invert": false,
+      "pickup": false
+    },
     "flow.mood": {
       "input": {
         "kind": "key",

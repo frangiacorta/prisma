@@ -1,6 +1,6 @@
-import {LivingStructures} from './living-structures.js?v=e01a82909814';
-import {veilFieldVertex,veilFieldFragment,readVeilField,VEIL_SOURCE_KEYS,extractVeilSource,makeSourceVeilMesh,updateSourceVeilMesh,sampleLivingVeilSource} from './veil-source.js?v=e01a82909814';
-import {makeVeilMesh,updateVeilMesh} from './veil-geometry.js?v=e01a82909814';
+import {LivingStructures} from './living-structures.js?v=bed23cf7f02d';
+import {veilFieldVertex,veilFieldFragment,readVeilField,VEIL_SOURCE_KEYS,extractVeilSource,makeSourceVeilMesh,updateSourceVeilMesh,sampleLivingVeilSource} from './veil-source.js?v=bed23cf7f02d';
+import {makeVeilMesh,updateVeilMesh} from './veil-geometry.js?v=bed23cf7f02d';
 export class LayeredVeils{
  constructor(owner,common){this.common=common;this.owner=owner;const gl=this.gl=owner.gl;this.program=owner.program(`#version 300 es
 precision highp float;precision highp int;

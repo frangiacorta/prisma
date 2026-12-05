@@ -1,11 +1,11 @@
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=e01a82909814';
-import {prismaPaletteGLSL} from './particle-shading.js?v=e01a82909814';
-import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=e01a82909814';
-import {hasMotionPoints} from './motion-keyframes.js?v=e01a82909814';
-import {grainDensityFieldGLSL} from './particle-surface.js?v=e01a82909814';
-import {cloudBody} from './body-layers.js?v=e01a82909814';
-import {LIGHT_RANGE_GLSL} from './surface-light.js?v=e01a82909814';
-import {volumeCameraGLSL} from './volume-camera.js?v=e01a82909814';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=bed23cf7f02d';
+import {prismaPaletteGLSL} from './particle-shading.js?v=bed23cf7f02d';
+import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=bed23cf7f02d';
+import {hasMotionPoints} from './motion-keyframes.js?v=bed23cf7f02d';
+import {grainDensityFieldGLSL} from './particle-surface.js?v=bed23cf7f02d';
+import {cloudBody} from './body-layers.js?v=bed23cf7f02d';
+import {LIGHT_RANGE_GLSL} from './surface-light.js?v=bed23cf7f02d';
+import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=bed23cf7f02d';
 
 const header=`#version 300 es
 precision highp float;
@@ -608,7 +608,7 @@ export class ParticleMedium{
   o.tex(p,'uDensity',this.density.texture,0);o.tex(p,'uSurfaceDepth',layer?.depth||o.seedTexture,1);
   o.u(p,'uSurface',+!!layer?.depth);o.u(p,'uOrthographic',+(!!field||!!layer?.attachment||!!layer?.ortho));o.u(p,'uPerspectiveCloud',+!field);
   o.u(p,'uFogWeb',web);
-  o.u(p,'uVolumeDolly',s.pVolumeDolly||0);
+  o.u(p,'uVolumeDolly',activeVolumeTravel(s));
   o.u(p,'uFogSourceDensity',s.pVolumeDensity??1);
   const rhythm=angle*Math.max(1,Math.round(s.pPulse||1))-1.7+Math.sin(angle-.5)*(s.pSpeedSpread||0)*2.3;
   const localPhase=rhythm-Math.sin(rhythm)*(.21+.65*(s.pRhythm||0));

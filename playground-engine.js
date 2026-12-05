@@ -1,11 +1,12 @@
-import {Renderer} from './renderer.js?v=e01a82909814';
-import {activateEditedTint} from './studio-model.js?v=e01a82909814';
-import {FlowDirector} from './playground-flow.js?v=e01a82909814';
-import {PlaygroundMixer} from './playground-mixer.js?v=e01a82909814';
-import {normalizeCreation} from './creative-model.js?v=e01a82909814';
-import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=e01a82909814';
-import {filterOverlay,mutationBetween} from './playground-performance.js?v=e01a82909814';
-import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=e01a82909814';
+import {Renderer} from './renderer.js?v=bed23cf7f02d';
+import {activateEditedTint} from './studio-model.js?v=bed23cf7f02d';
+import {FlowDirector} from './playground-flow.js?v=bed23cf7f02d';
+import {passageLens} from './flow-camera.js?v=bed23cf7f02d';
+import {PlaygroundMixer} from './playground-mixer.js?v=bed23cf7f02d';
+import {normalizeCreation} from './creative-model.js?v=bed23cf7f02d';
+import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=bed23cf7f02d';
+import {filterOverlay,mutationBetween} from './playground-performance.js?v=bed23cf7f02d';
+import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=bed23cf7f02d';
 
 export class PlaygroundEngine{
  constructor(canvas,config,notify=()=>{}){
@@ -55,7 +56,7 @@ export class PlaygroundEngine{
  nextBeat(){return this.clock+(1-this.beats%1)*60/this.config.bpm;}
  async startAudio(file,host){
   const token=this.audioRevision=(this.audioRevision||0)+1;
-  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=e01a82909814');
+  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=bed23cf7f02d');
   if(this.closed||token!==this.audioRevision)return false;
   this.audio??=new OrbAudioInput();
   this.audio.attack=.055;this.audio.release=.2;
@@ -160,9 +161,11 @@ export class PlaygroundEngine{
   try{
    const canvas=document.createElement('canvas'),state=normalizeCreation(sceneOnly(definition.state)),phase=definition.phase||0;r=new Renderer(canvas);
    r.flowPlayback=!!definition.score;
-   if(!await r.prepareAsync(state,phase,options)||cancelled())return false;
+   const initialDepth=definition.resumeCameraDepth??passageLens(definition.score?.recipe)?.entry;
+   const firstView=initialDepth!=null?{...state,flowCameraDepth:initialDepth}:state;
+   if(!await r.prepareAsync(firstView,phase,options)||cancelled())return false;
    const ratio=definition.ratio||this.ratio,h=Math.min(540,Math.round(this.config.resolution*this.scale),Math.floor(960/Math.max(1,ratio))),w=Math.round(h*ratio);
-   if(!r.draw(state,phase,w,h,options)||!await r.waitForGpu(options)||cancelled())return false;
+   if(!r.draw(firstView,phase,w,h,options)||!await r.waitForGpu(options)||cancelled())return false;
    const d={state,phase,ratio,name:definition.name||'Scena',playing:definition.playing!==false,renderer:r,canvas,catalog:parameterCatalog(state),frames:1,dirty:false,submitted:false,lastTime:this.clock,revision:0,drawRevision:0};
    const index=id==='A'?0:1;
    this.mixer.variantMix[index]=1;this.mixer.aspects[index]=ratio/this.ratio;this.mixer.upload(index,canvas);
@@ -223,7 +226,10 @@ export class PlaygroundEngine{
     const d=this.decks[id];if(!d)continue;const r=d.renderer;
     if(r.gl.isContextLost()){
      if(!this.pending[id]&&this.clock>(d.recoverAt||0)){
-      d.recoverAt=this.clock+3;this.notify('notice',id,'Ripristino scena '+id+'…');void this.load(id,this.deckSnapshot(id));
+      d.recoverAt=this.clock+3;this.notify('notice',id,'Ripristino scena '+id+'…');
+      void this.load(id,{...this.deckSnapshot(id),score:this.flow.scores.get(d),resumeCameraDepth:this.flow.cameraDepth(d)}).then(ok=>{
+       if(ok)this.flow.recover(d,this.decks[id]);
+      });
      }
      continue;
     }
@@ -261,12 +267,15 @@ export class PlaygroundEngine{
     const isModulated=modulated!==d.state||Object.keys(mods).some(key=>key.startsWith('fx.'+id+'.'));
     if(isModulated||d.wasModulated)d.dirty=true;d.wasModulated=isModulated;
     if(!visible&&d.revision===d.drawRevision)continue;
+    const cameraDepth=this.flow.cameraDepth(d);
+    if(cameraDepth!==d.drawCameraDepth)d.dirty=true;
     const h=Math.min(Math.max(144,Math.round(this.config.resolution*this.scale)),Math.floor(2048/Math.max(1,d.ratio))),w=Math.round(h*d.ratio);
     if(!d.dirty&&d.canvas.width===w&&d.canvas.height===h)continue;
     const opts={preview:true,quality:'fast',liveDynamics:true,frameInterval:Math.min(deltaTime,.067),geometryBudget:this.workload};
     const renderState={...modulated,...this.overlays(id,mods)};
+    if(cameraDepth!=null)renderState.flowCameraDepth=cameraDepth;
     if(!r.prepare(renderState,d.phase,opts))continue;
-    if(r.draw(renderState,d.phase,w,h,opts)){d.lastDraw=this.clock;d.submitted=true;d.dirty=false;d.drawRevision=d.revision;}
+    if(r.draw(renderState,d.phase,w,h,opts)){d.lastDraw=this.clock;d.submitted=true;d.dirty=false;d.drawRevision=d.revision;d.drawCameraDepth=cameraDepth;}
    }
    const h=Math.round(this.config.resolution*this.scale);
    this.outputMix=mix;

@@ -65,10 +65,13 @@ try{
   m.upload(0,A);m.upload(1,B);
   const endpointA=frame(0),endpointB=frame(1),fade=frame(.5);
   const history=[],seen=new Set(),out=[],midpoints=[];
-  for(let step=0;step<12&&seen.size<ids.length;step++){
+  const media=['cavity','smoke','fibres','canopy','grains'];
+  for(let step=0;step<18&&seen.size<ids.length+media.length;step++){
    const style=planFlowMix({mood:'organic',seed:24793,step,intensity:.84,variety:.88},{history,from:{positionX:-.3,positionY:.2},to:{positionX:.35,positionY:-.3}});
-   history.push(style.id);if(seen.has(style.id))continue;
-   seen.add(style.id);
+   if(seen.size>=ids.length){style.id='passage';style.medium=media[seen.size-ids.length];}
+   const name=style.medium||style.id;
+   history.push(style.id);if(seen.has(name))continue;
+   seen.add(name);
    const aa=frame(0,style),bb=frame(1,style),nearA=frame(.0005,style),nearB=frame(.9995,style);
    const frames=[.1,.25,.5,.75,.9].map(v=>frame(v,style));
    const mid=frames[2];if(capture){frame(.5,style);preview(style.label);}
@@ -79,12 +82,12 @@ try{
    const reverse=maxDifference(frames[1],frame(.75,{...style,reverse:true}));
    m.upload(0,A);m.upload(1,B);
    const manual=maxDifference(fade,frame(.5,style,{...common,flow:{enabled:false}}));
-   out.push({style:style.id,ends:[maxDifference(aa,endpointA),maxDifference(bb,endpointB)],
+   out.push({style:name,ends:[maxDifference(aa,endpointA),maxDifference(bb,endpointB)],
     near:[distance(aa,nearA),distance(bb,nearB)],adjacent,reverse,manual,fadeDistance:distance(mid,fade),nearest,glError:g.getError()});
   }
   canvas.style.display='none';m.dispose();return out;
  },{ids:FLOW_MIX_STYLES.map(s=>s.id),capture:process.argv.includes('--capture')});
- assert.equal(results.length,FLOW_MIX_STYLES.length);
+ assert.equal(results.length,FLOW_MIX_STYLES.length+5);
  for(const r of results){
   assert.deepEqual(r.ends,[0,0],r.style+' endpoint');
   assert(r.near.every(n=>n<1),r.style+' near endpoint '+r.near);
@@ -151,5 +154,5 @@ try{
  }
  assert.deepEqual(errors,[]);
  console.table(results.map(r=>({passaggio:r.style,differenzaDissolvenza:r.fadeDistance.toFixed(2),saltoContiguo:r.adjacent.toFixed(2)})));
- console.log('PASS 8 transitions, 480 choices, both directions, exact endpoints, continuity and unchanged manual output.');
+ console.log('PASS 8 transitions, 5 macro passages, 480 choices, both directions, exact endpoints, continuity and unchanged manual output.');
 }finally{await browser.close();}

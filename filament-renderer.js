@@ -1,16 +1,16 @@
-import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=e01a82909814';
-import {linearRgb as rgb} from './material-color.js?v=e01a82909814';
-import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=e01a82909814';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=e01a82909814';
-import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=e01a82909814';
-import {BASE_FORM_GLSL} from './base-forms.js?v=e01a82909814';
-import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=e01a82909814';
-import {FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=e01a82909814';
-import {FILAMENT_DEFAULTS} from './filament-model.js?v=e01a82909814';
-import {materialCavity} from './particle-shading.js?v=e01a82909814';
-import {focusSlope} from './finishing.js?v=e01a82909814';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=e01a82909814';
-import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=e01a82909814';
+import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=bed23cf7f02d';
+import {linearRgb as rgb} from './material-color.js?v=bed23cf7f02d';
+import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=bed23cf7f02d';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=bed23cf7f02d';
+import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=bed23cf7f02d';
+import {BASE_FORM_GLSL} from './base-forms.js?v=bed23cf7f02d';
+import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=bed23cf7f02d';
+import {FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=bed23cf7f02d';
+import {FILAMENT_DEFAULTS} from './filament-model.js?v=bed23cf7f02d';
+import {materialCavity} from './particle-shading.js?v=bed23cf7f02d';
+import {focusSlope} from './finishing.js?v=bed23cf7f02d';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=bed23cf7f02d';
+import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=bed23cf7f02d';
 
 // Instanced tapered strands attached to the existing implicit surface. Geometry,
 // depth, shadows and colour share the same pass for preview and export.

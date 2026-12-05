@@ -1,14 +1,16 @@
 // Fade / DirectionalWipe adapted from gl-transitions (gre), MIT.
 // Original shaders, license and pinned provenance: vendor/gl-transitions/.
-import {Renderer} from './renderer.js?v=e01a82909814';
-import {FLOW_MIX_STYLES} from './flow-mix-style.js?v=e01a82909814';
+import {Renderer} from './renderer.js?v=bed23cf7f02d';
+import {FLOW_MIX_STYLES} from './flow-mix-style.js?v=bed23cf7f02d';
 const flowKinds=Object.fromEntries(FLOW_MIX_STYLES.map(({id},index)=>[id,index+1]));
+flowKinds.passage=9;
+const passageMedia={cavity:0,smoke:1,fibres:2,canopy:3,grains:4};
 const vertex=`#version 300 es
 precision highp float;out vec2 uv;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);uv=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
 const fragment=`#version 300 es
 precision highp float;in vec2 uv;out vec4 frag;
 uniform sampler2D sceneA,sceneB,previousA,previousB;uniform float progress,master,flash,invert,impact;uniform int kind,direction;uniform vec2 aspects,variants;
-uniform int flowKind,flowReverse;
+uniform int flowKind,flowReverse,flowMedium;
 uniform vec4 flowStyle,flowCenters;
 uniform float screenAspect;
 vec2 fit(vec2 p,float r){return (p-.5)/vec2(min(1.,r),min(1.,1./r))+.5;}
@@ -124,6 +126,35 @@ vec3 flowComposite(vec2 p){
   m=advance(front,.105,t);
   float edge=max(0.,1.-abs(m-.5)*2.);
   light=max(a,b)*edge*edge*e*.28;
+ }else if(flowKind==9){
+  // Both live lenses are already moving forward. Bring the incoming detail
+  // through an opening in the outgoing material. Neither UV map pulls back.
+  vec2 entry=mix(flowCenters.xy,flowCenters.zw,smoothstep(0.,1.,t));
+  vec2 pa=flowCenters.xy+(p-entry)/(1.+.18*t*t);
+  vec2 pb=flowCenters.zw+(p-entry)*(1.+.24*(1.-t));
+  a=outgoing(pa);b=incoming(pb);
+  vec2 delta=(p-entry)*metric;
+  float radius=length(delta)/max(.01,length(max(entry,1.-entry)*metric));
+  float fibres=noise2(delta*(5.+2.*pitch)+seed*.13);
+  float density=luma(a)-luma(b);
+  float relief=density*.08,width=.09+.03*pitch;
+  if(flowMedium==1){
+   // The next layer shows through low-density pockets before the lit banks.
+   relief+=(noise2(delta*3.4+1.6*fibres+seed*.32)-.5)*.41+density*.12;
+   width=.25;
+  }else if(flowMedium==2||flowMedium==3){
+   // Open along a strand or a branch. The stationary anisotropic texture
+   // tears lengthwise instead of introducing a second direction of travel.
+   vec2 along=vec2(dot(delta,axis),dot(delta,side));
+   vec2 weave=flowMedium==2?vec2(4.,24.):vec2(6.,12.);
+   relief+=(noise2(along*weave+fibres*.7+seed*.19)-.5)*.34+density*.12;
+   width=.14;
+  }else if(flowMedium==4){
+   // Let bright individual grains persist at the advancing edge.
+   relief+=(fibres-.5)*.19+smoothstep(.2,.8,luma(a))*.22;
+   width=.16;
+  }
+  m=advance(radius+relief*envelope,width,t);
  }else{
   // Concentric swells displace along their normals, with the wave crest
   // following the subject rather than the center of the output window.
@@ -163,7 +194,7 @@ export class PlaygroundMixer{
   const compile=(type,src)=>{const s=g.createShader(type);g.shaderSource(s,src);g.compileShader(s);if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(s));return s;};
   const v=compile(g.VERTEX_SHADER,vertex),f=compile(g.FRAGMENT_SHADER,fragment),p=this.program=g.createProgram();g.attachShader(p,v);g.attachShader(p,f);g.linkProgram(p);g.deleteShader(v);g.deleteShader(f);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));
   this.vao=g.createVertexArray();this.textures=[0,1,2,3].map(()=>{const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,1,1,0,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));return t;});
-  this.u=Object.fromEntries(['sceneA','sceneB','previousA','previousB','variants','progress','kind','direction','master','aspects','flash','invert','impact','flowKind','flowReverse','flowStyle','flowCenters','screenAspect'].map(k=>[k,g.getUniformLocation(p,k)]));this.frames=0;this.aspects=[1,1];this.textureSizes=[[1,1],[1,1],[1,1],[1,1]];this.variantMix=[1,1];
+  this.u=Object.fromEntries(['sceneA','sceneB','previousA','previousB','variants','progress','kind','direction','master','aspects','flash','invert','impact','flowKind','flowReverse','flowMedium','flowStyle','flowCenters','screenAspect'].map(k=>[k,g.getUniformLocation(p,k)]));this.frames=0;this.aspects=[1,1];this.textureSizes=[[1,1],[1,1],[1,1],[1,1]];this.variantMix=[1,1];
  }
  upload(index,canvas){
   const g=this.gl,[width,height]=this.textureSizes[index];
@@ -185,6 +216,7 @@ export class PlaygroundMixer{
   g.uniform1i(this.u.flowKind,flowKind);
   if(flowKind&&c.mix>0&&c.mix<1){
    g.uniform1i(this.u.flowReverse,style.reverse?1:0);
+   if(style.id==='passage')g.uniform1i(this.u.flowMedium,passageMedia[style.medium]??0);
    g.uniform4f(this.u.flowStyle,style.angle,style.amount,style.pitch,style.seed);
    g.uniform4f(this.u.flowCenters,style.source[0],style.source[1],style.target[0],style.target[1]);
    g.uniform1f(this.u.screenAspect,w/h);

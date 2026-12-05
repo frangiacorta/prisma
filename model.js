@@ -1,15 +1,15 @@
-import {DYNAMICS_DEFAULTS,DYNAMICS_META} from './dynamics.js?v=e01a82909814';
-import {GROWTH_DEFAULTS} from './growth-material.js?v=e01a82909814';
-import {FINISH_DEFAULTS} from './finishing.js?v=e01a82909814';
-import {hasGrainLayer} from './body-layers.js?v=e01a82909814';
-import {FIGURE_SCALE} from './base-forms.js?v=e01a82909814';
-import {BOTANICAL_META,PETAL_APPEARANCE} from './botanical-model.js?v=e01a82909814';
-import {STRUCTURE_GROUPS} from './structure-model.js?v=e01a82909814';
-import {FRACTAL_KEYS} from './fractal-form.js?v=e01a82909814';
-import {CELLULAR_SHAPE,CELLULAR_MATERIAL,CELLULAR_POSE} from './cellular-form.js?v=e01a82909814';
-import {REFERENCE_PALETTES} from './reference-palettes.js?v=e01a82909814';
-import {EXTRA_BASE,EXTRA_META,MORE_MOODS,legacyLights,newLight,MATERIAL_STYLES} from './studio-model.js?v=e01a82909814';
-import {PARTICLE_META,PARTICLE_DEFAULTS,PARTICLE_GROUPS} from './particle-model.js?v=e01a82909814';
+import {DYNAMICS_DEFAULTS,DYNAMICS_META} from './dynamics.js?v=bed23cf7f02d';
+import {GROWTH_DEFAULTS} from './growth-material.js?v=bed23cf7f02d';
+import {FINISH_DEFAULTS} from './finishing.js?v=bed23cf7f02d';
+import {hasGrainLayer} from './body-layers.js?v=bed23cf7f02d';
+import {FIGURE_SCALE} from './base-forms.js?v=bed23cf7f02d';
+import {BOTANICAL_META,PETAL_APPEARANCE} from './botanical-model.js?v=bed23cf7f02d';
+import {STRUCTURE_GROUPS} from './structure-model.js?v=bed23cf7f02d';
+import {FRACTAL_KEYS} from './fractal-form.js?v=bed23cf7f02d';
+import {CELLULAR_SHAPE,CELLULAR_MATERIAL,CELLULAR_POSE} from './cellular-form.js?v=bed23cf7f02d';
+import {REFERENCE_PALETTES} from './reference-palettes.js?v=bed23cf7f02d';
+import {EXTRA_BASE,EXTRA_META,MORE_MOODS,legacyLights,newLight,MATERIAL_STYLES} from './studio-model.js?v=bed23cf7f02d';
+import {PARTICLE_META,PARTICLE_DEFAULTS,PARTICLE_GROUPS} from './particle-model.js?v=bed23cf7f02d';
 export const BASE = {
  ...DYNAMICS_DEFAULTS,...PARTICLE_DEFAULTS,engine:'solid',keepMotionSpeed:true,motionPeriod:0,
   volume:1, stretchX:1, stretchY:1, stretchZ:1, deform:.22, asymmetry:.08, twist:.3, waves:.12, waveScale:3.5,

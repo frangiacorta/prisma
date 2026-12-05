@@ -1,6 +1,7 @@
 // The volume, its surface and its grains share the same ray for a given pixel.
 // Travel is measured from the original view to the scene's z=0 plane.
 export function activeVolumeTravel(s){
+ if(Number.isFinite(s.flowCameraDepth))return Math.min(2,Math.max(0,s.flowCameraDepth));
  return s.pVolumeContinuity>0&&s.pVolumeDensity!==0&&(s.pLiving!==4||s.pVolumeSource)?s.pVolumeDolly||0:0;
 }
 
@@ -33,6 +34,11 @@ vec2 volumeCameraNdcScale(vec3 world,vec2 size,float ortho,float travel){
  vec4 lens=volumeCameraLens(size,ortho,travel);
  float aperture=lens.w*(1.-lens.z*travel)-lens.z*world.z;
  return 1./(max(.002,aperture)*lens.xy);
+}
+vec3 volumeViewDirection(vec3 world,vec2 size,float ortho,float travel){
+ vec4 lens=volumeCameraLens(size,ortho,travel);
+ float depth=lens.w*(1.-lens.z*travel)-lens.z*world.z;
+ return normalize(vec3(-world.xy*lens.z,max(.002,depth)));
 }
 vec4 volumeCameraProject(vec3 world,vec2 size,float ortho,float travel){
  vec4 lens=volumeCameraLens(size,ortho,travel);

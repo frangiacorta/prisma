@@ -118,6 +118,7 @@
 .pg-desk .pg-xy{background:linear-gradient(90deg,transparent 49.7%,#696371 50%,transparent 50.3%),linear-gradient(transparent 49.7%,#696371 50%,transparent 50.3%),repeating-linear-gradient(90deg,#ffffff0a 0 1px,transparent 1px 12.5%),repeating-linear-gradient(#ffffff0a 0 1px,transparent 1px 12.5%),#22212b}
 .pg-desk .pg-xy span{background:var(--pg-lilac);box-shadow:0 0 0 4px #b8a6ef30}
 .pg-desk .pg-flow-panel .pg-grid{grid-template-columns:repeat(auto-fit,minmax(min(117px,100%),1fr))}
+.pg-flow-panel .pg-choice:has([data-control="flow.cameraMode"]){grid-column:1/-1}
 .pg-desk .pg-flow-panel .pg-row{margin-top:12px;padding-top:12px}
 .pg-desk .pg-variants summary{padding:7px 0}
 .pg-desk .pg-variants .pg-field{display:inline-flex;margin:5px 9px 7px 0}

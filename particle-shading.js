@@ -1,9 +1,10 @@
-import {FILM_PATTERN_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,FRACTAL_PARTICLE_PALETTE_GLSL} from './solid-renderer.js?v=e01a82909814';
-import {LOOP_PALETTE_GLSL} from './structure-model.js?v=e01a82909814';
-import {opticalGLSL} from './particle-optics.js?v=e01a82909814';
-import {FIBER_MATERIAL_GLSL} from './fiber-material.js?v=e01a82909814';
-import {NACRE_GLSL} from './cellular-form.js?v=e01a82909814';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=e01a82909814';
+import {FILM_PATTERN_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,FRACTAL_PARTICLE_PALETTE_GLSL} from './solid-renderer.js?v=bed23cf7f02d';
+import {LOOP_PALETTE_GLSL} from './structure-model.js?v=bed23cf7f02d';
+import {opticalGLSL} from './particle-optics.js?v=bed23cf7f02d';
+import {FIBER_MATERIAL_GLSL} from './fiber-material.js?v=bed23cf7f02d';
+import {NACRE_GLSL} from './cellular-form.js?v=bed23cf7f02d';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=bed23cf7f02d';
+import {volumeCameraGLSL} from './volume-camera.js?v=bed23cf7f02d';
 export const materialCavity=s=>Math.max(0,Math.min(1,(s.hollow||0)*(1-(s.wallThickness??.08))));
 
 // Directional transmission through a folded sheet, evaluated once per grain.
@@ -25,6 +26,7 @@ vec4 foldIllumination(vec3 world,vec3 normal,float weight,float crest,float face
  rayFlux=vec3(0.);incoming=vec3(0.);highlight=vec3(0.);
  if(weight<=0.||uFinish.y<=0.)return vec4(0.,0.,0.,1.);
  vec3 view=mix(normalize(vec3(0.,0.,7.5)-world),vec3(0.,0.,1.),uStudioPerspective);
+ if(uVolumeDolly>0.)view=volumeViewDirection(world,vec2(1.),uVolumeCameraProjection,uVolumeDolly);
  float signedView=dot(normal,view),edge=abs(signedView);
  float total=0.,front=0.;
  vec3 transmitted=vec3(0.),white=vec3(0.);
@@ -166,6 +168,8 @@ vec3 prismaPalette(vec3 p,vec3 original){return prismaKnotBands(p,prismaColorLay
 
 // The opacity of a hollow particle uses the visible material along the ray.
 export const prismaShadingGLSL=`
+uniform float uVolumeDolly,uVolumeCameraProjection;
+${volumeCameraGLSL}
 #ifndef PRISMA_INCIDENT_VISIBILITY
 #define PRISMA_INCIDENT_VISIBILITY(i) 1.
 #endif
@@ -278,7 +282,8 @@ vec3 coatedParticleFresnel(vec3 base,vec3 film,float amount){
 }
 vec3 shadeFiberMaterial(vec3 base,vec3 p,vec3 n,vec3 tangent,float silk,float fiberSample,float fleece,vec3 diffuseTransmittance,out vec3 firstSurface){
  float metal=uMaterial.x,rough=max(.04,uMaterial.y),gloss=uMaterial.z,irid=uMaterial.w;
- vec3 view=normalize(vec3(0.,0.,7.5)-p);if(dot(n,view)<0.)n=-n;
+ vec3 view=uVolumeDolly>0.?volumeViewDirection(p,vec2(1.),uVolumeCameraProjection,uVolumeDolly):normalize(vec3(0.,0.,7.5)-p);
+ if(dot(n,view)<0.)n=-n;
  float facing=clamp(dot(n,view),.001,1.);
  float crystal=1.-uFinish.z;
  vec3 spectrum=max(vec3(1.001),vec3(uParticleOptical.x)+uParticleOptical.z*vec3(-.095,0.,.14));

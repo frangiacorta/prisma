@@ -1,9 +1,9 @@
-import {rng} from './particle-model.js?v=e01a82909814';
-import {livingOcclusionGLSL} from './living-composition.js?v=e01a82909814';
-import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=e01a82909814';
-import {botanicalAges} from './botanical-model.js?v=e01a82909814';
-import {linearRgb} from './material-color.js?v=e01a82909814';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=e01a82909814';
+import {rng} from './particle-model.js?v=bed23cf7f02d';
+import {livingOcclusionGLSL} from './living-composition.js?v=bed23cf7f02d';
+import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=bed23cf7f02d';
+import {botanicalAges} from './botanical-model.js?v=bed23cf7f02d';
+import {linearRgb} from './material-color.js?v=bed23cf7f02d';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=bed23cf7f02d';
 
 const TAU=Math.PI*2;
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -404,7 +404,7 @@ vec3 plantCurveOffset(vec3 local){
 }
 vec3 plantField(vec3 point){return dynamicsForward(point+scenePointOffset(point));}
 vec4 plantProject(vec3 p){
- vec4 clip=project(p);if(uBotMotion.w>=0.)clip.xy=mix(p.xy*min(uResolution.x,uResolution.y)/uResolution/1.7,clip.xy,uBotMotion.w);
+ vec4 clip=project(p);if(uBotMotion.w>=0.&&uVolumeDolly<=0.)clip.xy=mix(p.xy*min(uResolution.x,uResolution.y)/uResolution/1.7,clip.xy,uBotMotion.w);
  return clip;
 }
 vec3 organPigment(float f){
@@ -676,6 +676,7 @@ void main(){
  // The calyx and anthers keep a small optical cross section when petals are clear.
  float cover=uPetals.x*uPetals.y*uPetals.y*(.09+.91*uPetalArea*uPetalOpacity);
  vec3 eye=normalize(mix(vec3(0,0,7.5)-start,vec3(0,0,7.5),uStudioPerspective));
+ if(uVolumeDolly>0.)eye=volumeViewDirection(start,uResolution,uVolumeCameraProjection,uVolumeDolly);
  vec3 towardNegative=vec3(0),towardPositive=vec3(0);
  if(uFastBloom)sampleColumns(aStart.xyz,shadowAge,towardNegative,towardPositive);
  if(cover>.001&&uFinish.y>0.){
@@ -700,13 +701,13 @@ void main(){
   float t=uv.x*clamp(visible/max(.00001,aEnd.w-aStart.w),0.,1.);
   vec3 end=positions[1];
   vPosition=mix(start,end,t);clip=plantProject(vPosition);
-  vec2 direction=(plantProject(end).xy-plantProject(start).xy)*uResolution;
+  vec2 direction=(clipNdc(plantProject(end))-clipNdc(plantProject(start)))*uResolution;
   vec2 normal=normalize(vec2(-direction.y,direction.x)+vec2(1e-8));
   float worldRadius=mix(aShape.x,aShape.y,t)*woodWidth;
   sectionOffset=normal*uv.y*worldRadius;
-  float px=.5*abs(plantProject(vPosition+vec3(worldRadius,0,0)).x-clip.x)*uResolution.x;
+  float px=.5*abs(clipNdc(plantProject(vPosition+vec3(worldRadius,0,0))).x-clipNdc(clip).x)*uResolution.x;
   float coc=.5*particleDefocus(vPosition);
-  float halfWidth=sqrt((px+.37)*(px+.37)+coc*coc+.25);clip.xy+=normal*uv.y*halfWidth*2./uResolution;
+  float halfWidth=sqrt((px+.37)*(px+.37)+coc*coc+.25);clip.xy+=normal*uv.y*halfWidth*2.*clip.w/uResolution;
   vUV=vec2(t,uv.y);vAlpha=strength*clamp(1.34*px/halfWidth,.0,1.);
   vViewNormal=vec3(normal*.7,0.7);
   float tipColor=clamp((aStart.y/2.77-.58)*.28,0.,.13);
@@ -734,7 +735,7 @@ void main(){
    float depth=uBotOrganShape.z;
    vec3 mid=start+n*(radius*.35*depth);
    vec4 centerClip=plantProject(mid);
-   float px=max(.00001,.5*uResolution.x*abs(plantProject(mid+vec3(radius,0,0)).x-centerClip.x));
+   float px=max(.00001,.5*uResolution.x*abs(clipNdc(plantProject(mid+vec3(radius,0,0))).x-clipNdc(centerClip).x));
    float represented=max(1.,-aEnd.w);
    vec2 projectedAxis=vec2(dot(camX,n),dot(camY,n));
    vec2 extent=sqrt(max(vec2(.0001),1.+(depth*depth-1.)*projectedAxis*projectedAxis));
@@ -746,7 +747,7 @@ void main(){
    area*=mix(1.,projectedArea/(extent.x*extent.y),smoothstep(.085,.36,vFilter));
    vec2 petalUV=vec2(2.*uv.x-1.,uv.y)*uPetalShape.w;
    vPosition=mid+radius*1.22*(camX*(petalUV.x*extent.x)+camY*(petalUV.y*extent.y));clip=plantProject(vPosition);
-   clip.xy+=2.44*petalUV*(footprint-px*extent)/uResolution;
+   clip.xy+=2.44*petalUV*(footprint-px*extent)*clip.w/uResolution;
    vec3 immature=mix(uPalette[0],organPigment(1.),.40+.25*aOrgan.w);
    float ripening=smoothstep(.025,.16,visible*mix(.78,1.75,vTilt))*(vKind>1.20?.18:1.);
    dye=mix(immature,organPigment(aOrgan.y),ripening)*(.78+.36*aOrgan.w);
@@ -825,6 +826,7 @@ void main(){
    filteredDye=mix(petalPigment(dye,vTilt*19.),mix(dye,uPalette[0],.78),remaining);
   }
   vec3 eye=normalize(mix(vec3(0,0,7.5)-vPosition,vec3(0,0,7.5),uStudioPerspective));
+  if(uVolumeDolly>0.)eye=volumeViewDirection(vPosition,uResolution,uVolumeCameraProjection,uVolumeDolly);
   vec3 right=normalize(cross(vec3(0,1,0),eye)),up=cross(eye,right);
   vec3 microNormal=normalize(vViewNormal+.50*eye);
   if(integrated<.999){

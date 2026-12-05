@@ -1,32 +1,32 @@
-import {bindDynamics,DYNAMICS_GLSL} from './dynamics.js?v=e01a82909814';
-import {linearRgb} from './material-color.js?v=e01a82909814';
-import {ParticleShadow,shadowProgram} from './particle-shadow.js?v=e01a82909814';
-import {ParticleVolume,particleVolumeAmount,volumeResolveGLSL} from './particle-volume.js?v=e01a82909814';
-import {activeVolumeTravel} from './volume-camera.js?v=e01a82909814';
-import {ParticleMedium,mediumAmount,mediumSource} from './particle-medium.js?v=e01a82909814';
-import {knotTurns} from './structure-model.js?v=e01a82909814';
-import {nacreStrength,CELLULAR_DEFAULTS} from './cellular-form.js?v=e01a82909814';
-import {ParticleOptics,usesCloudAbsorption} from './particle-optics.js?v=e01a82909814';
-import {shadowLight} from './particle-shadow.js?v=e01a82909814';
-import {sampleFrame,FILM_SPECTRUM,uploadFractalMaterial} from './solid-renderer.js?v=e01a82909814';
-import {PARTICLE_DEFAULTS,rng,grainDiameters,migrateGrainSizes,trailLightCompensation} from './particle-model.js?v=e01a82909814';
-import {GuideField,guideGLSL} from './particle-path-field.js?v=e01a82909814';
-import {ParticleLinks,PLACEMENT_CELL_KEYS} from './particle-links.js?v=e01a82909814';
-import {SurfaceWeb} from './surface-web.js?v=e01a82909814';
-import {surfaceDecorationActive,usesCloudFilaments,cloudFilamentsMayAppear,cloudHostOpacity} from './surface-web-model.js?v=e01a82909814';
-import {geometryUniforms} from './geometry-operators.js?v=e01a82909814';
-import {GeometryShapeProfiles} from './geometry-shape-profiles.js?v=e01a82909814';
-import {botanicalActive} from './botanical-model.js?v=e01a82909814';
-import {livingWeights,livingOcclusionGLSL,livingAttachmentGLSL} from './living-composition.js?v=e01a82909814';
-import {LayeredVeils} from './layered-veils.js?v=e01a82909814';
-import {LivingStructures} from './living-structures.js?v=e01a82909814';
-import {ParticleSurface} from './particle-surface.js?v=e01a82909814';
-import {cloudBody,grainFrame,grainPhaseRadians} from './body-layers.js?v=e01a82909814';
-import {fieldGLSL,grainSizingGLSL} from './particle-field.js?v=e01a82909814';
-import {forceBarrierGLSL,scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=e01a82909814';
-import {foldIlluminationGLSL,grainReliefGLSL,materialCavity,prismaShadingGLSL} from './particle-shading.js?v=e01a82909814';
-import {focusSlope} from './finishing.js?v=e01a82909814';
-import {fiberMaterialUniform} from './fiber-material.js?v=e01a82909814';
+import {bindDynamics,DYNAMICS_GLSL} from './dynamics.js?v=bed23cf7f02d';
+import {linearRgb} from './material-color.js?v=bed23cf7f02d';
+import {ParticleShadow,shadowProgram} from './particle-shadow.js?v=bed23cf7f02d';
+import {ParticleVolume,particleVolumeAmount,volumeResolveGLSL} from './particle-volume.js?v=bed23cf7f02d';
+import {activeVolumeTravel} from './volume-camera.js?v=bed23cf7f02d';
+import {ParticleMedium,mediumAmount,mediumSource} from './particle-medium.js?v=bed23cf7f02d';
+import {knotTurns} from './structure-model.js?v=bed23cf7f02d';
+import {nacreStrength,CELLULAR_DEFAULTS} from './cellular-form.js?v=bed23cf7f02d';
+import {ParticleOptics,usesCloudAbsorption} from './particle-optics.js?v=bed23cf7f02d';
+import {shadowLight} from './particle-shadow.js?v=bed23cf7f02d';
+import {sampleFrame,FILM_SPECTRUM,uploadFractalMaterial} from './solid-renderer.js?v=bed23cf7f02d';
+import {PARTICLE_DEFAULTS,rng,grainDiameters,migrateGrainSizes,trailLightCompensation} from './particle-model.js?v=bed23cf7f02d';
+import {GuideField,guideGLSL} from './particle-path-field.js?v=bed23cf7f02d';
+import {ParticleLinks,PLACEMENT_CELL_KEYS} from './particle-links.js?v=bed23cf7f02d';
+import {SurfaceWeb} from './surface-web.js?v=bed23cf7f02d';
+import {surfaceDecorationActive,usesCloudFilaments,cloudFilamentsMayAppear,cloudHostOpacity} from './surface-web-model.js?v=bed23cf7f02d';
+import {geometryUniforms} from './geometry-operators.js?v=bed23cf7f02d';
+import {GeometryShapeProfiles} from './geometry-shape-profiles.js?v=bed23cf7f02d';
+import {botanicalActive} from './botanical-model.js?v=bed23cf7f02d';
+import {livingWeights,livingOcclusionGLSL,livingAttachmentGLSL} from './living-composition.js?v=bed23cf7f02d';
+import {LayeredVeils} from './layered-veils.js?v=bed23cf7f02d';
+import {LivingStructures} from './living-structures.js?v=bed23cf7f02d';
+import {ParticleSurface} from './particle-surface.js?v=bed23cf7f02d';
+import {cloudBody,grainFrame,grainPhaseRadians} from './body-layers.js?v=bed23cf7f02d';
+import {fieldGLSL,grainSizingGLSL} from './particle-field.js?v=bed23cf7f02d';
+import {forceBarrierGLSL,scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=bed23cf7f02d';
+import {foldIlluminationGLSL,grainReliefGLSL,materialCavity,prismaShadingGLSL} from './particle-shading.js?v=bed23cf7f02d';
+import {focusSlope} from './finishing.js?v=bed23cf7f02d';
+import {fiberMaterialUniform} from './fiber-material.js?v=bed23cf7f02d';
 const common=`${prismaShadingGLSL}\n${fieldGLSL}
 uniform vec3 uFocus;
 float particleDefocus(vec3 p){
@@ -186,7 +186,8 @@ void main(){
  if(uGrainAnisotropy.x>0.&&vFlowNormal.w>0.&&uPoints.w>1.){
   // The projected tangent to the rolled material orients the diffuse lobe.
   // Stretch one axis and contract the other by the same factor to keep flux.
-  vec3 tangent=cross(vFlowNormal.xyz,normalize(vec3(0.,0.,7.5)-p));
+  vec3 eye=uVolumeDolly>0.?volumeViewDirection(p,uResolution,uVolumeCameraProjection,uVolumeDolly):normalize(vec3(0.,0.,7.5)-p);
+  vec3 tangent=cross(vFlowNormal.xyz,eye);
   float projected=length(tangent.xy),angleWeight=smoothstep(.08,.6,projected);
   vec2 axis=vec2(tangent.x,-tangent.y)/max(.0001,projected);
   axis=mat2(uGrainAnisotropy.y,uGrainAnisotropy.z,-uGrainAnisotropy.z,uGrainAnisotropy.y)*axis;
@@ -285,7 +286,7 @@ void main(){vec2 xy=(uPointQuad>.5?vSpriteUV:gl_PointCoord)*2.-1.;
  vec3 diffuseTransmittance=vec3(1.),crestTransmittance=vec3(1.);float path=0.,entryReflection=0.;
  float wall=vFlowNormal.w*(1.-uSphereGrain)*(1.-uMaterial.x)*(1.-uFinish.z)*uFinish.y;
  if(uGrainAbsorption.x>0.&&wall>0.){
-  vec3 view=normalize(vec3(0.,0.,7.5)-world);
+  vec3 view=uVolumeDolly>0.?volumeViewDirection(world,vec2(1.),uVolumeCameraProjection,uVolumeDolly):normalize(vec3(0.,0.,7.5)-world);
   float facing=abs(dot(vFlowNormal.xyz,view));
   float eta=max(1.,uParticleOptical.x),r0=(eta-1.)/(eta+1.);
   entryReflection=r0*r0+(1.-r0*r0)*pow(1.-facing,5.);
@@ -303,7 +304,7 @@ void main(){vec2 xy=(uPointQuad>.5?vSpriteUV:gl_PointCoord)*2.-1.;
  if(vFlowNormal.w>0.&&uSphereGrain<.5){
   // The rolled sheet presents a longer optical path at grazing incidence.
   // Gradually transfer scattered light from face-on areas to the lip.
-  vec3 view=normalize(vec3(0.,0.,7.5)-world);
+  vec3 view=uVolumeDolly>0.?volumeViewDirection(world,vec2(1.),uVolumeCameraProjection,uVolumeDolly):normalize(vec3(0.,0.,7.5)-world);
   float cosine=abs(dot(n,view));
   float rim=(1.-cosine)*(1.-cosine);
   float lightSide=vFoldLight.a;

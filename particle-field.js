@@ -1,10 +1,9 @@
-import {volumeCameraGLSL} from './volume-camera.js?v=e01a82909814';
-import {bodySampleGLSL} from './body-samples.js?v=e01a82909814';
-import {DYNAMICS_GLSL} from './dynamics.js?v=e01a82909814';
+import {bodySampleGLSL} from './body-samples.js?v=bed23cf7f02d';
+import {DYNAMICS_GLSL} from './dynamics.js?v=bed23cf7f02d';
 // Analytic periodic fields, not an accumulating particle simulation: any frame is seekable.
-import {guideGLSL} from './particle-path-field.js?v=e01a82909814';
-import {forceBarrierGLSL} from './particle-forces.js?v=e01a82909814';
-import {geometryOperatorsGLSL} from './geometry-operators.js?v=e01a82909814';
+import {guideGLSL} from './particle-path-field.js?v=bed23cf7f02d';
+import {forceBarrierGLSL} from './particle-forces.js?v=bed23cf7f02d';
+import {geometryOperatorsGLSL} from './geometry-operators.js?v=bed23cf7f02d';
 export const grainSizingGLSL=`
 uniform vec2 uNodeStyle,uLargeGrains,uGrainDistribution;
 float grainDiameter(vec4 seed,int index){
@@ -430,8 +429,6 @@ vec3 constrainedDynamics(vec3 p,vec4 r,float phase){
  return p;
 }
 vec3 position(vec4 r,float phase){return constrainedDynamics(positionUnconstrained(r,phase),r,phase);}
-uniform float uVolumeDolly,uVolumeCameraProjection;
-${volumeCameraGLSL}
 vec2 clipNdc(vec4 clip){return clip.xy/max(.002,clip.w);}
 vec4 project(vec3 p){if(uVolumeDolly>0.)return volumeCameraProject(p,uResolution,uVolumeCameraProjection,uVolumeDolly);
  float depth=max(2.,7.5-p.z);float fit=min(uResolution.x,uResolution.y);vec2 scale=mix(vec2(uResolution.y/uResolution.x,1.)*2.6/depth,vec2(fit)/uResolution*(2./3.4),uStudioPerspective);return vec4(p.xy*scale,(depth-3.)/12.,1.);}

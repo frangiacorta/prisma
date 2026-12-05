@@ -49,7 +49,14 @@ export function flowRecipe(flow){
  const rhythm=mood==='calm'?['breath','drift','unfold','sweep']:mood==='electric'?['pull','steps','surge','ripple']:['unfold','pull','ripple','breath'];
  const movement=pick(r(9)<.69?rhythm:phrases,r(10)),camera=pick(cameras,r(11));
  const distance=camera==='macro'?'close':pick(['wide','wide','medium','medium','close'],r(12));
- return {seed,mood,variety,intensity,medium,topology,structure,detail,material,lighting,movement,camera,distance,
+ let passage=null;
+ if(flow.cameraMode==='forward'||camera==='macro'){
+  if(topology==='plume'||(topology==='lobed'&&r(13)<.67))passage='smoke';
+  else if(medium==='botanical')passage='canopy';
+  else if(medium==='body')passage='cavity';
+  else passage=topology==='braid'||topology==='network'?'fibres':'grains';
+ }
+ return {seed,mood,variety,intensity,medium,topology,structure,detail,material,lighting,movement,camera,distance,passage,
   engine:medium==='body'?'solid':'particles',family:family[topology],id:[topology,structure,detail,material].join('.'),
   name:shapeNames[topology]+' · '+constructionNames[structure]+' / '+finishes[material]};
 }
