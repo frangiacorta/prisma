@@ -1,5 +1,5 @@
-import {newLight} from './studio-model.js?v=42e4c00899c7';
-import {mixSwatches as mix} from './material-color.js?v=42e4c00899c7';
+import {newLight} from './studio-model.js?v=33f427fd8a71';
+import {mixSwatches as mix} from './material-color.js?v=33f427fd8a71';
 
 // Width and length are independent. A long reflected strip describes curvature;
 // a broad front source instead reveals relief without breaking up translucent layers.
@@ -32,9 +32,9 @@ export function flowLampColors(palette){
  return [mix('#fff7ed',last,.20),mix('#f3f5ff',middle,.74),mix('#ffffff',palette[Math.min(1,palette.length-1)],.59)];
 }
 
-export function lightFlowStudy(s,id,{r,mood}){
+export function lightFlowStudy(s,id,{r,mood,lighting:rig}){
  const colors=flowLampColors(s.palette),mirror=r(-1,1)<0?-1:1;
- s.lights=rigs[lighting[id]].map(([fixture,x,y,z,power,roll],i)=>{
+ s.lights=rigs[rig??lighting[id]].map(([fixture,x,y,z,power,roll],i)=>{
   const lamp=newLight(i+1);
   return {...lamp,...fixtures[fixture],visible:false,color:colors[i],
    x:x*mirror+r(-.20,.20),y:y+r(-.15,.15),z:z+r(-.14,.14),roll:roll*mirror+r(-8,8),

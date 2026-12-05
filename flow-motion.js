@@ -1,5 +1,5 @@
-import {META} from './model.js?v=42e4c00899c7';
-import {flowRandom} from './flow-model.js?v=42e4c00899c7';
+import {META} from './model.js?v=33f427fd8a71';
+import {flowRandom} from './flow-model.js?v=33f427fd8a71';
 
 // Each phrase is a single closed envelope. Equal neighbouring heights sustain
 // a pose; different time intervals determine acceleration and release.
@@ -72,15 +72,37 @@ function pointTrack(existing,phrase,positive,negative,shift,reverse,bend){
   amplitude:Math.max(positive,negative),pace:0,pacePhase:0,hold:0};
 }
 
-export function applyFlowMotion(state,{studyId,family,seed=state.seed,mood='organic',intensity=.55,variety=.65}={}){
- const score=SCORES[studyId]||SCORES[FALLBACK[family]]||SCORES.mineral;
+function motionForGeometry(s,recipe){
+ const {medium,structure,topology,detail,material,lighting}=recipe;
+ let voice,answer;
+ if(medium==='cloud'){
+  voice=topology==='plume'?['pBreath',.19]:['pTravel',.32];
+  answer=structure==='folds'?['pReentry',.24]:['pVortex',.40];
+ }else if(medium==='botanical'){
+  voice=topology==='fan'?['botLeafBend',.32]:['botBranchBend',.28];
+  answer=s.botBloom>.01?['botFlowerSize',.32]:['botLeafGrowth',.22];
+ }else{
+  voice=({loop:['loopTwist',.48],fractal:['rotateY',28],disc:['rotateX',17],polyhedron:['rotateY',24],
+   shell:['structCurl',.25],lobed:['lobeAmount',.18]})[topology];
+  answer=({cells:s.cellMorph>.01?['cellExposure',.18]:['structWeaveCupSize',.19],
+   branches:['botBranchBend',.28],folds:['structFlowPhase',.21],ribs:['structSpiral',.22],
+   lamellae:topology==='disc'?['structRuffle',.046]:['structFold',.13]})[structure];
+  if((detail==='fibres'||detail==='spines')&&s.filLength>.01&&recipe.seed%3===0)answer=['filBend',.29];
+ }
+ return {voice,answer,surface:material==='pearl'?['iridescence',.21]:
+  ['metal','glass','lacquer'].includes(material)?['roughness',.13]:['gradientOffset',.20],
+  light:['gauze','haze'].includes(lighting)?'through':['cut','facets'].includes(lighting)?'cross':lighting==='rake'?'sweep':'rim'};
+}
+
+export function applyFlowMotion(state,{studyId,family,recipe,seed=state.seed,mood='organic',intensity=.55,variety=.65}={}){
+ const score=recipe?motionForGeometry(state,recipe):SCORES[studyId]||SCORES[FALLBACK[family]]||SCORES.mineral;
  const random=k=>flowRandom(seed,k+140),energy=limit(intensity,0,1);
  const drive=(mood==='calm'?.71:mood==='electric'?1.09:.94)*(.46+.74*energy)*(.86+.26*random(1));
  const reverse=variety>.28&&random(2)>.65,lag=.075+random(3)*.10,drift=(random(4)-.5)*.24;
  const phraseIndex=Math.min(2,Math.floor(random(5)*(1.25+1.75*variety)));
- let phrase=score.phrases[phraseIndex];
- if(mood==='electric'&&random(6)<.37)phrase=random(7)<.5?'steps':'surge';
- if(mood==='calm'&&random(6)<.50)phrase=random(7)<.5?'breath':'drift';
+ let phrase=recipe?.movement??score.phrases[phraseIndex];
+ if(!recipe&&mood==='electric'&&random(6)<.37)phrase=random(7)<.5?'steps':'surge';
+ if(!recipe&&mood==='calm'&&random(6)<.50)phrase=random(7)<.5?'breath':'drift';
  const echo=phrase==='steps'?'sweep':phrase==='pull'?'ripple':phrase==='unfold'?'breath':'pull';
  state.duration=Number(((mood==='electric'?10:mood==='calm'?19:14)*(.82+.41*random(8))).toFixed(2));
  state.motionPeriod=state.duration;
@@ -99,11 +121,11 @@ export function applyFlowMotion(state,{studyId,family,seed=state.seed,mood='orga
  play(alternate?.[1]||score.answer,echo,lag);
  play(score.surface,'sweep',-lag);
 
- let camera=score.camera[+(random(9)<.19+.57*variety)];
+ let camera=recipe?.camera??score.camera[+(random(9)<.19+.57*variety)];
  // Track along long structures so light and silhouette travel at different speeds.
  // Other takes retain a fixed frame, particularly when the subject already fills it.
- const tracking=TRACKING_SHOTS[studyId];
- if(tracking&&random(12)<.38+.28*variety)camera='track';
+ const tracking=recipe?[.19+.14*random(9),4+6*random(12)]:TRACKING_SHOTS[studyId];
+ if(!recipe&&tracking&&random(12)<.38+.28*variety)camera='track';
  if(camera==='arc'){play(['rotateY',23],'sweep',lag*1.6);play(['positionX',.12],'drift',0);}
  else if(camera==='rise'||camera==='fall'){
   play(['positionY',.18],'sweep',camera==='rise'?0:.48);play(['rotateZ',8],'drift',lag*1.75);

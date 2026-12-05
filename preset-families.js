@@ -1,4 +1,4 @@
-import {botanicalActive,botanicalMotion} from './botanical-model.js?v=42e4c00899c7';
+import {botanicalActive,botanicalMotion} from './botanical-model.js?v=33f427fd8a71';
 
 export const PRESET_FAMILIES=[['volume','Volumi'],['ring','Anelli e percorsi'],['fibres','Fili e reticoli'],['layers','Superfici e strati'],['branches','Appendici']];
 export function presetFamily(s={}){

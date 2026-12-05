@@ -53,9 +53,9 @@ try{
  await page.goto(origin);
  if(process.argv.includes('--crystal-parity')){
   const result=await page.evaluate(async()=>{
-   const [{flowScene},{normalizeFlow},{Renderer},{implicitSurfaceSource}]=await Promise.all(
-    ['./playground-flow.js','./flow-model.js','./renderer.js','./solid-renderer.js'].map(file=>import(file)));
-   const state=flowScene({...normalizeFlow({seed:417,mood:'organic',colors:'auto',speed:2.7,variety:.88,intensity:.65}),step:11}).state;
+   const [{applyFlowStudy},{newCreation},{Renderer},{implicitSurfaceSource}]=await Promise.all(
+    ['./flow-studies.js','./creative-model.js','./renderer.js','./solid-renderer.js'].map(file=>import(file)));
+   const state=applyFlowStudy(newCreation(),'mineral',{seed:1660,variety:.88,intensity:.65});
    const control=structuredClone(state);
    // A registered zero-offset track retains the full material program, with
    // exactly the same sampled values as the specialised one.

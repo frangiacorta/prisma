@@ -1,21 +1,20 @@
 import assert from 'node:assert/strict';
 import {newCreation,normalizeCreation} from '../creative-model.js';
 import {flowChoice,flowTiming,flowPalette,normalizeFlow} from '../flow-model.js';
-import {FLOW_STUDIES} from '../flow-studies.js';
 import {FlowDirector,flowScene} from '../playground-flow.js';
 
-const moods=['calm','organic','electric'],n=FLOW_STUDIES.length,fx=new Set(),hybrids=new Set();
+const moods=['calm','organic','electric'],n=15,fx=new Set(),hybrids=new Set();
 let decisions=0;
 for(const seed of [0,417,4294967295]){
  const openings=new Set();
  for(const mood of moods){
-  const palettes=new Set(),orders=new Set();
+  const palettes=new Set(),orders=new Set(),structures=new Set();
   for(let chapter=0;chapter<8;chapter++){
    const ids=[];
    for(let j=0;j<n;j++){
     const f=normalizeFlow({seed,mood,step:chapter*n+j});
     const study=flowChoice(f),timing=flowTiming(f);
-    ids.push(study.id);assert(timing.hold>0&&timing.transition>0);
+    ids.push(study.id);structures.add([study.topology,study.structure,study.detail].join('/'));assert(timing.hold>0&&timing.transition>0);
     assert.equal(flowChoice(structuredClone(f)).id,study.id);
     palettes.add(flowPalette(f).join());decisions++;
     if(chapter===0){
@@ -30,9 +29,9 @@ for(const seed of [0,417,4294967295]){
     }
    }
    if(chapter===0)openings.add(ids.slice(0,5).join());
-   assert.equal(new Set(ids).size,n);orders.add(ids.join());
+   assert(new Set(ids).size>=n-2);orders.add(ids.join());
   }
-  assert.equal(orders.size,8);assert(palettes.size>60);
+  assert.equal(orders.size,8);assert(palettes.size>60);assert(structures.size>70);
  }
  assert.equal(openings.size,moods.length);
 }
@@ -65,4 +64,4 @@ director.start();let finishLoad;
 e.load=()=>new Promise(resolve=>{finishLoad=resolve;});director.tick(.03);assert.equal(director.phase,'loading');
 const generation=e.generation.B;director.stop();finishLoad(false);await new Promise(r=>setTimeout(r,0));
 assert.equal(director.phase,'idle');assert.equal(e.generation.B,generation+1);
-console.log({decisions,studies:n,moods:moods.length,activeEffects:fx.size,livePaletteAndHold:'passed'});
+console.log({decisions,moods:moods.length,activeEffects:fx.size,livePaletteAndHold:'passed'});

@@ -1,4 +1,4 @@
-import {FINISH_FILTERS} from './finishing.js?v=42e4c00899c7';
+import {FINISH_FILTERS} from './finishing.js?v=33f427fd8a71';
 
 // Prefer treatments that follow the structure of the incoming image.
 const treatments={
@@ -10,7 +10,10 @@ const treatments={
 };
 export function scoreFlowEffect(state,study,flow,random){
  const {intensity, mood, variety}=flow, mono=flow.colors==='mono';
- const choices=[...(treatments[study.id]||['clean','glass','edge'])];
+ const choices=study.material?['clean',...(study.medium==='cloud'?['feedback','warp']:['edge','glass']),
+  ...(['ribs','lamellae'].includes(study.structure)?['scan','mosaic']:['rgb','warp']),
+  ...(['phosphor','metal'].includes(study.material)?['glyph','glitch']:['feedback','clean'])]:
+  [...(treatments[study.id]||['clean','glass','edge'])];
  if(mood==='electric'&&variety>.48)choices.push('glitch','glyph');
  if(mood==='calm')choices.push('clean','clean');
  let id=choices[Math.floor(random(101)*choices.length)];

@@ -58,8 +58,8 @@ try{
  if(checkGrains){
   const {flowScene,FlowDirector}=await import('../playground-flow.js'),{normalizeFlow,flowChoice}=await import('../flow-model.js');
   scenes=[];
-  for(const name of ['knot','plates']){
-   const step=Array.from({length:FLOW_STUDIES.length},(_,i)=>i).find(i=>flowChoice(normalizeFlow({step:i})).id===name);
+  for(const name of ['loop','disc']){
+   const step=Array.from({length:250},(_,i)=>i).find(i=>flowChoice(normalizeFlow({step:i})).topology===name);
    assert(Number.isInteger(step));
    const auto=normalizeFlow({step}),source=flowScene(auto);
    const automaticDeck=structuredClone(source),automaticEngine={config:{mix:0,flow:auto},decks:{A:automaticDeck}};
@@ -112,7 +112,7 @@ try{
   assert.equal(metrics.gl,0);
   if(!id.endsWith('-background'))assert(metrics.peak>60&&metrics.contrast>4&&metrics.lit>.002,id+' invisible');
  }
- if(checkGrains)for(const family of ['knot','plates']){
+ if(checkGrains)for(const family of ['loop','disc']){
   const result=await page.evaluate(name=>{
    const frame=level=>window.grainSamples[name+'-'+level],area=frame('background').length/4;
    function changed(first,second){

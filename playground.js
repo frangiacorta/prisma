@@ -1,26 +1,26 @@
-import {FIBER_TARGETS} from './control-vocabulary.js?v=42e4c00899c7';
-import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=42e4c00899c7';
-import {openPCHandoff} from './assistant-handoff.js?v=42e4c00899c7';
-import {PlaygroundDirector} from './playground-director.js?v=42e4c00899c7';
-import {FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,flowTiming,flowPalette} from './flow-model.js?v=42e4c00899c7';
-import {familyName,presetFamily} from './preset-families.js?v=42e4c00899c7';
-import {REFERENCE_FAMILIES,REFERENCE_PRESETS} from './reference-presets.js?v=42e4c00899c7';
-import {bindDesktopMenu} from './desktop-menu.js?v=42e4c00899c7';
-import {parameterEditor} from './playground-values.js?v=42e4c00899c7';
-import {closeLivingSkin} from './living-panel.js?v=42e4c00899c7';
-import {PlaygroundEngine} from './playground-engine.js?v=42e4c00899c7';
-import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=42e4c00899c7';
-import {PlaygroundInputs} from './playground-inputs.js?v=42e4c00899c7';
-import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=42e4c00899c7';
-import {drawMappingDialog} from './playground-mapping-view.js?v=42e4c00899c7';
-import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=42e4c00899c7';
-import {particleCreation} from './particle-model.js?v=42e4c00899c7';
-import {readPreset} from './preset-files.js?v=42e4c00899c7';
-import {controlHelp,controlCondition} from './control-help.js?v=42e4c00899c7';
-import {MUTATIONS} from './playground-performance.js?v=42e4c00899c7';
-import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=42e4c00899c7';
-import {FINISH_ORDER} from './finishing.js?v=42e4c00899c7';
-import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=42e4c00899c7';
+import {FIBER_TARGETS} from './control-vocabulary.js?v=33f427fd8a71';
+import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=33f427fd8a71';
+import {openPCHandoff} from './assistant-handoff.js?v=33f427fd8a71';
+import {PlaygroundDirector} from './playground-director.js?v=33f427fd8a71';
+import {FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,flowTiming,flowPalette} from './flow-model.js?v=33f427fd8a71';
+import {familyName,presetFamily} from './preset-families.js?v=33f427fd8a71';
+import {REFERENCE_FAMILIES,REFERENCE_PRESETS} from './reference-presets.js?v=33f427fd8a71';
+import {bindDesktopMenu} from './desktop-menu.js?v=33f427fd8a71';
+import {parameterEditor} from './playground-values.js?v=33f427fd8a71';
+import {closeLivingSkin} from './living-panel.js?v=33f427fd8a71';
+import {PlaygroundEngine} from './playground-engine.js?v=33f427fd8a71';
+import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=33f427fd8a71';
+import {PlaygroundInputs} from './playground-inputs.js?v=33f427fd8a71';
+import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=33f427fd8a71';
+import {drawMappingDialog} from './playground-mapping-view.js?v=33f427fd8a71';
+import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=33f427fd8a71';
+import {particleCreation} from './particle-model.js?v=33f427fd8a71';
+import {readPreset} from './preset-files.js?v=33f427fd8a71';
+import {controlHelp,controlCondition} from './control-help.js?v=33f427fd8a71';
+import {MUTATIONS} from './playground-performance.js?v=33f427fd8a71';
+import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=33f427fd8a71';
+import {FINISH_ORDER} from './finishing.js?v=33f427fd8a71';
+import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=33f427fd8a71';
 
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const button=(text,fn,cls='outline')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b;};
@@ -259,14 +259,14 @@ export function mountPlayground(api){
   }
  }
  function renderFlow(){
-  flowPanel.replaceChildren(el('h2','','Sequenza Flow'));const f=config.flow;
+  flowPanel.replaceChildren(el('h2','','Flow generativo'));const f=config.flow;
   const choices=el('div','pg-grid');for(const [key,name,list]of [['mood','Mood',FLOW_MOODS],['colors','Palette',FLOW_COLORS]]){const s=select(list,f[key],v=>{f[key]=v;changed();});s.dataset.control='flow.'+key;controlNodes.set('flow.'+key,{select:s});const box=el('div','pg-choice');box.append(field(name,s),learnButton('flow.'+key));choices.append(box);}flowPanel.append(choices);
-  const variants=el('details','pg-variants'),seed=numeric(f.seed,0,4294967295,1,value=>{f.seed=value;f.step=0;changed();});variants.append(el('summary','','Varianti della sequenza'),field('Variante',seed),button('Nuova sequenza',()=>{f.seed=crypto.getRandomValues(new Uint32Array(1))[0];f.step=0;seed.value=f.seed;engine.flow.next();changed();}));
+  const variants=el('details','pg-variants'),seed=numeric(f.seed,0,4294967295,1,value=>{f.seed=value;f.step=0;changed();});variants.append(el('summary','','Varianti della sequenza'),field('Seme',seed),button('Nuova sequenza',()=>{f.seed=crypto.getRandomValues(new Uint32Array(1))[0];f.step=0;seed.value=f.seed;engine.flow.next();changed();}));
   const colors=el('div','pg-flow-colors');choices.lastElementChild.append(colors);syncFlowSwatches(colors);
   flowPanel.append(slider('Velocità dei cambi','flow.speed',.25,3,.05,v=>.25+v*2.75,v=>(v-.25)/2.75),slider('Intensità','flow.intensity'),slider('Varietà','flow.variety'));
   const live=el('div','pg-flow-transport'),actions=el('div','pg-row'),pause=button('',()=>{f.paused=!f.paused;if(!f.paused&&engine.flow.phase==='error')engine.flow.next();changed();});
   pause.dataset.flowPause='';flowPause=pause;pause.append(el('span','pg-flow-pause-label','Mantieni scena'));
-  const pauseGroup=el('span','pg-action');pauseGroup.append(pause,learnButton('flow.paused'));actions.append(pauseGroup,actionButton('Prossima scena','flow.next'));
+  const pauseGroup=el('span','pg-action');pauseGroup.append(pause,learnButton('flow.paused'));actions.append(pauseGroup,actionButton('Genera prossima scena','flow.next'));
   flowReadout=el('p','pg-flow-status');flowReadout.setAttribute('role','status');live.append(flowReadout,actions);flowPanel.append(live,flowScore.node,variants);desk.dock('flow',live);
   const auto=el('input');auto.type='checkbox';auto.checked=f.grainMix==null;auto.onchange=()=>{f.grainMix=auto.checked?null:.5;changed();};
   variants.append(field('Distribuzione automatica',auto),slider('Granelli nella prossima scena (%)','flow.grainMix',0,100,1,v=>100*v,v=>v/100));

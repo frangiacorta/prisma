@@ -1,8 +1,8 @@
-import {FILAMENT_TRACKS} from './filament-model.js?v=42e4c00899c7';
-import {WEAVE_TRACKS} from './structure-model.js?v=42e4c00899c7';
-import {GROUPS,META} from './model.js?v=42e4c00899c7';
-import {TRACK_META} from './studio-model.js?v=42e4c00899c7';
-import {BOTANICAL_META} from './botanical-model.js?v=42e4c00899c7';
+import {FILAMENT_TRACKS} from './filament-model.js?v=33f427fd8a71';
+import {WEAVE_TRACKS} from './structure-model.js?v=33f427fd8a71';
+import {GROUPS,META} from './model.js?v=33f427fd8a71';
+import {TRACK_META} from './studio-model.js?v=33f427fd8a71';
+import {BOTANICAL_META} from './botanical-model.js?v=33f427fd8a71';
 
 export const AUDIO_BANDS = {all:'Volume',low:'Bassi',mid:'Medi',high:'Alti',peak:'Picchi',onset:'Impulsi',brightness:'Brillantezza',texture:'Rumorosità',beat:'Ritmo'};
 export const AUDIO_META = {

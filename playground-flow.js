@@ -1,27 +1,34 @@
-import {newCreation} from './creative-model.js?v=42e4c00899c7';
-import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix,sceneSeed} from './flow-model.js?v=42e4c00899c7';
-import {applyFlowStudy} from './flow-studies.js?v=42e4c00899c7';
-import {flowLampColors} from './flow-lighting.js?v=42e4c00899c7';
-import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=42e4c00899c7';
-import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=42e4c00899c7';
-import {planFlowMix} from './flow-mix-style.js?v=42e4c00899c7';
+import {newCreation} from './creative-model.js?v=33f427fd8a71';
+import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=33f427fd8a71';
+import {composeFlowGeometry} from './flow-geometry.js?v=33f427fd8a71';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=33f427fd8a71';
+import {composeFlowLook} from './flow-look.js?v=33f427fd8a71';
+import {flowLampColors} from './flow-lighting.js?v=33f427fd8a71';
+import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=33f427fd8a71';
+import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=33f427fd8a71';
+import {planFlowMix} from './flow-mix-style.js?v=33f427fd8a71';
 
 // A uniform ink ground keeps the same horizon at both rendering endpoints.
 const grainGround=palette=>flowColorMix('#070a11',palette[0],.19);
 
 export function flowScene(flow,ratio=16/9){
- const study=flowChoice(flow),seed=sceneSeed(flow),random=offset=>flowRandom(seed,offset);
+ const study=flowChoice(flow),seed=study.seed,random=offset=>flowRandom(seed,offset);
  const autoPalette=flowPalette({...flow,colors:'auto'}),chosen=flowPalette(flow);
  const palette=chosen.length?chosen:autoPalette;
  const s=newCreation();
- const options={...flow,studyId:study.id,family:study.family,seed,palette};
- applyFlowStudy(s,study.id,options);
+ const cloud=study.medium!=='body';
+ Object.assign(s,{seed,engine:study.engine,sceneGrains:cloud?1:0,grainSource:cloud?'cloud':'body',grainDispersal:cloud?1:0,
+  palette:[...palette],pCount:0,pLargeCount:0,pLinks:0,pTrailCount:0,pTrailLength:0,pTrailOpacity:0,
+  pOpacity:0,pLife:.08,pTravel:.25,pAttract:0,pMagnet:0,pRepel:0,pTentacle:0,pRandom:.06,pJitter:.01});
+ if(study.medium==='cloud')composeFlowCloud(s,study);
+ else composeFlowGeometry(s,study);
+ composeFlowLook(s,study,palette);
  const grading={saturation:s.saturation,photoAll:s.photoAll};
  if(flow.colors==='mono'){s.photoAll=true;s.saturation=0;}
- applyFlowMotion(s,options);
+ applyFlowMotion(s,{...study,recipe:study});
  const effect=scoreFlowEffect(s,study,flow,random);
  const locked=Number.isFinite(flow.grainMix);
- const granular=['mineral','knot','plates','petals'].includes(study.id)&&flow.variety>.3&&random(117)>.85-flow.variety*.15;
+ const granular=study.medium==='body'&&flow.variety>.3&&random(117)>.85-flow.variety*.15;
  const fixedGround=locked&&study.engine==='solid';
  if(locked){
   s.sceneGrains=flow.grainMix;
@@ -40,10 +47,10 @@ export function flowScene(flow,ratio=16/9){
  }
  if(locked&&s.motions.sceneGrains)s.motions.sceneGrains.enabled=false;
  return {name:'Flow · '+study.name,state:s,ratio,phase:random(19)*Math.PI*2,playing:true,
-  score:{autoPalette,effect,grading,fixedGround,intensity:flow.intensity}};
+  score:{recipe:study,autoPalette,effect,grading,fixedGround,intensity:flow.intensity}};
 }
 
-const scenePlan=f=>[flowChoice(f).id,f.seed,f.step,f.grainMix,f.mood].join('/');
+const scenePlan=f=>[f.seed,f.step,f.grainMix,f.mood,f.variety].join('/');
 
 function currentTints(s){
  return {background:s.background,background2:s.background2,lamps:s.lights?.map(l=>l.color)||[],
