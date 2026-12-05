@@ -99,4 +99,16 @@ for(const grains of [0,.5,1]){
   near(routedScene(body,phase).gloss,routeResponse((y+180)/360,mapped.curve,.25,.75,-.5));
  }
 }
-console.log('Routing di scena verificato · '+paths.length+' percorsi nella creazione iniziale.');
+const echo=newCreation();
+Object.assign(echo,{gloss:0,metal:0,rotateY:0,duration:6,speed:1.5,keepMotionSpeed:false,
+ parameterRoutes:[{...route('rotateY','gloss'),delayMs:250},{...route('gloss','metal'),delayMs:500}]});
+echo.motions.rotateY={...echo.motions.rotateY,clock:'loop',enabled:true,mode:'wave',amplitude:120,cycles:1};
+const signal=(s,time,delay)=>(sampleFrame(s,animationPhase(s,time-delay/1000*2*Math.PI*s.speed/s.duration)).rotateY+180)/360;
+for(const p of [2.4,0,Math.PI*2,.1,2.4]){
+ const frame=routedScene(echo,p);
+ near(frame.gloss,signal(echo,p,250));near(frame.metal,signal(echo,p,750));
+}
+echo.parameterRoutes[0].delayMs=75;
+near(routedScene(echo,.2).metal,signal(echo,.2,575));
+assert.deepEqual(normalizeCreation(JSON.parse(JSON.stringify(echo))).parameterRoutes,echo.parameterRoutes);
+console.log('Routing di scena verificato · '+paths.length+' percorsi, ritardi in cascata e ricerca arbitraria nel loop.');

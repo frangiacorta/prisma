@@ -1,11 +1,11 @@
-import {GROUPS,META} from './model.js?v=feeee426f5cf';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=feeee426f5cf';
-import {LIGHT_META,lightLabel,syncMaterialControl} from './studio-model.js?v=feeee426f5cf';
-import {FORCE_META} from './particle-forces.js?v=feeee426f5cf';
-import {PATH_META} from './particle-paths.js?v=feeee426f5cf';
-import {cloudBody,grainMix} from './body-layers.js?v=feeee426f5cf';
-import {parameterUnits} from './parameter-units.js?v=feeee426f5cf';
-import {smoothUnit} from './animation-clock.js?v=feeee426f5cf';
+import {GROUPS,META} from './model.js?v=bef24080a737';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=bef24080a737';
+import {LIGHT_META,lightLabel,syncMaterialControl} from './studio-model.js?v=bef24080a737';
+import {FORCE_META} from './particle-forces.js?v=bef24080a737';
+import {PATH_META} from './particle-paths.js?v=bef24080a737';
+import {cloudBody,grainMix} from './body-layers.js?v=bef24080a737';
+import {parameterUnits} from './parameter-units.js?v=bef24080a737';
+import {smoothUnit} from './animation-clock.js?v=bef24080a737';
 
 export const MAX_ROUTES=64;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
@@ -106,6 +106,7 @@ export function normalizeRoutes(raw){
   if(!row||routeProblem(rows,row))continue;
   const clean={source:row.source,target:row.target,depth:Number.isFinite(row.depth)?clamp(row.depth,-1,1):.5,enabled:row.enabled!==false};
   if(row.curve!=='linear'&&curves.has(row.curve))clean.curve=row.curve;
+  if(Number.isFinite(row.delayMs)&&row.delayMs>0)clean.delayMs=clamp(Math.round(row.delayMs),0,4000);
   for(const [key,fallback,min] of [['inputStart',0,0],['inputEnd',1,0],['bend',0,-1]]){
    if(Number.isFinite(row[key])){
     const value=clamp(row[key],min,1);
@@ -117,13 +118,13 @@ export function normalizeRoutes(raw){
  return rows;
 }
 
-const plans=new WeakMap(),routeKeys=['source','target','enabled','depth','curve','inputStart','inputEnd','bend'];
+const plans=new WeakMap(),routeKeys=['source','target','enabled','depth','curve','inputStart','inputEnd','bend','delayMs'];
 function routePlan(routes){
  const saved=plans.get(routes);
  if(saved&&saved.keys.length===routes.length&&saved.keys.every((key,i)=>{
   const row=routes[i];
   return routeKeys.every(name=>key[name]===row?.[name]);
- }))return saved.sorted;
+ }))return saved.plan;
  const inputs=new Map();
  for(const row of normalizeRoutes(routes)){
   if(!row.enabled||row.depth===0)continue;
@@ -141,8 +142,9 @@ function routePlan(routes){
  }
  for(const key of inputs.keys())visit(key);
  const keys=routes.slice(0,MAX_ROUTES).map(row=>({...row}));
- plans.set(routes,{sorted,keys});
- return sorted;
+ const plan={sorted,inputs};
+ plans.set(routes,{plan,keys});
+ return plan;
 }
 
 function read(state,entry){
@@ -164,21 +166,34 @@ export function sceneSignal(state,path){
 // all see the same inputs and cannot sample a target's automation twice.
 export function applyParameterRoutes(state,sample=()=>state){
  if(!Array.isArray(state.parameterRoutes)||!state.parameterRoutes.length)return state;
- const plan=routePlan(state.parameterRoutes);
+ const {sorted:plan,inputs}=routePlan(state.parameterRoutes);
  if(!plan.length)return state;
- const frame=sample(),values=new Map();
- for(const {target,edges} of plan){
-  const base=read(frame,target);
-  if(!Number.isFinite(base))continue;
+ const frame=sample(0),values=new Map(),frames=new Map([[0,frame]]),samples=new Map();
+ // Sample the automation at its past timestamp, including upstream links.
+ // Scrubbing and export can start on any frame without replaying the scene.
+ function at(target,lag){
+  if(!samples.has(lag))samples.set(lag,new Map());
+  const cached=samples.get(lag);
+  if(cached.has(target.path))return cached.get(target.path);
+  if(!frames.has(lag))frames.set(lag,sample(lag));
+  const base=read(frames.get(lag),target);
+  if(!Number.isFinite(base))return base;
   let delta=0;
-  for(const {source,depth,curve,inputStart,inputEnd,bend} of edges){
-   const value=values.get(source.path)??read(frame,source);
+  for(const {source,depth,curve,inputStart,inputEnd,bend,delayMs=0} of inputs.get(target.path)||[]){
+   const value=at(source,lag+delayMs);
    if(Number.isFinite(value))delta+=routeResponse((value-source.min)/(source.max-source.min),curve,inputStart,inputEnd,bend)*depth;
   }
-  if(!delta)continue;
-  const raw=clamp(base+delta*(target.max-target.min),target.min,target.max);
-  const next=target.step>=1?clamp(target.min+Math.round((raw-target.min)/target.step)*target.step,target.min,target.max):raw;
-  if(next!==base)values.set(target.path,next);
+  let next=base;
+  if(delta){
+   next=clamp(base+delta*(target.max-target.min),target.min,target.max);
+   if(target.step>=1)next=clamp(target.min+Math.round((next-target.min)/target.step)*target.step,target.min,target.max);
+  }
+  cached.set(target.path,next);
+  return next;
+ }
+ for(const {target} of plan){
+  const next=at(target,0);
+  if(Number.isFinite(next)&&next!==read(frame,target))values.set(target.path,next);
  }
  if(!values.size)return state;
  const result={...state,parameterRoutes:[]};

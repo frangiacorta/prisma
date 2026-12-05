@@ -1,15 +1,16 @@
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=feeee426f5cf';
-import {prismaPaletteGLSL} from './particle-shading.js?v=feeee426f5cf';
-import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=feeee426f5cf';
-import {hasMotionPoints} from './motion-keyframes.js?v=feeee426f5cf';
-import {grainDensityFieldGLSL} from './particle-surface.js?v=feeee426f5cf';
-import {cloudBody} from './body-layers.js?v=feeee426f5cf';
-import {LIGHT_RANGE_GLSL} from './surface-light.js?v=feeee426f5cf';
-import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=feeee426f5cf';
-import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=feeee426f5cf';
-import {volumeRollGLSL} from './volume-roll.js?v=feeee426f5cf';
-import {bindDeformationStack,deformationRows} from './deformation-stack.js?v=feeee426f5cf';
-import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=feeee426f5cf';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=bef24080a737';
+import {prismaPaletteGLSL} from './particle-shading.js?v=bef24080a737';
+import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=bef24080a737';
+import {hasMotionPoints} from './motion-keyframes.js?v=bef24080a737';
+import {grainDensityFieldGLSL} from './particle-surface.js?v=bef24080a737';
+import {cloudBody} from './body-layers.js?v=bef24080a737';
+import {LIGHT_RANGE_GLSL} from './surface-light.js?v=bef24080a737';
+import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=bef24080a737';
+import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=bef24080a737';
+import {volumeRollGLSL} from './volume-roll.js?v=bef24080a737';
+import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=bef24080a737';
+import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=bef24080a737';
+import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=bef24080a737';
 
 const header=`#version 300 es
 precision highp float;
@@ -301,7 +302,7 @@ void main(){
  if(uFogPleat>0.)color=mix(color,pleated,uFogPleat);
 }`;
 
-const march=header+bounds+prismaPaletteGLSL+simplex3DGLSL+ringField+FLOW_WARP_GLSL+`
+const march=header+bounds+prismaPaletteGLSL+simplex3DGLSL+ringField+FLOW_WARP_GLSL+spatialFieldGLSL+`
 in vec2 uv;
 uniform sampler2D uDensity,uSurfaceDepth;
 uniform int uSteps,uLightCount;
@@ -309,6 +310,11 @@ uniform vec2 uOutputSize;
 uniform vec3 uObjectPosition,uObjectTurn,uObjectScale;
 uniform float uFogWarpExcursion;
 uniform bool uFogGrains;
+uniform vec4 uMediumFieldFrame;
+uniform vec3 uMediumFieldAngles;
+mat3 mediumFieldBasis;
+vec3 mediumFieldOrigin;
+float mediumFieldMask(vec3 p){return spatialFieldValue(mediumFieldBasis*(p-mediumFieldOrigin));}
 mat3 fogWorldToLocal,fogLocalToWorld;
 vec3 fogWarpPadding;
 vec3 fogMaterialPoint(vec3 p){
@@ -354,6 +360,7 @@ float grainCoverage(vec3 p,vec2 fold,float segment){
 vec4 tileField(vec3 p){
  // Grain density is deposited at already deformed positions. Other
  // sources retain their original density atlas across animated frames.
+ vec3 fieldPoint=p;
  if(!uFogGrains)p=fogMaterialPoint(p);
  vec3 outside=max(uFogMin-p,p-uFogMax);
  if(max(outside.x,max(outside.y,outside.z))>0.)return vec4(0.,.5,.5,0.);
@@ -362,8 +369,12 @@ vec4 tileField(vec3 p){
  vec2 offset=q.xy+1.5;
  vec2 a=vec2(mod(z,uFogAtlas.y),floor(z/uFogAtlas.y));
  vec2 b=vec2(mod(next,uFogAtlas.y),floor(next/uFogAtlas.y));
- return mix(texture(uDensity,(a*(uFogAtlas.x+2.)+offset)/uFogAtlas.zw),
+ vec4 bank=mix(texture(uDensity,(a*(uFogAtlas.x+2.)+offset)/uFogAtlas.zw),
   texture(uDensity,(b*(uFogAtlas.x+2.)+offset)/uFogAtlas.zw),fract(q.z));
+ // Camera, shadow and normal probes see the same extinction. Green and blue
+ // store signed distances to strand centres and must keep their zero crossings.
+ if(uSpatialAmounts.z!=0.)bank.ra*=spatialFieldScale(mediumFieldMask(fieldPoint),uSpatialAmounts.z);
+ return bank;
 }
 float erfApprox(float value){
  float x=abs(value),t=1./(1.+.3275911*x);
@@ -435,6 +446,21 @@ float lightThrough(vec3 p,vec3 toLight,float emitterDistance,float smoke){
 }
 void main(){
  vec2 screen=uv*2.-1.;
+ if(uSpatialAmounts.z!=0.||uSpatialAmounts.w!=0.){
+  if(uFogGrains){
+   // The grain atlas is in world space. Build the inverse pose once per ray.
+   vec3 angles=uMediumFieldAngles;float size=uMediumFieldFrame.x;bool cloud=uMediumFieldFrame.w>.5;
+   mediumFieldOrigin=vec3(uMediumFieldFrame.yz,0.);
+   mediumFieldBasis=mat3(spatialFieldLocalFromWorld(vec3(1.,0.,0.),angles,vec3(0.),size,cloud),
+    spatialFieldLocalFromWorld(vec3(0.,1.,0.),angles,vec3(0.),size,cloud),
+    spatialFieldLocalFromWorld(vec3(0.,0.,1.),angles,vec3(0.),size,cloud));
+  }else{
+   // Body and procedural cloud atlases already have their pose and stretch removed.
+   mediumFieldOrigin=vec3(0.);
+   vec3 axes=uObjectScale/uMediumFieldFrame.x;
+   mediumFieldBasis=mat3(axes.x,0.,0.,0.,axes.y,0.,0.,0.,axes.z);
+  }
+ }
  vec3 worldOrigin,worldRay;
  volumeCameraRay(screen,uOutputSize,uOrthographic,uVolumeDolly,worldOrigin,worldRay);
  fogWarpPadding=vec3(0.);
@@ -539,6 +565,7 @@ void main(){
   vec4 boundary=densityInterface(p,normalVoxel,max(uSmokeMaterial.x,uSmokeMaterial.y));
   float grazing=1.-clamp(abs(dot(boundary.xyz,ray)),0.,1.);
   vec3 pigment=prismaKnotBands(world,prismaColorLayersAt(world,prismaPaletteBase(world,uPalette[0]),restPoint,uOrthographic>.5));
+  if(uSpatialAmounts.w!=0.)pigment=spatialFieldColor(pigment,mediumFieldMask(p));
   vec3 irradiance=vec3(.045*(1.-smoke)+.28*uFogMaterial.y);
   for(int light=0;light<uLightCount;light++){
    vec3 offset=uLights[light].xyz-world;
@@ -610,6 +637,7 @@ void main(){
 }`;
 
 const degrees=Math.PI/180;
+const unwarpedDomain='bool spatialWarpActive(){return false;} vec3 flowWarpInverse(vec3 p){return p;}';
 export const mediumAmount=s=>s.pLiving===4&&!s.pVolumeSource?0:s.pVolumeContinuity||0;
 export function mediumSource(s){
  if(s.pVolumeSource===1)return 'body';
@@ -619,11 +647,26 @@ export function mediumSource(s){
 }
 
 export class ParticleMedium{
- constructor(owner){this.owner=owner;this.bake=owner.program(vertex,bake);this.march=owner.program(vertex,march);}
+ constructor(owner){this.owner=owner;this.variants=new Map();}
+ prepare(s){
+  // Shadow rays and gradient probes repeatedly evaluate the inverse warp.
+  // Leave the entire chain out of an untouched scene's driver compilation.
+  // An authored or routed warp can take over without losing the density atlas.
+  this.warpRequested||=!!(s.flowWarpAmount||s.motions?.flowWarpAmount?.enabled||deformationActive(s));
+  const warpBake=this.warpRequested&&mediumSource(s)==='grains';
+  const variant=(name,source,warped)=>{
+   const key=name+Number(!!warped);
+   if(!this.variants.has(key))this.variants.set(key,this.owner.program(vertex,warped?source:source.replace(FLOW_WARP_GLSL,unwarpedDomain)));
+   return this.variants.get(key);
+  };
+  this.bake=variant('bake',bake,warpBake);
+  this.march=variant('march',march,this.warpRequested);
+  return this.programs;
+ }
  get programs(){return [this.bake,this.march];}
- draw(s,phase,w,h,options,layer,grainField,scenePhase=phase){
-  const o=this.owner,g=o.gl,field=grainField?null:layer?.field,fast=options.preview&&options.quality==='fast';
-  const interactiveScale=fast?Math.max(.7,Math.cbrt(o.geometryBudget??1)):1;
+ prepareTargets(s,w,h,options){
+  const fast=options.preview&&options.quality==='fast';
+  const interactiveScale=fast?Math.max(.7,Math.cbrt(Math.min(1,options.geometryBudget??1))):1;
   const web=s.pVolumeFilaments||0;
   const granularity=s.pVolumeGrain||0,detail=Math.max(web,granularity*.82);
   const pleat=s.pVolumePleat||0,roll=s.pVolumeRoll||0;
@@ -634,6 +677,13 @@ export class ParticleMedium{
   const screenScale=Math.min(1,(fast?(320+160*web+160*sculpted)*interactiveScale:options.preview?520+240*sculpted:1080+540*sculpted)/Math.max(w,h));
   const width=Math.max(1,Math.round(w*screenScale)),height=Math.max(1,Math.round(h*screenScale));
   this.updateTarget('density',atlas[2],atlas[3]);this.updateTarget('image',width,height);
+  return {atlas,interactiveScale,width,height};
+ }
+ draw(s,phase,w,h,options,layer,grainField,scenePhase=phase){
+  this.prepare(s);
+  const o=this.owner,g=o.gl,field=grainField?null:layer?.field,fast=options.preview&&options.quality==='fast';
+  const {atlas,interactiveScale,width,height}=this.prepareTargets(s,w,h,options),resolution=atlas[0];
+  const web=s.pVolumeFilaments||0,granularity=s.pVolumeGrain||0,pleat=s.pVolumePleat||0,roll=s.pVolumeRoll||0;
   const extent=(s.pCloudRadius||1)+s.pCloudHalo*.42,padding=.09+s.pVolumeTurbulence*.16+web*.58+(s.pVolumePorosity||0)*.24;
   const low=grainField?.lo||(field?.lo||[-extent,-extent,-extent]).map(v=>v-padding);
   const high=grainField?.hi||(field?.hi||[extent,extent,extent]).map(v=>v+padding);
@@ -673,6 +723,11 @@ export class ParticleMedium{
    g.drawArrays(g.TRIANGLES,0,3);this.key=key;this.sourceTexture=sourceTexture;
   }
   const p=this.march;o.bind(this.image);g.useProgram(p.program);common(p);
+  setSpatialFieldUniforms(g,p.program,s);
+  if(s.fieldDensity||s.fieldTint){
+   o.u(p,'uMediumFieldFrame',Math.max(.0001,s.scale),s.positionX,s.positionY,layer?.attachment?.kind?0:1);
+   if(grainField)o.u(p,'uMediumFieldAngles',s.rotateX*degrees,s.rotateY*degrees,s.rotateZ*degrees);
+  }
   o.u(p,'uSmokeMaterial',...smoke);
   const materialCenter=grainField?domainCenter:[0,0,0];
   o.u(p,'uSmokeDomain',...materialCenter,grainField?domainScale:1);
@@ -724,6 +779,6 @@ export class ParticleMedium{
  release(){this.dropTarget('image');this.dropTarget('density');this.key='';this.sourceTexture=null;}
  dispose(){
   this.release();
-  for(const p of this.programs){this.owner.pendingPrograms.delete(p);this.owner.gl.deleteProgram(p.program);}
+  for(const p of this.variants.values()){this.owner.pendingPrograms.delete(p);this.owner.gl.deleteProgram(p.program);}
  }
 }

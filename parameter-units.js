@@ -1,7 +1,7 @@
-import {WARP_CHANNELS} from './warp-map.js?v=feeee426f5cf';
-import {BASE_FORMS} from './base-forms.js?v=feeee426f5cf';
-import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=feeee426f5cf';
-import {sliderTransfer} from './parameter-scales.js?v=feeee426f5cf';
+import {WARP_CHANNELS} from './warp-map.js?v=bef24080a737';
+import {BASE_FORMS} from './base-forms.js?v=bef24080a737';
+import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=bef24080a737';
+import {sliderTransfer} from './parameter-scales.js?v=bef24080a737';
 
 // Renderer units and display units are deliberately separate. For example a
 // point radius lives in scene coordinates, while a sprite diameter is measured
@@ -60,6 +60,10 @@ register('percent','%',100,`
  motion.hold motion.pace light.softness light.pulse.amplitude playground.mix`);
 register('percent','%',100,'flowWarpAmount flowWarpDetail');
 register('percent','%',100,'deform1Gain deform2Gain deform3Gain');
+register('percent','%',100,'fieldSoftness fieldGrainSize fieldFiberLength fieldDensity fieldTint');
+register('distance','u',1,'fieldX fieldY fieldZ fieldRadius');
+register('angle','°',1,'fieldAngle fieldTilt');
+register('identifier','',1,'fieldSeed');
 register('multiplier','×',1,'deform1Width deform2Width deform3Width deform1Center deform2Center deform3Center');
 register('multiplier','×',1,'flowWarpScale');
 register('cycles','cicli',1,'flowWarpCycles');
@@ -142,6 +146,7 @@ register('native','',1,`pVeilStyle pVeilTwist pVeilFeather pVeilCoreRadius pVeil
 const sequence=names=>names.map((label,value)=>({value,label}));
 const yesNo=sequence(['Spento','Acceso']);
 const choices={
+ fieldPattern:sequence(['Sfera','Gradiente','Rumore 3D']),
  pVolumeSource:sequence(['Scena attuale','Corpo','Granelli']),
  baseForm:sequence(BASE_FORMS),pSprite:sequence(['Granello','Disco','Anello','Scintilla']),
  pLiving:sequence(['Spenta','Fibre','Tessuto','Membrana','Veli']),

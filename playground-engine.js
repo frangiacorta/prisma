@@ -1,12 +1,12 @@
-import {Renderer} from './renderer.js?v=feeee426f5cf';
-import {activateEditedTint} from './studio-model.js?v=feeee426f5cf';
-import {FlowDirector} from './playground-flow.js?v=feeee426f5cf';
-import {passageLens} from './flow-camera.js?v=feeee426f5cf';
-import {PlaygroundMixer} from './playground-mixer.js?v=feeee426f5cf';
-import {normalizeCreation} from './creative-model.js?v=feeee426f5cf';
-import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=feeee426f5cf';
-import {filterOverlay,mutationBetween} from './playground-performance.js?v=feeee426f5cf';
-import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=feeee426f5cf';
+import {Renderer} from './renderer.js?v=bef24080a737';
+import {activateEditedTint} from './studio-model.js?v=bef24080a737';
+import {FlowDirector} from './playground-flow.js?v=bef24080a737';
+import {passageLens} from './flow-camera.js?v=bef24080a737';
+import {PlaygroundMixer} from './playground-mixer.js?v=bef24080a737';
+import {normalizeCreation} from './creative-model.js?v=bef24080a737';
+import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=bef24080a737';
+import {filterOverlay,mutationBetween} from './playground-performance.js?v=bef24080a737';
+import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=bef24080a737';
 
 export class PlaygroundEngine{
  constructor(canvas,config,notify=()=>{}){
@@ -56,7 +56,7 @@ export class PlaygroundEngine{
  nextBeat(){return this.clock+(1-this.beats%1)*60/this.config.bpm;}
  async startAudio(file,host){
   const token=this.audioRevision=(this.audioRevision||0)+1;
-  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=feeee426f5cf');
+  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=bef24080a737');
   if(this.closed||token!==this.audioRevision)return false;
   this.audio??=new OrbAudioInput();
   this.audio.attack=.055;this.audio.release=.2;
@@ -115,7 +115,10 @@ export class PlaygroundEngine{
     if(state===deck.state)state={...state};
     // Modulation is temporary. Copy only the affected branch of a large preset.
     let copy=state,original=deck.state;
-    for(const key of route.path.split('.').slice(0,-1)){
+    // Node and signal addresses resolve by identity and replace their own
+    // branch in writeParameter. Their dotted names are not object paths.
+    const parents=route.path.startsWith('imageGraph.node.')||route.path.startsWith('signal:')?[]:route.path.split('.').slice(0,-1);
+    for(const key of parents){
      if(copy[key]===original[key])copy[key]=Array.isArray(original[key])?[...original[key]]:{...original[key]};
      copy=copy[key];original=original[key];
     }

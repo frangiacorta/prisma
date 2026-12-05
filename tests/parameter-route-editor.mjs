@@ -44,6 +44,7 @@ try{
  assert.notEqual(await card.locator('.route-response polyline').getAttribute('points'),before);
  const late=await card.locator('.route-response polyline').getAttribute('points');
  await card.locator('[data-route-number=bend]').fill('-40');
+ await card.locator('[data-route-number=delayMs]').fill('250');
  assert.notEqual(await card.locator('.route-response polyline').getAttribute('points'),late);
  await card.locator('.route-depth input[type=number]').fill('-62');
  await card.locator('.route-depth input[type=number]').press('Tab');
@@ -55,7 +56,8 @@ try{
  assert.equal(await card.locator('.route-depth input[type=number]').inputValue(),'-62');
  await card.locator('.route-window summary').click();
  assert.equal(await card.locator('[data-route-number=bend]').inputValue(),'-40');
- assert.equal(await card.locator('.route-window summary span').innerText(),'25% → 75%');
+ assert.equal(await card.locator('[data-route-number=delayMs]').inputValue(),'250');
+ assert.equal(await card.locator('.route-window summary span').innerText(),'25% → 75% · 250 ms');
  assert.equal(await card.locator('input[type=checkbox]').isChecked(),false);
  assert.equal(await card.getByLabel('Risposta').inputValue(),'late');
  await panel.locator('[data-route-add]').click();

@@ -18,25 +18,42 @@ section{padding:1.45rem 0;border-top:1px solid #3c463e}.flow{margin:.75rem 0 0;p
 .matrix{width:100%;border-collapse:collapse;font-size:.91rem;line-height:1.45;table-layout:fixed}.matrix th,.matrix td{padding:.78rem .75rem;vertical-align:top;text-align:left;border-bottom:1px solid #353d37}
 .matrix thead th{color:#cedeae;font-weight:600;background:#242d26}.matrix th:first-child{width:15%}.matrix th:nth-child(2){width:23%}.matrix th:nth-child(3){width:28%}
 .matrix tbody th{color:#eff1ec}.matrix a{display:inline-block;margin-top:.35em}.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.35rem}
-.notes h3{margin-bottom:.4rem}.notes p,.source{font-size:.94rem;color:#c5cec5}.source{max-width:58rem}code{color:#d8e6cb;font-size:.93em;overflow-wrap:anywhere}
+.notes h3{margin-bottom:.4rem}.notes p,.source{font-size:.94rem;color:#c5cec5}.source{max-width:58rem}.source+h3{margin-top:1.15rem}code{color:#d8e6cb;font-size:.93em;overflow-wrap:anywhere}
 @media(max-width:740px){body{padding-top:1.1rem}header{grid-template-columns:1fr}.still{max-width:20rem}.notes{grid-template-columns:1fr}.table-scroll{overflow:auto}.matrix{min-width:52rem}}
 </style>
 </head>
 <body><main>
-<nav aria-label="Navigazione"><a href="./index.html">TouchDesigner e Prisma</a><a href="../../moodboard/">Moodboard</a><a href="../../">Apri Prisma</a></nav>
+<nav aria-label="Navigazione"><a href="./index.html">TouchDesigner e Prisma</a><a href="#prove147">Prove 147</a><a href="#ambiti">Sviluppo per ambito</a><a href="../../moodboard/">Moodboard</a><a href="../../">Apri Prisma</a></nav>
 <header>
  <div><h1>Immagini, segnali e geometria</h1>
- <p>In Prisma 146 puoi deformare un oggetto, ricavare una maschera dalla sua immagine e animare la composizione nello stesso progetto. Il film mostra il passaggio su un nodo di rame e su una corrente di granelli.</p>
- <a href="../../previews/rete-di-studio.html">Guarda il film e apri le due scene</a></div>
- <a class="still" href="../../previews/rete-di-studio.html" aria-label="Apri il confronto animato"><img src="../../previews/rete-di-studio.jpg" width="640" height="640" alt="Dettaglio del nodo color rame con bande verdi e filamenti corti"></a>
+ <p>In Prisma 147 puoi far attraversare un oggetto da una zona in cui i granelli crescono, le fibre si allungano, il fumo si addensa e il pigmento cambia. Le quattro risposte si regolano separatamente. Nel film la tinta vira al rame mentre il raggio della zona segue il movimento con 375 ms di ritardo.</p>
+ <a href="../../previews/campo-spaziale.html">Guarda il confronto e modifica la scena</a></div>
+ <a class="still" href="../../previews/campo-spaziale.html" aria-label="Guarda Fibre in sospensione"><img src="../../previews/campo-spaziale-confronto.jpg" width="960" height="518" alt="Lo stesso corpo fibroso con il campo neutro a sinistra e con la zona color rame a destra"></a>
 </header>
 <section aria-labelledby="processo"><h2 id="processo">Come si forma un fotogramma</h2>
- <p>Un segnale può guidare sia una deformazione 3D sia un parametro dell’immagine. I rami che producono la maschera e il colore si ricongiungono nella composizione.</p>
- <ol class="flow" aria-label="Percorso principale"><li><span>Curve e segnali</span></li><li><span>Geometria</span></li><li><span>Materiali e luci</span></li><li><span>Immagine e rami GPU</span></li><li><span>Anteprima o export</span></li></ol>
+ <p>In <b>Forma → Campo spaziale</b> scegli sfera, gradiente o rumore. Il campo usa le coordinate locali dell’oggetto, così la zona di influenza segue il corpo quando lo ruoti. Per muovere la zona all’interno del corpo anima il suo centro. In <b>Movimento → Collegamenti</b> puoi far seguire a un secondo parametro il segnale del primo con un ritardo da 0 a 4 secondi.</p>
+ <ol class="flow" aria-label="Percorso principale"><li><span>Curve e segnali</span></li><li><span>Campo 3D e geometria</span></li><li><span>Materiali e luci</span></li><li><span>Composizione GPU</span></li><li><span>Anteprima o export</span></li></ol>
+</section>
+<section aria-labelledby="prove147"><h2 id="prove147">Prove della versione 147</h2>
+ <h3>Un campo per scala e colore in TouchDesigner e Prisma</h3>
+ <p class="source">In TouchDesigner 2025.33230 abbiamo disposto 35 dischi su tre livelli di profondità. Un GLSL TOP a 32 bit per canale calcolava un campo sferico. Un DAT to CHOP portava i valori al Geometry COMP per assegnare scala e colore alle istanze. Spostando il centro da −0,45 a +0,45 sull’asse X abbiamo confrontato 70 campioni con Prisma. Lo scarto massimo era inferiore a 0,00000019 per il campo e a 0,00000046 per la scala. Il confronto fra i due programmi copre il profilo sferico. Su Prisma sono stati verificati sulla GPU anche il gradiente e il rumore. <a href="https://docs.derivative.ca/Geometry_COMP">Attributi delle istanze in TouchDesigner</a></p>
+ <p class="source">Nel Render TOP a 420 × 300, un disco fuori dal campo occupava 84 pixel e uno al centro 796. Il colore letto al centro di ogni disco differiva da quello previsto di meno di 0,002 per canale, su una scala da 0 a 1. In Prisma abbiamo confrontato anche i render di granelli, filamenti su superficie e fibre ancorate a una nuvola. Con le risposte a zero i pixel coincidevano con la scena di controllo. <a href="../../previews/campo-spaziale.html">Film, fotogramma dell’editor e progetto modificabile</a></p>
+ <h3>Tempo GPU di un ramo immobile</h3>
+ <p class="source">In una rete che sfoca e trasforma una mappa, il compositore può conservare il risultato del ramo immobile mentre la scena continua a cambiare. A 1920 × 1080 su GeForce RTX 5090 Laptop, le passate GPU per fotogramma sono scese da 9 a 3. Il tempo GPU mediano per composizione è passato da 0,325 a 0,051 ms. Abbiamo alternato quattro gruppi da cinque composizioni per ciascuna condizione, con gli shader già compilati. La misura riguarda il solo compositore. I confronti sui pixel hanno incluso cambio della posa, modifica del filtro, ridimensionamento e salto sulla timeline. <a href="https://github.com/frangiacorta/prisma/blob/gh-pages/tests/image-graph-branch-cache.mjs">Protocollo del compositore</a></p>
+ <h3>Apertura del progetto con fibre, granelli e fumo</h3>
+ <p class="source">Abbiamo aperto «Fibre in sospensione» dal suo link in un profilo temporaneo di Chrome, su RTX 5090 Laptop, con finestra da 1366 × 850. A parità di progetto il tempo per inviare il primo render da 192 pixel è sceso da 26,2 a 6,8 secondi. Il riscontro GPU, durante l’avvio che passa a 367 pixel, è arrivato dopo 17,0 secondi contro i precedenti 31,9. La prima compilazione dipende dal driver. Nel frattempo Studio identifica la miniatura del preset e la sostituisce quando riceve il primo fotogramma calcolato. <a href="https://github.com/frangiacorta/prisma/blob/gh-pages/tests/spatial-field-warmup.mjs">Confronto fra i percorsi di rendering</a></p>
+ <p class="source">Su un volume ricavato da 93.000 granelli fermi, variando solo l’estinzione del fumo per nove fotogrammi, il renderer ha evitato nove ricampionamenti e diciotto letture dalla GPU. Il tempo GPU mediano misurato è sceso da 1,72 a 0,84 ms. Cambiare il diametro dei granelli aggiorna invece la distribuzione, perché modifica il volume che genera il fumo. <a href="https://github.com/frangiacorta/prisma/blob/gh-pages/tests/spatial-field-material.mjs">Prova della densità e della luce</a></p>
+ <h3>Variazioni in Flow</h3>
+ <p class="source">Con seme 410, varietà massima e intensità 0,73, su 32 scene generate Flow ha creato 27 configurazioni distinte del campo, coprendo i tre profili. Quindici scene hanno ricevuto un collegamento ritardato. Rigenerando gli stessi passi si ritrovano gli stessi parametri. Nelle quindici scene con ritardo il raggio torna al valore iniziale alla chiusura del loop. <a href="https://github.com/frangiacorta/prisma/blob/gh-pages/tests/spatial-field-live.mjs">Prova di generazione e chiusura</a></p>
+ <p class="source">Nel banco di Playground, a 160 × 160, accendere il campo a parità di fase ha modificato 13.126 pixel nel pennacchio di raso e 3.236 nell’anello di madreperla, contando scarti superiori a due livelli RGB su 255. Dopo un giro, il fotogramma coincideva pixel per pixel in entrambe le scene. <a href="https://github.com/frangiacorta/prisma/blob/gh-pages/tests/spatial-field-flow.mjs">Prova GPU su scene generate da Flow</a></p>
+ <h3>Export HTML senza connessione</h3>
+ <p class="source">Abbiamo esportato dall’interfaccia tre sfondi con campo, deformazioni e ritardo. In Chrome senza rete i pixel all’inizio e a un quarto di giro coincidevano con Studio in tutti e tre i casi. Il primo fotogramma è arrivato dopo 8,3 secondi su superficie, 7,6 su granelli e 33,7 sulla scena mista della prova. Questi tempi misurano il primo avvio. Lo sfondo misto ha ripreso il movimento dopo la sospensione della scheda e il cambio delle dimensioni della finestra. <a href="https://github.com/frangiacorta/prisma/blob/gh-pages/tests/image-graph-wallpaper.mjs">Verifica degli sfondi esportati</a></p>
+ <h3>Dipendenze dei moduli</h3>
+ <p class="source">REA 7.0.0 ha letto 17 file JavaScript di Prisma in modalità <code>structure-only</code>, per 75.497 nodi sintattici e zero errori di parsing. Delle 139 importazioni, 30 collegano file compresi nel campione e 109 rimandano a file esterni alla selezione. Sei moduli importano direttamente il campo comune, dal pannello ai renderer di superfici, filamenti, granelli e fumo. L’esecuzione è verificata dalle prove sulle coordinate e sui pixel riportate sopra. <a href="https://github.com/morluto/rea/blob/main/.agents/skills/reverse-engineer-anything/references/javascript-applications.md">Metodo di analisi REA</a></p>
 </section>
 <section aria-labelledby="ambiti"><h2 id="ambiti">Cosa è integrato e cosa resta da verificare</h2>
  <div class="table-scroll"><table class="matrix">
- <thead><tr><th scope="col">Ambito</th><th scope="col">Fino alla 145</th><th scope="col">Nella 146</th><th scope="col">Prossimo intervento e prova</th></tr></thead><tbody>
+ <thead><tr><th scope="col">Ambito</th><th scope="col">Fino alla 145</th><th scope="col">Nella 146</th><th scope="col">Stato nella 147 e prove aperte</th></tr></thead><tbody>
  <tr><th scope="row">Immagine e alfa<br><a href="https://docs.derivative.ca/Displace_TOP">Displace TOP</a></th>
  <td>Filtri riordinabili, feedback e spostamento X/Y da canali selezionabili.</td>
  <td>La rete GPU dirama l’immagine, trasforma e sfoca un ramo, applica una maschera e ricompone. I colori intermedi sono premoltiplicati per l’alfa.</td>
@@ -44,7 +61,7 @@ section{padding:1.45rem 0;border-top:1px solid #3c463e}.flow{margin:.75rem 0 0;p
  <tr><th scope="row">Segnali<br><a href="https://docs.derivative.ca/Getting_started">Collegamenti CHOP</a></th>
  <td>Curve, LFO, sequenze e collegamenti fra parametri con conversione dell’intervallo.</td>
  <td>Un parametro numerico di un nodo immagine può ricevere la propria curva o un segnale della scena. Le deformazioni espongono intensità, centro ed estensione.</td>
- <td>Aggiungere un ritardo regolabile del segnale. Su una rampa di prova, misurare lo scarto richiesto in fotogrammi dopo pausa, riavvio ed export.</td></tr>
+ <td>Ritardo indipendente per collegamento, in millisecondi. La curva della sorgente viene letta al tempo corrispondente anche quando si salta a un altro punto del loop.</td></tr>
  <tr><th scope="row">Geometria 3D<br><a href="https://docs.derivative.ca/Twist_SOP">Twist SOP</a></th>
  <td>Campo di flusso nello spazio della scena e campi di forza locali.</td>
  <td>Tre operazioni riordinabili. Torsione, flessione e rastremazione hanno asse e zona d’influenza propri. Superfici e volumi interrogano la trasformazione inversa.</td>
@@ -52,7 +69,7 @@ section{padding:1.45rem 0;border-top:1px solid #3c463e}.flow{margin:.75rem 0 0;p
  <tr><th scope="row">Istanze e attributi<br><a href="https://docs.derivative.ca/Geometry_COMP">Geometry COMP</a></th>
  <td>Distribuzioni procedurali di granelli, fibre e organi botanici.</td>
  <td>Le deformazioni seguono anche granelli e filamenti. La scelta dell’attributo che guida la dimensione delle singole istanze resta specifica del generatore.</td>
- <td>Collegare la stessa mappa prima al diametro dei granelli e poi alla lunghezza delle fibre. I campioni coincidenti devono rispondere allo stesso valore.</td></tr>
+ <td>Un unico campo locale pilota diametro dei granelli, lunghezza delle fibre, densità del volume e tinta. Resta aperto il confronto nativo con TouchDesigner sui profili gradiente e rumore.</td></tr>
  <tr><th scope="row">Materia e luci<br><a href="https://docs.derivative.ca/PBR_MAT">PBR MAT</a></th>
  <td>Luce radente su fibre e noduli, illuminazione del volume, gamma sulla luminanza.</td>
  <td>La torsione trasporta normali e tangenti insieme alla geometria. Il riflesso può così seguire una piega durante il movimento.</td>
@@ -64,10 +81,10 @@ section{padding:1.45rem 0;border-top:1px solid #3c463e}.flow{margin:.75rem 0 0;p
  <tr><th scope="row">Ricalcolo e costi<br><a href="https://docs.derivative.ca/Cook">Cook</a></th>
  <td>Riutilizzo dei calcoli volumetrici invariati; misura del tempo GPU sui dispositivi compatibili.</td>
  <td>La rete attraversa le dipendenze dell’uscita, salta i rami scollegati e può riutilizzare il rumore statico. I contatori distinguono passaggi e memoria delle texture.</td>
- <td>Verificare il riuso dell’intero ramo immobile. Cambiare soltanto il mix finale di una scena ferma, controllare i contatori a monte e misurare il tempo GPU a 1080p.</td></tr>
+ <td>Il compositore riutilizza interi rami invariati. Tempi e contatori sono verificati a 1080p su una RTX 5090 Laptop. Resta da misurare il beneficio su GPU con meno memoria.</td></tr>
  <tr><th scope="row">Flow</th><td>Due scene vive, mix, transizioni, movimenti di camera e generazione per seme.</td>
  <td>Flow sceglie deformazioni, mappe, riflessi e maschere in base a materia, varietà e intensità. In 24 scene con seme 410 e varietà massima ha prodotto 17 reti con 8 disposizioni di collegamenti, usando tutti i 9 operatori.</td>
- <td>Provare una sessione di venti transizioni allo stesso seme. Confrontare sequenza, continuità del movimento e picco di memoria nelle due esecuzioni.</td></tr>
+ <td>Flow genera campi e ritardi. Resta da misurare il picco di memoria durante venti transizioni complete tra i banchi a parità di seme.</td></tr>
  </tbody></table></div>
 </section>
 <section aria-labelledby="artisti"><h2 id="artisti">Tre studi dalla moodboard</h2>
@@ -77,7 +94,8 @@ section{padding:1.45rem 0;border-top:1px solid #3c463e}.flow{margin:.75rem 0 0;p
   <article><h3>Elekktronaut · Cellular Noise with Instancing</h3><p>Una distribuzione di sfere rende visibile il rumore cellulare. Offre un riferimento concreto per collegare lo stesso campo a posizione, diametro e colore delle istanze.</p><a href="https://derivative.ca/community-post/tutorial/cellular-noise-instancing/62657">Progetto su Derivative</a></article>
  </div>
 </section>
-<section aria-labelledby="misure"><h2 id="misure">Misure ripetibili</h2>
+<section aria-labelledby="misure"><h2 id="misure">Archivio delle prove 146</h2>
+ <p class="source">Il film della 146 mostra l’ordine delle deformazioni e la composizione dell’immagine su un nodo di rame e su una corrente di granelli. <a href="../../previews/rete-di-studio.html">Apri il confronto e le due scene</a></p>
  <p class="source"><b>Compositore a 1920 × 1080.</b> Una rete a cinque nodi usa la stessa mappa per lo spostamento e la maschera, poi sfoca e ricompone. Sulla RTX 5090 Laptop, Chrome ha misurato una mediana GPU di 0,202 ms con mappa statica riutilizzata e 0,243 ms animandola, su 128 fotogrammi per variante. Il riuso elimina una passata per fotogramma e conserva una texture da 16,6 MB. Al primo fotogramma con buffer vuoti le mediane erano 3,048 e 2,587 ms. Il cronometro comprende solo i passaggi del compositore, a shader già compilati. <a href="misure-v146.json">Tempi e contatori per prova</a></p>
  <p class="source"><b>Ordine geometrico.</b> In TouchDesigner 2025.33230, su un cubo unitario, scambiare una torsione di intensità 90 con una flessione di intensità 45 sposta un punto fino a 0,828 unità rispetto all’altro ordine. In Prisma abbiamo provato i sei ordini su 500 punti GPU ciascuno, con il campo di flusso attivo. L’errore massimo tornando alla posizione iniziale è 0,0000012 unità. Le due misure verificano proprietà distinte.</p>
  <p class="source"><b>Movimento.</b> Alle estremità del loop i fotogrammi Prisma sono identici su superficie, granelli, filamenti e volume a 112 × 96 pixel. Scambiare l’ordine modifica rispettivamente 1.277, 479, 3.325 e 515 pixel in anteprima, contando gli scarti superiori a quattro livelli RGB su 255. La prova riguarda questi quattro progetti e questa risoluzione.</p>

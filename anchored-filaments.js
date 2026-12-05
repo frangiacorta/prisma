@@ -1,10 +1,10 @@
-import {FILAMENT_DEFAULTS} from './filament-model.js?v=feeee426f5cf';
-import {linearRgb} from './material-color.js?v=feeee426f5cf';
-import {FILAMENT_GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=feeee426f5cf';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace} from './botanical-space.js?v=feeee426f5cf';
-import {cloudHostOpacity} from './surface-web-model.js?v=feeee426f5cf';
-import {PARTICLE_DEFAULTS} from './particle-model.js?v=feeee426f5cf';
-import {livingOcclusionGLSL} from './living-composition.js?v=feeee426f5cf';
+import {FILAMENT_DEFAULTS} from './filament-model.js?v=bef24080a737';
+import {linearRgb} from './material-color.js?v=bef24080a737';
+import {FILAMENT_GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=bef24080a737';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace} from './botanical-space.js?v=bef24080a737';
+import {cloudHostOpacity} from './surface-web-model.js?v=bef24080a737';
+import {PARTICLE_DEFAULTS} from './particle-model.js?v=bef24080a737';
+import {livingOcclusionGLSL} from './living-composition.js?v=bef24080a737';
 
 const vertex=common=>`#version 300 es
 precision highp float;precision highp int;
@@ -16,6 +16,7 @@ uniform float uFilamentGeometrySegments;
 out vec3 vPosition,vDye,vViewNormal,vTangent;
 out float vAlong,vAcross,vCoverage,vRadius;
 flat out float vStrandRandom;
+flat out float vSpatialMask;
 vec3 strandBase;
 mat3 strandBasis;
 vec3 toWorld(vec3 p){return strandBase+strandBasis*p*uFrame.x;}
@@ -27,6 +28,7 @@ vec3 deformWorld(vec3 p){return p;}
 ${FILAMENT_GROOM}
 #undef uSeed
 ${BOTANICAL_TANGENT_GLSL}
+${BOTANICAL_SPACE_GLSL}
 void main(){
  int anchor=int(mod(float(gl_InstanceID),float(uAnchorCount)))*2;
  vec4 location=texelFetch(uPlantFilamentAnchors,ivec2(anchor,0),0);
@@ -34,6 +36,12 @@ void main(){
  vCoverage=0.;vPosition=location.xyz;vDye=pigment.rgb;vViewNormal=vec3(0,0,1);vTangent=vec3(0,1,0);vAlong=0.;vAcross=0.;vRadius=0.;
  vStrandRandom=rnd(float(gl_InstanceID)+4.);
  if(location.w<.5){gl_Position=vec4(3,3,3,1);return;}
+ vSpatialMask=0.;
+ if(uSpatialAmounts.y!=0.||uSpatialAmounts.w!=0.){
+  vSpatialMask=uPlantFilamentSource?spatialFieldValue(plantLocal(location.xyz)*plantAxes()*uPlant.y):particleSpatialMask(location.xyz);
+  spatialStrandLengthScale=spatialFieldScale(vSpatialMask,uSpatialAmounts.y);
+  if(spatialStrandLengthScale<=.00001){gl_Position=vec4(3,3,3,1);return;}
+ }
  vec3 radial=normalize(location.xyz-vec3(uFrame.yz,0.)+vec3(.00001));
  vec3 tangent=uPlantFilamentSource?botanicalAnchorTangent(pigment.a):normalize(cross(radial,abs(radial.y)>.9?vec3(1,0,0):vec3(0,1,0)));
  vec3 crosswise=normalize(cross(tangent,abs(tangent.y)>.9?vec3(1,0,0):vec3(0,1,0)));
@@ -90,6 +98,7 @@ uniform float uFilamentOpacity;
 in vec3 vPosition,vDye,vViewNormal,vTangent;
 in float vAlong,vAcross,vCoverage,vRadius;
 flat in float vStrandRandom;
+flat in float vSpatialMask;
 out vec4 color;
 vec3 cloudSectionLocal(vec3 p){
  p=(p-vec3(uFrame.yz,0.))/max(.001,uFrame.x);
@@ -109,6 +118,7 @@ void main(){
  float shaft=mix(1.,smoothstep(0.,.2,vAlong),uFilamentColor.w);
  vec3 dye=mix(vDye,mix(uPalette[a],uPalette[b],fract(t)),uFilamentColor.x*shaft);
  dye=tintedFilament(dye,uHairTint.a*shaft,uFilamentColor.y,vStrandRandom);
+ if(uSpatialAmounts.w!=0.)dye=spatialFieldColor(dye,vSpatialMask);
  dye*=mix(1.-uFilamentColor.z*.75,1.,smoothstep(0.,.85,vAlong));
  vec3 n=normalize(vViewNormal),tangent=vTangent/max(.000001,length(vTangent));
  float optical=max(max(uMaterial.w,uNacre.x),max(uFilmLayer.x,uFiberLight.x));

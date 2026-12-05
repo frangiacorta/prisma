@@ -1,4 +1,4 @@
-import {LIGHT_FALLOFF_GLSL} from './surface-light.js?v=feeee426f5cf';
+import {LIGHT_FALLOFF_GLSL} from './surface-light.js?v=bef24080a737';
 // Light-space projections for surfaces and for the mass of a cloud in four depth slices.
 export const opticalGLSL=`
 uniform highp sampler2D uOpticalMap,uVolumeMap;
@@ -49,14 +49,15 @@ out float vDeposit;
 void main(){
  int sampleIndex=int((float(gl_VertexID)+.5)*float(uVolumeSamples.x)/float(uVolumeSamples.y));
  vec4 seed=grainSeed(uSeeds,sampleIndex);
- vec3 q=opticalCoordinate(attachedPosition(seed,uPhase));
+ vec3 p=attachedPosition(seed,uPhase),q=opticalCoordinate(p);
  float depth=(q.z-uOpticalVolume.y)/uOpticalVolume.z;
  vSlice=int(clamp(depth*4.,0.,3.));
  gl_Position=vec4(q.xy*2.-1.,0.,1.);
  if(q.z<0.||q.z>1.)gl_Position=vec4(2.,2.,0.,1.);
  gl_PointSize=uDeposit.x;
- float diameter=grainDiameter(seed,sampleIndex);
+ float diameter=grainDiameter(seed,sampleIndex,p);
  vDeposit=uDeposit.y*clamp(diameter*diameter,.03,28.);
+ if(uSpatialAmounts.z!=0.)vDeposit*=spatialFieldScale(particleSpatialMask(p),uSpatialAmounts.z);
 }`;
 const volumeFragment=`#version 300 es
 precision highp float;precision highp int;

@@ -13,6 +13,7 @@ ${grainGLSL}
 uniform sampler2D uSurfaceSeeds;
 uniform ivec2 uSurfaceSampleSize;
 uniform int uSurfaceCount;
+uniform bool uSurfaceDensityOnly;
 layout(location=0) out vec4 surfacePosition;
 layout(location=1) out vec4 surfaceColor;
 void main(){
@@ -21,11 +22,11 @@ void main(){
  if(id>=uSurfaceCount)return;
  vec4 seed=grainSeed(uSurfaceSeeds,id);
  vec3 p=attachedPosition(seed,uPhase);
- float diameter=grainDiameter(seed,id),trueSize=diameter*uResolution.y/1080.;
+ float diameter=grainDiameter(seed,id,p),trueSize=diameter*uResolution.y/1080.;
  float radius=trueSize*mix(max(2.,7.5-p.z)/(2.6*uResolution.y),1.7/min(uResolution.x,uResolution.y),uStudioPerspective);
  if(any(isnan(p))||any(isinf(p))||radius<=0.||p.z< -100.)return;
  surfacePosition=vec4(p,radius);
- surfaceColor=vec4(particleColor(seed,p)*cellLightFactor(seed),1.);
+ surfaceColor=uSurfaceDensityOnly?vec4(1.):vec4(particleColor(seed,p)*cellLightFactor(seed),1.);
 }`;
 
 const reduceFragment=`#version 300 es
@@ -329,23 +330,27 @@ export class ParticleSurface{
  captureDensity(s,phase,options){
   if(options?.cancelled?.())return false;
   const o=this.owner,previous=this.cachedVolume;
-  // A free cloud has no live texture inputs except its seeded positions.
-  // Compare the sampled project values on a held frame before asking the GPU
-  // for anything. Attached bodies, guides and simulation go through the exact
-  // GPU comparison below even when the editor timestamp stays still.
+  // On a held frame, free seeds and versioned body samples can be compared
+  // without reading from the GPU. Unversioned live inputs still use the
+  // exact position/radius comparison in draw().
   const held=this.capturePhase===phase;this.capturePhase=phase;
+  const attachment=o.studioLayer?.attachment;
+  const knownSource=!o.studioLayer||attachment?.kind===1||attachment?.kind===2&&attachment.key!=null;
   let key;
-  if(held&&!o.studioLayer&&!o.shadowPass&&!s.pLiving&&!s._dynamics&&!s._grainField&&
+  if(held&&knownSource&&!o.shadowPass&&!s.pLiving&&!s._dynamics&&!s._grainField&&
      !s.forcePoints?.length&&!s.forcePaths?.length&&!s.bodyForces?.length){
-   const {lights,playground,audioClip,layerMemory,...sampleState}=s;
-   key=JSON.stringify([phase,o.width,o.height,sampleState]);
-   if(previous?.densityOnly&&previous.inputKey===key&&previous.seeds===o.seedTexture){
+   const {lights,playground,audioClip,layerMemory,pVolumeDensity,fieldTint,fieldFiberLength,fieldDensity,...sampleState}=s;
+   if(!s.fieldGrainSize){
+    for(const k of ['fieldPattern','fieldX','fieldY','fieldZ','fieldRadius','fieldSoftness','fieldAngle','fieldTilt','fieldSeed'])delete sampleState[k];
+   }
+   key=JSON.stringify([phase,o.width,o.height,attachment&&[attachment.kind,attachment.key,attachment.inner,attachment.lo,attachment.hi,attachment.width,attachment.height],sampleState]);
+   if(previous?.densityOnly&&previous.inputKey===key&&previous.seeds===o.seedTexture&&previous.attachmentTexture===attachment?.texture){
     this.stats={...this.stats,reused:true,samplesReused:true,boundsReadbackMs:0};
     return previous.field;
    }
   }
   const field=this.draw(s,phase,1,options,null,true);
-  if(field){this.cachedVolume.inputKey=key;this.cachedVolume.seeds=o.seedTexture;}
+  if(field){this.cachedVolume.inputKey=key;this.cachedVolume.seeds=o.seedTexture;this.cachedVolume.attachmentTexture=attachment?.texture;}
   return field;
  }
  draw(s,phase,amount,options={},drawGrains,densityOnly=false){
@@ -367,6 +372,7 @@ export class ParticleSurface{
     [this.sampleTarget,this.sampleSpare]=[this.sampleSpare,last];
    }
    const sample=this.sampleProgram;o.bind(this.sampleTarget);o.settings(sample,s,phase);o.tex(sample,'uSurfaceSeeds',o.seedTexture,2);
+   g.uniform1i(o.loc(sample,'uSurfaceDensityOnly'),+densityOnly);
    g.uniform2i(o.loc(sample,'uSurfaceSampleSize'),this.sampleTarget.w,this.sampleTarget.h);g.uniform1i(o.loc(sample,'uSurfaceCount'),count);g.drawArrays(g.TRIANGLES,0,3);
    let input=this.sampleTarget;
    const reduce=this.reduceProgram;g.useProgram(reduce.program);

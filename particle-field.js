@@ -1,18 +1,21 @@
-import {bodySampleGLSL} from './body-samples.js?v=feeee426f5cf';
-import {DYNAMICS_GLSL} from './dynamics.js?v=feeee426f5cf';
+import {bodySampleGLSL} from './body-samples.js?v=bef24080a737';
+import {DYNAMICS_GLSL} from './dynamics.js?v=bef24080a737';
 // Analytic periodic fields, not an accumulating particle simulation: any frame is seekable.
-import {guideGLSL} from './particle-path-field.js?v=feeee426f5cf';
-import {forceBarrierGLSL} from './particle-forces.js?v=feeee426f5cf';
-import {geometryOperatorsGLSL} from './geometry-operators.js?v=feeee426f5cf';
-import {grainSheetGLSL} from './grain-sheet.js?v=feeee426f5cf';
+import {guideGLSL} from './particle-path-field.js?v=bef24080a737';
+import {forceBarrierGLSL} from './particle-forces.js?v=bef24080a737';
+import {geometryOperatorsGLSL} from './geometry-operators.js?v=bef24080a737';
+import {grainSheetGLSL} from './grain-sheet.js?v=bef24080a737';
+import {spatialFieldGLSL} from './spatial-field.js?v=bef24080a737';
 export const grainSizingGLSL=`
 uniform vec2 uNodeStyle,uLargeGrains,uGrainDistribution;
-float grainDiameter(vec4 seed,int index){
+float grainDiameter(vec4 seed,int index,vec3 world){
  float diameter=uNodeStyle.y>0.&&float(index)<uNodeStyle.x?uNodeStyle.y:float(index)<uLargeGrains.x?uLargeGrains.y:uPoints.x;
  float sizeRandom=fract(seed.w*73.17+seed.x*19.73);
  float distributed=pow(max(.00001,sizeRandom),exp2(uGrainDistribution.y*6.));
  float spread=exp2(mix(-uGrainDistribution.x,uGrainDistribution.x,distributed));
- return min(1024.,diameter*mix(1.,.15+seed.z*1.7,uPoints.y)*spread);
+ float size=min(1024.,diameter*mix(1.,.15+seed.z*1.7,uPoints.y)*spread);
+ if(uSpatialAmounts.x!=0.)size*=spatialFieldScale(particleSpatialMask(world),uSpatialAmounts.x);
+ return size;
 }`;
 
 export const fieldGLSL=`
@@ -46,6 +49,10 @@ vec4 grainSeed(sampler2D stored,int index){
 mat2 rot(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}
 ${geometryOperatorsGLSL}
 ${bodySampleGLSL}
+${spatialFieldGLSL}
+float particleSpatialMask(vec3 p){
+ return spatialFieldValue(spatialFieldLocalFromWorld(p,uRotation.xyz,vec3(uFrame.yz,0.),uFrame.x,uStudioBody.x<.5));
+}
 float clockAt(float q){
  q=clamp((fract(q)-uClock.z*.5)/(1.-uClock.z),0.,1.);
  float r=.14,y=min(q,1.-q)/r,ramp=r*y*y*y*(1.-.5*y);
@@ -161,7 +168,13 @@ vec3 bodyPlacedPoint(vec4 r){
  }
  return p;
 }
-vec3 restPoint(vec4 r){return uStudioBody.x>0.?bodyPlacedPoint(r):cloudRestPoint(r);}
+vec3 restPoint(vec4 r){
+#ifdef PRISMA_FIXED_BODY_GRAINS
+ return bodyPlacedPoint(r);
+#else
+ return uStudioBody.x>0.?bodyPlacedPoint(r):cloudRestPoint(r);
+#endif
+}
 // Repulsive volumes have priority over positive routes. Final depth escape
 // resolves intersections between point spheres and path tubes without undoing either.
 vec3 sceneBarriers(vec3 p,vec4 r,float phase){
@@ -366,14 +379,22 @@ vec3 scenePointOffset(vec3 p){
 }
 vec3 positionUnconstrained(vec4 r,float phase){
  vec3 p;
+#ifndef PRISMA_FIXED_BODY_GRAINS
  if(uStudioBody.x>0.){
+#endif
   vec3 anchor=bodyPlacedPoint(r);
   if(anchor.z< -100.)return anchor;
+#ifdef PRISMA_FIXED_BODY_GRAINS
+  // The anchor skips orbital transport at zero dispersal. A grain sheet,
+  // artist-authored forces and the normal transform remain active.
+  p=studioTransform(rollGrainSheet(anchor,r,phase,0.));
+#else
   if(uStudioBody.y>0.){
    vec3 rest=cloudRestPoint(r);
    anchor+=(cloudMotion(r,phase,rest)-rest)*uStudioBody.y;
   }
   p=studioTransform(rollGrainSheet(rollReturnFlow(anchor,phase,uStudioBody.y),r,phase,uStudioBody.y));
+#endif
 #ifdef RETURN_FLOW_NORMAL
   if(uGrainSheet.x>0.)grainSheetTangent=studioTransform(grainSheetTangent)-studioTransform(vec3(0.));
   if(returnFlowWeight>0.){
@@ -382,6 +403,7 @@ vec3 positionUnconstrained(vec4 r,float phase){
    returnFlowNormal=normalize(n);
   }
 #endif
+#ifndef PRISMA_FIXED_BODY_GRAINS
  }else{
   float global=clockAt(phase*uClock.x);
   vec3 rest=cloudRestPoint(r);p=mix(rest,cloudMotion(r,phase,rest),uGrainMotionAmount);
@@ -426,6 +448,7 @@ vec3 positionUnconstrained(vec4 r,float phase){
 #endif
   p*=uFrame.x;p.xy+=uFrame.yz;
  }
+#endif
  // Static scene-space fields preserve periodicity and work equally on points and tails.
  return guidePosition(p+scenePointOffset(p),r,phase);
 }
@@ -460,11 +483,12 @@ float cellLightFactor(vec4 r){
  float signedPosition=clamp(dot(center.xy,direction)/max(.15,uShape.w*2.+uShape.z*.8),-1.,1.);
  return exp2(2.5*signedPosition*uCellDetail.z*uCloudCells.x);
 }
-vec3 particleColor(vec4 r,vec3 p){
+vec3 particlePigment(vec4 r,vec3 p,bool fieldTint){
  vec3 rest=restPoint(r),coord=uColor.x<.5?rest:uColor.x<1.5?vec3((r.z-.5)*4.5,0.,0.):uColor.x<2.5?vec3((floor(r.x*uOuter.z)/uOuter.z-.5)*4.5,0.,0.):p;
  vec3 base=prismaPaletteBase(coord,vec3(1.));
  base=mix(base,prismaPaletteBase(vec3((r.w-.5)*5.,0.,0.),vec3(1.)),uColor.y);
  base=prismaKnotBands(p,prismaColorLayersAt(uColor.x>2.5?p:rest,base,uColor.x>2.5?p:rest,uStudioBody.x>0.));
+ if(fieldTint&&uSpatialAmounts.w!=0.)base=spatialFieldColor(base,particleSpatialMask(p));
  base*=mix(1.,.25+r.z*1.5,uColor.z)*mix(1.,.2+.8*smoothstep(-2.,2.,p.z),uColor.w);
  float wave=pow(.5+.5*sin(r.y*TAU-clockAt(uPhase*uClock.x)*uLife.y-r.x*TAU*uLife.w),8.);
  if(r.w>.86&&uOuter.x>0.){
@@ -475,4 +499,5 @@ vec3 particleColor(vec4 r,vec3 p){
  base*=mix(1.,.2+wave*4.,uLife.z);
  return base;
 }
+vec3 particleColor(vec4 r,vec3 p){return particlePigment(r,p,true);}
 `;

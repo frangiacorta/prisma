@@ -1,7 +1,7 @@
-import {PANEL_GUIDES} from './workspace-layout.js?v=feeee426f5cf';
-import {referenceCards} from './preset-library.js?v=feeee426f5cf';
-import {hasBotanicalGrowth} from './botanical-model.js?v=feeee426f5cf';
-import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=feeee426f5cf';
+import {PANEL_GUIDES} from './workspace-layout.js?v=bef24080a737';
+import {referenceCards} from './preset-library.js?v=bef24080a737';
+import {hasBotanicalGrowth} from './botanical-model.js?v=bef24080a737';
+import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=bef24080a737';
 // Navigation only: the creation and its renderer are never changed here.
 export const NAV_GROUPS=[
  {id:'shape',label:'Forma',tabs:[['shape','Forma','shape']]},
@@ -94,7 +94,7 @@ export function organizeSections(root,tab,state={}){
    if(support)rename(support,'Forma di supporto');
   }
   group('Fibre e ramificazioni','shape-fibres',[...(plant?[]:['Crescita botanica','Dimensioni degli steli']),'Reticolo di fibre','Filamenti su superficie','Appendici: petali e radici','Pelle','Rete di percorsi']);
-  order(['Crescita botanica','Forma di supporto','Forma di base','Granelli, connessioni e scie','Deformazioni e ritagli','Strutture','Fibre e ramificazioni']);
+  order(['Crescita botanica','Forma di supporto','Forma di base','Granelli, connessioni e scie','Campo spaziale','Deformazioni e ritagli','Strutture','Fibre e ramificazioni']);
  }
  if(tab==='material'){
   const [film,...layers]=top().filter(d=>title(d)==='Iridescenza');

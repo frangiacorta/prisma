@@ -1,9 +1,9 @@
-import {rng} from './particle-model.js?v=feeee426f5cf';
-import {livingOcclusionGLSL} from './living-composition.js?v=feeee426f5cf';
-import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=feeee426f5cf';
-import {botanicalAges} from './botanical-model.js?v=feeee426f5cf';
-import {linearRgb} from './material-color.js?v=feeee426f5cf';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=feeee426f5cf';
+import {rng} from './particle-model.js?v=bef24080a737';
+import {livingOcclusionGLSL} from './living-composition.js?v=bef24080a737';
+import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=bef24080a737';
+import {botanicalAges} from './botanical-model.js?v=bef24080a737';
+import {linearRgb} from './material-color.js?v=bef24080a737';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=bef24080a737';
 
 const TAU=Math.PI*2;
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -759,7 +759,7 @@ void main(){
   vUV=vec2(2.*uv.x-1.,uv.y)*(vKind>1.5?1.:uPetalShape.w);
   vAlpha=strength*min(1.,visible*115.)*area;
  }
- vSectionPoint=uGeometryEnabled.y>0.||uGeometrySkin.x>0.?plantLocal(vPosition+vec3(sectionOffset,0.)):vec3(0.);
+ vSectionPoint=uGeometryEnabled.y>0.||uGeometrySkin.x>0.||uSpatialAmounts.w!=0.?plantLocal(vPosition+vec3(sectionOffset,0.)):vec3(0.);
  vDye=prismaKnotBands(vPosition,prismaColorLayers(vPosition,dye));gl_Position=clip;
 }`;
 const fragment=common=>`#version 300 es
@@ -769,6 +769,7 @@ flat in vec4 vTransmissionA,vTransmissionB;
 ${common}
 ${livingOcclusionGLSL}
 uniform vec4 uPetalShape,uPetalTint;
+uniform vec4 uPlant;
 uniform vec3 uPetalVariation;
 uniform float uPetalOpacity,uPetalArea;
 ${corollaGLSL}
@@ -860,6 +861,10 @@ void main(){
  }
  coverage*=uFinish.z*livingVisibility(vPosition.z);
  if(coverage<.0002||dynamicsBarrier(vPosition)>.0001)discard;
+ if(uSpatialAmounts.w!=0.){
+  vec3 local=vSectionPoint*max(vec3(.06),vec3(uForm.xy,uForm.z*uForm.w))*uPlant.y;
+  dye=spatialFieldColor(dye,spatialFieldValue(local));
+ }
  vec3 lit=shadeParticle(dye,vPosition,normalize(n))*mix(vec3(1),vPetalLight,clamp(uFinish.y,0.,1.));
  coverage=clamp(coverage,0.,1.);
  flowerExtinction=0.;color=vec4(lit*coverage,coverage);

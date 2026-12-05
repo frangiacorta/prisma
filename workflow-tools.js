@@ -1,20 +1,21 @@
-import {organizeWorkspace} from './workspace-layout.js?v=feeee426f5cf';
-import {mountPresetLibrary} from './preset-library.js?v=feeee426f5cf';
-import {newCreation,material} from './creative-model.js?v=feeee426f5cf';
-import {addHelp} from './inspector-ui.js?v=feeee426f5cf';
-import {META} from './model.js?v=feeee426f5cf';
-import {EXTRA_BASE,newLight} from './studio-model.js?v=feeee426f5cf';
-import {bindDesktopMenu} from './desktop-menu.js?v=feeee426f5cf';
-import {automationEditor} from './automation-editor.js?v=feeee426f5cf';
-import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=feeee426f5cf';
-import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=feeee426f5cf';
-import {pathValue} from './panels.js?v=feeee426f5cf';
-import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=feeee426f5cf';
-import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=feeee426f5cf';
-import {createParameterShelf} from './inspector-shelf.js?v=feeee426f5cf';
-import {installParameterActions} from './inspector-actions.js?v=feeee426f5cf';
-import {mountParameterRoutes,canRouteParameter} from './parameter-route-editor.js?v=feeee426f5cf';
-import {mountImageGraphEditor} from './image-graph-editor.js?v=feeee426f5cf';
+import {organizeWorkspace} from './workspace-layout.js?v=bef24080a737';
+import {mountPresetLibrary} from './preset-library.js?v=bef24080a737';
+import {newCreation,material} from './creative-model.js?v=bef24080a737';
+import {addHelp} from './inspector-ui.js?v=bef24080a737';
+import {META} from './model.js?v=bef24080a737';
+import {EXTRA_BASE,newLight} from './studio-model.js?v=bef24080a737';
+import {bindDesktopMenu} from './desktop-menu.js?v=bef24080a737';
+import {automationEditor} from './automation-editor.js?v=bef24080a737';
+import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=bef24080a737';
+import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=bef24080a737';
+import {pathValue} from './panels.js?v=bef24080a737';
+import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=bef24080a737';
+import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=bef24080a737';
+import {createParameterShelf} from './inspector-shelf.js?v=bef24080a737';
+import {installParameterActions} from './inspector-actions.js?v=bef24080a737';
+import {mountParameterRoutes,canRouteParameter} from './parameter-route-editor.js?v=bef24080a737';
+import {mountImageGraphEditor} from './image-graph-editor.js?v=bef24080a737';
+import {mountSpatialSlice} from './spatial-field-panel.js?v=bef24080a737';
 const get=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 const put=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
 export function mountWorkflowTools(api){
@@ -201,6 +202,7 @@ export function mountWorkflowTools(api){
  document.getElementById('random-settings').addEventListener('click',()=>{const box=document.getElementById('parameter-locks')||document.createElement('details');box.id='parameter-locks';box.innerHTML='<summary>Valori da conservare</summary>';const seen=new Set();for(const [tab] of WORK_TABS.filter(([t])=>t!=='library')){const d=document.createElement('div');d.innerHTML=composePanel(tab,api.rawPanelMarkup,getState());for(const input of d.querySelectorAll('[data-param]')){const key=input.dataset.param;if(seen.has(key))continue;seen.add(key);const label=document.createElement('label');label.className='check';const check=document.createElement('input');check.type='checkbox';check.checked=(getState().controlLocks||[]).includes(key);label.append(check,input.closest('.param').querySelector('label').textContent);check.onchange=()=>{remember(undefined,'Blocco parametro');const keys=new Set(getState().controlLocks||[]);check.checked?keys.add(key):keys.delete(key);getState().controlLocks=[...keys];mark(false);};box.append(label);}}document.querySelector('#random-dialog .dialog-body').append(box);});
  document.addEventListener('pointerdown',e=>{const target=e.target.closest('.param,.check,.field,button');if(target)lastAction=(target.querySelector('label')?.textContent||target.getAttribute('aria-label')||target.textContent||'Modifica').replace(/\s+/g,' ').trim().slice(0,90);},true);
  function decorate(panel){
+  if(api.getTab()==='shape')mountSpatialSlice(panel,api);
   routeEditor=mountParameterRoutes(panel.querySelector('#parameter-routes'),api);
   if(api.getTab()==='photo')graphEditor=mountImageGraphEditor(panel,api,graphView);
   const seed=document.querySelector('.seed');

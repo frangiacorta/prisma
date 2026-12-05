@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>Campo spaziale · Fibre e fumo · Prisma</title>
+<style>
+*{box-sizing:border-box}html{background:#0d1418;color:#e3e8e4;font:16px/1.53 "Segoe UI",sans-serif}body{margin:0}main{width:min(100% - 40px,1020px);margin:38px auto 64px}h1{font-size:clamp(2rem,4vw,3.8rem);letter-spacing:-.045em;line-height:1.04;margin:0}p{max-width:66ch;color:#bac7c7}video,img{display:block;width:100%;height:auto}video{border:1px solid #334143;background:#091116;aspect-ratio:960/518}figure{margin:26px 0 0}figcaption{font-size:.92rem;color:#bac7c7;margin-top:8px}nav{display:flex;gap:12px 24px;align-items:center;flex-wrap:wrap;margin:20px 0}a{color:#dcbda0;text-underline-offset:.25em}nav a:first-child{padding:9px 16px;background:#dcbda0;color:#171a18;text-decoration:none;border-radius:4px;font-weight:600}a:focus-visible,summary:focus-visible{outline:2px solid #f6dbbd;outline-offset:3px}details{border-block:1px solid #334143;padding:16px 0;margin-top:30px}summary{cursor:pointer}details img{margin-top:14px}footer{margin-top:25px}
+</style>
+<style>
+#fumo{margin-top:42px;padding-top:24px;border-top:1px solid #334143}#fumo h2{margin:0;font-size:clamp(1.7rem,3.8vw,2.4rem);line-height:1.15}#fumo video{aspect-ratio:auto}
+</style>
+</head>
+<body><main>
+<h1>Fibre in sospensione</h1>
+<p>Una zona sferica attraversa il corpo da sinistra a destra. Dove passa, allunga le fibre, ingrandisce i granelli, addensa il fumo e sposta il pigmento verso il rame.</p>
+<nav aria-label="Progetto"><a href="../?preset=previews/campo-spaziale.prisma.json">Modifica in Prisma</a><a href="../?preset=previews/campo-spaziale.prisma.json&amp;playground=1">Suona i due banchi in Playground</a><a href="campo-spaziale.prisma.json" download>Scarica il progetto</a></nav>
+<figure><video controls playsinline loop muted preload="metadata" poster="campo-spaziale-confronto.jpg" aria-label="Campo neutro e campo animato sulla stessa scena"><source src="campo-spaziale.mp4" type="video/mp4"><a href="campo-spaziale.mp4">Guarda il film</a></video>
+<figcaption>A sinistra le quattro risposte sono a zero. A destra il centro si muove e il raggio segue con 375 ms di ritardo. Camera, luci e quantità di fibre e granelli sono identiche.</figcaption></figure>
+<details><summary>Come modificare questa scena</summary>
+<p>Apri <strong>Forma → Campo spaziale</strong>. Metti in pausa e trascina il centro nella sezione XY. Per isolare una risposta porta a zero le altre tre. In <strong>Movimento → Collegamenti</strong> puoi cambiare il ritardo fra Centro X e Scala del campo.</p>
+<img src="campo-spaziale-editor.png" loading="lazy" width="1600" height="1000" alt="Il pannello di Prisma con la sezione del campo, il suo centro e i controlli locali sulla scena.">
+</details>
+<section id="fumo" aria-labelledby="titolo-fumo">
+<h2 id="titolo-fumo">Fumo in sezione</h2>
+<p>Nel volume di «Primary Fear» lo stesso campo può sottrarre densità. La luce interna diventa visibile attraverso una zona di fumo più rarefatta.</p>
+<nav aria-label="Progetto Fumo in sezione"><a href="../?preset=previews/fumo-in-sezione.prisma.json">Modifica il fumo in Prisma</a><a href="fumo-in-sezione.prisma.json" download>Scarica il progetto</a></nav>
+<figure><video controls playsinline loop muted preload="metadata" poster="fumo-in-sezione-confronto.jpg" aria-label="Confronto animato della densità della nube"><source src="fumo-in-sezione.mp4" type="video/mp4"><a href="fumo-in-sezione.mp4">Guarda il film del fumo</a></video>
+<figcaption>A sinistra «Primary Fear» con la densità originale. A destra una sfera mobile porta la densità locale a −100% nel suo centro. Luci e pigmento sono identici e i due lati avanzano allo stesso istante per tutti i quattro secondi.</figcaption></figure>
+</section>
+<footer><a href="../integrations/touchdesigner/progetto-modulare.html">Sviluppo di Prisma e confronti con TouchDesigner</a></footer>
+</main></body></html>

@@ -108,7 +108,8 @@ try{
  assert(results.motion>1000&&results.seed>1000);
  assert.equal(results.first.noiseCooks,1);assert.equal(results.second.noiseCooks,0);assert.equal(results.second.noiseHits,1);
  assert.equal(results.second.sceneCopies,0);assert.equal(results.second.drawCalls,1);assert.equal(results.edit.noiseCooks,1);
- assert.equal(results.forkStats.noiseHits,1);assert.equal(results.forkStats.drawCalls,5);assert(results.forkStats.targets<=4);
+ assert.equal(results.forkStats.cacheHits,1);assert.equal(results.forkStats.noiseCooks,0);assert.equal(results.forkStats.drawCalls,1);
+ assert.equal(results.forkStats.savedCalls,5);assert(results.forkStats.targets<=4);
  assert.equal(results.afterRelease.noiseCooks,1);
  assert.deepEqual(results.maskLeft,[0,0,0,0]);assert.deepEqual(results.emptyEdge,[0,0,0,0]);
  for(const a of [results.maskRight,results.invertedLeft,results.inside])

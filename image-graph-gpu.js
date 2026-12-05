@@ -117,6 +117,57 @@ void main(){
 const modes=['normal','add','screen','multiply','difference'];
 const loop=2*Math.PI;
 
+// Keep the last static result before each live input, rather than a texture
+// for every intermediate. A scene input, animated source or driver is live
+// even if its sampled value happens to match the previous frame.
+function planBranchCache(nodes,output,slots,cache){
+ const entries=new Map(),canonical=new Map(),signatures=new Map(),previous=cache.signatures;
+ const boundaries=new Set(),owners=new Map();
+ const resolve=id=>canonical.get(id)??id;
+ for(const node of nodes){
+  const inputs=node.inputs.map(resolve),op=node.op,p=node.params||{};
+  const identity=inputs.length&&(!node.enabled||op==='blur'&&p.radius===0||op==='edge'&&p.strength===0||
+   (op==='composite'||op==='matte')&&p.mix===0||op==='level'&&p.exposure===0&&p.gamma===1||
+   op==='displace'&&!p.amountX&&!p.amountY||op==='transform'&&p.zoom===1&&!p.angle&&!p.x&&!p.y);
+  if(identity){canonical.set(node.id,inputs[0]);continue;}
+  const parents=inputs.map(id=>entries.get(id));
+  const isStatic=node.enabled&&(!inputs.length?op==='ramp'||op==='noise'&&!p.cycles:parents.every(n=>n?.stamp))&&
+   !Object.values(node.tracks||{}).some(t=>t.enabled)&&!Object.values(node.drivers||{}).some(d=>d.depth);
+  const cost=op==='blur'?2:1,entry={inputs,op,cost,stamp:0,weight:cost};
+  if(isStatic){
+   // Integer stamps keep keys bounded even for a densely connected DAG.
+   const key=JSON.stringify([op,p,...parents.map(n=>n.stamp)]);
+   entry.stamp=signatures.get(key)??previous.get(key)??++cache.serial;
+   signatures.set(key,entry.stamp);
+   if(owners.has(entry.stamp)){canonical.set(node.id,owners.get(entry.stamp));continue;}
+   owners.set(entry.stamp,node.id);
+   entry.weight+=parents.reduce((total,n)=>total+n.weight,0);
+  }else for(const id of inputs)boundaries.add(id);
+  entries.set(node.id,entry);
+ }
+ cache.signatures=signatures;
+ output=resolve(output);boundaries.add(output);
+ const candidates=[...boundaries].map(id=>entries.get(id)).filter(n=>n?.stamp)
+  .sort((a,b)=>b.weight-a.weight);
+ const wanted=new Set(candidates.slice(0,slots).map(n=>n.stamp));
+ for(const [stamp,target] of cache.still){
+  if(!wanted.has(stamp)){target.pinned=false;cache.still.delete(stamp);}
+ }
+ // Only count live consumers. An already cooked endpoint owns its pixels
+ // and must not keep any of its upstream render targets alive.
+ const remaining=new Map(),hits=new Map();
+ function need(id){
+  remaining.set(id,(remaining.get(id)||0)+1);
+  const n=entries.get(id);
+  if(remaining.get(id)>1||!n)return;
+  const hit=cache.still.get(n.stamp);
+  if(hit){hits.set(id,hit);return;}
+  n.inputs.forEach(need);
+ }
+ need(output);
+ return {entries,remaining,hits,wanted,output,canonical};
+}
+
 function makeProgram(gl){
  const program=gl.createProgram();
  try{
@@ -134,8 +185,9 @@ function makeProgram(gl){
 }
 
 export class ImageGraphGPU{
- constructor(gl){
+ constructor(gl,{cacheBytes=48*1024*1024}={}){
   this.gl=gl;this.program=makeProgram(gl);this.vao=gl.createVertexArray();this.pool=[];this.still=new Map();
+  this.cacheBytes=cacheBytes;this.signatures=new Map();this.serial=0;
   this.format=gl.getExtension('EXT_color_buffer_float')?gl.RGBA16F:gl.RGBA8;
   this.u=Object.fromEntries(['imageA','imageB','size','op','mode','param'].map(key=>[key,gl.getUniformLocation(this.program,key)]));
  }
@@ -165,7 +217,7 @@ export class ImageGraphGPU{
   g.drawArrays(g.TRIANGLES,0,3);this.stats.drawCalls++;
  }
  draw(graph,w,h,{phase=0}={}){
-  this.stats={drawCalls:0,sceneCopies:0,noiseCooks:0,noiseHits:0,targets:0,bytes:0,nodes:[]};
+  this.stats={drawCalls:0,sceneCopies:0,noiseCooks:0,noiseHits:0,cacheHits:0,savedCalls:0,cacheBytes:0,targets:0,bytes:0,nodes:[]};
   if(!graph||w<1||h<1)return false;
   const g=this.gl,nodes=graph.nodes||[];
   const draw=g.getParameter(g.DRAW_FRAMEBUFFER_BINDING);
@@ -183,22 +235,13 @@ export class ImageGraphGPU{
    if(this.width!==w||this.height!==h){this.release();this.width=w;this.height=h;}
    this.black??=this.texture(g.RGBA8,1,1);
    const bytesPerTarget=w*h*(this.format===g.RGBA16F?8:4);
-   const slots=Math.max(1,Math.min(4,Math.floor(48*1024*1024/bytesPerTarget)));
-   const keys=new Map(),wanted=new Set();
-   for(const node of nodes){
-    if(node.op!=='noise'||!node.enabled||node.params.cycles!==0)continue;
-    const key=node.params.scale+'|'+node.params.seed;
-    if(wanted.has(key)||wanted.size<slots){wanted.add(key);keys.set(node.id,key);}
-   }
-   for(const [key,target] of this.still){
-    if(!wanted.has(key)){target.pinned=false;this.still.delete(key);}
-   }
+   const slots=Math.max(0,Math.min(4,Math.floor(this.cacheBytes/bytesPerTarget)));
+   const plan=planBranchCache(nodes,graph.output,slots,this);
    for(const t of this.pool)t.used=false;
    for(const flag of flags)g.disable(flag);
    g.colorMask(true,true,true,true);g.viewport(0,0,w,h);g.bindVertexArray(this.vao);g.useProgram(this.program);
    g.uniform1i(this.u.imageA,0);g.uniform1i(this.u.imageB,1);g.uniform2f(this.u.size,w,h);
-   const remaining=new Map([[graph.output,1]]),images=new Map(),scale=Math.min(w,h)/1080;
-   for(const node of nodes)for(const id of node.inputs)remaining.set(id,(remaining.get(id)||0)+1);
+   const remaining=plan.remaining,images=new Map(),scale=Math.min(w,h)/1080;
    if(remaining.has('scene')){
     this.raw??={texture:this.texture(g.RGBA8)};
     g.bindTexture(g.TEXTURE_2D,this.raw.texture);g.bindFramebuffer(g.READ_FRAMEBUFFER,draw);
@@ -207,25 +250,27 @@ export class ImageGraphGPU{
    }
    for(const node of nodes){
     const callsBefore=this.stats.drawCalls;
-    const [first,second]=node.inputs.map(id=>images.get(id));
+    const entry=plan.entries.get(node.id),cached=plan.hits.get(node.id);
+    if(!entry||!remaining.has(node.id)){
+     const saved=entry?.cost??(node.op==='blur'?2:1);
+     this.stats.nodes.push({id:node.id,op:node.op,calls:0,skipped:true,reused:false,savedCalls:saved});
+     this.stats.savedCalls+=saved;continue;
+    }
+    const [first,second]=entry.inputs.map(id=>images.get(id));
     const p=node.params||{},op=node.op;
-    const bypass=!node.enabled||op==='blur'&&p.radius===0||op==='level'&&p.exposure===0&&p.gamma===1||
-     (op==='composite'||op==='matte')&&p.mix===0||op==='displace'&&!p.amountX&&!p.amountY||op==='edge'&&p.strength===0||
-     op==='transform'&&p.zoom===1&&!p.angle&&!p.x&&!p.y;
-    const key=keys.get(node.id),cached=this.still.get(key);
     let result;
-    if(bypass&&first){result=first;result.refs++;}
-    else if(cached){result=cached;result.refs++;result.used=true;this.stats.noiseHits++;}
-    else if(op==='blur'&&!bypass){
+    if(cached){
+     result=cached;result.refs++;result.used=true;this.stats.cacheHits++;
+     this.stats.savedCalls+=entry.cost;if(op==='noise')this.stats.noiseHits++;
+    }else if(op==='blur'){
      const temp=this.acquire(),radius=p.radius*scale;
      this.pass(3,first,null,temp,[1,0,radius,0]);
      result=this.acquire();this.pass(3,temp,null,result,[0,1,radius,0]);temp.refs--;
     }else{
      result=this.acquire();
-     if(op==='noise'&&!bypass){
+     if(op==='noise'&&node.enabled){
       const angle=Math.round(p.cycles||0)*(((phase%loop)+loop)%loop);
       this.pass(7,null,null,result,[p.scale,angle,p.seed,0]);this.stats.noiseCooks++;
-      if(key!==undefined){result.pinned=true;this.still.set(key,result);}
      }else if(op==='composite')this.pass(2,first,second,result,[p.mix,0,0,0],modes.indexOf(p.mode));
      else if(op==='displace')this.pass(4,first,second,result,[p.amountX*scale,p.amountY*scale,p.neutral??.5,0]);
      else if(op==='level')this.pass(5,first,null,result,[p.exposure,p.gamma,0,0]);
@@ -236,14 +281,15 @@ export class ImageGraphGPU{
      else if(op==='edge')this.pass(6,first,null,result,[p.strength,0,0,0]);
      else{g.bindFramebuffer(g.DRAW_FRAMEBUFFER,result.fbo);g.clearBufferfv(g.COLOR,0,[0,0,0,0]);}
     }
+    if(!cached&&plan.wanted.has(entry.stamp)){result.pinned=true;this.still.set(entry.stamp,result);}
     images.set(node.id,result);
-    this.stats.nodes.push({id:node.id,op:node.op,calls:this.stats.drawCalls-callsBefore,reused:!!cached});
-    for(const id of node.inputs){
+    this.stats.nodes.push({id:node.id,op:node.op,calls:this.stats.drawCalls-callsBefore,reused:!!cached,savedCalls:cached?entry.cost:0});
+    for(const id of cached?[]:entry.inputs){
      const left=remaining.get(id)-1;remaining.set(id,left);
      if(!left){images.get(id).refs--;images.delete(id);}
     }
    }
-   const output=images.get(graph.output);
+   const output=images.get(plan.output);
    if(!output)return false;
    this.pass(1,output,null,null);
    this.pool=this.pool.filter(t=>{
@@ -251,6 +297,7 @@ export class ImageGraphGPU{
     g.deleteTexture(t.texture);g.deleteFramebuffer(t.fbo);return false;
    });
    this.stats.targets=this.pool.length;
+   this.stats.cacheBytes=this.still.size*bytesPerTarget;
    this.stats.bytes=this.pool.length*bytesPerTarget+(this.raw?w*h*4:0)+4;
    return true;
   }finally{
@@ -265,7 +312,7 @@ export class ImageGraphGPU{
   const g=this.gl;for(const t of this.pool){g.deleteFramebuffer(t.fbo);g.deleteTexture(t.texture);}
   if(this.raw)g.deleteTexture(this.raw.texture);
   if(this.black)g.deleteTexture(this.black);
-  this.raw=this.black=null;this.pool=[];this.still.clear();this.width=0;this.height=0;
+  this.raw=this.black=null;this.pool=[];this.still.clear();this.signatures.clear();this.serial=0;this.width=0;this.height=0;
  }
  dispose(){this.release();this.gl.deleteProgram(this.program);this.gl.deleteVertexArray(this.vao);}
 }

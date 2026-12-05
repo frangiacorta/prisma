@@ -1,5 +1,5 @@
-import {REFERENCE_ALIASES} from './reference-aliases.js?v=feeee426f5cf';
-import {PRESET_FAMILIES} from './preset-families.js?v=feeee426f5cf';
+import {REFERENCE_ALIASES} from './reference-aliases.js?v=bef24080a737';
+import {PRESET_FAMILIES} from './preset-families.js?v=bef24080a737';
 
 export const REFERENCE_FAMILIES=[
  ...PRESET_FAMILIES.map(([key,label])=>[key,key==='branches'?'Rami e fiori':label]),
@@ -10,6 +10,7 @@ export const REFERENCE_FAMILIES=[
 // The same catalog supplies the studio gallery and both release packages.
 const reconstructions={
  volume:[
+  ['fumo-in-sezione','Fumo in sezione','Campo di densità mobile nella nube con illuminazione interna','jpg',147],
   ['rete-di-studio-granelli','Corrente di granelli · rete di studio','Deformazioni in serie e composizione dei contorni su una corrente granulare','jpg',146],
   ['campo-fluido-granelli','Pieghe di flusso · granelli','Campo di flusso 3D su una membrana granulare con la camera ferma','jpg',144],
   ['studio-film-01','Pieghe di fumo in controluce','zoon_works · veli di densità sovrapposti e illuminazione radente','webp',140],
@@ -77,6 +78,7 @@ const reconstructions={
   ['guscio-ottico','Guscio ottico','Guscio e spessore']
  ],
  materials:[
+  ['campo-spaziale','Fibre in sospensione · campo spaziale','Una zona mobile controlla granelli, fibre, densità del fumo e pigmento','jpg',147],
   ['ombre-particelle','Ombra dei granelli','Studio dell’ombra','png'],
   ['ombre-caustiche','Ombre e caustiche','Rifrazione dei granelli','png'],
   ['pellicola-spettrale','Pellicola spettrale','Interferenza di pellicola'],

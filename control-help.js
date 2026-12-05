@@ -1,20 +1,33 @@
-import {DEFORM_HELP} from './deformation-stack.js?v=feeee426f5cf';
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=feeee426f5cf';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=feeee426f5cf';
-import {AUDIO_HELP} from './audio-model.js?v=feeee426f5cf';
-import {EXTRA_HELP} from './control-help-extra.js?v=feeee426f5cf';
-import {FRACTAL_HELP} from './fractal-form.js?v=feeee426f5cf';
-import {CELLULAR_HELP} from './cellular-form.js?v=feeee426f5cf';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=feeee426f5cf';
-import {livingWeights} from './living-composition.js?v=feeee426f5cf';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=feeee426f5cf';
-import {trailLightCompensation} from './particle-model.js?v=feeee426f5cf';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=feeee426f5cf';
-import {META} from './model.js?v=feeee426f5cf';
-import {selectionSupport} from './control-help-context.js?v=feeee426f5cf';
+import {DEFORM_HELP} from './deformation-stack.js?v=bef24080a737';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=bef24080a737';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=bef24080a737';
+import {AUDIO_HELP} from './audio-model.js?v=bef24080a737';
+import {EXTRA_HELP} from './control-help-extra.js?v=bef24080a737';
+import {FRACTAL_HELP} from './fractal-form.js?v=bef24080a737';
+import {CELLULAR_HELP} from './cellular-form.js?v=bef24080a737';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=bef24080a737';
+import {livingWeights} from './living-composition.js?v=bef24080a737';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=bef24080a737';
+import {trailLightCompensation} from './particle-model.js?v=bef24080a737';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=bef24080a737';
+import {META} from './model.js?v=bef24080a737';
+import {selectionSupport} from './control-help-context.js?v=bef24080a737';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  ...DEFORM_HELP,
+ fieldPattern:'La sfera delimita una zona. Il gradiente attraversa la forma lungo un asse. Il rumore distribuisce zone irregolari in tre dimensioni. La stessa maschera pilota tutte le influenze.',
+ fieldX:'Sposta la maschera lungo l’asse X della forma. Zero coincide con il centro. Puoi trascinare il centro anche sul disegno del piano XY.',
+ fieldY:'Sposta la maschera lungo l’asse Y della forma. Un valore positivo alza il centro sul disegno del piano XY.',
+ fieldZ:'Sposta la maschera in profondità, lungo l’asse Z della forma. Il disegno mostra la sezione che attraversa Z = 0.',
+ fieldRadius:'Nella sfera misura il raggio. Nel gradiente misura metà della distanza di transizione. Nel rumore regola la dimensione delle celle.',
+ fieldSoftness:'Nella sfera sfuma il bordo verso il centro. Nel gradiente ammorbidisce il passaggio fra le due zone. Nel rumore regola il contrasto fra le celle.',
+ fieldAngle:'Ruota il gradiente o il reticolo del rumore nel piano XY. A 0° l’asse del gradiente punta verso X positivo.',
+ fieldTilt:'Inclina l’asse del gradiente o del reticolo rispetto al piano XY. A +90° il gradiente cresce lungo Z.',
+ fieldSeed:'Sceglie una diversa disposizione delle celle di rumore. Lo stesso numero riproduce la stessa mappa.',
+ fieldGrainSize:'Varia il diametro dei granelli nelle zone chiare. Alla massima influenza, −100% li riduce a zero e +100% quadruplica il diametro di base.',
+ fieldFiberLength:'Il campo si misura alla radice di ogni filamento su una superficie, un granello o uno stelo. Nelle zone di massima influenza −100% lo accorcia fino alla radice e +100% ne quadruplica la lunghezza. La trama della pelle e le connessioni fra nodi seguono i propri punti di aggancio.',
+ fieldDensity:'Varia la densità del fumo nelle zone chiare. Alla massima influenza, −100% svuota il volume e +100% ne quadruplica la densità locale.',
+ fieldTint:'Miscela il colore locale con un estremo della palette. I valori negativi avvicinano al primo colore e i positivi all’ultimo. Il bianco della maschera indica l’influenza massima.',
  ...BOTANICAL_HELP,
  flowWarpAmount:'Piega la geometria nello spazio della scena. Lo zero mantiene la posa originale. Il segno inverte il verso della deformazione.',
  flowWarpScale:'Aumenta il valore per allargare le pieghe. Scendendo sotto 1× si raccolgono in zone più strette.',
@@ -325,13 +338,28 @@ const filaments=key=>key.startsWith('fil')&&!key.startsWith('film')&&key!=='filL
 function shapeSupport(s,key){
  const needs=[];
  if(!cloudBody(s)&&['pOuter','pReach','pBranches'].includes(key))needs.push([['grainDispersal',.4]]);
- const filament=key==='filLength'||filaments(key);
+ const localLength=key==='fieldFiberLength';
+ if(localLength&&s.pLiving===4){
+  if(s.pVeilFromForm&&(s.pVeilMorph<.12||s.motions?.pVeilMorph?.enabled)){
+   const kind=s.pVeilSourceKind===4?0:s.pVeilSourceKind||0;
+   return shapeSupport({...s,pLiving:kind,engine:kind?'particles':'solid'},key);
+  }
+  return {message:'Questa scena mostra lamine. La lunghezza locale agisce sui filamenti con una radice e una punta libera.',patch:null};
+ }
+ const filament=localLength||key==='filLength'||filaments(key);
  const botanical=filament&&(botanicalActive(s)||botanicalMotion(s));
  const botanicalWind=key==='filWind'&&botanical;
  if(filament&&!botanicalWind&&cloudBody(s)&&!usesBotanicalWeb(s)&&!usesCloudFilaments(s)){
+  if(localLength&&s.pLiving>0)return {message:'Questa struttura ha fili tesi fra punti di aggancio. Per modificarli apri Pelle → Reticolo della pelle. La lunghezza locale agisce sui filamenti con una punta libera.',patch:null};
   if(s.pLiving>0)return {message:'Disattiva la struttura connessa per ancorare i filamenti alla nuvola libera.',patch:null};
   if(!parameterHasSignal(s,'pCount'))return {message:'Aumenta Numero di granelli per ancorare i filamenti.',patch:null};
   if(!parameterHasSignal(s,'pOpacity'))return {message:'Aumenta Opacità dei granelli per ancorare i filamenti alla nuvola.',patch:null};
+ }
+ if(localLength){
+  const receives=k=>parameterHasSignal(s,k)||s.parameterRoutes?.some(route=>route.enabled!==false&&route.target===k&&route.depth!==0);
+  if(!receives('filLength'))return {message:'Aumenta la lunghezza di base in Forma → Fibre e ramificazioni → Filamenti su superficie.',patch:{filLength:.28}};
+  if((s.filOpacity??1)===0&&!receives('filOpacity'))return {message:'Aumenta Opacità dei filamenti per vedere la variazione della loro lunghezza.',patch:{filOpacity:1}};
+  return null;
  }
  if(cellularGeometry.has(key))needs.push([['cellMorph',.8]]);
  if(key.startsWith('petal')&&key!=='petalAmount')needs.push([['petalAmount',.62]]);
@@ -355,6 +383,9 @@ export function controlCondition(s,key,selection){
  const positive=k=>parameterHasSignal(s,k);
  const need=(k,text)=>positive(k)?'':text;
  const particles=hasGrainLayer(s),surface=grainMix(s)<1||s.motions?.sceneGrains?.enabled;
+ if(key==='fieldGrainSize'&&!particles)return 'Porta Superficie ↔ granelli sopra zero in Forma.';
+ if(key==='fieldDensity'&&!positive('pVolumeContinuity'))return 'Aumenta Continuità del volume.';
+ if(key==='fieldTint'&&s.palette?.length<2)return 'Aggiungi un secondo colore nella palette.';
  if(/^dyn[A-Z]/.test(key)&&key!=='dynAmount'&&!positive('dynAmount'))return 'Aumenta l’intensità della dinamica.';
  if(['dynWindAngle','dynGust','dynFrequency','dynTurbulence'].includes(key)&&!positive('dynWind'))return 'Aumenta Vento.';
  if(key==='dynFloorY'&&!positive('dynFloor'))return 'Attiva il piano di contatto.';
@@ -475,6 +506,7 @@ export function controlCondition(s,key,selection){
 // Changes suggested inline are opt-in edits. The same values are useful for
 // exercising a dependent control with the procedural renderer.
 const conditionValues={
+  'Aumenta la lunghezza di base in Forma → Fibre e ramificazioni → Filamenti su superficie.':{filLength:.26},
   'Aumenta Ombre di contatto in Luci.':{pSelfShadow:.7},
   'Aumenta la trasparenza.':{transparency:.42},'Aumenta Trasparenza per vedere la rifrazione.':{transparency:.42},
   'Aumenta la diffusione interna.':{scattering:.55},'Scegli un fondale più chiaro per vedere l’ombra.':{background:'#363942'},

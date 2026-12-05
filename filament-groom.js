@@ -20,12 +20,13 @@ uniform vec3 uFocus;
 #endif
 uniform float uSeed,uSegments,uHairScatter,uTube,uSides,uRootCore,uTubeDepth;uniform ivec2 uRootOrder;
 uniform int uInstanceStart;
+float spatialStrandLengthScale=1.;
 float rnd(float x){return fract(sin(x*127.1+uSeed)*43758.5453);}
 vec3 guide(float id,float count){float z=1.-2.*(id+.5)/count,a=id*2.39996323+uSeed;return normalize(vec3(cos(a)*sqrt(max(0.,1.-z*z)),sin(a)*sqrt(max(0.,1.-z*z)),z)+uHairScatter/sqrt(count)*vec3(rnd(id+41.)-.5,rnd(id+71.)-.5,rnd(id+91.)-.5)*2.);}
-float strandLength(float id,float clusterId){float variation=mix(rnd(id+19.),.75*rnd(clusterId+114.)+.25*rnd(id+19.),uHairC.x);return uHairA.x*mix(1.,.12+.88*variation,uHairB.x);}
+float strandLength(float id,float clusterId){float variation=mix(rnd(id+19.),.75*rnd(clusterId+114.)+.25*rnd(id+19.),uHairC.x);return spatialStrandLengthScale*uHairA.x*mix(1.,.12+.88*variation,uHairB.x);}
 float baseHeight(float len,float r){return min(len*.4,r*uHairBase.y);}
 float strandRadius(float t,float len){
- float r=uHairA.y*.5*min(1.,uHairA.x/.025),embed=min(uHairA.y*.65,len*.08),height=len*t-embed*(1.-smoothstep(0.,.3,t));
+ float r=uHairA.y*.5*min(1.,spatialStrandLengthScale*uHairA.x/.025),embed=min(uHairA.y*.65,len*.08),height=len*t-embed*(1.-smoothstep(0.,.3,t));
  float q=clamp(1.-height/max(.00001,baseHeight(len,r)),0.,1.);
  float profile=mix(q,1.-sqrt(max(0.,1.-q*q)),uHairBase.z);
  return r*(mix(1.,max(.002,pow(max(0.,1.-t),.85)),uHairA.z)+uHairBase.x*profile);
@@ -49,7 +50,7 @@ vec3 strand(vec3 root,vec3 n,float id,float clusterId,float t){
   p=mix(p,wrapped,amount);
  }
  #endif
- p+=uHairC.x*offset*(min(length(root),1.5)+len)*smoothstep(0.,1.,t)*(1.-uHairC.z*t*t*.65);
+ p+=uHairC.x*offset*(min(length(root),1.5)*min(1.,spatialStrandLengthScale)+len)*smoothstep(0.,1.,t)*(1.-uHairC.z*t*t*.65);
  p+=side*uHairC.x*uHairC.z*len*t*t*.25;
  float curlAngle=t*(6.283185*uHairD.w)+az;
  p+=uHairB.w*len*t*(b*(cos(curlAngle)-cos(az))+c*(sin(curlAngle)-sin(az)))*.18;

@@ -1,12 +1,12 @@
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=feeee426f5cf';
-import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=feeee426f5cf';
-import {surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsMayAppear} from './surface-web-model.js?v=feeee426f5cf';
-import {grainSizingGLSL} from './particle-field.js?v=feeee426f5cf';
-import {BotanicalPass} from './botanical-renderer.js?v=feeee426f5cf';
-import {botanicalActive} from './botanical-model.js?v=feeee426f5cf';
-import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=feeee426f5cf';
-import {AnchoredFilaments} from './anchored-filaments.js?v=feeee426f5cf';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace,botanicalRootCount} from './botanical-space.js?v=feeee426f5cf';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=bef24080a737';
+import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=bef24080a737';
+import {surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsMayAppear} from './surface-web-model.js?v=bef24080a737';
+import {grainSizingGLSL} from './particle-field.js?v=bef24080a737';
+import {BotanicalPass} from './botanical-renderer.js?v=bef24080a737';
+import {botanicalActive} from './botanical-model.js?v=bef24080a737';
+import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=bef24080a737';
+import {AnchoredFilaments} from './anchored-filaments.js?v=bef24080a737';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace,botanicalRootCount} from './botanical-space.js?v=bef24080a737';
 
 // Three fibres meet on one actual surface patch. Sampling the same stable
 // anchor IDs for membranes, stalks and fruit keeps the junctions sewn in motion.
@@ -31,9 +31,9 @@ void main(){
  float radius=0.;
  if(uCloudFilamentAnchors&&valid){
   float projection=mix(2.6/max(2.,7.5-p.z),min(uResolution.x,uResolution.y)/(1.7*uResolution.y),uStudioPerspective);
-  radius=grainDiameter(aSeed,gl_VertexID)/(1080.*max(.0001,projection));
+  radius=grainDiameter(aSeed,gl_VertexID,p)/(1080.*max(.0001,projection));
  }
- point=vec4(p,valid?1.+radius:0.);pigment=vec4(particleColor(aSeed,p),aSeed.w);
+ point=vec4(p,valid?1.+radius:0.);pigment=vec4(particlePigment(aSeed,p,false),aSeed.w);
  gl_Position=vec4(0.,0.,0.,1.);
 }`;
 // Project only samples that enter the supporting body. The net may bridge
@@ -99,6 +99,7 @@ struct Anchor{vec3 p;vec3 dye;vec3 outward;vec3 tip;vec3 side;float seed;float r
 Anchor sampleAnchor(float index,mat3 axes){
  int x=int(index)*2;vec4 location=texelFetch(uAnchors,ivec2(x,0),0),colour=texelFetch(uAnchors,ivec2(x+1,0),0);
  Anchor a;a.p=location.xyz;a.seed=uPlantWeb?fract(sin(index*127.1+13.2)*43758.5453):colour.w;a.dye=colour.rgb;a.valid=location.w;
+ if(uSpatialAmounts.w!=0.)a.dye=spatialFieldColor(a.dye,particleSpatialMask(a.p));
  vec3 origin=vec3(uFrame.yz,0.);
  a.outward=uPlantWeb?botanicalAnchorTangent(colour.w):normalize(a.p-origin+vec3(.00001));
  float order=clamp(.5+.43*dot(a.outward,axes[1])+.14*(a.seed-.5),0.,1.);

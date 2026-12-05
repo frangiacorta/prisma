@@ -1,10 +1,10 @@
-import {paletteCollectionMarkup} from './palette-workbench.js?v=feeee426f5cf';
-import {organizeSections} from './inspector-navigation.js?v=feeee426f5cf';
-import {BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth} from './botanical-model.js?v=feeee426f5cf';
-import {VEIL_GROUPS} from './veil-model.js?v=feeee426f5cf';
-import {clockStatus} from './animation-clock.js?v=feeee426f5cf';
-import {hasMotionPoints} from './motion-keyframes.js?v=feeee426f5cf';
-import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=feeee426f5cf';
+import {paletteCollectionMarkup} from './palette-workbench.js?v=bef24080a737';
+import {organizeSections} from './inspector-navigation.js?v=bef24080a737';
+import {BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth} from './botanical-model.js?v=bef24080a737';
+import {VEIL_GROUPS} from './veil-model.js?v=bef24080a737';
+import {clockStatus} from './animation-clock.js?v=bef24080a737';
+import {hasMotionPoints} from './motion-keyframes.js?v=bef24080a737';
+import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=bef24080a737';
 export const WORK_TABS=[['shape','Forma'],['material','Materiale'],['color','Colori'],['light','Luci'],['background','Scena'],['photo','Filtri'],['motion','Movimento'],['library','Preset']];
 const html=s=>{const d=document.createElement('div');d.innerHTML=s;return d;};
 const section=(title,id)=>{const d=document.createElement('details');d.className='control-details';if(id)d.id=id;const h=document.createElement('summary');h.textContent=title;d.append(h);return d;};
@@ -19,16 +19,18 @@ function listMotionTracks(list,tracks,state){
  add.id='add-animation';add.setAttribute('aria-label','Aggiungi animazione');
  add.add(new Option('Aggiungi animazione…',''));
  const activeGroups=new Map(),optionGroups=new Map(),plant=hasBotanicalGrowth(state);
- const common=document.createDocumentFragment(),botany=document.createDocumentFragment();
+ const common=document.createDocumentFragment(),botany=document.createDocumentFragment(),spatial=document.createDocumentFragment();
  for(const [path,track] of tracks){
   const [scope,key,field]=path.split('.');
-  const group=scope==='motions'&&(plant||key.startsWith('bot'))&&botanicalTrackGroup.get(key);
+  const botGroup=scope==='motions'&&(plant||key.startsWith('bot'))&&botanicalTrackGroup.get(key);
+  const spatialTrack=scope==='motions'&&key.startsWith('field');
+  const group=spatialTrack?'Campo spaziale':botGroup&&'Botanica · '+botGroup;
   const name=labelFor(key,track.querySelector('summary').textContent);
   const option=new Option(name,path);
   if(group){
    if(!optionGroups.has(group)){
-    const options=document.createElement('optgroup');options.label='Botanica · '+group;
-    optionGroups.set(group,options);botany.append(options);
+    const options=document.createElement('optgroup');options.label=group;
+    optionGroups.set(group,options);(spatialTrack?spatial:botany).append(options);
    }
    optionGroups.get(group).append(option);
   }else common.append(option);
@@ -39,13 +41,13 @@ function listMotionTracks(list,tracks,state){
   button.textContent=name+' · '+(hasMotionPoints(value)?`${value.points.length} punti`:`${value.cycles}×`);
   if(group){
    if(!activeGroups.has(group)){
-    const subgroup=section('Botanica · '+group);subgroup.dataset.defaultOpen='true';
+    const subgroup=section(group);subgroup.dataset.defaultOpen='true';
     activeGroups.set(group,subgroup);list.append(subgroup);
    }
    activeGroups.get(group).append(button);
   }else list.append(button);
  }
- if(plant)add.append(botany,common);else add.append(common,botany);
+ if(plant)add.append(botany,spatial,common);else add.append(common,spatial,botany);
  list.append(add);
 }
 function moveRows(source,target,keys){for(const k of keys){const el=source.querySelector(`[data-param="${k}"]`);if(el&&!target.querySelector(`[data-param="${k}"]`))target.append(rowFor(el));}}

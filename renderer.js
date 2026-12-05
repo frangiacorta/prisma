@@ -1,26 +1,26 @@
-import {CooperativePreview} from './cooperative-preview.js?v=feeee426f5cf';
-import {applyParameterRoutes,sceneSignal} from './parameter-routing.js?v=feeee426f5cf';
-import {sampleImageGraph} from './image-graph.js?v=feeee426f5cf';
-import {ImageGraphGPU} from './image-graph-gpu.js?v=feeee426f5cf';
-import {surfaceDecorationActive} from './surface-web-model.js?v=feeee426f5cf';
-import {botanicalMotion} from './botanical-model.js?v=feeee426f5cf';
-import {PaletteFinishPass} from './finish-palette.js?v=feeee426f5cf';
-import {Dynamics,disposeDynamics} from './dynamics.js?v=feeee426f5cf';
-import {motionPeriod} from './animation-clock.js?v=feeee426f5cf';
-import {animationPhase} from './animation-clock.js?v=feeee426f5cf';
-import {WARP_TRACK_KEYS} from './warp-map.js?v=feeee426f5cf';
-import {ScanlinePass} from './finish-scanlines.js?v=feeee426f5cf';
-import {FilamentPass} from './filament-renderer.js?v=feeee426f5cf';
-import {VeilTransition} from './veil-transition.js?v=feeee426f5cf';
-import {BodySamples} from './body-samples.js?v=feeee426f5cf';
-import {BodyComposite} from './body-composite.js?v=feeee426f5cf';
-import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=feeee426f5cf';
-import {hasSolidForces} from './solid-forces.js?v=feeee426f5cf';
-import {analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=feeee426f5cf';
-import {ParticleRenderer} from './particle-renderer.js?v=feeee426f5cf';
-import {mediumAmount,mediumSource} from './particle-medium.js?v=feeee426f5cf';
-import {FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=feeee426f5cf';
-export {fieldAt,sampleFrame} from './solid-renderer.js?v=feeee426f5cf';
+import {CooperativePreview} from './cooperative-preview.js?v=bef24080a737';
+import {applyParameterRoutes,sceneSignal} from './parameter-routing.js?v=bef24080a737';
+import {sampleImageGraph} from './image-graph.js?v=bef24080a737';
+import {ImageGraphGPU} from './image-graph-gpu.js?v=bef24080a737';
+import {surfaceDecorationActive} from './surface-web-model.js?v=bef24080a737';
+import {botanicalMotion} from './botanical-model.js?v=bef24080a737';
+import {PaletteFinishPass} from './finish-palette.js?v=bef24080a737';
+import {Dynamics,disposeDynamics} from './dynamics.js?v=bef24080a737';
+import {motionPeriod} from './animation-clock.js?v=bef24080a737';
+import {animationPhase} from './animation-clock.js?v=bef24080a737';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=bef24080a737';
+import {ScanlinePass} from './finish-scanlines.js?v=bef24080a737';
+import {FilamentPass} from './filament-renderer.js?v=bef24080a737';
+import {VeilTransition} from './veil-transition.js?v=bef24080a737';
+import {BodySamples} from './body-samples.js?v=bef24080a737';
+import {BodyComposite} from './body-composite.js?v=bef24080a737';
+import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=bef24080a737';
+import {hasSolidForces} from './solid-forces.js?v=bef24080a737';
+import {analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=bef24080a737';
+import {ParticleRenderer} from './particle-renderer.js?v=bef24080a737';
+import {mediumAmount,mediumSource} from './particle-medium.js?v=bef24080a737';
+import {FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=bef24080a737';
+export {fieldAt,sampleFrame} from './solid-renderer.js?v=bef24080a737';
 function printPreviewOptions(s,o){
  return o.preview&&s.bgMode==='transparent'&&!finishingOff(s,o)&&s.finishFeedback&&s.finishFeedbackMix>0&&luminousPrintEnabled(s)?{...o,alphaPreview:true}:o;
 }
@@ -28,7 +28,10 @@ const solidBody=s=>({...s,engine:'solid',pLiving:0});
 const focusOptions={layers:true,focusDepthOnly:true,preview:true,quality:'fast',trackTiming:false,deferCompletion:true,keepCanvas:true};
 const depthEffectsEnabled=s=>s.focusBlur>0||s.pSelfShadow>0;
 export function routedScene(state,timelinePhase=0){
- return applyParameterRoutes(state,()=>grainFrame(state,animationPhase(state,timelinePhase),sampleFrame));
+ return applyParameterRoutes(state,lagMs=>{
+  const offset=lagMs*(state.speed??1)*Math.PI*2/(1000*Math.max(.001,state.duration||12));
+  return grainFrame(state,animationPhase(state,timelinePhase-offset),sampleFrame);
+ });
 }
 const filamentCoatings=['cellPearl','thinFilm','iridescence','growthAmount','textureWrinkles','textureFolds','textureWear','textureRipples'];
 const focusFrame=(s,p)=>s.pSelfShadow>0||s.motions?.pSelfShadow?.enabled||s.motions?.focusBlur?.enabled||s.motions?.focusDepth?.enabled||s.motions?.focusTilt?.enabled?sampleFrame(s,p):s;
@@ -126,10 +129,13 @@ export class Renderer{
   }
   if(plan.attach&&!plan.fieldOnly){this.bodySamples??=new BodySamples(this.gl);surfaceReady=this.bodySamples.ready()&&surfaceReady;
    if(surfaceDecorationActive(plan.frame)){this.webSamples??=new BodySamples(this.gl,this.bodySamples);surfaceReady=this.webSamples.ready()&&surfaceReady;}}
-  const grainsReady=!plan.grains||this.select(plan.grains).prepare(plan.grains,p,o);
+  const grainsReady=!plan.grains||this.select(plan.grains).prepare(plan.grains,p,{...o,plannedAttachment:plan.attach&&!plan.fieldOnly});
   return surfaceReady&&grainsReady;
  }
  async prepareLayersAsync(plan,p,o){
+  if(o.cancelled?.())return false;
+  // Submit every independent shader link before waiting on any one of them.
+  if(this.prepareLayers(plan,p,o))return true;
   const so=this.layerOptions(plan,o);
   if(plan.surface){
    if(!await this.select(plan.surface).prepareAsync(plan.surface,p,so))return false;
@@ -153,7 +159,7 @@ export class Renderer{
     await new Promise(resolve=>setTimeout(resolve,12));
    }
   }
-  return !plan.grains||this.select(plan.grains).prepareAsync(plan.grains,p,o);
+  return !plan.grains||this.select(plan.grains).prepareAsync(plan.grains,p,{...o,plannedAttachment:plan.attach&&!plan.fieldOnly});
  }
  grainOptions(plan,p,o){
   if(!plan.body)return o;
@@ -209,6 +215,13 @@ export class Renderer{
    if(ok)this.filaments(surface,p,w,h,o);
    return ok;
   }
+  // Validate the particle targets before the solid pass submits its first
+  // draw. Checking an FBO after that draw can synchronously wait for a
+  // full driver pipeline warm-up on the editor's animation thread.
+  const particles=this.select(plan.grains);
+  particles.resize(w,h);
+  if(mediumAmount(plan.frame)>0&&plan.frame.pVolumeDensity!==0)particles.medium?.prepareTargets(plan.frame,w,h,o);
+  if(this.needsFilaments(plan.surface,p))this.filamentPass.prepareTargets(w,h,o);
   const frame=this.compositeFrame(plan,p,w,h,o);
   return frame.solid.draw(frame.surface,p,w,h,{...o,layers:frame.layers,layerOpacity:plan.layerOpacity??1-plan.mix})&&this.drawGrains(plan,frame,p,w,h,o);
  }

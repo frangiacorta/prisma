@@ -1,17 +1,18 @@
-import {DYNAMICS_DEFAULTS,DYNAMICS_META} from './dynamics.js?v=feeee426f5cf';
-import {DEFORM_META} from './deformation-stack.js?v=feeee426f5cf';
-import {FLOW_WARP_META} from './flow-warp-model.js?v=feeee426f5cf';
-import {GROWTH_DEFAULTS} from './growth-material.js?v=feeee426f5cf';
-import {FINISH_DEFAULTS} from './finishing.js?v=feeee426f5cf';
-import {hasGrainLayer} from './body-layers.js?v=feeee426f5cf';
-import {FIGURE_SCALE} from './base-forms.js?v=feeee426f5cf';
-import {BOTANICAL_META,PETAL_APPEARANCE} from './botanical-model.js?v=feeee426f5cf';
-import {STRUCTURE_GROUPS} from './structure-model.js?v=feeee426f5cf';
-import {FRACTAL_KEYS} from './fractal-form.js?v=feeee426f5cf';
-import {CELLULAR_SHAPE,CELLULAR_MATERIAL,CELLULAR_POSE} from './cellular-form.js?v=feeee426f5cf';
-import {REFERENCE_PALETTES} from './reference-palettes.js?v=feeee426f5cf';
-import {EXTRA_BASE,EXTRA_META,MORE_MOODS,legacyLights,newLight,MATERIAL_STYLES} from './studio-model.js?v=feeee426f5cf';
-import {PARTICLE_META,PARTICLE_DEFAULTS,PARTICLE_GROUPS} from './particle-model.js?v=feeee426f5cf';
+import {DYNAMICS_DEFAULTS,DYNAMICS_META} from './dynamics.js?v=bef24080a737';
+import {DEFORM_META} from './deformation-stack.js?v=bef24080a737';
+import {SPATIAL_META} from './spatial-field.js?v=bef24080a737';
+import {FLOW_WARP_META} from './flow-warp-model.js?v=bef24080a737';
+import {GROWTH_DEFAULTS} from './growth-material.js?v=bef24080a737';
+import {FINISH_DEFAULTS} from './finishing.js?v=bef24080a737';
+import {hasGrainLayer} from './body-layers.js?v=bef24080a737';
+import {FIGURE_SCALE} from './base-forms.js?v=bef24080a737';
+import {BOTANICAL_META,PETAL_APPEARANCE} from './botanical-model.js?v=bef24080a737';
+import {STRUCTURE_GROUPS} from './structure-model.js?v=bef24080a737';
+import {FRACTAL_KEYS} from './fractal-form.js?v=bef24080a737';
+import {CELLULAR_SHAPE,CELLULAR_MATERIAL,CELLULAR_POSE} from './cellular-form.js?v=bef24080a737';
+import {REFERENCE_PALETTES} from './reference-palettes.js?v=bef24080a737';
+import {EXTRA_BASE,EXTRA_META,MORE_MOODS,legacyLights,newLight,MATERIAL_STYLES} from './studio-model.js?v=bef24080a737';
+import {PARTICLE_META,PARTICLE_DEFAULTS,PARTICLE_GROUPS} from './particle-model.js?v=bef24080a737';
 export const BASE = {
  ...DYNAMICS_DEFAULTS,...PARTICLE_DEFAULTS,engine:'solid',keepMotionSpeed:true,motionPeriod:0,parameterRoutes:[],
   volume:1, stretchX:1, stretchY:1, stretchZ:1, deform:.22, asymmetry:.08, twist:.3, waves:.12, waveScale:3.5,
@@ -132,5 +133,6 @@ GROUPS.light.push('lightWrap','structWeaveCupLight');
 GROUPS.background=GROUPS.background.filter(key=>!['pSelfShadow','pSelfShadowSoftness','pSelfShadowBias','pShadowLight'].includes(key));
 for(const key of ['pSelfShadow','pSelfShadowSoftness','pSelfShadowBias','pShadowLight'])if(!GROUPS.light.includes(key))GROUPS.light.push(key);
 GROUPS.motion.push('keepMotionSpeed','motionPeriod',...Object.keys(FLOW_WARP_META),...Object.keys(DEFORM_META));
+GROUPS.shape.push(...Object.keys(SPATIAL_META));
 
 Object.assign(META,DYNAMICS_META);GROUPS.motion.push(...Object.keys(DYNAMICS_DEFAULTS));

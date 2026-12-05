@@ -104,3 +104,7 @@ input[type="range"][data-bipolar]::-moz-range-thumb {
 @media (forced-colors: active) {
  input[type="range"][data-bipolar] { --range-track: GrayText; --range-ink: Highlight; forced-color-adjust: none; }
 }
+.spatial-slice{margin:8px 0 12px}
+.spatial-slice canvas{display:block;width:100%;height:auto;max-width:380px;border:1px solid var(--line,#444);border-radius:3px;cursor:crosshair;touch-action:none}
+.spatial-slice figcaption{margin-top:4px;color:var(--muted,#b5bcbd);font-size:.72rem}
+.spatial-destinations{margin:16px 0 5px;font:inherit;font-weight:600}

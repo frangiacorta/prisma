@@ -1,18 +1,18 @@
 // Project-only data: never retain devices, canvases or a nested performance.
-import {META,GROUPS} from './model.js?v=feeee426f5cf';
-import {cloudBody,grainMix} from './body-layers.js?v=feeee426f5cf';
-import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=feeee426f5cf';
-import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=feeee426f5cf';
-import {migrateFiberMaterial} from './fiber-material.js?v=feeee426f5cf';
-import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=feeee426f5cf';
-import {pathMeta} from './path-meta.js?v=feeee426f5cf';
-import {IMAGE_OPERATORS} from './image-graph.js?v=feeee426f5cf';
-import {FORCE_META} from './particle-forces.js?v=feeee426f5cf';
-import {PATH_META} from './particle-paths.js?v=feeee426f5cf';
-import {normalizeFlow} from './flow-model.js?v=feeee426f5cf';
-import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=feeee426f5cf';
-import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=feeee426f5cf';
-export {normalizeBinding,bindingName} from './playground-mapping.js?v=feeee426f5cf';
+import {META,GROUPS} from './model.js?v=bef24080a737';
+import {cloudBody,grainMix} from './body-layers.js?v=bef24080a737';
+import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=bef24080a737';
+import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=bef24080a737';
+import {migrateFiberMaterial} from './fiber-material.js?v=bef24080a737';
+import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=bef24080a737';
+import {pathMeta} from './path-meta.js?v=bef24080a737';
+import {IMAGE_OPERATORS} from './image-graph.js?v=bef24080a737';
+import {FORCE_META} from './particle-forces.js?v=bef24080a737';
+import {PATH_META} from './particle-paths.js?v=bef24080a737';
+import {normalizeFlow} from './flow-model.js?v=bef24080a737';
+import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=bef24080a737';
+import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=bef24080a737';
+export {normalizeBinding,bindingName} from './playground-mapping.js?v=bef24080a737';
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const number=(x,f,a,b)=>Number.isFinite(x)?clamp(x,a,b):f;
 const label=(x,f='',n=80)=>typeof x==='string'?x.replace(/[\x00-\x1f<>]/g,'').slice(0,n):f;
@@ -86,8 +86,15 @@ export function defaultPlayground(snapshot){
 }
 const enumValues={fiberTarget:Object.keys(FIBER_TARGETS),bgMode:['solid','gradient','studio','transparent'],blendMode:['normal','add','screen'],curve:['sine','triangle','smooth','linear'],mode:['wave','cycle'],axis:['x','y','z']};
 export function parameterCatalog(s){
- const entries=[];const add=(path,name,kind,min=0,max=1,step=.01,values)=>{const base=path.split('.')[0],group=base==='pVolumeDolly'?'background':base==='motions'?'motion':base==='lights'?'light':/^force|^dyn/.test(base)?'interaction':(base==='imageGraph'||/^finish/.test(base))?'filters':Object.entries(GROUPS).find(([,keys])=>keys.includes(base))?.[0]||'shape';entries.push({path,name,kind,min,max,step,values,group});};
+ const entries=[];const add=(path,name,kind,min=0,max=1,step=.01,values)=>{const base=path.split('.')[0],group=base==='pVolumeDolly'?'background':base==='motions'||path.startsWith('signal:')?'motion':base==='lights'?'light':/^force|^dyn/.test(base)?'interaction':(base==='imageGraph'||/^finish/.test(base))?'filters':Object.entries(GROUPS).find(([,keys])=>keys.includes(base))?.[0]||'shape';entries.push({path,name,kind,min,max,step,values,group});};
  add('sceneGrains','Superficie ↔ granelli','number',0,1,.001);
+ for(const row of s.parameterRoutes||[]){
+  const address='signal:'+row.source+':'+row.target+':';
+  const title=(CONTROL_NAMES[row.source]||META[row.source]?.[0]||row.source)+' → '+(CONTROL_NAMES[row.target]||META[row.target]?.[0]||row.target);
+  add(address+'depth',title+' · quantità','number',-1,1,.01);
+  add(address+'delayMs',title+' · ritardo (ms)','number',0,4000,1);
+  add(address+'enabled',title+' · attivo','boolean',0,1,1);
+ }
  if(s.imageGraph?.nodes?.length){
   add('imageGraph.enabled','Rete di filtri · attiva','boolean',0,1,1);
   for(const node of s.imageGraph.nodes){
@@ -147,13 +154,30 @@ function imageParameter(s,path){
  const node=id&&s.imageGraph?.nodes.find(n=>n.id===id);
  return node&&(key==='enabled'||Object.hasOwn(IMAGE_OPERATORS[node.op].params,key))?{node,key}:null;
 }
+function signalParameter(s,path){
+ const [,source,target,key]=path.split(':');
+ if(!['depth','delayMs','enabled'].includes(key))return;
+ const route=s.parameterRoutes?.find(row=>row.source===source&&row.target===target);
+ return route&&{route,key};
+}
 export function readParameter(s,path){
+ if(path.startsWith('signal:')){
+  const slot=signalParameter(s,path);
+  return slot?(slot.route[slot.key]??(slot.key==='enabled'?true:0)):undefined;
+ }
  if(path.startsWith('imageGraph.node.')){
   const slot=imageParameter(s,path);return slot?(slot.key==='enabled'?slot.node.enabled:slot.node.params[slot.key]):undefined;
  }
  if(path==='sceneGrains')return grainMix(s);if(path==='thinFilm'&&cloudBody(s)&&grainMix(s)>=1)return s.pFilm;let o=s;for(const k of path.split('.')){if(forbidden.has(k)||!o||!Object.hasOwn(o,k))return undefined;o=o[k];}return o;}
 export function writeParameter(s,entry,value){
  if(!entry)return false;
+ if(entry.path.startsWith('signal:')){
+  const slot=signalParameter(s,entry.path);
+  if(!slot||slot.key!=='enabled'&&!Number.isFinite(value))return false;
+  const next=slot.key==='enabled'?!!value:slot.key==='depth'?clamp(value,-1,1):clamp(Math.round(value),0,4000);
+  s.parameterRoutes=s.parameterRoutes.map(row=>row===slot.route?{...row,[slot.key]:next}:row);
+  return true;
+ }
  if(entry.path.startsWith('imageGraph.node.')){
   const slot=imageParameter(s,entry.path);if(!slot)return false;
   const {node,key}=slot,p=IMAGE_OPERATORS[node.op].params[key];

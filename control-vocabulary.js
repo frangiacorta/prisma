@@ -1,4 +1,4 @@
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=feeee426f5cf';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=bef24080a737';
 
 // Public wording and search aliases share one source. State/preset keys stay stable.
 export const FIBER_TARGETS={all:'Tutta la superficie',nodes:'Solo noduli'};
@@ -115,6 +115,7 @@ export const ESSENTIALS={
   botanical:basicBotanical,
   veils:['veilAmount','pVeilStyle','pVeilLayers'],
   base:['volume','deform'],
+  spatialField:['fieldX','fieldY','fieldZ','fieldRadius','fieldSoftness','fieldAngle','fieldTilt','fieldGrainSize','fieldFiberLength','fieldDensity','fieldTint'],
   profile:['twist','hole','cut'],
   shell:['structShell','structThickness'],
   fibre:['structWeaveCradle','structWeaveNodes','structWeaveMembrane','structWeaveCupSize','structFibres','structWeft'],
@@ -186,7 +187,7 @@ export const ESSENTIALS={
 };
 export const EXPERT_KEYS=new Set(['seed','textureSeed','growthSeed','growthFeed','growthKill','growthDiffusion','growthAge','pMotionSeed','finishWarpSeed','finishGlyphSeed','finishGlitchSeed','petalCollision','petalSphereCollision','petalContactPasses','petalContactGap','petalContactDamping','petalContactFriction','pTrailQuality']);
 export const ESSENTIAL_FLAGS=new Set(['finishPalette','animateRotation','animateShape','animateColor','animateLight','keepMotionSpeed','finishGlitchFlash','perfectLoop','thinShellMode','environmentRotate','finishScan','finishScanOnly','finishScanSource','finishScanAnimate','finishEnabled','finishWarp','finishGlass','finishFeedback','finishPrintOnly','finishGlyph','finishEdge','finishGlitch','finishGlitchAnimate','finishMosaic','finishRgb']);
-export const ESSENTIAL_FIELDS=new Set(['fiber-target','dynObstacle','bg-mode','environment','glyph-characters','pSprite','pColorMode','pDirection','pShadowLight','finishGlitchShape','deformOrder','deform1Kind','deform1Axis','deform2Kind','deform2Axis','deform3Kind','deform3Axis']);
+export const ESSENTIAL_FIELDS=new Set(['fiber-target','dynObstacle','bg-mode','environment','glyph-characters','pSprite','pColorMode','pDirection','pShadowLight','finishGlitchShape','deformOrder','deform1Kind','deform1Axis','deform2Kind','deform2Axis','deform3Kind','deform3Axis','fieldPattern']);
 export const ESSENTIAL_BUTTONS='[data-edit-scene-seed],#finish-palette-add,#finish-palette-copy,#reset-palette-map,[data-finish-palette-move],[data-finish-palette-remove],#finish-save-preset,#finish-load-preset,#finish-brush-edit,#finish-brush-clear,[data-uniform-grains],[data-dynamics-reset],[data-base-form],[data-fractal-formula],#particle-sphere,#add-color,[data-remove-color],#add-light,[data-light-select],#show-lights,[data-remove-light],[data-animate-open],[data-animate-path],[data-animation-group],[data-parameter-jump],[data-open-library],[data-motion-preset],[data-jump-tab],#add-animation';
 export function essentialKeys(tab,legacyTab){
  // Older integrations supplied a renderer name first. Both forms resolve

@@ -1,5 +1,5 @@
-import {MAX_ROUTES,ROUTE_CURVES,routeResponse,routeCatalog,routeProblem} from './parameter-routing.js?v=feeee426f5cf';
-import {parameterRow,fieldRaw,schemaFor,syncField} from './parameter-fields.js?v=feeee426f5cf';
+import {MAX_ROUTES,ROUTE_CURVES,routeResponse,routeCatalog,routeProblem} from './parameter-routing.js?v=bef24080a737';
+import {parameterRow,fieldRaw,schemaFor,syncField} from './parameter-fields.js?v=bef24080a737';
 
 const element=(tag,cls,text)=>{
  const node=document.createElement(tag);
@@ -14,14 +14,14 @@ export const canRouteParameter=(state,key)=>routeCatalog(state).some(entry=>entr
 
 let responseId=0;
 function responseField(initial,change){
- const id=++responseId,box=element('div','route-transfer'),config={curve:initial.curve||'linear',inputStart:initial.inputStart??0,inputEnd:initial.inputEnd??1,bend:initial.bend??0};
+ const id=++responseId,box=element('div','route-transfer'),config={curve:initial.curve||'linear',inputStart:initial.inputStart??0,inputEnd:initial.inputEnd??1,bend:initial.bend??0,delayMs:initial.delayMs??0};
  const label=element('label','route-response','Risposta'),select=element('select');
  for(const [key,name] of ROUTE_CURVES)select.add(new Option(name,key));
  select.value=config.curve;
  const ns='http://www.w3.org/2000/svg',graph=document.createElementNS(ns,'svg'),line=document.createElementNS(ns,'polyline');
  graph.setAttribute('viewBox','0 0 100 30');graph.setAttribute('aria-hidden','true');graph.append(line);
- const details=element('details','route-window'),summary=element('summary','','Intervallo d’ingresso'),bounds=element('span'),fields=element('div','route-window-fields');
- summary.append(bounds);details.append(summary,fields,element('p','help','Inverti Da e A per invertire la risposta. Con due valori uguali ottieni un interruttore. La curvatura negativa anticipa la risposta, quella positiva la ritarda.'));
+ const details=element('details','route-window'),summary=element('summary','','Intervallo e ritardo'),bounds=element('span'),fields=element('div','route-window-fields');
+ summary.append(bounds);details.append(summary,fields,element('p','help','Da e A delimitano la parte del movimento che guida la destinazione. Invertendoli inverti la risposta. Il ritardo sposta nel tempo la lettura delle automazioni a monte. A 500 ms la destinazione segue la sorgente di mezzo secondo.'));
  label.append(graph,select);box.append(label,details);
  let source=null,units;
  const native=fraction=>source.min+fraction*(source.max-source.min);
@@ -32,7 +32,7 @@ function responseField(initial,change){
   if(inputStart===inputEnd&&inputStart>0)positions.push(inputStart-Number.EPSILON);
   const points=positions.sort((a,b)=>a-b).map(x=>(2+96*x).toFixed(2)+','+(27-24*routeResponse(x,curve,inputStart,inputEnd,bend)).toFixed(2));
   line.setAttribute('points',points.join(' '));
-  if(source)bounds.textContent=units.format(native(inputStart))+' → '+units.format(native(inputEnd));
+  if(source)bounds.textContent=units.format(native(inputStart))+' → '+units.format(native(inputEnd))+(config.delayMs?' · '+config.delayMs+' ms':'');
  }
  select.onchange=()=>{config.curve=select.value;draw();change?.({curve:select.value},'Risposta del collegamento');};
  function setSource(next){
@@ -41,20 +41,20 @@ function responseField(initial,change){
   source=next;fields.replaceChildren();
   if(!source)return;
   const range=[source.name,source.min,source.max,source.step];
-  for(const [key,title] of [['inputStart','Da'],['inputEnd','A'],['bend','Curvatura']]){
-   const isBend=key==='bend';
-   const meta=isBend?['Curvatura (%)',-100,100,1]:range;
-   const current=()=>isBend?config.bend*100:native(config[key]);
-   fields.insertAdjacentHTML('beforeend',parameterRow({key:isBend?'route.bend':source.path,meta,value:current(),label:title,id:'route-field-'+id+'-'+key,
+  for(const [key,title] of [['inputStart','Da'],['inputEnd','A'],['bend','Curvatura'],['delayMs','Ritardo animazione · ms']]){
+   const isBend=key==='bend',isDelay=key==='delayMs';
+   const meta=isDelay?['Ritardo animazione · ms',0,4000,1]:isBend?['Curvatura (%)',-100,100,1]:range;
+   const current=()=>isDelay?config.delayMs:isBend?config.bend*100:native(config[key]);
+   fields.insertAdjacentHTML('beforeend',parameterRow({key:isDelay?'route.delayMs':isBend?'route.bend':source.path,meta,value:current(),label:title,id:'route-field-'+id+'-'+key,
     rangeAttr:'data-route-range="'+key+'"',numberAttr:'data-route-number="'+key+'"'}));
    const row=fields.lastElementChild,slider=row.querySelector('input[type=range]'),number=row.querySelector('input[type=number]');
-   if(!isBend)units=schemaFor(slider);
+   if(!isBend&&!isDelay)units=schemaFor(slider);
    let remembered=false;
    for(const input of [slider,number]){
     input.oninput=()=>{
      if(!input.validity.valid)return;
      const raw=fieldRaw(input);if(!Number.isFinite(raw))return;
-     const value=isBend?raw/100:(raw-source.min)/(source.max-source.min);
+     const value=isDelay?Math.round(raw):isBend?raw/100:(raw-source.min)/(source.max-source.min);
      if(config[key]===value)return;
      config[key]=value;syncField(slider,raw);syncField(number,raw);
      draw();change?.({[key]:value},remembered?null:title+' del collegamento');remembered=true;

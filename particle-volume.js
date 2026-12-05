@@ -1,7 +1,7 @@
 // Deposit animated points into depth slices, then integrate extinction
 // from front to back. Density differences provide a local lighting normal.
-import {livingAttachmentGLSL} from './living-composition.js?v=feeee426f5cf';
-import {materialCavity} from './particle-shading.js?v=feeee426f5cf';
+import {livingAttachmentGLSL} from './living-composition.js?v=bef24080a737';
+import {materialCavity} from './particle-shading.js?v=bef24080a737';
 
 export const volumeResolveGLSL=`
 uniform highp sampler2D uViewDensity;
@@ -59,6 +59,7 @@ void main(){
   gl_PointSize*=volumeCameraNdcScale(p,uResolution,uVolumeCameraProjection,uVolumeDolly).y/rest;
  }
  vMass=uDeposit.y*(secondary==0?1.-fract(layer):fract(layer));
+ if(uSpatialAmounts.z!=0.)vMass*=spatialFieldScale(particleSpatialMask(p),uSpatialAmounts.z);
  vec3 base=particleColor(seed,p);
  vec3 irradiance=vec3(.15)+uEnvironment.z*.45;
  for(int light=0;light<uLightCount;light++){

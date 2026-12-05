@@ -1,6 +1,6 @@
-import {LivingStructures} from './living-structures.js?v=feeee426f5cf';
-import {veilFieldVertex,veilFieldFragment,readVeilField,VEIL_SOURCE_KEYS,extractVeilSource,makeSourceVeilMesh,updateSourceVeilMesh,sampleLivingVeilSource} from './veil-source.js?v=feeee426f5cf';
-import {makeVeilMesh,updateVeilMesh} from './veil-geometry.js?v=feeee426f5cf';
+import {LivingStructures} from './living-structures.js?v=bef24080a737';
+import {veilFieldVertex,veilFieldFragment,readVeilField,VEIL_SOURCE_KEYS,extractVeilSource,makeSourceVeilMesh,updateSourceVeilMesh,sampleLivingVeilSource} from './veil-source.js?v=bef24080a737';
+import {makeVeilMesh,updateVeilMesh} from './veil-geometry.js?v=bef24080a737';
 export class LayeredVeils{
  constructor(owner,common){this.common=common;this.owner=owner;const gl=this.gl=owner.gl;this.program=owner.program(`#version 300 es
 precision highp float;precision highp int;
@@ -33,6 +33,7 @@ void main(){
  vec3 coord=vec3((vUV.y-.5)*4.+vUV.z*uVeilColor.y,0.,0.);
  vec3 base=prismaPalette(coord,vec3(1.));base*=1.-core*uVeilColor.z*.995*uVeilMorph;
  base=mix(prismaPalette(vPosition,vec3(1.)),base,uVeilMorph);
+ if(uSpatialAmounts.w!=0.)base=spatialFieldColor(base,particleSpatialMask(vPosition));
  vec3 lit=shadeParticle(base,vPosition,n)*(1.-uVeilMaterial.y*rim*.3);
  color=vec4(lit*alpha,alpha);
 }`,null,true);this.vao=gl.createVertexArray();this.buffer=gl.createBuffer();this.indices=gl.createBuffer();this.validBuffer=gl.createBuffer();gl.bindVertexArray(this.vao);gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);for(let k=0;k<3;k++){gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,3,gl.FLOAT,false,36,k*12);}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,this.indices);gl.bindVertexArray(null);}
