@@ -77,6 +77,24 @@ try{
     const actions=[];
     for(const button of root.querySelectorAll('button')){
      if(button.matches('.parameter-info,.animate-toggle,.audio-link,.condition-action,.control-lock'))continue;
+     if(button.matches('.parameter-reset')){
+      // The visible default (often zero) is shared by unrelated controls.
+      // Identify the reset by the editable value it belongs to.
+      const owner=button.closest('.param,.control-with-help')||button.parentElement;
+      const inputs=[...owner.querySelectorAll('[data-param],[data-path],[data-check],[data-color],[data-particle-select],[data-path-check],[data-path-select],[data-finish-select]')];
+      let input=inputs[0];
+      if(!owner.matches('.param,.control-with-help')){
+       const settings=inputs.filter(el=>{
+        const row=el.closest('.field,.color-field,.check');
+        return row&&row.parentElement===owner&&!row.closest('.control-with-help');
+       });
+       const resets=[...owner.children].filter(el=>el.matches('.parameter-reset'));
+       input=settings[resets.indexOf(button)];
+      }
+      const key=input&&['param','path','check','color','particleSelect','pathCheck','pathSelect','finishSelect'].map(k=>input.dataset[k]).find(Boolean);
+      if(!key)throw Error('Ripristino senza parametro in '+owner.outerHTML.slice(0,200));
+      actions.push({binding:'reset:'+key,label:button.textContent.trim()});continue;
+     }
      const fields=[...button.attributes].filter(a=>a.name.startsWith('data-'));
      // Preserve the complete action, e.g. a preset includes its engine, a move includes its direction.
      const binding=fields.map(a=>a.name+'='+a.value).sort().join('|')||(button.id?'#'+button.id:'');
