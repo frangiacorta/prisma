@@ -1,4 +1,4 @@
-import {VEIL_DEFAULTS,VEIL_META,VEIL_GROUPS} from './veil-model.js?v=255a92d35fba';
+import {VEIL_DEFAULTS,VEIL_META,VEIL_GROUPS} from './veil-model.js?v=2a014504e288';
 // Continuous, periodic particle fields. Units for point and trail sizes are pixels at 1080p.
 export const PARTICLE_VERSION=14;
 // Normalize the light accumulated by long, persistent trails.
@@ -136,7 +136,7 @@ export function particleCreation(base,index=0,seed=417){
  environment:'studio',environmentPower:.35,environmentAngle:0,environmentRotate:false,filmFlow:0,filmSwirl:0,
  palette:['#063c54','#308993','#a0ece1','#e9ffd5'],gradientAngle:35,gradientScale:1,gradientOffset:0,colorSoftness:1,colorWaveAmount:0,
  bgMode:'solid',background:'#020307',background2:'#122737',exposure:0,brightness:0,contrast:1,saturation:1,grain:0,
- temperature:0,photoTint:0,gamma:1,blacks:0,highlights:0,vignette:0,lensDistortion:0,photoAll:false,
+ temperature:0,photoTint:0,gamma:1,gammaLuma:false,blacks:0,highlights:0,vignette:0,lensDistortion:0,photoAll:false,
  ...PARTICLE_STUDIES[index].values});
  for(const t of Object.values(s.motions))t.enabled=false;
  for(const l of s.lights){l.orbit.enabled=false;l.pulse.enabled=false;l.visible=false;}

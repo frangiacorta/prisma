@@ -1,23 +1,24 @@
-import {CooperativePreview} from './cooperative-preview.js?v=255a92d35fba';
-import {applyParameterRoutes} from './parameter-routing.js?v=255a92d35fba';
-import {surfaceDecorationActive} from './surface-web-model.js?v=255a92d35fba';
-import {botanicalMotion} from './botanical-model.js?v=255a92d35fba';
-import {PaletteFinishPass} from './finish-palette.js?v=255a92d35fba';
-import {Dynamics,disposeDynamics} from './dynamics.js?v=255a92d35fba';
-import {motionPeriod} from './animation-clock.js?v=255a92d35fba';
-import {animationPhase} from './animation-clock.js?v=255a92d35fba';
-import {ScanlinePass} from './finish-scanlines.js?v=255a92d35fba';
-import {FilamentPass} from './filament-renderer.js?v=255a92d35fba';
-import {VeilTransition} from './veil-transition.js?v=255a92d35fba';
-import {BodySamples} from './body-samples.js?v=255a92d35fba';
-import {BodyComposite} from './body-composite.js?v=255a92d35fba';
-import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=255a92d35fba';
-import {hasSolidForces} from './solid-forces.js?v=255a92d35fba';
-import {analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=255a92d35fba';
-import {ParticleRenderer} from './particle-renderer.js?v=255a92d35fba';
-import {mediumAmount,mediumSource} from './particle-medium.js?v=255a92d35fba';
-import {FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=255a92d35fba';
-export {fieldAt,sampleFrame} from './solid-renderer.js?v=255a92d35fba';
+import {CooperativePreview} from './cooperative-preview.js?v=2a014504e288';
+import {applyParameterRoutes} from './parameter-routing.js?v=2a014504e288';
+import {surfaceDecorationActive} from './surface-web-model.js?v=2a014504e288';
+import {botanicalMotion} from './botanical-model.js?v=2a014504e288';
+import {PaletteFinishPass} from './finish-palette.js?v=2a014504e288';
+import {Dynamics,disposeDynamics} from './dynamics.js?v=2a014504e288';
+import {motionPeriod} from './animation-clock.js?v=2a014504e288';
+import {animationPhase} from './animation-clock.js?v=2a014504e288';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=2a014504e288';
+import {ScanlinePass} from './finish-scanlines.js?v=2a014504e288';
+import {FilamentPass} from './filament-renderer.js?v=2a014504e288';
+import {VeilTransition} from './veil-transition.js?v=2a014504e288';
+import {BodySamples} from './body-samples.js?v=2a014504e288';
+import {BodyComposite} from './body-composite.js?v=2a014504e288';
+import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=2a014504e288';
+import {hasSolidForces} from './solid-forces.js?v=2a014504e288';
+import {analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=2a014504e288';
+import {ParticleRenderer} from './particle-renderer.js?v=2a014504e288';
+import {mediumAmount,mediumSource} from './particle-medium.js?v=2a014504e288';
+import {FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=2a014504e288';
+export {fieldAt,sampleFrame} from './solid-renderer.js?v=2a014504e288';
 function printPreviewOptions(s,o){
  return o.preview&&s.bgMode==='transparent'&&!finishingOff(s,o)&&s.finishFeedback&&s.finishFeedbackMix>0&&luminousPrintEnabled(s)?{...o,alphaPreview:true}:o;
 }
@@ -317,7 +318,7 @@ export class Renderer{
  finish(s,o={},phase=0,timeline=phase){
   if(finishingOff(s,o)){this.feedbackFinishing?.release();this.paletteFinishing?.release();return false;}
   const values={...FINISH_DEFAULTS,...s},order=normalizeFinishOrder(s.finishOrder),w=this.canvas.width,h=this.canvas.height;
-  const animatedFilters=['finishRgbMix','finishPrintNegative','finishPaletteMap','finishPaletteScale','finishPaletteOffset','finishPaletteBlur'].filter(key=>s.motions?.[key]?.enabled);
+  const animatedFilters=[...WARP_TRACK_KEYS,'finishRgbMix','finishPrintNegative','finishPaletteMap','finishPaletteScale','finishPaletteOffset','finishPaletteBlur'].filter(key=>s.motions?.[key]?.enabled);
   if(animatedFilters.length){const at=sampleFrame(s,phase);for(const key of animatedFilters)values[key]=at[key];}
   const active={palette:values.finishPalette&&values.finishPaletteMap>0,feedback:values.finishFeedback&&values.finishFeedbackMix>0,scan:values.finishScan&&values.finishScanMix>0,warp:values.finishWarp&&values.finishWarpMix>0,glass:values.finishGlass&&values.finishGlassMix>0,mosaic:values.finishMosaic&&values.finishMosaicMix>0,rgb:values.finishRgb&&values.finishRgbMix>0,edge:values.finishEdge&&values.finishEdgeMix>0,glyph:values.finishGlyph&&values.finishGlyphMix>0,glitch:values.finishGlitch&&values.finishGlitchMix>0&&values.finishGlitchCoverage>0&&(values.finishGlitchAmount>0||values.finishGlitchSplit>0)};
   if(!active.feedback)this.feedbackFinishing?.release();

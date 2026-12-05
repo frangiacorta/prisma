@@ -1,5 +1,5 @@
-import {shadowLight} from './particle-shadow.js?v=255a92d35fba';
-import {PALETTE_DEFAULTS,PALETTE_META} from './finish-palette.js?v=255a92d35fba';
+import {shadowLight} from './particle-shadow.js?v=2a014504e288';
+import {PALETTE_DEFAULTS,PALETTE_META} from './finish-palette.js?v=2a014504e288';
 // One final image pass, after the complete frame (including tiled/accumulated exports).
 export const FINISH_DEFAULTS={finishEnabled:true,finishTone:true,finishRgb:false,finishMosaic:false,finishCompare:false,finishRgbR:8,finishRgbG:0,finishRgbB:-8,finishRgbAngle:0,finishRgbMix:1,finishCellX:12,finishCellY:12,finishMosaicMix:1};
 export const FINISH_META={finishRgbR:['Spostamento rosso',-60,60,.1],finishRgbG:['Spostamento verde',-60,60,.1],finishRgbB:['Spostamento blu',-60,60,.1],finishRgbAngle:['Direzione RGB',-180,180,1],finishRgbMix:['Intensità RGB',0,1,.01],finishCellX:['Larghezza celle',1,160,1],finishCellY:['Altezza celle',1,160,1],finishMosaicMix:['Intensità mosaico',0,1,.01]};
@@ -20,7 +20,12 @@ export function feedbackWarmupFrames(s,fps,total){
  return Math.max(feedback,light);
 }
 export const OPTICAL_DEFAULTS={finishWarp:false,finishWarpMix:1,finishWarpAmount:38,finishWarpScale:2,finishWarpLayers:3,finishWarpDecay:.65,finishWarpImage:.4,finishWarpMotion:.3,finishWarpCycles:1,finishWarpSeed:42,finishRegionWarp:true,finishGlass:false,finishGlassMix:1,finishGlassAmount:24,finishGlassSize:90,finishGlassAngle:0,finishGlassShape:0,finishGlassRipple:.2,finishGlassBlur:0,finishGlassDispersion:3,finishGlassShine:.15,finishGlassMotion:0,finishGlassCycles:1,finishRegionGlass:true};
+Object.assign(OPTICAL_DEFAULTS,{finishWarpChannelX:0,finishWarpChannelY:0,finishWarpNeutral:.5,finishWarpGainX:1,finishWarpGainY:1});
 Object.assign(FINISH_DEFAULTS,OPTICAL_DEFAULTS,PALETTE_DEFAULTS);
+Object.assign(FINISH_META,{
+ finishWarpChannelX:['Sorgente orizzontale',0,6,1],finishWarpChannelY:['Sorgente verticale',0,6,1],
+ finishWarpNeutral:['Livello neutro',0,1,.005],finishWarpGainX:['Spostamento X',-2,2,.01],finishWarpGainY:['Spostamento Y',-2,2,.01]
+});
 Object.assign(FINISH_META,PALETTE_META);
 Object.assign(FINISH_META,{finishWarpMix:['Mix warp',0,1,.01],finishWarpAmount:['Ampiezza deformazione',0,180,1],finishWarpScale:['Scala del campo',.2,8,.01],finishWarpLayers:['Passaggi ricorsivi',1,6,1],finishWarpDecay:['Persistenza tra passaggi',0,1,.01],finishWarpImage:['Influenza dei colori della scena',0,1,.01],finishWarpMotion:['Movimento del campo',0,1,.01],finishWarpCycles:['Cicli warp',1,8,1],finishWarpSeed:['Seed warp',1,9999,1],finishGlassMix:['Mix vetro',0,1,.01],finishGlassAmount:['Rifrazione',0,80,.5],finishGlassSize:['Passo delle scanalature',8,300,1],finishGlassAngle:['Angolo del vetro',-180,180,1],finishGlassShape:['Profilo vetro',0,2,1],finishGlassRipple:['Ondulazione',0,1,.01],finishGlassBlur:['Sfocatura vetro',0,12,.1],finishGlassDispersion:['Dispersione',0,15,.1],finishGlassShine:['Riflesso scanalature',0,1,.01],finishGlassMotion:['Scorrimento vetro',0,1,.01],finishGlassCycles:['Cicli vetro',1,8,1]});
 export const SCAN_DEFAULTS={finishScan:false,finishScanMix:1,finishScanSpacing:18,finishScanWidth:2,finishScanDepth:100,finishScanSmooth:12,finishScanAngle:0,finishScanThreshold:.025,finishScanWave:0,finishScanFrequency:12,finishScanSource:false,finishScanColor:'#ff4c35',finishScanOnly:true,finishScanAnimate:false,finishScanCycles:2,finishRegionScan:true};
@@ -83,7 +88,7 @@ Object.assign(FINISH_META,{finishGlyphStyle:['Stile segni',0,2,1],finishGlyphCel
 Object.assign(FINISH_DEFAULTS,{finishRegionsEnabled:false,finishRegionMosaic:true,finishRegionRgb:false,finishRegionInvert:false,finishFeather:0,finishRegions:[]});
 FINISH_META.finishFeather=['Sfumatura bordo',0,20,.1];
 export function normalizeFinishRegions(raw){return (Array.isArray(raw)?raw:[]).filter(r=>r&&['x','y','w','h'].every(k=>Number.isFinite(r[k]))).slice(0,MAX_FINISH_REGIONS).map((r,i)=>{const x=Math.max(0,Math.min(99,r.x)),y=Math.max(0,Math.min(99,r.y));return {id:i+1,x,y,w:Math.max(1,Math.min(100-x,r.w)),h:Math.max(1,Math.min(100-y,r.h))};});}
-export const TONE_NEUTRAL={exposure:0,brightness:0,contrast:1,saturation:1,temperature:0,photoTint:0,gamma:1,blacks:0,highlights:0};
+export const TONE_NEUTRAL={exposure:0,brightness:0,contrast:1,saturation:1,temperature:0,photoTint:0,gamma:1,gammaLuma:false,blacks:0,highlights:0};
 export const PHOTO_NEUTRAL={...TONE_NEUTRAL,vignette:0,lensDistortion:0,grain:0,grainSize:1};
 export function finishingOff(s,o={}){return s.finishEnabled===false||(o.preview&&s.finishCompare===true);}
 export function finishingSource(s,o={}){return s.finishTone===false?{...s,...TONE_NEUTRAL}:s;}
@@ -382,6 +387,14 @@ const OPTICAL_FRAGMENT=`#version 300 es
 precision highp float;
 uniform sampler2D uImage;uniform vec2 uSize;uniform vec4 uA,uB,uC,uRects[8];uniform int uRectCount,uKind;
 uniform float uMix,uUseMask,uFeather,uInvert,uPhase;out vec4 color;
+float channelOffset(int channel,vec4 pixel,float legacy){
+ if(channel==0)return legacy;
+ if(channel==6)return 0.;
+ // RGB is premultiplied here. A transparent pixel contributes no hidden colour.
+ if(channel==4)return (pixel.a-uB.w)*2.;
+ float value=channel==1?pixel.r:channel==2?pixel.g:channel==3?pixel.b:dot(pixel.rgb,vec3(.2126,.7152,.0722));
+ return (value-uB.w*pixel.a)*2.;
+}
 vec4 pm(vec2 p){vec4 c=texture(uImage,clamp(p,.5/uSize,1.-.5/uSize));return vec4(c.rgb*c.a,c.a);}
 float maskAt(vec2 uv){if(uRectCount==0)return 0.;vec2 p=vec2(uv.x,1.-uv.y);float m=0.;for(int i=0;i<8;i++){if(i>=uRectCount)break;vec4 r=uRects[i];vec2 d=min(p-r.xy,r.xy+r.zw-p)*uSize/min(uSize.x,uSize.y);float e=min(d.x,d.y);m=max(m,uFeather>0.?smoothstep(0.,uFeather,e):step(0.,e));}return mix(m,1.-m,uInvert);}
 void main(){vec2 uv=gl_FragCoord.xy/uSize;vec4 base=pm(uv),effect=base;float mixAmount=uMix*mix(1.,maskAt(uv),uUseMask);if(mixAmount<=0.){color=texture(uImage,uv);return;}
@@ -389,7 +402,9 @@ float shortSide=min(uSize.x,uSize.y),unit=shortSide/1080.;
 if(uKind==0){vec2 p=uv,loop=vec2(cos(uPhase)-1.,sin(uPhase))*uB.y,aspect=uSize/shortSide;float strength=uA.x*unit;
  for(int i=0;i<6;i++){if(float(i)>=uA.z)break;vec2 q=(p-.5)*aspect*uA.y*6.2831853+loop+uB.z*.013;float f=float(i);
  vec2 field=vec2(sin(q.y+sin(q.x*.7+f)),cos(q.x+cos(q.y*.8-f)));
- vec4 pixel=pm(p);vec2 signal=vec2(pixel.r-pixel.b,pixel.g-(pixel.r+pixel.b)*.5)*2.;field=mix(field,signal,uB.x);
+ vec4 pixel=pm(p);vec2 signal=vec2(pixel.r-pixel.b,pixel.g-(pixel.r+pixel.b)*.5)*2.;if(uC.x>0.)signal.x=channelOffset(int(uC.x+.5),pixel,signal.x);
+ if(uC.y>0.)signal.y=channelOffset(int(uC.y+.5),pixel,signal.y);
+ field=mix(field,signal,uB.x)*uC.zw;
  p+=field*strength/uSize;strength*=uA.w;}
  effect=pm(p);
 }else{float a=uA.z;vec2 axis=vec2(cos(a),sin(a)),across=vec2(-axis.y,axis.x),xy=(gl_FragCoord.xy-uSize*.5)/unit;
@@ -408,7 +423,8 @@ export class OpticalPass extends FinishingPass{
  draw(s,w,h,phase=0,kind=0){const g=this.gl,u=this.uniforms;g.bindFramebuffer(g.FRAMEBUFFER,null);g.activeTexture(g.TEXTURE0);
  if(!this.texture){this.texture=g.createTexture();g.bindTexture(g.TEXTURE_2D,this.texture);for(const n of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(g.TEXTURE_2D,n,g.LINEAR);for(const n of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,n,g.CLAMP_TO_EDGE);}else g.bindTexture(g.TEXTURE_2D,this.texture);
  if(this.width!==w||this.height!==h){g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,w,h,0,g.RGBA,g.UNSIGNED_BYTE,null);this.width=w;this.height=h;}g.copyTexSubImage2D(g.TEXTURE_2D,0,0,0,0,0,w,h);g.disable(g.BLEND);g.disable(g.DEPTH_TEST);g.disable(g.CULL_FACE);g.disable(g.SCISSOR_TEST);g.colorMask(true,true,true,true);g.viewport(0,0,w,h);g.bindVertexArray(this.vao);g.useProgram(this.program);g.uniform1i(u.uImage,0);g.uniform2f(u.uSize,w,h);g.uniform1i(u.uKind,kind);g.uniform1f(u.uMix,kind?s.finishGlassMix:s.finishWarpMix);
- if(kind){g.uniform4f(u.uA,s.finishGlassAmount,s.finishGlassSize,s.finishGlassAngle*Math.PI/180,s.finishGlassRipple);g.uniform4f(u.uB,s.finishGlassBlur,s.finishGlassDispersion,s.finishGlassShine,0);g.uniform4f(u.uC,s.finishGlassMotion,s.finishGlassShape,0,0);}else{g.uniform4f(u.uA,s.finishWarpAmount,s.finishWarpScale,Math.round(s.finishWarpLayers),s.finishWarpDecay);g.uniform4f(u.uB,s.finishWarpImage,s.finishWarpMotion,s.finishWarpSeed,0);g.uniform4f(u.uC,0,0,0,0);}
+ if(kind){g.uniform4f(u.uA,s.finishGlassAmount,s.finishGlassSize,s.finishGlassAngle*Math.PI/180,s.finishGlassRipple);g.uniform4f(u.uB,s.finishGlassBlur,s.finishGlassDispersion,s.finishGlassShine,0);g.uniform4f(u.uC,s.finishGlassMotion,s.finishGlassShape,0,0);}else{g.uniform4f(u.uA,s.finishWarpAmount,s.finishWarpScale,Math.round(s.finishWarpLayers),s.finishWarpDecay);g.uniform4f(u.uB,s.finishWarpImage,s.finishWarpMotion,s.finishWarpSeed,s.finishWarpNeutral??.5);
+ g.uniform4f(u.uC,s.finishWarpChannelX??0,s.finishWarpChannelY??0,s.finishWarpGainX??1,s.finishWarpGainY??1);}
  g.uniform1f(u.uPhase,((phase%(Math.PI*2)+Math.PI*2)%(Math.PI*2))*Math.round(kind?s.finishGlassCycles:s.finishWarpCycles));const regions=normalizeFinishRegions(s.finishRegions),rects=new Float32Array(32);regions.forEach((r,i)=>rects.set([r.x/100,r.y/100,r.w/100,r.h/100],i*4));g.uniform4fv(u['uRects[0]'],rects);g.uniform1i(u.uRectCount,regions.length);g.uniform1f(u.uUseMask,s.finishRegionsEnabled&&(kind?s.finishRegionGlass:s.finishRegionWarp)?1:0);g.uniform1f(u.uFeather,(s.finishFeather||0)/100);g.uniform1f(u.uInvert,s.finishRegionInvert?1:0);g.drawArrays(g.TRIANGLES,0,3);g.bindVertexArray(null);
  }
 }

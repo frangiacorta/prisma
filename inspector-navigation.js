@@ -1,7 +1,7 @@
-import {PANEL_GUIDES} from './workspace-layout.js?v=255a92d35fba';
-import {referenceCards} from './preset-library.js?v=255a92d35fba';
-import {hasBotanicalGrowth} from './botanical-model.js?v=255a92d35fba';
-import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=255a92d35fba';
+import {PANEL_GUIDES} from './workspace-layout.js?v=2a014504e288';
+import {referenceCards} from './preset-library.js?v=2a014504e288';
+import {hasBotanicalGrowth} from './botanical-model.js?v=2a014504e288';
+import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=2a014504e288';
 // Navigation only: the creation and its renderer are never changed here.
 export const NAV_GROUPS=[
  {id:'shape',label:'Forma',tabs:[['shape','Forma','shape']]},

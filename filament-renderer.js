@@ -1,17 +1,17 @@
-import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=255a92d35fba';
-import {linearRgb as rgb} from './material-color.js?v=255a92d35fba';
-import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=255a92d35fba';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=255a92d35fba';
-import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=255a92d35fba';
-import {BASE_FORM_GLSL} from './base-forms.js?v=255a92d35fba';
-import {flowWarpBound} from './flow-warp.js?v=255a92d35fba';
-import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=255a92d35fba';
-import {FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=255a92d35fba';
-import {FILAMENT_DEFAULTS} from './filament-model.js?v=255a92d35fba';
-import {materialCavity} from './particle-shading.js?v=255a92d35fba';
-import {focusSlope} from './finishing.js?v=255a92d35fba';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=255a92d35fba';
-import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=255a92d35fba';
+import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=2a014504e288';
+import {linearRgb as rgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=2a014504e288';
+import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=2a014504e288';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=2a014504e288';
+import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=2a014504e288';
+import {BASE_FORM_GLSL} from './base-forms.js?v=2a014504e288';
+import {flowWarpBound} from './flow-warp.js?v=2a014504e288';
+import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=2a014504e288';
+import {FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=2a014504e288';
+import {FILAMENT_DEFAULTS} from './filament-model.js?v=2a014504e288';
+import {materialCavity} from './particle-shading.js?v=2a014504e288';
+import {focusSlope} from './finishing.js?v=2a014504e288';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=2a014504e288';
+import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=2a014504e288';
 
 // Instanced tapered strands attached to the existing implicit surface. Geometry,
 // depth, shadows and colour share the same pass for preview and export.
@@ -173,7 +173,7 @@ void main(){
   vNormal=normalize(bx*cos(angle)+by*sin(angle)/thin-tangent*slope);vec3 front=normalize(cross(right,tangent));vec3 offset=radial*radius;if(defocus>0.){float extent=radius+3.*sigma,filtered=smoothstep(0.,pixel*.15,sigma);offset=radial*extent;offset-=front*dot(offset,front)*(1.-uTubeDepth*radius/max(.000001,extent));vAcross=vec2(dot(offset,right)/max(.000001,extent),radius);vCoverage=radius/max(.000001,radius+(1.-filtered)*3.*sigma);}else{offset-=front*dot(offset,front)*(1.-uTubeDepth);vAcross=vec2(0.,radius);vCoverage=1.;}vWorld=p+offset;if(defocus>0.){vec3 physicalOffset=radial*radius;physicalOffset-=front*dot(physicalOffset,front)*(1.-uTubeDepth);vWorld=p+physicalOffset;}gl_Position=project(p+offset);
  }else gl_Position=project(p+right*side*aa);}
 `;
-const HAIR_FRAG=HEADER+`
+const HAIR_FRAG=HEADER+PHOTO_GAMMA_GLSL+`
 in vec3 vWorld,vTangent,vNormal,vRootLocal,vRootNormal,vCoatingLocal;uniform float uTube,uRepOpacity;in vec2 vAcross;in float vAlong,vRandom,vCoverage,vJoin,vBlur;
 uniform sampler2D uCoreDepth;uniform vec2 uViewSize;
 uniform sampler2D uShadow;
@@ -281,7 +281,7 @@ vec4 strandMaterial(vec3 base,vec3 local,vec3 p,vec3 normal,vec3 tangent,float r
  return vec4(below/max(.0001,alpha),alpha);
 }
 
-vec3 photoHair(vec3 c){c=max(vec3(0),c*exp2(uPhoto1.x));c=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.432951)+.238081);c=clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(vec3(.0031308),c));c+=uPhoto1.y;float lum=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(lum),c,uPhoto1.w);c=(c-.5)*uPhoto1.z+.5;c+=uPhoto3.x*pow(max(0.,1.-lum),2.)+uPhoto3.y*pow(max(0.,lum),2.);c*=vec3(1.+uPhoto2.x*.18+uPhoto2.y*.08,1.-uPhoto2.y*.14,1.-uPhoto2.x*.18+uPhoto2.y*.08);return pow(max(c,vec3(0)),vec3(1./uPhoto4.x))*(1.-uPhoto2.z*smoothstep(.3,2.4,length(vWorld.xy)));}
+vec3 photoHair(vec3 c){c=max(vec3(0),c*exp2(uPhoto1.x));c=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.432951)+.238081);c=clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(vec3(.0031308),c));c+=uPhoto1.y;float lum=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(lum),c,uPhoto1.w);c=(c-.5)*uPhoto1.z+.5;c+=uPhoto3.x*pow(max(0.,1.-lum),2.)+uPhoto3.y*pow(max(0.,lum),2.);c*=vec3(1.+uPhoto2.x*.18+uPhoto2.y*.08,1.-uPhoto2.y*.14,1.-uPhoto2.x*.18+uPhoto2.y*.08);return photoGamma(c,uPhoto4.x,uPhoto4.z)*(1.-uPhoto2.z*smoothstep(.3,2.4,length(vWorld.xy)));}
 float gaussianErf(float x){float a=abs(x),t=1./(1.+.3275911*a);float y=1.-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*exp(-a*a);return sign(x)*y;}
 float focusCoverage(){
  if(vBlur<=0.)return 1.-smoothstep(.7,1.,abs(vAcross.x));
@@ -453,7 +453,7 @@ export class FilamentPass{
  this.u(p,'uEnvironment',['studio','sunset','neon','sky','aquarium','aurora','city'].indexOf(s.environment),s.environmentAngle*rad,s.environmentPower,0);this.u(p,'uGradient',s.gradientAngle*rad,s.gradientScale,s.gradientOffset,s.colorSoftness);this.u(p,'uColorWave',s.colorWaveAmount||0,s.colorWaveBands??1,s.colorWaveWarp??.2,((s.colorWavePhase||0)%1+1)%1);this.u(p,'uColorAxis',s.colorWaveHeight??1,s.colorWaveRadius||0,s.colorWaveSwirl||0,0);this.u(p,'uColorLayers',s.colorLayers||0,s.colorLayerScale??1,s.colorLayerShift||0,s.colorLayerMix??.5);
  g.uniform1i(p.locations.uPaletteCount,s.palette.length);g.uniform3fv(p.locations.uPalette,s.palette.flatMap(rgb));this.u(p,'uPaletteMean',...s.palette.map(rgb).reduce((sum,c)=>sum.map((v,i)=>v+c[i]/s.palette.length),[0,0,0]));
  const lights=s.lights.filter(l=>l.enabled).slice(0,8),types={circle:0,bar:1,spot:2,diffuser:3,grid:4,ring:5,orb:6};g.uniform1i(p.locations.uLightCount,lights.length);if(lights.length){g.uniform1fv(p.locations.uLightRanges,lights.map(l=>l.range||0));g.uniform4fv(p.locations.uLights,lights.flatMap(l=>[l.x,l.y,l.z,l.power]));g.uniform3fv(p.locations.uLightColors,lights.flatMap(l=>rgb(l.color)));g.uniform4fv(p.locations.uLightProps,lights.flatMap(l=>[l.size,l.length,l.roll*rad,types[l.type]??0]));g.uniform4fv(p.locations.uLightExtra,lights.flatMap(l=>[l.softness,Math.tan(l.cone*rad),l.grid,+!!l.visible]));}
- this.u(p,'uPhoto1',s.exposure||0,s.brightness||0,s.contrast??1,s.saturation??1);this.u(p,'uPhoto2',s.temperature||0,s.photoTint||0,s.vignette||0,0);this.u(p,'uPhoto3',s.blacks||0,s.highlights||0,0,0);this.u(p,'uPhoto4',s.gamma||1,0,0,0);
+ this.u(p,'uPhoto1',s.exposure||0,s.brightness||0,s.contrast??1,s.saturation??1);this.u(p,'uPhoto2',s.temperature||0,s.photoTint||0,s.vignette||0,0);this.u(p,'uPhoto3',s.blacks||0,s.highlights||0,0,0);this.u(p,'uPhoto4',s.gamma||1,0,+!!s.gammaLuma,0);
  yield* this.drawStrands(p,s,camera,w,h,tube,segments,sides,this.drawCount,this.rootStride,-1);
  const branches=s.filBranchAmount*this.drawCount;
  if(branches>0){

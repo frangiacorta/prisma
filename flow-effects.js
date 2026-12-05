@@ -1,4 +1,4 @@
-import {FINISH_FILTERS} from './finishing.js?v=255a92d35fba';
+import {FINISH_FILTERS} from './finishing.js?v=2a014504e288';
 
 // Prefer treatments that follow the structure of the incoming image.
 const treatments={
@@ -30,7 +30,12 @@ export function scoreFlowEffect(state,study,flow,random){
   glitch:{finishGlitchAmount:18+Math.round(92*a),finishGlitchMix:.65,finishGlitchCoverage:.22+.4*b,finishGlitchBand:7+Math.round(a*42),finishGlitchWidth:46+Math.round(b*148),finishGlitchSplit:mono?0:4,finishGlitchAnimate:true,finishGlitchCycles:4+Math.round(4*a),finishGlitchDuty:.10+.14*b,finishGlitchAttack:.07,finishGlitchRelease:.42,finishGlitchHorizontal:a>.36?1:0,finishGlitchCross:a<.64?1:0,finishGlitchRenew:.85,finishGlitchRhythm:.68,finishGlitchSeed:1+Math.floor(b*9998)},
   glyph:{finishGlyphSource:true,finishGlyphStyle:0,finishGlyphCell:7+Math.round(8*b),finishGlyphFontRandom:.18,finishGlyphScale:.85,finishGlyphSoftness:.65,finishGlyphDensity:1.3,finishGlyphVariation:.42,finishGlyphGlow:.12},
   mosaic:{finishCellX:3+Math.round(12*a),finishCellY:3+Math.round(7*b)},
-  warp:{finishWarpAmount:14+Math.round(38*a),finishWarpScale:1.2+2.4*b,finishWarpLayers:2,finishWarpDecay:.58,finishWarpImage:.58,finishWarpMotion:.34+.42*a,finishWarpSeed:1+Math.floor(b*9998)}
+  warp:{
+   finishWarpAmount:14+Math.round(38*a),finishWarpScale:1.2+2.4*b,finishWarpLayers:2,finishWarpDecay:.58,
+   finishWarpImage:.58+.3*variety,finishWarpMotion:.34+.42*a,finishWarpSeed:1+Math.floor(b*9998),
+   finishWarpChannelX:mono?5:1+Math.floor(a*3),finishWarpChannelY:mono?0:1+(Math.floor(a*3)+1)%3,
+   finishWarpNeutral:.34+.22*b,finishWarpGainX:.65+.5*a,finishWarpGainY:(b<.5?-1:1)*(.5+.5*variety)
+  }
  };
  Object.assign(state,settings[id],{finishEnabled:true,[filter.enabled]:true});
  const peak=mood==='calm'?.42:.72;

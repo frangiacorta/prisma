@@ -1,14 +1,15 @@
-import {BOTANICAL_META,BOTANICAL_TRACKS,BOTANICAL_DEFAULTS} from './botanical-model.js?v=255a92d35fba';
-import {FLOW_WARP_DEFAULTS,FLOW_WARP_META,FLOW_WARP_TRACKS} from './flow-warp-model.js?v=255a92d35fba';
-import {VEIL_META,VEIL_TRACK_KEYS} from './veil-model.js?v=255a92d35fba';
-import {PALETTE_TRACKS} from './finish-palette.js?v=255a92d35fba';
-import {GROWTH_DEFAULTS,GROWTH_META,GROWTH_TRACKS} from './growth-material.js?v=255a92d35fba';
-import {STRUCTURE_DEFAULTS,STRUCTURE_META,STRUCTURE_TRACKS} from './structure-model.js?v=255a92d35fba';
-import {FRACTAL_DEFAULTS,FRACTAL_META,FRACTAL_TRACKS} from './fractal-form.js?v=255a92d35fba';
-import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META,CELLULAR_TRACKS} from './cellular-form.js?v=255a92d35fba';
-import {FINISH_DEFAULTS,FINISH_META} from './finishing.js?v=255a92d35fba';
-import {PARTICLE_CELL_TRACKS,PARTICLE_META,PARTICLE_VOLUME_TRACKS,PARTICLE_SHEET_TRACKS,PARTICLE_TRAIL_TRACKS} from './particle-model.js?v=255a92d35fba';
-import {BODY_LAYER_META,GRAIN_MOTION_DEFAULTS} from './body-layers.js?v=255a92d35fba';
+import {BOTANICAL_META,BOTANICAL_TRACKS,BOTANICAL_DEFAULTS} from './botanical-model.js?v=2a014504e288';
+import {FLOW_WARP_DEFAULTS,FLOW_WARP_META,FLOW_WARP_TRACKS} from './flow-warp-model.js?v=2a014504e288';
+import {VEIL_META,VEIL_TRACK_KEYS} from './veil-model.js?v=2a014504e288';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=2a014504e288';
+import {PALETTE_TRACKS} from './finish-palette.js?v=2a014504e288';
+import {GROWTH_DEFAULTS,GROWTH_META,GROWTH_TRACKS} from './growth-material.js?v=2a014504e288';
+import {STRUCTURE_DEFAULTS,STRUCTURE_META,STRUCTURE_TRACKS} from './structure-model.js?v=2a014504e288';
+import {FRACTAL_DEFAULTS,FRACTAL_META,FRACTAL_TRACKS} from './fractal-form.js?v=2a014504e288';
+import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META,CELLULAR_TRACKS} from './cellular-form.js?v=2a014504e288';
+import {FINISH_DEFAULTS,FINISH_META} from './finishing.js?v=2a014504e288';
+import {PARTICLE_CELL_TRACKS,PARTICLE_META,PARTICLE_VOLUME_TRACKS,PARTICLE_SHEET_TRACKS,PARTICLE_TRAIL_TRACKS} from './particle-model.js?v=2a014504e288';
+import {BODY_LAYER_META,GRAIN_MOTION_DEFAULTS} from './body-layers.js?v=2a014504e288';
 export const MAX_COLORS=12,MAX_LIGHTS=8;
 export const LIGHT_TYPES=[['circle','Circolare'],['bar','Barra'],['spot','Faro'],['diffuser','Diffusore'],['grid','Griglia'],['ring','Anello luminoso'],['orb','Sfera omnidirezionale']];
 export const LIGHT_META={x:['X · destra / sinistra',-5,5,.01],y:['Y · alto / basso',-5,5,.01],z:['Z · davanti / dietro',-5,5,.01],power:['Intensità',0,6,.01],range:['Raggio di illuminazione',0,8,.01],size:['Larghezza sorgente',.05,3,.01],length:['Altezza sorgente',.05,3,.01],roll:['Rotazione sorgente',-180,180,1],softness:['Diffusione',.01,1,.01],cone:['Apertura faro',5,85,1],grid:['Divisioni griglia',2,12,1]};
@@ -24,6 +25,7 @@ export const TRACK_META={
  ...FLOW_WARP_TRACKS,
  ...BOTANICAL_TRACKS,stemRadius:['Spessore degli steli',0,.185,.005],
  ...FIBRE_LIGHT_META,pSelfShadow:PARTICLE_META.pSelfShadow,glow:['Diffusione luminosa',0,1,.01],
+ ...Object.fromEntries(WARP_TRACK_KEYS.map(key=>[key,FINISH_META[key]])),
  ...PALETTE_TRACKS,finishRgbMix:FINISH_META.finishRgbMix,pSoftness:PARTICLE_META.pSoftness,dispersion:['Dispersione cromatica',0,1,.01],
  pOpening:['Apertura del campo orbitale',0,1,.01],pThickness:['Spessore del campo orbitale',0,1,.01],pLobeDepth:['Profondità dei lobi del campo',0,1,.01],lobeAmount:['Profondità dei lobi della forma',0,.4,.01],
  finishPrintNegative:['Negativo delle impronte',0,1,.01],
@@ -65,7 +67,7 @@ export const EXTRA_BASE={
  roundness:0,taper:0,bendX:0,bendY:0,lobeAmount:0,lobes:5,pinch:0,rimRound:0,holeAspect:1,cutAspect:1,rotateZ:0,
  coat:0,coatRoughness:.1,fresnel:1,iridShift:0,iridScale:1,dispersion:0,absorption:.15,tintStrength:.15,anisotropy:0,anisotropyAngle:0,surfaceTexture:0,
  hollow:0,wallThickness:.08,translucency:0,scattering:0,scatterDirection:.25,thinFilm:0,filmThickness:420,subsurface:0,sssRadius:.35,sssColor:'#ffc49b',
- exposure:0,brightness:0,contrast:1,saturation:1,temperature:0,photoTint:0,gamma:1,blacks:0,highlights:0,vignette:0,lensDistortion:0,grainSize:1,photoAll:false,focusBlur:0,focusDepth:0,focusTilt:0,
+ exposure:0,brightness:0,contrast:1,saturation:1,temperature:0,photoTint:0,gamma:1,gammaLuma:false,blacks:0,highlights:0,vignette:0,lensDistortion:0,grainSize:1,photoAll:false,focusBlur:0,focusDepth:0,focusTilt:0,
  motions:Object.fromEntries(Object.keys(TRACK_META).map(k=>[k,track(k==='stemRadius'?.025:k==='botPetalCount'?3:k==='botShoots'||k==='botBranchDepth'?1:k.endsWith('Azimuth')?30:k==='filWidth'?.003:k==='rotateY'?360:k==='volume'?.12:k==='deform'?.048:k==='twist'?.4:k.startsWith('rotate')?30:.2,k==='volume'||k==='deform',k==='rotateY'||k==='gradientOffset'||k==='petalFlowPhase'||k==='petalOrbitPhase'||k==='structFlowPhase'||k==='loopPhase'||k==='filPhase'?'cycle':'wave')]))
 };
 export function cleanLightName(value){

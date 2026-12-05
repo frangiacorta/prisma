@@ -1,0 +1,152 @@
+{
+  "hardware": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5090 Laptop GPU (0x00002C58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "scene": {
+    "width": 256,
+    "height": 192,
+    "grainCount": 85000,
+    "quality": "fast",
+    "phase": "held",
+    "edit": "light",
+    "sampleCount": 11
+  },
+  "measurements": [
+    {
+      "version": 144,
+      "medianUntilPixelsMs": 14.2,
+      "medianGpuMs": 4.523,
+      "densityReuses": 0
+    },
+    {
+      "version": 145,
+      "medianUntilPixelsMs": 6.9,
+      "medianGpuMs": 3.674,
+      "densityReuses": 11
+    }
+  ],
+  "pixels": [
+    {
+      "case": "dettaglio fumo",
+      "sha256": "6c53a2d93d4fbdf069d32d6e23d48063cee5886cf054c72cbd465fc72d4c8b66",
+      "equalToV144": true,
+      "maximumChannelDifferenceFromRecompute": 0
+    },
+    {
+      "case": "diametro e griglia",
+      "sha256": "b38e69f68cb54865589e0873367eb1d4c322afae575276963adc186add537348",
+      "equalToV144": true,
+      "maximumChannelDifferenceFromRecompute": 0
+    },
+    {
+      "case": "fase, colore e distorsione",
+      "sha256": "770e36c31bc28a0316d3c91f16edf3156c67d3d162b2cc59538e134cbf2392f0",
+      "equalToV144": true,
+      "maximumChannelDifferenceFromRecompute": 0
+    },
+    {
+      "case": "campo di forza",
+      "sha256": "f907fd36e81558aa94bc61fb5ff97ee2bdd94de6f5367be41e157d218266c17a",
+      "equalToV144": true,
+      "maximumChannelDifferenceFromRecompute": 0
+    },
+    {
+      "case": "export e nuova risoluzione",
+      "sha256": "e0d21c894b800355cd1bf0f8f6ce7502570f64e2a787ad198d96a044d89a2e66",
+      "equalToV144": true,
+      "maximumChannelDifferenceFromRecompute": 0
+    },
+    {
+      "case": "superficie con nuova luce",
+      "sha256": "d8e4205dd26ae59b0e12012aa02ad218004952b21d311c26732f1fc00f66047c",
+      "equalToV144": true,
+      "maximumChannelDifferenceFromRecompute": 0
+    },
+    {
+      "case": "pigmento della superficie",
+      "sha256": "f963010aed6e4475557140bc29d4f844df045dec9e764548b4927c7a6cd018aa",
+      "equalToV144": true,
+      "maximumChannelDifferenceFromRecompute": 0
+    }
+  ],
+  "touchDesigner": {
+    "build": "2025.33230",
+    "resolution": [
+      64,
+      64
+    ],
+    "pixel_format": "rgba32float",
+    "ramp_range": [
+      0.0078125,
+      0.9921875
+    ],
+    "neutral_max_abs_error": 0,
+    "cook_order": [
+      "ramp",
+      "vector",
+      "displace",
+      "gain"
+    ],
+    "neutral_counters": [
+      1,
+      1,
+      2,
+      1
+    ],
+    "gamma_value": 2,
+    "gamma_samples": [
+      0.0883883535861969,
+      0.4921254813671112,
+      0.7015607953071594,
+      0.861503005027771,
+      0.9960861206054688
+    ],
+    "gamma_max_error_vs_sqrt": 5.960464477539063e-8,
+    "gamma_counters": [
+      1,
+      1,
+      2,
+      2
+    ],
+    "vector_rg": [
+      0.75,
+      0.5
+    ],
+    "red_shift_pixels": 32,
+    "edge_hold_last": 0.9921875,
+    "input_last": 0.9921875,
+    "warped_counters": [
+      1,
+      2,
+      3,
+      3
+    ],
+    "second_read_counters": [
+      1,
+      2,
+      3,
+      3
+    ],
+    "isolated_network_removed": true
+  },
+  "rea": {
+    "publicCommit": "3675196cfbfe0842385beb0ff27ada131ea6771b",
+    "evidenceId": "ev_bf10285efd62c7b955ae799a317abd44c750747e4f728623049404608fdf851c",
+    "statistics": {
+      "relevant_files": 8,
+      "nested_asar_containers": 0,
+      "text_bytes_read": 260884,
+      "invalid_utf8_files": 0,
+      "parsed_javascript_files": 8,
+      "skipped_javascript_files": 0,
+      "visited_ast_nodes": 36170,
+      "findings": 68,
+      "modules": 0,
+      "parse_failures": 0
+    }
+  },
+  "sources": [
+    "https://docs.derivative.ca/Displace_TOP",
+    "https://docs.derivative.ca/Math_CHOP",
+    "https://docs.derivative.ca/Cook",
+    "https://docs.derivative.ca/Luma_Level_TOP"
+  ]
+}

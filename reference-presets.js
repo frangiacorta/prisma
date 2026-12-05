@@ -1,5 +1,5 @@
-import {REFERENCE_ALIASES} from './reference-aliases.js?v=255a92d35fba';
-import {PRESET_FAMILIES} from './preset-families.js?v=255a92d35fba';
+import {REFERENCE_ALIASES} from './reference-aliases.js?v=2a014504e288';
+import {PRESET_FAMILIES} from './preset-families.js?v=2a014504e288';
 
 export const REFERENCE_FAMILIES=[
  ...PRESET_FAMILIES.map(([key,label])=>[key,key==='branches'?'Rami e fiori':label]),
@@ -86,6 +86,7 @@ const reconstructions={
   ['trama-estrusa','Reazione-diffusione estrusa','Displacement e isosuperfici cellulari']
  ],
  filters:[
+  ['mappa-vettoriale','Mappa di spostamento · due canali','Distorsione ricorsiva 2D guidata dai colori della scena','jpg',145],
   ['linee-modulate','Linee modulate','Contorni FM · scansione della luminanza','png'],
   ['rifrazione-scene','Vetro scanalato','Rifrazione 2D'],
   ['impronte-moto','Accumulo della luminanza','Impronte luminose animate'],

@@ -1,6 +1,7 @@
-import {botanicalActive,botanicalMotion} from './botanical-model.js?v=255a92d35fba';
-import {flowWarpMoves} from './flow-warp-model.js?v=255a92d35fba';
-import {surfaceWebStrength} from './surface-web-model.js?v=255a92d35fba';
+import {botanicalActive,botanicalMotion} from './botanical-model.js?v=2a014504e288';
+import {proceduralWarpMoves} from './warp-map.js?v=2a014504e288';
+import {flowWarpMoves} from './flow-warp-model.js?v=2a014504e288';
+import {surfaceWebStrength} from './surface-web-model.js?v=2a014504e288';
 
 // The timeline measures the video. Procedural motion can keep its own period,
 // and each parameter track can choose which of the two clocks to follow.
@@ -41,7 +42,7 @@ function hasProceduralClock(s,turns){
   s.growthAmount>0&&s.growthFlow>0||s.environmentRotate||s.filmFlow>0||s.filmSwirl>0;
  const finishMotion=s.finishEnabled!==false&&(
   s.finishGlitch&&s.finishGlitchAnimate&&s.finishGlitchMix>0&&s.finishGlitchCoverage>0&&(s.finishGlitchAmount>0||s.finishGlitchSplit>0)||
-  s.finishWarp&&s.finishWarpMix>0&&s.finishWarpMotion>0||s.finishGlass&&s.finishGlassMix>0&&s.finishGlassMotion>0||
+  proceduralWarpMoves(s)||s.finishGlass&&s.finishGlassMix>0&&s.finishGlassMotion>0||
   s.finishScan&&s.finishScanAnimate&&s.finishScanMix>0||s.finishGlyph&&s.finishGlyphMix>0&&s.finishGlyphVariation>0);
  return grainMotion||structureMotion||finishMotion||!s.motions&&(s.animateRotation||s.animateShape||s.animateColor);
 }

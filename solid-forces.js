@@ -1,7 +1,7 @@
-import {flowWarpBound,flowWarpSlope} from './flow-warp.js?v=255a92d35fba';
-import {DYNAMICS_GLSL,bindDynamics} from './dynamics.js?v=255a92d35fba';
-import {scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=255a92d35fba';
-import {samplePath} from './particle-paths.js?v=255a92d35fba';
+import {flowWarpBound,flowWarpSlope} from './flow-warp.js?v=2a014504e288';
+import {DYNAMICS_GLSL,bindDynamics} from './dynamics.js?v=2a014504e288';
+import {scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=2a014504e288';
+import {samplePath} from './particle-paths.js?v=2a014504e288';
 // Manual sculpting fields live in scene space, independently of the object transform.
 // The inverse map keeps the original material, topology and animation composable.
 export const hasSolidForces=s=>!!s.flowWarpAmount||!!s.motions?.flowWarpAmount?.enabled||(s.dynAmount||0)>0||(s.forcePoints||[]).some(p=>p.enabled&&(Math.abs(p.strength)>1e-6||Math.abs(p.swirl)>1e-6))||(s.bodyForces||[]).some(p=>p.enabled&&(Math.abs(p.strength)>1e-6||Math.abs(p.swirl)>1e-6))||(s.forcePaths||[]).some(p=>p.enabled&&p.mode!=='contain'&&p.strength>1e-6);

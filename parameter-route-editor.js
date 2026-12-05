@@ -1,4 +1,5 @@
-import {MAX_ROUTES,ROUTE_CURVES,routeResponse,routeCatalog,routeProblem} from './parameter-routing.js?v=255a92d35fba';
+import {MAX_ROUTES,ROUTE_CURVES,routeResponse,routeCatalog,routeProblem} from './parameter-routing.js?v=2a014504e288';
+import {parameterRow,fieldRaw,schemaFor,syncField} from './parameter-fields.js?v=2a014504e288';
 
 const element=(tag,cls,text)=>{
  const node=document.createElement(tag);
@@ -11,15 +12,60 @@ const words=text=>text.trim().toLocaleLowerCase('it');
 const groups={shape:'Forma',material:'Materiale',color:'Colori',motion:'Movimento',light:'Luci',background:'Scena',filters:'Filtri',tone:'Esposizione',interaction:'Interazione'};
 export const canRouteParameter=(state,key)=>routeCatalog(state).some(entry=>entry.path===key);
 
-function responseField(current='linear',change){
+let responseId=0;
+function responseField(initial,change){
+ const id=++responseId,box=element('div','route-transfer'),config={curve:initial.curve||'linear',inputStart:initial.inputStart??0,inputEnd:initial.inputEnd??1,bend:initial.bend??0};
  const label=element('label','route-response','Risposta'),select=element('select');
  for(const [key,name] of ROUTE_CURVES)select.add(new Option(name,key));
- select.value=current||'linear';
+ select.value=config.curve;
  const ns='http://www.w3.org/2000/svg',graph=document.createElementNS(ns,'svg'),line=document.createElementNS(ns,'polyline');
- graph.setAttribute('viewBox','0 0 52 21');graph.setAttribute('aria-hidden','true');graph.append(line);
- const draw=()=>line.setAttribute('points',Array.from({length:41},(_,i)=>(2+i*1.2).toFixed(1)+','+(19-17*routeResponse(i/40,select.value)).toFixed(2)).join(' '));
- select.onchange=()=>{draw();change?.(select.value);};
- draw();label.append(graph,select);return label;
+ graph.setAttribute('viewBox','0 0 100 30');graph.setAttribute('aria-hidden','true');graph.append(line);
+ const details=element('details','route-window'),summary=element('summary','','Intervallo d’ingresso'),bounds=element('span'),fields=element('div','route-window-fields');
+ summary.append(bounds);details.append(summary,fields,element('p','help','Inverti Da e A per invertire la risposta. Con due valori uguali ottieni un interruttore. La curvatura negativa anticipa la risposta, quella positiva la ritarda.'));
+ label.append(graph,select);box.append(label,details);
+ let source=null,units;
+ const native=fraction=>source.min+fraction*(source.max-source.min);
+ function draw(){
+  const {inputStart,inputEnd,bend,curve}=config;
+  const positions=Array.from({length:65},(_,i)=>i/64);
+  for(let i=0;i<=32;i++)positions.push(inputStart+(inputEnd-inputStart)*i/32);
+  if(inputStart===inputEnd&&inputStart>0)positions.push(inputStart-Number.EPSILON);
+  const points=positions.sort((a,b)=>a-b).map(x=>(2+96*x).toFixed(2)+','+(27-24*routeResponse(x,curve,inputStart,inputEnd,bend)).toFixed(2));
+  line.setAttribute('points',points.join(' '));
+  if(source)bounds.textContent=units.format(native(inputStart))+' → '+units.format(native(inputEnd));
+ }
+ select.onchange=()=>{config.curve=select.value;draw();change?.({curve:select.value},'Risposta del collegamento');};
+ function setSource(next){
+  details.hidden=!next;
+  if(next===source)return;
+  source=next;fields.replaceChildren();
+  if(!source)return;
+  const range=[source.name,source.min,source.max,source.step];
+  for(const [key,title] of [['inputStart','Da'],['inputEnd','A'],['bend','Curvatura']]){
+   const isBend=key==='bend';
+   const meta=isBend?['Curvatura (%)',-100,100,1]:range;
+   const current=()=>isBend?config.bend*100:native(config[key]);
+   fields.insertAdjacentHTML('beforeend',parameterRow({key:isBend?'route.bend':source.path,meta,value:current(),label:title,id:'route-field-'+id+'-'+key,
+    rangeAttr:'data-route-range="'+key+'"',numberAttr:'data-route-number="'+key+'"'}));
+   const row=fields.lastElementChild,slider=row.querySelector('input[type=range]'),number=row.querySelector('input[type=number]');
+   if(!isBend)units=schemaFor(slider);
+   let remembered=false;
+   for(const input of [slider,number]){
+    input.oninput=()=>{
+     if(!input.validity.valid)return;
+     const raw=fieldRaw(input);if(!Number.isFinite(raw))return;
+     const value=isBend?raw/100:(raw-source.min)/(source.max-source.min);
+     if(config[key]===value)return;
+     config[key]=value;syncField(slider,raw);syncField(number,raw);
+     draw();change?.({[key]:value},remembered?null:title+' del collegamento');remembered=true;
+    };
+    input.onchange=input.onblur=()=>{remembered=false;syncField(slider,current(),true);syncField(number,current(),true);};
+   }
+  }
+  draw();
+ }
+ draw();setSource(null);
+ return {node:box,config,setSource};
 }
 
 export function mountParameterRoutes(section,{getState,remember,mark}){
@@ -78,7 +124,7 @@ export function mountParameterRoutes(section,{getState,remember,mark}){
     card.dataset.enabled=String(enabled.checked);
    };
    const edit=element('button','route-name',name);edit.title='Modifica sorgente e destinazione';
-   edit.onclick=()=>compose(route,index);
+   edit.onclick=()=>compose(rows()[index],index);
    const remove=element('button','quiet route-remove','Elimina');remove.setAttribute('aria-label','Elimina collegamento '+name);
    remove.onclick=()=>{setRows(rows().filter((_,i)=>i!==index),'Elimina collegamento');closeForm();renderList();add.focus();};
    actions.append(remove);head.append(enabled,edit,actions);card.append(head);
@@ -111,7 +157,8 @@ export function mountParameterRoutes(section,{getState,remember,mark}){
     };
    }
    field.append(element('span','','Quantità'),range,number,element('span','','%'));
-   card.append(field,responseField(route.curve,curve=>replace(index,{curve},'Risposta del collegamento')));list.append(card);
+   const response=responseField(route,(patch,description)=>replace(index,patch,description));
+   response.setSource(source);card.append(field,response.node);list.append(card);
   }
  }
  function compose(initial={},index=-1){
@@ -132,15 +179,16 @@ export function mountParameterRoutes(section,{getState,remember,mark}){
    label.append(input);form.append(label);return input;
   }
   const source=picker('Sorgente',initial.source),target=picker('Destinazione',initial.target);
-  const response=responseField(initial.curve);form.append(response);
+  const response=responseField(initial);form.append(response.node);
   const status=element('span','route-warning');status.setAttribute('aria-live','polite');
   const buttons=element('div','route-actions'),save=element('button','outline',index<0?'Collega':'Salva collegamento');
   save.type='submit';const cancel=element('button','quiet','Annulla');
   cancel.onclick=()=>{closeForm();add.focus();};
   buttons.append(cancel,save);form.append(options,status,buttons);
-  const selected=()=>({source:paths.get(words(source.value)),target:paths.get(words(target.value)),curve:response.querySelector('select').value});
+  const selected=()=>({source:paths.get(words(source.value)),target:paths.get(words(target.value)),...response.config});
   function validate(){
    const row=selected();
+   response.setSource(entries.get(row.source));
    let error='';
    if(row.source&&row.target)error=routeProblem(rows().filter((_,i)=>i!==index),row);
    else if((source.value&&!row.source&&source!==document.activeElement)||(target.value&&!row.target&&target!==document.activeElement))error='Scegli un parametro dall’elenco.';

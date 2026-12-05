@@ -1,6 +1,7 @@
-import {BASE_FORMS} from './base-forms.js?v=255a92d35fba';
-import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=255a92d35fba';
-import {sliderTransfer} from './parameter-scales.js?v=255a92d35fba';
+import {WARP_CHANNELS} from './warp-map.js?v=2a014504e288';
+import {BASE_FORMS} from './base-forms.js?v=2a014504e288';
+import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=2a014504e288';
+import {sliderTransfer} from './parameter-scales.js?v=2a014504e288';
 
 // Renderer units and display units are deliberately separate. For example a
 // point radius lives in scene coordinates, while a sprite diameter is measured
@@ -44,7 +45,7 @@ register('percent','%',100,`
  finishRgbMix finishMosaicMix finishFeedbackMix finishFeedbackMemory finishFeedbackZoom
  finishFeedbackThreshold finishFeedbackInk finishFeedbackLumen finishPrintOverlap finishPrintSoftness
  finishPrintNegative finishBrushRadius finishBrushStrength finishPaletteMap finishPaletteBlur
- finishWarpMix finishWarpDecay finishWarpImage finishWarpMotion finishGlassMix finishGlassRipple
+ finishWarpNeutral finishWarpGainX finishWarpGainY finishWarpMix finishWarpDecay finishWarpImage finishWarpMotion finishGlassMix finishGlassRipple
  finishGlassShine finishGlassMotion finishScanMix finishScanThreshold finishGlitchAttack finishGlitchRelease
  finishGlitchHorizontal finishGlitchDirectionRandom finishGlitchCross finishGlitchSizeRandom finishGlitchRhythm
  finishGlitchScatter finishGlitchRenew finishEdgeThreshold finishEdgeSoftness finishEdgeMix finishGlitchCoverage
@@ -150,6 +151,7 @@ const choices={
  fractalKind:sequence(['Mandelbulb','Menger','Mandelbox','Mandelbulb classico']),
  pColorMode:sequence(['Solidale alla forma iniziale','Identità della particella','Fasci e filamenti','Campo nello spazio']),
  dynObstacle:sequence(['Nessuno','Sfera','Scatola','Capsula']),
+ finishWarpChannelX:sequence(WARP_CHANNELS),finishWarpChannelY:sequence(WARP_CHANNELS),
  finishGlassShape:sequence(['Scanalature','Lenti','Prisma']),
  finishGlyphStyle:sequence(['ASCII','Ricamo','Punti']),
  finishGlyphFont:sequence(['Monospazio','Serif','Sans serif','Monospazio leggero']),

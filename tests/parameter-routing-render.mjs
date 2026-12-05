@@ -17,14 +17,17 @@ try{
   const r=new Renderer(document.querySelector('canvas')),result=[];
   try{
    const base={...newCreation(),grainSource:'body',pCount:5000,pOpacity:.85,pSize:3,gloss:.5};
-   for(const [name,state,target,manual,curve] of [
+   for(const [name,state,target,manual,response] of [
     ['superficie',{...base,sceneGrains:0},'positionX',.675],
     ['granelli',{...base,sceneGrains:1},'positionX',.675],
     ['ibrido',{...base,sceneGrains:.5},'positionX',.675],
     ['filtro',{...base,sceneGrains:0,finishEnabled:true,finishMosaic:true,finishMosaicMix:0,finishCellX:22,finishCellY:22},'finishMosaicMix',.5],
-    ['filtro · prima metà',{...base,gloss:.25,sceneGrains:0,finishEnabled:true,finishMosaic:true,finishMosaicMix:0,finishCellX:22,finishCellY:22},'finishMosaicMix',.5,'early']
+    ['filtro · prima metà',{...base,gloss:.25,sceneGrains:0,finishEnabled:true,finishMosaic:true,finishMosaicMix:0,finishCellX:22,finishCellY:22},'finishMosaicMix',.5,{curve:'early'}],
+    ['granelli · finestra e curva',{...base,sceneGrains:1},'positionX',1.2,{inputStart:.25,inputEnd:.75,bend:-1}],
+    ['ibrido · ingresso inverso',{...base,sceneGrains:.5,gloss:.625},'positionX',.3375,{inputStart:.75,inputEnd:.25}],
+    ['superficie · soglia',{...base,sceneGrains:0},'positionX',1.35,{inputStart:.5,inputEnd:.5}]
    ]){
-    const routed={...state,parameterRoutes:[{source:'gloss',target,depth:target==='positionX'?.15:1,curve,enabled:true}]};
+    const routed={...state,parameterRoutes:[{source:'gloss',target,depth:target==='positionX'?.15:1,...response,enabled:true}]};
     for(const mode of ['live','export']){
      async function frame(input){
       const options={preview:mode==='live',quality:mode==='live'?'fit':'final',cooperative:false,trackTiming:false,samples:1};

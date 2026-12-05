@@ -1,16 +1,16 @@
-import {DYNAMICS_DEFAULTS,DYNAMICS_META} from './dynamics.js?v=255a92d35fba';
-import {FLOW_WARP_META} from './flow-warp-model.js?v=255a92d35fba';
-import {GROWTH_DEFAULTS} from './growth-material.js?v=255a92d35fba';
-import {FINISH_DEFAULTS} from './finishing.js?v=255a92d35fba';
-import {hasGrainLayer} from './body-layers.js?v=255a92d35fba';
-import {FIGURE_SCALE} from './base-forms.js?v=255a92d35fba';
-import {BOTANICAL_META,PETAL_APPEARANCE} from './botanical-model.js?v=255a92d35fba';
-import {STRUCTURE_GROUPS} from './structure-model.js?v=255a92d35fba';
-import {FRACTAL_KEYS} from './fractal-form.js?v=255a92d35fba';
-import {CELLULAR_SHAPE,CELLULAR_MATERIAL,CELLULAR_POSE} from './cellular-form.js?v=255a92d35fba';
-import {REFERENCE_PALETTES} from './reference-palettes.js?v=255a92d35fba';
-import {EXTRA_BASE,EXTRA_META,MORE_MOODS,legacyLights,newLight,MATERIAL_STYLES} from './studio-model.js?v=255a92d35fba';
-import {PARTICLE_META,PARTICLE_DEFAULTS,PARTICLE_GROUPS} from './particle-model.js?v=255a92d35fba';
+import {DYNAMICS_DEFAULTS,DYNAMICS_META} from './dynamics.js?v=2a014504e288';
+import {FLOW_WARP_META} from './flow-warp-model.js?v=2a014504e288';
+import {GROWTH_DEFAULTS} from './growth-material.js?v=2a014504e288';
+import {FINISH_DEFAULTS} from './finishing.js?v=2a014504e288';
+import {hasGrainLayer} from './body-layers.js?v=2a014504e288';
+import {FIGURE_SCALE} from './base-forms.js?v=2a014504e288';
+import {BOTANICAL_META,PETAL_APPEARANCE} from './botanical-model.js?v=2a014504e288';
+import {STRUCTURE_GROUPS} from './structure-model.js?v=2a014504e288';
+import {FRACTAL_KEYS} from './fractal-form.js?v=2a014504e288';
+import {CELLULAR_SHAPE,CELLULAR_MATERIAL,CELLULAR_POSE} from './cellular-form.js?v=2a014504e288';
+import {REFERENCE_PALETTES} from './reference-palettes.js?v=2a014504e288';
+import {EXTRA_BASE,EXTRA_META,MORE_MOODS,legacyLights,newLight,MATERIAL_STYLES} from './studio-model.js?v=2a014504e288';
+import {PARTICLE_META,PARTICLE_DEFAULTS,PARTICLE_GROUPS} from './particle-model.js?v=2a014504e288';
 export const BASE = {
  ...DYNAMICS_DEFAULTS,...PARTICLE_DEFAULTS,engine:'solid',keepMotionSpeed:true,motionPeriod:0,parameterRoutes:[],
   volume:1, stretchX:1, stretchY:1, stretchZ:1, deform:.22, asymmetry:.08, twist:.3, waves:.12, waveScale:3.5,
@@ -81,7 +81,7 @@ export const GROUPS={
  color:[...STRUCTURE_GROUPS.color,'palette','gradientAngle','gradientScale','gradientOffset','colorSoftness','glow'],
  light:['lights','environment','environmentAngle','environmentPower','environmentRefraction','environmentRotate','environmentCycles'],
  background:['background','background2','bgAngle','bgMode','bgHeight','bgSoftness','bgWash','bgShade'],
- photo:['exposure','brightness','contrast','saturation','temperature','photoTint','gamma','blacks','highlights','vignette','lensDistortion','grainSize','grain']
+ photo:['exposure','brightness','contrast','saturation','temperature','photoTint','gamma','gammaLuma','blacks','highlights','vignette','lensDistortion','grainSize','grain']
 };
 GROUPS.shape.push('petalAmount','petalCount','petalOpen','petalCurl','petalLength','petalWidth','petalInflate','petalSharp','petalCoverage','petalRows','petalPhase','petalBlend','petalRoot','petalRandom','petalGrowth','petalWander','petalCoil','petalReentry','petalKnots','petalRidges','petalDisorder','stemAmount','stemRadius','stemBend');
 GROUPS.shape.push('rotateX','rotateY','rotateZ');
@@ -118,7 +118,7 @@ GROUPS.color.push('colorLayers','colorLayerScale','colorLayerShift','colorLayerM
 
 for(const k of Object.keys(FINISH_DEFAULTS))if(!GROUPS.photo.includes(k))GROUPS.photo.push(k);
 
-GROUPS.tone=['exposure','brightness','contrast','saturation','temperature','photoTint','gamma','blacks','highlights','vignette','lensDistortion','grainSize','grain','photoAll','finishTone'];
+GROUPS.tone=['exposure','brightness','contrast','saturation','temperature','photoTint','gamma','gammaLuma','blacks','highlights','vignette','lensDistortion','grainSize','grain','photoAll','finishTone'];
 GROUPS.photo=GROUPS.photo.filter(k=>!GROUPS.tone.includes(k));
 
 GROUPS.material.push(...Object.keys(GROWTH_DEFAULTS).filter(k=>!['growthFlow','growthCycles'].includes(k)));GROUPS.motion.push('growthFlow','growthCycles');

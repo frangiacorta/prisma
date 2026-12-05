@@ -29,20 +29,33 @@ try{
  assert.ok(await form.getByLabel('Sorgente').inputValue());
  await form.getByLabel('Destinazione').fill('scale');
  await form.getByLabel('Risposta').selectOption('early');
+ await form.locator('.route-window summary').click();
+ const start=form.locator('[data-route-number=inputStart]'),end=form.locator('[data-route-number=inputEnd]');
+ await start.fill('25');await end.fill('75');
+ assert.equal(await form.locator('.route-window summary span').innerText(),'25% → 75%');
  await form.getByRole('button',{name:'Collega',exact:true}).click();
  await waitRows([['roughness','scale',.25,true]]);
  assert.equal(await card.getByLabel('Risposta').inputValue(),'early');
+ await card.locator('.route-window summary').click();
+ assert.equal(await card.locator('[data-route-number=inputStart]').inputValue(),'25');
+ assert.equal(await card.locator('[data-route-number=inputEnd]').inputValue(),'75');
  const before=await card.locator('.route-response polyline').getAttribute('points');
  await card.getByLabel('Risposta').selectOption('late');
  assert.notEqual(await card.locator('.route-response polyline').getAttribute('points'),before);
- await card.locator('input[type=number]').fill('-62');
- await card.locator('input[type=number]').press('Tab');
+ const late=await card.locator('.route-response polyline').getAttribute('points');
+ await card.locator('[data-route-number=bend]').fill('-40');
+ assert.notEqual(await card.locator('.route-response polyline').getAttribute('points'),late);
+ await card.locator('.route-depth input[type=number]').fill('-62');
+ await card.locator('.route-depth input[type=number]').press('Tab');
  await waitRows([['roughness','scale',-.62,true]]);
  await card.locator('input[type=checkbox]').uncheck();
  await waitRows([['roughness','scale',-.62,false]]);
  await page.reload();await ready();await openTab('motion');
  await panel.evaluate(node=>{node.open=true;});
- assert.equal(await card.locator('input[type=number]').inputValue(),'-62');
+ assert.equal(await card.locator('.route-depth input[type=number]').inputValue(),'-62');
+ await card.locator('.route-window summary').click();
+ assert.equal(await card.locator('[data-route-number=bend]').inputValue(),'-40');
+ assert.equal(await card.locator('.route-window summary span').innerText(),'25% → 75%');
  assert.equal(await card.locator('input[type=checkbox]').isChecked(),false);
  assert.equal(await card.getByLabel('Risposta').inputValue(),'late');
  await panel.locator('[data-route-add]').click();
@@ -57,7 +70,7 @@ try{
  await page.locator('#undo').evaluate(b=>b.click());
  await waitRows([['roughness','scale',-.62,false]]);
  assert.deepEqual(errors,[]);
- console.log('Collegamenti: menu del parametro, creazione, quantità negativa, bypass, riapertura, ciclo, Essenziali ed eliminazione/annullamento verificati.');
+ console.log('Collegamenti: creazione, intervallo in unità della sorgente, curvatura, grafico, quantità negativa, bypass, riapertura, ciclo, Essenziali ed eliminazione/annullamento verificati.');
 }finally{
  await browser.close();
 }

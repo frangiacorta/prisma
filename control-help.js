@@ -1,16 +1,16 @@
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=255a92d35fba';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=255a92d35fba';
-import {AUDIO_HELP} from './audio-model.js?v=255a92d35fba';
-import {EXTRA_HELP} from './control-help-extra.js?v=255a92d35fba';
-import {FRACTAL_HELP} from './fractal-form.js?v=255a92d35fba';
-import {CELLULAR_HELP} from './cellular-form.js?v=255a92d35fba';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=255a92d35fba';
-import {livingWeights} from './living-composition.js?v=255a92d35fba';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=255a92d35fba';
-import {trailLightCompensation} from './particle-model.js?v=255a92d35fba';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=255a92d35fba';
-import {META} from './model.js?v=255a92d35fba';
-import {selectionSupport} from './control-help-context.js?v=255a92d35fba';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=2a014504e288';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=2a014504e288';
+import {AUDIO_HELP} from './audio-model.js?v=2a014504e288';
+import {EXTRA_HELP} from './control-help-extra.js?v=2a014504e288';
+import {FRACTAL_HELP} from './fractal-form.js?v=2a014504e288';
+import {CELLULAR_HELP} from './cellular-form.js?v=2a014504e288';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=2a014504e288';
+import {livingWeights} from './living-composition.js?v=2a014504e288';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=2a014504e288';
+import {trailLightCompensation} from './particle-model.js?v=2a014504e288';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=2a014504e288';
+import {META} from './model.js?v=2a014504e288';
+import {selectionSupport} from './control-help-context.js?v=2a014504e288';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  ...BOTANICAL_HELP,
@@ -209,7 +209,7 @@ const HELP={
  gradientAngle:'Ruota la direzione in cui i colori attraversano la materia.',gradientScale:'Cambia quante volte il gradiente attraversa la figura.',gradientOffset:'Fa scorrere i colori lungo il gradiente.',colorSoftness:'Da 0 a 1 sfuma i colori vicini. Da 1 a 3 li fonde sempre più ampiamente; a 3 la palette diventa un unico colore medio.',colorWaveAmount:'Deforma la distribuzione dei colori in onde.',colorWaveBands:'Numero delle fasce cromatiche; richiede Onde di colore sopra 0.',colorWavePhase:'Sposta le onde cromatiche lungo il loro ciclo.',colorWaveHeight:'Distribuisce le onde cromatiche lungo l’altezza.',colorWaveRadius:'Distribuisce le onde cromatiche per distanza dal centro 3D: punti alla stessa distanza hanno la stessa fase radiale, anche in profondità. Puoi combinarle con altezza e vortice.',colorWaveSwirl:'Avvolge i colori in un vortice.',colorWaveWarp:'Rende ondulati i confini delle fasce cromatiche.',glow:'Diffonde un alone attorno alle zone luminose. Un valore alto può nascondere dettagli e colori.',
  environmentPower:'Intensità delle luci diffuse e dei riflessi dell’ambiente.',environmentAngle:'Ruota l’ambiente attorno alla figura, spostando i riflessi.',environmentRefraction:'Quanto l’ambiente è visibile attraverso le rifrazioni. Richiede materia trasparente e non completamente metallica.',environmentRotate:'Fa ruotare l’ambiente nel loop.',environmentCycles:'Numero di giri dell’ambiente in un loop.',filmFlow:'Fa scorrere i colori della pellicola nel tempo.',filmSwirl:'Anima i vortici della pellicola.',filmCycles:'Ripetizioni del movimento della pellicola in un loop.',
  duration:'Durata di base del loop. La durata esportata è questo valore diviso Velocità globale.',speed:'Accelera o rallenta l’intero loop. A 0,5 la durata raddoppia.',motion:'Moltiplica l’ampiezza delle oscillazioni attive. Non modifica i giri continui.',perfectLoop:'Fa completare cicli interi a forma, luci e colori per raccordare inizio e fine.',animateRotation:'Attiva una rotazione completa della figura.',animateShape:'Attiva oscillazioni di forma e volume.',animateColor:'Fa scorrere la palette nel tempo.',animateLight:'Attiva l’orbita delle luci.',
- exposure:'Aumenta o riduce la luce complessiva in stop fotografici.',brightness:'Schiarisce o scurisce l’immagine.',contrast:'Aumenta o riduce la separazione tra chiari e scuri.',saturation:'Intensità dei colori: 0 è bianco e nero, 1 conserva la saturazione.',temperature:'Sposta il bilanciamento tra luce calda e fredda.',photoTint:'Correzione verde / magenta. A 0 non aggiunge dominanti.',gamma:'Regola soprattutto i mezzitoni.',blacks:'Schiarisce o scurisce le zone in ombra.',highlights:'Recupera o enfatizza le alte luci.',vignette:'Scurisce gli angoli dell’immagine.',lensDistortion:'Incurva l’immagine come una lente.',grain:'Intensità della grana fotografica.',grainSize:'Dimensione dei granelli fotografici.',photoAll:'Applica la correzione fotografica anche allo sfondo.',
+ exposure:'Aumenta o riduce la luce complessiva in stop fotografici.',brightness:'Schiarisce o scurisce l’immagine.',contrast:'Aumenta o riduce la separazione tra chiari e scuri.',saturation:'Intensità dei colori: 0 è bianco e nero, 1 conserva la saturazione.',temperature:'Sposta il bilanciamento tra luce calda e fredda.',photoTint:'Correzione verde / magenta. A 0 non aggiunge dominanti.',gamma:'A 1 conserva i mezzitoni. Aumenta il valore per schiarirli. Attiva Gamma sulla luminanza per mantenere le proporzioni fra rosso, verde e blu.',gammaLuma:'Applica la curva Gamma alla luminosità del colore e conserva le proporzioni dei canali. A Gamma 1 l’immagine resta uguale.',blacks:'Schiarisce o scurisce le zone in ombra.',highlights:'Recupera o enfatizza le alte luci.',vignette:'Scurisce gli angoli dell’immagine.',lensDistortion:'Incurva l’immagine come una lente.',grain:'Intensità della grana fotografica.',grainSize:'Dimensione dei granelli fotografici.',photoAll:'Applica la correzione fotografica anche allo sfondo.',
  pCellAspect:'Allunga o appiattisce ciascuna cellula lungo un asse stabile. Zero mantiene la proporzione sferica.',
  pCellRelief:'Aggiunge lobi e pieghe alla sagoma delle cellule. La variazione dipende dal gruppo, resta stabile nel movimento e si combina con Proporzioni.',
  pCellLight:'Gradua la luminosità delle cellule lungo l’angolo del gradiente in Colori. Cambia segno per invertire i lati chiaro e scuro. La stessa cellula conserva il suo valore mentre si muove.',
@@ -253,6 +253,9 @@ Object.assign(HELP,{
  finishWarpAmount:'Sposta i pixel del risultato. Aumenta poco alla volta: valori alti possono ripiegare e ripetere parti dell’immagine.',
  finishWarpLayers:'Ripete la deformazione dentro lo stesso fotogramma, fino a sei passaggi. Non conserva i fotogrammi precedenti.',
  finishWarpDecay:'Regola quanto spostamento rimane dopo ogni passaggio. Allo 0% agisce solo il primo, al 100% ogni passaggio mantiene la stessa ampiezza.',
+ finishWarpNeutral:'Valore del canale che lascia il pixel al suo posto. I valori inferiori e superiori lo spostano in versi opposti. Agisce sui canali RGB, alfa e luminanza.',
+ finishWarpGainX:'Moltiplica lo spostamento orizzontale. Zero blocca questo asse, i valori negativi invertono il verso.',
+ finishWarpGainY:'Moltiplica lo spostamento verticale. Zero blocca questo asse, i valori negativi invertono il verso.',
  finishWarpImage:'Allo 0% l’immagine segue un campo ondulato. Al 100% lo spostamento segue le differenze di colore nel fotogramma.',
  finishWarpMotion:'Fa evolvere il campo quando premi Riproduci. Zero mantiene il filtro fermo.',
  finishPrintNegative:'A zero conserva le tracce luminose. Verso uno inverte il colore composto: le luci diventano inchiostro scuro e il fondo nero diventa chiaro. Lo sfondo trasparente conserva la sua trasparenza.',

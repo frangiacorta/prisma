@@ -1,24 +1,25 @@
-import {flowWarpMoves} from './flow-warp-model.js?v=255a92d35fba';
-import {surfaceWebStrength} from './surface-web-model.js?v=255a92d35fba';
-import {botanicalActive,BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=255a92d35fba';
-import {migrateFiberMaterial} from './fiber-material.js?v=255a92d35fba';
-import {normalizeFinishPalette} from './finish-palette.js?v=255a92d35fba';
-import {normalizePlayground} from './playground-model.js?v=255a92d35fba';
-import {applyParameterRoutes,normalizeRoutes} from './parameter-routing.js?v=255a92d35fba';
-import {cloudBody,hasGrainLayer,normalizeBodyLayers} from './body-layers.js?v=255a92d35fba';
-import {integrateStructure,STRUCTURE_META} from './structure-model.js?v=255a92d35fba';
-import {FRACTAL_META} from './fractal-form.js?v=255a92d35fba';
-import {CELLULAR_META,restoreNacre} from './cellular-form.js?v=255a92d35fba';
-import {normalizeFinishRegions,normalizeFinishOrder,normalizeBrushStrokes} from './finishing.js?v=255a92d35fba';
-import {normalizeAudioClip} from './audio-recording.js?v=255a92d35fba';
-import {normalizeBodyTracking} from './body-tracking-model.js?v=255a92d35fba';
-import {hasMotionPoints,motionParameterRange,normalizeMotionPoints} from './motion-keyframes.js?v=255a92d35fba';
-import {normalizeAudio} from './audio-model.js?v=255a92d35fba';
-import {PARTICLE_META,PARTICLE_VERSION,varyParticles,migrateGrainSizes} from './particle-model.js?v=255a92d35fba';
-import {normalizeForcePaths} from './particle-paths.js?v=255a92d35fba';
-import {normalizeForcePoints} from './particle-forces.js?v=255a92d35fba';
-import {preset,MOODS,META,GROUPS,random,randomize} from './model.js?v=255a92d35fba';
-import {newLight,cleanLightName,MATERIAL_STYLES,MODERN_BASE,EXTRA_BASE,SHAPE_TRACKS,LIGHT_RIGS,TEXTURE_STYLES,ORGANIC_DETAIL_DEFAULTS,TRACK_META,syncMaterialControl} from './studio-model.js?v=255a92d35fba';
+import {proceduralWarpMoves} from './warp-map.js?v=2a014504e288';
+import {flowWarpMoves} from './flow-warp-model.js?v=2a014504e288';
+import {surfaceWebStrength} from './surface-web-model.js?v=2a014504e288';
+import {botanicalActive,BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=2a014504e288';
+import {migrateFiberMaterial} from './fiber-material.js?v=2a014504e288';
+import {normalizeFinishPalette} from './finish-palette.js?v=2a014504e288';
+import {normalizePlayground} from './playground-model.js?v=2a014504e288';
+import {applyParameterRoutes,normalizeRoutes} from './parameter-routing.js?v=2a014504e288';
+import {cloudBody,hasGrainLayer,normalizeBodyLayers} from './body-layers.js?v=2a014504e288';
+import {integrateStructure,STRUCTURE_META} from './structure-model.js?v=2a014504e288';
+import {FRACTAL_META} from './fractal-form.js?v=2a014504e288';
+import {CELLULAR_META,restoreNacre} from './cellular-form.js?v=2a014504e288';
+import {normalizeFinishRegions,normalizeFinishOrder,normalizeBrushStrokes} from './finishing.js?v=2a014504e288';
+import {normalizeAudioClip} from './audio-recording.js?v=2a014504e288';
+import {normalizeBodyTracking} from './body-tracking-model.js?v=2a014504e288';
+import {hasMotionPoints,motionParameterRange,normalizeMotionPoints} from './motion-keyframes.js?v=2a014504e288';
+import {normalizeAudio} from './audio-model.js?v=2a014504e288';
+import {PARTICLE_META,PARTICLE_VERSION,varyParticles,migrateGrainSizes} from './particle-model.js?v=2a014504e288';
+import {normalizeForcePaths} from './particle-paths.js?v=2a014504e288';
+import {normalizeForcePoints} from './particle-forces.js?v=2a014504e288';
+import {preset,MOODS,META,GROUPS,random,randomize} from './model.js?v=2a014504e288';
+import {newLight,cleanLightName,MATERIAL_STYLES,MODERN_BASE,EXTRA_BASE,SHAPE_TRACKS,LIGHT_RIGS,TEXTURE_STYLES,ORGANIC_DETAIL_DEFAULTS,TRACK_META,syncMaterialControl} from './studio-model.js?v=2a014504e288';
 
 export function setFullness(s,value){s.fullness=value;syncMaterialControl(s,'fullness');}
 export function upgrade(s){if((s.renderVersion||1)<2){Object.assign(s,MODERN_BASE,{fullness:1-(s.hollow||0)*(1-(s.wallThickness??.08))});}return s;}
@@ -59,7 +60,7 @@ export function motionPreset(s,key){
  if(key==='chromatic'){s.colorWaveAmount=1;s.motions.colorWavePhase={...s.motions.colorWavePhase,enabled:true,mode:'cycle',cycles:1,phase:0,direction:1};}
  return s;
 }
-function nativeMotion(s){return flowWarpMoves(s)||(botanicalActive(s)&&s.filWind>0)||(s.veilAmount>0&&(s.pVeilFlow>0||s.pVeilBreath>0||s.pVeilRipple>0))||(s.grainMotion!==false&&s.structWeaveFlex>0&&surfaceWebStrength(s)>0)||s.dynAmount>0||(s.grainMotion!==false&&(hasGrainLayer(s)&&s.grainDispersal>0||cloudBody(s)||s.pLiving>0))||(s.filLength>0&&s.filPulse>0)||(s.finishEnabled!==false&&s.finishScan&&s.finishScanMix>0&&s.finishScanAnimate&&s.finishScanCycles!==0)||(s.growthAmount>0&&s.growthFlow>0)||(s.finishEnabled!==false&&((s.finishWarp&&s.finishWarpMix>0&&s.finishWarpMotion>0)||(s.finishGlass&&s.finishGlassMix>0&&s.finishGlassMotion>0)))||(s.finishEnabled!==false&&s.finishGlitch&&s.finishGlitchAnimate&&s.finishGlitchMix>0&&s.finishGlitchCoverage>0&&(s.finishGlitchAmount>0||s.finishGlitchSplit>0))||(s.finishEnabled!==false&&s.finishGlyph&&s.finishGlyphMix>0&&s.finishGlyphVariation>0)|| Object.values(s.motions||{}).some(t=>t.enabled)||s.lights.some(l=>l.orbit?.enabled||l.pulse?.enabled)||!!s.environmentRotate||(s.filmFlow||0)>0||(s.filmSwirl||0)>0;}
+function nativeMotion(s){return flowWarpMoves(s)||(botanicalActive(s)&&s.filWind>0)||(s.veilAmount>0&&(s.pVeilFlow>0||s.pVeilBreath>0||s.pVeilRipple>0))||(s.grainMotion!==false&&s.structWeaveFlex>0&&surfaceWebStrength(s)>0)||s.dynAmount>0||(s.grainMotion!==false&&(hasGrainLayer(s)&&s.grainDispersal>0||cloudBody(s)||s.pLiving>0))||(s.filLength>0&&s.filPulse>0)||(s.finishEnabled!==false&&s.finishScan&&s.finishScanMix>0&&s.finishScanAnimate&&s.finishScanCycles!==0)||(s.growthAmount>0&&s.growthFlow>0)||(s.finishEnabled!==false&&((proceduralWarpMoves(s))||(s.finishGlass&&s.finishGlassMix>0&&s.finishGlassMotion>0)))||(s.finishEnabled!==false&&s.finishGlitch&&s.finishGlitchAnimate&&s.finishGlitchMix>0&&s.finishGlitchCoverage>0&&(s.finishGlitchAmount>0||s.finishGlitchSplit>0))||(s.finishEnabled!==false&&s.finishGlyph&&s.finishGlyphMix>0&&s.finishGlyphVariation>0)|| Object.values(s.motions||{}).some(t=>t.enabled)||s.lights.some(l=>l.orbit?.enabled||l.pulse?.enabled)||!!s.environmentRotate||(s.filmFlow||0)>0||(s.filmSwirl||0)>0;}
 export function hasMotion(s){
  if(nativeMotion(s))return true;
  const routed=applyParameterRoutes(s);
@@ -202,12 +203,12 @@ export function normalizeCreation(raw){
  }
  restoreNacre(s,raw);
  for(const k of ['internalColor','sssColor'])if(!/^#[0-9a-f]{6}$/i.test(s[k]||''))s[k]=k==='internalColor'?'#e6f5ff':'#ffc49b';
- for(const k of ['photoAll','environmentRotate'])s[k]=raw[k]===true;
+ for(const k of ['photoAll','gammaLuma','environmentRotate'])s[k]=raw[k]===true;
  for(const k of ['finishEnabled','finishTone'])s[k]=raw[k]!==false;
  for(const k of ['finishPalette','finishGlitchFlash','finishScan','finishScanSource','finishScanAnimate','finishRgb','finishMosaic','finishGlyph','finishGlitch','finishEdge','finishEdgeSource','finishEdgeOnly','finishWarp','finishGlass','finishFeedback','finishPrintOnly'])s[k]=raw[k]===true;
  if(raw.finishFeedbackLumen>0&&!Object.hasOwn(raw,'finishPrintLife'))s.finishPrintLife=0;
  for(const k of ['finishScanOnly','finishRegionScan','finishGlitchAnimate','finishRegionEdge','finishRegionGlitch','finishRegionWarp','finishRegionGlass'])s[k]=raw[k]!==false;for(const k of ['finishGlitchCycles','finishGlitchSeed'])s[k]=Math.round(s[k]);
- for(const k of ['finishScanCycles','finishGlyphFont','finishGlyphSet','finishGlyphSeed','finishGlitchShape','finishWarpLayers','finishWarpCycles','finishWarpSeed','finishGlassShape','finishGlassCycles'])s[k]=Math.round(s[k]);s.finishGlyphChars=typeof raw.finishGlyphChars==='string'?Array.from(raw.finishGlyphChars.replace(/[\x00-\x1f\x7f]/g,'')).slice(0,64).join('')||' .:-=+*#%@':' .:-=+*#%@';
+ for(const k of ['finishScanCycles','finishGlyphFont','finishGlyphSet','finishGlyphSeed','finishGlitchShape','finishWarpLayers','finishWarpCycles','finishWarpSeed','finishWarpChannelX','finishWarpChannelY','finishGlassShape','finishGlassCycles'])s[k]=Math.round(s[k]);s.finishGlyphChars=typeof raw.finishGlyphChars==='string'?Array.from(raw.finishGlyphChars.replace(/[\x00-\x1f\x7f]/g,'')).slice(0,64).join('')||' .:-=+*#%@':' .:-=+*#%@';
  s.finishOrder=normalizeFinishOrder(raw.finishOrder);s.finishGlyphStyle=Math.round(s.finishGlyphStyle);s.finishGlyphCycles=Math.round(s.finishGlyphCycles);s.finishGlyphSource=raw.finishGlyphSource!==false;s.finishRegionGlyph=raw.finishRegionGlyph!==false;s.finishCompare=false;s.finishRegions=normalizeFinishRegions(raw.finishRegions);s.finishBrushStrokes=normalizeBrushStrokes(raw.finishBrushStrokes);s.finishRegionMosaic=raw.finishRegionMosaic!==false;for(const k of ['finishRegionsEnabled','finishRegionRgb','finishRegionInvert'])s[k]=raw[k]===true;
  // Existing v33 veil creations gain the editable source bridge on reopen.
  if(s.pLiving===4&&raw.pVeilFromForm===undefined){s.pVeilFromForm=1;s.pVeilMorph=1;s.pVeilSourceKind=0;s.pVeilMemory=0;}

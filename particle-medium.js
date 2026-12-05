@@ -1,14 +1,14 @@
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=255a92d35fba';
-import {prismaPaletteGLSL} from './particle-shading.js?v=255a92d35fba';
-import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=255a92d35fba';
-import {hasMotionPoints} from './motion-keyframes.js?v=255a92d35fba';
-import {grainDensityFieldGLSL} from './particle-surface.js?v=255a92d35fba';
-import {cloudBody} from './body-layers.js?v=255a92d35fba';
-import {LIGHT_RANGE_GLSL} from './surface-light.js?v=255a92d35fba';
-import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=255a92d35fba';
-import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=255a92d35fba';
-import {volumeRollGLSL} from './volume-roll.js?v=255a92d35fba';
-import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=255a92d35fba';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=2a014504e288';
+import {prismaPaletteGLSL} from './particle-shading.js?v=2a014504e288';
+import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=2a014504e288';
+import {hasMotionPoints} from './motion-keyframes.js?v=2a014504e288';
+import {grainDensityFieldGLSL} from './particle-surface.js?v=2a014504e288';
+import {cloudBody} from './body-layers.js?v=2a014504e288';
+import {LIGHT_RANGE_GLSL} from './surface-light.js?v=2a014504e288';
+import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=2a014504e288';
+import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=2a014504e288';
+import {volumeRollGLSL} from './volume-roll.js?v=2a014504e288';
+import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=2a014504e288';
 
 const header=`#version 300 es
 precision highp float;
@@ -643,14 +643,18 @@ export class ParticleMedium{
   const smoke=[s.pVolumePorosity||0,granularity,s.pVolumeScale??1,s.pVolumeSmoke||0];
   const domainCenter=low.map((v,i)=>(v+high[i])*.5),domainScale=2/Math.max(.0001,...high.map((v,i)=>v-low[i]));
   const smokeAngle=scenePhase*2*Math.PI*Math.max(1,speed)*(s.pDirection||1);
-  const key=[resolution,field?.key,field?.inner,...low,...high,s.seed,...motion,...smoke,pleat,roll,smoke[3]?smokeAngle:0,s.pOpening,s.pFill,s.pClumps,s.pBreath,contraction,contraction>=0?s.pCounterflow:0,s.pVolumeTurbulence,s.pVolumeFilaments,frequency,s.pPulse,s.pSignal,s.pSpeedSpread,s.pRhythm,s.structCoreDark,s.structCoreRadius].join('|');
-  g.disable(g.DEPTH_TEST);g.disable(g.BLEND);g.disable(g.SCISSOR_TEST);g.bindVertexArray(o.empty);
   const warp=flowWarpUniforms(s);
+  const sourceTexture=grainField?.texture||field?.texture;
+  const materialWarp=grainField&&warp[0]?[...warp,s.positionX||0,s.positionY||0]:[];
+  const key=[resolution,!!field,field?.key,field?.inner,field?.atlas,field?.warp,field?.float,field?.sphere,field?.primitive,field?.form,field?.deferred,
+   !!grainField,grainField?.revision,grainField?.voxel,grainField?.depositScale,...materialWarp,...low,...high,extent,s.seed,...motion,...smoke,pleat,roll,smoke[3]?smokeAngle:0,
+   s.pOpening,s.pFill,s.pClumps,s.pBreath,contraction,contraction>=0?s.pCounterflow:0,s.pVolumeTurbulence,s.pVolumeFilaments,frequency,s.pPulse,s.pSignal,s.pSpeedSpread,s.pRhythm,s.structCoreDark,s.structCoreRadius].join('|');
+  g.disable(g.DEPTH_TEST);g.disable(g.BLEND);g.disable(g.SCISSOR_TEST);g.bindVertexArray(o.empty);
   const common=p=>{
    o.u(p,'uFogAtlas',...atlas);o.u(p,'uFogMin',...low);o.u(p,'uFogMax',...high);
    o.u(p,'uFlowWarp',...warp);o.u(p,'uFlowWarpCenter',s.positionX||0,s.positionY||0,0);
   };
-  if(grainField||this.key!==key){
+  if(this.key!==key||this.sourceTexture!==sourceTexture||(grainField&&grainField.revision==null)||(field?.texture&&field.key==null)){
    const p=this.bake;o.bind(this.density);g.useProgram(p.program);common(p);
    bindBodyField(g,field,o.seedTexture,k=>o.loc(p,k));
    o.tex(p,'uSurfaceDensity',grainField?.texture||o.seedTexture,1);o.u(p,'uSurfaceMin',...low);
@@ -665,7 +669,7 @@ export class ParticleMedium{
    o.u(p,'uFogContraction',contraction);
    o.u(p,'uFogCounterflow',s.pCounterflow||0);
    o.u(p,'uFogLight',Math.max(1,Math.round(s.pPulse||1)),s.pSignal||0,s.pSpeedSpread||0,s.pRhythm||0);
-   g.drawArrays(g.TRIANGLES,0,3);this.key=key;
+   g.drawArrays(g.TRIANGLES,0,3);this.key=key;this.sourceTexture=sourceTexture;
   }
   const p=this.march;o.bind(this.image);g.useProgram(p.program);common(p);
   o.u(p,'uSmokeMaterial',...smoke);
@@ -716,7 +720,7 @@ export class ParticleMedium{
   const t=this[name];if(!t)return;
   const g=this.owner.gl;g.deleteTexture(t.texture);g.deleteFramebuffer(t.fbo);this[name]=null;
  }
- release(){this.dropTarget('image');this.dropTarget('density');this.key='';}
+ release(){this.dropTarget('image');this.dropTarget('density');this.key='';this.sourceTexture=null;}
  dispose(){
   this.release();
   for(const p of this.programs){this.owner.pendingPrograms.delete(p);this.owner.gl.deleteProgram(p.program);}

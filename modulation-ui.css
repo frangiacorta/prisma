@@ -27,9 +27,15 @@
 .route-warning { margin:0;color:#e8c298;font-size:.77rem }
 .route-warning:empty { display:none }
 .route-response { display:flex;gap:.45rem;align-items:center;font-size:.77rem }
-.route-response svg { width:3.1rem;height:1.3rem;flex:none }
+.route-response svg { width:4.7rem;height:1.5rem;flex:none;background:#101419;border-radius:3px }
 .route-response polyline { fill:none;stroke:#aacc9a;stroke-width:1.7 }
 .route-response select { min-width:0;max-width:100%;margin-left:auto }
+.route-window { margin-top:.4rem;font-size:.77rem }
+.route-window>summary { cursor:pointer;color:#bcc8ce }
+.route-window>summary span { margin-left:.55rem;font-variant-numeric:tabular-nums;color:#d4dfd1 }
+.route-window-fields { display:grid;gap:.3rem;margin-top:.4rem }
+.route-window-fields .param { margin:0 }
+.route-window .help { margin:.4rem 0 0 }
 .mod-heading,.mod-legend,.mod-value,.mod-count,.mod-shapes { display:flex;align-items:center;gap:.45rem }
 .mod-heading,.mod-legend,.mod-value { justify-content:space-between }
 .mod-heading strong { font-size:.86rem }

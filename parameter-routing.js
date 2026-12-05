@@ -1,11 +1,11 @@
-import {GROUPS,META} from './model.js?v=255a92d35fba';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=255a92d35fba';
-import {LIGHT_META,lightLabel,syncMaterialControl} from './studio-model.js?v=255a92d35fba';
-import {FORCE_META} from './particle-forces.js?v=255a92d35fba';
-import {PATH_META} from './particle-paths.js?v=255a92d35fba';
-import {cloudBody,grainMix} from './body-layers.js?v=255a92d35fba';
-import {parameterUnits} from './parameter-units.js?v=255a92d35fba';
-import {smoothUnit} from './animation-clock.js?v=255a92d35fba';
+import {GROUPS,META} from './model.js?v=2a014504e288';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=2a014504e288';
+import {LIGHT_META,lightLabel,syncMaterialControl} from './studio-model.js?v=2a014504e288';
+import {FORCE_META} from './particle-forces.js?v=2a014504e288';
+import {PATH_META} from './particle-paths.js?v=2a014504e288';
+import {cloudBody,grainMix} from './body-layers.js?v=2a014504e288';
+import {parameterUnits} from './parameter-units.js?v=2a014504e288';
+import {smoothUnit} from './animation-clock.js?v=2a014504e288';
 
 export const MAX_ROUTES=64;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
@@ -39,10 +39,12 @@ SOFTWARE.
 function phaser(progress,phase,edge){
  return clamp((phase-1+progress*(1+edge))/edge,0,1);
 }
-export function routeResponse(unit,curve='linear'){
- const t=clamp(unit,0,1);
- if(curve==='early'||curve==='late')return smoothUnit(phaser(t,curve==='early'?1:0,1));
- return curve==='smooth'?smoothUnit(t):t;
+export function routeResponse(unit,curve='linear',inputStart=0,inputEnd=1,bend=0){
+ // Endpoints are fractions of the source domain; equal endpoints act as a gate.
+ let t=inputEnd===inputStart?Number(unit>=inputStart):clamp((unit-inputStart)/(inputEnd-inputStart),0,1);
+ if(curve==='early'||curve==='late')t=smoothUnit(phaser(t,curve==='early'?1:0,1));
+ else if(curve==='smooth')t=smoothUnit(t);
+ return bend?t/(t+(1-t)*2**(3*bend)):t;
 }
 const collections={lights:LIGHT_META,forcePoints:FORCE_META,forcePaths:PATH_META};
 const componentPath=/^(lights|forcePoints|forcePaths)\.([1-9]\d{0,6})\.([A-Za-z]+)$/;
@@ -104,23 +106,29 @@ export function normalizeRoutes(raw){
   if(!row||routeProblem(rows,row))continue;
   const clean={source:row.source,target:row.target,depth:Number.isFinite(row.depth)?clamp(row.depth,-1,1):.5,enabled:row.enabled!==false};
   if(row.curve!=='linear'&&curves.has(row.curve))clean.curve=row.curve;
+  for(const [key,fallback,min] of [['inputStart',0,0],['inputEnd',1,0],['bend',0,-1]]){
+   if(Number.isFinite(row[key])){
+    const value=clamp(row[key],min,1);
+    if(value!==fallback)clean[key]=value;
+   }
+  }
   rows.push(clean);
  }
  return rows;
 }
 
-const plans=new WeakMap();
+const plans=new WeakMap(),routeKeys=['source','target','enabled','depth','curve','inputStart','inputEnd','bend'];
 function routePlan(routes){
  const saved=plans.get(routes);
  if(saved&&saved.keys.length===routes.length&&saved.keys.every((key,i)=>{
   const row=routes[i];
-  return key.source===row?.source&&key.target===row?.target&&key.enabled===row?.enabled&&key.depth===row?.depth&&key.curve===row?.curve;
+  return routeKeys.every(name=>key[name]===row?.[name]);
  }))return saved.sorted;
  const inputs=new Map();
  for(const row of normalizeRoutes(routes)){
   if(!row.enabled||row.depth===0)continue;
   const incoming=inputs.get(row.target)||[];
-  incoming.push({source:descriptor(row.source),depth:row.depth,curve:row.curve});
+  incoming.push({...row,source:descriptor(row.source)});
   inputs.set(row.target,incoming);
  }
  const sorted=[],seen=new Set();
@@ -132,7 +140,7 @@ function routePlan(routes){
   sorted.push({target:descriptor(key),edges});
  }
  for(const key of inputs.keys())visit(key);
- const keys=routes.slice(0,MAX_ROUTES).map(row=>({source:row?.source,target:row?.target,depth:row?.depth,enabled:row?.enabled,curve:row?.curve}));
+ const keys=routes.slice(0,MAX_ROUTES).map(row=>({...row}));
  plans.set(routes,{sorted,keys});
  return sorted;
 }
@@ -156,9 +164,9 @@ export function applyParameterRoutes(state,sample=()=>state){
   const base=read(frame,target);
   if(!Number.isFinite(base))continue;
   let delta=0;
-  for(const {source,depth,curve} of edges){
+  for(const {source,depth,curve,inputStart,inputEnd,bend} of edges){
    const value=values.get(source.path)??read(frame,source);
-   if(Number.isFinite(value))delta+=routeResponse((value-source.min)/(source.max-source.min),curve)*depth;
+   if(Number.isFinite(value))delta+=routeResponse((value-source.min)/(source.max-source.min),curve,inputStart,inputEnd,bend)*depth;
   }
   if(!delta)continue;
   const raw=clamp(base+delta*(target.max-target.min),target.min,target.max);

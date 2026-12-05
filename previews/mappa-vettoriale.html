@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Mappa vettoriale · Prisma Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101519;color:#f5eddf;font:1rem/1.5 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:clamp(20px,4vw,48px)}
+h1{font-size:clamp(2rem,4.7vw,3.8rem);font-weight:550;letter-spacing:-.05em;line-height:1.04;margin:0 0 .65rem}
+p{max-width:67ch;color:#bac4c0;margin:0 0 1.3rem}
+figure{margin:1.4rem 0 1.6rem}
+video{display:block;width:100%;height:auto;background:#0b1019;aspect-ratio:2}
+figcaption{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #3c4548}
+figcaption span{padding:.45rem 0;color:#d0cbc3;font-size:.84rem}
+nav{display:flex;flex-wrap:wrap;gap:.8rem 1.4rem}
+a{color:#c3dfca;text-underline-offset:.25em}
+a:focus-visible{outline:2px solid #f4d293;outline-offset:4px}
+</style>
+</head>
+<body>
+<main>
+ <h1>Mappa vettoriale</h1>
+ <p>Le strisce di smalto del nodo guidano la distorsione. Il rosso sposta i pixel in orizzontale, il blu in verticale. Una traccia inverte gradualmente lo spostamento orizzontale durante i cinque secondi del loop.</p>
+ <figure>
+  <video controls autoplay loop playsinline muted preload="metadata" aria-label="Lo stesso nodo in movimento prima e dopo la distorsione">
+   <source src="mappa-vettoriale.mp4" type="video/mp4">
+   <a href="mappa-vettoriale.mp4">Scarica il video</a>
+  </video>
+  <figcaption><span>Prima · scena originale</span><span>Dopo · mappa vettoriale</span></figcaption>
+ </figure>
+ <nav><a href="../?preset=previews/mappa-vettoriale.prisma.json">Modifica in Prisma</a><a href="mappa-vettoriale.prisma.json" download>Scarica il progetto</a></nav>
+</main>
+</body>
+</html>

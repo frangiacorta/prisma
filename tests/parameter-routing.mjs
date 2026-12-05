@@ -4,6 +4,7 @@ import {routeCatalog,routeProblem,normalizeRoutes,applyParameterRoutes,routeResp
 import {routedScene,sampleFrame} from '../renderer.js';
 import {animationPhase} from '../animation-clock.js';
 import {nextSceneItemId} from '../path-meta.js';
+import {defaultPlayground,normalizePlayground} from '../playground-model.js';
 
 const route=(source,target,depth=1,enabled=true)=>({source,target,depth,enabled});
 const s=newCreation();
@@ -66,4 +67,36 @@ const reprise=normalizeCreation(JSON.parse(JSON.stringify(pair)));
 reprise.gloss=.75;
 assert.equal(routedScene(reprise).metal,1);
 assert.equal(routedScene(reprise).coat,.5);
+const windowed={...route('gloss','metal'),inputStart:.25,inputEnd:.75,bend:1};
+const windowScene={...old,gloss:.5,metal:0,parameterRoutes:[windowed]};
+const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-10,`${actual} ≠ ${expected}`);
+near(routedScene(windowScene).metal,1/9);
+windowed.bend=-1;
+near(routedScene(windowScene).metal,8/9);
+windowed.inputStart=.5;
+assert.equal(routedScene(windowScene).metal,0);
+windowed.inputEnd=.25;
+windowScene.gloss=.25;
+assert.equal(routedScene(windowScene).metal,1);
+windowed.inputEnd=.5;
+for(const [input,output] of [[.49,0],[.5,1],[.51,1]]){
+ windowScene.gloss=input;assert.equal(routedScene(windowScene).metal,output);
+}
+assert.deepEqual(normalizeRoutes([{...windowed,inputStart:NaN,inputEnd:Infinity,bend:10}]),[{...route('gloss','metal'),bend:1}]);
+assert.deepEqual(normalizeRoutes([{...windowed,inputStart:-3,inputEnd:9,bend:0}]),[route('gloss','metal')]);
+assert.deepEqual(normalizeCreation(JSON.parse(JSON.stringify(windowScene))).parameterRoutes,[windowed]);
+const live=defaultPlayground({name:'Soglia di luce',state:windowScene,phase:0,ratio:16/9});
+for(const deck of Object.values(normalizePlayground(JSON.parse(JSON.stringify(live))).decks)){
+ assert.deepEqual(deck.state.parameterRoutes,[windowed]);
+ near(routedScene(normalizeCreation(deck.state)).metal,1);
+}
+const mapped={...route('rotateY','gloss'),inputStart:.25,inputEnd:.75,curve:'smooth',bend:-.5};
+for(const grains of [0,.5,1]){
+ const body={...newCreation(),sceneGrains:grains,gloss:0,parameterRoutes:[mapped]};
+ body.motions.rotateY={...body.motions.rotateY,enabled:true,amplitude:160};
+ for(const phase of [0,1.3,3.8,Math.PI*2]){
+  const y=sampleFrame(body,animationPhase(body,phase)).rotateY;
+  near(routedScene(body,phase).gloss,routeResponse((y+180)/360,mapped.curve,.25,.75,-.5));
+ }
+}
 console.log('Routing di scena verificato · '+paths.length+' percorsi nella creazione iniziale.');

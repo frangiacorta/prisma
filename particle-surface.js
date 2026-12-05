@@ -31,17 +31,26 @@ void main(){
 const reduceFragment=`#version 300 es
 ${precision}
 uniform sampler2D uSurfaceLow,uSurfaceHigh;
+uniform sampler2D uPreviousPositions,uPreviousColors,uCurrentColors;
 uniform ivec2 uSurfaceInputSize;
-uniform int uSurfaceFirst;
+uniform int uSurfaceFirst,uCompareSamples;
 layout(location=0) out vec4 minimumPoint;
 layout(location=1) out vec4 maximumPoint;
 void main(){
  ivec2 base=ivec2(gl_FragCoord.xy)*2;
- minimumPoint=vec4(1.e30);maximumPoint=vec4(-1.e30);
+ // The minimum radius is unused. Carry an exact all-samples-equal bit in W.
+ minimumPoint=vec4(vec3(1.e30),1.);maximumPoint=vec4(-1.e30);
  for(int y=0;y<2;y++)for(int x=0;x<2;x++){
   ivec2 p=base+ivec2(x,y);if(any(greaterThanEqual(p,uSurfaceInputSize)))continue;
   vec4 lo=texelFetch(uSurfaceLow,p,0),hi=uSurfaceFirst==1?lo:texelFetch(uSurfaceHigh,p,0);
-  if(uSurfaceFirst==1&&lo.w<=0.)continue;
+  if(uSurfaceFirst==1){
+   if(uCompareSamples==1){
+    if(any(notEqual(lo,texelFetch(uPreviousPositions,p,0)))||
+       any(notEqual(texelFetch(uCurrentColors,p,0),texelFetch(uPreviousColors,p,0))))minimumPoint.w=0.;
+   }
+   if(lo.w<=0.)continue;
+   lo.w=1.;
+  }
   minimumPoint=min(minimumPoint,lo);maximumPoint=max(maximumPoint,hi);
  }
 }`;
@@ -253,7 +262,7 @@ export function particleSurfaceGrid(low,high,maxRadius,state={}){
 
 export class ParticleSurface{
  constructor(owner,grainGLSL){
-  this.owner=owner;this.gl=owner.gl;this.targets=[];this.reductions=[];this.samples=null;this.stats=null;
+  this.owner=owner;this.gl=owner.gl;this.targets=[];this.reductions=[];this.samples=null;this.stats=null;this.revision=0;
   const g=this.gl;
   if(!owner.float)throw Error('La superficie dei granelli richiede buffer GPU in virgola mobile (EXT_color_buffer_float).');
   this.floatBlend=!!g.getExtension('EXT_float_blend');
@@ -318,7 +327,26 @@ export class ParticleSurface{
   return input;
  }
  captureDensity(s,phase,options){
-  return this.draw(s,phase,1,options,null,true);
+  if(options?.cancelled?.())return false;
+  const o=this.owner,previous=this.cachedVolume;
+  // A free cloud has no live texture inputs except its seeded positions.
+  // Compare the sampled project values on a held frame before asking the GPU
+  // for anything. Attached bodies, guides and simulation go through the exact
+  // GPU comparison below even when the editor timestamp stays still.
+  const held=this.capturePhase===phase;this.capturePhase=phase;
+  let key;
+  if(held&&!o.studioLayer&&!o.shadowPass&&!s.pLiving&&!s._dynamics&&!s._grainField&&
+     !s.forcePoints?.length&&!s.forcePaths?.length&&!s.bodyForces?.length){
+   const {lights,playground,audioClip,layerMemory,...sampleState}=s;
+   key=JSON.stringify([phase,o.width,o.height,sampleState]);
+   if(previous?.densityOnly&&previous.inputKey===key&&previous.seeds===o.seedTexture){
+    this.stats={...this.stats,reused:true,samplesReused:true,boundsReadbackMs:0};
+    return previous.field;
+   }
+  }
+  const field=this.draw(s,phase,1,options,null,true);
+  if(field){this.cachedVolume.inputKey=key;this.cachedVolume.seeds=o.seedTexture;}
+  return field;
  }
  draw(s,phase,amount,options={},drawGrains,densityOnly=false){
   const count=Math.max(0,Math.round(s.pCount||0));
@@ -329,10 +357,23 @@ export class ParticleSurface{
   const toggle=(cap,on)=>on?g.enable(cap):g.disable(cap);
   try{
    this.allocate(count);g.bindVertexArray(o.empty);g.disable(g.DEPTH_TEST);g.depthMask(false);g.disable(g.BLEND);g.disable(g.CULL_FACE);g.disable(g.SCISSOR_TEST);g.colorMask(true,true,true,true);
+   const cached=this.cachedVolume;
+   // Scratch atlases can be overwritten partway through either reconstruction.
+   // Cache only complete work, and keep the exact sample textures it came from.
+   this.cachedVolume=null;
+   const last=cached?this.sampleTarget:null;
+   if(last){
+    this.sampleSpare??=this.target(last.w,last.h,[g.RGBA32F,g.RGBA16F]);
+    [this.sampleTarget,this.sampleSpare]=[this.sampleSpare,last];
+   }
    const sample=this.sampleProgram;o.bind(this.sampleTarget);o.settings(sample,s,phase);o.tex(sample,'uSurfaceSeeds',o.seedTexture,2);
    g.uniform2i(o.loc(sample,'uSurfaceSampleSize'),this.sampleTarget.w,this.sampleTarget.h);g.uniform1i(o.loc(sample,'uSurfaceCount'),count);g.drawArrays(g.TRIANGLES,0,3);
    let input=this.sampleTarget;
    const reduce=this.reduceProgram;g.useProgram(reduce.program);
+   g.uniform1i(o.loc(reduce,'uCompareSamples'),+!!last);
+   o.tex(reduce,'uPreviousPositions',(last||input).texture,2);
+   o.tex(reduce,'uPreviousColors',(last||input).textures[1],3);
+   o.tex(reduce,'uCurrentColors',input.textures[1],4);
    for(let i=0;i<this.reductions.length;i++){
     const output=this.reductions[i];o.bind(output);o.tex(reduce,'uSurfaceLow',input.textures[0],0);o.tex(reduce,'uSurfaceHigh',input.textures[i===0?0:1],1);
     g.uniform2i(o.loc(reduce,'uSurfaceInputSize'),input.w,input.h);g.uniform1i(o.loc(reduce,'uSurfaceFirst'),i===0?1:0);g.drawArrays(g.TRIANGLES,0,3);input=output;
@@ -349,18 +390,25 @@ export class ParticleSurface{
    if(grainImageGain>0)this.drawGrainImage(previous.viewport[2],previous.viewport[3],s._cloudGrainOpacity,drawGrains);
    this.stats={count,gridResolution:RESOLUTION,slicesPerGrain:grid.sliceCount,boundsReadbackMs,allocatedBytes:this.targets.reduce((sum,t)=>sum+t.bytes,0),voxelSize:grid.voxel,minimumKernelVoxels:grid.minimumKernelVoxels,estimatedSpacing:grid.spacing,cohesion:grid.cohesion,densityFormat:this.floatBlend?'RGBA32F':'RGBA16F',depositScale,decimated:false};
    if(options.cancelled?.())return false;
-   o.bind(this.density);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.enable(g.BLEND);g.blendEquation(g.FUNC_ADD);g.blendFunc(g.ONE,g.ONE);
-   const splat=this.splatProgram;g.useProgram(splat.program);o.tex(splat,'uSurfacePositions',this.samples.positionTexture,0);o.tex(splat,'uSurfaceColors',this.samples.colorTexture,1);
-   g.uniform2i(o.loc(splat,'uSurfaceSampleSize'),this.samples.width,this.samples.height);o.u(splat,'uSurfaceMin',...grid.minimum);o.u(splat,'uSurfaceGrid',grid.voxel,grid.minimumKernelVoxels,grid.radiusScale,grid.thickness);
-   g.uniform1i(o.loc(splat,'uSurfaceSliceCount'),grid.sliceCount);g.uniform1i(o.loc(splat,'uSurfaceSliceHalf'),grid.sliceHalf);
-   o.u(splat,'uSurfaceDepositScale',depositScale);
-   g.drawArraysInstanced(g.TRIANGLES,0,6,count*grid.sliceCount);
-   const density=this.filterVolume(this.density);
-   if(densityOnly)return {texture:density.texture,lo:grid.minimum,hi:grid.maximum,voxel:grid.voxel,depositScale};
    const fill=Math.max(0,Math.min(1,s.pFill??1));
-   // First make a smooth inside/outside field, then regularize that boundary.
-   // The dense center and thin lobes use the same field, without a camera mask.
-   const surface=this.filterVolume(density,fill,[.22*depositScale,.80*depositScale]);
+   const reusable=cached&&low[3]===1&&cached.densityOnly===densityOnly&&cached.count===count&&
+    cached.radiusScale===grid.radiusScale&&cached.thickness===grid.thickness&&cached.fill===fill;
+   this.stats.reused=!!reusable;this.stats.samplesReused=false;
+   if(!reusable){
+    o.bind(this.density);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.enable(g.BLEND);g.blendEquation(g.FUNC_ADD);g.blendFunc(g.ONE,g.ONE);
+    const splat=this.splatProgram;g.useProgram(splat.program);o.tex(splat,'uSurfacePositions',this.samples.positionTexture,0);o.tex(splat,'uSurfaceColors',this.samples.colorTexture,1);
+    g.uniform2i(o.loc(splat,'uSurfaceSampleSize'),this.samples.width,this.samples.height);o.u(splat,'uSurfaceMin',...grid.minimum);o.u(splat,'uSurfaceGrid',grid.voxel,grid.minimumKernelVoxels,grid.radiusScale,grid.thickness);
+    g.uniform1i(o.loc(splat,'uSurfaceSliceCount'),grid.sliceCount);g.uniform1i(o.loc(splat,'uSurfaceSliceHalf'),grid.sliceHalf);
+    o.u(splat,'uSurfaceDepositScale',depositScale);
+    g.drawArraysInstanced(g.TRIANGLES,0,6,count*grid.sliceCount);
+    const density=this.filterVolume(this.density);
+    // Regularize the complete 3D boundary after making the occupancy field.
+    const result=densityOnly?density:this.filterVolume(density,fill,[.22*depositScale,.80*depositScale]);
+    this.cachedVolume={densityOnly,count,radiusScale:grid.radiusScale,thickness:grid.thickness,fill,
+     field:{texture:result.texture,lo:grid.minimum,hi:grid.maximum,voxel:grid.voxel,depositScale,revision:++this.revision}};
+   }else this.cachedVolume=cached;
+   const surface=this.cachedVolume.field;
+   if(densityOnly)return surface;
    g.bindFramebuffer(g.DRAW_FRAMEBUFFER,previous.draw);g.viewport(...previous.viewport);g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.depthMask(true);g.disable(g.BLEND);
    const march=this.marchProgram;
    o.settings(march,s,phase);
@@ -377,6 +425,6 @@ export class ParticleSurface{
    g.bindFramebuffer(g.DRAW_FRAMEBUFFER,previous.draw);g.bindFramebuffer(g.READ_FRAMEBUFFER,previous.read);g.readBuffer(previous.readBuffer);g.viewport(...previous.viewport);g.bindVertexArray(previous.vao);g.useProgram(previous.program);toggle(g.DEPTH_TEST,previous.depth);g.depthFunc(previous.depthFunc);g.depthMask(previous.depthMask);toggle(g.BLEND,previous.blend);g.blendFuncSeparate(previous.srcRGB,previous.dstRGB,previous.srcAlpha,previous.dstAlpha);g.blendEquationSeparate(previous.equationRGB,previous.equationAlpha);toggle(g.CULL_FACE,previous.cull);toggle(g.SCISSOR_TEST,previous.scissor);g.colorMask(...previous.mask);g.activeTexture(previous.activeTexture);
   }
  }
- release(){const g=this.gl;for(const target of this.targets){for(const t of target.textures)g.deleteTexture(t);g.deleteFramebuffer(target.fbo);}this.targets=[];this.reductions=[];this.sampleTarget=this.density=this.densityScratch=this.samples=this.grainImage=null;}
+ release(){const g=this.gl;for(const target of this.targets){for(const t of target.textures)g.deleteTexture(t);g.deleteFramebuffer(target.fbo);}this.targets=[];this.reductions=[];this.sampleTarget=this.sampleSpare=this.density=this.densityScratch=this.samples=this.grainImage=this.cachedVolume=null;}
  dispose(){this.release();for(const p of [...this.densityPrograms,this.surfaceMarch].filter(Boolean)){this.owner.pendingPrograms.delete(p);this.gl.deleteProgram(p.program);}}
 }
