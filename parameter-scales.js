@@ -12,7 +12,7 @@ export function sliderTransfer(key,lo,hi,step,kind){
  const span=hi-lo;
  const bipolar=lo<0&&hi>0&&kind!=='choice'&&kind!=='identifier';
  const asymmetric=bipolar&&Math.abs(lo+hi)>1e-10*span;
- const pivot=key==='pNodeRatio'&&lo===0&&hi>1;
+ const pivot=(key==='pNodeRatio'||key==='pVolumeDensity')&&lo===0&&hi>1;
  const anchor=zeroAnchors[key];
  const curve=asymmetric?'bipolar':pivot?'pivot':anchor&&lo===0?'log1p':geometric.has(key)&&lo>0&&hi/lo>=8?'log':'linear';
  const logRange=curve==='log'?Math.log(hi/lo):curve==='log1p'?Math.log1p(hi/anchor):0;

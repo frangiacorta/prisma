@@ -2295,18 +2295,26 @@
       ],
       "category": "form",
       "addedOn": "2026-10-10",
-      "compareNote": "Confronta il bordo grigio nella pausa a 1,7 s, le sacche rosse a 3,3 s e il picco arancio a 6,25 s. Nella reference i filamenti esterni sono più aperti e la luce arancione si espande di più.",
+      "compareNote": "A 1,7 s si vedono le pieghe grigie del fumo. A 3,3 s i banchi in primo piano schermano parte del rosso. A 6,25 s la luce arancio riempie la cavità. Nella reference i filamenti periferici si allungano di più e il lampo illumina una fascia più ampia.",
       "comparisonOutcome": "parziale",
       "comparisonDate": "2026-12-05",
       "resultPreset": "previews/primary-fear.prisma.json",
       "resultImage": "../previews/primary-fear.webp",
       "resultVideo": "../previews/primary-fear.mp4",
       "resultUrl": "../?preset=previews/primary-fear.prisma.json",
-      "resultDuration": 8.86,
-      "resultVersion": "136",
+      "resultDuration": 8.875,
+      "resultVersion": "137",
       "comparisonDetail": "../previews/primary-fear-sorgenti.webp",
       "comparisonDetailLabel": "Vedi il passaggio da superficie a fumo su cubo e anello",
       "comparisonDetails": [
+        {
+          "src": "../previews/primary-fear-confronto-v137.mp4",
+          "label": "Guarda il fumo prima e dopo, in movimento"
+        },
+        {
+          "src": "../previews/primary-fear-confronto-v137.webp",
+          "label": "Confronta tre fotogrammi del fumo"
+        },
         {
           "src": "../previews/primary-fear-passaggi.webp",
           "label": "Dalla sfera ai lampi in quattro passaggi"

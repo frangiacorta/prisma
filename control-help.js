@@ -1,16 +1,16 @@
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=4eefd8a478b2';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=4eefd8a478b2';
-import {AUDIO_HELP} from './audio-model.js?v=4eefd8a478b2';
-import {EXTRA_HELP} from './control-help-extra.js?v=4eefd8a478b2';
-import {FRACTAL_HELP} from './fractal-form.js?v=4eefd8a478b2';
-import {CELLULAR_HELP} from './cellular-form.js?v=4eefd8a478b2';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=4eefd8a478b2';
-import {livingWeights} from './living-composition.js?v=4eefd8a478b2';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=4eefd8a478b2';
-import {trailLightCompensation} from './particle-model.js?v=4eefd8a478b2';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=4eefd8a478b2';
-import {META} from './model.js?v=4eefd8a478b2';
-import {selectionSupport} from './control-help-context.js?v=4eefd8a478b2';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=06c03fe6b716';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=06c03fe6b716';
+import {AUDIO_HELP} from './audio-model.js?v=06c03fe6b716';
+import {EXTRA_HELP} from './control-help-extra.js?v=06c03fe6b716';
+import {FRACTAL_HELP} from './fractal-form.js?v=06c03fe6b716';
+import {CELLULAR_HELP} from './cellular-form.js?v=06c03fe6b716';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=06c03fe6b716';
+import {livingWeights} from './living-composition.js?v=06c03fe6b716';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=06c03fe6b716';
+import {trailLightCompensation} from './particle-model.js?v=06c03fe6b716';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=06c03fe6b716';
+import {META} from './model.js?v=06c03fe6b716';
+import {selectionSupport} from './control-help-context.js?v=06c03fe6b716';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  ...BOTANICAL_HELP,
@@ -212,7 +212,7 @@ const HELP={
  pVolumeShadow:'Passa dall’ombra della prima superficie all’assorbimento della luce da parte dei granelli a diverse profondità. Nel volume continuo regola direttamente le ombre. Per la nube di singoli granelli servono Ombre reciproche, Risposta alle luci e buffer colore float.',
  pVolumeContinuity:'Aumentalo per far apparire il fumo sulla sorgente scelta. A zero vedi la scena di partenza.',
  pVolumeSource:'Corpo usa la forma 3D con le sue deformazioni. Granelli segue la distribuzione delle particelle. Scena attuale segue la rappresentazione del progetto.',
- pVolumeDensity:'Aumenta la quantità di materia lungo il raggio di vista. Valori bassi lasciano intravedere gli strati posteriori e le luci interne.',
+ pVolumeDensity:'A 0× il fumo scompare. Fino a 1× puoi dosare una foschia sottile. Sopra 1× gli strati si coprono progressivamente e la luce penetra meno nei banchi più spessi.',
  pVolumePorosity:'Scava vuoti fra gli addensamenti. Aumentala per far passare la luce attraverso aperture più ampie.',
  pVolumeScale:'Cambia la dimensione delle volute. A 1× usi la scala di partenza.',
  pVolumeGrain:'Spezza la densità in granuli fini nel volume. Il diametro e il numero delle particelle nella scena si regolano in Forma.',

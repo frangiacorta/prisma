@@ -1,4 +1,4 @@
-import {VEIL_DEFAULTS,VEIL_META,VEIL_GROUPS} from './veil-model.js?v=4eefd8a478b2';
+import {VEIL_DEFAULTS,VEIL_META,VEIL_GROUPS} from './veil-model.js?v=06c03fe6b716';
 // Continuous, periodic particle fields. Units for point and trail sizes are pixels at 1080p.
 export const PARTICLE_VERSION=14;
 // Normalize the light accumulated by long, persistent trails.
@@ -24,7 +24,7 @@ export const PARTICLE_META={...VEIL_META,
  pCloudCore:['Concentrazione del nucleo',-1,1,.01],pCloudHalo:['Particelle nell’alone',0,1,.01],pCloudRadius:['Estensione dell’alone',0,2,.01],
  pCellAmount:['Raggruppamento in cellule',0,1,.01],pCellDensity:['Suddivisioni cellulari per asse',2,12,1],pCellSize:['Raggio delle cellule',.005,.45,.005],pCellVariation:['Variazione tra cellule',0,1,.01],pCellAspect:['Proporzioni delle cellule',-1,1,.01],pCellRelief:['Rilievo delle cellule',0,1,.01],pCellLight:['Gradiente di luce tra cellule',-1,1,.01],
  pVolumeContinuity:['Continuità del volume',0,1,.01],pVolumeTurbulence:['Turbolenza del volume',0,1,.01],pVolumeFilaments:['Filamenti nel volume',0,1,.01],
- pVolumeSource:['Sorgente del volume',0,2,1],pVolumeDensity:['Densità del fumo',.05,6,.01],
+ pVolumeSource:['Sorgente del volume',0,2,1],pVolumeDensity:['Densità del fumo',0,12,.01],
  pVolumePorosity:['Porosità',0,1,.01],pVolumeScale:['Scala delle volute',.25,5,.01],
  pVolumeGrain:['Granulosità della materia',0,1,.01],pVolumeSmoke:['Moto interno del fumo',0,1,.01],
  pSelfShadow:['Ombre reciproche',0,1,.01],pVolumeShadow:['Assorbimento della nube',0,1,.01],pSelfShadowSoftness:['Sfumatura reciproca',0,4,.1],pSelfShadowBias:['Distanza antiartefatti',.002,.1,.002],pCausticSoftness:['Sfumatura della caustica',0,20,.1],pCaustic:['Intensità della caustica',0,4,.01],pOpticalExtent:['Area della mappa luce',1,16,.1],
