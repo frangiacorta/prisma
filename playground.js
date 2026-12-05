@@ -1,26 +1,26 @@
-import {FIBER_TARGETS} from './control-vocabulary.js?v=63c6927b9570';
-import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=63c6927b9570';
-import {openPCHandoff} from './assistant-handoff.js?v=63c6927b9570';
-import {PlaygroundDirector} from './playground-director.js?v=63c6927b9570';
-import {FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,FLOW_CAMERA_MODES,flowTiming,flowPalette} from './flow-model.js?v=63c6927b9570';
-import {familyName,presetFamily} from './preset-families.js?v=63c6927b9570';
-import {REFERENCE_FAMILIES,REFERENCE_PRESETS} from './reference-presets.js?v=63c6927b9570';
-import {bindDesktopMenu} from './desktop-menu.js?v=63c6927b9570';
-import {parameterEditor} from './playground-values.js?v=63c6927b9570';
-import {closeLivingSkin} from './living-panel.js?v=63c6927b9570';
-import {PlaygroundEngine} from './playground-engine.js?v=63c6927b9570';
-import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=63c6927b9570';
-import {PlaygroundInputs} from './playground-inputs.js?v=63c6927b9570';
-import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=63c6927b9570';
-import {drawMappingDialog} from './playground-mapping-view.js?v=63c6927b9570';
-import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=63c6927b9570';
-import {particleCreation} from './particle-model.js?v=63c6927b9570';
-import {readPreset} from './preset-files.js?v=63c6927b9570';
-import {controlHelp,controlCondition} from './control-help.js?v=63c6927b9570';
-import {MUTATIONS} from './playground-performance.js?v=63c6927b9570';
-import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=63c6927b9570';
-import {FINISH_ORDER} from './finishing.js?v=63c6927b9570';
-import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=63c6927b9570';
+import {FIBER_TARGETS} from './control-vocabulary.js?v=65960eda48d0';
+import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=65960eda48d0';
+import {openPCHandoff} from './assistant-handoff.js?v=65960eda48d0';
+import {PlaygroundDirector} from './playground-director.js?v=65960eda48d0';
+import {FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,FLOW_CAMERA_MODES,flowTiming,flowPalette} from './flow-model.js?v=65960eda48d0';
+import {familyName,presetFamily} from './preset-families.js?v=65960eda48d0';
+import {CREATION_GROUPS} from './reference-presets.js?v=65960eda48d0';
+import {bindDesktopMenu} from './desktop-menu.js?v=65960eda48d0';
+import {parameterEditor} from './playground-values.js?v=65960eda48d0';
+import {closeLivingSkin} from './living-panel.js?v=65960eda48d0';
+import {PlaygroundEngine} from './playground-engine.js?v=65960eda48d0';
+import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=65960eda48d0';
+import {PlaygroundInputs} from './playground-inputs.js?v=65960eda48d0';
+import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=65960eda48d0';
+import {drawMappingDialog} from './playground-mapping-view.js?v=65960eda48d0';
+import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=65960eda48d0';
+import {particleCreation} from './particle-model.js?v=65960eda48d0';
+import {readPreset} from './preset-files.js?v=65960eda48d0';
+import {controlHelp,controlCondition} from './control-help.js?v=65960eda48d0';
+import {MUTATIONS} from './playground-performance.js?v=65960eda48d0';
+import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=65960eda48d0';
+import {FINISH_ORDER} from './finishing.js?v=65960eda48d0';
+import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=65960eda48d0';
 
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const button=(text,fn,cls='outline')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b;};
@@ -551,10 +551,10 @@ export function mountPlayground(api){
    sources.append(button('Scena dell’editor',()=>loadScene(id,entry)),button('Copia '+(id==='A'?'B':'A'),()=>{const other=engine.decks[id==='A'?'B':'A'];if(other)loadScene(id,{...other,state:sceneOnly(other.state)});}),button('Sfera semplice',()=>loadScene(id,{state:newCreation(),name:'Sfera semplice',phase:0})),button('Nuvola orbitale',()=>loadScene(id,{state:particleCreation(newCreation()),name:'Nuvola orbitale',phase:0})));
    const file=el('input');file.type='file';file.accept='.json,application/json';file.hidden=true;file.onchange=async()=>{const f=file.files[0];if(!f)return;const request=++sceneRequests[id],session=engine;try{if(f.size>2e6)throw Error('Il progetto deve essere inferiore a 2 MB.');const q=readPreset(await f.text(),f.name);if(request===sceneRequests[id]&&engine===session)await loadScene(id,q);}catch(e){if(request===sceneRequests[id]&&engine===session)message(e.message);}file.value='';};sources.append(button('Importa progetto JSON',()=>file.click()),file);
    const library=el('select');library.setAttribute('aria-label','Preset dalla moodboard · scena '+id);
-   library.append(new Option('Dalla moodboard…',''));
-   for(const [family,label] of REFERENCE_FAMILIES){
+   library.append(new Option('Creazioni Prisma…',''));
+   for(const [,label,entries] of CREATION_GROUPS){
     const group=el('optgroup');group.label=label;
-    for(const recipe of REFERENCE_PRESETS.filter(r=>r.family===family))group.append(new Option(recipe.name,recipe.file));
+    for(const recipe of entries)group.append(new Option(recipe.name,recipe.file));
     library.append(group);
    }
    library.onchange=async()=>{
@@ -680,7 +680,7 @@ export function mountPlayground(api){
  function openParameters(id){
   focusedDeck=id;dialogHead(parameterDialog,'Parametri della scena '+id);
   const search=el('input');search.type='search';search.placeholder='Cerca in tutti i parametri';search.setAttribute('aria-label','Cerca parametri scena '+id);
-  const groups=[['all','Tutti i gruppi'],['shape','Geometria'],['material','Materiale'],['color','Colore'],['light','Luce'],['motion','Movimento'],['interaction','Dinamica e campi'],['filters','Filtri'],['photo','Correzione colore'],['background','Sfondo']];
+  const groups=[['all','Tutti i gruppi'],['shape','Geometria'],['material','Materiale'],['color','Colore'],['light','Luce'],['motion','Movimento'],['interaction','Dinamica e campi'],['filters','Filtri'],['photo','Correzione colore'],['background','Scena e sfondo']];
   const group=select(groups,'shape',()=>{page=0;search.value='';draw();});
   const filters=el('div','pg-parameter-search'),list=el('div','pg-parameter-list'),pager=el('div','pg-parameter-pages'),count=el('output');
   const first=button('Precedenti',()=>{page--;draw();}),last=button('Successivi',()=>{page++;draw();});

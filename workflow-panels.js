@@ -1,10 +1,10 @@
-import {paletteCollectionMarkup} from './palette-workbench.js?v=63c6927b9570';
-import {organizeSections} from './inspector-navigation.js?v=63c6927b9570';
-import {BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth} from './botanical-model.js?v=63c6927b9570';
-import {VEIL_GROUPS} from './veil-model.js?v=63c6927b9570';
-import {clockStatus} from './animation-clock.js?v=63c6927b9570';
-import {hasMotionPoints} from './motion-keyframes.js?v=63c6927b9570';
-import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=63c6927b9570';
+import {paletteCollectionMarkup} from './palette-workbench.js?v=65960eda48d0';
+import {organizeSections} from './inspector-navigation.js?v=65960eda48d0';
+import {BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth} from './botanical-model.js?v=65960eda48d0';
+import {VEIL_GROUPS} from './veil-model.js?v=65960eda48d0';
+import {clockStatus} from './animation-clock.js?v=65960eda48d0';
+import {hasMotionPoints} from './motion-keyframes.js?v=65960eda48d0';
+import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=65960eda48d0';
 export const WORK_TABS=[['shape','Forma'],['material','Materiale'],['color','Colori'],['light','Luci'],['background','Scena'],['photo','Filtri'],['motion','Movimento'],['library','Preset']];
 const html=s=>{const d=document.createElement('div');d.innerHTML=s;return d;};
 const section=(title,id)=>{const d=document.createElement('details');d.className='control-details';if(id)d.id=id;const h=document.createElement('summary');h.textContent=title;d.append(h);return d;};
@@ -19,6 +19,7 @@ function listMotionTracks(list,tracks,state){
  add.id='add-animation';add.setAttribute('aria-label','Aggiungi animazione');
  add.add(new Option('Aggiungi animazione…',''));
  const activeGroups=new Map(),optionGroups=new Map(),plant=hasBotanicalGrowth(state);
+ const common=document.createDocumentFragment(),botany=document.createDocumentFragment();
  for(const [path,track] of tracks){
   const [scope,key,field]=path.split('.');
   const group=scope==='motions'&&(plant||key.startsWith('bot'))&&botanicalTrackGroup.get(key);
@@ -27,10 +28,10 @@ function listMotionTracks(list,tracks,state){
   if(group){
    if(!optionGroups.has(group)){
     const options=document.createElement('optgroup');options.label='Botanica · '+group;
-    optionGroups.set(group,options);add.append(options);
+    optionGroups.set(group,options);botany.append(options);
    }
    optionGroups.get(group).append(option);
-  }else add.append(option);
+  }else common.append(option);
   const value=scope==='motions'?state.motions?.[key]:state.lights.find(l=>String(l.id)===key)?.[field];
   if(!value?.enabled)continue;
   const button=document.createElement('button');
@@ -44,6 +45,7 @@ function listMotionTracks(list,tracks,state){
    activeGroups.get(group).append(button);
   }else list.append(button);
  }
+ if(plant)add.append(botany,common);else add.append(common,botany);
  list.append(add);
 }
 function moveRows(source,target,keys){for(const k of keys){const el=source.querySelector(`[data-param="${k}"]`);if(el&&!target.querySelector(`[data-param="${k}"]`))target.append(rowFor(el));}}
@@ -94,7 +96,7 @@ function baseMarkup(id,raw,state){
  }
  if(id==='material')root.querySelector('#add-inside-light')?.remove();
  if(id==='background'){
-  const frame=section('Inquadratura','scene-frame');moveRows(root,frame,transforms);moveRows(html(raw('shape')),frame,transforms);root.prepend(frame);root.innerHTML+=raw('tone');
+  const frame=section('Inquadratura','scene-frame');moveRows(root,frame,['pVolumeDolly',...transforms]);moveRows(html(raw('shape')),frame,transforms);root.prepend(frame);root.innerHTML+=raw('tone');
  }
  if(['material','light'].includes(id)){
   const extra=section(id==='light'?'Rotazione dei riflessi':'Scorrimento del materiale');
@@ -117,7 +119,7 @@ export function composePanel(id,getRaw,state){
   const root=html(markup);organizeSections(root,id);return root.innerHTML;
  }
  if(id==='library'){
-  const root=html('<button type="button" id="library-saved" class="outline full">I miei preset</button><details class="control-details" open data-default-open="true" data-library-category="reference"><summary>Dalla moodboard <span class="reference-total"></span></summary><div id="library-reference-grid"></div></details><details class="control-details" data-library-category="complete"><summary>Scene di base</summary><div id="complete-presets-slot"></div></details>');
+  const root=html('<button type="button" id="library-saved" class="outline full">I miei preset</button><details class="control-details" open data-default-open="true" data-library-category="reference"><summary>Creazioni Prisma <span class="reference-total"></span></summary><div id="library-reference-grid"></div></details><details class="control-details" data-library-category="complete"><summary>Scene di base</summary><div id="complete-presets-slot"></div></details>');
   const seen=new Set();for(const [tab,label]of WORK_TABS.filter(([t])=>t!=='library')){const source=baseMarkup(tab,raw,state),group=section(label),subgroups=new Map();group.dataset.libraryCategory=tab;
    if(tab==='color'){group.querySelector('summary').textContent='Preset di colore';group.insertAdjacentHTML('beforeend',paletteCollectionMarkup());root.append(group);continue;}
    for(const e of [...source.querySelectorAll(exampleSelector)]){const key=recipeKey(e)||e.id;if(seen.has(key))continue;seen.add(key);if(e.id==='material-picker'){for(const o of e.options)if(o.value!==''){const b=document.createElement('button');b.type='button';b.className='outline library-card';b.dataset.material=o.value;b.textContent=o.textContent;group.append(b);}continue;}const title=e.closest('details')?.querySelector(':scope > summary')?.textContent||label;let target=subgroups.get(title);if(!target){target=section(title);target.dataset.librarySubgroup=title;subgroups.set(title,target);group.append(target);}target.append(e.matches('select')?rowFor(e):e);}

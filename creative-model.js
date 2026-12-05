@@ -1,22 +1,22 @@
-import {surfaceWebStrength} from './surface-web-model.js?v=63c6927b9570';
-import {botanicalActive,BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=63c6927b9570';
-import {migrateFiberMaterial} from './fiber-material.js?v=63c6927b9570';
-import {normalizeFinishPalette} from './finish-palette.js?v=63c6927b9570';
-import {normalizePlayground} from './playground-model.js?v=63c6927b9570';
-import {cloudBody,hasGrainLayer,normalizeBodyLayers} from './body-layers.js?v=63c6927b9570';
-import {integrateStructure,STRUCTURE_META} from './structure-model.js?v=63c6927b9570';
-import {FRACTAL_META} from './fractal-form.js?v=63c6927b9570';
-import {CELLULAR_META,restoreNacre} from './cellular-form.js?v=63c6927b9570';
-import {normalizeFinishRegions,normalizeFinishOrder,normalizeBrushStrokes} from './finishing.js?v=63c6927b9570';
-import {normalizeAudioClip} from './audio-recording.js?v=63c6927b9570';
-import {normalizeBodyTracking} from './body-tracking-model.js?v=63c6927b9570';
-import {hasMotionPoints,motionParameterRange,normalizeMotionPoints} from './motion-keyframes.js?v=63c6927b9570';
-import {normalizeAudio} from './audio-model.js?v=63c6927b9570';
-import {PARTICLE_META,PARTICLE_VERSION,varyParticles,migrateGrainSizes} from './particle-model.js?v=63c6927b9570';
-import {normalizeForcePaths} from './particle-paths.js?v=63c6927b9570';
-import {normalizeForcePoints} from './particle-forces.js?v=63c6927b9570';
-import {preset,MOODS,META,GROUPS,random,randomize} from './model.js?v=63c6927b9570';
-import {newLight,cleanLightName,MATERIAL_STYLES,MODERN_BASE,EXTRA_BASE,SHAPE_TRACKS,LIGHT_RIGS,TEXTURE_STYLES,ORGANIC_DETAIL_DEFAULTS,TRACK_META,syncMaterialControl} from './studio-model.js?v=63c6927b9570';
+import {surfaceWebStrength} from './surface-web-model.js?v=65960eda48d0';
+import {botanicalActive,BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=65960eda48d0';
+import {migrateFiberMaterial} from './fiber-material.js?v=65960eda48d0';
+import {normalizeFinishPalette} from './finish-palette.js?v=65960eda48d0';
+import {normalizePlayground} from './playground-model.js?v=65960eda48d0';
+import {cloudBody,hasGrainLayer,normalizeBodyLayers} from './body-layers.js?v=65960eda48d0';
+import {integrateStructure,STRUCTURE_META} from './structure-model.js?v=65960eda48d0';
+import {FRACTAL_META} from './fractal-form.js?v=65960eda48d0';
+import {CELLULAR_META,restoreNacre} from './cellular-form.js?v=65960eda48d0';
+import {normalizeFinishRegions,normalizeFinishOrder,normalizeBrushStrokes} from './finishing.js?v=65960eda48d0';
+import {normalizeAudioClip} from './audio-recording.js?v=65960eda48d0';
+import {normalizeBodyTracking} from './body-tracking-model.js?v=65960eda48d0';
+import {hasMotionPoints,motionParameterRange,normalizeMotionPoints} from './motion-keyframes.js?v=65960eda48d0';
+import {normalizeAudio} from './audio-model.js?v=65960eda48d0';
+import {PARTICLE_META,PARTICLE_VERSION,varyParticles,migrateGrainSizes} from './particle-model.js?v=65960eda48d0';
+import {normalizeForcePaths} from './particle-paths.js?v=65960eda48d0';
+import {normalizeForcePoints} from './particle-forces.js?v=65960eda48d0';
+import {preset,MOODS,META,GROUPS,random,randomize} from './model.js?v=65960eda48d0';
+import {newLight,cleanLightName,MATERIAL_STYLES,MODERN_BASE,EXTRA_BASE,SHAPE_TRACKS,LIGHT_RIGS,TEXTURE_STYLES,ORGANIC_DETAIL_DEFAULTS,TRACK_META,syncMaterialControl} from './studio-model.js?v=65960eda48d0';
 
 export function setFullness(s,value){s.fullness=value;syncMaterialControl(s,'fullness');}
 export function upgrade(s){if((s.renderVersion||1)<2){Object.assign(s,MODERN_BASE,{fullness:1-(s.hollow||0)*(1-(s.wallThickness??.08))});}return s;}
@@ -233,6 +233,7 @@ export function normalizeCreation(raw){
 }
 function safeTrack(base,raw,pointRange=null,legacyCadence=true){const t={...base,enabled:raw.enabled===true};for(const k of ['pace','pacePhase','hold'])if(Number.isFinite(raw[k]))t[k]=Math.max(0,Math.min(k==='pace'?.95:k==='hold'?.8:360,raw[k]));for(const k of ['amplitude','cycles','phase'])if(Number.isFinite(raw[k]))t[k]=Math.max(0,Math.min(k==='amplitude'?360:k==='cycles'?8:360,raw[k]));t.cycles=Math.max(.1,t.cycles);t.direction=raw.direction===-1?-1:1;if(['sine','soft','triangle'].includes(raw.curve))t.curve=raw.curve;if(['wave','cycle'].includes(raw.mode))t.mode=raw.mode;if(['x','y','z'].includes(raw.axis))t.axis=raw.axis;
  const points=normalizeMotionPoints(raw.points,pointRange);
+ if(raw.inTimeline===true)t.inTimeline=true;
  if(points.length>1){t.points=points;if(raw.mode==='points')t.mode='points';}
  t.clock=raw.clock==='motion'||raw.clock!=='loop'&&t.mode==='points'&&legacyCadence?'motion':'loop';
  return t;

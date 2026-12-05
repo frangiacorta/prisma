@@ -1,4 +1,4 @@
-import {VEIL_DEFAULTS,VEIL_META,VEIL_GROUPS} from './veil-model.js?v=63c6927b9570';
+import {VEIL_DEFAULTS,VEIL_META,VEIL_GROUPS} from './veil-model.js?v=65960eda48d0';
 // Continuous, periodic particle fields. Units for point and trail sizes are pixels at 1080p.
 export const PARTICLE_VERSION=14;
 // Normalize the light accumulated by long, persistent trails.
@@ -24,7 +24,7 @@ export const PARTICLE_META={...VEIL_META,
  pCloudCore:['Concentrazione del nucleo',-1,1,.01],pCloudHalo:['Particelle nell’alone',0,1,.01],pCloudRadius:['Estensione dell’alone',0,2,.01],
  pCellAmount:['Raggruppamento in cellule',0,1,.01],pCellDensity:['Suddivisioni cellulari per asse',2,12,1],pCellSize:['Raggio delle cellule',.005,.45,.005],pCellVariation:['Variazione tra cellule',0,1,.01],pCellAspect:['Proporzioni delle cellule',-1,1,.01],pCellRelief:['Rilievo delle cellule',0,1,.01],pCellLight:['Gradiente di luce tra cellule',-1,1,.01],
  pVolumeContinuity:['Continuità del volume',0,1,.01],pVolumeTurbulence:['Turbolenza del volume',0,1,.01],pVolumeFilaments:['Filamenti nel volume',0,1,.01],
- pVolumeDolly:['Avanzamento nel fumo',0,2,.005],pVolumeSource:['Sorgente del volume',0,2,1],pVolumeDensity:['Densità del fumo',0,12,.01],
+ pVolumeDolly:['Avanzamento camera',0,2,.005],pVolumeSource:['Sorgente del volume',0,2,1],pVolumeDensity:['Densità del fumo',0,12,.01],
  pVolumePorosity:['Porosità',0,1,.01],pVolumeScale:['Scala delle volute',.25,5,.01],
  pVolumeGrain:['Granulosità della materia',0,1,.01],pVolumeSmoke:['Moto interno del fumo',0,1,.01],
  pVolumePleat:['Pieghe nel fumo',0,1,.01],pVolumeRoll:['Arricciatura del volume',-1,1,.01],
@@ -88,7 +88,7 @@ export const PARTICLE_DEFAULTS={pVolumeContinuity:0,pVolumeTurbulence:.55,pVolum
 export const PARTICLE_GROUPS={
  background:['pShadow','pShadowHeight','pShadowSoftness','pSelfShadow','pVolumeShadow','pSelfShadowSoftness','pSelfShadowBias','pCaustic','pCausticSoftness','pOpticalExtent'],
  shape:['pSizeRatio','pNodeRatio','pSizeSpread','pSizeBias','pLargeCount','pSkinScale','pSkinFollow','pSkinThickness','pLinkSurface','pLinkTurns','pLinkMinReach','pGrainSpacing','pGroupSpacing','pDistributionCells','pBundleAmount','pLivingBlend','pSurfaceBind','pLivingOcclusion','pLiving','pBundles','pBundleSpread','pStrands','pThreadWidth','pThreadOpacity','pWeft','pSkin','pSkinOffset','pSkinOpening','pPores','pPoreCount','pFoldCount','pFoldDepth','pLinks','pLinkNodes','pLinkReach','pLinkNeighbors','pLinkWidth','pLinkCurve','pLinkStretch','pCount','pSize','pSizeVar','pSprite','pOpacity','pSoftness','pTrailCount','pTrailLength','pTrailWidth','pTrailOpacity','pTrailFork','pTrailForkSpread','pTrailFade','pTrailTaper','pTrailScatter','pTrailPersistence','pTrailSoftness','pTrailCoherence','pTrailDensity','pTrailQuality','pOpening','pThickness','pFill','pClumps','pLobes','pLobeDepth','pOrganic','pFrequency','pDetail','pRough','pWarp','pOuter','pReach','pBranches','pNeural','pNodes','pConnect','pSymmetry','pTentacle','pTentacleCount','pTentacleLength','pTentacleTaper','pTentacleCurl'],
- material:['pVolumeContinuity','pVolumeSource','pVolumeDolly','pVolumeDensity','pVolumePorosity','pVolumeScale','pVolumeGrain','pVolumeSmoke','pVolumePleat','pVolumeRoll','pVolumeTurbulence','pVolumeFilaments','pFilm','pFilmScale','pFilmVariation','pFiberSheen','pFiberSpread'],
+ material:['pVolumeContinuity','pVolumeSource','pVolumeDensity','pVolumePorosity','pVolumeScale','pVolumeGrain','pVolumeSmoke','pVolumePleat','pVolumeRoll','pVolumeTurbulence','pVolumeFilaments','pFilm','pFilmScale','pFilmVariation','pFiberSheen','pFiberSpread'],
  color:['pColorMode','pColorScatter','pLumaVar'],light:['pLighting','pDepthFade','pCellLight'],
  motion:['pSelfContact','pContactClearance','pVolumeHold','pBundleDelay','pFray','pElastic','pBend','pInflate','pContract','pCohesion','pRandom','pJitter','pVortex','pCounterflow','pReentry','pBreath','pTravel','pAttract','pRepel','pMagnet','pPoles','pRadius','pField','pCycles','pDirection','pRhythm','pPause','pSpeedSpread','pLife','pPulse','pSignal','pTrailPulse','pTrailPulseWidth','pPropagation','pMotionSoftness','pFollow','pOrbitOval','pOrbitTilt','pOrbitPrecession','pOrbitSpread','pOrbitDrift','pWander','pWanderScale','pWanderCycles','pFlowBalance','pMotionSeed','pTentacleWave','pTentacleCycles','pSpaceWarp','pWarpScale','pWarpCycles','pWarpTwist'],
 };
@@ -96,7 +96,7 @@ for(const [group,keys] of Object.entries(VEIL_GROUPS))PARTICLE_GROUPS[group].pus
 PARTICLE_GROUPS.shape.push('pCloudCore','pCloudHalo','pCloudRadius','pCellAmount','pCellDensity','pCellSize','pCellVariation','pCellAspect','pCellRelief','pSheetRoll','pSheetTurns','pSheetFray');
 export const PARTICLE_SHEET_TRACKS=Object.fromEntries(['pSheetRoll','pSheetTurns','pSheetFray'].map(key=>[key,PARTICLE_META[key]]));
 export const PARTICLE_TRAIL_TRACKS={pTrailStraighten:PARTICLE_META.pTrailStraighten};
-export const PARTICLE_VOLUME_TRACKS=Object.fromEntries(['pVolumeContinuity','pVolumeDolly','pVolumeDensity','pVolumePorosity','pVolumeScale','pVolumeGrain','pVolumeSmoke','pVolumePleat','pVolumeRoll','pVolumeTurbulence','pVolumeFilaments'].map(key=>{
+export const PARTICLE_VOLUME_TRACKS=Object.fromEntries(['pVolumeContinuity','pVolumeDensity','pVolumePorosity','pVolumeScale','pVolumeGrain','pVolumeSmoke','pVolumePleat','pVolumeRoll','pVolumeTurbulence','pVolumeFilaments'].map(key=>{
  const [label,min,max,step]=PARTICLE_META[key];
  return [key,[label,0,max-min,step]];
 }));

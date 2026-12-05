@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {mkdir, readFile, readdir, stat} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {REFERENCE_FAMILIES,REFERENCE_PRESETS} from '../reference-presets.js';
+import {CREATION_GROUPS,REFERENCE_FAMILIES,REFERENCE_PRESETS} from '../reference-presets.js';
 import {readPreset} from '../preset-files.js';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -18,6 +18,8 @@ for(const entry of REFERENCE_PRESETS){
 }
 const files=await readdir(path.join(root,'previews'));
 assert.deepEqual([...presets.keys()].sort(),files.filter(file=>file.endsWith('.prisma.json')).map(file=>'previews/'+file).sort());
+const latestFiles=CREATION_GROUPS[0][2].map(entry=>entry.file);
+assert.deepEqual(CREATION_GROUPS.flatMap(([, ,entries])=>entries.map(entry=>entry.file)).sort(),[...presets.keys()].sort());
 console.log(`${presets.size} reconstructions have valid editable projects and thumbnails`);
 
 if(process.argv.includes('--ui')){
@@ -29,6 +31,7 @@ if(process.argv.includes('--ui')){
  const catalogCards=root=>root.locator('button[data-recipe-file]:visible');
  async function checkCatalog(container){
   const files=await catalogCards(container).evaluateAll(cards=>cards.map(b=>b.dataset.recipeFile));
+  assert.deepEqual(files.slice(0,latestFiles.length),latestFiles,'Latest creations appear first');
   assert.deepEqual(files.sort(),catalogFiles,'Every editable reference appears exactly once');
  }
  async function current(page,name){
@@ -99,7 +102,7 @@ if(process.argv.includes('--ui')){
    const dialog=page.locator('#gallery-dialog'),grid=dialog.locator('#gallery-reference-grid');
    const referenceTab=dialog.locator('#gallery-tab-reference'),savedTab=dialog.locator('#gallery-tab-saved');
    assert(await referenceTab.isVisible());
-   assert.match(await referenceTab.textContent(),/moodboard/i);
+   assert.match(await referenceTab.textContent(),/creazioni prisma/i);
    await checkCatalog(grid); // On first use the empty private store must not hide the catalog.
    if(screenshotDir&&engine==='particles'&&mobile)await page.screenshot({path:path.join(screenshotDir,'preset-telefono.png')});
    await dialog.locator('#gallery-reference-family').selectOption('filters');
@@ -163,6 +166,19 @@ if(process.argv.includes('--ui')){
    await checkCatalog(grid);
    assert.equal(new URL(page.url()).searchParams.has('library'),false);
    assert.equal((await current(page,favoriteName)).state.scale,sample.state.scale,'Direct catalog link preserves the open project');
+   await gallerySearch.fill('nessun risultato qui');
+   await dialog.locator('#gallery-tab-palette').click();
+   await dialog.getByRole('button',{name:'Chiudi galleria'}).click();
+   await page.locator('#gallery-open').click();
+   assert.equal(await referenceTab.getAttribute('aria-selected'),'true','Preset opens creations despite personal entries or a previous palette visit');
+   assert.equal(await gallerySearch.inputValue(),'');
+   await checkCatalog(grid);
+   if(!mobile)for(const file of latestFiles){
+    await grid.locator('[data-recipe-file="'+file+'"]').click();
+    await checkAdopted(page,file);
+    await dialog.waitFor({state:'hidden'});
+    await page.locator('#gallery-open').click();
+   }
    assert.deepEqual(errors,[]);
    console.log('Libreria, Preset and private import/save verified: '+(mobile?'mobile':'desktop')+' '+engine);
   }finally{await page.close();}

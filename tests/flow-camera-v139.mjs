@@ -3,8 +3,16 @@ import {FlowCamera,passageLens} from '../flow-camera.js';
 import {normalizeFlow} from '../flow-model.js';
 import {FlowDirector} from '../playground-flow.js';
 import {newCreation} from '../creative-model.js';
+import {activeVolumeTravel} from '../volume-camera.js';
 
 const source={state:newCreation()},shot={passage:'smoke',seed:71421};
+const manualDeck={state:{...newCreation(),pVolumeDolly:.35}},takeover=new FlowCamera();
+takeover.enter(manualDeck,null);
+takeover.advance(1,{hold:7,transition:3});
+const view={...manualDeck.state,flowCameraDepth:takeover.depth(manualDeck),flowCameraOrigin:takeover.routes.get(manualDeck).manualOrigin};
+assert.equal(activeVolumeTravel(view),view.flowCameraDepth);
+assert(Math.abs(activeVolumeTravel({...view,pVolumeDolly:.6})-view.flowCameraDepth-.25)<1e-8);
+assert.equal(activeVolumeTravel({...view,pVolumeDolly:2,flowCameraDepth:1}),2);
 function path(fps){
  const camera=new FlowCamera();camera.enter(source,shot);
  for(let i=0;i<fps*10;i++)camera.advance(1/fps,{hold:7,transition:3});

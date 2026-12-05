@@ -1,9 +1,9 @@
-import {animationPhase} from './animation-clock.js?v=63c6927b9570';
-import {META} from './model.js?v=63c6927b9570';
-import {motionParameterRange, motionPointOffset, motionPointValue, pointCycles, pointTurns} from './motion-keyframes.js?v=63c6927b9570';
-import {motionClock, motionWave, sampleFrame} from './solid-renderer.js?v=63c6927b9570';
-import {italianNumber,parameterUnits} from './parameter-units.js?v=63c6927b9570';
-import {bindDesktopMenu} from './desktop-menu.js?v=63c6927b9570';
+import {animationPhase} from './animation-clock.js?v=65960eda48d0';
+import {META} from './model.js?v=65960eda48d0';
+import {motionParameterRange, motionPointOffset, motionPointValue, pointCycles, pointTurns} from './motion-keyframes.js?v=65960eda48d0';
+import {motionClock, motionWave, sampleFrame} from './solid-renderer.js?v=65960eda48d0';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=65960eda48d0';
+import {bindDesktopMenu} from './desktop-menu.js?v=65960eda48d0';
 
 const TAU=Math.PI*2;
 const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
@@ -171,6 +171,7 @@ export function oscillatorView(path,api){
   const at=mouse?clamp((event.clientX-rect.left)/rect.width,0,1):api.getLoopPosition();
   const items=[{label:'Porta la testina a '+fmt(at*seconds)+' s',action:()=>{api.setPlaying(false);api.seekLoop(at);}}];
   for(const button of shapes.children)items.push({label:'Forma d’onda · '+button.textContent,disabled:button.value===target.curve,action:()=>button.click()});
+  if(api.removeTrack)items.push({label:'Elimina traccia',separatorBefore:true,action:api.removeTrack});
   items.push({label:'Annulla ultima modifica',shortcut:'Ctrl+Z',disabled:!api.history.length,action:()=>api.undo()});
   return {anchor:seek,label:'Oscillatore',items};
  });
@@ -242,6 +243,7 @@ export function sequenceView(path,track,api){
    {label:'Vai all’inizio del passo',action:()=>{api.setPlaying(false);api.seekLoop(i/track.points.length);}},
    {label:'Ripristina valore base',disabled:valueAt(i)===base,action:()=>set(base)}];
   if(event.type==='contextmenu'&&(event.clientX||event.clientY))items.splice(1,0,{label:'Imposta '+units.format(exact),disabled:exact===valueAt(i),action:()=>set(exact)});
+  if(api.removeTrack)items.push({label:'Elimina traccia',separatorBefore:true,action:api.removeTrack});
   items.push({label:'Annulla ultima modifica',shortcut:'Ctrl+Z',disabled:!api.history.length,action:()=>api.undo()});
   return {anchor:cell,label:'Passo '+(i+1),items};
  });

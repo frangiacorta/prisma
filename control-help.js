@@ -1,16 +1,16 @@
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=63c6927b9570';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=63c6927b9570';
-import {AUDIO_HELP} from './audio-model.js?v=63c6927b9570';
-import {EXTRA_HELP} from './control-help-extra.js?v=63c6927b9570';
-import {FRACTAL_HELP} from './fractal-form.js?v=63c6927b9570';
-import {CELLULAR_HELP} from './cellular-form.js?v=63c6927b9570';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=63c6927b9570';
-import {livingWeights} from './living-composition.js?v=63c6927b9570';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=63c6927b9570';
-import {trailLightCompensation} from './particle-model.js?v=63c6927b9570';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=63c6927b9570';
-import {META} from './model.js?v=63c6927b9570';
-import {selectionSupport} from './control-help-context.js?v=63c6927b9570';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=65960eda48d0';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=65960eda48d0';
+import {AUDIO_HELP} from './audio-model.js?v=65960eda48d0';
+import {EXTRA_HELP} from './control-help-extra.js?v=65960eda48d0';
+import {FRACTAL_HELP} from './fractal-form.js?v=65960eda48d0';
+import {CELLULAR_HELP} from './cellular-form.js?v=65960eda48d0';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=65960eda48d0';
+import {livingWeights} from './living-composition.js?v=65960eda48d0';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=65960eda48d0';
+import {trailLightCompensation} from './particle-model.js?v=65960eda48d0';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=65960eda48d0';
+import {META} from './model.js?v=65960eda48d0';
+import {selectionSupport} from './control-help-context.js?v=65960eda48d0';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  ...BOTANICAL_HELP,
@@ -212,7 +212,7 @@ const HELP={
  pVolumeShadow:'Passa dall’ombra della prima superficie all’assorbimento della luce da parte dei granelli a diverse profondità. Nel volume continuo regola direttamente le ombre. Per la nube di singoli granelli servono Ombre reciproche, Risposta alle luci e buffer colore float.',
  pVolumeContinuity:'Aumentalo per far apparire il fumo sulla sorgente scelta. A zero vedi la scena di partenza.',
  pVolumeSource:'Corpo usa la forma 3D con le sue deformazioni. Granelli segue la distribuzione delle particelle. Scena attuale segue la rappresentazione del progetto.',
- pVolumeDolly:'Sposta il punto di vista attraverso il fumo. A 0% vedi la nube da fuori, a 100% raggiungi il centro della scena, oltre lo superi. Usa la rotella sull’anteprima per avanzare o arretrare. Alt + rotella regola la dimensione della forma.',
+ pVolumeDolly:'La rotella sposta la camera in profondità. A 0% vedi la scena da fuori, a 100% raggiungi il piano centrale. Continuando attraversi la parte posteriore. Alt + rotella cambia la dimensione della forma.',
  pVolumeDensity:'A 0× il fumo scompare. Fino a 1× puoi dosare una foschia sottile. Sopra 1× gli strati si coprono progressivamente e la luce penetra meno nei banchi più spessi.',
  pVolumePorosity:'Scava vuoti fra gli addensamenti. Aumentala per far passare la luce attraverso aperture più ampie.',
  pVolumeScale:'Cambia la dimensione delle volute. A 1× usi la scala di partenza.',
@@ -364,7 +364,7 @@ export function controlCondition(s,key,selection){
  if(['gradientScale','gradientAngle','gradientOffset','colorSoftness','colorWaveAmount','colorLayers','colorLayerScale','colorLayerShift','colorLayerMix','colorWaveHeight','colorWaveRadius','colorWaveSwirl','colorWaveBands','colorWaveWarp','colorWavePhase'].includes(key)&&s.palette?.length<2)return 'Aggiungi un secondo colore nella palette.';
  if(['hollow','wallThickness','fullness'].includes(key)&&!['transparency','scattering','translucency','subsurface'].some(positive))return 'Aumenta Trasparenza o Diffusione interna.';
  if(['dispersion','absorption','tintStrength','environmentRefraction'].includes(key)&&!positive('transparency'))return 'Aumenta la trasparenza.';
- if(['pVolumeDolly','pVolumeDensity','pVolumePorosity','pVolumeScale','pVolumeGrain','pVolumeSmoke','pVolumePleat','pVolumeRoll','pVolumeTurbulence','pVolumeFilaments'].includes(key)&&!positive('pVolumeContinuity'))return 'Aumenta Continuità del volume.';
+ if(['pVolumeDensity','pVolumePorosity','pVolumeScale','pVolumeGrain','pVolumeSmoke','pVolumePleat','pVolumeRoll','pVolumeTurbulence','pVolumeFilaments'].includes(key)&&!positive('pVolumeContinuity'))return 'Aumenta Continuità del volume.';
  if(key==='scatterDirection'&&!positive('scattering')&&!positive('translucency')&&!positive('subsurface'))return 'Aumenta la diffusione interna.';
  if(['groundShadow','pShadow','grounding'].includes(key)&&s.bgMode==='solid'&&s.background==='#000000')return 'Scegli un fondale più chiaro per vedere l’ombra.';
  if(key==='filmIslands'&&!positive('filmPattern'))return 'Aumenta Venature di interferenza.';

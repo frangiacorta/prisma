@@ -1,16 +1,18 @@
-import {organizeWorkspace} from './workspace-layout.js?v=63c6927b9570';
-import {mountPresetLibrary} from './preset-library.js?v=63c6927b9570';
-import {newCreation,material} from './creative-model.js?v=63c6927b9570';
-import {addHelp} from './inspector-ui.js?v=63c6927b9570';
-import {META} from './model.js?v=63c6927b9570';
-import {automationEditor} from './automation-editor.js?v=63c6927b9570';
-import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=63c6927b9570';
-import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=63c6927b9570';
-import {pathValue} from './panels.js?v=63c6927b9570';
-import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=63c6927b9570';
-import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=63c6927b9570';
-import {createParameterShelf} from './inspector-shelf.js?v=63c6927b9570';
-import {installParameterActions} from './inspector-actions.js?v=63c6927b9570';
+import {organizeWorkspace} from './workspace-layout.js?v=65960eda48d0';
+import {mountPresetLibrary} from './preset-library.js?v=65960eda48d0';
+import {newCreation,material} from './creative-model.js?v=65960eda48d0';
+import {addHelp} from './inspector-ui.js?v=65960eda48d0';
+import {META} from './model.js?v=65960eda48d0';
+import {EXTRA_BASE,newLight} from './studio-model.js?v=65960eda48d0';
+import {bindDesktopMenu} from './desktop-menu.js?v=65960eda48d0';
+import {automationEditor} from './automation-editor.js?v=65960eda48d0';
+import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=65960eda48d0';
+import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=65960eda48d0';
+import {pathValue} from './panels.js?v=65960eda48d0';
+import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=65960eda48d0';
+import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=65960eda48d0';
+import {createParameterShelf} from './inspector-shelf.js?v=65960eda48d0';
+import {installParameterActions} from './inspector-actions.js?v=65960eda48d0';
 const get=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 const put=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
 export function mountWorkflowTools(api){
@@ -54,6 +56,29 @@ export function mountWorkflowTools(api){
  arrange();compact.addEventListener('change',arrange);
  requestAnimationFrame(()=>{const el=document.getElementById('playground-open');if(el){const anchor=document.createComment('Playground');el.before(anchor);homes.set(el,anchor);arrange();}});
  function closeEditor(){popupRequest=null;popupAdvanced=false;curveEditor?.dispose();curveEditor=null;popup?.close?.();popup?.remove();popup=null;}
+ function removeTrack(path,label){
+  const [scope,id,kind]=path.split('.'),state=getState();
+  const light=scope==='lights'&&['orbit','pulse'].includes(kind)?state.lights.find(item=>String(item.id)===id):null;
+  const owner=scope==='motions'&&!kind?state.motions:light;
+  const key=light?kind:id;
+  if(!owner||!Object.hasOwn(owner,key))return;
+  const initial=light?newLight(light.id)[kind]:EXTRA_BASE.motions[key];
+  if(!initial)return;
+  remember(undefined,'Elimina traccia · '+label);
+  if(popupRequest?.path===path)closeEditor();
+  owner[key]={...initial,enabled:false};
+  api.syncMasterStates();mark();renderControls();
+ }
+ bindDesktopMenu(root,target=>{
+  const link=target.closest('.animation-link[data-animate-path]');if(!link)return null;
+  const path=link.dataset.animatePath,track=pathValue(getState(),path);
+  if(!track?.enabled&&!track?.inTimeline&&!track?.points?.length)return null;
+  const label=link.dataset.animationLabel||trackSampler(getState(),path)?.label||link.textContent;
+  return {anchor:link,label,items:[
+   {label:'Apri automazione',action:()=>openEditor({path,label})},
+   {label:'Elimina traccia',action:()=>removeTrack(path,label)}
+  ]};
+ });
  function initializeCurve(track){track.clock='loop';track.mode='points';track.points=[{at:0,offset:0},{at:.5,offset:0}];}
  function activateEditor(path,label){
   const checkbox=popup?.querySelector('[data-path-check$=".enabled"]');
@@ -117,9 +142,10 @@ export function mountWorkflowTools(api){
      }
     }
    }
-   if(stepsActive)curveEditor=sequenceView(request.path,pointTrack,api);
-   else if(pointsActive)curveEditor=automationEditor(key,pointTrack,range,api,trackSampler(getState(),request.path).base,request.pointAt);
-   else if(range)curveEditor=oscillatorView(request.path,api);
+   const trackApi={...api,removeTrack:()=>removeTrack(request.path,title.textContent)};
+   if(stepsActive)curveEditor=sequenceView(request.path,pointTrack,trackApi);
+   else if(pointsActive)curveEditor=automationEditor(key,pointTrack,range,trackApi,trackSampler(getState(),request.path).base,request.pointAt);
+   else if(range)curveEditor=oscillatorView(request.path,trackApi);
    if(curveEditor)body.append(curveEditor.box);
    if(request.focusPoint&&curveEditor?.focusValue){delete request.focusPoint;const editor=curveEditor;queueMicrotask(()=>{if(editor.box.isConnected)editor.focusValue();});}
    if(advanced.querySelector('input,select'))body.append(advanced);advanced.addEventListener('toggle',()=>popupAdvanced=advanced.open);
@@ -186,5 +212,5 @@ export function mountWorkflowTools(api){
  }
  function beforeRender(){root.refreshParameterShelf=null;sectionHome.append(...sectionButtons);if(popup){curveEditor?.dispose();curveEditor=null;if(popup.tagName==='DIALOG'&&!popup.open)popupRequest=null;popup.remove();popup=null;}thumbnailObserver?.disconnect();thumbnailObserver=null;if(presets.isConnected)presetHome.append(presets);}
  function afterRender(){if(popupRequest)openEditor(popupRequest);}
- return {beforeRender,afterRender,get editingTrack(){return popupRequest?.path;},openTrack:(path,label,pointAt)=>openEditor({path,label,...(Number.isFinite(pointAt)?{pointAt,pointView:'curve',focusPoint:true}:{})}),syncPlayhead:()=>curveEditor?.playhead(),revealControl,closeEditor,get level(){return level;},get lastAction(){return lastAction;},get lockedKeys(){return getState().controlLocks||[];},decorate,dirty:()=>{status.textContent='Salvataggio…';},saved:()=>{status.textContent='Sessione salvata in questo browser';},saveFailed:()=>{status.textContent='Salvataggio locale non riuscito · esporta un preset';},refreshStatus:()=>{status.textContent='Sessione locale · preset salvati in I miei preset';}};
+ return {beforeRender,afterRender,removeTrack,get editingTrack(){return popupRequest?.path;},openTrack:(path,label,pointAt)=>openEditor({path,label,...(Number.isFinite(pointAt)?{pointAt,pointView:'curve',focusPoint:true}:{})}),syncPlayhead:()=>curveEditor?.playhead(),revealControl,closeEditor,get level(){return level;},get lastAction(){return lastAction;},get lockedKeys(){return getState().controlLocks||[];},decorate,dirty:()=>{status.textContent='Salvataggio…';},saved:()=>{status.textContent='Sessione salvata in questo browser';},saveFailed:()=>{status.textContent='Salvataggio locale non riuscito · esporta un preset';},refreshStatus:()=>{status.textContent='Sessione locale · preset salvati in I miei preset';}};
 }

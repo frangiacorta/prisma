@@ -1,10 +1,10 @@
 import {
  LIGHT_ORBIT_RANGE,MAX_MOTION_POINTS,MOTION_SEGMENTS,isMotionAngle,
  motionPointOffset,motionPointValue,normalizeMotionPoints,pointCycles
-} from './motion-keyframes.js?v=63c6927b9570';
-import {italianNumber as format,parameterUnits} from './parameter-units.js?v=63c6927b9570';
-import {updateRangeReadout} from './parameter-fields.js?v=63c6927b9570';
-import {bindDesktopMenu} from './desktop-menu.js?v=63c6927b9570';
+} from './motion-keyframes.js?v=65960eda48d0';
+import {italianNumber as format,parameterUnits} from './parameter-units.js?v=65960eda48d0';
+import {updateRangeReadout} from './parameter-fields.js?v=65960eda48d0';
+import {bindDesktopMenu} from './desktop-menu.js?v=65960eda48d0';
 
 const ns='http://www.w3.org/2000/svg';
 let nextChoiceList=0;
@@ -321,6 +321,7 @@ export function automationEditor(key,track,range,api,baseValue,selectedAt){
   items.push({label:'Porta la testina a '+format(fraction*seconds,2)+' s',separatorBefore:true,action:()=>{api.setPlaying(false);api.seekLoop(fraction);}});
   const enabled=box.parentElement?.querySelector('[data-path-check$=".enabled"]');
   if(enabled)items.push({label:track.enabled?'Disattiva traccia':'Attiva traccia',action:()=>enabled.click()});
+  if(api.removeTrack)items.push({label:'Elimina traccia',separatorBefore:true,action:api.removeTrack});
   items.push({label:'Annulla ultima modifica',separatorBefore:true,icon:'undo',shortcut:'Ctrl+Z',disabled:!api.history.length,action:()=>api.undo()});
   return {anchor:node||handle||plot,label:range[0],items};
  });

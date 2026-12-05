@@ -9,6 +9,9 @@ const origin='http://localhost:8417/',capture=process.argv.includes('--screensho
 const project=JSON.parse(await readFile(new URL('previews/membrana-ricircolo.prisma.json',studio),'utf8'));
 project.state.transparency=.4;
 project.state.motions.transparency={mode:'points',clock:'loop',enabled:true,points:[{at:.15,offset:-.2,shape:'linear'},{at:.75,offset:.4,shape:'linear'}]};
+const fixtureLight=project.state.lights[0];
+Object.assign(fixtureLight.orbit,{enabled:true,amplitude:64,axis:'z'});
+fixtureLight.pulse.enabled=true;
 const browser=await chromium.launch({channel:'chrome',headless:true});
 try{
  const page=await browser.newPage({viewport:{width:1460,height:940}});
@@ -22,7 +25,7 @@ try{
   if(location.search==='?empty'){
    localStorage.removeItem('prisma-current-v2');localStorage.removeItem('prisma-desk-muted-tracks');
    localStorage.setItem('prisma-desk-timeline','true');
-  }else localStorage.setItem('prisma-current-v2',JSON.stringify(project));
+  }else if(location.search!=='?reopen')localStorage.setItem('prisma-current-v2',JSON.stringify(project));
  },project);
  await page.goto(origin);await page.waitForFunction(()=>window.prismaReady,null,{timeout:85000});
  const lane=page.locator('[data-lane="motions.transparency"]'),strip=lane.locator('.rack-strip');
@@ -81,9 +84,34 @@ try{
  await mode.selectOption('wave');const seek=editor.getByRole('slider',{name:'Scorri la forma d’onda'});
  await keyboardMenu(seek);await action('Forma d’onda · Triangolo');
  assert.equal(await editor.getByRole('button',{name:'Triangolo'}).getAttribute('aria-pressed'),'true');
+ const beforeDelete=await page.evaluate(()=>JSON.parse(localStorage.getItem('prisma-current-v2')).state.transparency);
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('prisma-current-v2')).state.motions.transparency.curve==='triangle');
+ const originalTrack=await snapshot();
+ await keyboardMenu(seek);await action('Elimina traccia');
+ await lane.waitFor({state:'detached'});await editor.waitFor({state:'detached'});
+ const deleted=()=>page.waitForFunction(()=>{const t=JSON.parse(localStorage.getItem('prisma-current-v2')).state.motions.transparency;return !t.enabled&&!t.inTimeline&&!t.points;});
+ await deleted();
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('prisma-current-v2')).state.transparency),beforeDelete);
+ await page.locator('#undo').click();await lane.waitFor();
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('prisma-current-v2')).state.motions.transparency.curve==='triangle');
+ assert.deepEqual(await snapshot(),originalTrack);
+ await page.locator('#redo').click();await lane.waitFor({state:'detached'});await deleted();
+ await page.goto(origin+'?reopen');await page.waitForFunction(()=>window.prismaReady,null,{timeout:85000});
+ assert.equal(await lane.count(),0);await deleted();
+ const lightState=()=>page.evaluate(id=>JSON.parse(localStorage.getItem('prisma-current-v2')).state.lights.find(item=>item.id===id),fixtureLight.id);
+ const lightBefore=await lightState(),orbit=page.locator('[data-lane="lights.'+fixtureLight.id+'.orbit"]');
+ await orbit.locator('.rack-name').click({button:'right'});await action('Elimina traccia');
+ await orbit.waitFor({state:'detached'});
+ await page.waitForFunction(id=>!JSON.parse(localStorage.getItem('prisma-current-v2')).state.lights.find(l=>l.id===id).orbit.enabled,fixtureLight.id);
+ const lightAfter=await lightState();
+ assert.deepEqual({...lightAfter,orbit:lightBefore.orbit},lightBefore,'Eliminare l’orbita deve conservare sorgente e pulsazione');
+ assert.equal(lightAfter.orbit.inTimeline,undefined);
+ await page.locator('#undo').click();await orbit.waitFor();
+ await page.waitForFunction(id=>JSON.parse(localStorage.getItem('prisma-current-v2')).state.lights.find(l=>l.id===id).orbit.enabled,fixtureLight.id);
+ assert.deepEqual((await lightState()).orbit,lightBefore.orbit);
  await page.goto(origin+'?empty');await page.waitForFunction(()=>window.prismaReady,null,{timeout:85000});
  const empty=page.locator('.rack-empty');await empty.waitFor();await keyboardMenu(empty);await action('Aggiungi traccia');
  assert(await page.locator('#add-animation').evaluate(el=>el===document.activeElement));
  assert.deepEqual(errors,[]);assert.equal(start.points.length,2);
- console.log('Timeline desktop: menu contestuali, tastiera e focus, inserimento XY/sulla curva, valori percentuali, segmento, eliminazione minima, storico, traccia e righello verificati.');
+ console.log('Timeline desktop: menu contestuali, punti, tracce parametro e luce, valore base, annulla/ripeti e riapertura verificati.');
 }finally{await browser.close();}

@@ -1,5 +1,5 @@
-import {REFERENCE_ALIASES} from './reference-aliases.js?v=63c6927b9570';
-import {PRESET_FAMILIES} from './preset-families.js?v=63c6927b9570';
+import {REFERENCE_ALIASES} from './reference-aliases.js?v=65960eda48d0';
+import {PRESET_FAMILIES} from './preset-families.js?v=65960eda48d0';
 
 export const REFERENCE_FAMILIES=[
  ...PRESET_FAMILIES.map(([key,label])=>[key,key==='branches'?'Rami e fiori':label]),
@@ -10,8 +10,8 @@ export const REFERENCE_FAMILIES=[
 // The same catalog supplies the studio gallery and both release packages.
 const reconstructions={
  volume:[
-  ['studio-film-01','Pieghe di fumo in controluce','zoon_works · veli di densità sovrapposti e illuminazione radente'],
-  ['studio-film-02','Polvere in controluce','zoon_works · fronte di polvere arricciato, granulosità e luce diffusa'],
+  ['studio-film-01','Pieghe di fumo in controluce','zoon_works · veli di densità sovrapposti e illuminazione radente','webp',140],
+  ['studio-film-02','Polvere in controluce','zoon_works · fronte di polvere arricciato, granulosità e luce diffusa','webp',140],
   ['primary-fear','Primary Fear','incrprl.dsgn · fumo poroso, materia granulare e lampi locali'],
   ['primary-fear-traversata','Primary Fear · Dentro il fumo','Traversata di camera tra banchi di fumo e sorgenti luminose interne'],
   ['volume-denso','Volume denso di particelle','Volumi di particelle'],
@@ -59,7 +59,7 @@ const reconstructions={
   ['dinamica-superficie','Superficie connessa in dinamica','Vincoli del tessuto','png']
  ],
  layers:[
-  ['studio-film-03','Membrana avvolta · scie di particelle','zoon_works · strati avvolti e dispersione dei granelli lungo i bordi'],
+  ['studio-film-03','Membrana avvolta · scie di particelle','zoon_works · strati avvolti e dispersione dei granelli lungo i bordi','webp',140],
   ['membrana-ricircolo','Membrana particellare in ricircolo','Granelli e pieghe'],
   ['membrana-viva','Membrana viva','Respirazione periodica','png'],
   ['membrana-contatto','Contatto della membrana','Vincoli e dinamica delle strutture'],
@@ -113,8 +113,18 @@ const tutorialTitles={
 };
 
 export const REFERENCE_PRESETS=Object.entries(reconstructions).flatMap(([family,entries])=>
- entries.map(([slug,name,description,image='webp'])=>({
-  slug,name,description,family,aliases:[...new Set([...(REFERENCE_ALIASES[slug]||[]),tutorialTitles[slug]].filter(Boolean))],
+ entries.map(([slug,name,description,image='webp',release=0])=>({
+  slug,name,description,family,release,aliases:[...new Set([...(REFERENCE_ALIASES[slug]||[]),tutorialTitles[slug]].filter(Boolean))],
   file:'previews/'+slug+'.prisma.json',
   image:'previews/'+(image.includes('.')?image:slug+'.'+image)
  })));
+
+// Keep one entry per project in every picker. New additions lead the catalog
+// for one batch, then return to their permanent technique when another arrives.
+const latestRelease=Math.max(...REFERENCE_PRESETS.map(entry=>entry.release));
+const isLatest=entry=>latestRelease>0&&entry.release===latestRelease;
+export const CREATION_GROUPS=[
+ ['latest','Ultime creazioni',REFERENCE_PRESETS.filter(isLatest)],
+ ...REFERENCE_FAMILIES.map(([key,label])=>[key,label,REFERENCE_PRESETS
+  .filter(entry=>entry.family===key&&!isLatest(entry)).sort((a,b)=>a.name.localeCompare(b.name,'it'))])
+].filter(([, ,entries])=>entries.length);

@@ -1,17 +1,17 @@
 // Project-only data: never retain devices, canvases or a nested performance.
-import {META,GROUPS} from './model.js?v=63c6927b9570';
-import {cloudBody,grainMix} from './body-layers.js?v=63c6927b9570';
-import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=63c6927b9570';
-import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=63c6927b9570';
-import {migrateFiberMaterial} from './fiber-material.js?v=63c6927b9570';
-import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=63c6927b9570';
-import {pathMeta} from './path-meta.js?v=63c6927b9570';
-import {FORCE_META} from './particle-forces.js?v=63c6927b9570';
-import {PATH_META} from './particle-paths.js?v=63c6927b9570';
-import {normalizeFlow} from './flow-model.js?v=63c6927b9570';
-import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=63c6927b9570';
-import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=63c6927b9570';
-export {normalizeBinding,bindingName} from './playground-mapping.js?v=63c6927b9570';
+import {META,GROUPS} from './model.js?v=65960eda48d0';
+import {cloudBody,grainMix} from './body-layers.js?v=65960eda48d0';
+import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=65960eda48d0';
+import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=65960eda48d0';
+import {migrateFiberMaterial} from './fiber-material.js?v=65960eda48d0';
+import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=65960eda48d0';
+import {pathMeta} from './path-meta.js?v=65960eda48d0';
+import {FORCE_META} from './particle-forces.js?v=65960eda48d0';
+import {PATH_META} from './particle-paths.js?v=65960eda48d0';
+import {normalizeFlow} from './flow-model.js?v=65960eda48d0';
+import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=65960eda48d0';
+import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=65960eda48d0';
+export {normalizeBinding,bindingName} from './playground-mapping.js?v=65960eda48d0';
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const number=(x,f,a,b)=>Number.isFinite(x)?clamp(x,a,b):f;
 const label=(x,f='',n=80)=>typeof x==='string'?x.replace(/[\x00-\x1f<>]/g,'').slice(0,n):f;
@@ -85,7 +85,7 @@ export function defaultPlayground(snapshot){
 }
 const enumValues={fiberTarget:Object.keys(FIBER_TARGETS),bgMode:['solid','gradient','studio','transparent'],blendMode:['normal','add','screen'],curve:['sine','triangle','smooth','linear'],mode:['wave','cycle'],axis:['x','y','z']};
 export function parameterCatalog(s){
- const entries=[];const add=(path,name,kind,min=0,max=1,step=.01,values)=>{const base=path.split('.')[0],group=base==='motions'?'motion':base==='lights'?'light':/^force|^dyn/.test(base)?'interaction':/^finish/.test(base)?'filters':Object.entries(GROUPS).find(([,keys])=>keys.includes(base))?.[0]||'shape';entries.push({path,name,kind,min,max,step,values,group});};
+ const entries=[];const add=(path,name,kind,min=0,max=1,step=.01,values)=>{const base=path.split('.')[0],group=base==='pVolumeDolly'?'background':base==='motions'?'motion':base==='lights'?'light':/^force|^dyn/.test(base)?'interaction':/^finish/.test(base)?'filters':Object.entries(GROUPS).find(([,keys])=>keys.includes(base))?.[0]||'shape';entries.push({path,name,kind,min,max,step,values,group});};
  add('sceneGrains','Superficie ↔ granelli','number',0,1,.001);
  const meta={...META,...PARTICLE_META};
  for(const [key,value]of Object.entries(s)){

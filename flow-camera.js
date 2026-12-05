@@ -1,4 +1,4 @@
-import {activeVolumeTravel} from './volume-camera.js?v=63c6927b9570';
+import {activeVolumeTravel} from './volume-camera.js?v=65960eda48d0';
 
 // Distance is measured in scene intervals. Each new view joins the same
 // advancing clock when it goes on air, independently of its animation loop.
@@ -34,7 +34,7 @@ export class FlowCamera{
    const entry=activeVolumeTravel(deck.state);
    lens={entry,limit:Math.max(entry,.68),rate:1.2};
   }
-  this.routes.set(deck,{...lens,start:this.distance});
+  this.routes.set(deck,{...lens,start:this.distance,manualOrigin:deck.state.pVolumeDolly||0});
  }
  depth(deck){
   const route=deck&&this.routes.get(deck);

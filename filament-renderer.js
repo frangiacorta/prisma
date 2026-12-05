@@ -1,16 +1,16 @@
-import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=63c6927b9570';
-import {linearRgb as rgb} from './material-color.js?v=63c6927b9570';
-import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=63c6927b9570';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=63c6927b9570';
-import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=63c6927b9570';
-import {BASE_FORM_GLSL} from './base-forms.js?v=63c6927b9570';
-import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=63c6927b9570';
-import {FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=63c6927b9570';
-import {FILAMENT_DEFAULTS} from './filament-model.js?v=63c6927b9570';
-import {materialCavity} from './particle-shading.js?v=63c6927b9570';
-import {focusSlope} from './finishing.js?v=63c6927b9570';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=63c6927b9570';
-import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=63c6927b9570';
+import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=65960eda48d0';
+import {linearRgb as rgb} from './material-color.js?v=65960eda48d0';
+import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=65960eda48d0';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=65960eda48d0';
+import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=65960eda48d0';
+import {BASE_FORM_GLSL} from './base-forms.js?v=65960eda48d0';
+import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=65960eda48d0';
+import {FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=65960eda48d0';
+import {FILAMENT_DEFAULTS} from './filament-model.js?v=65960eda48d0';
+import {materialCavity} from './particle-shading.js?v=65960eda48d0';
+import {focusSlope} from './finishing.js?v=65960eda48d0';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=65960eda48d0';
+import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=65960eda48d0';
 
 // Instanced tapered strands attached to the existing implicit surface. Geometry,
 // depth, shadows and colour share the same pass for preview and export.
@@ -25,6 +25,8 @@ mat2 turn(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}
 vec3 toLocal(vec3 p){p.xy-=uFrame.yz;p/=uFrame.x;p.xy=turn(uAngles.z)*p.xy;p.xz=turn(uAngles.y)*p.xz;p.yz=turn(uAngles.x)*p.yz;return p/uAxes.xyz;}
 vec3 toWorld(vec3 p){p*=uAxes.xyz;p.yz=turn(-uAngles.x)*p.yz;p.xz=turn(-uAngles.y)*p.xz;p.xy=turn(-uAngles.z)*p.xy;p*=uFrame.x;p.xy+=uFrame.yz;return p;}
 vec3 normalWorld(vec3 n){n/=uAxes.xyz;n.yz=turn(-uAngles.x)*n.yz;n.xz=turn(-uAngles.y)*n.xz;n.xy=turn(-uAngles.z)*n.xy;return normalize(n);}
+vec3 strandView(vec3 p){return uVolumeDolly>0.?volumeViewDirection(p,uCameraSize.zw,1.,uVolumeDolly):uCameraZ;}
+float strandPixel(vec3 p){return uVolumeDolly>0.?2./(uCameraSize.w*volumeCameraNdcScale(p,uCameraSize.zw,1.,uVolumeDolly).y):2.*uCameraSize.y/uCameraSize.w;}
 vec4 project(vec3 p){if(uVolumeDolly>0.)return volumeCameraProject(p,uCameraSize.zw,1.,uVolumeDolly);
  vec2 xy=vec2(dot(p,uCameraX),dot(p,uCameraY));
  // Invert the radial camera mapping used by the solid ray tracer.
@@ -88,10 +90,11 @@ void main(){vec2 uv=(gl_FragCoord.xy/uCameraSize.zw*2.-1.)*uCameraSize.xy;uv*=1.
 #if FILAMENT_ELLIPSOID
  vec3 o=toLocal(origin),d=toLocal(origin+direction)-o;
  float a=dot(d,d),b=dot(o,d),disc=b*b-a*(dot(o,o)-1.);
- float t=(-b-sqrt(max(0.,disc)))/a;bool hit=uCore>0.&&disc>=0.&&t>=0.;
+ float root=sqrt(max(0.,disc)),t=(-b-root)/a;if(t<.002)t=(-b+root)/a;
+ bool hit=uCore>0.&&disc>=0.&&t>=.002;
 #else
- vec3 center=vec3(uFrame.yz,0.),oc=origin-center;float b=dot(oc,direction),disc=b*b-dot(oc,oc)+uBound*uBound,t=max(0.,-b-sqrt(max(0.,disc)));bool hit=false;
- for(int i=0;i<220;i++){if(uCore<=0.||disc<0.||t> -b+sqrt(disc))break;float d=worldField(origin+direction*t);if(d<.001){hit=true;break;}t+=clamp(d*.9,.0008,.2);if(t>20.)break;}
+ vec3 center=vec3(uFrame.yz,0.),oc=origin-center;float b=dot(oc,direction),disc=b*b-dot(oc,oc)+uBound*uBound,t=max(.002,-b-sqrt(max(0.,disc)));bool hit=false;
+ for(int i=0;i<220;i++){if(uCore<=0.||disc<0.||t> -b+sqrt(disc))break;float d=worldField(origin+direction*t);if(abs(d)<.001){hit=true;break;}t+=clamp(abs(d)*.9,.0008,.2);if(t>40.)break;}
 #endif
  vec4 clip=project(origin+direction*t);
  gl_FragDepth=hit&&(uCore>=.999||uDepthOnly>.5||uShadowPass>.5)?clamp(.5+.5*clip.z/clip.w,0.,1.):1.;
@@ -146,14 +149,14 @@ void main(){
  t=axisTime(t,len,branch);
  vec3 p,tangent;axisSample(root.xyz,nr.xyz,float(id),nr.w,t,split,extent,p,tangent);
 #endif
- vec3 right=cross(tangent,uCameraZ);right=length(right)<.00001?uCameraX:normalize(right);
+ vec3 right=cross(tangent,strandView(p));right=length(right)<.00001?uCameraX:normalize(right);
  float materialT=branch?mix(split,1.,t*extent):t;
  float branchTaper=branch?.56*gain*mix(1.,.05,t):1.;
  float radius=strandRadius(materialT,len)*uFrame.x*branchTaper;
  float rootRadius=uHairA.y*.5*min(1.,uHairA.x/.025),height=len*t-min(uHairA.y*.65,len*.08)*(1.-smoothstep(0.,.3,t));
  vJoin=uRootCore*uHairBase.w*smoothstep(0.,.15,uHairBase.x)*(1.-smoothstep(0.,max(.00001,baseHeight(len,rootRadius)),height));
  float plane=uFocus.y+uFocus.z*dot(p,uCameraY);
- float pixel=2.*uCameraSize.y/uCameraSize.w,defocus=uFocus.x*smoothstep(.06,1.2,abs(dot(p,uCameraZ)-plane))*.038;
+ float pixel=strandPixel(p),defocus=uFocus.x*smoothstep(.06,1.2,abs(dot(p,uCameraZ)-plane))*.038;
  float sigma=defocus*.5,aa=max(radius,pixel*.55)+3.*sigma,coverage=min(1.,radius/max(pixel*.55,radius));vBlur=sigma;
  vRootNormal=normalWorld(nr.xyz);vRootLocal=root.xyz*uAxes.xyz;vNormal=vec3(0);vWorld=p;vTangent=tangent;vAcross=vec2(side,radius);vAlong=materialT;vRandom=rnd(float(id)+4.);vCoverage=coverage;
  // Sample the coating along the actual curved axis in the object's frame.
@@ -205,9 +208,9 @@ float strandCoreVisibility(vec3 world){
  return 1.-uHairDarkCore.x*(1.-smoothstep(inner,uHairDarkCore.y,radius));
 }
 vec4 strandMaterial(vec3 base,vec3 local,vec3 p,vec3 normal,vec3 tangent,float radius){
- vec3 view=vec3(0,0,1),n=normal;if(dot(n,view)<0.)n=-n;
+ vec3 view=strandView(p),n=normal;if(dot(n,view)<0.)n=-n;
  // Unresolved highlights are filtered with roughness, without replacing the strand normal.
- float resolved=smoothstep(.75,3.,radius*uViewSize.y/(2.*uCameraSize.y));
+ float resolved=smoothstep(.75,3.,radius/strandPixel(p));
  // Pigment follows the root; reflections follow the strand, even below a pixel.
  // Borrowing the root normal paints a false smooth body over dense opaque hair.
  vec3 cylinderFront=normalize(view-tangent*dot(view,tangent)+vec3(0,.000001,0));
@@ -281,7 +284,7 @@ vec3 photoHair(vec3 c){c=max(vec3(0),c*exp2(uPhoto1.x));c=mat3(.59719,.076,.0284
 float gaussianErf(float x){float a=abs(x),t=1./(1.+.3275911*a);float y=1.-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*exp(-a*a);return sign(x)*y;}
 float focusCoverage(){
  if(vBlur<=0.)return 1.-smoothstep(.7,1.,abs(vAcross.x));
- float pixel=2.*uCameraSize.y/uCameraSize.w,r=uTube>.5?vAcross.y:max(vAcross.y,pixel*.55),extent=r+3.*vBlur;
+ float pixel=strandPixel(vWorld),r=uTube>.5?vAcross.y:max(vAcross.y,pixel*.55),extent=r+3.*vBlur;
  float x=vAcross.x*extent,den=max(.0000001,1.41421356237*vBlur);
  float profile=clamp(.5*(gaussianErf((x+r)/den)-gaussianErf((x-r)/den)),0.,1.);
  // Below a fraction of one pixel the rasterizer owns edge coverage. Sampling
@@ -307,7 +310,7 @@ void main(){gl_FragDepth=gl_FragCoord.z;float barrier;sculptMap(vWorld,barrier);
   color=vec4(1);return;
  }
  if(uHairOpacity<1.&&uHairColor.w<=0.&&uTube>.5&&vBlur<=0.&&gl_FrontFacing)discard;
- vec3 view=vec3(0,0,1),right=normalize(cross(vTangent,view)+vec3(.000001,0,0)),radial=normalize(view-vTangent*dot(view,vTangent)+vec3(0,.000001,0));
+ vec3 view=strandView(vWorld),right=normalize(cross(vTangent,view)+vec3(.000001,0,0)),radial=normalize(view-vTangent*dot(view,vTangent)+vec3(0,.000001,0));
  vec3 n=uTube>.5?normalize(vNormal):normalize(radial*sqrt(max(0.,1.-vAcross.x*vAcross.x))+right*vAcross.x);
 
  float index=clamp(vAlong+(vRandom-.5)*uHairColor.y,0.,.99999)*float(max(1,uPaletteCount-1));int a=int(floor(index)),b=min(a+1,uPaletteCount-1);vec3 along=mix(uPalette[a],uPalette[b],fract(index));

@@ -1,8 +1,13 @@
 // The volume, its surface and its grains share the same ray for a given pixel.
 // Travel is measured from the original view to the scene's z=0 plane.
 export function activeVolumeTravel(s){
- if(Number.isFinite(s.flowCameraDepth))return Math.min(2,Math.max(0,s.flowCameraDepth));
- return s.pVolumeContinuity>0&&s.pVolumeDensity!==0&&(s.pLiving!==4||s.pVolumeSource)?s.pVolumeDolly||0:0;
+ const manual=Number.isFinite(s.pVolumeDolly)?s.pVolumeDolly:0;
+ // Flow advances the lens from its takeover position. Live controls and
+ // automation can still move it relative to that position on the same frame.
+ const depth=Number.isFinite(s.flowCameraDepth)
+  ?s.flowCameraDepth+(Number.isFinite(s.flowCameraOrigin)?manual-s.flowCameraOrigin:0)
+  :manual;
+ return Math.min(2,Math.max(0,depth));
 }
 
 export const volumeCameraGLSL=`

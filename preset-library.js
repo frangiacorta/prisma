@@ -1,5 +1,5 @@
-import {PRESET_FAMILIES,familyName} from './preset-families.js?v=63c6927b9570';
-import {REFERENCE_FAMILIES,REFERENCE_PRESETS} from './reference-presets.js?v=63c6927b9570';
+import {PRESET_FAMILIES,familyName} from './preset-families.js?v=65960eda48d0';
+import {CREATION_GROUPS,REFERENCE_FAMILIES,REFERENCE_PRESETS} from './reference-presets.js?v=65960eda48d0';
 // Browsing only: selection keeps the existing preset handlers and undo history.
 const clean=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const memory={library:{query:'',category:'',family:''},saved:{query:'',family:'',sort:'recent'}};
@@ -19,13 +19,22 @@ export function referenceCards(){
  });
 }
 function groupByFamily(grid,cards,families){
+ const groups=families.map(([key,name])=>[key,name,cards.filter(card=>card.dataset.family===key)
+  .sort((a,b)=>a.querySelector('.preset-name').textContent.localeCompare(b.querySelector('.preset-name').textContent,'it'))]);
+ renderGroups(grid,groups);
+}
+function groupCreations(grid){
+ const cards=referenceCards(),byFile=new Map(cards.map(card=>[card.dataset.recipeFile,card]));
+ renderGroups(grid,CREATION_GROUPS.map(([key,name,entries])=>[key,name,entries.map(entry=>byFile.get(entry.file))]));
+ return cards;
+}
+function renderGroups(grid,groups){
  grid.replaceChildren();
- for(const [key,name] of families){
-  const items=cards.filter(card=>card.dataset.family===key);if(!items.length)continue;
+ for(const [key,name,items] of groups){
+  if(!items.length)continue;
   const group=document.createElement('section');group.className='preset-family';group.dataset.familyGroup=key;
   const title=document.createElement('h3');title.textContent=name;
   const list=document.createElement('div');list.className='preset-family-items';
-  items.sort((a,b)=>a.querySelector('.preset-name').textContent.localeCompare(b.querySelector('.preset-name').textContent,'it'));
   list.append(...items);group.append(title,list);grid.append(group);
  }
 }
@@ -39,8 +48,7 @@ function hideEmptyFamilies(root){
  for(const group of root.querySelectorAll('[data-family-group]'))group.hidden=![...group.querySelectorAll('.preset')].some(card=>!card.hidden);
 }
 export function mountGalleryReferences(panel){
- const grid=panel.querySelector('#gallery-reference-grid'),cards=referenceCards();
- groupByFamily(grid,cards,REFERENCE_FAMILIES);
+ const grid=panel.querySelector('#gallery-reference-grid'),cards=groupCreations(grid);
  const search=panel.querySelector('#gallery-reference-search'),family=panel.querySelector('#gallery-reference-family'),status=panel.querySelector('#gallery-reference-count');
  for(const [value,name] of REFERENCE_FAMILIES)family.add(new Option(name,value));
  const terms=cards.map(card=>clean(presetWords(card)));
@@ -54,12 +62,13 @@ export function mountGalleryReferences(panel){
   status.textContent=shown?(shown===1?'1 scena':shown+' scene'):'Nessuna scena corrispondente.';
  }
  search.addEventListener('input',filter);family.addEventListener('change',filter);filter();
+ return ()=>{search.value='';family.value='';filter();};
 }
 export function mountPresetLibrary(root,categories){
  const presets=root.querySelector('#presets');if(presets)groupByFamily(presets,[...presets.querySelectorAll('.preset')],PRESET_FAMILIES);
- groupByFamily(root.querySelector('#library-reference-grid'),referenceCards(),REFERENCE_FAMILIES);
+ groupCreations(root.querySelector('#library-reference-grid'));
  root.querySelector('.reference-total').textContent=String(REFERENCE_PRESETS.length);
- const prefs=memory.library,toolbar=bar(root,'preset-browser'),[queryRow,query]=search(prefs.query),[categoryRow,category]=select('Mostra',[['','Tutti'],['reference','Dalla moodboard'],['complete','Scene complete'],...categories.filter(([id])=>id!=='library').map(([id,label])=>[id,'Solo '+label.toLowerCase()])],prefs.category);
+ const prefs=memory.library,toolbar=bar(root,'preset-browser'),[queryRow,query]=search(prefs.query),[categoryRow,category]=select('Mostra',[['','Tutti'],['reference','Creazioni Prisma'],['complete','Scene complete'],...categories.filter(([id])=>id!=='library').map(([id,label])=>[id,'Solo '+label.toLowerCase()])],prefs.category);
  const count=document.createElement('p');count.className='preset-results';count.setAttribute('role','status');const clear=document.createElement('button');clear.type='button';clear.className='quiet';clear.textContent='Azzera ricerca';const [familyRow,family]=select('Famiglia delle scene',[['','Tutte le famiglie'],...REFERENCE_FAMILIES],prefs.family);toolbar.append(queryRow,categoryRow,familyRow,clear,count);root.prepend(toolbar);
  const groups=[...root.querySelectorAll('[data-library-category]')];
  const cards=[...root.querySelectorAll('[data-library-category] button:not(.parameter-info),[data-library-category] select')];

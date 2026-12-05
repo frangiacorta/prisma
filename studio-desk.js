@@ -1,9 +1,9 @@
-import {trackSampler} from './modulation-view.js?v=63c6927b9570';
-import {lightLabel} from './studio-model.js?v=63c6927b9570';
-import {timelineGraph} from './timeline-lane.js?v=63c6927b9570';
-import {GROUPS} from './model.js?v=63c6927b9570';
-import {mountWorkspaceNavigation} from './workspace-navigation.js?v=63c6927b9570';
-import {bindDesktopMenu} from './desktop-menu.js?v=63c6927b9570';
+import {trackSampler} from './modulation-view.js?v=65960eda48d0';
+import {lightLabel} from './studio-model.js?v=65960eda48d0';
+import {timelineGraph} from './timeline-lane.js?v=65960eda48d0';
+import {GROUPS} from './model.js?v=65960eda48d0';
+import {mountWorkspaceNavigation} from './workspace-navigation.js?v=65960eda48d0';
+import {bindDesktopMenu} from './desktop-menu.js?v=65960eda48d0';
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('prisma-desk-'+key))??fallback;}catch{return fallback;}};
@@ -58,7 +58,7 @@ function range(grip,current,min,max){
 }
 const icons={shape:'shape',material:'material',color:'palette',light:'sun',background:'background',photo:'photo',motion:'motion',fields:'fields',library:'library'};
 
-export function mountDesk({getState,showTab,openTrack,seek,getPosition,icon,remember,mark,setPlaying,onTrackChange}){
+export function mountDesk({getState,showTab,openTrack,removeTrack,seek,getPosition,icon,remember,mark,setPlaying,onTrackChange}){
  const workspace=document.querySelector('.workspace'),studio=workspace.querySelector('.studio');
  const inspector=workspace.querySelector('.inspector'),head=inspector.querySelector('.inspector-head');
  const tabs=document.querySelector('#tabs'),controls=document.querySelector('#controls'),guide=document.querySelector('#panel-guide');
@@ -172,10 +172,11 @@ export function mountDesk({getState,showTab,openTrack,seek,getPosition,icon,reme
  const mobileDefault=compact.matches;
  let timelinePreference=read(mobileDefault?'mobile-timeline':'timeline',null);
  let opened=timelinePreference??false,height=read('timeline-height',204);
- let previousTracks='',previousDuration=0,frame=0,lastPosition=null;
+ let previousTracks='',previousDuration=0,frame=0,lastPosition=null,previousState=null;
  let editingTimeline=false;
- const muted=new Set(read('muted-tracks',[]));
- const retain=(path,track)=>track?.enabled||track?.points?.length>1||muted.has(path);
+ // Saved curves predate the per-track membership flag. Keep them editable
+ // when muted, just like tracks explicitly added to a current project.
+ const retain=track=>track?.enabled||track?.inTimeline||track?.points?.length>1;
  function resize(h,save=false){
   height=clamp(Math.round(h),100,Math.max(100,Math.min(510,innerHeight*.56)));
   rack.style.setProperty('--rack-height',height+'px');
@@ -242,10 +243,14 @@ export function mountDesk({getState,showTab,openTrack,seek,getPosition,icon,reme
  }
  function paint(){
   frame=0;const state=getState(),duration=state.duration/state.speed;
-  const tracks=Object.entries(state.motions||{}).map(([k,t])=>['motions.'+k,t,state[k]]).filter(([path,track])=>retain(path,track));
+  if(state!==previousState){
+   // Control and point handlers close over this particular project's tracks.
+   previousState=state;previousTracks='';editingTimeline=false;lanes.replaceChildren();
+  }
+  const tracks=Object.entries(state.motions||{}).filter(([,t])=>retain(t)).map(([k,t])=>['motions.'+k,t,state[k]]);
   for(const light of state.lights||[])for(const kind of ['orbit','pulse']){
    const path='lights.'+light.id+'.'+kind;
-   if(light[kind]&&retain(path,light[kind]))tracks.push([path,light[kind],light.power]);
+   if(retain(light[kind]))tracks.push([path,light[kind],light.power]);
   }
   count.textContent=tracks.length===1?'1 traccia':tracks.length+' tracce';
   if(!compact.matches&&timelinePreference===null&&opened!==(tracks.length>0))fold(tracks.length>0,false);
@@ -269,17 +274,22 @@ export function mountDesk({getState,showTab,openTrack,seek,getPosition,icon,reme
     const toggleTrack=button('',()=>{
      remember(undefined,(track.enabled?'Disattiva ':'Attiva ')+title);
      track.enabled=!track.enabled;
-     if(track.enabled)muted.delete(path);else muted.add(path);
-     write('muted-tracks',[...muted]);
+     track.inTimeline=true;
      mark();onTrackChange();
     });
     toggleTrack.className='rack-mute';toggleTrack.setAttribute('role','switch');
     toggleTrack.setAttribute('aria-label',title);toggleTrack.setAttribute('aria-checked',String(!!track.enabled));
     toggleTrack.title=(track.enabled?'Disattiva ':'Attiva ')+title;
     const heading=document.createElement('div');heading.className='rack-track-heading';heading.append(toggleTrack,name);
+    const erase=()=>{
+     const next=(lane.nextElementSibling||lane.previousElementSibling)?.dataset.lane;
+     removeTrack(path,title);
+     requestAnimationFrame(()=>{const target=next&&lanes.querySelector('[data-lane="'+next+'"] .rack-name');(target||rack.querySelector(opened?'.rack-add':'.rack-toggle')).focus({preventScroll:true});});
+    };
     const trackActions=()=>[{label:'Apri automazione',action:()=>openTrack(path,title)},
-     {label:track.enabled?'Disattiva traccia':'Attiva traccia',action:()=>toggleTrack.click()},undoAction()];
-    bindDesktopMenu(heading,target=>({anchor:target.closest('button')||name,label:title,items:trackActions()}));
+     {label:track.enabled?'Disattiva traccia':'Attiva traccia',action:()=>toggleTrack.click()},
+     {label:'Elimina traccia',separatorBefore:true,action:erase},undoAction()];
+    bindDesktopMenu(lane,target=>({anchor:target.closest('button')||name,label:title,items:trackActions()}));
     const strip=timelineGraph(state,path,track,title,sampler,{openTrack,seek,getPosition,remember,mark,setPlaying,trackActions,editing:on=>{editingTimeline=on;if(!on)schedule();}});
     lane.dataset.kind=lightTrack?'light':track.mode||'wave';lane.classList.toggle('rack-muted',!track.enabled);
     const group=Object.keys(GROUPS).find(name=>GROUPS[name].includes(key));if(group)lane.dataset.group=group;

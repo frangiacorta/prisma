@@ -1,5 +1,5 @@
-import {META} from './model.js?v=63c6927b9570';
-import {flowRandom} from './flow-model.js?v=63c6927b9570';
+import {META} from './model.js?v=65960eda48d0';
+import {flowRandom} from './flow-model.js?v=65960eda48d0';
 
 // Each phrase is a single closed envelope. Equal neighbouring heights sustain
 // a pose; different time intervals determine acceleration and release.
@@ -61,37 +61,71 @@ const TRACKING_SHOTS={current:[.33,4],plates:[.23,8],quills:[.19,7],web:[.22,5],
 const limit=(n,min,max)=>Math.max(min,Math.min(max,n));
 const wrap=t=>t-Math.floor(t);
 
-export function pointTrack(existing,phrase,positive,negative,shift,reverse,bend){
- const points=PHRASES[phrase].map(([time,height])=>{
+export function pointTrack(existing,phrase,positive,negative,shift,reverse,bend,repeats=1){
+ const phrasePoints=PHRASES[phrase].map(([time,height])=>{
   // Warp time without reordering points. Offsetting a phrase keeps the wrap
   // continuous and lets the light catch the form before or after it opens.
   const at=wrap((reverse?1-time:time)+bend*Math.sin(time*Math.PI*2)/(Math.PI*2)+shift);
-  return {at:Number(at.toFixed(6))%1,offset:height*(height<0?negative:positive)};
- }).sort((a,b)=>a.at-b.at);
+  return {at,offset:height*(height<0?negative:positive)||0};
+ });
+ const points=Array.from({length:repeats},(_,i)=>phrasePoints.map(p=>({...p,at:Number(((p.at+i)/repeats).toFixed(6))%1})))
+  .flat().sort((a,b)=>a.at-b.at);
  return {...existing,enabled:true,mode:'points',clock:'loop',points,cycles:1,phase:0,direction:1,
   amplitude:Math.max(positive,negative),pace:0,pacePhase:0,hold:0};
 }
 
 function motionForGeometry(s,recipe){
  const {medium,structure,topology,detail,material,lighting}=recipe;
- let voice,answer;
+ let voice,answer,detailMotion;
  if(medium==='cloud'){
-  voice=topology==='plume'?['pBreath',.19]:['pTravel',.32];
-  answer=structure==='folds'?['pReentry',.24]:['pVortex',.40];
+  voice=({sheet:['pReentry',.49],orbit:['pVortex',.68],braid:['pTravel',.54],
+   plume:['pVolumeTurbulence',.34],network:['pBreath',.36]})[topology];
+  answer=({ribs:['pVortex',.47],lamellae:['pTravel',.49],cells:s.pLinks>0?['pReentry',.41]:['pCellAspect',.48],
+   folds:['pReentry',.48],branches:['pBreath',.32]})[structure];
+  if(voice[0]===answer[0])answer=voice[0]==='pTravel'?['pVortex',.47]:['pTravel',.49];
+  detailMotion=topology==='plume'?['pBreath',.31]:s.pTrailCount>0?['pTrailStraighten',.31]:['pReentry',.39];
  }else if(medium==='botanical'){
-  voice=topology==='fan'?['botLeafBend',.32]:['botBranchBend',.28];
-  answer=s.botBloom>.01?['botFlowerSize',.32]:['botLeafGrowth',.22];
+  voice=({spray:['botBranchBend',.50],fan:['botLeafDirection',.43],spire:['botStemDirection',.24]})[topology];
+  answer=({branches:['botBranchDirection',.35],lamellae:['botLeafBend',.52],ribs:['botLeafAzimuth',27],
+   folds:['botFlowerBend',.49],cells:['botFlowerDepth',.43]})[structure];
+  detailMotion=s.botBloom>.01?['botFlowerDirection',.35]:['botLeafBend',.35];
  }else{
-  voice=({loop:['loopTwist',.48],fractal:['rotateY',28],disc:['rotateX',17],polyhedron:['rotateY',24],
-   shell:['structCurl',.25],lobed:['lobeAmount',.18]})[topology];
-  answer=({cells:s.cellMorph>.01?['cellExposure',.18]:['structWeaveCupSize',.19],
-   branches:['botBranchBend',.28],folds:['structFlowPhase',.21],ribs:['structSpiral',.22],
-   lamellae:topology==='disc'?['structRuffle',.046]:['structFold',.13]})[structure];
-  if((detail==='fibres'||detail==='spines')&&s.filLength>.01&&recipe.seed%3===0)answer=['filBend',.29];
+  const fractal=s.fractalKind===1||s.fractalKind===2?['fractalFold',.19]:['fractalPower',1.18];
+  voice=({loop:['loopKnot',.36],fractal,disc:['structCurl',.51],polyhedron:['twist',.72],
+   shell:['hole',.22],lobed:['lobeAmount',.24]})[topology];
+  answer=({cells:s.cellMorph>.01?['cellExposure',.24]:['structWeaveCupSize',.32],
+   branches:['botBranchBend',.49],folds:['structFold',.17],ribs:['structFibres',.24],
+   lamellae:topology==='disc'?['structRuffle',.074]:['structSlices',.19]})[structure];
+  if((detail==='fibres'||detail==='spines')&&s.filLength>.01)detailMotion=detail==='fibres'?['filComb',.45]:['filBend',.47];
+  else if(s.growthAmount>.01)detailMotion=['growthExtrusion',.22];
+  else detailMotion=({loop:['loopTwist',.74],disc:['hole',.19],fractal:['fractalAmount',.15],polyhedron:['cut',.21],
+   shell:['twist',.42],lobed:['deform',.14]})[topology];
  }
- return {voice,answer,surface:material==='pearl'?['iridescence',.21]:
+ return {voice,answer,detailMotion,surface:material==='pearl'?['iridescence',.21]:
   ['metal','glass','lacquer'].includes(material)?['roughness',.13]:['gradientOffset',.20],
   light:['gauze','haze'].includes(lighting)?'through':['cut','facets'].includes(lighting)?'cross':lighting==='rake'?'sweep':'rim'};
+}
+
+// Phase the existing guide forces independently. Cohorts tighten and release
+// at different places along the same construction. Whole passage counts retain
+// periodic endpoints, even when two lanes run at different speeds.
+function scoreGuides(state,recipe,random,drive){
+ const guides=state.forcePaths;
+ if(!guides?.length)return;
+ const sign=random(42)<.5?-1:1;
+ guides.forEach((g,i)=>{
+  const lane=guides.length<2?0:i/(guides.length-1);
+  const counter=recipe.topology==='braid'||recipe.topology==='orbit'||recipe.topology==='network';
+  g.direction=counter&&i%2?-sign:sign;
+  g.phase=wrap(g.phase+random(43)*.49+lane*(.26+.38*random(44)));
+  g.cycles=1+Number(i>0&&random(46+i)<.18+.48*recipe.variety);
+  g.release=(2+random(51+i)*10)*drive;
+  g.softness=.76+.23*random(55+i);
+ });
+ state.pWander=Math.max(state.pWander,.04+.15*drive);
+ state.pFlowBalance=.24+.50*random(62);
+ state.pWanderScale=.70+1.50*random(63);
+ state.pWanderCycles=random(64)<.7?1:2;
 }
 
 export function applyFlowMotion(state,{studyId,family,recipe,seed=state.seed,mood='organic',intensity=.55,variety=.65}={}){
@@ -109,16 +143,26 @@ export function applyFlowMotion(state,{studyId,family,recipe,seed=state.seed,moo
  for(const track of Object.values(state.motions))track.enabled=false;
  state.environmentRotate=false;
 
- function play([key,depth],pattern=phrase,shift=0){
+ function play([key,depth],pattern=phrase,shift=0,repeats=1,backward=reverse,bend=drift){
   const range=META[key],track=state.motions[key];
   if(!range||!track||!Number.isFinite(state[key]))return;
   const center=state[key],amp=depth*drive;
   const pos=Math.min(amp,Math.max(0,range[2]-center)),neg=Math.min(amp,Math.max(0,center-range[1]));
-  state.motions[key]=pointTrack(track,pattern,pos,neg,shift,reverse,drift);
+  state.motions[key]=pointTrack(track,pattern,pos,neg,shift,backward,bend,repeats);
  }
  const alternate=ARTICULATIONS[studyId]&&random(10)<variety*.52?ARTICULATIONS[studyId]:null;
- play(alternate?.[0]||score.voice);
- play(alternate?.[1]||score.answer,echo,lag);
+ if(recipe){
+  const offset=random(30),delay=.14+.25*random(31);
+  play(score.voice,phrase,offset);
+  play(score.answer,echo,wrap(offset+delay),1+Number(mood!=='calm'&&random(32)<.55*variety),random(33)<.5,(random(34)-.5)*.51);
+  if(![score.voice[0],score.answer[0]].includes(score.detailMotion[0]))
+   play(score.detailMotion,random(35)<.55?'ripple':'drift',wrap(offset+delay+.12+.23*random(36)),
+    1+Number(random(37)<.39+.29*variety),random(38)<.5,(random(39)-.5)*.56);
+  if(recipe.medium==='cloud')scoreGuides(state,recipe,random,drive);
+ }else{
+  play(alternate?.[0]||score.voice);
+  play(alternate?.[1]||score.answer,echo,lag);
+ }
  play(score.surface,'sweep',-lag);
 
  let camera=recipe?.camera??score.camera[+(random(9)<.19+.57*variety)];

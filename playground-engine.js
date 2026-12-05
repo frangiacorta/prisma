@@ -1,12 +1,12 @@
-import {Renderer} from './renderer.js?v=63c6927b9570';
-import {activateEditedTint} from './studio-model.js?v=63c6927b9570';
-import {FlowDirector} from './playground-flow.js?v=63c6927b9570';
-import {passageLens} from './flow-camera.js?v=63c6927b9570';
-import {PlaygroundMixer} from './playground-mixer.js?v=63c6927b9570';
-import {normalizeCreation} from './creative-model.js?v=63c6927b9570';
-import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=63c6927b9570';
-import {filterOverlay,mutationBetween} from './playground-performance.js?v=63c6927b9570';
-import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=63c6927b9570';
+import {Renderer} from './renderer.js?v=65960eda48d0';
+import {activateEditedTint} from './studio-model.js?v=65960eda48d0';
+import {FlowDirector} from './playground-flow.js?v=65960eda48d0';
+import {passageLens} from './flow-camera.js?v=65960eda48d0';
+import {PlaygroundMixer} from './playground-mixer.js?v=65960eda48d0';
+import {normalizeCreation} from './creative-model.js?v=65960eda48d0';
+import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=65960eda48d0';
+import {filterOverlay,mutationBetween} from './playground-performance.js?v=65960eda48d0';
+import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=65960eda48d0';
 
 export class PlaygroundEngine{
  constructor(canvas,config,notify=()=>{}){
@@ -56,7 +56,7 @@ export class PlaygroundEngine{
  nextBeat(){return this.clock+(1-this.beats%1)*60/this.config.bpm;}
  async startAudio(file,host){
   const token=this.audioRevision=(this.audioRevision||0)+1;
-  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=63c6927b9570');
+  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=65960eda48d0');
   if(this.closed||token!==this.audioRevision)return false;
   this.audio??=new OrbAudioInput();
   this.audio.attack=.055;this.audio.release=.2;
@@ -162,7 +162,7 @@ export class PlaygroundEngine{
    const canvas=document.createElement('canvas'),state=normalizeCreation(sceneOnly(definition.state)),phase=definition.phase||0;r=new Renderer(canvas);
    r.flowPlayback=!!definition.score;
    const initialDepth=definition.resumeCameraDepth??passageLens(definition.score?.recipe)?.entry;
-   const firstView=initialDepth!=null?{...state,flowCameraDepth:initialDepth}:state;
+   const firstView=initialDepth!=null?{...state,flowCameraDepth:initialDepth,flowCameraOrigin:definition.resumeCameraOrigin??state.pVolumeDolly}:state;
    if(!await r.prepareAsync(firstView,phase,options)||cancelled())return false;
    const ratio=definition.ratio||this.ratio,h=Math.min(540,Math.round(this.config.resolution*this.scale),Math.floor(960/Math.max(1,ratio))),w=Math.round(h*ratio);
    if(!r.draw(firstView,phase,w,h,options)||!await r.waitForGpu(options)||cancelled())return false;
@@ -227,7 +227,7 @@ export class PlaygroundEngine{
     if(r.gl.isContextLost()){
      if(!this.pending[id]&&this.clock>(d.recoverAt||0)){
       d.recoverAt=this.clock+3;this.notify('notice',id,'Ripristino scena '+id+'…');
-      void this.load(id,{...this.deckSnapshot(id),score:this.flow.scores.get(d),resumeCameraDepth:this.flow.cameraDepth(d)}).then(ok=>{
+      void this.load(id,{...this.deckSnapshot(id),score:this.flow.scores.get(d),resumeCameraDepth:this.flow.cameraDepth(d),resumeCameraOrigin:this.flow.camera.routes.get(d)?.manualOrigin}).then(ok=>{
        if(ok)this.flow.recover(d,this.decks[id]);
       });
      }
@@ -273,7 +273,10 @@ export class PlaygroundEngine{
     if(!d.dirty&&d.canvas.width===w&&d.canvas.height===h)continue;
     const opts={preview:true,quality:'fast',liveDynamics:true,frameInterval:Math.min(deltaTime,.067),geometryBudget:this.workload};
     const renderState={...modulated,...this.overlays(id,mods)};
-    if(cameraDepth!=null)renderState.flowCameraDepth=cameraDepth;
+    if(cameraDepth!=null){
+     renderState.flowCameraDepth=cameraDepth;
+     renderState.flowCameraOrigin=this.flow.camera.routes.get(d)?.manualOrigin;
+    }
     if(!r.prepare(renderState,d.phase,opts))continue;
     if(r.draw(renderState,d.phase,w,h,opts)){d.lastDraw=this.clock;d.submitted=true;d.dirty=false;d.drawRevision=d.revision;d.drawCameraDepth=cameraDepth;}
    }

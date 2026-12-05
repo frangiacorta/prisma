@@ -1,15 +1,15 @@
-import {newCreation} from './creative-model.js?v=63c6927b9570';
-import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=63c6927b9570';
-import {composeFlowGeometry} from './flow-geometry.js?v=63c6927b9570';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=63c6927b9570';
-import {composeFlowLook} from './flow-look.js?v=63c6927b9570';
-import {flowLampColors} from './flow-lighting.js?v=63c6927b9570';
-import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=63c6927b9570';
-import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=63c6927b9570';
-import {planFlowMix} from './flow-mix-style.js?v=63c6927b9570';
-import {FlowCamera} from './flow-camera.js?v=63c6927b9570';
-import {composeFlowPassage} from './flow-passages.js?v=63c6927b9570';
-import {composeFlowMatter} from './flow-matter.js?v=63c6927b9570';
+import {newCreation} from './creative-model.js?v=65960eda48d0';
+import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=65960eda48d0';
+import {composeFlowGeometry} from './flow-geometry.js?v=65960eda48d0';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=65960eda48d0';
+import {composeFlowLook} from './flow-look.js?v=65960eda48d0';
+import {flowLampColors} from './flow-lighting.js?v=65960eda48d0';
+import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=65960eda48d0';
+import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=65960eda48d0';
+import {planFlowMix} from './flow-mix-style.js?v=65960eda48d0';
+import {FlowCamera} from './flow-camera.js?v=65960eda48d0';
+import {composeFlowPassage} from './flow-passages.js?v=65960eda48d0';
+import {composeFlowMatter} from './flow-matter.js?v=65960eda48d0';
 
 // A uniform ink ground keeps the same horizon at both rendering endpoints.
 const grainGround=palette=>flowColorMix('#070a11',palette[0],.19);
@@ -43,7 +43,9 @@ export function flowScene(flow,ratio=16/9){
   s.motions.sceneGrains={...s.motions.sceneGrains,enabled:true,mode:'points',clock:'loop',
    points:[{at:0,offset:-depth},{at:.26,offset:-depth*.72},{at:.62,offset:depth},{at:.81,offset:depth*.55}]};
  }
- if(s.sceneGrains>0&&study.engine==='solid'&&s.pCount===0){
+ // Keep a grain endpoint ready even when the take opens on the solid.
+ // Rendering at mix zero still uses the surface alone.
+ if(study.engine==='solid'&&s.pCount===0){
   s.pCount=Math.round(4600+6600*random(119));s.pSize=1.6+1.25*random(120);
   s.pSizeVar=.54;s.pOpacity=.86;s.pFill=.04;s.grainDispersal=0;
   if(fixedGround){s.pSize*=1.45;s.pOpacity=.98;}
