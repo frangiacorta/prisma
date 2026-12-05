@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Noduli in controluce · Prisma Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111412;color:#f0f3ee;font:1rem/1.5 system-ui,sans-serif}
+main{width:min(980px,100%);margin:auto;padding:clamp(20px,4vw,48px)}
+h1{font-size:clamp(1.9rem,4vw,3rem);line-height:1.04;letter-spacing:-.04em;margin:0 0 .65rem}
+p{color:#c6cbc4;margin:.5rem 0 1.15rem;max-width:76ch}
+video{display:block;width:100%;height:auto;max-height:68vh;aspect-ratio:1.75;background:#050605;object-fit:contain}
+.actions{display:flex;flex-wrap:wrap;gap:.65rem;margin:1.1rem 0}
+a{color:#cfe6bc;text-underline-offset:.2em}
+.actions a{display:inline-block;background:#d3e6bf;color:#183016;border-radius:4px;padding:.53rem .9rem;text-decoration:none;font-weight:600}
+a:focus-visible{outline:2px solid #fff;outline-offset:4px}
+footer{border-top:1px solid #394037;margin-top:1.5rem;padding-top:1rem;font-size:.95rem;color:#c6cbc4}
+</style>
+</head>
+<body>
+<main>
+ <h1>Noduli in controluce</h1>
+ <p>La camera è ferma. Una luce gira in 12 secondi sui noduli del reticolo, a sinistra, e sulla ragnatela applicata a un cubo, a destra.</p>
+ <video playsinline controls muted loop preload="metadata" poster="reticolo-luce-confronto.jpg" aria-label="Reticolo macro e ragnatela sul cubo con la stessa luce in orbita">
+  <source src="reticolo-luce-confronto.mp4" type="video/mp4">
+  <a href="reticolo-luce-confronto.mp4">Scarica il video del confronto</a>
+ </video>
+ <div class="actions">
+  <a href="../?preset=previews/reticolo-luce-macro.prisma.json">Modifica il reticolo in Prisma</a>
+  <a href="../?preset=previews/reticolo-luce-supporto.prisma.json">Modifica il cubo in Prisma</a>
+ </div>
+ <p>Nel pannello Luci, spegni la seconda lampada e riaccendila durante il giro. La prima resta accesa come luce di riempimento.</p>
+ <p>Apri il filmato del <a href="reticolo-luce-macro.mp4">reticolo</a> o del <a href="reticolo-luce-supporto.mp4">cubo</a> a pieno schermo. Per confrontare i dettagli a 0, 3 e 6 secondi, guarda i fotogrammi del <a href="reticolo-luce-macro-confronto.jpg">reticolo</a> e del <a href="reticolo-luce-supporto-confronto.jpg">cubo</a>.</p>
+ <p><a href="../integrations/touchdesigner/index.html#luce-radente">Controlla la luce da TouchDesigner</a> o guarda <a href="../integrations/touchdesigner/luce-controllo-td.png">tre angoli di illuminazione sulla stessa sfera</a>.</p>
+ <footer>Reference visiva <a href="https://frangiacorta.github.io/prisma/moodboard/#s07-05">Tessuto germinante di Forside</a>. Studio delle fibre <a href="https://www.patreon.com/water__shed/posts/glsl-for-pops-in-142588800">Hairy Banana di Lake Heckaman</a>.</footer>
+</main>
+</body>
+</html>

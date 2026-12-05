@@ -1,4 +1,4 @@
-import {MAX_ROUTES,ROUTE_CURVES,routeResponse,routeCatalog,routeProblem} from './parameter-routing.js?v=a8c3f75b2dfe';
+import {MAX_ROUTES,ROUTE_CURVES,routeResponse,routeCatalog,routeProblem} from './parameter-routing.js?v=ff3326321734';
 
 const element=(tag,cls,text)=>{
  const node=document.createElement(tag);

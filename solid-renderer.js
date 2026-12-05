@@ -1,21 +1,21 @@
-import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=a8c3f75b2dfe';
-import {ImplicitRayStatus} from './implicit-ray-status.js?v=a8c3f75b2dfe';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=a8c3f75b2dfe';
-import {focusSlope} from './finishing.js?v=a8c3f75b2dfe';
-import {pouchWeight} from './weave-pouch.js?v=a8c3f75b2dfe';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=a8c3f75b2dfe';
-import {INDEPENDENT_FAN_HIT_MAIN,INDEPENDENT_FAN_ACCUMULATE_MAIN,independentFanGeometry,independentFanMaterialPoint} from './implicit-fan-geometry.js?v=a8c3f75b2dfe';
-import {GROWTH_GLSL,GROWTH_GEOMETRY_KEYS,growthGeometryEnabled,growthFieldAt,growthNormalOffset,prepareGrowth,prepareGrowthAsync,bindGrowth,disposeGrowth} from './growth-material.js?v=a8c3f75b2dfe';
-import {IMPLICIT_SURFACE_UNIFORMS,IMPLICIT_SURFACE_MAIN,IMPLICIT_ACCUMULATE_MAIN} from './implicit-surface-pass.js?v=a8c3f75b2dfe';
-import {ImplicitHitPass,IMPLICIT_HIT_MAIN,FRACTAL_HIT_MAIN} from './implicit-hit-pass.js?v=a8c3f75b2dfe';
-import {hasSolidForces,solidForceSlope,solidForceMap,withSolidForces,uploadSolidForces} from './solid-forces.js?v=a8c3f75b2dfe';
-import {baseFormField,baseFormUniforms,BASE_FORM_GLSL,FIGURE_SCALE} from './base-forms.js?v=a8c3f75b2dfe';
-import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META,STRUCTURE_GLSL,hasStructure,structureMayChange,structureBounds,structureUniforms,structureWarp,structureField,loopBlend} from './structure-model.js?v=a8c3f75b2dfe';
-import {CELLULAR_FIELD_KEYS,CELLULAR_GLSL,CELLULAR_META,CELLULAR_PHASES,cellularBounds,cellularField,cellularMayChange,uploadCellular} from './cellular-form.js?v=a8c3f75b2dfe';
-import {FRACTAL_GLSL,FRACTAL_KEYS,FRACTAL_META,fractalBounds,fractalField,uploadFractal} from './fractal-form.js?v=a8c3f75b2dfe';
-import {META} from './model.js?v=a8c3f75b2dfe';
-import {hasMotionPoints,isBotanicalAzimuth,isMotionAngle,LIGHT_PULSE_RANGE,motionPointOffset,motionPointValue,pointTurns} from './motion-keyframes.js?v=a8c3f75b2dfe';
-import {loopStatus,motionPeriod,trackCycles} from './animation-clock.js?v=a8c3f75b2dfe';
+import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=ff3326321734';
+import {ImplicitRayStatus} from './implicit-ray-status.js?v=ff3326321734';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=ff3326321734';
+import {focusSlope} from './finishing.js?v=ff3326321734';
+import {pouchWeight} from './weave-pouch.js?v=ff3326321734';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=ff3326321734';
+import {INDEPENDENT_FAN_HIT_MAIN,INDEPENDENT_FAN_ACCUMULATE_MAIN,independentFanGeometry,independentFanMaterialPoint} from './implicit-fan-geometry.js?v=ff3326321734';
+import {GROWTH_GLSL,GROWTH_GEOMETRY_KEYS,growthGeometryEnabled,growthFieldAt,growthNormalOffset,prepareGrowth,prepareGrowthAsync,bindGrowth,disposeGrowth} from './growth-material.js?v=ff3326321734';
+import {IMPLICIT_SURFACE_UNIFORMS,IMPLICIT_SURFACE_MAIN,IMPLICIT_ACCUMULATE_MAIN} from './implicit-surface-pass.js?v=ff3326321734';
+import {ImplicitHitPass,IMPLICIT_HIT_MAIN,FRACTAL_HIT_MAIN} from './implicit-hit-pass.js?v=ff3326321734';
+import {hasSolidForces,solidForceSlope,solidForceMap,withSolidForces,uploadSolidForces} from './solid-forces.js?v=ff3326321734';
+import {baseFormField,baseFormUniforms,BASE_FORM_GLSL,FIGURE_SCALE} from './base-forms.js?v=ff3326321734';
+import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META,STRUCTURE_GLSL,hasStructure,structureMayChange,structureBounds,structureUniforms,structureWarp,structureField,loopBlend} from './structure-model.js?v=ff3326321734';
+import {CELLULAR_FIELD_KEYS,CELLULAR_GLSL,CELLULAR_META,CELLULAR_PHASES,cellularBounds,cellularField,cellularMayChange,uploadCellular} from './cellular-form.js?v=ff3326321734';
+import {FRACTAL_GLSL,FRACTAL_KEYS,FRACTAL_META,fractalBounds,fractalField,uploadFractal} from './fractal-form.js?v=ff3326321734';
+import {META} from './model.js?v=ff3326321734';
+import {hasMotionPoints,isBotanicalAzimuth,isMotionAngle,LIGHT_PULSE_RANGE,motionPointOffset,motionPointValue,pointTurns} from './motion-keyframes.js?v=ff3326321734';
+import {loopStatus,motionPeriod,trackCycles} from './animation-clock.js?v=ff3326321734';
 // This module is intentionally self-contained: exported HTML wallpapers run offline.
 // Shared procedural coating; reuses Prisma's spectral thin-film reflection below.
 // Periodic 3D domain warp changes optical thickness, never screen-space pigment.
@@ -1157,6 +1157,15 @@ MODERN_FRAG=shaderFunction(MODERN_FRAG,'shade',`vec4 shade(vec3 p,vec3 geometric
  #endif
  vec3 dielectricF=fresnel(facing,1.,max(1.,uMat.y),local),diffuseLight=environment(n,p,1.)*.14;
  vec3 cupLight=vec3(0.),innerIrradiance=vec3(0.);
+ #ifdef WEAVE_HIT_TAG
+ vec3 youngBodyLight=vec3(0.),youngTipLight=vec3(0.);
+ vec3 budBodyLight=vec3(0.),budGrazingLight=vec3(0.),budFleeceLight=vec3(0.);
+ bool litBud=tissue>0.&&(weaveLitBud>=0||youngTissue*pocketLoad*weaveTip>0.);
+ float budCover=litBud?clamp(weaveLitTip.z*(weaveLitBud>=0?uTissueSlingLoad:1.),0.,1.):0.;
+ float scatterDepth=1.-exp(-3.*(uInterior.w+uInterior.z));
+ float budView=clamp(dot(geometricNormal,-rd),0.,1.);
+ float budMilk=1.-exp(-2.2*scatterDepth*sqrt(.045+.955*budView*budView));
+ #endif
  float opaqueScatter=(1.-smoothstep(.0,.24,uMat.x))*(1.-tissue)*(1.-uMat.z)*
      (1.-exp(-1.3*(uInterior.z+uInterior.w)));
  for(int i=0;i<uLightCount;i++){
@@ -1166,7 +1175,28 @@ MODERN_FRAG=shaderFunction(MODERN_FRAG,'shade',`vec4 shade(vec3 p,vec3 geometric
   if(opaqueScatter>0.)innerIrradiance+=uLightColors[i]*uLights[i].w*lightWindow(i,off)*diffuseThrough(dot(geometricNormal,normalize(off)),facing,uInterior.w)/(1.+dot(off,off)*.08);
   float fibreCosine=sqrt(max(0.,1.-pow(dot(fibreTangent,normalize(off)),2.)));
   diffuseLight+=uLightColors[i]*fibreWeight*fibreCosine*uLights[i].w*lightWindow(i,off)*.28/(1.+dot(off,off)*.12);
-  if(cupDiffusion>0.||tissue>0.)cupLight+=uLightColors[i]*uLights[i].w*lightWindow(i,off)*(.67+.33*abs(dot(geometricNormal,normalize(off))))/(1.+dot(off,off)*.11);
+  if(cupDiffusion>0.||tissue>0.){
+   float nDotL=dot(geometricNormal,off*inversesqrt(max(.000001,dot(off,off))));
+   vec3 incident=uLightColors[i]*uLights[i].w*lightWindow(i,off)*(.67+.33*abs(nDotL))/(1.+dot(off,off)*.11);
+   cupLight+=incident;
+   #ifdef WEAVE_HIT_TAG
+   if(youngTissue>0.){
+    float halfLambert=clamp(.5+.5*nDotL,0.,1.);
+    youngBodyLight+=incident*mix(.24+.76*halfLambert*halfLambert,.52+.48*halfLambert,scatterDepth);
+    youngTipLight+=incident*(.031+.16*halfLambert*halfLambert+.09*scatterDepth);
+   }
+   if(litBud){
+    // Each emitter illuminates its own shoulder and socket, including its
+    // colour. Adding another lamp must not redirect the first one's return.
+    float dome=emitterDiffuse(geometricNormal,p,uLights[i],uLightProps[i],uLightExtra[i],smoothstep(-1.,1.,nDotL));
+    float shade=1.-dome;
+    float shelter=(1.-budCover*(.14+.59*shade))*exp(-1.45*pow(budCover,6.)*(.125+.765*shade));
+    budBodyLight+=incident*shelter*(.247+.22*budMilk+(.74+.16*(1.-scatterDepth))*dome);
+    budGrazingLight+=incident*shelter*(.34+.66*dome);
+    budFleeceLight+=incident*mix(1.,shelter,.34)*(.16+.75*shade);
+   }
+   #endif
+  }
  }
  vec3 diffuse=base*diffuseLight*(1.-uMat.z*(1.-uMat.x));
  if(opaqueScatter>0.)diffuse+=mix(base,base*uInternalColor,.56)*innerIrradiance*opaqueScatter*.63;
@@ -1340,36 +1370,18 @@ MODERN_FRAG=shaderFunction(MODERN_FRAG,'shade',`vec4 shade(vec3 p,vec3 geometric
  }
  #ifdef WEAVE_HIT_TAG
  if(youngTissue>0.){
-  vec3 key=uLightCount>0?normalize(uLights[0].xyz-p):normalize(vec3(-1.,1.,1.));
-  float lambert=clamp(.5+.5*dot(geometricNormal,key),0.,1.);
   // Broad diffuse return from below the skin lifts the silhouette of the
   // milky buds. Surface texture and volume scattering remain independent.
-  float scatterDepth=1.-exp(-3.*(uInterior.w+uInterior.z));
-  float wrap=mix(.24+.76*lambert*lambert,.52+.48*lambert,scatterDepth);
   vec3 pulp=mix(base,uInternalColor,.21);
-  vec3 scatter=pulp*(.31*diffuseLight+.67*cupLight*wrap)*(1.+.53*silkRelief);
+  vec3 scatter=pulp*(.31*diffuseLight+.67*youngBodyLight)*(1.+.53*silkRelief);
   scatter*=1.+1.2*carrierLight*scatterDepth;
-  float budLight=.031+.16*lambert*lambert+.09*scatterDepth;
-  scatter+=base*cupLight*weaveTip*(budLight+.12*uWeaveDetail.w*scatterDepth)*(.25+.75*uTexture.z);
+  scatter+=base*weaveTip*(youngTipLight+cupLight*(.12*uWeaveDetail.w*scatterDepth))*(.25+.75*uTexture.z);
   float pearl=pocketLoad*weaveTip;
   if(pearl>0.){
-   float cover=weaveLitTip.z;
-   float viewCap=clamp(dot(geometricNormal,-rd),0.,1.);
-   // Light scattered along the chord through the nodule retains more body
-   // colour at the centre. The key lights the exposed shoulder of the dome.
-   float milk=1.-exp(-2.2*scatterDepth*sqrt(.045+.955*viewCap*viewCap));
-   vec3 incident=normalize(key-rd*dot(key,rd)*(.76+.08*cover));
-   float domeLight=smoothstep(-1.,1.,dot(geometricNormal,incident));
-   if(uLightCount>0)domeLight=surfaceLightDiffuse(dot(geometricNormal,incident),domeLight,uLightProps[0].x,uLightProps[0].y,uLightExtra[0].x,uLights[0].xyz-p,uSharedLightResponse.x);
-   float shaded=1.-domeLight;
-   // A deep socket intercepts the key over a larger solid angle; diffuse
-   // fill from the surrounding tissue still reaches that side of the bead.
-   float shelter=(1.-cover*(.14+.59*shaded))*exp(-1.45*pow(cover,6.)*(.125+.765*shaded));
-   float bodyLight=.247+.22*milk+(.74+.16*(1.-scatterDepth))*domeLight;
-   vec3 pearlLight=cupLight*bodyLight*shelter+.13*diffuseLight;
-   vec3 pearlTint=mix(base,uInternalColor,.09+.11*cover*milk);
+   vec3 pearlLight=budBodyLight+.13*diffuseLight;
+   vec3 pearlTint=mix(base,uInternalColor,.09+.11*budCover*budMilk);
    float neutral=dot(pearlTint,vec3(.2126,.7152,.0722));
-   pearlTint=mix(pearlTint,vec3(neutral),.22*milk);
+   pearlTint=mix(pearlTint,vec3(neutral),.22*budMilk);
    scatter=mix(scatter,pearlTint*pearlLight,pearl);
   }
   vec3 threads=mix(base,uInternalColor,.18)*cupLight*(.48+.95*silkDensity);
@@ -1409,25 +1421,12 @@ MODERN_FRAG=shaderFunction(MODERN_FRAG,'shade',`vec4 shade(vec3 p,vec3 geometric
   float down=organicNoise((comb-.68*fibreAxis*dot(comb,fibreAxis))*28.+seed.yzx).x*downAA;
   float tufts=.17*clump.x+1.32*flock+1.16*down;
 
-  vec3 key=uLightCount>0?normalize(uLights[0].xyz-p):normalize(vec3(-1.,1.,1.));
-  float cover=weaveLitTip.z*uTissueSlingLoad;
-  vec3 incident=normalize(key-rd*dot(key,rd)*(.76+.08*cover));
-  vec3 keyLocal=normalize(transform(p+incident)-local);
-  vec3 tuftSlope=clump.yzw-direction*dot(clump.yzw,direction);
-  float dome=smoothstep(-1.,1.,dot(geometricNormal,incident)+.019*dot(tuftSlope,keyLocal));
-  if(uLightCount>0)dome=surfaceLightDiffuse(dot(geometricNormal,incident),dome,uLightProps[0].x,uLightProps[0].y,uLightExtra[0].x,uLights[0].xyz-p,uSharedLightResponse.x);
-  float viewCos=clamp(dot(geometricNormal,-rd),0.,1.);
-  float shade=1.-dome;
-  float shelter=(1.-cover*(.14+.59*shade))*exp(-1.45*pow(cover,6.)*(.125+.765*shade));
-  float diffuseDepth=1.-exp(-3.*(uInterior.w+uInterior.z));
-  float milk=1.-exp(-2.2*diffuseDepth*sqrt(.045+.955*viewCos*viewCos));
-  float body=.247+.22*milk+(.74+.16*(1.-diffuseDepth))*dome;
-  float fibres=1.+(.28+.72*shade)*(.033*clump.x+.16*flock+.17*down);
+  float viewCos=budView;
+  float fibres=1.+.033*clump.x+.16*flock+.17*down;
   float grazing=(1.-viewCos)*(1.-viewCos);
-  body=body*fibres+(.065+.11*uMat.w)*grazing*(.34+.66*dome);
-  vec3 dye=mix(base,uInternalColor,.12+.08*diffuseDepth);
-  dye=mix(dye,vec3(dot(dye,vec3(.2126,.7152,.0722))),.28*diffuseDepth);
-  vec3 wool=dye*(cupLight*body*shelter+.13*diffuseLight);
+  vec3 dye=mix(base,uInternalColor,.12+.08*scatterDepth);
+  dye=mix(dye,vec3(dot(dye,vec3(.2126,.7152,.0722))),.28*scatterDepth);
+  vec3 wool=dye*(budBodyLight*fibres+budGrazingLight*(.065+.11*uMat.w)*grazing+.13*diffuseLight);
 
   // Project the optical envelope back onto the original spherical core.
   // Along a grazing ray the filling fraction drops with the local tuft
@@ -1439,8 +1438,8 @@ MODERN_FRAG=shaderFunction(MODERN_FRAG,'shade',`vec4 shade(vec3 p,vec3 geometric
   // The compact centre screens the light, but the exposed outer fleece
   // still receives diffuse illumination from the key and its surroundings.
   // The return rises before coverage tapers and vanishes with the lights.
-  float fleece=smoothstep(.56,1.015,impact)*(.16+.75*shade)*(.86+.25*flock+.12*down);
-  wool+=dye*(.84*cupLight+.16*diffuseLight)*fleece*mix(1.,shelter,.34);
+  float fleece=smoothstep(.56,1.015,impact)*(.86+.25*flock+.12*down);
+  wool+=dye*(.84*budFleeceLight+.06*diffuseLight)*fleece;
   below=mix(below,wool*(1.-transmission)+glass.rgb*transmission,nap);
   float coreDepth=(1.-impact)/max(.0001,height);
   float filled=smoothstep(-1.02,.47,coreDepth+.46*tufts);

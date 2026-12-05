@@ -4864,7 +4864,17 @@
       "comparisonClip": "../previews/reticolo-giunzioni-confronto.mp4",
       "resultUrl": "../previews/reticolo-giunzioni-confronto.mp4",
       "comparisonDetail": "../previews/reticolo-noduli-cotone.jpg",
-      "comparisonDetailLabel": "Ingrandisci i noduli"
+      "comparisonDetailLabel": "Ingrandisci i noduli",
+      "comparisonDetails": [
+        {
+          "src": "../previews/reticolo-noduli-cotone.jpg",
+          "label": "Ingrandisci i noduli"
+        },
+        {
+          "src": "../previews/reticolo-luce.html",
+          "label": "Guarda il giro di luce sul reticolo e sul cubo"
+        }
+      ]
     },
     {
       "id": "s07-06",
@@ -15012,7 +15022,17 @@
       "comparisonOutcome": "parziale",
       "comparisonClip": "../previews/reticolo-giunzioni-confronto.mp4",
       "comparisonDetail": "../previews/reticolo-noduli-cotone.jpg",
-      "comparisonDetailLabel": "Ingrandisci i noduli"
+      "comparisonDetailLabel": "Ingrandisci i noduli",
+      "comparisonDetails": [
+        {
+          "src": "../previews/reticolo-noduli-cotone.jpg",
+          "label": "Ingrandisci i noduli"
+        },
+        {
+          "src": "../previews/reticolo-luce.html",
+          "label": "Guarda il giro di luce sul reticolo e sul cubo"
+        }
+      ]
     },
     {
       "id": "roadmap-4d",

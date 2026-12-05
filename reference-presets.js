@@ -1,5 +1,5 @@
-import {REFERENCE_ALIASES} from './reference-aliases.js?v=a8c3f75b2dfe';
-import {PRESET_FAMILIES} from './preset-families.js?v=a8c3f75b2dfe';
+import {REFERENCE_ALIASES} from './reference-aliases.js?v=ff3326321734';
+import {PRESET_FAMILIES} from './preset-families.js?v=ff3326321734';
 
 export const REFERENCE_FAMILIES=[
  ...PRESET_FAMILIES.map(([key,label])=>[key,key==='branches'?'Rami e fiori':label]),
@@ -36,6 +36,8 @@ const reconstructions={
   ['bolla-su-granelli','Bolla e anello','Pellicola ottica sulle particelle']
  ],
  fibres:[
+  ['reticolo-luce-macro','Reticolo · luce radente','Noduli in controluce · studio in macro da Tessuto germinante di Forside','jpg',143],
+  ['reticolo-luce-supporto','Ragnatela su cubo · luce radente','La stessa luce in orbita su un secondo supporto · fibre e trasparenze','jpg',143],
   ['reticolo-giunzioni','Reticolo di fibre · germinazione','Tessuto germinante · giunzioni'],
   ['reticolo-cubo','Reticolo di fibre sul cubo','Ragnatela su superficie'],
   ['reticolo-granelli','Reticolo di fibre sui granelli','Ragnatela su particelle'],

@@ -1,6 +1,6 @@
-import {newCreation,normalizeCreation} from './creative-model.js?v=a8c3f75b2dfe';
-import {particleCreation} from './particle-model.js?v=a8c3f75b2dfe';
-import {parameterCatalog,readParameter,writeParameter,sceneOnly,TRANSITIONS} from './playground-model.js?v=a8c3f75b2dfe';
+import {newCreation,normalizeCreation} from './creative-model.js?v=ff3326321734';
+import {particleCreation} from './particle-model.js?v=ff3326321734';
+import {parameterCatalog,readParameter,writeParameter,sceneOnly,TRANSITIONS} from './playground-model.js?v=ff3326321734';
 
 export const DIRECTOR_BRIEF='Esplora la geometria della scena, il passaggio dalla superficie ai granelli, la materia, la luce, il colore e il movimento. Sviluppa idee riconoscibili, cambia ritmo e scala, alterna dettagli e insieme. Combina superfici, filamenti e granelli con transizioni coerenti. Parti dalla scena presente e valuta visivamente ogni risultato. Sfondo nero, composizioni leggibili, niente lampeggi rapidi.';
 const obj=properties=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false});

@@ -1,4 +1,4 @@
-import {parameterCatalog, readParameter, writeParameter} from './playground-model.js?v=a8c3f75b2dfe';
+import {parameterCatalog, readParameter, writeParameter} from './playground-model.js?v=ff3326321734';
 
 const protocol = 'prisma-td/1';
 const rgb = ['r', 'g', 'b'];
@@ -16,6 +16,14 @@ export function desktopChannels(state) {
    channels.set(path, {name, min, max, step, entry});
   }
  }
+ // The slot changes when a lamp is removed or reordered. A native rig can
+ // follow its chosen lamp by reading this immutable ID from the values DAT.
+ for (const [slot, light] of (state.lights || []).entries()) {
+  if (!Number.isSafeInteger(light.id) || light.id < 1) continue;
+  const path = 'lights.' + slot + '.id';
+  channels.set(path, {name:'Luce ' + (slot + 1) + ' · ID', min:light.id, max:light.id, step:1,
+   readOnly:true, entry:{path,kind:'number'}});
+ }
  return channels;
 }
 
@@ -28,7 +36,7 @@ export function channelValue(state, channel) {
 }
 
 export function editChannel(state, channel, value) {
- if (!Number.isFinite(value)) return false;
+ if (channel.readOnly || !Number.isFinite(value)) return false;
  const {entry, min, max, component} = channel;
  value = Math.max(min, Math.min(max, value));
  if (component !== undefined || entry.kind !== 'number') value = Math.round(value);
@@ -54,6 +62,9 @@ export function mountTouchDesigner(host) {
  const savedLabel = connect.textContent;
  function view() {
   return host.view(bank.value);
+ }
+ function layoutOf(s) {
+  return [s.lights,s.forcePoints,s.forcePaths].map(items=>(items||[]).map(item=>item.id).join(',')).join('|')+'|'+s.palette?.length;
  }
  function send(message) {
   if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
@@ -91,7 +102,7 @@ export function mountTouchDesigner(host) {
    return;
   }
   const s = v.state;
-  const layout = [s.lights,s.forcePoints,s.forcePaths].map(items=>(items||[]).map(item=>item.id).join(',')).join('|')+'|'+s.palette?.length;
+  const layout = layoutOf(s);
   const full = target !== s || topology !== layout;
   if (full || lastRevision !== v.revision) {
    if (full) { catalog = desktopChannels(s); target = s; topology = layout; previous = {}; pending.clear(); context++; }
@@ -99,7 +110,7 @@ export function mountTouchDesigner(host) {
    for (const [path, channel] of catalog) {
     const number = channelValue(s, channel);
     if (!Number.isFinite(number)) continue;
-    if (full) schema[path] = {name:channel.name,min:channel.min,max:channel.max,step:channel.step};
+    if (full) schema[path] = {name:channel.name,min:channel.min,max:channel.max,step:channel.step,...(channel.readOnly?{readOnly:true}:{})};
     if (full || number !== previous[path]) values[path] = previous[path] = number;
    }
    lastRevision = v.revision;
@@ -123,16 +134,18 @@ export function mountTouchDesigner(host) {
    sync(); timer = setInterval(sync, 100); return;
   }
   const v = view();
-  if (!v || v.state !== target || message.context !== String(context)) return;
+  if (!v || v.state !== target || message.context !== String(context) || layoutOf(v.state) !== topology) return;
   if (message.type === 'transport' && Number.isFinite(message.phase) && typeof message.playing === 'boolean') {
    host.transport(bank.value, Math.max(0, Math.min(1,message.phase)), message.playing);
   } else if (message.type === 'set' && message.values && typeof message.values === 'object' && !Array.isArray(message.values)) {
    for (const [path,value] of Object.entries(message.values)) {
-    if (catalog.has(path) && Number.isFinite(value)) pending.set(catalog.get(path),value);
+    const channel = catalog.get(path);
+    if (channel && !channel.readOnly && Number.isFinite(value)) pending.set(channel,value);
    }
    if (pending.size && !frame) frame = requestAnimationFrame(() => {
     frame = 0;
-    if (view()?.state === target) host.edit(bank.value, pending);
+    const current = view()?.state;
+    if (current && current === target && layoutOf(current) === topology) host.edit(bank.value, pending);
     pending.clear();
    });
   }

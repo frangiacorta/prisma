@@ -1,12 +1,12 @@
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=a8c3f75b2dfe';
-import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=a8c3f75b2dfe';
-import {surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsMayAppear} from './surface-web-model.js?v=a8c3f75b2dfe';
-import {grainSizingGLSL} from './particle-field.js?v=a8c3f75b2dfe';
-import {BotanicalPass} from './botanical-renderer.js?v=a8c3f75b2dfe';
-import {botanicalActive} from './botanical-model.js?v=a8c3f75b2dfe';
-import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=a8c3f75b2dfe';
-import {AnchoredFilaments} from './anchored-filaments.js?v=a8c3f75b2dfe';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace,botanicalRootCount} from './botanical-space.js?v=a8c3f75b2dfe';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=ff3326321734';
+import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=ff3326321734';
+import {surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsMayAppear} from './surface-web-model.js?v=ff3326321734';
+import {grainSizingGLSL} from './particle-field.js?v=ff3326321734';
+import {BotanicalPass} from './botanical-renderer.js?v=ff3326321734';
+import {botanicalActive} from './botanical-model.js?v=ff3326321734';
+import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=ff3326321734';
+import {AnchoredFilaments} from './anchored-filaments.js?v=ff3326321734';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace,botanicalRootCount} from './botanical-space.js?v=ff3326321734';
 
 // Three fibres meet on one actual surface patch. Sampling the same stable
 // anchor IDs for membranes, stalks and fruit keeps the junctions sewn in motion.
@@ -190,12 +190,21 @@ float filament(float phase,float width){
  float aa=max(.001,fwidth(phase));float d=abs(fract(phase+.5)-.5);
  return mix(1.-smoothstep(max(0.,width-aa*.65),width+aa*.65,d),min(.88,2.*width),smoothstep(.2,.8,aa));
 }
+// A fibre follows a line of constant phase across the triangular membrane.
+// Lift that direction into the deformed patch so the sheen follows its warp.
+vec3 yarnDirection(vec3 dx,vec3 dy,float phase){
+ vec3 along=dx*dFdy(phase)-dy*dFdx(phase);
+ return along*inversesqrt(max(1.e-24,dot(along,along)));
+}
 void main(){
  float alpha=vCoverage;vec3 n=normalize(vNormal),light;float depth=vPosition.z;
- if(alpha<=0.||dynamicsBarrier(vPosition)>.0001)discard;
+ bool clipped=alpha<=0.||dynamicsBarrier(vPosition)>.0001;
  // The rasterizer interpolates between projected vertices. Clip residual
  // crossings at sharp creases, including interior walls of cut-out solids.
- ${body?'if(uWebContact>.5&&uDrawKind!=1&&distanceAt(webLocal(vPosition))<-.004)discard;':''}
+ ${body?'if(!clipped&&uWebContact>.5&&uDrawKind!=1)clipped=distanceAt(webLocal(vPosition))<-.004;':''}
+ // Keep neighbouring membrane samples alive for the derivatives of the
+ // yarn phases, including when a cut or a supporting body clips an edge.
+ if(uDrawKind!=0&&clipped)discard;
  if(uDrawKind==1){
   float radius=length(vBall),extent=fiberGrainExtent()*fiberGrowthWeight(vGrowth);
   float z=sqrt(max(.0001,1.-min(1.,radius*radius)));
@@ -235,7 +244,7 @@ void main(){
   vec2 q=uv+warp;float bundle=filament((q.x+.34*q.y)*f,.045+.039*uYarn.y);
   float weft=filament((q.y-.62*q.x)*f*(1.-.30*uBranch.y),.035+.024*uYarn.y);
   float freePhase=(q.x+.42*q.y)*f*3.+.49*sin(f*q.y*2.);
-  float fine=filament(freePhase,.042),membraneFine=fine;
+  float fine=filament(freePhase,.042),membraneFine=fine,membranePhase=freePhase;
   if(uNet.z>0.&&(uBranch.y>0.||uYarn.y!=.32)){
    // Lines of constant barycentric Y run along the bridge from A to C.
    // Gather the aligned strands into wider visible bundles while retaining
@@ -244,13 +253,28 @@ void main(){
    float alignedPhase=along*3.+.12*sin(f*q.x*2.);
    float width=.042+(uYarn.y-.32)*.12;
    float concentration=mix(1.,1.+.58*cos(6.283185*along),uBranch.y);
-   membraneFine=concentration*filament(mix(freePhase,alignedPhase,uBranch.y),width);
+   membranePhase=mix(freePhase,alignedPhase,uBranch.y);
+   membraneFine=concentration*filament(membranePhase,width);
   }
   float tension=clamp(1.6*min(vBary.x,min(vBary.y,vBary.z)),0.,1.);
   float gather=mix(1.,.35+.65*smoothstep(.25,.94,sin(19.*q.x+6.*q.y+3.9*vSeed)*.5+.5),tension);
   float depth=gather*(uNet.x*(.64*bundle+.55*weft*(1.-.80*uBranch.y)+.32*fine)+uNet.z*(.11+.25*membraneFine));
   alpha*=1.-exp(-depth);if(n.z<0.)n=-n;
-  light=shadeFibre(vDye,vPosition,n,normalize(vec3(1.,.45+.62*uBranch.y,.16)));
+  vec3 direction=vec3(0.);
+  if(uFiberLight.x>0.){
+   vec3 dx=dFdx(vPosition),dy=dFdy(vPosition);
+   vec3 warpDir=yarnDirection(dx,dy,q.x+.34*q.y);
+   vec3 weftDir=yarnDirection(dx,dy,q.y-.62*q.x);
+   vec3 fineDir=yarnDirection(dx,dy,membranePhase);
+   // The axis is unoriented. Put opposing axes in the same hemisphere
+   // before blending by their visible coverage at each crossing.
+   if(dot(warpDir,weftDir)<0.)weftDir=-weftDir;
+   if(dot(warpDir,fineDir)<0.)fineDir=-fineDir;
+   direction=uNet.x*(.64*bundle*warpDir+.55*weft*(1.-.80*uBranch.y)*weftDir)
+            +(uNet.x*.32*fine+uNet.z*(.11+.25*membraneFine))*fineDir;
+  }
+  if(clipped)discard;
+  light=shadeFibre(vDye,vPosition,n,direction);
  }
  if(uPlantWeb)alpha*=botanicalSectionOpacity(plantLocal(vec3(vPosition.xy,depth)));
  alpha=clamp(alpha*livingVisibility(depth)*uFinish.z,0.,.995);if(alpha<.001)discard;

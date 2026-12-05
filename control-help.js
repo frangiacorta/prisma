@@ -1,16 +1,16 @@
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=a8c3f75b2dfe';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=a8c3f75b2dfe';
-import {AUDIO_HELP} from './audio-model.js?v=a8c3f75b2dfe';
-import {EXTRA_HELP} from './control-help-extra.js?v=a8c3f75b2dfe';
-import {FRACTAL_HELP} from './fractal-form.js?v=a8c3f75b2dfe';
-import {CELLULAR_HELP} from './cellular-form.js?v=a8c3f75b2dfe';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=a8c3f75b2dfe';
-import {livingWeights} from './living-composition.js?v=a8c3f75b2dfe';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=a8c3f75b2dfe';
-import {trailLightCompensation} from './particle-model.js?v=a8c3f75b2dfe';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=a8c3f75b2dfe';
-import {META} from './model.js?v=a8c3f75b2dfe';
-import {selectionSupport} from './control-help-context.js?v=a8c3f75b2dfe';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=ff3326321734';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=ff3326321734';
+import {AUDIO_HELP} from './audio-model.js?v=ff3326321734';
+import {EXTRA_HELP} from './control-help-extra.js?v=ff3326321734';
+import {FRACTAL_HELP} from './fractal-form.js?v=ff3326321734';
+import {CELLULAR_HELP} from './cellular-form.js?v=ff3326321734';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=ff3326321734';
+import {livingWeights} from './living-composition.js?v=ff3326321734';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=ff3326321734';
+import {trailLightCompensation} from './particle-model.js?v=ff3326321734';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=ff3326321734';
+import {META} from './model.js?v=ff3326321734';
+import {selectionSupport} from './control-help-context.js?v=ff3326321734';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  ...BOTANICAL_HELP,
