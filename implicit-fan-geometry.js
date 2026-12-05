@@ -110,7 +110,7 @@ void main(){
  vec4 hits[4];for(int i=0;i<4;i++)hits[i]=vec4(0.,0.,1.,-1.);
  vec2 originalUV=(gl_FragCoord.xy+uHitJitter-.5*uResolution)/min(uResolution.x,uResolution.y)*3.4;
  vec2 uv=originalUV*(1.+uPhoto2.w*dot(originalUV,originalUV)*.18);
- vec3 origin=vec3(uv,4.8),direction=vec3(0.,0.,-1.);
+ vec3 origin,direction;solidCameraRay(uv,origin,direction);
  vec2 interval=objectInterval(origin,direction);
  float t=max(0.,interval.x),end=min(40.,interval.y),epsilon=uHitBudget.z;
  float previousT=t,previousD=0.,a=t,b=t,da=0.,db=0.,hitT=t,hitD=0.,rejectUntil=-1.,closest=10.,lastAccepted=-1.;
@@ -188,7 +188,7 @@ layout(location=1) out vec4 implicitThroughColor;
 void main(){
  vec2 originalUV=(gl_FragCoord.xy+uSampling.xy-.5*uResolution)/min(uResolution.x,uResolution.y)*3.4;
  vec2 uv=originalUV*(1.+uPhoto2.w*dot(originalUV,originalUV)*.18);
- vec3 origin=vec3(uv,4.8),direction=vec3(0.,0.,-1.);
+ vec3 origin,direction;solidCameraRay(uv,origin,direction);
  ivec2 pixel=ivec2(gl_FragCoord.xy);vec4 first=implicitLayer(0,pixel);
  vec4 color=uImplicitContinue>.5?texelFetch(uImplicitColor,pixel,0):vec4(0.,0.,0.,first.w);
  vec4 through=uImplicitContinue>.5?texelFetch(uImplicitThrough,pixel,0):vec4(1.,1.,1.,first.w>=0.?1.:0.);

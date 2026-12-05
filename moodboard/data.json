@@ -2303,13 +2303,25 @@
       "resultVideo": "../previews/primary-fear.mp4",
       "resultUrl": "../?preset=previews/primary-fear.prisma.json",
       "resultDuration": 8.875,
-      "resultVersion": "137",
+      "resultVersion": "138",
       "comparisonDetail": "../previews/primary-fear-sorgenti.webp",
       "comparisonDetailLabel": "Vedi il passaggio da superficie a fumo su cubo e anello",
       "comparisonDetails": [
         {
+          "src": "../?preset=previews/primary-fear-traversata.prisma.json",
+          "label": "Apri la traversata del fumo in Prisma"
+        },
+        {
+          "src": "../previews/primary-fear-traversata.mp4",
+          "label": "Guarda la camera entrare nella nube"
+        },
+        {
+          "src": "../previews/primary-fear-traversata.webp",
+          "label": "Confronta esterno, ingresso e interno"
+        },
+        {
           "src": "../previews/primary-fear-confronto-v137.mp4",
-          "label": "Guarda il fumo prima e dopo, in movimento"
+          "label": "Confronta il fumo delle versioni 136 e 137"
         },
         {
           "src": "../previews/primary-fear-confronto-v137.webp",
@@ -2327,7 +2339,7 @@
       "procedure": {
         "name": "Materia granulare illuminata dall’interno",
         "verification": "code-reviewed",
-        "description": "Parti da una forma e apri Materiale → Fumo e volume. Scegli Corpo come sorgente e alza Continuità del volume per trasformare la sagoma. Per partire da una nube scegli Granelli. Regola Porosità per aprire i vuoti, Granulosità della materia per la trama fine e Moto interno del fumo per le volute. Lascia una luce neutra sul bordo. In Luci aggiungi sorgenti rosse e una arancio a profondità diverse, limita la loro portata e disegna le accensioni sulla curva di intensità di ciascuna."
+        "description": "Parti da una forma e apri Materiale → Fumo e volume. Scegli Corpo come sorgente e alza Continuità del volume per trasformare la sagoma. Per partire da una nube scegli Granelli. Regola Porosità per aprire i vuoti, Granulosità della materia per la trama fine e Moto interno del fumo per le volute. Lascia una luce neutra sul bordo. In Luci aggiungi sorgenti rosse e una arancio a profondità diverse, limita la loro portata e disegna le accensioni sulla curva di intensità di ciascuna. Con Avanzamento nel fumo a 0% osservi la nube da fuori. Porta la camera verso 100% per raggiungere il piano centrale. Puoi registrare il percorso come curva in Movimento."
       }
     },
     {

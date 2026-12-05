@@ -1,6 +1,6 @@
-import {BASE_FORMS} from './base-forms.js?v=06c03fe6b716';
-import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=06c03fe6b716';
-import {sliderTransfer} from './parameter-scales.js?v=06c03fe6b716';
+import {BASE_FORMS} from './base-forms.js?v=e01a82909814';
+import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=e01a82909814';
+import {sliderTransfer} from './parameter-scales.js?v=e01a82909814';
 
 // Renderer units and display units are deliberately separate. For example a
 // point radius lives in scene coordinates, while a sprite diameter is measured
@@ -19,7 +19,7 @@ register('percent','%',100,`
  veilAmount pVeilMorph pVeilMemory pVeilSpread pVeilCrease pVeilAsymmetry pVeilOpacity
  pVeilEdge pVeilCoreDark pVeilLayerColor pVeilRhythm pCloudHalo pCellAmount pCellVariation
  pCellRelief pSelfShadow pVolumeShadow pShadow pLivingBlend pSurfaceBind pLivingOcclusion
- pVolumeContinuity pVolumeTurbulence pVolumeFilaments pVolumePorosity pVolumeGrain pVolumeSmoke pBundleAmount pSelfContact pVolumeHold
+ pVolumeDolly pVolumeContinuity pVolumeTurbulence pVolumeFilaments pVolumePorosity pVolumeGrain pVolumeSmoke pBundleAmount pSelfContact pVolumeHold
  pFray pThreadOpacity pWeft pElastic pBend pSkin pSkinOpening pPores pSkinFollow pLinkSurface pLinks
  pFilm pFilmVariation pFiberSheen pFiberSpread pLife pSignal pTrailFork pTrailPulseWidth pPropagation
  pNeural pConnect pSizeVar pOpacity pOpening pThickness pFill pClumps pLobeDepth pRough pWarp

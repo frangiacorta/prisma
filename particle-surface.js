@@ -168,12 +168,13 @@ bool surfaceHit(vec3 origin,vec3 direction,vec3 low,vec3 high,out vec3 hit){
  return false;
 }
 void cameraRay(vec2 ndc,out vec3 origin,out vec3 direction){
+ if(uVolumeDolly>0.){volumeCameraRay(ndc,uResolution,uVolumeCameraProjection,uVolumeDolly,origin,direction);return;}
  if(uStudioPerspective>.5){origin=vec3(ndc*uResolution/min(uResolution.x,uResolution.y)*1.7,uSurfaceMax.z+uSurfaceVoxel);direction=vec3(0.,0.,-1.);}
  else{origin=vec3(0.,0.,7.5);direction=normalize(vec3(ndc*vec2(uResolution.x/uResolution.y,1.)/2.6,-1.));}
 }
 bool primaryHit(vec2 ndc,out vec3 hit){
  vec3 origin,direction;cameraRay(ndc,origin,direction);
- if(uStudioPerspective>.5)return surfaceHit(origin,direction,uSurfaceMin,uSurfaceMax,hit);
+ if(uStudioPerspective>.5||uVolumeDolly>0.)return surfaceHit(origin,direction,uSurfaceMin,uSurfaceMax,hit);
  // project() has a constant-depth near segment above z5.5. Respect that exact
  // existing projection instead of dropping samples when the camera is inside.
  if(uSurfaceMax.z>5.5){
@@ -211,7 +212,7 @@ void main(){
   vec3 packed=fract(depth*vec3(1.,255.,65025.));packed-=packed.yzz*vec3(1./255.,1./255.,0.);
   color=vec4(packed,alpha);return;
  }
- gl_FragDepth=clamp(project(hit).z*.5+.5,0.,1.);
+ vec4 clip=project(hit);gl_FragDepth=clamp(clip.z/clip.w*.5+.5,0.,1.);
  if(uSurfacePass>.5){float a=1.-exp(-alpha);color=vec4(vec3(a),a);return;}
  vec3 e=vec3(uSurfaceVoxel*1.45,0.,0.);
  vec3 gradient=vec3(surfaceField(hit+e.xyy).a-surfaceField(hit-e.xyy).a,surfaceField(hit+e.yxy).a-surfaceField(hit-e.yxy).a,surfaceField(hit+e.yyx).a-surfaceField(hit-e.yyx).a);

@@ -1,5 +1,5 @@
-import {REFERENCE_ALIASES} from './reference-aliases.js?v=06c03fe6b716';
-import {PRESET_FAMILIES} from './preset-families.js?v=06c03fe6b716';
+import {REFERENCE_ALIASES} from './reference-aliases.js?v=e01a82909814';
+import {PRESET_FAMILIES} from './preset-families.js?v=e01a82909814';
 
 export const REFERENCE_FAMILIES=[
  ...PRESET_FAMILIES.map(([key,label])=>[key,key==='branches'?'Rami e fiori':label]),
@@ -11,6 +11,7 @@ export const REFERENCE_FAMILIES=[
 const reconstructions={
  volume:[
   ['primary-fear','Primary Fear','incrprl.dsgn · fumo poroso, materia granulare e lampi locali'],
+  ['primary-fear-traversata','Primary Fear · Dentro il fumo','Traversata di camera tra banchi di fumo e sorgenti luminose interne'],
   ['volume-denso','Volume denso di particelle','Volumi di particelle'],
   ['trama-nebulosa','Nube con connessioni','Nebulosa · connessioni tra particelle'],
   ['nube-luce','Nube con luce in orbita','Nebulosa · controluce'],

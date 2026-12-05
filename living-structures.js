@@ -1,5 +1,5 @@
-import {makeLivingTopology,setLivingRest,relaxLiving,preserveLivingVolume,separateLivingContacts,separateLivingFaces,separateLivingSurfaceEdges} from './living-topology.js?v=06c03fe6b716';
-import {excludeForcePositions,scenePointFields} from './particle-forces.js?v=06c03fe6b716';
+import {makeLivingTopology,setLivingRest,relaxLiving,preserveLivingVolume,separateLivingContacts,separateLivingFaces,separateLivingSurfaceEdges} from './living-topology.js?v=e01a82909814';
+import {excludeForcePositions,scenePointFields} from './particle-forces.js?v=e01a82909814';
 
 const controls=`uniform vec4 uLivingShape,uLivingFold;uniform float uLivingMode;
 uniform float uBundleAmount;uniform vec3 uLivingMotion,uSkinFit;uniform int uSkinSamples;`;
@@ -95,10 +95,10 @@ void main(){
  vec2 uv=uWeft>.5?vec2(row/float(uLivingSize.x*3),u):vec2(u,row/float((uLivingSize.y-1)*3));
  vec2 e=uWeft>.5?vec2(.002,0):vec2(0,.002);
  vec3 p=surface(uv),tangent=surfaceGeometry(uv+e)-surfaceGeometry(uv-e);
- vec4 clip=project(p);vec2 line=(project(p+tangent).xy-project(p-tangent).xy)*uResolution;
+ vec4 clip=project(p);vec2 line=(clipNdc(project(p+tangent))-clipNdc(project(p-tangent)))*uResolution;
  vec2 normal=vec2(-line.y,line.x)/max(.00001,length(line));
  float width=uLivingThread.y*uResolution.y/1080.;
- clip.xy+=normal*side*max(1.,width)/uResolution;clip.z-=.00015;
+ clip.xy+=normal*side*max(1.,width)*clip.w/uResolution;clip.z-=.00015;
  gl_Position=clip;vPosition=p;vNormal=surfaceNormal(uv);vTangent=tangent;vUV=uv;vSide=side;vAlpha=uLivingThread.z*min(1.,width);
 }`,`#version 300 es
 precision highp float;precision highp int;

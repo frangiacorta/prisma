@@ -1,13 +1,13 @@
-import {LivingStructures} from './living-structures.js?v=06c03fe6b716';
-import {veilFieldVertex,veilFieldFragment,readVeilField,VEIL_SOURCE_KEYS,extractVeilSource,makeSourceVeilMesh,updateSourceVeilMesh,sampleLivingVeilSource} from './veil-source.js?v=06c03fe6b716';
-import {makeVeilMesh,updateVeilMesh} from './veil-geometry.js?v=06c03fe6b716';
+import {LivingStructures} from './living-structures.js?v=e01a82909814';
+import {veilFieldVertex,veilFieldFragment,readVeilField,VEIL_SOURCE_KEYS,extractVeilSource,makeSourceVeilMesh,updateSourceVeilMesh,sampleLivingVeilSource} from './veil-source.js?v=e01a82909814';
+import {makeVeilMesh,updateVeilMesh} from './veil-geometry.js?v=e01a82909814';
 export class LayeredVeils{
  constructor(owner,common){this.common=common;this.owner=owner;const gl=this.gl=owner.gl;this.program=owner.program(`#version 300 es
 precision highp float;precision highp int;
 ${common}
 layout(location=0) in vec3 aPosition;layout(location=1) in vec3 aNormal;layout(location=2) in vec3 aUV;layout(location=3) in float aValid;
 out vec3 vPosition,vNormal,vUV;out float vValid;uniform float uVeilMorph;uniform float uVeilSourceKind;
-void main(){vValid=aValid;vPosition=dynamicsForward(aPosition);vec3 axis=abs(aNormal.y)<.9?vec3(0,1,0):vec3(1,0,0),u=normalize(cross(aNormal,axis)),v=cross(aNormal,u);vec3 warpedNormal=cross(dynamicsForward(aPosition+u*.002)-vPosition,dynamicsForward(aPosition+v*.002)-vPosition);vNormal=uDynAmount>0.&&length(warpedNormal)>.00000001?normalize(warpedNormal):aNormal;vUV=aUV;gl_Position=project(vPosition);vec2 original=vPosition.xy*min(uResolution.x,uResolution.y)/uResolution/1.7;if(uShadowPass<.5)gl_Position.xy=mix(original,gl_Position.xy,uVeilSourceKind>0.?1.:uVeilMorph);}`,`#version 300 es
+void main(){vValid=aValid;vPosition=dynamicsForward(aPosition);vec3 axis=abs(aNormal.y)<.9?vec3(0,1,0):vec3(1,0,0),u=normalize(cross(aNormal,axis)),v=cross(aNormal,u);vec3 warpedNormal=cross(dynamicsForward(aPosition+u*.002)-vPosition,dynamicsForward(aPosition+v*.002)-vPosition);vNormal=uDynAmount>0.&&length(warpedNormal)>.00000001?normalize(warpedNormal):aNormal;vUV=aUV;gl_Position=project(vPosition);vec2 original=vPosition.xy*min(uResolution.x,uResolution.y)/uResolution/1.7;if(uShadowPass<.5&&uVolumeDolly<=0.)gl_Position.xy=mix(original,gl_Position.xy,uVeilSourceKind>0.?1.:uVeilMorph);}`,`#version 300 es
 precision highp float;precision highp int;
 ${common}
 in vec3 vPosition,vNormal,vUV;in float vValid;out vec4 color;

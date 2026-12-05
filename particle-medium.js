@@ -1,10 +1,11 @@
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=06c03fe6b716';
-import {prismaPaletteGLSL} from './particle-shading.js?v=06c03fe6b716';
-import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=06c03fe6b716';
-import {hasMotionPoints} from './motion-keyframes.js?v=06c03fe6b716';
-import {grainDensityFieldGLSL} from './particle-surface.js?v=06c03fe6b716';
-import {cloudBody} from './body-layers.js?v=06c03fe6b716';
-import {LIGHT_RANGE_GLSL} from './surface-light.js?v=06c03fe6b716';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=e01a82909814';
+import {prismaPaletteGLSL} from './particle-shading.js?v=e01a82909814';
+import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=e01a82909814';
+import {hasMotionPoints} from './motion-keyframes.js?v=e01a82909814';
+import {grainDensityFieldGLSL} from './particle-surface.js?v=e01a82909814';
+import {cloudBody} from './body-layers.js?v=e01a82909814';
+import {LIGHT_RANGE_GLSL} from './surface-light.js?v=e01a82909814';
+import {volumeCameraGLSL} from './volume-camera.js?v=e01a82909814';
 
 const header=`#version 300 es
 precision highp float;
@@ -128,7 +129,15 @@ vec4 smokeDensity(vec3 p,vec3 bend,float sourceDistance,float occupancy){
  float foldDensity=billow*(.46*porous+(.35+1.15*porous)*filaments)
    +rim*(.23*porous+.49*filaments)*(.28+.72*bank)*openPores
    +frayed*(.15+.62*filaments)*porous;
- float density=(mass+foldDensity)*mix(1.,.52+1.18*smoothstep(-.63,.65,grain),grit);
+ // Suspended folds continue behind the eroded outer bank. Keep their broad
+ // channels open so a camera can pass from dense soot into illuminated air.
+ float interior=smoothstep(.04,.40,-displaced)*openPores;
+ float innerFold=exp(-abs(layer+.31*eddy+.19)/(.16+band*frequency));
+ float stratum=shear.y-.42*shear.x+.34*shear.z+1.10*eddy+.35*fray;
+ float signedLayer=sin(stratum*2.15+.41*layer)+.38*bendPhase;
+ float laminated=exp(-abs(signedLayer)/(.115+band*frequency*.38));
+ float suspension=interior*porous*bank*(.036+.22*innerFold+.79*laminated*(.24+.76*filaments));
+ float density=(mass+foldDensity+suspension)*mix(1.,.52+1.18*smoothstep(-.63,.65,grain),grit);
  density*=cloudFillSupport(displaced)*occupancy;
  float core=length(p)/max(.06,uFogCut.y);
  float hollow=1.-uFogCut.x*(1.-smoothstep(.12,1.,core));
@@ -282,22 +291,33 @@ uniform int uSteps,uLightCount;
 uniform vec2 uOutputSize;
 uniform vec3 uObjectPosition,uObjectTurn,uObjectScale;
 uniform vec4 uFogMaterial,uFogOptics,uSmokeMaterial;
-uniform vec4 uLights[8];uniform vec3 uLightColors[8];
+uniform vec4 uLights[8];uniform vec3 uLightColors[8];uniform float uLightSizes[8];
 ${LIGHT_RANGE_GLSL}
 uniform float uOrthographic,uSurface,uPerspectiveCloud,uFogWeb,uFogSourceDensity;
+uniform float uVolumeDolly;
+${volumeCameraGLSL}
 uniform vec4 uFogFlare;uniform vec2 uFogWave,uFogCoreLight;
 uniform vec3 uFogClosure;
 uniform vec4 uSmokeDomain;
-float grainCoverage(vec3 p,vec2 fold){
- // Band-limit the finest grains at the output resolution. The granular
- // texture lives in the same 3D domain as the material and survives a seek.
- vec3 v=(p-uSmokeDomain.xyz)*uSmokeDomain.w*(31.+15.*uSmokeMaterial.z);
- v=mat3(.8,.36,-.48,-.6,.48,-.64,0.,.8,.6)*v;
- // Stretched soot follows the two signed fields transported by the bake.
- // The third coordinate keeps it volumetric when viewed along a fold.
- vec3 crease=vec3(19.*fold.x+.14*v.x,12.*fold.y+.21*v.y,.64*v.z);
- v=mix(v,crease,uFogWeb*.84);
- return smoothstep(-.38,.46,snoise(v));
+uniform float uSmokeAngle;
+float grainCoverage(vec3 p,vec2 fold,float segment){
+ // Evaluate the fine material in true object coordinates, even inside one
+ // atlas voxel. The folded fields anchor the smaller eddies to their bank.
+ vec3 local=(p-uSmokeDomain.xyz)*uSmokeDomain.w;
+ local+=.042*uSmokeMaterial.w*vec3(sin(2.4*local.y+uSmokeAngle),
+     cos(2.7*local.z-uSmokeAngle),sin(2.1*local.x+uSmokeAngle));
+ float frequency=20.+12.*uSmokeMaterial.z;
+ vec3 v=mat3(.8,.36,-.48,-.6,.48,-.64,0.,.8,.6)*local*frequency;
+ vec3 crease=vec3(13.*fold.x+.21*v.x,7.*fold.y+.18*v.y,.50*v.z);
+ v=mix(v,crease,uFogWeb*.78);
+ float roll=snoise(v*vec3(.70,1.08,.56));
+ vec3 fine=2.74*v+vec3(.7,-.3,1.16)*roll;
+ // Average features smaller than the ray segment. Changing preview
+ // resolution must never slide the texture across the cloud.
+ float footprint=segment*uSmokeDomain.w*frequency;
+ float fineWeight=.39*(1.-smoothstep(.40,1.75,footprint));
+ float grain=(1.-fineWeight)*roll+fineWeight*snoise(fine);
+ return mix(smoothstep(-.40,.43,grain),.5,smoothstep(1.7,3.8,footprint));
 }
 vec4 tileField(vec3 p){
  vec3 outside=max(uFogMin-p,p-uFogMax);
@@ -366,7 +386,9 @@ float lightThrough(vec3 p,vec3 toLight,float emitterDistance,float smoke){
  float start=0.;
  for(int i=1;i<=8;i++){
   float u=float(i)/8.,end=distanceToEdge*u*(.48+.52*u);
-  mass+=tileField(p+toLight*(.5*(start+end))).r*(end-start);
+  vec4 bank=tileField(p+toLight*(.5*(start+end)));
+  float thinFold=bank.a*exp(-abs(2.*bank.g-1.)*10.);
+  mass+=(bank.r+.13*uFogWeb*thinFold)*(end-start);
   start=end;
  }
  float opticalDepth=mass*uFogOptics.y*uFogMaterial.x*(1.8+.9*uFogOptics.x);
@@ -378,20 +400,22 @@ float lightThrough(vec3 p,vec3 toLight,float emitterDistance,float smoke){
 }
 void main(){
  vec2 screen=uv*2.-1.;
- vec2 imagePlane=screen*uOutputSize/min(uOutputSize.x,uOutputSize.y)*1.7;
- vec3 worldOrigin=uOrthographic>.5?vec3(imagePlane,12.):vec3(0.,0.,7.5);
- vec3 worldRay=uOrthographic>.5?vec3(0.,0.,-1.):normalize(vec3(screen*vec2(uOutputSize.x/uOutputSize.y,1.)/2.6,-1.));
+ vec3 worldOrigin,worldRay;
+ volumeCameraRay(screen,uOutputSize,uOrthographic,uVolumeDolly,worldOrigin,worldRay);
  vec3 origin=toLocal(worldOrigin-uObjectPosition),ray=toLocal(worldRay);
  vec2 span=intersectBox(origin,ray);span.x=max(0.,span.x);
  if(span.y<=span.x){color=vec4(0.);return;}
  vec4 surface=uSurface>.5?texture(uSurfaceDepth,uv):vec4(0.);
  float nearSurface=16.-32.*dot(surface.rg,vec2(1.,1./255.));
+ if(uVolumeDolly>0.&&nearSurface>=worldOrigin.z-.002)surface.b=0.;
  vec3 toLights[8];
  for(int light=0;light<uLightCount;light++)toLights[light]=toLocal(uLights[light].xyz-uObjectPosition);
  float stride=(span.y-span.x)/float(uSteps),transmission=1.;
  // Offset the quadrature within each ray segment. The seed is fixed in
  // screen space, so it cannot flicker on stills or introduce a loop seam.
- float rayOffset=.5+(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)*.78*max(uSmokeMaterial.x,uSmokeMaterial.y);
+ float nearBank=smoothstep(.45,.90,uVolumeDolly);
+ float dither=mix(.78,.13,nearBank)*max(uSmokeMaterial.x,uSmokeMaterial.y);
+ float rayOffset=.5+(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)*dither;
  vec3 normalVoxel=max(vec3(.0001),.68*(uFogMax-uFogMin)/(uFogAtlas.x-1.));
  float localStep=length(ray)*stride;
  float smoke=smoothstep(0.,.55,max(uSmokeMaterial.x,max(uSmokeMaterial.y,uSmokeMaterial.w)));
@@ -402,7 +426,7 @@ void main(){
   vec3 p=origin+t*ray;
   vec3 density;
   vec2 fold=vec2(0.);
-  float coreEmission=0.,rimEmission=0.,rimHalo=0.,sheet=0.,grain=1.;
+  float coreEmission=0.,rimEmission=0.,rimHalo=0.,sheet=0.,grain=1.,stratum=0.;
   if(uFogWeb>.001){
    vec4 next=tileField(p+ray*stride*.5),average=(previous+next)*.5;
    fold=average.gb*2.-1.;
@@ -431,8 +455,21 @@ void main(){
   }else density=vec3(tileField(p).r,0.,0.);
   if(density.r<.001&&density.g<.001&&coreEmission+rimEmission+rimHalo<.001)continue;
   if(uSmokeMaterial.y>.001){
-   grain=grainCoverage(p,fold);
+   grain=grainCoverage(p,fold,localStep);
    density.r*=mix(1.,.38+1.43*grain,uSmokeMaterial.y);
+  }
+  // Resolve narrower folds within the bank represented by the bake. Vary
+  // both extinction and albedo, so details disappear with the incident light.
+  float layers=uFogWeb*uSmokeMaterial.x;
+  if(layers>0.){
+   vec3 q=(p-uSmokeDomain.xyz)*uSmokeDomain.w*(5.2*uSmokeMaterial.z);
+   float flow=fold.x*2.15+fold.y*.78;
+   float sheetCoord=dot(q,vec3(.57,-1.23,.33))+flow;
+   float folds=snoise(q*vec3(.52,.92,.41)+vec3(.48,-.31,.40)*flow);
+   float warped=sin(2.55*sheetCoord+2.55*folds+.32*(grain-.5))+.55*fold.y+.14*fold.x;
+   float width=.23+.07*folds+.40*min(.60,localStep*uSmokeDomain.w*5.2);
+   stratum=exp(-abs(warped)/width)*(.51+.49*smoothstep(-.55,.38,folds+.48*fold.y));
+   density.r*=mix(1.,.54+1.84*stratum,layers);
   }
   vec3 world=worldOrigin+worldRay*t;
   float visible=1.-surface.b*smoothstep(.004,.04,nearSurface-world.z);
@@ -445,8 +482,15 @@ void main(){
    vec3 offset=uLights[light].xyz-world;
    float window=lightWindow(light,offset);
    if(window<=0.||uLights[light].w<=0.)continue;
-   float distanceSquared=max(.16,dot(offset,offset)),phase=dot(worldRay,offset)*inversesqrt(distanceSquared);
+   float actualDistanceSquared=dot(offset,offset),distanceSquared=max(.16,actualDistanceSquared);
+   float phase=dot(worldRay,offset)*inversesqrt(distanceSquared);
    float g=uFogOptics.z;
+   // Average the incident direction over the emitter's angular extent.
+   // As it surrounds a sample, even forward-scattering soot receives light
+   // from many directions. A broad source gives a softer, lower peak.
+   float emitterRadius=.16+.72*uLightSizes[light],radiusSquared=emitterRadius*emitterRadius;
+   phase=mix(phase,dot(worldRay,offset)*inversesqrt(max(.000001,actualDistanceSquared)),smoke);
+   g*=mix(1.,sqrt(actualDistanceSquared/(actualDistanceSquared+radiusSquared)),smoke);
    float scatter=(1.-g*g)/pow(max(.15,1.+g*g-2.*g*phase),1.5);
    vec3 localOffset=toLights[light]-p;
    vec3 lightDir=normalize(localOffset+vec3(1e-7));
@@ -461,7 +505,8 @@ void main(){
    float rim=grazing*grazing*sqrt(wrap);
    float gasResponse=mix(.72,.12+1.74*wrap+(1.70+1.1*smoothstep(-.25,.85,phase))*rim,boundary.w);
    surfaceResponse=mix(surfaceResponse,gasResponse,smoke);
-   irradiance+=uLightColors[light]*uLights[light].w*window/(.85+distanceSquared)*lightThrough(p,lightDir,emitterDistance,smoke)*mix(1.,scatter,.68)*surfaceResponse*1.9;
+   float falloff=mix(1./(.85+distanceSquared),.64/(actualDistanceSquared+radiusSquared),smoke);
+   irradiance+=uLightColors[light]*uLights[light].w*window*falloff*lightThrough(p,lightDir,emitterDistance,smoke)*mix(1.,scatter,.68)*surfaceResponse*1.9;
   }
   float depth=density.r*localStep*uFogMaterial.x;
   vec3 tint=exp(-uFogOptics.x*depth*(1.-pigment));
@@ -474,7 +519,7 @@ void main(){
   // material coordinate and band-limited grains also vary its reflected
   // radiance in optically thick regions where alpha alone would saturate.
   float veil=mix(1.,.24+2.38*pow(sheet,1.15),uFogWeb);
-  float ash=veil*mix(1.,.30+1.48*grain,uSmokeMaterial.y);
+  float ash=veil*mix(1.,.30+1.48*grain,uSmokeMaterial.y)*mix(1.,.79+.96*stratum,layers);
   tint=mix(tint,vec3(ash/(1.+absorption)),smoke);
   float heat=1.-exp(-density.b*3.8);
   vec3 hotPigment=mix(vec3(1.),normalize(pigment+vec3(.1)),.28);
@@ -557,12 +602,13 @@ export class ParticleMedium{
   const p=this.march;o.bind(this.image);g.useProgram(p.program);common(p);
   o.u(p,'uSmokeMaterial',...smoke);
   const materialCenter=grainField?low.map((v,i)=>(v+high[i])*.5):[0,0,0];
-  const grainFreqLimit=Math.min(1,Math.min(width,height)/(130*(s.pVolumeScale??1)));
-  o.u(p,'uSmokeDomain',...materialCenter,grainFreqLimit*(grainField?2/Math.max(.0001,...high.map((v,i)=>v-low[i])):1));
+  o.u(p,'uSmokeDomain',...materialCenter,grainField?2/Math.max(.0001,...high.map((v,i)=>v-low[i])):1);
+  o.u(p,'uSmokeAngle',smokeAngle);
   o.colorUniforms(p,s);
   o.tex(p,'uDensity',this.density.texture,0);o.tex(p,'uSurfaceDepth',layer?.depth||o.seedTexture,1);
   o.u(p,'uSurface',+!!layer?.depth);o.u(p,'uOrthographic',+(!!field||!!layer?.attachment||!!layer?.ortho));o.u(p,'uPerspectiveCloud',+!field);
   o.u(p,'uFogWeb',web);
+  o.u(p,'uVolumeDolly',s.pVolumeDolly||0);
   o.u(p,'uFogSourceDensity',s.pVolumeDensity??1);
   const rhythm=angle*Math.max(1,Math.round(s.pPulse||1))-1.7+Math.sin(angle-.5)*(s.pSpeedSpread||0)*2.3;
   const localPhase=rhythm-Math.sin(rhythm)*(.21+.65*(s.pRhythm||0));

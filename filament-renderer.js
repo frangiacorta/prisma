@@ -1,15 +1,16 @@
-import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=06c03fe6b716';
-import {linearRgb as rgb} from './material-color.js?v=06c03fe6b716';
-import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=06c03fe6b716';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=06c03fe6b716';
-import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=06c03fe6b716';
-import {BASE_FORM_GLSL} from './base-forms.js?v=06c03fe6b716';
-import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=06c03fe6b716';
-import {FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=06c03fe6b716';
-import {FILAMENT_DEFAULTS} from './filament-model.js?v=06c03fe6b716';
-import {materialCavity} from './particle-shading.js?v=06c03fe6b716';
-import {focusSlope} from './finishing.js?v=06c03fe6b716';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=06c03fe6b716';
+import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=e01a82909814';
+import {linearRgb as rgb} from './material-color.js?v=e01a82909814';
+import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=e01a82909814';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=e01a82909814';
+import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=e01a82909814';
+import {BASE_FORM_GLSL} from './base-forms.js?v=e01a82909814';
+import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=e01a82909814';
+import {FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=e01a82909814';
+import {FILAMENT_DEFAULTS} from './filament-model.js?v=e01a82909814';
+import {materialCavity} from './particle-shading.js?v=e01a82909814';
+import {focusSlope} from './finishing.js?v=e01a82909814';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=e01a82909814';
+import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=e01a82909814';
 
 // Instanced tapered strands attached to the existing implicit surface. Geometry,
 // depth, shadows and colour share the same pass for preview and export.
@@ -18,12 +19,14 @@ const QUAD=HEADER+`void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_
 const SPACE=`
 uniform vec4 uFrame,uAxes,uAngles,uCameraSize;
 uniform vec3 uCameraX,uCameraY,uCameraZ;
-uniform float uLens;
+uniform float uLens,uVolumeDolly;
+${volumeCameraGLSL}
 mat2 turn(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}
 vec3 toLocal(vec3 p){p.xy-=uFrame.yz;p/=uFrame.x;p.xy=turn(uAngles.z)*p.xy;p.xz=turn(uAngles.y)*p.xz;p.yz=turn(uAngles.x)*p.yz;return p/uAxes.xyz;}
 vec3 toWorld(vec3 p){p*=uAxes.xyz;p.yz=turn(-uAngles.x)*p.yz;p.xz=turn(-uAngles.y)*p.xz;p.xy=turn(-uAngles.z)*p.xy;p*=uFrame.x;p.xy+=uFrame.yz;return p;}
 vec3 normalWorld(vec3 n){n/=uAxes.xyz;n.yz=turn(-uAngles.x)*n.yz;n.xz=turn(-uAngles.y)*n.xz;n.xy=turn(-uAngles.z)*n.xy;return normalize(n);}
-vec4 project(vec3 p){vec2 xy=vec2(dot(p,uCameraX),dot(p,uCameraY));
+vec4 project(vec3 p){if(uVolumeDolly>0.)return volumeCameraProject(p,uCameraSize.zw,1.,uVolumeDolly);
+ vec2 xy=vec2(dot(p,uCameraX),dot(p,uCameraY));
  // Invert the radial camera mapping used by the solid ray tracer.
  if(abs(uLens)>.00001){vec2 target=xy;float r=length(target),x=r;for(int i=0;i<8;i++)x=max(0.,x-(x*(1.+uLens*x*x*.18)-r)/max(.1,1.+uLens*x*x*.54));xy*=x/max(.00001,r);}
  return vec4(xy/uCameraSize.xy,-dot(p,uCameraZ)/12.,1.);}
@@ -81,6 +84,7 @@ uniform sampler2D uScene;uniform float uShadowPass,uBound,uCore,uDepthOnly;
 out vec4 color;
 void main(){vec2 uv=(gl_FragCoord.xy/uCameraSize.zw*2.-1.)*uCameraSize.xy;uv*=1.+uLens*dot(uv,uv)*.18;
  vec3 origin=uCameraX*uv.x+uCameraY*uv.y+uCameraZ*10.,direction=-uCameraZ;
+ if(uVolumeDolly>0.)volumeCameraRay(uv/uCameraSize.xy,uCameraSize.zw,1.,uVolumeDolly,origin,direction);
 #if FILAMENT_ELLIPSOID
  vec3 o=toLocal(origin),d=toLocal(origin+direction)-o;
  float a=dot(d,d),b=dot(o,d),disc=b*b-a*(dot(o,o)-1.);
@@ -89,7 +93,8 @@ void main(){vec2 uv=(gl_FragCoord.xy/uCameraSize.zw*2.-1.)*uCameraSize.xy;uv*=1.
  vec3 center=vec3(uFrame.yz,0.),oc=origin-center;float b=dot(oc,direction),disc=b*b-dot(oc,oc)+uBound*uBound,t=max(0.,-b-sqrt(max(0.,disc)));bool hit=false;
  for(int i=0;i<220;i++){if(uCore<=0.||disc<0.||t> -b+sqrt(disc))break;float d=worldField(origin+direction*t);if(d<.001){hit=true;break;}t+=clamp(d*.9,.0008,.2);if(t>20.)break;}
 #endif
- gl_FragDepth=hit&&(uCore>=.999||uDepthOnly>.5||uShadowPass>.5)?clamp(.5-dot(origin+direction*t,uCameraZ)/24.,0.,1.):1.;
+ vec4 clip=project(origin+direction*t);
+ gl_FragDepth=hit&&(uCore>=.999||uDepthOnly>.5||uShadowPass>.5)?clamp(.5+.5*clip.z/clip.w,0.,1.):1.;
  color=uShadowPass>.5?vec4(0.):texture(uScene,gl_FragCoord.xy/uCameraSize.zw);}
 `;
 // Each row is a strand. The textures keep the original position and tangent
@@ -414,7 +419,7 @@ export class FilamentPass{
  if(w*h<=4194304&&floatSamples.includes(samples)&&samples>1){this.oitMs={fbo:g.createFramebuffer(),buffers:[]};g.bindFramebuffer(g.FRAMEBUFFER,this.oitMs.fbo);for(const [format,attachment]of [[g.RGBA16F,g.COLOR_ATTACHMENT0],[g.RGBA16F,g.COLOR_ATTACHMENT1]]){const buffer=g.createRenderbuffer();this.oitMs.buffers.push(buffer);g.bindRenderbuffer(g.RENDERBUFFER,buffer);g.renderbufferStorageMultisample(g.RENDERBUFFER,samples,format,w,h);g.framebufferRenderbuffer(g.FRAMEBUFFER,attachment,g.RENDERBUFFER,buffer);}g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,this.depth);g.drawBuffers([g.COLOR_ATTACHMENT0,g.COLOR_ATTACHMENT1]);if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)throw Error('Antialias trasparenza incompleto');}
  g.bindFramebuffer(g.FRAMEBUFFER,null);}
  field(p,s,solid){if(this.ellipsoid)return;this.tex(p,'uField',solid.fieldTexture,3);this.u(p,'uAtlas',...solid.fieldAtlas);this.u(p,'uFieldMin',...solid.fieldMin);this.u(p,'uFieldMax',...solid.fieldMax);this.u(p,'uFieldWarp',...(solid.fieldWarp||[0,0]));this.u(p,'uPrimitive',+solid.cachedBasePrimitive);this.u(p,'uFloat',+solid.fieldHalfFloat);this.u(p,'uDeferred',+solid.deferredStructure);this.u(p,'uBaseForm',s.baseForm||0);}
- common(p,s,camera,w,h){const g=this.gl;g.useProgram(p.program);this.u(p,'uFrame',s.scale,s.positionX,s.positionY,0);this.u(p,'uAxes',s.stretchX,s.stretchY,Math.max(.06,s.volume*s.stretchZ),0);this.u(p,'uAngles',s.rotateX*Math.PI/180,s.rotateY*Math.PI/180,s.rotateZ*Math.PI/180,0);this.u(p,'uCameraX',...camera.x);this.u(p,'uCameraY',...camera.y);this.u(p,'uCameraZ',...camera.z);this.u(p,'uCameraSize',camera.ex,camera.ey,w,h);this.u(p,'uLens',camera.shadow?0:s.lensDistortion||0);this.u(p,'uShadowPass',+!!camera.shadow);this.u(p,'uSeed',(s.seed%997)*.013);this.u(p,'uHairScatter',s.filScatter);this.locations=p.locations;this.program=p.program;if(!this.ellipsoid)uploadSolidForces(this,s);}
+ common(p,s,camera,w,h){const g=this.gl;g.useProgram(p.program);this.u(p,'uFrame',s.scale,s.positionX,s.positionY,0);this.u(p,'uAxes',s.stretchX,s.stretchY,Math.max(.06,s.volume*s.stretchZ),0);this.u(p,'uAngles',s.rotateX*Math.PI/180,s.rotateY*Math.PI/180,s.rotateZ*Math.PI/180,0);this.u(p,'uCameraX',...camera.x);this.u(p,'uCameraY',...camera.y);this.u(p,'uCameraZ',...camera.z);this.u(p,'uCameraSize',camera.ex,camera.ey,w,h);this.u(p,'uLens',camera.shadow?0:s.lensDistortion||0);this.u(p,'uVolumeDolly',camera.shadow?0:activeVolumeTravel(s));this.u(p,'uShadowPass',+!!camera.shadow);this.u(p,'uSeed',(s.seed%997)*.013);this.u(p,'uHairScatter',s.filScatter);this.locations=p.locations;this.program=p.program;if(!this.ellipsoid)uploadSolidForces(this,s);}
  tubeBlend(s,camera,h){
   const physical=this.previewGeometry?0:Math.max(0,Math.min(1,(s.filWidth-.006)/.006));
   const projected=camera.shadow&&!this.previewGeometry?0:Math.max(0,Math.min(1,(s.filWidth*.5*s.scale*h/(2*camera.ey)-.6)/.8));

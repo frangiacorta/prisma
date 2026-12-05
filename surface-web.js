@@ -1,12 +1,12 @@
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=06c03fe6b716';
-import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=06c03fe6b716';
-import {surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsMayAppear} from './surface-web-model.js?v=06c03fe6b716';
-import {grainSizingGLSL} from './particle-field.js?v=06c03fe6b716';
-import {BotanicalPass} from './botanical-renderer.js?v=06c03fe6b716';
-import {botanicalActive} from './botanical-model.js?v=06c03fe6b716';
-import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=06c03fe6b716';
-import {AnchoredFilaments} from './anchored-filaments.js?v=06c03fe6b716';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace,botanicalRootCount} from './botanical-space.js?v=06c03fe6b716';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=e01a82909814';
+import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=e01a82909814';
+import {surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsMayAppear} from './surface-web-model.js?v=e01a82909814';
+import {grainSizingGLSL} from './particle-field.js?v=e01a82909814';
+import {BotanicalPass} from './botanical-renderer.js?v=e01a82909814';
+import {botanicalActive} from './botanical-model.js?v=e01a82909814';
+import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=e01a82909814';
+import {AnchoredFilaments} from './anchored-filaments.js?v=e01a82909814';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace,botanicalRootCount} from './botanical-space.js?v=e01a82909814';
 
 // Three fibres meet on one actual surface patch. Sampling the same stable
 // anchor IDs for membranes, stalks and fruit keeps the junctions sewn in motion.
@@ -30,7 +30,7 @@ void main(){
  }
  float radius=0.;
  if(uCloudFilamentAnchors&&valid){
-  float projection=abs(project(p+vec3(0,1,0)).y-project(p).y);
+  float projection=mix(2.6/max(2.,7.5-p.z),min(uResolution.x,uResolution.y)/(1.7*uResolution.y),uStudioPerspective);
   radius=grainDiameter(aSeed,gl_VertexID)/(1080.*max(.0001,projection));
  }
  point=vec4(p,valid?1.+radius:0.);pigment=vec4(particleColor(aSeed,p),aSeed.w);
@@ -118,7 +118,7 @@ Anchor sampleAnchor(float index,mat3 axes){
    +crosswise*.11*uBend.x+rear*.20*(axes[0]*uRear.x+axes[1]*uRear.y));
  return a;
 }
-vec4 webProject(vec3 p){vec4 clip=project(p);if(uVeilCamera>=0.)clip.xy=mix(p.xy*min(uResolution.x,uResolution.y)/uResolution/1.7,clip.xy,uVeilCamera);return clip;}
+vec4 webProject(vec3 p){vec4 clip=project(p);if(uVeilCamera>=0.&&uVolumeDolly<=0.)clip.xy=mix(p.xy*min(uResolution.x,uResolution.y)/uResolution/1.7,clip.xy,uVeilCamera);return clip;}
 void main(){
  float presence=aIds.w<0.?1.:clamp(3.*(uBranching-aIds.w),0.,1.);
  if(presence<=0.){gl_Position=vec4(2.,2.,2.,1.);return;}
@@ -133,7 +133,7 @@ void main(){
   float r=a.radius*(1.+extent);vec2 uv=aCoord.xy*(1.+extent);
   vBall=uv.x*lateral+uv.y*axis;
   vPosition=a.tip;vPosition.xy+=a.radius*(uv.x*lateral*spread.x+uv.y*axis*spread.y);
-  float px=abs(webProject(a.tip+vec3(r,0,0)).x-webProject(a.tip).x)*uResolution.x*.5;
+  float px=abs(clipNdc(webProject(a.tip+vec3(r,0,0))).x-clipNdc(webProject(a.tip)).x)*uResolution.x*.5;
   vPixel=1./max(.5,px);vCoverage=uNet.y;gl_Position=webProject(vPosition);return;
  }
  float t=aCoord.x;
@@ -153,11 +153,11 @@ void main(){
    tangent+=a.side*len*3.*(q*(1.-3.*t)*uBend.z+t*(3.*t-2.)*uBend.w);
   }
   if(t>0.&&t<1.)vPosition=outsideSupport(vPosition);
-  vec4 clip=webProject(vPosition);vec2 screen=(webProject(vPosition+tangent*.01).xy-clip.xy)*uResolution;
+  vec4 clip=webProject(vPosition);vec2 screen=(clipNdc(webProject(vPosition+tangent*.01))-clipNdc(clip))*uResolution;
   vec2 normal=normalize(vec2(-screen.y,screen.x)+vec2(.000001));
-  float width=uNet.w*scale*(stalk?.45:.10)*(.35+1.75*uYarn.y)*abs(webProject(vPosition+vec3(1,0,0)).x-clip.x)*uResolution.x;
+  float width=uNet.w*scale*(stalk?.45:.10)*(.35+1.75*uYarn.y)*abs(clipNdc(webProject(vPosition+vec3(1,0,0))).x-clipNdc(clip).x)*uResolution.x;
   if(!stalk)width*=1.-.78*uBranch.x;
-  clip.xy+=normal*aCoord.y*max(1.15,width)/uResolution;
+  clip.xy+=normal*aCoord.y*max(1.15,width)*clip.w/uResolution;
   vBall.y=aCoord.y;vPixel=max(1.,width);vNormal=outward;vBary=tangent;
   vDye=mix(a.dye,stalk?a.dye:b.dye,t);vCoverage=presence*(stalk?a.growth*uNet.y:uNet.x*(1.-.82*uBranch.x))*min(1.,width);gl_Position=clip;return;
  }

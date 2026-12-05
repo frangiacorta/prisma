@@ -1,7 +1,7 @@
 // Deposit animated points into depth slices, then integrate extinction
 // from front to back. Density differences provide a local lighting normal.
-import {livingAttachmentGLSL} from './living-composition.js?v=06c03fe6b716';
-import {materialCavity} from './particle-shading.js?v=06c03fe6b716';
+import {livingAttachmentGLSL} from './living-composition.js?v=e01a82909814';
+import {materialCavity} from './particle-shading.js?v=e01a82909814';
 
 export const volumeResolveGLSL=`
 uniform highp sampler2D uViewDensity;
@@ -52,8 +52,12 @@ void main(){
  int secondary=gl_VertexID%2,i=int(floor(layer))+secondary;
  vec2 tile=vec2(i%4,i/4);vOrigin=tile*uTileSize;
  gl_Position=vec4(((clip.xy/clip.w*.5+.5)+tile)/vec2(4.,3.)*2.-1.,0.,1.);
- if(p.z< -100.||max(abs(clip.x),abs(clip.y))>1.2)gl_Position=vec4(2.,2.,0.,1.);
+ if(p.z< -100.||(uVolumeDolly>0.&&(clip.w<=0.||abs(clip.z)>clip.w))||max(abs(clip.x),abs(clip.y))>1.2*clip.w)gl_Position=vec4(2.,2.,2.,1.);
  gl_PointSize=uDeposit.x*mix(.76,1.3,seed.y);
+ if(uVolumeDolly>0.){
+  float rest=mix(2.6/max(2.,7.5-p.z),min(uResolution.x,uResolution.y)/(uResolution.y*1.7),uStudioPerspective);
+  gl_PointSize*=volumeCameraNdcScale(p,uResolution,uVolumeCameraProjection,uVolumeDolly).y/rest;
+ }
  vMass=uDeposit.y*(secondary==0?1.-fract(layer):fract(layer));
  vec3 base=particleColor(seed,p);
  vec3 irradiance=vec3(.15)+uEnvironment.z*.45;

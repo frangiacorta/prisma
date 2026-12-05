@@ -1,8 +1,8 @@
-import {DYNAMICS_GLSL} from './dynamics.js?v=06c03fe6b716';
-import {livingOcclusionGLSL,livingAttachmentGLSL} from './living-composition.js?v=06c03fe6b716';
-import {buildLinks3D,makeLinkBuffers} from './vendor/particle-hero/links-3d.js?v=06c03fe6b716';
-import {guideGLSL} from './particle-path-field.js?v=06c03fe6b716';
-import {forceBarrierGLSL} from './particle-forces.js?v=06c03fe6b716';
+import {DYNAMICS_GLSL} from './dynamics.js?v=e01a82909814';
+import {livingOcclusionGLSL,livingAttachmentGLSL} from './living-composition.js?v=e01a82909814';
+import {buildLinks3D,makeLinkBuffers} from './vendor/particle-hero/links-3d.js?v=e01a82909814';
+import {guideGLSL} from './particle-path-field.js?v=e01a82909814';
+import {forceBarrierGLSL} from './particle-forces.js?v=e01a82909814';
 
 // Stable topology in the nucleus rest configuration. Movement, fields and
 // materials are evaluated by the same GLSL as the visible particles each frame.
@@ -70,10 +70,10 @@ void main(){
   }
  }
  p=dynamicsContact(sceneBarriers(p,ra,uPhase));vPosition=p;vForceSeed=ra;
- vec4 clip=project(p);vec2 line=(project(p+tangent*.01).xy-project(p-tangent*.01).xy)*uResolution;
+ vec4 clip=project(p);vec2 line=(clipNdc(project(p+tangent*.01))-clipNdc(project(p-tangent*.01)))*uResolution;
  vec2 normal=vec2(-line.y,line.x)/max(.00001,length(line));
  float width=uLinks.y*uResolution.y/1080.;
- clip.xy+=normal*side*max(1.,width)/uResolution;gl_Position=clip;vSide=side;
+ clip.xy+=normal*side*max(1.,width)*clip.w/uResolution;gl_Position=clip;vSide=side;
  vec3 base=mix(particleColor(ra,a),particleColor(rb,b),t);
  vColor=shadeFibre(base,p,normalize(p-uShadeOrigin+vec3(.00001)),tangent)*mix(cellLightFactor(ra),cellLightFactor(rb),t);
  float tension=1.-smoothstep(uLinks.w*.7,uLinks.w,len/reference);

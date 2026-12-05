@@ -18,7 +18,7 @@ layout(location=1) out vec4 implicitThroughColor;
 void main(){
  vec2 originalUV=(gl_FragCoord.xy+uSampling.xy-.5*uResolution)/min(uResolution.x,uResolution.y)*3.4;
  vec2 uv=originalUV*(1.+uPhoto2.w*dot(originalUV,originalUV)*.18);
- vec3 origin=vec3(uv,4.8),direction=vec3(0.,0.,-1.);
+ vec3 origin,direction;solidCameraRay(uv,origin,direction);
  ivec2 pixel=ivec2(gl_FragCoord.xy);vec4 first=implicitLayer(0,pixel);
  vec4 color=uImplicitContinue>.5?texelFetch(uImplicitColor,pixel,0):vec4(0.,0.,0.,first.w);
  vec4 through=uImplicitContinue>.5?texelFetch(uImplicitThrough,pixel,0):vec4(1.,1.,1.,first.w>=0.?1.:0.);
@@ -61,7 +61,7 @@ uniform float uStudioOpacity;
 void main(){
  vec2 originalUV=(gl_FragCoord.xy+uSampling.xy-.5*uResolution)/min(uResolution.x,uResolution.y)*3.4;
  vec2 uv=originalUV*(1.+uPhoto2.w*dot(originalUV,originalUV)*.18);
- vec3 origin=vec3(uv,4.8),direction=vec3(0.,0.,-1.);
+ vec3 origin,direction;solidCameraRay(uv,origin,direction);
  ivec2 pixel=ivec2(gl_FragCoord.xy);vec4 accumulated=texelFetch(uImplicitColor,pixel,0),through=texelFetch(uImplicitThrough,pixel,0);
  bool hit=through.a>.5,scattered=false;
  float bodyPile=uFiberPile.z<.5?uFiberPile.x:0.;
