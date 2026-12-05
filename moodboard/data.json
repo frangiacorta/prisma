@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-03",
+  "updated": "2026-12-05",
   "items": [
     {
       "id": "s01-01",
@@ -2250,8 +2250,8 @@
         "cloud"
       ],
       "familyBasis": "Proposta editoriale basata sulle descrizioni; modificabile con il feedback.",
-      "result": "",
-      "where": "",
+      "result": "primary-fear",
+      "where": "Materiale → Fumo e volume · Luci → Posizione, portata e animazione dell’intensità",
       "platform": "",
       "next": "",
       "keep": "",
@@ -2294,7 +2294,33 @@
         "points"
       ],
       "category": "form",
-      "addedOn": "2026-10-10"
+      "addedOn": "2026-10-10",
+      "compareNote": "Confronta il bordo grigio nella pausa a 1,7 s, le sacche rosse a 3,3 s e il picco arancio a 6,25 s. Nella reference i filamenti esterni sono più aperti e la luce arancione si espande di più.",
+      "comparisonOutcome": "parziale",
+      "comparisonDate": "2026-12-05",
+      "resultPreset": "previews/primary-fear.prisma.json",
+      "resultImage": "../previews/primary-fear.webp",
+      "resultVideo": "../previews/primary-fear.mp4",
+      "resultUrl": "../?preset=previews/primary-fear.prisma.json",
+      "resultDuration": 8.86,
+      "resultVersion": "136",
+      "comparisonDetail": "../previews/primary-fear-sorgenti.webp",
+      "comparisonDetailLabel": "Vedi il passaggio da superficie a fumo su cubo e anello",
+      "comparisonDetails": [
+        {
+          "src": "../previews/primary-fear-passaggi.webp",
+          "label": "Dalla sfera ai lampi in quattro passaggi"
+        },
+        {
+          "src": "../previews/primary-fear-sorgenti.webp",
+          "label": "Lo stesso materiale su cubo e anello"
+        }
+      ],
+      "procedure": {
+        "name": "Materia granulare illuminata dall’interno",
+        "verification": "code-reviewed",
+        "description": "Parti da una forma e apri Materiale → Fumo e volume. Scegli Corpo come sorgente e alza Continuità del volume per trasformare la sagoma. Per partire da una nube scegli Granelli. Regola Porosità per aprire i vuoti, Granulosità della materia per la trama fine e Moto interno del fumo per le volute. Lascia una luce neutra sul bordo. In Luci aggiungi sorgenti rosse e una arancio a profondità diverse, limita la loro portata e disegna le accensioni sulla curva di intensità di ciascuna."
+      }
     },
     {
       "id": "s03-03",
@@ -14392,7 +14418,7 @@
       ],
       "familyBasis": "Proposta editoriale basata sulle descrizioni; modificabile con il feedback.",
       "result": "",
-      "where": "Forma → Strati · Materiale → Volume dei granelli",
+      "where": "Forma → Strati · Materiale → Fumo e volume",
       "platform": "",
       "next": "Verificare la qualità e le prestazioni su un telefono reale, soprattutto nelle nubi più fitte.",
       "keep": "",
@@ -16851,7 +16877,7 @@
       ],
       "familyBasis": "Proposta editoriale basata sulle descrizioni; modificabile con il feedback.",
       "result": "",
-      "where": "Movimento → Animazioni · Materiale → Volume dei granelli",
+      "where": "Movimento → Animazioni · Materiale → Fumo e volume",
       "platform": "",
       "next": "Avvicinare la ramificazione delle scie e la posizione dei picchi di luce durante le aperture.",
       "keep": "",

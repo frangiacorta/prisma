@@ -1,6 +1,6 @@
-import {BASE_FORMS} from './base-forms.js?v=33f427fd8a71';
-import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=33f427fd8a71';
-import {sliderTransfer} from './parameter-scales.js?v=33f427fd8a71';
+import {BASE_FORMS} from './base-forms.js?v=4eefd8a478b2';
+import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=4eefd8a478b2';
+import {sliderTransfer} from './parameter-scales.js?v=4eefd8a478b2';
 
 // Renderer units and display units are deliberately separate. For example a
 // point radius lives in scene coordinates, while a sprite diameter is measured
@@ -19,7 +19,7 @@ register('percent','%',100,`
  veilAmount pVeilMorph pVeilMemory pVeilSpread pVeilCrease pVeilAsymmetry pVeilOpacity
  pVeilEdge pVeilCoreDark pVeilLayerColor pVeilRhythm pCloudHalo pCellAmount pCellVariation
  pCellRelief pSelfShadow pVolumeShadow pShadow pLivingBlend pSurfaceBind pLivingOcclusion
- pVolumeContinuity pVolumeTurbulence pVolumeFilaments pBundleAmount pSelfContact pVolumeHold
+ pVolumeContinuity pVolumeTurbulence pVolumeFilaments pVolumePorosity pVolumeGrain pVolumeSmoke pBundleAmount pSelfContact pVolumeHold
  pFray pThreadOpacity pWeft pElastic pBend pSkin pSkinOpening pPores pSkinFollow pLinkSurface pLinks
  pFilm pFilmVariation pFiberSheen pFiberSpread pLife pSignal pTrailFork pTrailPulseWidth pPropagation
  pNeural pConnect pSizeVar pOpacity pOpening pThickness pFill pClumps pLobeDepth pRough pWarp
@@ -72,13 +72,13 @@ register('multiplier','×',1,`stretchX stretchY stretchZ speed scale saturation 
  dynObstacleAspect structWeavePitch structWeaveFinesse structWeaveReach structWeaveCupSize structWeaveSpread
  botPetalWidth filBranchLength filBaseHeight audio.gain audio.onsetSensitivity body.gainX body.gainY
  body.moveAmount body.turnAmount body.sizeAmount audio.mix environmentPower`);
-register('multiplier','×',1,[...BOTANICAL_SCALE_KEYS].join(' '));
+register('multiplier','×',1,[...BOTANICAL_SCALE_KEYS,'pVolumeDensity','pVolumeScale'].join(' '));
 register('distance','u',1,`positionX positionY hole holeX holeY cut cutX cutY rimRound wallThickness sssRadius
  stemRadius petalLength petalWidth filLength filWidth loopRadius loopTube structThickness cellCore
  cellSize cellSpineLength cellSpineWidth cellJoin petalContactGap fractalDetail focusDepth
  pSkinThickness pSkinOffset pLinkMinReach pLinkReach pCellSize pRadius pVeilSpacing
  pSelfShadowBias pOpticalExtent pShadowHeight dynExtent dynFloorY dynObstacleX dynObstacleY dynObstacleZ dynObstacleSize dynMargin
- light.x light.y light.z light.size light.length field.x field.y field.z field.radius
+ light.x light.y light.z light.size light.length light.range field.x field.y field.z field.radius
  path.z path.radius path.orbitRadius body.z body.radius`);
 register('pixels','px',1,`pSize pThreadWidth pTrailWidth pLinkWidth finishRgbR finishRgbG finishRgbB
  finishCellX finishCellY finishGlitchAmount finishGlitchBand finishGlitchSplit finishGlitchWidth
@@ -136,6 +136,7 @@ register('native','',1,`pVeilStyle pVeilTwist pVeilFeather pVeilCoreRadius pVeil
 const sequence=names=>names.map((label,value)=>({value,label}));
 const yesNo=sequence(['Spento','Acceso']);
 const choices={
+ pVolumeSource:sequence(['Scena attuale','Corpo','Granelli']),
  baseForm:sequence(BASE_FORMS),pSprite:sequence(['Granello','Disco','Anello','Scintilla']),
  pLiving:sequence(['Spenta','Fibre','Tessuto','Membrana','Veli']),
  pVeilSourceKind:sequence(['Superficie','Fibre','Tessuto','Membrana','Granelli']),

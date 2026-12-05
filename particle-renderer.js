@@ -1,31 +1,31 @@
-import {bindDynamics,DYNAMICS_GLSL} from './dynamics.js?v=33f427fd8a71';
-import {linearRgb} from './material-color.js?v=33f427fd8a71';
-import {ParticleShadow,shadowProgram} from './particle-shadow.js?v=33f427fd8a71';
-import {ParticleVolume,particleVolumeAmount,volumeResolveGLSL} from './particle-volume.js?v=33f427fd8a71';
-import {ParticleMedium,mediumAmount} from './particle-medium.js?v=33f427fd8a71';
-import {knotTurns} from './structure-model.js?v=33f427fd8a71';
-import {nacreStrength,CELLULAR_DEFAULTS} from './cellular-form.js?v=33f427fd8a71';
-import {ParticleOptics,usesCloudAbsorption} from './particle-optics.js?v=33f427fd8a71';
-import {shadowLight} from './particle-shadow.js?v=33f427fd8a71';
-import {sampleFrame,FILM_SPECTRUM,uploadFractalMaterial} from './solid-renderer.js?v=33f427fd8a71';
-import {PARTICLE_DEFAULTS,rng,grainDiameters,migrateGrainSizes,trailLightCompensation} from './particle-model.js?v=33f427fd8a71';
-import {GuideField,guideGLSL} from './particle-path-field.js?v=33f427fd8a71';
-import {ParticleLinks,PLACEMENT_CELL_KEYS} from './particle-links.js?v=33f427fd8a71';
-import {SurfaceWeb} from './surface-web.js?v=33f427fd8a71';
-import {surfaceDecorationActive,usesCloudFilaments,cloudFilamentsMayAppear,cloudHostOpacity} from './surface-web-model.js?v=33f427fd8a71';
-import {geometryUniforms} from './geometry-operators.js?v=33f427fd8a71';
-import {GeometryShapeProfiles} from './geometry-shape-profiles.js?v=33f427fd8a71';
-import {botanicalActive} from './botanical-model.js?v=33f427fd8a71';
-import {livingWeights,livingOcclusionGLSL,livingAttachmentGLSL} from './living-composition.js?v=33f427fd8a71';
-import {LayeredVeils} from './layered-veils.js?v=33f427fd8a71';
-import {LivingStructures} from './living-structures.js?v=33f427fd8a71';
-import {ParticleSurface} from './particle-surface.js?v=33f427fd8a71';
-import {cloudBody,grainFrame,grainPhaseRadians} from './body-layers.js?v=33f427fd8a71';
-import {fieldGLSL,grainSizingGLSL} from './particle-field.js?v=33f427fd8a71';
-import {forceBarrierGLSL,scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=33f427fd8a71';
-import {foldIlluminationGLSL,grainReliefGLSL,materialCavity,prismaShadingGLSL} from './particle-shading.js?v=33f427fd8a71';
-import {focusSlope} from './finishing.js?v=33f427fd8a71';
-import {fiberMaterialUniform} from './fiber-material.js?v=33f427fd8a71';
+import {bindDynamics,DYNAMICS_GLSL} from './dynamics.js?v=4eefd8a478b2';
+import {linearRgb} from './material-color.js?v=4eefd8a478b2';
+import {ParticleShadow,shadowProgram} from './particle-shadow.js?v=4eefd8a478b2';
+import {ParticleVolume,particleVolumeAmount,volumeResolveGLSL} from './particle-volume.js?v=4eefd8a478b2';
+import {ParticleMedium,mediumAmount,mediumSource} from './particle-medium.js?v=4eefd8a478b2';
+import {knotTurns} from './structure-model.js?v=4eefd8a478b2';
+import {nacreStrength,CELLULAR_DEFAULTS} from './cellular-form.js?v=4eefd8a478b2';
+import {ParticleOptics,usesCloudAbsorption} from './particle-optics.js?v=4eefd8a478b2';
+import {shadowLight} from './particle-shadow.js?v=4eefd8a478b2';
+import {sampleFrame,FILM_SPECTRUM,uploadFractalMaterial} from './solid-renderer.js?v=4eefd8a478b2';
+import {PARTICLE_DEFAULTS,rng,grainDiameters,migrateGrainSizes,trailLightCompensation} from './particle-model.js?v=4eefd8a478b2';
+import {GuideField,guideGLSL} from './particle-path-field.js?v=4eefd8a478b2';
+import {ParticleLinks,PLACEMENT_CELL_KEYS} from './particle-links.js?v=4eefd8a478b2';
+import {SurfaceWeb} from './surface-web.js?v=4eefd8a478b2';
+import {surfaceDecorationActive,usesCloudFilaments,cloudFilamentsMayAppear,cloudHostOpacity} from './surface-web-model.js?v=4eefd8a478b2';
+import {geometryUniforms} from './geometry-operators.js?v=4eefd8a478b2';
+import {GeometryShapeProfiles} from './geometry-shape-profiles.js?v=4eefd8a478b2';
+import {botanicalActive} from './botanical-model.js?v=4eefd8a478b2';
+import {livingWeights,livingOcclusionGLSL,livingAttachmentGLSL} from './living-composition.js?v=4eefd8a478b2';
+import {LayeredVeils} from './layered-veils.js?v=4eefd8a478b2';
+import {LivingStructures} from './living-structures.js?v=4eefd8a478b2';
+import {ParticleSurface} from './particle-surface.js?v=4eefd8a478b2';
+import {cloudBody,grainFrame,grainPhaseRadians} from './body-layers.js?v=4eefd8a478b2';
+import {fieldGLSL,grainSizingGLSL} from './particle-field.js?v=4eefd8a478b2';
+import {forceBarrierGLSL,scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=4eefd8a478b2';
+import {foldIlluminationGLSL,grainReliefGLSL,materialCavity,prismaShadingGLSL} from './particle-shading.js?v=4eefd8a478b2';
+import {focusSlope} from './finishing.js?v=4eefd8a478b2';
+import {fiberMaterialUniform} from './fiber-material.js?v=4eefd8a478b2';
 const common=`${prismaShadingGLSL}\n${fieldGLSL}
 uniform vec3 uFocus;
 float particleDefocus(vec3 p){
@@ -494,7 +494,8 @@ void main(){vec2 p=uv-.5,world=p*uOutputSize/min(uOutputSize.x,uOutputSize.y)*3.
   radiance=protectedLight+(grains-protectedLight)*mixed+max(vec3(0.),radiance-grains)*transmittance;
  }
  if(uSheetPrism.x>0.)radiance=splitFoldLight(q,radiance);
- if(uVeilCompose>.5)radiance/=max(.00001,clamp(src.a,0.,1.));
+ float veilCoverage=1.-(1.-clamp(src.a,0.,1.))*(1.-mist.a);
+ if(uVeilCompose>.5)radiance/=max(.00001,veilCoverage);
  vec3 linear=radiance/(1.+max(radiance.r,max(radiance.g,radiance.b)));
  vec3 c=mix(linear*12.92,1.055*pow(linear,vec3(1./2.4))-.055,step(vec3(.0031308),linear));
  float bgT=dot(uv-.5,vec2(cos(uBg.x),sin(uBg.x)))+.5;
@@ -505,7 +506,7 @@ void main(){vec2 p=uv-.5,world=p*uOutputSize/min(uOutputSize.x,uOutputSize.y)*3.
  // studio background before compositing particles, shadows and caustics.
  if(uBgMode>1.5&&uBgMode<2.5){vec2 world=p*uOutputSize/min(uOutputSize.x,uOutputSize.y)*3.4;bg*=1.-uBgShade*smoothstep(.8,3.2,length(world/vec2(1.,1.3)));}
  float alpha=clamp(1.-exp(-(src.a+bloom.a*uGlow))*(1.-mist.a),0.,1.);
- if(uVeilCompose>.5){alpha=clamp(src.a,0.,1.);c*=alpha;}
+ if(uVeilCompose>.5){alpha=veilCoverage;c*=alpha;}
  float shadow=clamp(texture(uShadow,q).a*uShadowStrength,0.,1.);
  bg*=1.-shadow;
  if(uBgMode>2.5)bg=vec3(0.);
@@ -630,7 +631,7 @@ export class ParticleRenderer{
   const old=s.legacyGrainField;
   const legacySpacing=(old?.values?.pGrainSpacing??1)!==1||(old?.values?.pGroupSpacing??1)!==1||old?.motions?.pGrainSpacing?.enabled||old?.motions?.pGroupSpacing?.enabled;
   const feature={cells:!!(cells||old?.values?.pCellAmount||old?.motions?.pCellAmount?.enabled),spacing:!!(spacing||legacySpacing),placement:!cloud&&s.grainPlacementVersion===1&&(cells||spacing),film:s.pFilm>0||mayChange('pFilm')||mayChange('thinFilm'),
-   body:!!options.studioLayer?.attachment||!cloud,attachment:(living>0&&living!==4)||mayChange('pLiving'),knots:(s.loopAmount>0&&s.loopBands>0)||mayChange('loopAmount')||mayChange('loopBands')};
+   body:!!options.studioLayer?.attachment||!cloud||(s.pLiving===4&&s.pVolumeSource===2&&!s.pVeilSourceKind&&mediumAmount(s)>0),attachment:(living>0&&living!==4)||mayChange('pLiving'),knots:(s.loopAmount>0&&s.loopBands>0)||mayChange('loopAmount')||mayChange('loopBands')};
   const featureKey=JSON.stringify(feature);
   if(active===this.guideVariant&&forces===this.forceVariant&&featureKey===this.featureKey)return;
   if(this.guideVariant!==undefined){
@@ -666,7 +667,7 @@ export class ParticleRenderer{
  settings(p,s,phase){const gl=this.gl;gl.useProgram(p.program);bindDynamics(gl,p.program,s);this.guides.bind(p);gl.uniform1ui(this.loc(p,'uGrainSeed'),s.seed>>>0);
   this.u(p,'uFiberPile',...fiberMaterialUniform(s));
   this.u(p,'uFocus',this.shadowPass?0:s.focusBlur||0,s.focusDepth||0,this.shadowPass?0:focusSlope(s.focusTilt));
-  this.u(p,'uShadowPass',this.shadowPass?(this.shadowPass.mode||1):0);if(this.optics)this.optics.uniforms(p,s);else{this.u(p,'uOpticalShadow',0,0,0,0);this.tex(p,'uOpticalMap',this.seedTexture,8);this.tex(p,'uVolumeMap',this.seedTexture,9);}this.u(p,'uShadowHeight',s.pShadowHeight??-1.6);this.u(p,'uShadowOpacity',p.materialAlpha?1:Math.max(0,1-s.transparency));if(this.shadowPass)this.u(p,'uShadowLight',this.shadowPass.light.x,this.shadowPass.light.y,this.shadowPass.light.z);
+  this.u(p,'uShadowPass',this.shadowPass?(this.shadowPass.mode||1):0);if(this.optics)this.optics.uniforms(p,s);else{this.u(p,'uOpticalShadow',0,0,0,0);this.tex(p,'uOpticalMap',this.seedTexture,8);this.tex(p,'uVolumeMap',this.seedTexture,9);}this.u(p,'uShadowHeight',s.pShadowHeight??-1.6);this.u(p,'uShadowRange',this.shadowPass?.light?.range||0);this.u(p,'uShadowOpacity',p.materialAlpha?1:Math.max(0,1-s.transparency));if(this.shadowPass)this.u(p,'uShadowLight',this.shadowPass.light.x,this.shadowPass.light.y,this.shadowPass.light.z);
   const layer=this.studioLayer,attachment=layer?.attachment;
   this.u(p,'uStudioBody',attachment?.kind||0,s.grainDispersal||0,s.pFill||0,s.pCloudCore||0);
   this.u(p,'uStudioPerspective',attachment?1:0);
@@ -750,7 +751,7 @@ export class ParticleRenderer{
    gl.uniform4fv(this.loc(p,'uLightProps'),lights.flatMap(l=>[l.size,l.length,l.roll*Math.PI/180,types[l.type]??0]));
    gl.uniform4fv(this.loc(p,'uLightExtra'),lights.flatMap(l=>[l.softness,Math.tan(l.cone*Math.PI/180),l.grid,+!!l.visible]));
   }
-  if(lights.length){gl.uniform4fv(this.loc(p,'uLights'),lights.flatMap(l=>[l.x,l.y,l.z,l.power]));gl.uniform3fv(this.loc(p,'uLightColors'),lights.flatMap(l=>linearRgb(l.color)));gl.uniform1fv(this.loc(p,'uLightSizes'),lights.map(l=>l.size));}
+  if(lights.length){gl.uniform1fv(this.loc(p,'uLightRanges'),lights.map(l=>l.range||0));gl.uniform4fv(this.loc(p,'uLights'),lights.flatMap(l=>[l.x,l.y,l.z,l.power]));gl.uniform3fv(this.loc(p,'uLightColors'),lights.flatMap(l=>linearRgb(l.color)));gl.uniform1fv(this.loc(p,'uLightSizes'),lights.map(l=>l.size));}
  }
  ensureTrails(s){
   if(!visibleTrails(s))return;
@@ -781,7 +782,13 @@ export class ParticleRenderer{
    if(Math.min(s.pCount,previewGrainLimit(options))>storedGrains)required.add(this.generatedPoints());
   }
   if(s.pLiving!==4&&mediumAmount(s)<1&&particleVolumeAmount(s)>0){this.volume??=new ParticleVolume(this,common);required.add(this.volume.program);}
-  if(mediumAmount(s)>0){this.medium??=new ParticleMedium(this);for(const p of this.medium.programs)required.add(p);}
+  if(mediumAmount(s)>0){
+   this.medium??=new ParticleMedium(this);for(const p of this.medium.programs)required.add(p);
+   if(mediumSource(s)==='grains'&&s.pCount>0){
+    this.cloudSurface??=new ParticleSurface(this,grainGLSL);
+    for(const p of this.cloudSurface.densityPrograms)required.add(p);
+   }
+  }
   if(usesCloudAbsorption(s,this.float)&&shadowLight(s,false)){
    this.optics??=new ParticleOptics(this);
    required.add(this.optics.prepareVolume(grainGLSL));
@@ -808,6 +815,7 @@ export class ParticleRenderer{
   this.botanicalPreview=adaptiveGeometry&&botanicalActive(s)&&options.botanicalPreview!==false;
   if(s.perfectLoop!==false)this.botanicalPhase=((this.botanicalPhase%1)+1)%1;
   phase=grainPhaseRadians(source,phase)/(Math.PI*2);if(s.perfectLoop!==false)phase=((phase%1)+1)%1;
+  const volumeSeedCount=s.pCount;
   if(s.pLiving===4){s.pCount=0;s.pTrailCount=0;s.pLinks=0;s.pLivingBlend=1;}
   this.geometryBudget=adaptiveGeometry?Math.max(1/16,Math.min(1,options.geometryBudget??1)):1;this.previewCounts={};this.studioLayer=options.studioLayer;this.linkRestState={...s};
   const restKeys=['volume','stretchX','stretchY','stretchZ'];
@@ -820,8 +828,9 @@ export class ParticleRenderer{
    s._cloudGrainLinks=s.pLinks;
    s._cloudTrailOpacity=s.pTrailOpacity;
    s._visibleCloudSurfaceMix=visibleCloudSurfaceMix(s);
+   if(mediumAmount(s)>0&&mediumSource(s)!=='legacy')s._visibleCloudSurfaceMix*=1-mediumAmount(s);
    for(const key of ['pOpacity','pTrailOpacity','pLinks'])s[key]*=mix;
-   s.pVolumeContinuity*=mix;
+   if(!s._sceneMedium&&mediumSource(s)==='legacy')s.pVolumeContinuity*=mix;
    if(s.pLiving>0&&s.pLiving!==4){s.pSkin=s.pSkin*mix+s._cloudSurfaceMix;s.pThreadOpacity*=mix;}
   }
   if(s.filLength>0&&usesCloudFilaments(s)){
@@ -857,16 +866,33 @@ export class ParticleRenderer{
   let mist,medium;
   const continuum=mediumAmount(s);
   if(s.pLiving!==4&&continuum<1&&particleVolumeAmount(s)>0){this.volume??=new ParticleVolume(this,common);mist=this.volume.draw(s,phase*s.pDirection,w,h,options);}
-  if(continuum>0){this.medium??=new ParticleMedium(this);medium=this.medium.draw(s,phase,w,h,options,this.studioLayer);}
+  if(continuum>0){
+   const sampled=mediumSource(s)==='grains';
+   let grainField=null;
+   if(sampled&&volumeSeedCount>0){
+    this.cloudSurface??=new ParticleSurface(this,grainGLSL);
+    const storedLayer=this.studioLayer;
+    try{
+     if(options.volumeLayer)this.studioLayer=options.volumeLayer;
+     const seeds=s.pLiving===4?{...s,pLiving:0,pCount:volumeSeedCount}:s;
+     grainField=this.cloudSurface.captureDensity(seeds,phase*s.pDirection,options);
+    }finally{this.studioLayer=storedLayer;}
+   }
+   if(!sampled||grainField){
+    this.medium??=new ParticleMedium(this);
+    medium=this.medium.draw(s,phase,w,h,options,options.volumeLayer||this.studioLayer,grainField,this.botanicalPhase);
+   }
+  }
+  const mediumLayer=s._sceneMedium?1:this.studioLayer?.grainMix??1;
   const causticTexture=opticalLight?this.optics.drawCaustic(s):null;
   let shadowTexture=null;if(s.pShadow>0){this.shadow??=new ParticleShadow(this);shadowTexture=this.shadow.draw(s,phase,options,weights);}
   gl.depthMask(true);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.bindVertexArray(this.empty);gl.useProgram(this.blur.program);
-  for(const [dst,src,step]of [[a,scene,[2/w,0]],[b,a,[0,1/a.h]],[a,b,[1/a.w,0]]]){this.bind(dst);this.tex(this.blur,'uImage',src.texture,0);this.tex(this.blur,'uMedium',medium||scene.texture,1);this.u(this.blur,'uMediumBloom',medium&&src===scene?continuum*(this.studioLayer?.grainMix??1):0);this.u(this.blur,'uStep',...step);gl.drawArrays(gl.TRIANGLES,0,3);}
+  for(const [dst,src,step]of [[a,scene,[2/w,0]],[b,a,[0,1/a.h]],[a,b,[1/a.w,0]]]){this.bind(dst);this.tex(this.blur,'uImage',src.texture,0);this.tex(this.blur,'uMedium',medium||scene.texture,1);this.u(this.blur,'uMediumBloom',medium&&src===scene?continuum*mediumLayer:0);this.u(this.blur,'uStep',...step);gl.drawArrays(gl.TRIANGLES,0,3);}
   this.bind(null);const c=this.compose;gl.useProgram(c.program);this.tex(c,'uImage',scene.texture,0);this.tex(c,'uBloom',a.texture,1);this.tex(c,'uShadow',shadowTexture||scene.texture,4);this.u(c,'uShadowStrength',shadowTexture?this.shadow.strength:0);this.tex(c,'uCausticMap',causticTexture||scene.texture,5);this.u(c,'uCausticOn',causticTexture?1:0);this.u(c,'uGlow',s.glow);this.u(c,'uVeilCompose',s.pLiving===4?1:0);
   this.u(c,'uGrade',s.exposure,s.brightness,s.contrast,s.saturation);this.u(c,'uPhoto',s.temperature,s.photoTint,s.gamma,s.vignette);this.u(c,'uTone',s.blacks,s.highlights,0,0);this.u(c,'uLens',s.lensDistortion,s.grain,s.grainSize,0);this.u(c,'uPhotoAll',+s.photoAll);
   this.u(c,'uSurfaceEdgeAA',(s._visibleCloudSurfaceMix||0)*(1-s.transparency));
   this.u(c,'uBackground',...rgb(s.background));this.u(c,'uBackground2',...rgb(s.background2));this.u(c,'uBgMode',['solid','gradient','studio','transparent'].indexOf(s.bgMode));this.u(c,'uBg',s.bgAngle*rad,s.bgHeight,s.bgSoftness,s.bgWash);
-  this.tex(c,'uStudioSurface',this.studioLayer?.color||scene.texture,13);this.u(c,'uStudioComposite',this.studioLayer?.color?1:0);this.u(c,'uStudioCamera',this.studioLayer?.attachment?1:0);
+  this.tex(c,'uStudioSurface',this.studioLayer?.color||scene.texture,13);this.u(c,'uStudioComposite',this.studioLayer?.color?1:0);this.u(c,'uStudioCamera',+(!!this.studioLayer?.attachment||!!this.studioLayer?.ortho));
   this.tex(c,'uWebLayer',this.webLayer||scene.texture,7);this.u(c,'uWebActive',this.webLayer?1:0);
   this.tex(c,'uSheetLayer',this.sheetResolve||scene.texture,2);this.u(c,'uSheetResolve',this.sheetResolve?Math.max(0,Math.min(1,(s.absorption-.015)/.055)):0);this.u(c,'uSheetPortion',this.sheetPortion??1);
   const dispersion=this.sheetResolve&&s.refraction>1?s.dispersion||0:0;
@@ -878,7 +904,7 @@ export class ParticleRenderer{
   }
   const split=power>0?dispersion*Math.min(1,(s.refraction-1)/.30)*this.sheetPortion:0;
   this.u(c,'uSheetPrism',split,Math.min(20.7,2.95+4.72*s.thickness)*dispersion,.5+.5*sourceX/Math.max(.001,power),.5+.5*sourceY/Math.max(.001,power));
-  this.tex(c,'uMedium',medium||scene.texture,14);this.u(c,'uMediumMix',medium?continuum:0,this.studioLayer?.grainMix??1);
+  this.tex(c,'uMedium',medium||scene.texture,14);this.u(c,'uMediumMix',medium?continuum:0,mediumLayer);
   this.tex(c,'uViewDensity',mist?.texture||scene.texture,10);this.u(c,'uViewVolume',mist?mist.amount*(1+s.transparency*.6):0,mist?mist.amount*2.3:0,mist?.width||1,mist?.height||1);
   if(mist){const light=s.lights.find(l=>l.enabled);const aim=light?[light.x-s.positionX,light.y-s.positionY,light.z]:[-.5,.6,.6],length=Math.hypot(...aim)||1;this.u(c,'uVolumeLight',...aim.map(component=>component/length));}
   this.u(c,'uBgShade',s.bgShade??.06);this.u(c,'uOutputSize',w,h);

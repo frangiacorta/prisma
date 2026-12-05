@@ -1,5 +1,5 @@
-import {REFERENCE_ALIASES} from './reference-aliases.js?v=33f427fd8a71';
-import {PRESET_FAMILIES} from './preset-families.js?v=33f427fd8a71';
+import {REFERENCE_ALIASES} from './reference-aliases.js?v=4eefd8a478b2';
+import {PRESET_FAMILIES} from './preset-families.js?v=4eefd8a478b2';
 
 export const REFERENCE_FAMILIES=[
  ...PRESET_FAMILIES.map(([key,label])=>[key,key==='branches'?'Rami e fiori':label]),
@@ -10,6 +10,7 @@ export const REFERENCE_FAMILIES=[
 // The same catalog supplies the studio gallery and both release packages.
 const reconstructions={
  volume:[
+  ['primary-fear','Primary Fear','incrprl.dsgn · fumo poroso, materia granulare e lampi locali'],
   ['volume-denso','Volume denso di particelle','Volumi di particelle'],
   ['trama-nebulosa','Nube con connessioni','Nebulosa · connessioni tra particelle'],
   ['nube-luce','Nube con luce in orbita','Nebulosa · controluce'],

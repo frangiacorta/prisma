@@ -1,6 +1,7 @@
-import {parameterUnits} from './parameter-units.js?v=33f427fd8a71';
+import {parameterUnits} from './parameter-units.js?v=4eefd8a478b2';
 
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+export {escape as escapeMarkup};
 const schemas=new Map();
 export const schemaFor=row=>schemas.get(row?.closest('[data-scale-schema]')?.dataset.scaleSchema);
 const position=(units,value)=>(100*units.toFraction(value))+'%';

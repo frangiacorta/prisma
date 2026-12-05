@@ -1,7 +1,7 @@
-import {PANEL_GUIDES} from './workspace-layout.js?v=33f427fd8a71';
-import {referenceCards} from './preset-library.js?v=33f427fd8a71';
-import {hasBotanicalGrowth} from './botanical-model.js?v=33f427fd8a71';
-import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=33f427fd8a71';
+import {PANEL_GUIDES} from './workspace-layout.js?v=4eefd8a478b2';
+import {referenceCards} from './preset-library.js?v=4eefd8a478b2';
+import {hasBotanicalGrowth} from './botanical-model.js?v=4eefd8a478b2';
+import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=4eefd8a478b2';
 // Navigation only: the creation and its renderer are never changed here.
 export const NAV_GROUPS=[
  {id:'shape',label:'Forma',tabs:[['shape','Forma','shape']]},
@@ -110,9 +110,9 @@ export function organizeSections(root,tab,state={}){
   const veil=find('Trasparenza degli strati');
   if(veil){rename(veil,'Materiale dei veli');nest(veil,['Nucleo']);}
   group('Trame e rilievi','material-texture',['Rilievo di superficie','Motivi organici']);
-  group('Fibre, veli e granelli','material-fibres',['Peluria','Riflessi delle fibre','Materiale dei veli','Volume dei granelli']);
+  group('Fibre e veli','material-fibres',['Peluria','Riflessi delle fibre','Materiale dei veli']);
   nest(surface,['Satinatura ed emissione']);
-  order(['Superficie','Trasparenza e luce interna','Rivestimento','Iridescenza','Madreperla','Trame e rilievi','Fibre, veli e granelli']);
+  order(['Superficie','Fumo e volume','Trasparenza e luce interna','Rivestimento','Iridescenza','Madreperla','Trame e rilievi','Fibre e veli']);
  }
  if(tab==='color'){
   const palette=find('Palette');

@@ -1,8 +1,9 @@
-import {trackSampler} from './modulation-view.js?v=33f427fd8a71';
-import {timelineGraph} from './timeline-lane.js?v=33f427fd8a71';
-import {GROUPS} from './model.js?v=33f427fd8a71';
-import {mountWorkspaceNavigation} from './workspace-navigation.js?v=33f427fd8a71';
-import {bindDesktopMenu} from './desktop-menu.js?v=33f427fd8a71';
+import {trackSampler} from './modulation-view.js?v=4eefd8a478b2';
+import {lightLabel} from './studio-model.js?v=4eefd8a478b2';
+import {timelineGraph} from './timeline-lane.js?v=4eefd8a478b2';
+import {GROUPS} from './model.js?v=4eefd8a478b2';
+import {mountWorkspaceNavigation} from './workspace-navigation.js?v=4eefd8a478b2';
+import {bindDesktopMenu} from './desktop-menu.js?v=4eefd8a478b2';
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('prisma-desk-'+key))??fallback;}catch{return fallback;}};
@@ -253,7 +254,7 @@ export function mountDesk({getState,showTab,openTrack,seek,getPosition,icon,reme
    previousDuration=duration;ruler.replaceChildren();ruler.setAttribute('aria-valuemax',String(duration));
    for(let i=0;i<5;i++){const tick=document.createElement('span');tick.textContent=number(duration*i/4)+' s';ruler.append(tick);}
   }
-  const signature=JSON.stringify([tracks,duration,state.motionPeriod,state.keepMotionSpeed,state.perfectLoop,state.duration,state.motion,state.engine,state.petalCollision]);
+  const signature=JSON.stringify([tracks,state.lights.map(l=>l.name),duration,state.motionPeriod,state.keepMotionSpeed,state.perfectLoop,state.duration,state.motion,state.engine,state.petalCollision]);
   if(!editingTimeline&&signature!==previousTracks){
    previousTracks=signature;const position=lanes.scrollTop,fragment=document.createDocumentFragment();
    const active=document.activeElement,activeLane=lanes.contains(active)?active.closest('[data-lane]')?.dataset.lane:null;
@@ -261,7 +262,8 @@ export function mountDesk({getState,showTab,openTrack,seek,getPosition,icon,reme
    for(const [path,track] of tracks){
     const sampler=trackSampler(state,path);if(!sampler)continue;
     const key=path.split('.').at(-1),lightTrack=path.startsWith('lights.');
-    const title=lightTrack?'Luce '+path.split('.')[1]+' · '+sampler.label:sampler.label;
+    const lightIndex=lightTrack?state.lights.findIndex(l=>l.id===Number(path.split('.')[1])):-1;
+    const title=lightIndex<0?sampler.label:lightLabel(state.lights[lightIndex],lightIndex)+' · '+sampler.label;
     const lane=document.createElement('div');lane.dataset.lane=path;lane.className='rack-lane';
     const name=button(title,()=>openTrack(path,title));name.className='rack-name';name.title='Apri automazione · '+title;
     const toggleTrack=button('',()=>{

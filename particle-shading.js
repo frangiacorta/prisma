@@ -1,9 +1,9 @@
-import {FILM_PATTERN_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,FRACTAL_PARTICLE_PALETTE_GLSL} from './solid-renderer.js?v=33f427fd8a71';
-import {LOOP_PALETTE_GLSL} from './structure-model.js?v=33f427fd8a71';
-import {opticalGLSL} from './particle-optics.js?v=33f427fd8a71';
-import {FIBER_MATERIAL_GLSL} from './fiber-material.js?v=33f427fd8a71';
-import {NACRE_GLSL} from './cellular-form.js?v=33f427fd8a71';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=33f427fd8a71';
+import {FILM_PATTERN_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,FRACTAL_PARTICLE_PALETTE_GLSL} from './solid-renderer.js?v=4eefd8a478b2';
+import {LOOP_PALETTE_GLSL} from './structure-model.js?v=4eefd8a478b2';
+import {opticalGLSL} from './particle-optics.js?v=4eefd8a478b2';
+import {FIBER_MATERIAL_GLSL} from './fiber-material.js?v=4eefd8a478b2';
+import {NACRE_GLSL} from './cellular-form.js?v=4eefd8a478b2';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=4eefd8a478b2';
 export const materialCavity=s=>Math.max(0,Math.min(1,(s.hollow||0)*(1-(s.wallThickness??.08))));
 
 // Directional transmission through a folded sheet, evaluated once per grain.
@@ -37,7 +37,7 @@ vec4 foldIllumination(vec3 world,vec3 normal,float weight,float crest,float face
  for(int i=0;i<uLightCount;i++){
   vec3 delta=uLights[i].xyz-world;
   float d2=max(.001,dot(delta,delta));vec3 light=delta*inversesqrt(d2);
-  vec3 flux=uLightColors[i]*uLights[i].w/(1.+.045*d2);
+  vec3 flux=uLightColors[i]*uLights[i].w*lightWindow(i,delta)/(1.+.045*d2);
   float power=dot(flux,vec3(.2126,.7152,.0722));
   total+=power;front+=power*smoothstep(-.25,.68,dot(side,light));
   if(medium<=0.||angularBand<=0.)continue;
@@ -334,7 +334,7 @@ vec3 shadeFiberMaterial(vec3 base,vec3 p,vec3 n,vec3 tangent,float silk,float fi
      float strandSpec=pow(sqrt(max(0.,1.-along*along)),max(2.,exponent/(1.+spread*4.)));
      spec=mix(spec,strandSpec,silk);
    }
-   vec3 power=uLightColors[i]*uLights[i].w/(1.+distance2*.045);
+   vec3 power=uLightColors[i]*uLights[i].w*lightWindow(i,delta)/(1.+distance2*.045);
    vec3 specular=pearlFresnel(f0,max(0.,dot(view,halfVector)),irid,rough);
    specular=coatedParticleFresnel(specular,film,coating);
    float visibility=opticalVisibility(p,i)*PRISMA_INCIDENT_VISIBILITY(i);if(visibility<1.)power*=visibility;

@@ -1,15 +1,15 @@
-import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=33f427fd8a71';
-import {linearRgb as rgb} from './material-color.js?v=33f427fd8a71';
-import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=33f427fd8a71';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=33f427fd8a71';
-import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=33f427fd8a71';
-import {BASE_FORM_GLSL} from './base-forms.js?v=33f427fd8a71';
-import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=33f427fd8a71';
-import {FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=33f427fd8a71';
-import {FILAMENT_DEFAULTS} from './filament-model.js?v=33f427fd8a71';
-import {materialCavity} from './particle-shading.js?v=33f427fd8a71';
-import {focusSlope} from './finishing.js?v=33f427fd8a71';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=33f427fd8a71';
+import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=4eefd8a478b2';
+import {linearRgb as rgb} from './material-color.js?v=4eefd8a478b2';
+import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=4eefd8a478b2';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=4eefd8a478b2';
+import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=4eefd8a478b2';
+import {BASE_FORM_GLSL} from './base-forms.js?v=4eefd8a478b2';
+import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=4eefd8a478b2';
+import {FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=4eefd8a478b2';
+import {FILAMENT_DEFAULTS} from './filament-model.js?v=4eefd8a478b2';
+import {materialCavity} from './particle-shading.js?v=4eefd8a478b2';
+import {focusSlope} from './finishing.js?v=4eefd8a478b2';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=4eefd8a478b2';
 
 // Instanced tapered strands attached to the existing implicit surface. Geometry,
 // depth, shadows and colour share the same pass for preview and export.
@@ -219,7 +219,7 @@ vec4 strandMaterial(vec3 base,vec3 local,vec3 p,vec3 normal,vec3 tangent,float r
   float incident=emitterDiffuse(n,p,uLights[i],uLightProps[i],uLightExtra[i],max(dot(n,normalize(off)),0.));
   float inner=1.-exp(-uSharedLightResponse.y-uSharedLightResponse.z);
   incident+=inner*diffuseThrough(dot(n,normalize(off)),facing,uSharedLightResponse.z)*(1.-uMat.z);
-  diffuse+=uLightColors[i]*incident*uLights[i].w*.35/(1.+dot(off,off)*.08)*shadow;}
+  diffuse+=uLightColors[i]*incident*uLights[i].w*lightWindow(i,off)*.35/(1.+dot(off,off)*.08)*shadow;}
  vec3 dielectric=fresnel(facing,1.,max(1.,uMat.y),local),sigma=absorptionCoefficient(base);
  // Optical thickness comes from the cylinder diameter, not a fixed alpha per strand.
  float path=2.*radius*(1.-uHairCavity)/max(.15,sqrt(max(0.,1.-pow(dot(tangent,view),2.))));
@@ -443,7 +443,7 @@ export class FilamentPass{
  this.u(p,'uFilmPattern',s.filmPattern||0,s.filmPatternScale??1.5,s.filmPatternWarp??.8,s.filmPatternDetail??.5);this.u(p,'uFilmAccent',s.filmChroma||0,s.filmDuo||0,s.filmIslands||0);this.u(p,'uFilmMotion',phase*(s.perfectLoop===false?s.filmCycles||1:Math.max(1,Math.round(s.filmCycles||1))),s.filmFlow||0,s.filmSwirl||0,24);g.uniform3fv(p.locations.uFilmResponse,FILM_SPECTRUM.data);g.uniform3fv(p.locations.uFilmWhite,FILM_SPECTRUM.white);
  this.u(p,'uEnvironment',['studio','sunset','neon','sky','aquarium','aurora','city'].indexOf(s.environment),s.environmentAngle*rad,s.environmentPower,0);this.u(p,'uGradient',s.gradientAngle*rad,s.gradientScale,s.gradientOffset,s.colorSoftness);this.u(p,'uColorWave',s.colorWaveAmount||0,s.colorWaveBands??1,s.colorWaveWarp??.2,((s.colorWavePhase||0)%1+1)%1);this.u(p,'uColorAxis',s.colorWaveHeight??1,s.colorWaveRadius||0,s.colorWaveSwirl||0,0);this.u(p,'uColorLayers',s.colorLayers||0,s.colorLayerScale??1,s.colorLayerShift||0,s.colorLayerMix??.5);
  g.uniform1i(p.locations.uPaletteCount,s.palette.length);g.uniform3fv(p.locations.uPalette,s.palette.flatMap(rgb));this.u(p,'uPaletteMean',...s.palette.map(rgb).reduce((sum,c)=>sum.map((v,i)=>v+c[i]/s.palette.length),[0,0,0]));
- const lights=s.lights.filter(l=>l.enabled).slice(0,8),types={circle:0,bar:1,spot:2,diffuser:3,grid:4,ring:5,orb:6};g.uniform1i(p.locations.uLightCount,lights.length);if(lights.length){g.uniform4fv(p.locations.uLights,lights.flatMap(l=>[l.x,l.y,l.z,l.power]));g.uniform3fv(p.locations.uLightColors,lights.flatMap(l=>rgb(l.color)));g.uniform4fv(p.locations.uLightProps,lights.flatMap(l=>[l.size,l.length,l.roll*rad,types[l.type]??0]));g.uniform4fv(p.locations.uLightExtra,lights.flatMap(l=>[l.softness,Math.tan(l.cone*rad),l.grid,+!!l.visible]));}
+ const lights=s.lights.filter(l=>l.enabled).slice(0,8),types={circle:0,bar:1,spot:2,diffuser:3,grid:4,ring:5,orb:6};g.uniform1i(p.locations.uLightCount,lights.length);if(lights.length){g.uniform1fv(p.locations.uLightRanges,lights.map(l=>l.range||0));g.uniform4fv(p.locations.uLights,lights.flatMap(l=>[l.x,l.y,l.z,l.power]));g.uniform3fv(p.locations.uLightColors,lights.flatMap(l=>rgb(l.color)));g.uniform4fv(p.locations.uLightProps,lights.flatMap(l=>[l.size,l.length,l.roll*rad,types[l.type]??0]));g.uniform4fv(p.locations.uLightExtra,lights.flatMap(l=>[l.softness,Math.tan(l.cone*rad),l.grid,+!!l.visible]));}
  this.u(p,'uPhoto1',s.exposure||0,s.brightness||0,s.contrast??1,s.saturation??1);this.u(p,'uPhoto2',s.temperature||0,s.photoTint||0,s.vignette||0,0);this.u(p,'uPhoto3',s.blacks||0,s.highlights||0,0,0);this.u(p,'uPhoto4',s.gamma||1,0,0,0);
  yield* this.drawStrands(p,s,camera,w,h,tube,segments,sides,this.drawCount,this.rootStride,-1);
  const branches=s.filBranchAmount*this.drawCount;

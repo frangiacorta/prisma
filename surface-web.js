@@ -1,12 +1,12 @@
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=33f427fd8a71';
-import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=33f427fd8a71';
-import {surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsMayAppear} from './surface-web-model.js?v=33f427fd8a71';
-import {grainSizingGLSL} from './particle-field.js?v=33f427fd8a71';
-import {BotanicalPass} from './botanical-renderer.js?v=33f427fd8a71';
-import {botanicalActive} from './botanical-model.js?v=33f427fd8a71';
-import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=33f427fd8a71';
-import {AnchoredFilaments} from './anchored-filaments.js?v=33f427fd8a71';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace,botanicalRootCount} from './botanical-space.js?v=33f427fd8a71';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=4eefd8a478b2';
+import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=4eefd8a478b2';
+import {surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsMayAppear} from './surface-web-model.js?v=4eefd8a478b2';
+import {grainSizingGLSL} from './particle-field.js?v=4eefd8a478b2';
+import {BotanicalPass} from './botanical-renderer.js?v=4eefd8a478b2';
+import {botanicalActive} from './botanical-model.js?v=4eefd8a478b2';
+import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=4eefd8a478b2';
+import {AnchoredFilaments} from './anchored-filaments.js?v=4eefd8a478b2';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace,botanicalRootCount} from './botanical-space.js?v=4eefd8a478b2';
 
 // Three fibres meet on one actual surface patch. Sampling the same stable
 // anchor IDs for membranes, stalks and fruit keeps the junctions sewn in motion.
@@ -222,7 +222,7 @@ void main(){
     vec3 incident=offset*inversesqrt(d2);
     float exposure=clamp(.55+.45*dot(vNormal,incident),0.,1.);
     float through=.22+.78*max(0.,-dot(n,incident));
-    transport+=uLightColors[i]*uLights[i].w/(1.+d2*.045)*opticalVisibility(position,i)*exposure*through;
+    transport+=uLightColors[i]*uLights[i].w*lightWindow(i,offset)/(1.+d2*.045)*opticalVisibility(position,i)*exposure*through;
    }
    light+=vDye*transport*uFinish.y*uFinish.z*uBranch.z*(.13+.75*opening*pit)*(.28+.72*(1.-z));
   }

@@ -1,28 +1,28 @@
-import {surfaceWebStrength} from './surface-web-model.js?v=33f427fd8a71';
-import {botanicalActive,BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=33f427fd8a71';
-import {migrateFiberMaterial} from './fiber-material.js?v=33f427fd8a71';
-import {normalizeFinishPalette} from './finish-palette.js?v=33f427fd8a71';
-import {normalizePlayground} from './playground-model.js?v=33f427fd8a71';
-import {cloudBody,hasGrainLayer,normalizeBodyLayers} from './body-layers.js?v=33f427fd8a71';
-import {integrateStructure,STRUCTURE_META} from './structure-model.js?v=33f427fd8a71';
-import {FRACTAL_META} from './fractal-form.js?v=33f427fd8a71';
-import {CELLULAR_META,restoreNacre} from './cellular-form.js?v=33f427fd8a71';
-import {normalizeFinishRegions,normalizeFinishOrder,normalizeBrushStrokes} from './finishing.js?v=33f427fd8a71';
-import {normalizeAudioClip} from './audio-recording.js?v=33f427fd8a71';
-import {normalizeBodyTracking} from './body-tracking-model.js?v=33f427fd8a71';
-import {hasMotionPoints,motionParameterRange,normalizeMotionPoints} from './motion-keyframes.js?v=33f427fd8a71';
-import {normalizeAudio} from './audio-model.js?v=33f427fd8a71';
-import {PARTICLE_META,PARTICLE_VERSION,varyParticles,migrateGrainSizes} from './particle-model.js?v=33f427fd8a71';
-import {normalizeForcePaths} from './particle-paths.js?v=33f427fd8a71';
-import {normalizeForcePoints} from './particle-forces.js?v=33f427fd8a71';
-import {preset,MOODS,META,GROUPS,random,randomize} from './model.js?v=33f427fd8a71';
-import {newLight,MATERIAL_STYLES,MODERN_BASE,EXTRA_BASE,SHAPE_TRACKS,LIGHT_RIGS,TEXTURE_STYLES,ORGANIC_DETAIL_DEFAULTS,TRACK_META,syncMaterialControl} from './studio-model.js?v=33f427fd8a71';
+import {surfaceWebStrength} from './surface-web-model.js?v=4eefd8a478b2';
+import {botanicalActive,BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=4eefd8a478b2';
+import {migrateFiberMaterial} from './fiber-material.js?v=4eefd8a478b2';
+import {normalizeFinishPalette} from './finish-palette.js?v=4eefd8a478b2';
+import {normalizePlayground} from './playground-model.js?v=4eefd8a478b2';
+import {cloudBody,hasGrainLayer,normalizeBodyLayers} from './body-layers.js?v=4eefd8a478b2';
+import {integrateStructure,STRUCTURE_META} from './structure-model.js?v=4eefd8a478b2';
+import {FRACTAL_META} from './fractal-form.js?v=4eefd8a478b2';
+import {CELLULAR_META,restoreNacre} from './cellular-form.js?v=4eefd8a478b2';
+import {normalizeFinishRegions,normalizeFinishOrder,normalizeBrushStrokes} from './finishing.js?v=4eefd8a478b2';
+import {normalizeAudioClip} from './audio-recording.js?v=4eefd8a478b2';
+import {normalizeBodyTracking} from './body-tracking-model.js?v=4eefd8a478b2';
+import {hasMotionPoints,motionParameterRange,normalizeMotionPoints} from './motion-keyframes.js?v=4eefd8a478b2';
+import {normalizeAudio} from './audio-model.js?v=4eefd8a478b2';
+import {PARTICLE_META,PARTICLE_VERSION,varyParticles,migrateGrainSizes} from './particle-model.js?v=4eefd8a478b2';
+import {normalizeForcePaths} from './particle-paths.js?v=4eefd8a478b2';
+import {normalizeForcePoints} from './particle-forces.js?v=4eefd8a478b2';
+import {preset,MOODS,META,GROUPS,random,randomize} from './model.js?v=4eefd8a478b2';
+import {newLight,cleanLightName,MATERIAL_STYLES,MODERN_BASE,EXTRA_BASE,SHAPE_TRACKS,LIGHT_RIGS,TEXTURE_STYLES,ORGANIC_DETAIL_DEFAULTS,TRACK_META,syncMaterialControl} from './studio-model.js?v=4eefd8a478b2';
 
 export function setFullness(s,value){s.fullness=value;syncMaterialControl(s,'fullness');}
 export function upgrade(s){if((s.renderVersion||1)<2){Object.assign(s,MODERN_BASE,{fullness:1-(s.hollow||0)*(1-(s.wallThickness??.08))});}return s;}
 export function material(s,index){Object.assign(s,MATERIAL_STYLES[index].values);s.materialName=MATERIAL_STYLES[index].name;return s;}
 export function textureStyle(s,index){if(!TEXTURE_STYLES[index])throw Error('Scegli una texture disponibile.');upgrade(s);Object.assign(s,ORGANIC_DETAIL_DEFAULTS,TEXTURE_STYLES[index].values);return s;}
-export function newCreation(){const s=preset(1);material(s,14);Object.assign(s,{materialName:'Sfera semplice',volume:1,bgMode:'solid',background:'#000000',background2:'#000000',grounding:0,palette:['#d9dce2'],roughness:.55,gloss:.25,grain:0,glow:0,edge:0,rotateX:0,rotateY:0,scale:.92,duration:12});for(const t of Object.values(s.motions))t.enabled=false;s.lights.forEach(l=>l.visible=false);return s;}
+export function newCreation(){const s=preset(1);material(s,14);Object.assign(s,{materialName:'Sfera semplice',volume:1,volumeSourceVersion:1,bgMode:'solid',background:'#000000',background2:'#000000',grounding:0,palette:['#d9dce2'],roughness:.55,gloss:.25,grain:0,glow:0,edge:0,rotateX:0,rotateY:0,scale:.92,duration:12});for(const t of Object.values(s.motions))t.enabled=false;s.lights.forEach(l=>l.visible=false);return s;}
 
 export const MOTION_PRESETS=[['turn','Rotazione'],['float','Fluttuazione'],['pulse','Pulsazione'],['emerge','Spuntano e rientrano'],['wrap','Avanzano intorno alla sfera'],['roots','Radici in movimento'],['bloom','Petali che si aprono'],['sprout','Sviluppo dei germogli'],['chromatic','Onde cromatiche'],['breathe','Bolla che respira'],['reflect','Riflessi che girano'],['film','Colori che colano e vorticano'],['orbit','Luce che orbita'],['wave','Forma che ondeggia']];
 export function motionPreset(s,key){
@@ -144,6 +144,9 @@ export function normalizeCreation(raw){
  for(const k of ['finishGlitchAttack','finishGlitchRelease'])if(!Number.isFinite(raw[k]))s[k]=Number.isFinite(raw.finishGlitchSoftness)?Math.max(0,Math.min(1,raw.finishGlitchSoftness)):.35;
  for(const k of ['background','background2','internalColor','sssColor','filTintColor','botPetalTintColor','finishGlyphColor','finishEdgeColor','finishScanColor'])if(typeof raw[k]==='string'&&/^#[0-9a-f]{6}$/i.test(raw[k]))s[k]=raw[k];
  s.finishPaletteColors=normalizeFinishPalette(raw.finishPaletteColors);
+ // Preserve the density field of older projects that already use or animate smoke.
+ const usesLegacyVolume=raw.volumeSourceVersion===0||raw.pVolumeContinuity>0||raw.motions?.pVolumeContinuity?.enabled;
+ s.volumeSourceVersion=raw.volumeSourceVersion===1||!usesLegacyVolume?1:0;
  // Older woven projects tied the coat of growing nodules to their surface texture.
  migrateFiberMaterial(s,raw);
  if(Array.isArray(raw.palette)&&raw.palette.length&&raw.palette.every(c=>/^#[0-9a-f]{6}$/i.test(c)))s.palette=raw.palette.slice(0,12);
@@ -166,8 +169,11 @@ export function normalizeCreation(raw){
    }
    used.add(id);
    const v=newLight(id);
+   const name=cleanLightName(l.name);
+   if(name)v.name=name;
    for(const k of ['x','y','z'])if(Number.isFinite(l[k]))v[k]=Math.max(-5,Math.min(5,l[k]));
    for(const k of ['power','size','length','roll','softness','cone','grid'])if(Number.isFinite(l[k]))v[k]=Math.max(k==='roll'?-180:0,Math.min(k==='power'?6:k==='roll'?180:k==='cone'?85:k==='grid'?12:3,l[k]));
+   if(Number.isFinite(l.range))v.range=Math.max(0,Math.min(8,l.range));
    if(/^#[0-9a-f]{6}$/i.test(l.color))v.color=l.color;
    if(['circle','bar','spot','diffuser','grid','ring','orb'].includes(l.type))v.type=l.type;
    v.enabled=l.enabled!==false;v.visible=l.visible===true;

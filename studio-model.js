@@ -1,16 +1,16 @@
-import {BOTANICAL_META,BOTANICAL_TRACKS,BOTANICAL_DEFAULTS} from './botanical-model.js?v=33f427fd8a71';
-import {VEIL_META,VEIL_TRACK_KEYS} from './veil-model.js?v=33f427fd8a71';
-import {PALETTE_TRACKS} from './finish-palette.js?v=33f427fd8a71';
-import {GROWTH_DEFAULTS,GROWTH_META,GROWTH_TRACKS} from './growth-material.js?v=33f427fd8a71';
-import {STRUCTURE_DEFAULTS,STRUCTURE_META,STRUCTURE_TRACKS} from './structure-model.js?v=33f427fd8a71';
-import {FRACTAL_DEFAULTS,FRACTAL_META,FRACTAL_TRACKS} from './fractal-form.js?v=33f427fd8a71';
-import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META,CELLULAR_TRACKS} from './cellular-form.js?v=33f427fd8a71';
-import {FINISH_DEFAULTS,FINISH_META} from './finishing.js?v=33f427fd8a71';
-import {PARTICLE_CELL_TRACKS,PARTICLE_META,PARTICLE_VOLUME_TRACKS,PARTICLE_TRAIL_TRACKS} from './particle-model.js?v=33f427fd8a71';
-import {BODY_LAYER_META,GRAIN_MOTION_DEFAULTS} from './body-layers.js?v=33f427fd8a71';
+import {BOTANICAL_META,BOTANICAL_TRACKS,BOTANICAL_DEFAULTS} from './botanical-model.js?v=4eefd8a478b2';
+import {VEIL_META,VEIL_TRACK_KEYS} from './veil-model.js?v=4eefd8a478b2';
+import {PALETTE_TRACKS} from './finish-palette.js?v=4eefd8a478b2';
+import {GROWTH_DEFAULTS,GROWTH_META,GROWTH_TRACKS} from './growth-material.js?v=4eefd8a478b2';
+import {STRUCTURE_DEFAULTS,STRUCTURE_META,STRUCTURE_TRACKS} from './structure-model.js?v=4eefd8a478b2';
+import {FRACTAL_DEFAULTS,FRACTAL_META,FRACTAL_TRACKS} from './fractal-form.js?v=4eefd8a478b2';
+import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META,CELLULAR_TRACKS} from './cellular-form.js?v=4eefd8a478b2';
+import {FINISH_DEFAULTS,FINISH_META} from './finishing.js?v=4eefd8a478b2';
+import {PARTICLE_CELL_TRACKS,PARTICLE_META,PARTICLE_VOLUME_TRACKS,PARTICLE_TRAIL_TRACKS} from './particle-model.js?v=4eefd8a478b2';
+import {BODY_LAYER_META,GRAIN_MOTION_DEFAULTS} from './body-layers.js?v=4eefd8a478b2';
 export const MAX_COLORS=12,MAX_LIGHTS=8;
 export const LIGHT_TYPES=[['circle','Circolare'],['bar','Barra'],['spot','Faro'],['diffuser','Diffusore'],['grid','Griglia'],['ring','Anello luminoso'],['orb','Sfera omnidirezionale']];
-export const LIGHT_META={x:['X · destra / sinistra',-5,5,.01],y:['Y · alto / basso',-5,5,.01],z:['Z · davanti / dietro',-5,5,.01],power:['Intensità',0,6,.01],size:['Larghezza sorgente',.05,3,.01],length:['Altezza sorgente',.05,3,.01],roll:['Rotazione sorgente',-180,180,1],softness:['Diffusione',.01,1,.01],cone:['Apertura faro',5,85,1],grid:['Divisioni griglia',2,12,1]};
+export const LIGHT_META={x:['X · destra / sinistra',-5,5,.01],y:['Y · alto / basso',-5,5,.01],z:['Z · davanti / dietro',-5,5,.01],power:['Intensità',0,6,.01],range:['Raggio di illuminazione',0,8,.01],size:['Larghezza sorgente',.05,3,.01],length:['Altezza sorgente',.05,3,.01],roll:['Rotazione sorgente',-180,180,1],softness:['Diffusione',.01,1,.01],cone:['Apertura faro',5,85,1],grid:['Divisioni griglia',2,12,1]};
 export function track(amplitude=1,enabled=false,mode='wave'){return{enabled,amplitude,cycles:1,phase:0,direction:1,curve:'sine',pace:0,pacePhase:0,hold:0,mode,clock:'loop'}}
 export const SHAPE_TRACKS=[...Object.keys(BOTANICAL_META),...Object.keys(STRUCTURE_TRACKS),...Object.keys(FRACTAL_TRACKS),...CELLULAR_FIELD_KEYS.filter(key=>CELLULAR_TRACKS[key]),'petalFlowPhase','petalOrbitPhase','petalWeave','volume','deform','twist','waves','hole','cut','petalOpen','petalCurl','petalInflate','petalSharp','petalPhase','petalBlend','petalRoot','petalRandom','petalGrowth','petalWander','petalCoil','petalReentry','petalKnots','petalRidges','petalDisorder','stemRadius','stemBend'];
 const FIBRE_LIGHT_META={
@@ -21,7 +21,7 @@ const FIBRE_LIGHT_META={
 };
 export const TRACK_META={
  ...BOTANICAL_TRACKS,stemRadius:['Spessore degli steli',0,.185,.005],
- ...FIBRE_LIGHT_META,pSelfShadow:PARTICLE_META.pSelfShadow,
+ ...FIBRE_LIGHT_META,pSelfShadow:PARTICLE_META.pSelfShadow,glow:['Diffusione luminosa',0,1,.01],
  ...PALETTE_TRACKS,finishRgbMix:FINISH_META.finishRgbMix,pSoftness:PARTICLE_META.pSoftness,dispersion:['Dispersione cromatica',0,1,.01],
  pOpening:['Apertura del campo orbitale',0,1,.01],pThickness:['Spessore del campo orbitale',0,1,.01],pLobeDepth:['Profondità dei lobi del campo',0,1,.01],lobeAmount:['Profondità dei lobi della forma',0,.4,.01],
  finishPrintNegative:['Negativo delle impronte',0,1,.01],
@@ -65,7 +65,13 @@ export const EXTRA_BASE={
  exposure:0,brightness:0,contrast:1,saturation:1,temperature:0,photoTint:0,gamma:1,blacks:0,highlights:0,vignette:0,lensDistortion:0,grainSize:1,photoAll:false,focusBlur:0,focusDepth:0,focusTilt:0,
  motions:Object.fromEntries(Object.keys(TRACK_META).map(k=>[k,track(k==='stemRadius'?.025:k==='botPetalCount'?3:k==='botShoots'||k==='botBranchDepth'?1:k.endsWith('Azimuth')?30:k==='filWidth'?.003:k==='rotateY'?360:k==='volume'?.12:k==='deform'?.048:k==='twist'?.4:k.startsWith('rotate')?30:.2,k==='volume'||k==='deform',k==='rotateY'||k==='gradientOffset'||k==='petalFlowPhase'||k==='petalOrbitPhase'||k==='structFlowPhase'||k==='loopPhase'||k==='filPhase'?'cycle':'wave')]))
 };
-export function newLight(id=1){return{id,enabled:true,visible:true,type:'circle',color:'#e0eaff',x:-1.4,y:1.8,z:2.5,power:1.8,size:.9,length:.6,roll:0,softness:.3,cone:30,grid:5,orbit:{...track(35),axis:'y'},pulse:track(.3)}}
+export function cleanLightName(value){
+ return typeof value==='string'?Array.from(value.replace(/\s+/gu,' ').trim()).slice(0,48).join(''):'';
+}
+export function lightLabel(light,index){
+ return light?.name||'Luce '+(index+1);
+}
+export function newLight(id=1){return{id,enabled:true,visible:true,type:'circle',color:'#e0eaff',x:-1.4,y:1.8,z:2.5,power:1.8,range:0,size:.9,length:.6,roll:0,softness:.3,cone:30,grid:5,orbit:{...track(35),axis:'y'},pulse:track(.3)}}
 export const LIGHT_SOURCES=[
  {name:'Barra neon',values:{type:'bar',size:.05,length:1.1,softness:.06,power:2.8,color:'#66eaff',x:1.25,y:.1,z:1.8,roll:15}},
  {name:'Anello alogeno',values:{type:'ring',size:.95,length:.95,softness:.08,power:2.2,color:'#ffe5b0',x:0,y:.15,z:2.1}},

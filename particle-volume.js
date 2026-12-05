@@ -1,7 +1,7 @@
 // Deposit animated points into depth slices, then integrate extinction
 // from front to back. Density differences provide a local lighting normal.
-import {livingAttachmentGLSL} from './living-composition.js?v=33f427fd8a71';
-import {materialCavity} from './particle-shading.js?v=33f427fd8a71';
+import {livingAttachmentGLSL} from './living-composition.js?v=4eefd8a478b2';
+import {materialCavity} from './particle-shading.js?v=4eefd8a478b2';
 
 export const volumeResolveGLSL=`
 uniform highp sampler2D uViewDensity;
@@ -61,7 +61,7 @@ void main(){
   vec3 offset=uLights[light].xyz-p;float d2=max(.12,dot(offset,offset));
   float c=offset.z*inversesqrt(d2),g=clamp(uVolumeMaterial.x,-.76,.76);
   float phase=(1.-g*g)/pow(max(.12,1.+g*g+2.*g*c),1.5);
-  irradiance+=uLightColors[light]*(uLights[light].w/(.4+d2))*opticalVisibility(p,light)*mix(1.,phase,.8)*1.7;
+  irradiance+=uLightColors[light]*(uLights[light].w*lightWindow(light,offset)/(.4+d2))*opticalVisibility(p,light)*mix(1.,phase,.8)*1.7;
  }
  vec3 absorption=exp(-uVolumeMaterial.y*.46*max(.03,uVolumeMaterial.w)*(1.-base));
  vLight=(base*absorption*irradiance+base*uFinish.x*.4)*particleCoreShade(p);

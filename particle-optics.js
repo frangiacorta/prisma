@@ -1,3 +1,4 @@
+import {LIGHT_FALLOFF_GLSL} from './surface-light.js?v=4eefd8a478b2';
 // Light-space projections for surfaces and for the mass of a cloud in four depth slices.
 export const opticalGLSL=`
 uniform highp sampler2D uOpticalMap,uVolumeMap;
@@ -71,6 +72,7 @@ void main(){
 const photonVertex=`#version 300 es
 precision highp float;precision highp int;
 ${opticalGLSL}
+${LIGHT_FALLOFF_GLSL}
 uniform vec4 uCaustic,uGrainCaustic;uniform vec2 uOutputSize;uniform float uPlane;
 out float vEnergy;
 vec3 worldAt(ivec2 cell,out float coverage){
@@ -101,7 +103,7 @@ void main(){
  float size=max(2.,(2.5+uCaustic.z*8.)*uOutputSize.y/512.);gl_PointSize=size;
  // Photon energy is normalized by map sampling area and splat area.
  vEnergy=a*uCaustic.x*pow(uOpticalView.x/4.,2.)*pow(uOutputSize.y/512.,2.)/(size*size)*.8888889
-    *(continuous?1.:uGrainCaustic.z);
+    *(continuous?1.:uGrainCaustic.z)*lightFalloff(uCaustic.w,p-uOpticalOrigin);
 }`;
 const photonFragment=`#version 300 es
 precision highp float;in float vEnergy;uniform vec3 uCausticColor;out vec4 color;
@@ -168,7 +170,7 @@ export class ParticleOptics{
   if(this.caustic&&(this.caustic.w!==w||this.caustic.h!==h)){g.deleteTexture(this.caustic.texture);g.deleteFramebuffer(this.caustic.fbo);this.caustic=null;}
   this.caustic??=o.target(w,h);if(this.softTargets[0]?.w!==w||this.softTargets[0]?.h!==h){for(const t of this.softTargets){g.deleteTexture(t.texture);g.deleteFramebuffer(t.fbo);}this.softTargets=[o.target(w,h),o.target(w,h)];}this.photons??=o.program(photonVertex,photonFragment);
   o.bind(this.caustic);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.disable(g.DEPTH_TEST);g.depthMask(false);g.enable(g.BLEND);g.blendEquation(g.FUNC_ADD);g.blendFunc(g.ONE,g.ONE);g.bindVertexArray(o.empty);g.useProgram(this.photons.program);this.uniforms(this.photons,s);
-  o.u(this.photons,'uCaustic',s.pCaustic*this.light.power*transmission*(1-s.metal),s.refraction,s.roughness+this.light.size*.2,0);
+  o.u(this.photons,'uCaustic',s.pCaustic*this.light.power*transmission*(1-s.metal),s.refraction,s.roughness+this.light.size*.2,this.light.range||0);
   o.u(this.photons,'uGrainCaustic',s.positionX,s.positionY,s.pCount>0&&s.pOpacity>0?.9:0,o.studioLayer?.attachment?1:0);
   o.u(this.photons,'uOutputSize',w,h);o.u(this.photons,'uPlane',s.pShadowHeight);const palette=s.palette.map(rgb),tint=[0,1,2].map(i=>palette.reduce((v,c)=>v+c[i],0)/palette.length),peak=Math.max(.01,...tint);o.u(this.photons,'uCausticColor',...rgb(this.light.color).map((v,i)=>v*(.15+.85*tint[i]/peak)));
   g.drawArrays(g.POINTS,0,384*384);g.depthMask(true);this.causticActive=true;

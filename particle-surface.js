@@ -119,17 +119,10 @@ void main(){
  if(uDensitySpread>0.)color+=(cell(voxel-4*uDensityAxis)+cell(voxel+4*uDensityAxis))*(.10*uDensitySpread);
 }`;
 
-const marchFragment=(grainGLSL,linear)=>`#version 300 es
-${precision}
-${grainGLSL}
-uniform sampler2D uSurfaceDensity,uGrainImage;
-uniform vec3 uSurfaceMin,uSurfaceMax;
-uniform float uSurfaceVoxel,uSurfaceAmount,uSurfaceIso;
-uniform float uGrainImageGain;
-uniform vec4 uSurfaceViewport;
-uniform float uSurfacePass,uSurfaceShadowHeight;
-uniform vec3 uSurfaceShadowLight;
-out vec4 color;
+export const grainDensityFieldGLSL=linear=>`
+uniform sampler2D uSurfaceDensity;
+uniform vec3 uSurfaceMin;
+uniform float uSurfaceVoxel;
 vec4 surfaceSlice(vec2 xy,int z){
  xy=clamp(xy,vec2(0.),vec2(${RESOLUTION-1}.));z=clamp(z,0,${RESOLUTION-1});
  ivec2 tile=ivec2(z%${COLUMNS},z/${COLUMNS})*${PITCH}+ivec2(1);
@@ -140,7 +133,18 @@ vec4 surfaceField(vec3 p){
  vec3 q=(p-uSurfaceMin)/uSurfaceVoxel;
  if(any(lessThan(q,vec3(0.)))||any(greaterThan(q,vec3(${RESOLUTION-1}.))))return vec4(0.);
  int z=int(floor(q.z));return mix(surfaceSlice(q.xy,z),surfaceSlice(q.xy,z+1),fract(q.z));
-}
+}`;
+const marchFragment=(grainGLSL,linear)=>`#version 300 es
+${precision}
+${grainGLSL}
+${grainDensityFieldGLSL(linear)}
+uniform sampler2D uGrainImage;
+uniform vec3 uSurfaceMax;
+uniform float uSurfaceAmount,uSurfaceIso,uGrainImageGain;
+uniform vec4 uSurfaceViewport;
+uniform float uSurfacePass,uSurfaceShadowHeight;
+uniform vec3 uSurfaceShadowLight;
+out vec4 color;
 bool surfaceInterval(vec3 origin,vec3 direction,vec3 low,vec3 high,out vec2 span){
  span=vec2(-1.e30,1.e30);
  for(int axis=0;axis<3;axis++){
@@ -260,9 +264,11 @@ export class ParticleSurface{
   this.reduceProgram=owner.program(screen,reduceFragment);
   this.splatProgram=owner.program(splatVertex,splatFragment);
   this.densityFilterProgram=owner.program(screen,densityFilterFragment);
-  this.marchProgram=owner.program(screen,marchFragment(grainGLSL,this.linear),null,true);
+  this.grainGLSL=grainGLSL;
  }
- get programs(){return [this.sampleProgram,this.reduceProgram,this.splatProgram,this.densityFilterProgram,this.marchProgram];}
+ get densityPrograms(){return [this.sampleProgram,this.reduceProgram,this.splatProgram,this.densityFilterProgram];}
+ get marchProgram(){return this.surfaceMarch??=this.owner.program(screen,marchFragment(this.grainGLSL,this.linear),null,true);}
+ get programs(){return [...this.densityPrograms,this.marchProgram];}
  prepare(){return this.programs;}
  target(width,height,formats,linear=false){
   const g=this.gl,fbo=g.createFramebuffer(),textures=[];g.bindFramebuffer(g.FRAMEBUFFER,fbo);
@@ -310,7 +316,10 @@ export class ParticleSurface{
   }
   return input;
  }
- draw(s,phase,amount,options={},drawGrains){
+ captureDensity(s,phase,options){
+  return this.draw(s,phase,1,options,null,true);
+ }
+ draw(s,phase,amount,options={},drawGrains,densityOnly=false){
   const count=Math.max(0,Math.round(s.pCount||0));
   if(!(amount>0)||!count)return false;
   if(options.cancelled?.())return false;
@@ -346,6 +355,7 @@ export class ParticleSurface{
    o.u(splat,'uSurfaceDepositScale',depositScale);
    g.drawArraysInstanced(g.TRIANGLES,0,6,count*grid.sliceCount);
    const density=this.filterVolume(this.density);
+   if(densityOnly)return {texture:density.texture,lo:grid.minimum,hi:grid.maximum,voxel:grid.voxel,depositScale};
    const fill=Math.max(0,Math.min(1,s.pFill??1));
    // First make a smooth inside/outside field, then regularize that boundary.
    // The dense center and thin lobes use the same field, without a camera mask.
@@ -367,5 +377,5 @@ export class ParticleSurface{
   }
  }
  release(){const g=this.gl;for(const target of this.targets){for(const t of target.textures)g.deleteTexture(t);g.deleteFramebuffer(target.fbo);}this.targets=[];this.reductions=[];this.sampleTarget=this.density=this.densityScratch=this.samples=this.grainImage=null;}
- dispose(){this.release();for(const p of this.programs){this.owner.pendingPrograms.delete(p);this.gl.deleteProgram(p.program);}}
+ dispose(){this.release();for(const p of [...this.densityPrograms,this.surfaceMarch].filter(Boolean)){this.owner.pendingPrograms.delete(p);this.gl.deleteProgram(p.program);}}
 }

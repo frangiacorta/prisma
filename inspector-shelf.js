@@ -1,12 +1,13 @@
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=33f427fd8a71';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=33f427fd8a71';
-import {controlCondition} from './control-help.js?v=33f427fd8a71';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=33f427fd8a71';
-import {META} from './model.js?v=33f427fd8a71';
-import {syncMaterialControl} from './studio-model.js?v=33f427fd8a71';
-import {italianNumber,parameterUnits} from './parameter-units.js?v=33f427fd8a71';
-import {pathMeta} from './path-meta.js?v=33f427fd8a71';
-import {icon} from './studio-icons.js?v=33f427fd8a71';
+import {lightLabel} from './studio-model.js?v=4eefd8a478b2';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=4eefd8a478b2';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=4eefd8a478b2';
+import {controlCondition} from './control-help.js?v=4eefd8a478b2';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=4eefd8a478b2';
+import {META} from './model.js?v=4eefd8a478b2';
+import {syncMaterialControl} from './studio-model.js?v=4eefd8a478b2';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=4eefd8a478b2';
+import {pathMeta} from './path-meta.js?v=4eefd8a478b2';
+import {icon} from './studio-icons.js?v=4eefd8a478b2';
 
 const groups={
  shape:['sceneGrains','deform','asymmetry','twist','bendX','bendY','taper','roundness','pinch','hole','cut','lobeAmount','waves','filLength','petalAmount','stemAmount','veilAmount','cellMorph','fractalAmount','loopAmount','structShell','structFibres','structWeft','structRadial','structSlices','structLayers','structWeaveCradle','structWeaveNodes','structWeaveMembrane',...BOTANICAL_GROWTH_KEYS,'pCloudCore','pCloudHalo','pCellAmount','pClumps','pNeural','pLiving','pLinks','pTrailCount'],
@@ -57,9 +58,9 @@ export function sceneEffects(s){
  for(const [key,track] of Object.entries(s.motions||{})){
   if(track.enabled)result.push({key:'motions.'+key,tab:'motion',title:nameFor(key),track:true,value:track.mode==='points'?(track.points?.length||0)+' punti':(track.cycles??1)+'×'});
  }
- for(const light of s.lights||[]){
-  if(!light.enabled||!(light.power>0))continue;
-  const title='Luce '+light.id,key='lights.'+light.id;
+ for(const [index,light] of (s.lights||[]).entries()){
+  if(!light.enabled||(!(light.power>0)&&!light.pulse?.enabled))continue;
+  const title=lightLabel(light,index),key='lights.'+light.id;
   result.push({key:key+'.enabled',tab:'light',title,value:italianNumber(light.power),light:light.id});
   for(const [type,label] of [['orbit','Orbita'],['pulse','Pulsazione']])if(light[type]?.enabled)result.push({key:key+'.'+type,tab:'motion',title:label+' · '+title,track:true,value:(light[type].cycles??1)+'×'});
  }

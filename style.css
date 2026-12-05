@@ -485,3 +485,5 @@ body.pg-open>.workspace,body.pg-open>.topbar{display:none!important}
  .catalog-tabs{padding-left:10px;padding-right:10px}
  .catalog-tabs button{min-height:40px}
 }
+
+.light-chip{max-width:100%}.light-chip [data-light-label]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.light-chip i{flex:none}

@@ -1,8 +1,9 @@
+import {LIGHT_FALLOFF_GLSL} from './surface-light.js?v=4eefd8a478b2';
 // Planar projection of the actual animated geometry, with optical coverage.
 // This is a receiver shadow, not self-shadowing or a caustic simulation.
 export function shadowProgram(vertex,fragment,varyings){
  if(varyings||!vertex.includes('vec4 project(vec3 p)')||!fragment.includes('in vec3 v')||!fragment.includes('vPosition'))return {vertex,fragment};
- const uniforms='uniform float uShadowPass,uShadowHeight,uShadowOpacity;uniform vec3 uShadowLight;\n';
+ const uniforms=LIGHT_FALLOFF_GLSL+'uniform float uShadowPass,uShadowHeight,uShadowOpacity,uShadowRange;uniform vec3 uShadowLight;\n';
  vertex=vertex.replace('vec4 project(vec3 p){',uniforms+`vec4 project(vec3 p){
  if(uShadowPass>1.5)return opticalProject(p);
  if(uShadowPass>.5){
@@ -23,6 +24,10 @@ export function shadowProgram(vertex,fragment,varyings){
   }else if(uShadowPass>.5){
    if(vPosition.y<=uShadowHeight||vPosition.y>=uShadowLight.y-.02)discard;
    float a=1.-exp(-max(0.,color.a)*uShadowOpacity);
+   if(uShadowRange>0.){
+    vec3 ray=vPosition-uShadowLight;
+    a*=lightFalloff(uShadowRange,ray*((uShadowHeight-uShadowLight.y)/ray.y));
+   }
    color=vec4(vec3(a),a);
   }
  }`;

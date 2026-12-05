@@ -1,20 +1,20 @@
-import {ImplicitRayStatus} from './implicit-ray-status.js?v=33f427fd8a71';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=33f427fd8a71';
-import {focusSlope} from './finishing.js?v=33f427fd8a71';
-import {pouchWeight} from './weave-pouch.js?v=33f427fd8a71';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=33f427fd8a71';
-import {INDEPENDENT_FAN_HIT_MAIN,INDEPENDENT_FAN_ACCUMULATE_MAIN,independentFanGeometry,independentFanMaterialPoint} from './implicit-fan-geometry.js?v=33f427fd8a71';
-import {GROWTH_GLSL,GROWTH_GEOMETRY_KEYS,growthGeometryEnabled,growthFieldAt,growthNormalOffset,prepareGrowth,prepareGrowthAsync,bindGrowth,disposeGrowth} from './growth-material.js?v=33f427fd8a71';
-import {IMPLICIT_SURFACE_UNIFORMS,IMPLICIT_SURFACE_MAIN,IMPLICIT_ACCUMULATE_MAIN} from './implicit-surface-pass.js?v=33f427fd8a71';
-import {ImplicitHitPass,IMPLICIT_HIT_MAIN,FRACTAL_HIT_MAIN} from './implicit-hit-pass.js?v=33f427fd8a71';
-import {hasSolidForces,solidForceSlope,solidForceMap,withSolidForces,uploadSolidForces} from './solid-forces.js?v=33f427fd8a71';
-import {baseFormField,baseFormUniforms,BASE_FORM_GLSL,FIGURE_SCALE} from './base-forms.js?v=33f427fd8a71';
-import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META,STRUCTURE_GLSL,hasStructure,structureMayChange,structureBounds,structureUniforms,structureWarp,structureField,loopBlend} from './structure-model.js?v=33f427fd8a71';
-import {CELLULAR_FIELD_KEYS,CELLULAR_GLSL,CELLULAR_META,CELLULAR_PHASES,cellularBounds,cellularField,cellularMayChange,uploadCellular} from './cellular-form.js?v=33f427fd8a71';
-import {FRACTAL_GLSL,FRACTAL_KEYS,FRACTAL_META,fractalBounds,fractalField,uploadFractal} from './fractal-form.js?v=33f427fd8a71';
-import {META} from './model.js?v=33f427fd8a71';
-import {hasMotionPoints,isBotanicalAzimuth,isMotionAngle,LIGHT_PULSE_RANGE,motionPointOffset,motionPointValue,pointTurns} from './motion-keyframes.js?v=33f427fd8a71';
-import {loopStatus,motionPeriod,trackCycles} from './animation-clock.js?v=33f427fd8a71';
+import {ImplicitRayStatus} from './implicit-ray-status.js?v=4eefd8a478b2';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=4eefd8a478b2';
+import {focusSlope} from './finishing.js?v=4eefd8a478b2';
+import {pouchWeight} from './weave-pouch.js?v=4eefd8a478b2';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=4eefd8a478b2';
+import {INDEPENDENT_FAN_HIT_MAIN,INDEPENDENT_FAN_ACCUMULATE_MAIN,independentFanGeometry,independentFanMaterialPoint} from './implicit-fan-geometry.js?v=4eefd8a478b2';
+import {GROWTH_GLSL,GROWTH_GEOMETRY_KEYS,growthGeometryEnabled,growthFieldAt,growthNormalOffset,prepareGrowth,prepareGrowthAsync,bindGrowth,disposeGrowth} from './growth-material.js?v=4eefd8a478b2';
+import {IMPLICIT_SURFACE_UNIFORMS,IMPLICIT_SURFACE_MAIN,IMPLICIT_ACCUMULATE_MAIN} from './implicit-surface-pass.js?v=4eefd8a478b2';
+import {ImplicitHitPass,IMPLICIT_HIT_MAIN,FRACTAL_HIT_MAIN} from './implicit-hit-pass.js?v=4eefd8a478b2';
+import {hasSolidForces,solidForceSlope,solidForceMap,withSolidForces,uploadSolidForces} from './solid-forces.js?v=4eefd8a478b2';
+import {baseFormField,baseFormUniforms,BASE_FORM_GLSL,FIGURE_SCALE} from './base-forms.js?v=4eefd8a478b2';
+import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META,STRUCTURE_GLSL,hasStructure,structureMayChange,structureBounds,structureUniforms,structureWarp,structureField,loopBlend} from './structure-model.js?v=4eefd8a478b2';
+import {CELLULAR_FIELD_KEYS,CELLULAR_GLSL,CELLULAR_META,CELLULAR_PHASES,cellularBounds,cellularField,cellularMayChange,uploadCellular} from './cellular-form.js?v=4eefd8a478b2';
+import {FRACTAL_GLSL,FRACTAL_KEYS,FRACTAL_META,fractalBounds,fractalField,uploadFractal} from './fractal-form.js?v=4eefd8a478b2';
+import {META} from './model.js?v=4eefd8a478b2';
+import {hasMotionPoints,isBotanicalAzimuth,isMotionAngle,LIGHT_PULSE_RANGE,motionPointOffset,motionPointValue,pointTurns} from './motion-keyframes.js?v=4eefd8a478b2';
+import {loopStatus,motionPeriod,trackCycles} from './animation-clock.js?v=4eefd8a478b2';
 // This module is intentionally self-contained: exported HTML wallpapers run offline.
 // Shared procedural coating; reuses Prisma's spectral thin-film reflection below.
 // Periodic 3D domain warp changes optical thickness, never screen-space pigment.
@@ -264,7 +264,7 @@ float fixture(vec2 q,vec4 props,vec4 extra){float width=max(.04,props.x),height=
 }
 vec4 sceneEmitters(vec3 origin,vec3 direction,float maximum,out float nearest){vec3 col=vec3(0.);float coverage=0.;nearest=100.;for(int i=0;i<uLightCount;i++){if(uLightExtra[i].w<.5||uLights[i].w<.001)continue;vec3 center=uLights[i].xyz,n=length(center)>.001?normalize(center):vec3(0,0,1);float den=dot(direction,n);if(abs(den)<.0001)continue;float t=dot(center-origin,n)/den;if(t<.001||t>=maximum)continue;vec3 right=normalize(cross(abs(n.y)>.98?vec3(1,0,0):vec3(0,1,0),n)),up=cross(n,right),off=origin+direction*t-center;vec2 q=rot(uLightProps[i].z)*vec2(dot(off,right),dot(off,up));vec4 props=uLightProps[i];if(props.w>1.5&&props.w<2.5)props.w=0.;float mask=fixture(q,props,uLightExtra[i]);if(mask<.001)continue;vec3 radiance=uLightColors[i]*uLights[i].w*1.5;if(t<nearest)col=col*(1.-mask)+radiance*mask;else col+=radiance*mask*(1.-coverage);coverage=1.-(1.-coverage)*(1.-mask);nearest=min(nearest,t);}return vec4(col,coverage);}
 vec4 sceneRay(vec3 origin,vec3 direction,out float nearest){vec4 lights=sceneEmitters(origin,direction,100.,nearest);return vec4(lights.rgb+backdrop(origin,direction)*(1.-lights.a),lights.a);}
-vec3 envLight(vec3 r,vec3 p,int i,float rough){vec3 offset=uLights[i].xyz-p;float distance=max(.25,length(offset));vec3 ld=offset/distance;float facing=dot(r,ld);if(facing<=.01)return vec3(0.);vec3 right=normalize(cross(abs(ld.y)>.98?vec3(1,0,0):vec3(0,1,0),ld)),up=cross(ld,right);vec2 q=rot(uLightProps[i].z)*vec2(dot(r,right),dot(r,up))/max(.1,facing)*distance;vec2 anis=rot(uTexture.y)*q;anis*=vec2(1.-uTexture.x*.75,1.+uTexture.x*.6);q=mix(q,anis,uTexture.x);vec4 props=uLightProps[i];props.xy+=rough*.9;vec4 extra=uLightExtra[i];extra.x=clamp(extra.x+rough*.5,.01,1.);if(props.w>1.5&&props.w<2.5)q/=distance;return uLightColors[i]*uLights[i].w*fixture(q,props,extra)*1.5;}
+vec3 envLight(vec3 r,vec3 p,int i,float rough){vec3 offset=uLights[i].xyz-p;float distance=max(.25,length(offset));vec3 ld=offset/distance;float facing=dot(r,ld);if(facing<=.01)return vec3(0.);vec3 right=normalize(cross(abs(ld.y)>.98?vec3(1,0,0):vec3(0,1,0),ld)),up=cross(ld,right);vec2 q=rot(uLightProps[i].z)*vec2(dot(r,right),dot(r,up))/max(.1,facing)*distance;vec2 anis=rot(uTexture.y)*q;anis*=vec2(1.-uTexture.x*.75,1.+uTexture.x*.6);q=mix(q,anis,uTexture.x);vec4 props=uLightProps[i];props.xy+=rough*.9;vec4 extra=uLightExtra[i];extra.x=clamp(extra.x+rough*.5,.01,1.);if(props.w>1.5&&props.w<2.5)q/=distance;return uLightColors[i]*uLights[i].w*lightWindow(i,offset)*fixture(q,props,extra)*1.5;}
 vec3 environment(vec3 direction,vec3 p,float rough){vec3 col=uBgMode==2.?vec3(.7):bg(p.xy+direction.xy*2.);for(int i=0;i<uLightCount;i++){col+=envLight(direction,p,i,rough);}return col;}
 // Exact unpolarized dielectric Fresnel and Snell's law, for either direction across a boundary.
 vec3 fresnel(float cosine,float n1,float n2,vec3 local){if(abs(n1-n2)<.000001)return vec3(0.);float ci=clamp(abs(cosine),0.,1.),eta=n1/n2,st2=eta*eta*(1.-ci*ci);if(st2>=1.)return vec3(1.);float ct=sqrt(max(0.,1.-st2));float rs=(n1*ci-n2*ct)/max(.000001,n1*ci+n2*ct),rp=(n1*ct-n2*ci)/max(.000001,n1*ct+n2*ci);float f=(rs*rs+rp*rp)*.5;if(abs(n1-n2)<.000001)f=0.;f=clamp(f*uCoat.z,0.,1.);float film=uScatter.w*(1.+sin(local.y*2.6+local.x*1.7)*.17+uCoat.w*.4);vec3 interference=.5+.5*cos(4.*PI*max(n1,n2)*film*ct/vec3(650.,510.,475.));return mix(vec3(f),clamp(vec3(f)*(.35+1.65*interference),0.,1.),uScatter.z);}
@@ -279,14 +279,14 @@ float scatteringCoefficient(){
 float materialLength(vec3 a,vec3 b){vec3 delta=b-a;float lengthOfRay=length(delta);if(lengthOfRay<.0001)return 0.;vec3 direction=delta/lengthOfRay;if(uScatter.y>.5){vec2 outer=ellipsoidRoots(a,direction,1.);float distance=max(0.,min(lengthOfRay,outer.y)-max(0.,outer.x));if(hasCavity()){vec2 inner=ellipsoidRoots(a,direction,uInterior.x*(1.-uInterior.y));distance-=max(0.,min(lengthOfRay,inner.y)-max(0.,inner.x));}return max(0.,distance);}float occupied=0.;for(int k=0;k<int(uRuntime.w);k++){vec3 q=a+delta*(float(k)+.5)/16.;occupied+=materialField(q)<0.?1.:0.;}return occupied*lengthOfRay/16.;}
 float phaseHG(float cosine,float g){return (1.-g*g)/(4.*PI*pow(max(.001,1.+g*g-2.*g*cosine),1.5));}
 #if VOLUME_ENABLED
-vec3 segmentScattering(vec3 origin,vec3 direction,float distance,vec3 sigmaA,float sigmaS){if(sigmaS<.0001||distance<.000001)return vec3(0.);vec3 integral=vec3(0.);for(int k=0;k<int(uRuntime.w)/4;k++){float s=distance*(float(k)+.5)/4.;vec3 q=origin+direction*s,incident=vec3(0.);for(int i=0;i<uLightCount;i++){vec3 off=uLights[i].xyz-q;float d=max(.05,length(off));float area=max(.02,uLightProps[i].x*uLightProps[i].y*4.);float path=materialLength(q,uLights[i].xyz);vec3 incoming=uLightColors[i]*uLights[i].w*1.5*area/(d*d+area)*exp(-(sigmaA+vec3(sigmaS))*path);float phase=phaseHG(dot(off/d,direction),uScatter.x);phase=mix(phase,1./(4.*PI),uTransport.x);incident+=incoming*phase;}integral+=exp(-(sigmaA+vec3(sigmaS))*s)*incident*sigmaS*distance/4.;}return integral;}
+vec3 segmentScattering(vec3 origin,vec3 direction,float distance,vec3 sigmaA,float sigmaS){if(sigmaS<.0001||distance<.000001)return vec3(0.);vec3 integral=vec3(0.);for(int k=0;k<int(uRuntime.w)/4;k++){float s=distance*(float(k)+.5)/4.;vec3 q=origin+direction*s,incident=vec3(0.);for(int i=0;i<uLightCount;i++){vec3 off=uLights[i].xyz-q;float d=max(.05,length(off));float area=max(.02,uLightProps[i].x*uLightProps[i].y*4.);float path=materialLength(q,uLights[i].xyz);vec3 incoming=uLightColors[i]*uLights[i].w*lightWindow(i,off)*1.5*area/(d*d+area)*exp(-(sigmaA+vec3(sigmaS))*path);float phase=phaseHG(dot(off/d,direction),uScatter.x);phase=mix(phase,1./(4.*PI),uTransport.x);incident+=incoming*phase;}integral+=exp(-(sigmaA+vec3(sigmaS))*s)*incident*sigmaS*distance/4.;}return integral;}
 #else
 vec3 segmentScattering(vec3 origin,vec3 direction,float distance,vec3 sigmaA,float sigmaS){return vec3(0.);}
 #endif
 // Diffusion dipole BSSRDF: a geometric entry point, reduced scattering and absorption profile.
 vec3 dipoleProfile(float radius,vec3 sigmaA,float sigmaSp,float ior){vec3 sigmaT=sigmaA+sigmaSp,alpha=sigmaSp/sigmaT,zr=vec3(1.)/sigmaT;float fdr=clamp(-1.44/(ior*ior)+.71/ior+.668+.0636*ior,0.,.95),A=(1.+fdr)/(1.-fdr);vec3 zv=zr*(1.+4.*A/3.),sigmaTr=sqrt(3.*sigmaA*sigmaT),dr=sqrt(vec3(radius*radius)+zr*zr),dv=sqrt(vec3(radius*radius)+zv*zv);return alpha/(4.*PI)*(zr*(sigmaTr+vec3(1.)/dr)*exp(-sigmaTr*dr)/(dr*dr)+zv*(sigmaTr+vec3(1.)/dv)*exp(-sigmaTr*dv)/(dv*dv));}
 #if SSS_ENABLED
-vec3 subsurfaceLight(vec3 p,vec3 n,vec3 tint){if(uTransport.x<.001)return vec3(0.);vec3 total=vec3(0.),sigmaA=absorptionCoefficient(tint);float sigmaSp=1./max(.03,uTransport.y);for(int i=0;i<uLightCount;i++){vec3 target=p-n*rayEpsilon()*12.,direction=normalize(target-uLights[i].xyz),entry,normal;float travel;if(!traceBoundary(uLights[i].xyz,direction,length(target-uLights[i].xyz)+.01,true,entry,travel))continue;normal=surfaceNormal(entry);float incident=max(.03,dot(normal,-direction)),r=length(p-entry),area=max(.03,uLightProps[i].x*uLightProps[i].y*4.);vec3 flux=uLightColors[i]*uLights[i].w*1.5*incident*area/(.2+travel*travel);vec3 profile=dipoleProfile(r,sigmaA,sigmaSp,max(1.001,uMat.y));total+=flux*profile*4.*PI;}return total*uSssColor;}
+vec3 subsurfaceLight(vec3 p,vec3 n,vec3 tint){if(uTransport.x<.001)return vec3(0.);vec3 total=vec3(0.),sigmaA=absorptionCoefficient(tint);float sigmaSp=1./max(.03,uTransport.y);for(int i=0;i<uLightCount;i++){vec3 target=p-n*rayEpsilon()*12.,direction=normalize(target-uLights[i].xyz),entry,normal;float travel;if(!traceBoundary(uLights[i].xyz,direction,length(target-uLights[i].xyz)+.01,true,entry,travel))continue;normal=surfaceNormal(entry);float incident=max(.03,dot(normal,-direction)),r=length(p-entry),area=max(.03,uLightProps[i].x*uLightProps[i].y*4.);vec3 flux=uLightColors[i]*uLights[i].w*lightWindow(i,uLights[i].xyz-p)*1.5*incident*area/(.2+travel*travel);vec3 profile=dipoleProfile(r,sigmaA,sigmaSp,max(1.001,uMat.y));total+=flux*profile*4.*PI;}return total*uSssColor;}
 #else
 vec3 subsurfaceLight(vec3 p,vec3 n,vec3 tint){return vec3(0.);}
 #endif
@@ -310,7 +310,7 @@ vec4 transmitted(vec3 p,vec3 n,vec3 rd,vec3 tint,vec3 irid,float ior,out float i
 vec4 shade(vec3 p,vec3 geometricNormal,vec3 rd,bool hit,out float issue){
  issue=0.;vec3 local=transform(p),n=geometricNormal;if(uTexture.z>.001)n=normalize(n+vec3(sin(local.y*84.),cos(local.x*71.),sin(local.z*69.))*uTexture.z*.045);
  float facing=max(dot(n,-rd),0.),edge=pow(1.-facing,5.),pos=dot(local,vec3(cos(uGradient.x),sin(uGradient.x),.35))*uGradient.y*.3+uGradient.z;vec3 base=palette(pos),irid=palette(pos+(edge*.55+n.x*.16+uSurface.y*.15)*uOptics.x+uCoat.w);
- float transmission=clamp(uMat.x+(1.-uMat.x)*uInterior.z,0.,1.);vec3 diffuse=vec3(.15);for(int i=0;i<uLightCount;i++){vec3 off=uLights[i].xyz-p;float cosine=emitterDiffuse(n,p,uLights[i],uLightProps[i],uLightExtra[i],max(dot(n,normalize(off)),0.));diffuse+=uLightColors[i]*cosine*uLights[i].w*.35/(1.+dot(off,off)*.08);}
+ float transmission=clamp(uMat.x+(1.-uMat.x)*uInterior.z,0.,1.);vec3 diffuse=vec3(.15);for(int i=0;i<uLightCount;i++){vec3 off=uLights[i].xyz-p;float cosine=emitterDiffuse(n,p,uLights[i],uLightProps[i],uLightExtra[i],max(dot(n,normalize(off)),0.));diffuse+=uLightColors[i]*cosine*uLights[i].w*lightWindow(i,off)*.35/(1.+dot(off,off)*.08);}
  vec3 colorBase=mix(base,irid,uSurface.x),specular=environment(reflect(rd,n),p,uMat.w);vec3 opaque=colorBase*diffuse*(1.-uMat.z)+specular*mix(vec3(.04+.9*edge),colorBase+(vec3(1.)-colorBase)*edge,uMat.z)*(.25+.75*uSurface.z);
  if(uTransport.x>.001&&transmission<.999)opaque=mix(opaque,subsurfaceLight(p,geometricNormal,base)+specular*.04,uTransport.x*(1.-uMat.z));
  vec4 glass=vec4(0.);if(transmission>.0001){if(hit){
@@ -716,7 +716,7 @@ MODERN_FRAG=shaderFunction(MODERN_FRAG,'subsurfaceLight',`vec3 subsurfaceLight(v
  for(int i=0;i<uLightCount;i++){
   vec3 off=uLights[i].xyz-p;float distance=max(.03,length(off));vec3 ld=off/distance;
   float area=max(.08,uLightProps[i].x*uLightProps[i].y*4.),path=materialLength(p-n*rayEpsilon()*8.,uLights[i].xyz);
-  vec3 flux=uLightColors[i]*uLights[i].w*1.5*area/(distance*distance+area);
+  vec3 flux=uLightColors[i]*uLights[i].w*lightWindow(i,uLights[i].xyz-p)*1.5*area/(distance*distance+area);
   bool internal=field(uLights[i].xyz)<0.;
   if(internal){
    // Diffusion Green's function: an internal source contributes over the whole outer skin.
@@ -1155,11 +1155,11 @@ MODERN_FRAG=shaderFunction(MODERN_FRAG,'shade',`vec4 shade(vec3 p,vec3 geometric
  for(int i=0;i<uLightCount;i++){
   vec3 off=uLights[i].xyz-p;float cosine=max(dot(n,normalize(off)),0.);
   cosine=emitterDiffuse(n,p,uLights[i],uLightProps[i],uLightExtra[i],cosine);
-  diffuseLight+=uLightColors[i]*cosine*uLights[i].w*.35/(1.+dot(off,off)*.08);
-  if(opaqueScatter>0.)innerIrradiance+=uLightColors[i]*uLights[i].w*diffuseThrough(dot(geometricNormal,normalize(off)),facing,uInterior.w)/(1.+dot(off,off)*.08);
+  diffuseLight+=uLightColors[i]*cosine*uLights[i].w*lightWindow(i,off)*.35/(1.+dot(off,off)*.08);
+  if(opaqueScatter>0.)innerIrradiance+=uLightColors[i]*uLights[i].w*lightWindow(i,off)*diffuseThrough(dot(geometricNormal,normalize(off)),facing,uInterior.w)/(1.+dot(off,off)*.08);
   float fibreCosine=sqrt(max(0.,1.-pow(dot(fibreTangent,normalize(off)),2.)));
-  diffuseLight+=uLightColors[i]*fibreWeight*fibreCosine*uLights[i].w*.28/(1.+dot(off,off)*.12);
-  if(cupDiffusion>0.||tissue>0.)cupLight+=uLightColors[i]*uLights[i].w*(.67+.33*abs(dot(geometricNormal,normalize(off))))/(1.+dot(off,off)*.11);
+  diffuseLight+=uLightColors[i]*fibreWeight*fibreCosine*uLights[i].w*lightWindow(i,off)*.28/(1.+dot(off,off)*.12);
+  if(cupDiffusion>0.||tissue>0.)cupLight+=uLightColors[i]*uLights[i].w*lightWindow(i,off)*(.67+.33*abs(dot(geometricNormal,normalize(off))))/(1.+dot(off,off)*.11);
  }
  vec3 diffuse=base*diffuseLight*(1.-uMat.z*(1.-uMat.x));
  if(opaqueScatter>0.)diffuse+=mix(base,base*uInternalColor,.56)*innerIrradiance*opaqueScatter*.63;
@@ -1480,7 +1480,7 @@ MODERN_FRAG=shaderFunction(MODERN_FRAG,'shade',`vec4 shade(vec3 p,vec3 geometric
   for(int i=0;i<uLightCount;i++){
    vec3 offset=uLights[i].xyz-p;
    float wrapped=clamp((dot(geometricNormal,normalize(offset))+.55)/1.55,0.,1.);
-   irradiance+=uLightColors[i]*uLights[i].w*(.08+.46*wrapped)/(1.+.08*dot(offset,offset));
+   irradiance+=uLightColors[i]*uLights[i].w*lightWindow(i,offset)*(.08+.46*wrapped)/(1.+.08*dot(offset,offset));
   }
   fleeceCoverage*=.80+.16*facing;
   below=fiberScatter(base,below,irradiance+uSurface.w,facing,uMat.w,threads,fleeceCoverage);
@@ -1574,7 +1574,7 @@ MODERN_FRAG=MODERN_FRAG.replace('vec4 shade(',`vec4 structureBehind(vec3 first,v
   float pos=dot(local,vec3(cos(uGradient.x),sin(uGradient.x),.35))*uGradient.y*.3+uGradient.z;
   vec3 tint=loopSurfacePalette(local,surfacePalette(local,palette(pos),hit))*(1.-structureCore(local));
   vec3 light=environment(n,hit,1.)*.14;
-  for(int j=0;j<uLightCount;j++){vec3 off=uLights[j].xyz-hit;light+=uLightColors[j]*max(dot(n,normalize(off)),0.)*uLights[j].w*.35/(1.+dot(off,off)*.08);}
+  for(int j=0;j<uLightCount;j++){vec3 off=uLights[j].xyz-hit;light+=uLightColors[j]*max(dot(n,normalize(off)),0.)*uLights[j].w*lightWindow(j,off)*.35/(1.+dot(off,off)*.08);}
   vec3 beta=exp(-absorptionCoefficient(tint)*mix(max(.003,uStructureA.y),filmPath(local),uStructureFan)*4./facing)*filmPigment(tint,facing);
   beta*=exp(-structureCore(local)*5.);
   vec3 f=fresnel(facing,1.,max(1.,uMat.y),local)*max(.1,uSurface.z);
@@ -1887,7 +1887,7 @@ PREVIEW_FRAG=shaderFunction(PREVIEW_FRAG,'subsurfaceLight',`vec3 subsurfaceLight
  for(int i=0;i<uLightCount;i++){
   vec3 off=uLights[i].xyz-p;float distance=max(.03,length(off)),area=max(.08,uLightProps[i].x*uLightProps[i].y*4.);
   float cosine=dot(n,off/distance),wrap=clamp((cosine+radius*.75)/(1.+radius*.75),0.,1.);
-  vec3 flux=uLightColors[i]*uLights[i].w*1.5*area/(distance*distance+area);
+  vec3 flux=uLightColors[i]*uLights[i].w*lightWindow(i,uLights[i].xyz-p)*1.5*area/(distance*distance+area);
   total+=flux*(wrap+max(0.,-cosine)*uInterior.z*.45)*uSssColor;
  }
  return (total+uSssColor*.015)*mix(vec3(1.),tint,uColorLayers.x);
@@ -1898,7 +1898,7 @@ PREVIEW_FRAG=shaderFunction(PREVIEW_FRAG,'segmentScattering',`vec3 segmentScatte
  for(int i=0;i<uLightCount;i++){
   vec3 off=uLights[i].xyz-q;float d=max(.05,length(off)),area=max(.02,uLightProps[i].x*uLightProps[i].y*4.);
   float path=materialLength(q,uLights[i].xyz),phase=mix(phaseHG(dot(off/d,direction),uScatter.x),1./(4.*PI),uTransport.x);
-  incident+=uLightColors[i]*uLights[i].w*1.5*area/(d*d+area)*exp(-extinction*path)*phase;
+  incident+=uLightColors[i]*uLights[i].w*lightWindow(i,off)*1.5*area/(d*d+area)*exp(-extinction*path)*phase;
  }
  return incident*sigmaS*(vec3(1.)-exp(-extinction*distance))/max(extinction,vec3(.00001));
 }`);
@@ -2484,7 +2484,7 @@ function compactFilmOptics(source){
   float distance=max(.03,length(offset)),cosine=dot(n,offset/distance);
   float area=max(.08,uLightProps[i].x*uLightProps[i].y*4.);
   float wrap=clamp((cosine+radius*.75)/(1.+radius*.75),0.,1.);
-  vec3 flux=uLightColors[i]*uLights[i].w*1.5*area/(distance*distance+area);
+  vec3 flux=uLightColors[i]*uLights[i].w*lightWindow(i,uLights[i].xyz-p)*1.5*area/(distance*distance+area);
   float path=height*mix(.2,1.,smoothstep(-.12,.12,-cosine))/max(.13,abs(cosine));
   total+=flux*exp(-extinction*path)*(wrap+max(0.,-cosine)*uInterior.z*.65);
  }
@@ -3030,7 +3030,7 @@ export class Renderer{
  u('uInterior',[s.hollow||0,s.wallThickness??.08,s.translucency||0,s.scattering||0]);u('uScatter',[s.scatterDirection??.25,+analytic,s.thinFilm||0,s.filmThickness??420]);
  u('uPhoto1',[s.exposure||0,s.brightness||0,s.contrast??1,s.saturation??1]);u('uPhoto2',[s.temperature||0,s.photoTint||0,s.vignette||0,s.lensDistortion||0]);u('uPhoto3',[s.blacks||0,s.highlights||0,s.grainSize||1,0]);u('uPhoto4',[s.gamma||1,+!!s.photoAll,0,0]);
  const palette=s.palette.slice(0,12);const average=palette.map(rgb).reduce((sum,c)=>sum.map((v,i)=>v+c[i]/Math.max(1,palette.length)),[0,0,0]);u('uPaletteMean',average);while(palette.length<12)palette.push(palette[palette.length-1]||'#ffffff');g.uniform3fv(this.locations.uPalette,palette.flatMap(rgb));g.uniform1i(this.locations.uPaletteCount,Math.max(1,Math.min(12,s.palette.length)));
- const active=s.lights.filter(l=>l.enabled).slice(0,8),pos=[],colors=[],props=[],extra=[];const types={circle:0,bar:1,spot:2,diffuser:3,grid:4,ring:5,orb:6};for(let i=0;i<8;i++){const l=active[i];pos.push(...(l?[l.x,l.y,l.z,l.power]:[0,0,0,0]));colors.push(...rgb(l?.color||'#000000'));props.push(...(l?[l.size,l.length,l.roll*rad,types[l.type]??0]:[1,1,0,0]));extra.push(...(l?[l.softness,Math.tan(l.cone*rad),l.grid,+!!l.visible]:[.3,1,4,0]))}g.uniform4fv(this.locations.uLights,pos);g.uniform3fv(this.locations.uLightColors,colors);g.uniform4fv(this.locations.uLightProps,props);g.uniform4fv(this.locations.uLightExtra,extra);g.uniform1i(this.locations.uLightCount,active.length);
+ const active=s.lights.filter(l=>l.enabled).slice(0,8),pos=[],colors=[],props=[],extra=[];const types={circle:0,bar:1,spot:2,diffuser:3,grid:4,ring:5,orb:6};for(let i=0;i<8;i++){const l=active[i];pos.push(...(l?[l.x,l.y,l.z,l.power]:[0,0,0,0]));colors.push(...rgb(l?.color||'#000000'));props.push(...(l?[l.size,l.length,l.roll*rad,types[l.type]??0]:[1,1,0,0]));extra.push(...(l?[l.softness,Math.tan(l.cone*rad),l.grid,+!!l.visible]:[.3,1,4,0]))}g.uniform1fv(this.locations.uLightRanges,active.length?active.map(l=>l.range||0):[0]);g.uniform4fv(this.locations.uLights,pos);g.uniform3fv(this.locations.uLightColors,colors);g.uniform4fv(this.locations.uLightProps,props);g.uniform4fv(this.locations.uLightExtra,extra);g.uniform1i(this.locations.uLightCount,active.length);
  u('uBg',rgb(s.background));u('uBg2',rgb(s.background2));u('uBackdrop',[s.bgHeight??-.65,s.bgSoftness??1.1,s.bgWash??.12,s.bgShade??.06]);f('uBgMode',{solid:0,gradient:1,transparent:2,studio:3}[s.bgMode]??0);f('uBgAngle',s.bgAngle*rad);f('uSeed',(s.seed%1000)*.013);
  }
 

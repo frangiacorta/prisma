@@ -1,5 +1,24 @@
+// Optional compact support on incident light; the original distance law
+// still handles attenuation inside the range. Zero keeps an unlimited lamp.
+export const LIGHT_FALLOFF_GLSL = `
+#ifndef PRISMA_LIGHT_FALLOFF
+#define PRISMA_LIGHT_FALLOFF
+float lightFalloff(float radius,vec3 offset){
+ if(radius<=0.)return 1.;
+ float fade=max(0.,1.-dot(offset,offset)/(radius*radius));
+ return fade*fade;
+}
+#endif
+`;
+export const LIGHT_RANGE_GLSL = `
+${LIGHT_FALLOFF_GLSL}
+uniform float uLightRanges[8];
+float lightWindow(int index,vec3 offset){return lightFalloff(uLightRanges[index],offset);}
+`;
+
 // Diffuse response to finite studio emitters, shared by surfaces, grains and strands.
 export const SURFACE_LIGHT_GLSL = `
+${LIGHT_RANGE_GLSL}
 uniform vec4 uSharedLightResponse;
 float surfaceLightDiffuse(float cosine,float original,float size,float span,float softness,vec3 offset,float wrap){
  if(wrap<=0.)return original;

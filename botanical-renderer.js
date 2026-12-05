@@ -1,9 +1,9 @@
-import {rng} from './particle-model.js?v=33f427fd8a71';
-import {livingOcclusionGLSL} from './living-composition.js?v=33f427fd8a71';
-import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=33f427fd8a71';
-import {botanicalAges} from './botanical-model.js?v=33f427fd8a71';
-import {linearRgb} from './material-color.js?v=33f427fd8a71';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=33f427fd8a71';
+import {rng} from './particle-model.js?v=4eefd8a478b2';
+import {livingOcclusionGLSL} from './living-composition.js?v=4eefd8a478b2';
+import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=4eefd8a478b2';
+import {botanicalAges} from './botanical-model.js?v=4eefd8a478b2';
+import {linearRgb} from './material-color.js?v=4eefd8a478b2';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=4eefd8a478b2';
 
 const TAU=Math.PI*2;
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -688,7 +688,7 @@ void main(){
    float direct=exp(-tau*.72);
    float transmission=direct+.10*scatter*(exp(-.16*tau)-direct);
    if(k<4)vTransmissionA[k]=transmission;else vTransmissionB[k-4]=transmission;
-   float flux=uLights[k].w*dot(uLightColors[k],vec3(.21,.72,.07))/(1.+.12*dot(delta,delta));
+   float flux=uLights[k].w*lightWindow(k,delta)*dot(uLightColors[k],vec3(.21,.72,.07))/(1.+.12*dot(delta,delta));
    energy+=flux;passed+=flux*transmission;
   }
   if(energy>.001)vPetalLight=vec3(mix(.43,1.04,sqrt(passed/energy)));

@@ -1,7 +1,10 @@
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=33f427fd8a71';
-import {prismaPaletteGLSL} from './particle-shading.js?v=33f427fd8a71';
-import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=33f427fd8a71';
-import {hasMotionPoints} from './motion-keyframes.js?v=33f427fd8a71';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=4eefd8a478b2';
+import {prismaPaletteGLSL} from './particle-shading.js?v=4eefd8a478b2';
+import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=4eefd8a478b2';
+import {hasMotionPoints} from './motion-keyframes.js?v=4eefd8a478b2';
+import {grainDensityFieldGLSL} from './particle-surface.js?v=4eefd8a478b2';
+import {cloudBody} from './body-layers.js?v=4eefd8a478b2';
+import {LIGHT_RANGE_GLSL} from './surface-light.js?v=4eefd8a478b2';
 
 const header=`#version 300 es
 precision highp float;
@@ -27,8 +30,10 @@ vec2 closedFlow(vec3 p,float time,float contraction){
 
 // Bake the moving, three-dimensional density once per scene sample. View and
 // light rays then reuse the same density, so shadows follow the smoke detail.
-const bake=header+bounds+bodyFieldGLSL+simplex3DGLSL+ringField+`
+const bake=header+bounds+bodyFieldGLSL+grainDensityFieldGLSL(false)+simplex3DGLSL+ringField+`
 uniform vec4 uFogShape,uFogMotion,uFogPattern,uFogLight;
+uniform vec4 uSmokeMaterial,uGrainDomain;
+uniform float uGrainWeight,uSmokeAngle;
 uniform vec2 uFogCut;
 uniform float uFogContraction,uFogCounterflow;
 uniform float uHasBody,uFogSeed;
@@ -43,7 +48,7 @@ float cloudDistance(vec3 p){
 }
 // Match cloud Fill support without reinterpreting attached-body sampling.
 float cloudFillSupport(float surfaceDistance){
- if(uHasBody>.5||uFogPattern.w>=1.)return 1.;
+ if(uHasBody>.5||uGrainWeight>0.||uFogPattern.w>=1.)return 1.;
  float opened=smoothstep(0.,.92,uFogShape.x);
  float minorRadius=max(.09,.56-.37*uFogShape.x)*uFogShape.y;
  float radius=mix(uFogShape.y,minorRadius,opened);
@@ -67,16 +72,31 @@ void main(){
  if(layer>=n){color=vec4(0.);return;}
  vec3 voxel=vec3(clamp(pixel-tile*cell-1.,0.,n-1.),layer);
  vec3 p=mix(uFogMin,uFogMax,voxel/(n-1.));
- float d=uHasBody>.5?distanceAt(p):cloudDistance(p);
+ float occupancy=1.;
+ float d;
+ if(uGrainWeight>0.){
+  float deposited=surfaceField(p).a*uGrainWeight;
+  if(deposited<.00015){color=vec4(0.,.5,.5,0.);return;}
+  occupancy=1.-exp(-deposited*2.7);
+  // The atlas stores world-space grains. Shape edits and field paths have
+  // already been applied when calculating their positions.
+  p=(p-uGrainDomain.xyz)*uGrainDomain.w;
+  d=-.03-.35*occupancy;
+ }else d=uHasBody>.5?distanceAt(p):cloudDistance(p);
  float turbulence=uFogPattern.x,web=uFogPattern.y,frequency=uFogPattern.z;
- if(d>mix(.055,.25,turbulence)+web*.76){color=vec4(0.,.5,.5,0.);return;}
+ if(d>mix(.055,.25,turbulence)+web*.76+uSmokeMaterial.x*.27){color=vec4(0.,.5,.5,0.);return;}
  float time=uFogMotion.x;
  vec2 orbit=vec2(cos(time),sin(time));
  vec3 bend=p+vec3(orbit.y,orbit.x,orbit.x-orbit.y)*uFogMotion.y*.21;
  float turn=uFogMotion.z*(p.y*.52+orbit.y*.2);
  if(uFogContraction>=0.)turn+=uFogCounterflow*orbit.y*(smoothstep(.15,uFogShape.y,length(p))-.5)*.44;
  bend.xz=mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*bend.xz;
- vec3 q=bend*frequency+vec3(uFogSeed*.83,uFogSeed,-uFogSeed*.65);
+ vec3 smokeFlow=vec3(0.);
+ if(uSmokeMaterial.w>0.){
+  smokeFlow=coherentFlow(p*1.15,uSmokeAngle)*uSmokeMaterial.w;
+  bend+=smokeFlow*.43;
+ }
+ vec3 q=bend*(frequency*uSmokeMaterial.z)+vec3(uFogSeed*.83,uFogSeed,-uFogSeed*.65);
  vec3 curl=vec3(snoise(q*.5),snoise(q*.5+vec3(13.,7.,3.)),snoise(q*.5+vec3(2.,15.,5.)));
  q+=curl*(.33+turbulence*.78);
  float coarse=snoise(q),fold=snoise(q*2.14+vec3(1.7,3.2,-8.1));
@@ -94,6 +114,28 @@ void main(){
  float cloud=shell*cloudFillSupport(d+erosion*.045)*mix(.66,smoothstep(-.28,.44,.025+erosion+.24*coarse)*plume,turbulence);
  float weather=snoise(bend*2.22+vec3(uFogSeed,3.,13.));
  cloud*=1.-turbulence*.84*smoothstep(.02,.56,weather)*smoothstep(-.97,-.08,-d);
+ float poreSupport=1.;
+ if(uSmokeMaterial.x>0.||uSmokeMaterial.y>0.||uSmokeMaterial.w>0.){
+  // Intersect two folded noise bands to open connected cavities. Eroding the
+  // boundary as well as the interior exposes filaments along the silhouette.
+  float pores=uSmokeMaterial.x,grit=uSmokeMaterial.y;
+  vec3 poreCoord=q*.76+.36*curl+smokeFlow*.17;
+  vec3 gust=p*(uSmokeMaterial.z*.92)+smokeFlow*.51+vec3(uFogSeed,.31,-2.14);
+  float lobe=snoise(gust);
+  float chamber=snoise(poreCoord*.64);
+  float seam=abs(chamber+.25*snoise(poreCoord*1.63+vec3(3.2,-1.,7.)));
+  float wall=1.-smoothstep(mix(.29,.035,pores),mix(.75,.27,pores),seam);
+  float displaced=d+pores*(.20+.63*lobe+.16*fold);
+  float eroded=1.-smoothstep(-.064,.042,displaced);
+  float cavern=smoothstep(-.16,.18,-lobe+.26*fold-.08);
+  float webbing=eroded*wall*wall*(.22+1.8*cavern);
+  poreSupport=mix(1.,eroded*(.15+.85*wall),pores);
+  cloud=mix(cloud,webbing,1.-pow(1.-pores,2.4));
+  float granule=snoise(q*5.7+curl*.74);
+  cloud*=mix(1.,.13+1.93*smoothstep(-.52,.47,granule),grit);
+  float vapour=1.-smoothstep(.06,.59,abs(fold+.31*coarse));
+  cloud*=mix(1.,.3+1.5*vapour,uSmokeMaterial.w*.84);
+ }
  float ridge=0.;vec3 strands=vec3(.5,.5,0.);
  if(web>.001){
   float rhythm=time*uFogLight.x-1.7+sin(time-.5)*uFogLight.z*2.3;
@@ -159,6 +201,7 @@ void main(){
    clusterWeight=mix(clusterWeight,1.,closure);
    band=mix(band,1.,closure);
   }
+  envelope*=poreSupport;
   ridge=web*envelope*filament*clusterWeight*band;
   strands=vec3(lineA*.5+.5,lineB*.5+.5,envelope*clusterWeight*band);
   cloud=mix(cloud,.0015*cloud+envelope*haze*.009*band+ridge*.012,web);
@@ -166,20 +209,29 @@ void main(){
  float core=length(p)/max(.06,uFogCut.y);
  float hollow=1.-uFogCut.x*(1.-smoothstep(.13,1.,core));
  float edge=exp(-abs(d)*7.);
- color=vec4(clamp(cloud*hollow*(.65+uFogPattern.w*.5)+edge*ridge*.025,0.,1.),strands.xy,strands.z*hollow);
+ color=vec4(clamp((cloud*hollow*(.65+uFogPattern.w*.5)+edge*ridge*.025)*occupancy,0.,1.),strands.xy,strands.z*hollow*occupancy);
 }`;
 
-const march=header+bounds+prismaPaletteGLSL+ringField+`
+const march=header+bounds+prismaPaletteGLSL+simplex3DGLSL+ringField+`
 in vec2 uv;
 uniform sampler2D uDensity,uSurfaceDepth;
 uniform int uSteps,uLightCount;
 uniform vec2 uOutputSize;
 uniform vec3 uObjectPosition,uObjectTurn,uObjectScale;
-uniform vec4 uFogMaterial,uFogOptics;
+uniform vec4 uFogMaterial,uFogOptics,uSmokeMaterial;
 uniform vec4 uLights[8];uniform vec3 uLightColors[8];
+${LIGHT_RANGE_GLSL}
 uniform float uOrthographic,uSurface,uPerspectiveCloud,uFogWeb;
 uniform vec4 uFogFlare;uniform vec2 uFogWave,uFogCoreLight;
 uniform vec3 uFogClosure;
+uniform vec4 uSmokeDomain;
+float grainCoverage(vec3 p){
+ // Band-limit the finest grains at the output resolution. The granular
+ // texture lives in the same 3D domain as the material and survives a seek.
+ vec3 v=(p-uSmokeDomain.xyz)*uSmokeDomain.w*(31.+15.*uSmokeMaterial.z);
+ v=mat3(.8,.36,-.48,-.6,.48,-.64,0.,.8,.6)*v;
+ return smoothstep(-.29,.49,snoise(v));
+}
 vec4 tileField(vec3 p){
  vec3 outside=max(uFogMin-p,p-uFogMax);
  if(max(outside.x,max(outside.y,outside.z))>0.)return vec4(0.,.5,.5,0.);
@@ -216,17 +268,27 @@ vec3 toLocal(vec3 p){
  }
  return p/uObjectScale;
 }
+// Four symmetric atlas probes recover the outward gradient at the same
+// resolution as the density. A soft threshold leaves diffuse gas isotropic.
+vec4 densityInterface(vec3 p,vec3 voxel,float amount){
+ if(amount<=0.)return vec4(0.);
+ vec3 a=vec3(1.,-1.,-1.),b=vec3(-1.,1.,-1.),c=vec3(-1.,-1.,1.),d=vec3(1.);
+ vec3 grad=-(a*tileField(p+a*voxel).r+b*tileField(p+b*voxel).r+
+             c*tileField(p+c*voxel).r+d*tileField(p+d*voxel).r)/(4.*voxel);
+ float magnitude=length(grad/uObjectScale);
+ return vec4(grad/max(.0001,magnitude),amount*smoothstep(.35,3.8,magnitude));
+}
 vec2 intersectBox(vec3 o,vec3 v){
  vec3 reciprocal=sign(v+vec3(1e-9))/max(abs(v),vec3(1e-7));
  vec3 a=(uFogMin-o)*reciprocal,b=(uFogMax-o)*reciprocal;
  vec3 lo=min(a,b),hi=max(a,b);
  return vec2(max(lo.x,max(lo.y,lo.z)),min(hi.x,min(hi.y,hi.z)));
 }
-float lightThrough(vec3 p,vec3 toLight){
+float lightThrough(vec3 p,vec3 toLight,float emitterDistance){
  if(uFogOptics.y<.001)return 1.;
  // Integrate to the medium boundary: short fixed taps let side lights leak
  // through the far half of a hollow or folded volume.
- float distanceToEdge=max(0.,intersectBox(p,toLight).y);
+ float distanceToEdge=min(emitterDistance,max(0.,intersectBox(p,toLight).y));
  float stepSize=distanceToEdge/8.,mass=0.;
  for(int i=0;i<8;i++)mass+=tileField(p+toLight*((float(i)+.5)*stepSize)).r*stepSize;
  return exp(-mass*uFogOptics.y*uFogMaterial.x*2.1);
@@ -244,11 +306,15 @@ void main(){
  vec3 toLights[8];
  for(int light=0;light<uLightCount;light++)toLights[light]=toLocal(uLights[light].xyz-uObjectPosition);
  float stride=(span.y-span.x)/float(uSteps),transmission=1.;
+ // Offset the quadrature within each ray segment. The seed is fixed in
+ // screen space, so it cannot flicker on stills or introduce a loop seam.
+ float rayOffset=.5+(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)*.78*max(uSmokeMaterial.x,uSmokeMaterial.y);
+ vec3 normalVoxel=max(vec3(.0001),.68*(uFogMax-uFogMin)/(uFogAtlas.x-1.));
  float localStep=length(ray)*stride;
  vec3 radiance=vec3(0.);
  vec4 previous=tileField(origin+span.x*ray);
  for(int index=0;index<uSteps;index++){
-  float t=span.x+(float(index)+.5)*stride;
+  float t=span.x+(float(index)+rayOffset)*stride;
   vec3 p=origin+t*ray;
   vec3 density;
   float coreEmission=0.,rimEmission=0.,rimHalo=0.;
@@ -277,18 +343,33 @@ void main(){
    previous=next;
   }else density=vec3(tileField(p).r,0.,0.);
   if(density.r<.001&&density.g<.001&&coreEmission+rimEmission+rimHalo<.001)continue;
+  if(uSmokeMaterial.y>.001){
+   float grain=grainCoverage(p);
+   density.r*=mix(1.,.38+1.43*grain,uSmokeMaterial.y);
+  }
   vec3 world=worldOrigin+worldRay*t;
   float visible=1.-surface.b*smoothstep(.004,.04,nearSurface-world.z);
   if(visible<.001)continue;
+  vec4 boundary=densityInterface(p,normalVoxel,max(uSmokeMaterial.x,uSmokeMaterial.y));
+  float grazing=1.-clamp(abs(dot(boundary.xyz,ray)),0.,1.);
   vec3 pigment=prismaKnotBands(world,prismaColorLayersAt(world,prismaPaletteBase(world,uPalette[0]),p,uOrthographic>.5));
   vec3 irradiance=vec3(.045+.28*uFogMaterial.y);
   for(int light=0;light<uLightCount;light++){
    vec3 offset=uLights[light].xyz-world;
+   float window=lightWindow(light,offset);
+   if(window<=0.||uLights[light].w<=0.)continue;
    float distanceSquared=max(.16,dot(offset,offset)),phase=dot(worldRay,offset)*inversesqrt(distanceSquared);
    float g=uFogOptics.z;
    float scatter=(1.-g*g)/pow(max(.15,1.+g*g-2.*g*phase),1.5);
-   vec3 lightDir=normalize(toLights[light]-p+vec3(1e-7));
-   irradiance+=uLightColors[light]*uLights[light].w/(.85+distanceSquared)*lightThrough(p,lightDir)*mix(1.,scatter,.68)*1.9;
+   vec3 localOffset=toLights[light]-p;
+   vec3 lightDir=normalize(localOffset+vec3(1e-7));
+   // A local source inside the medium sees the material between the sample
+   // and the emitter. Density behind it cannot cast a shadow on that ray.
+   float emitterDistance=uLightRanges[light]>0.?length(localOffset):1.e20;
+   float incidence=clamp(dot(boundary.xyz,localOffset)*inversesqrt(max(.00001,dot(offset,offset))),-1.,1.);
+   float wrap=clamp((incidence+.18)/1.18,0.,1.);
+   float surfaceResponse=mix(1.,.17+1.58*wrap+2.35*grazing*grazing*sqrt(wrap),boundary.w);
+   irradiance+=uLightColors[light]*uLights[light].w*window/(.85+distanceSquared)*lightThrough(p,lightDir,emitterDistance)*mix(1.,scatter,.68)*surfaceResponse*1.9;
   }
   float depth=density.r*localStep*uFogMaterial.x;
   vec3 tint=exp(-uFogOptics.x*depth*(1.-pigment));
@@ -315,34 +396,48 @@ void main(){
 }`;
 
 const degrees=Math.PI/180;
-export const mediumAmount=s=>s.pLiving===4?0:s.pVolumeContinuity||0;
+export const mediumAmount=s=>s.pLiving===4&&!s.pVolumeSource?0:s.pVolumeContinuity||0;
+export function mediumSource(s){
+ if(s.pVolumeSource===1)return 'body';
+ if(s.pVolumeSource===2)return 'grains';
+ if(!cloudBody(s))return 'body';
+ return (s.volumeSourceVersion===1||s.pVolumePorosity||s.pVolumeGrain||s.pVolumeSmoke||(s.pVolumeScale??1)!==1||(s.pVolumeDensity??1)!==1)?'grains':'legacy';
+}
 
 export class ParticleMedium{
  constructor(owner){this.owner=owner;this.bake=owner.program(vertex,bake);this.march=owner.program(vertex,march);}
  get programs(){return [this.bake,this.march];}
- draw(s,phase,w,h,options,layer){
-  const o=this.owner,g=o.gl,field=layer?.field,fast=options.preview&&options.quality==='fast';
+ draw(s,phase,w,h,options,layer,grainField,scenePhase=phase){
+  const o=this.owner,g=o.gl,field=grainField?null:layer?.field,fast=options.preview&&options.quality==='fast';
   const interactiveScale=fast?Math.max(.7,Math.cbrt(o.geometryBudget??1)):1;
   const web=s.pVolumeFilaments||0;
-  const resolution=fast?Math.round((48+40*web)*interactiveScale):options.preview?Math.round(72+24*web):Math.round(128+32*web);
+  const granularity=s.pVolumeGrain||0,detail=Math.max(web,granularity*.82);
+  const sculpted=Math.max(s.pVolumePorosity||0,granularity);
+  const resolution=fast?Math.round((48+40*detail+30*sculpted)*interactiveScale):options.preview?Math.round(72+24*detail+26*sculpted):Math.round(128+32*detail+24*sculpted);
   const columns=Math.ceil(Math.sqrt(resolution)),rows=Math.ceil(resolution/columns),cell=resolution+2;
   const atlas=[resolution,columns,cell*columns,cell*rows];
-  const screenScale=Math.min(1,(fast?(320+160*web)*interactiveScale:options.preview?520:1080)/Math.max(w,h));
+  const screenScale=Math.min(1,(fast?(320+160*web+160*sculpted)*interactiveScale:options.preview?520+240*sculpted:1080+540*sculpted)/Math.max(w,h));
   const width=Math.max(1,Math.round(w*screenScale)),height=Math.max(1,Math.round(h*screenScale));
   this.updateTarget('density',atlas[2],atlas[3]);this.updateTarget('image',width,height);
-  const extent=(s.pCloudRadius||1)+s.pCloudHalo*.42,padding=.09+s.pVolumeTurbulence*.16+web*.58;
-  const low=(field?.lo||[-extent,-extent,-extent]).map(v=>v-padding);
-  const high=(field?.hi||[extent,extent,extent]).map(v=>v+padding);
+  const extent=(s.pCloudRadius||1)+s.pCloudHalo*.42,padding=.09+s.pVolumeTurbulence*.16+web*.58+(s.pVolumePorosity||0)*.24;
+  const low=grainField?.lo||(field?.lo||[-extent,-extent,-extent]).map(v=>v-padding);
+  const high=grainField?.hi||(field?.hi||[extent,extent,extent]).map(v=>v+padding);
   const frequency=Math.min(8,1.7+s.pFrequency*.7),speed=s.perfectLoop===false?s.pCycles:Math.round(s.pCycles);
   const angle=phase*(Math.PI*2)*Math.max(1,speed)*(s.pDirection||1)+((s.pMotionSeed??417)-417)*.013;
   const motion=[s.pTravel>0||Math.abs(s.pVortex)>0||s.pVolumeFilaments*s.pSignal>0?angle:0,s.pTravel,s.pVortex,s.pPropagation];
   const contraction=hasMotionPoints(s.motions?.pBreath)?s.pBreath:-1;
-  const key=[resolution,field?.key,field?.inner,...low,...high,s.seed,...motion,s.pOpening,s.pFill,s.pClumps,s.pBreath,contraction,contraction>=0?s.pCounterflow:0,s.pVolumeTurbulence,s.pVolumeFilaments,frequency,s.pPulse,s.pSignal,s.pSpeedSpread,s.pRhythm,s.structCoreDark,s.structCoreRadius].join('|');
+  const smoke=[s.pVolumePorosity||0,granularity,s.pVolumeScale??1,s.pVolumeSmoke||0];
+  const smokeAngle=scenePhase*2*Math.PI*Math.max(1,speed)*(s.pDirection||1);
+  const key=[resolution,field?.key,field?.inner,...low,...high,s.seed,...motion,...smoke,smoke[3]?smokeAngle:0,s.pOpening,s.pFill,s.pClumps,s.pBreath,contraction,contraction>=0?s.pCounterflow:0,s.pVolumeTurbulence,s.pVolumeFilaments,frequency,s.pPulse,s.pSignal,s.pSpeedSpread,s.pRhythm,s.structCoreDark,s.structCoreRadius].join('|');
   g.disable(g.DEPTH_TEST);g.disable(g.BLEND);g.disable(g.SCISSOR_TEST);g.bindVertexArray(o.empty);
   const common=p=>{o.u(p,'uFogAtlas',...atlas);o.u(p,'uFogMin',...low);o.u(p,'uFogMax',...high);};
-  if(this.key!==key){
+  if(grainField||this.key!==key){
    const p=this.bake;o.bind(this.density);g.useProgram(p.program);common(p);
    bindBodyField(g,field,o.seedTexture,k=>o.loc(p,k));
+   o.tex(p,'uSurfaceDensity',grainField?.texture||o.seedTexture,1);o.u(p,'uSurfaceMin',...low);
+   o.u(p,'uSurfaceVoxel',grainField?.voxel||1);o.u(p,'uGrainWeight',grainField?1/grainField.depositScale:0);
+   o.u(p,'uGrainDomain',...(low.map((v,i)=>(v+high[i])*.5)),2/Math.max(.0001,...high.map((v,i)=>v-low[i])));
+   o.u(p,'uSmokeAngle',smokeAngle);o.u(p,'uSmokeMaterial',...smoke);
    o.u(p,'uHasBody',+!!field);o.u(p,'uFogShape',s.pOpening,extent,s.pClumps||0,s.pBreath||0);
    o.u(p,'uFogPattern',s.pVolumeTurbulence,s.pVolumeFilaments,frequency,s.pFill);
    o.u(p,'uFogSeed',(s.seed%1601)*.013);o.u(p,'uFogMotion',...motion);
@@ -353,9 +448,13 @@ export class ParticleMedium{
    g.drawArrays(g.TRIANGLES,0,3);this.key=key;
   }
   const p=this.march;o.bind(this.image);g.useProgram(p.program);common(p);
+  o.u(p,'uSmokeMaterial',...smoke);
+  const materialCenter=grainField?low.map((v,i)=>(v+high[i])*.5):[0,0,0];
+  const grainFreqLimit=Math.min(1,Math.min(width,height)/(130*(s.pVolumeScale??1)));
+  o.u(p,'uSmokeDomain',...materialCenter,grainFreqLimit*(grainField?2/Math.max(.0001,...high.map((v,i)=>v-low[i])):1));
   o.colorUniforms(p,s);
   o.tex(p,'uDensity',this.density.texture,0);o.tex(p,'uSurfaceDepth',layer?.depth||o.seedTexture,1);
-  o.u(p,'uSurface',+!!layer?.depth);o.u(p,'uOrthographic',field?1:0);o.u(p,'uPerspectiveCloud',+!field);
+  o.u(p,'uSurface',+!!layer?.depth);o.u(p,'uOrthographic',+(!!field||!!layer?.attachment||!!layer?.ortho));o.u(p,'uPerspectiveCloud',+!field);
   o.u(p,'uFogWeb',web);
   const rhythm=angle*Math.max(1,Math.round(s.pPulse||1))-1.7+Math.sin(angle-.5)*(s.pSpeedSpread||0)*2.3;
   const localPhase=rhythm-Math.sin(rhythm)*(.21+.65*(s.pRhythm||0));
@@ -369,10 +468,11 @@ export class ParticleMedium{
   o.u(p,'uFogClosure',contraction>=0&&!field?opening*opening*(3-2*opening):0,angle,Math.max(0,contraction));
   const authoredFront=authoredFlash&&hasMotionPoints(s.motions?.pPropagation);
   o.u(p,'uFogWave',authoredFront?.06+.5*s.pPropagation:.06+(.25+.25*Math.sin(localPhase))*(s.pPropagation||0),s.pPropagation||0);
-  o.u(p,'uOutputSize',w,h);o.u(p,'uObjectPosition',s.positionX,s.positionY,0);
-  o.u(p,'uObjectTurn',s.rotateX*degrees,s.rotateY*degrees,s.rotateZ*degrees);
-  o.u(p,'uObjectScale',s.scale*s.stretchX,s.scale*s.stretchY,s.scale*Math.max(.06,s.stretchZ*s.volume));
-  o.u(p,'uFogMaterial',(.65+8*s.scattering+2*s.subsurface+1.7*s.translucency)*Math.sqrt(s.thickness??1),s.environmentPower,s.emission*.16,authoredFlash?.55+s.glow*1.45:.9+s.glow*1.85);
+  o.u(p,'uOutputSize',w,h);
+  o.u(p,'uObjectPosition',grainField?0:s.positionX,grainField?0:s.positionY,0);
+  o.u(p,'uObjectTurn',...(grainField?[0,0,0]:[s.rotateX*degrees,s.rotateY*degrees,s.rotateZ*degrees]));
+  o.u(p,'uObjectScale',...(grainField?[1,1,1]:[s.scale*s.stretchX,s.scale*s.stretchY,s.scale*Math.max(.06,s.stretchZ*s.volume)]));
+  o.u(p,'uFogMaterial',(s.pVolumeDensity??1)*(.65+8*s.scattering+2*s.subsurface+1.7*s.translucency)*Math.sqrt(s.thickness??1),s.environmentPower,s.emission*.16,authoredFlash?.55+s.glow*1.45:.9+s.glow*1.85);
   o.u(p,'uFogOptics',s.absorption,s.pVolumeShadow,s.scatterDirection,9+s.emission*17);
   g.uniform1i(o.loc(p,'uSteps'),fast?Math.round((48+48*web)*interactiveScale):options.preview?Math.round(72+56*web):Math.round(128+64*web));
   g.drawArrays(g.TRIANGLES,0,3);g.bindVertexArray(null);

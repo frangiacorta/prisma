@@ -21,6 +21,7 @@ export const REFERENCE_ALIASES = {
   "nodo-laccato": ["Curve toroidali e nodi","Nodi morbidi · bande e lacca","Anelli e nodi","Cube 07 · nodo a bande colorate"],
   "pellicola-spettrale": ["Interferenza di pellicola","Cobalto e oro","Interferenza cromatica","Interferenza cromatica · cobalto e oro","Interferenza viva · cobalto e oro"],
   "percorsi-fibre": ["Percorsi delle particelle","Particelle e percorsi","Pathfinder particles — nucleo e scie"],
+  "primary-fear": ["Primary Fear — materia granulare e lampi rossi"],
   "reticolo-giunzioni": ["Tessuto germinante","Reticolo di fibre","Tessuto e connessioni","Tessitura e connessioni"],
   "ricircolo-luminoso": ["Rotazione e ricircolo","Vortici luminosi · lembi e flare","Vortici","Ramificazioni luminose · Nebula Supercluster","Nebula Supercluster · nucleo e ramificazioni di luce"],
   "rifrazione-scene": ["Rifrazione 2D","Vetro ottico"],
