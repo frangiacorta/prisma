@@ -1,5 +1,5 @@
-import {REFERENCE_ALIASES} from './reference-aliases.js?v=2a014504e288';
-import {PRESET_FAMILIES} from './preset-families.js?v=2a014504e288';
+import {REFERENCE_ALIASES} from './reference-aliases.js?v=feeee426f5cf';
+import {PRESET_FAMILIES} from './preset-families.js?v=feeee426f5cf';
 
 export const REFERENCE_FAMILIES=[
  ...PRESET_FAMILIES.map(([key,label])=>[key,key==='branches'?'Rami e fiori':label]),
@@ -10,6 +10,7 @@ export const REFERENCE_FAMILIES=[
 // The same catalog supplies the studio gallery and both release packages.
 const reconstructions={
  volume:[
+  ['rete-di-studio-granelli','Corrente di granelli · rete di studio','Deformazioni in serie e composizione dei contorni su una corrente granulare','jpg',146],
   ['campo-fluido-granelli','Pieghe di flusso · granelli','Campo di flusso 3D su una membrana granulare con la camera ferma','jpg',144],
   ['studio-film-01','Pieghe di fumo in controluce','zoon_works · veli di densità sovrapposti e illuminazione radente','webp',140],
   ['studio-film-02','Polvere in controluce','zoon_works · fronte di polvere arricciato, granulosità e luce diffusa','webp',140],
@@ -37,6 +38,7 @@ const reconstructions={
   ['bolla-su-granelli','Bolla e anello','Pellicola ottica sulle particelle']
  ],
  fibres:[
+  ['rete-di-studio','Rame satinato · rete di studio','Torsione e flessione di un nodo fibroso, con un ramo per diffondere le alte luci','jpg',146],
   ['campo-fluido-fibre','Pieghe di flusso · tessuto','Campo di flusso 3D su un guscio e le sue fibre','jpg',144],
   ['reticolo-luce-macro','Reticolo · luce radente','Noduli in controluce · studio in macro da Tessuto germinante di Forside','jpg',143],
   ['reticolo-luce-supporto','Ragnatela su cubo · luce radente','La stessa luce in orbita su un secondo supporto · fibre e trasparenze','jpg',143],

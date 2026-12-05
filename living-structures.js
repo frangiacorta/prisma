@@ -1,5 +1,6 @@
-import {makeLivingTopology,setLivingRest,relaxLiving,preserveLivingVolume,separateLivingContacts,separateLivingFaces,separateLivingSurfaceEdges} from './living-topology.js?v=2a014504e288';
-import {excludeForcePositions,scenePointFields} from './particle-forces.js?v=2a014504e288';
+import {deformationActive} from './deformation-stack.js?v=feeee426f5cf';
+import {makeLivingTopology,setLivingRest,relaxLiving,preserveLivingVolume,separateLivingContacts,separateLivingFaces,separateLivingSurfaceEdges} from './living-topology.js?v=feeee426f5cf';
+import {excludeForcePositions,scenePointFields} from './particle-forces.js?v=feeee426f5cf';
 
 const controls=`uniform vec4 uLivingShape,uLivingFold;uniform float uLivingMode;
 uniform float uBundleAmount;uniform vec3 uLivingMotion,uSkinFit;uniform int uSkinSamples;`;
@@ -110,7 +111,7 @@ void main(){vec3 barrierPoint=guidePixelPosition(gl_FragCoord.xy,vPosition);if(d
   this.feedback=gl.createTransformFeedback();this.captureBuffer=gl.createBuffer();this.seedBuffer=gl.createBuffer();this.anchorBuffer=gl.createBuffer();this.indices=gl.createBuffer();this.vao=gl.createVertexArray();this.texture=gl.createTexture();
   gl.bindVertexArray(this.vao);gl.bindBuffer(gl.ARRAY_BUFFER,this.seedBuffer);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,this.anchorBuffer);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,this.indices);gl.bindVertexArray(null);
  }
- needsConstraint(s){return !!s.flowWarpAmount||s.dynAmount>0||(s.forcePaths||[]).some(p=>p.enabled&&(p.mode==='avoid'?p.strength>1.2:p.strength>=2.99999));}
+ needsConstraint(s){return deformationActive(s)||!!s.flowWarpAmount||s.dynAmount>0||(s.forcePaths||[]).some(p=>p.enabled&&(p.mode==='avoid'?p.strength>1.2:p.strength>=2.99999));}
  programs(s){
   const required=[this.capture];
   if(this.needsConstraint(s))required.push(this.constrain??=this.makeConstraint());
@@ -141,7 +142,7 @@ void main(){vec3 barrierPoint=guidePixelPosition(gl_FragCoord.xy,vPosition);if(d
   this.prepareAnchors(s);
   // Rest geometry changes only when its controls change, never with elapsed time.
   const key=JSON.stringify(Object.entries(s).filter(([k])=>k.startsWith('p')&&!['pSelfContact','pContactClearance','pTrailFork','pTrailForkSpread'].includes(k)||['seed','volume','stretchX','stretchY','stretchZ','deform','twist','waves','waveScale','scale','rotateX','rotateY','rotateZ'].includes(k)));
-  if(key!==this.key){const paths=this.owner.guides.paths;this.owner.guides.paths=[];try{setLivingRest(this.topology,this.capturePositions({...s,forcePoints:[],bodyForces:[],forcePaths:[],dynAmount:0,flowWarpAmount:0,_dynamics:null},0));}finally{this.owner.guides.paths=paths;}this.key=key;}
+  if(key!==this.key){const paths=this.owner.guides.paths;this.owner.guides.paths=[];try{setLivingRest(this.topology,this.capturePositions({...s,forcePoints:[],bodyForces:[],forcePaths:[],dynAmount:0,flowWarpAmount:0,_undeformedSource:true,_dynamics:null},0));}finally{this.owner.guides.paths=paths;}this.key=key;}
  }
  prepareAnchors(s){
   const t=this.topology,random=this.owner.random,n=Math.max(0,Math.min(300000,Math.round(s.pCount))),key=s.seed+':'+n;

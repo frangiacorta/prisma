@@ -1,10 +1,11 @@
-import {flowWarpBound,flowWarpSlope} from './flow-warp.js?v=2a014504e288';
-import {DYNAMICS_GLSL,bindDynamics} from './dynamics.js?v=2a014504e288';
-import {scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=2a014504e288';
-import {samplePath} from './particle-paths.js?v=2a014504e288';
+import {deformationActive} from './deformation-stack.js?v=feeee426f5cf';
+import {flowWarpBound,flowWarpSlope} from './flow-warp.js?v=feeee426f5cf';
+import {DYNAMICS_GLSL,bindDynamics} from './dynamics.js?v=feeee426f5cf';
+import {scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=feeee426f5cf';
+import {samplePath} from './particle-paths.js?v=feeee426f5cf';
 // Manual sculpting fields live in scene space, independently of the object transform.
 // The inverse map keeps the original material, topology and animation composable.
-export const hasSolidForces=s=>!!s.flowWarpAmount||!!s.motions?.flowWarpAmount?.enabled||(s.dynAmount||0)>0||(s.forcePoints||[]).some(p=>p.enabled&&(Math.abs(p.strength)>1e-6||Math.abs(p.swirl)>1e-6))||(s.bodyForces||[]).some(p=>p.enabled&&(Math.abs(p.strength)>1e-6||Math.abs(p.swirl)>1e-6))||(s.forcePaths||[]).some(p=>p.enabled&&p.mode!=='contain'&&p.strength>1e-6);
+export const hasSolidForces=s=>deformationActive(s)||!!s.flowWarpAmount||!!s.motions?.flowWarpAmount?.enabled||(s.dynAmount||0)>0||(s.forcePoints||[]).some(p=>p.enabled&&(Math.abs(p.strength)>1e-6||Math.abs(p.swirl)>1e-6))||(s.bodyForces||[]).some(p=>p.enabled&&(Math.abs(p.strength)>1e-6||Math.abs(p.swirl)>1e-6))||(s.forcePaths||[]).some(p=>p.enabled&&p.mode!=='contain'&&p.strength>1e-6);
 export function solidForceSlope(s){return flowWarpSlope(s)+scenePointFields(s).reduce((n,p)=>n+Math.abs(p.strength)*.6+Math.abs(p.swirl||0)*.6,0)+(s.forcePaths||[]).filter(p=>p.enabled).reduce((n,p)=>n+p.strength*.6,0);}
 const solidCurveCache=new WeakMap();
 function solidCurves(s){const paths=(s.forcePaths||[]).filter(p=>p.enabled&&p.mode!=='contain'&&p.strength>1e-6).slice(0,4);return paths.map(p=>{const key=JSON.stringify([p.points,p.closed]);let cached=solidCurveCache.get(p);if(cached?.key!==key){cached={key,points:samplePath(p,32)};solidCurveCache.set(p,cached);}return {path:p,points:cached.points};});}
@@ -19,7 +20,7 @@ uniform int uSculptPointCount,uSculptPathCount,uSculptSamples,uSculptIterations;
 uniform vec4 uSculptPoints[${MAX_LIVE_FIELDS}];uniform vec2 uSculptPointOptions[${MAX_LIVE_FIELDS}];
 uniform vec4 uSculptPaths[4];uniform highp sampler2D uSculptCurves;
 uniform float uSculptBound;
-bool sculptActive(){return uSculptPointCount+uSculptPathCount>0||uDynAmount>0.||uFlowWarp.x!=0.;}
+bool sculptActive(){return uSculptPointCount+uSculptPathCount>0||uDynAmount>0.||spatialWarpActive();}
 vec3 sculptClosest(vec3 p,int row,bool closed){
  vec3 closest=vec3(0.);float best=1e20;int n=uSculptSamples-(closed?0:1);
  for(int j=0;j<n;j++){vec2 a=texelFetch(uSculptCurves,ivec2(j,row),0).xy,b=texelFetch(uSculptCurves,ivec2((j+1)%32,row),0).xy,ab=b-a;float t=clamp(dot(p.xy-a,ab)/max(1e-9,dot(ab,ab)),0.,1.);vec3 q=vec3(a+t*ab,uSculptPaths[row].z);float d=dot(p-q,p-q);if(d<best){best=d;closest=q;}}

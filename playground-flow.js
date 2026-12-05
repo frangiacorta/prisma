@@ -1,15 +1,16 @@
-import {newCreation} from './creative-model.js?v=2a014504e288';
-import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=2a014504e288';
-import {composeFlowGeometry} from './flow-geometry.js?v=2a014504e288';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=2a014504e288';
-import {composeFlowLook} from './flow-look.js?v=2a014504e288';
-import {flowLampColors} from './flow-lighting.js?v=2a014504e288';
-import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=2a014504e288';
-import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=2a014504e288';
-import {planFlowMix} from './flow-mix-style.js?v=2a014504e288';
-import {FlowCamera} from './flow-camera.js?v=2a014504e288';
-import {composeFlowPassage} from './flow-passages.js?v=2a014504e288';
-import {composeFlowMatter} from './flow-matter.js?v=2a014504e288';
+import {newCreation} from './creative-model.js?v=feeee426f5cf';
+import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=feeee426f5cf';
+import {composeFlowGeometry} from './flow-geometry.js?v=feeee426f5cf';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=feeee426f5cf';
+import {composeFlowLook} from './flow-look.js?v=feeee426f5cf';
+import {flowLampColors} from './flow-lighting.js?v=feeee426f5cf';
+import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=feeee426f5cf';
+import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=feeee426f5cf';
+import {composeFlowImageGraph} from './flow-image-graph.js?v=feeee426f5cf';
+import {planFlowMix} from './flow-mix-style.js?v=feeee426f5cf';
+import {FlowCamera} from './flow-camera.js?v=feeee426f5cf';
+import {composeFlowPassage} from './flow-passages.js?v=feeee426f5cf';
+import {composeFlowMatter} from './flow-matter.js?v=feeee426f5cf';
 
 // A uniform ink ground keeps the same horizon at both rendering endpoints.
 const grainGround=palette=>flowColorMix('#070a11',palette[0],.19);
@@ -53,6 +54,20 @@ export function flowScene(flow,ratio=16/9){
  if(locked&&s.motions.sceneGrains)s.motions.sceneGrains.enabled=false;
  composeFlowPassage(s,study,palette);
  composeFlowMatter(s,study,palette,{fixedGround});
+ if(flow.variety>.4&&random(521)<.65*flow.variety){
+  const first=1+Math.floor(random(522)*3),axis=Math.floor(random(523)*3);
+  const direction=random(524)<.5?-1:1;
+  s.deform1Kind=first;s.deform1Axis=axis;s.deform1Gain=direction*(.25+.4*flow.intensity);
+  s.deform1Width=.66+1.35*random(525);s.deform1Center=(random(526)-.5)*.8;
+  s.motions.deform1Gain={...s.motions.deform1Gain,enabled:true,mode:'wave',clock:'loop',
+   amplitude:.08+.22*flow.intensity,cycles:flow.mood==='electric'?2:1,phase:Math.round(360*random(527))};
+  if(flow.variety>.65){
+   s.deform2Kind=1+first%3;s.deform2Axis=(axis+1)%3;s.deform2Gain=(random(528)-.5)*.94;
+   s.deform2Width=.65+1.1*random(529);s.deform2Center=(random(530)-.5)*.65;
+   s.deformOrder=random(531)<.5?0:2;
+  }
+ }
+ composeFlowImageGraph(s,study,flow,random);
  return {name:'Flow · '+study.name,state:s,ratio,phase:random(19)*Math.PI*2,playing:true,
   score:{recipe:study,autoPalette,effect,grading,fixedGround,intensity:flow.intensity}};
 }

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prisma · Immagini, segnali e geometria</title>
+<style>
+:root{color-scheme:dark;font:16px/1.53 "Segoe UI",sans-serif;background:#151918;color:#e8ebe5}
+*{box-sizing:border-box}body{max-width:76rem;margin:auto;padding:2.1rem clamp(1.2rem,4vw,3.8rem) 4rem}
+a{color:#c6e8aa;text-underline-offset:.2em}a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+h1,h2,h3,p,figure{margin:0}h1,h2{line-height:1.13;letter-spacing:-.035em}h1{font-size:clamp(2.15rem,4.2vw,3.5rem);max-width:13em}
+h2{font-size:1.48rem;margin-bottom:.75rem}h3{font-size:1.02rem}p+p{margin-top:.65em}
+nav{display:flex;flex-wrap:wrap;gap:1.5rem;margin-bottom:1.65rem;font-size:.92rem}
+header{display:grid;grid-template-columns:1fr minmax(9rem,18rem);gap:clamp(1rem,4vw,3rem);align-items:center;padding-bottom:1.5rem}
+header p{max-width:42rem;margin:1rem 0}.still img{display:block;width:100%;height:auto;aspect-ratio:1.7;object-fit:cover;background:#060806}
+section{padding:1.45rem 0;border-top:1px solid #3c463e}.flow{margin:.75rem 0 0;padding:0;display:flex;align-items:stretch;flex-wrap:wrap;gap:.45rem;list-style:none}
+.flow li{display:flex;align-items:center;gap:.45rem}.flow li+li:before{content:'→';color:#899988;margin-right:.05rem}.flow span{padding:.32rem .62rem;background:#253025;border-radius:.2rem}
+.matrix{width:100%;border-collapse:collapse;font-size:.91rem;line-height:1.45;table-layout:fixed}.matrix th,.matrix td{padding:.78rem .75rem;vertical-align:top;text-align:left;border-bottom:1px solid #353d37}
+.matrix thead th{color:#cedeae;font-weight:600;background:#242d26}.matrix th:first-child{width:15%}.matrix th:nth-child(2){width:23%}.matrix th:nth-child(3){width:28%}
+.matrix tbody th{color:#eff1ec}.matrix a{display:inline-block;margin-top:.35em}.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.35rem}
+.notes h3{margin-bottom:.4rem}.notes p,.source{font-size:.94rem;color:#c5cec5}.source{max-width:58rem}code{color:#d8e6cb;font-size:.93em;overflow-wrap:anywhere}
+@media(max-width:740px){body{padding-top:1.1rem}header{grid-template-columns:1fr}.still{max-width:20rem}.notes{grid-template-columns:1fr}.table-scroll{overflow:auto}.matrix{min-width:52rem}}
+</style>
+</head>
+<body><main>
+<nav aria-label="Navigazione"><a href="./index.html">TouchDesigner e Prisma</a><a href="../../moodboard/">Moodboard</a><a href="../../">Apri Prisma</a></nav>
+<header>
+ <div><h1>Immagini, segnali e geometria</h1>
+ <p>In Prisma 146 puoi deformare un oggetto, ricavare una maschera dalla sua immagine e animare la composizione nello stesso progetto. Il film mostra il passaggio su un nodo di rame e su una corrente di granelli.</p>
+ <a href="../../previews/rete-di-studio.html">Guarda il film e apri le due scene</a></div>
+ <a class="still" href="../../previews/rete-di-studio.html" aria-label="Apri il confronto animato"><img src="../../previews/rete-di-studio.jpg" width="640" height="640" alt="Dettaglio del nodo color rame con bande verdi e filamenti corti"></a>
+</header>
+<section aria-labelledby="processo"><h2 id="processo">Come si forma un fotogramma</h2>
+ <p>Un segnale può guidare sia una deformazione 3D sia un parametro dell’immagine. I rami che producono la maschera e il colore si ricongiungono nella composizione.</p>
+ <ol class="flow" aria-label="Percorso principale"><li><span>Curve e segnali</span></li><li><span>Geometria</span></li><li><span>Materiali e luci</span></li><li><span>Immagine e rami GPU</span></li><li><span>Anteprima o export</span></li></ol>
+</section>
+<section aria-labelledby="ambiti"><h2 id="ambiti">Cosa è integrato e cosa resta da verificare</h2>
+ <div class="table-scroll"><table class="matrix">
+ <thead><tr><th scope="col">Ambito</th><th scope="col">Fino alla 145</th><th scope="col">Nella 146</th><th scope="col">Prossimo intervento e prova</th></tr></thead><tbody>
+ <tr><th scope="row">Immagine e alfa<br><a href="https://docs.derivative.ca/Displace_TOP">Displace TOP</a></th>
+ <td>Filtri riordinabili, feedback e spostamento X/Y da canali selezionabili.</td>
+ <td>La rete GPU dirama l’immagine, trasforma e sfoca un ramo, applica una maschera e ricompone. I colori intermedi sono premoltiplicati per l’alfa.</td>
+ <td>Esporre la profondità fra gli ingressi della rete. Un filtro dietro una sfera deve arrestarsi sulla sua sagoma anche nei pixel semitrasparenti.</td></tr>
+ <tr><th scope="row">Segnali<br><a href="https://docs.derivative.ca/Getting_started">Collegamenti CHOP</a></th>
+ <td>Curve, LFO, sequenze e collegamenti fra parametri con conversione dell’intervallo.</td>
+ <td>Un parametro numerico di un nodo immagine può ricevere la propria curva o un segnale della scena. Le deformazioni espongono intensità, centro ed estensione.</td>
+ <td>Aggiungere un ritardo regolabile del segnale. Su una rampa di prova, misurare lo scarto richiesto in fotogrammi dopo pausa, riavvio ed export.</td></tr>
+ <tr><th scope="row">Geometria 3D<br><a href="https://docs.derivative.ca/Twist_SOP">Twist SOP</a></th>
+ <td>Campo di flusso nello spazio della scena e campi di forza locali.</td>
+ <td>Tre operazioni riordinabili. Torsione, flessione e rastremazione hanno asse e zona d’influenza propri. Superfici e volumi interrogano la trasformazione inversa.</td>
+ <td>Pesare una deformazione con un attributo per punto. Con pesi 0 e 1, metà dei campioni deve restare ferma e metà seguire l’intera deformazione.</td></tr>
+ <tr><th scope="row">Istanze e attributi<br><a href="https://docs.derivative.ca/Geometry_COMP">Geometry COMP</a></th>
+ <td>Distribuzioni procedurali di granelli, fibre e organi botanici.</td>
+ <td>Le deformazioni seguono anche granelli e filamenti. La scelta dell’attributo che guida la dimensione delle singole istanze resta specifica del generatore.</td>
+ <td>Collegare la stessa mappa prima al diametro dei granelli e poi alla lunghezza delle fibre. I campioni coincidenti devono rispondere allo stesso valore.</td></tr>
+ <tr><th scope="row">Materia e luci<br><a href="https://docs.derivative.ca/PBR_MAT">PBR MAT</a></th>
+ <td>Luce radente su fibre e noduli, illuminazione del volume, gamma sulla luminanza.</td>
+ <td>La torsione trasporta normali e tangenti insieme alla geometria. Il riflesso può così seguire una piega durante il movimento.</td>
+ <td>Separare il contributo diffuso da quello speculare per i filtri. Un aumento del riflesso deve lasciare stabile una zona illuminata solo per diffusione.</td></tr>
+ <tr><th scope="row">Loop e memoria<br><a href="https://docs.derivative.ca/Cache_TOP">Cache TOP</a></th>
+ <td>Fase comune per anteprima ed export, automazioni sul loop, preparazione iniziale del feedback.</td>
+ <td>Curve dei nodi e deformazioni seguono il tempo della scena. La prova geometrica chiude il loop su quattro rappresentazioni.</td>
+ <td>Introdurre nella rete un ritardo d’immagine esplicito. Con una memoria di tre fotogrammi, una singola scintilla deve riapparire esattamente al terzo anche nel file esportato.</td></tr>
+ <tr><th scope="row">Ricalcolo e costi<br><a href="https://docs.derivative.ca/Cook">Cook</a></th>
+ <td>Riutilizzo dei calcoli volumetrici invariati; misura del tempo GPU sui dispositivi compatibili.</td>
+ <td>La rete attraversa le dipendenze dell’uscita, salta i rami scollegati e può riutilizzare il rumore statico. I contatori distinguono passaggi e memoria delle texture.</td>
+ <td>Verificare il riuso dell’intero ramo immobile. Cambiare soltanto il mix finale di una scena ferma, controllare i contatori a monte e misurare il tempo GPU a 1080p.</td></tr>
+ <tr><th scope="row">Flow</th><td>Due scene vive, mix, transizioni, movimenti di camera e generazione per seme.</td>
+ <td>Flow sceglie deformazioni, mappe, riflessi e maschere in base a materia, varietà e intensità. In 24 scene con seme 410 e varietà massima ha prodotto 17 reti con 8 disposizioni di collegamenti, usando tutti i 9 operatori.</td>
+ <td>Provare una sessione di venti transizioni allo stesso seme. Confrontare sequenza, continuità del movimento e picco di memoria nelle due esecuzioni.</td></tr>
+ </tbody></table></div>
+</section>
+<section aria-labelledby="artisti"><h2 id="artisti">Tre studi dalla moodboard</h2>
+ <div class="notes">
+  <article><h3>PPPANIK · Interactive Liquid Painting</h3><p>Il gesto e la traccia che lascia richiedono tempi diversi. In Prisma il pennello e il feedback permettono di studiare separatamente deposito e persistenza.</p><a href="https://www.youtube.com/watch?v=8T88sYeSUug">Tutorial dell’artista</a></article>
+  <article><h3>PAKETA12 · Recursive Displace II</h3><p>Una deformazione ripetuta fa emergere dettagli fini. Confrontare i passaggi in movimento aiuta a distinguere una piega stabile da un bordo che sfarfalla.</p><a href="https://www.youtube.com/watch?v=AxXu0dw6fjQ">Tutorial dell’artista</a></article>
+  <article><h3>Elekktronaut · Cellular Noise with Instancing</h3><p>Una distribuzione di sfere rende visibile il rumore cellulare. Offre un riferimento concreto per collegare lo stesso campo a posizione, diametro e colore delle istanze.</p><a href="https://derivative.ca/community-post/tutorial/cellular-noise-instancing/62657">Progetto su Derivative</a></article>
+ </div>
+</section>
+<section aria-labelledby="misure"><h2 id="misure">Misure ripetibili</h2>
+ <p class="source"><b>Compositore a 1920 × 1080.</b> Una rete a cinque nodi usa la stessa mappa per lo spostamento e la maschera, poi sfoca e ricompone. Sulla RTX 5090 Laptop, Chrome ha misurato una mediana GPU di 0,202 ms con mappa statica riutilizzata e 0,243 ms animandola, su 128 fotogrammi per variante. Il riuso elimina una passata per fotogramma e conserva una texture da 16,6 MB. Al primo fotogramma con buffer vuoti le mediane erano 3,048 e 2,587 ms. Il cronometro comprende solo i passaggi del compositore, a shader già compilati. <a href="misure-v146.json">Tempi e contatori per prova</a></p>
+ <p class="source"><b>Ordine geometrico.</b> In TouchDesigner 2025.33230, su un cubo unitario, scambiare una torsione di intensità 90 con una flessione di intensità 45 sposta un punto fino a 0,828 unità rispetto all’altro ordine. In Prisma abbiamo provato i sei ordini su 500 punti GPU ciascuno, con il campo di flusso attivo. L’errore massimo tornando alla posizione iniziale è 0,0000012 unità. Le due misure verificano proprietà distinte.</p>
+ <p class="source"><b>Movimento.</b> Alle estremità del loop i fotogrammi Prisma sono identici su superficie, granelli, filamenti e volume a 112 × 96 pixel. Scambiare l’ordine modifica rispettivamente 1.277, 479, 3.325 e 515 pixel in anteprima, contando gli scarti superiori a quattro livelli RGB su 255. La prova riguarda questi quattro progetti e questa risoluzione.</p>
+ <p class="source"><b>Tracciabilità.</b> REA 7.0.0 ha analizzato dodici moduli JavaScript dello sviluppo 146, fra cui <code>renderer.js</code>, <code>flow-warp.js</code> e <code>image-graph.js</code>. Su 23.264 nodi sintattici ha rilevato 44 relazioni o osservazioni, con zero errori di parsing. Gli import collegano il renderer alla rete immagine e ai segnali, e il campo di flusso alle deformazioni. I test su pixel e coordinate verificano separatamente l’esecuzione. Identificativo del riscontro <code>ev_e6257907209459e3…c21c185</code>. <a href="https://github.com/morluto/rea">Strumento REA</a></p>
+</section>
+</main></body></html>

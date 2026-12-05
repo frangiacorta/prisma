@@ -1,0 +1,990 @@
+{
+  "hardware": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5090 Laptop GPU (0x00002C58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "width": 1920,
+  "height": 1080,
+  "source": "RGBA8",
+  "intermediate": "RGBA16F",
+  "method": "EXT_disjoint_timer_query_webgl2",
+  "trials": [
+    {
+      "kind": 0,
+      "firstMs": 3.030144,
+      "hotMs": [
+        0.198336,
+        0.452064,
+        0.18512,
+        0.181184,
+        0.23776,
+        0.1848,
+        0.181856,
+        0.179296,
+        0.180384,
+        0.178112,
+        0.514368,
+        0.186848,
+        0.181152,
+        0.221984,
+        0.225376,
+        0.236224,
+        0.178752,
+        0.181536,
+        0.178208,
+        0.194624,
+        0.180704,
+        0.18,
+        0.17968,
+        0.177088,
+        0.180256,
+        0.180384,
+        0.179552,
+        0.180608,
+        0.179328,
+        0.50144,
+        0.195808,
+        0.182752
+      ],
+      "firstStats": {
+        "drawCalls": 8,
+        "sceneCopies": 1,
+        "noiseCooks": 1,
+        "noiseHits": 0,
+        "targets": 5,
+        "bytes": 91238404,
+        "nodes": [
+          {
+            "id": "noise",
+            "op": "noise",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "shift",
+            "op": "displace",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "cut",
+            "op": "matte",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "blur",
+            "op": "blur",
+            "calls": 2,
+            "reused": false
+          },
+          {
+            "id": "mix",
+            "op": "composite",
+            "calls": 1,
+            "reused": false
+          }
+        ]
+      },
+      "hotStats": {
+        "drawCalls": 7,
+        "sceneCopies": 1,
+        "noiseCooks": 0,
+        "noiseHits": 1,
+        "targets": 5,
+        "bytes": 91238404,
+        "nodes": [
+          {
+            "id": "noise",
+            "op": "noise",
+            "calls": 0,
+            "reused": true
+          },
+          {
+            "id": "shift",
+            "op": "displace",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "cut",
+            "op": "matte",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "blur",
+            "op": "blur",
+            "calls": 2,
+            "reused": false
+          },
+          {
+            "id": "mix",
+            "op": "composite",
+            "calls": 1,
+            "reused": false
+          }
+        ]
+      }
+    },
+    {
+      "kind": 1,
+      "firstMs": 2.627232,
+      "hotMs": [
+        0.227072,
+        0.311872,
+        0.216,
+        0.210048,
+        0.305856,
+        0.213184,
+        0.21248,
+        0.251168,
+        0.207232,
+        0.318624,
+        0.216672,
+        0.211328,
+        0.209888,
+        0.209024,
+        0.206464,
+        0.209248,
+        0.206752,
+        0.21696,
+        0.207904,
+        0.20832,
+        0.206976,
+        0.241216,
+        0.2048,
+        0.205056,
+        0.527488,
+        0.218816,
+        0.213056,
+        0.210368,
+        0.20848,
+        0.208864,
+        0.208448,
+        0.208704
+      ],
+      "firstStats": {
+        "drawCalls": 8,
+        "sceneCopies": 1,
+        "noiseCooks": 1,
+        "noiseHits": 0,
+        "targets": 4,
+        "bytes": 74649604,
+        "nodes": [
+          {
+            "id": "noise",
+            "op": "noise",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "shift",
+            "op": "displace",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "cut",
+            "op": "matte",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "blur",
+            "op": "blur",
+            "calls": 2,
+            "reused": false
+          },
+          {
+            "id": "mix",
+            "op": "composite",
+            "calls": 1,
+            "reused": false
+          }
+        ]
+      },
+      "hotStats": {
+        "drawCalls": 8,
+        "sceneCopies": 1,
+        "noiseCooks": 1,
+        "noiseHits": 0,
+        "targets": 4,
+        "bytes": 74649604,
+        "nodes": [
+          {
+            "id": "noise",
+            "op": "noise",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "shift",
+            "op": "displace",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "cut",
+            "op": "matte",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "blur",
+            "op": "blur",
+            "calls": 2,
+            "reused": false
+          },
+          {
+            "id": "mix",
+            "op": "composite",
+            "calls": 1,
+            "reused": false
+          }
+        ]
+      }
+    },
+    {
+      "kind": 1,
+      "firstMs": 2.657344,
+      "hotMs": [
+        0.225664,
+        0.511616,
+        0.214432,
+        0.376512,
+        0.213088,
+        0.211616,
+        0.208928,
+        0.272,
+        0.21312,
+        0.211392,
+        0.208704,
+        0.21008,
+        0.207968,
+        0.208288,
+        0.270496,
+        0.213728,
+        0.211296,
+        0.209376,
+        0.20928,
+        0.208096,
+        0.20768,
+        0.208832,
+        0.207776,
+        0.208544,
+        0.2072,
+        0.208192,
+        0.208768,
+        0.207392,
+        0.217536,
+        0.206624,
+        0.207744,
+        0.20736
+      ],
+      "firstStats": {
+        "drawCalls": 8,
+        "sceneCopies": 1,
+        "noiseCooks": 1,
+        "noiseHits": 0,
+        "targets": 4,
+        "bytes": 74649604,
+        "nodes": [
+          {
+            "id": "noise",
+            "op": "noise",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "shift",
+            "op": "displace",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "cut",
+            "op": "matte",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "blur",
+            "op": "blur",
+            "calls": 2,
+            "reused": false
+          },
+          {
+            "id": "mix",
+            "op": "composite",
+            "calls": 1,
+            "reused": false
+          }
+        ]
+      },
+      "hotStats": {
+        "drawCalls": 8,
+        "sceneCopies": 1,
+        "noiseCooks": 1,
+        "noiseHits": 0,
+        "targets": 4,
+        "bytes": 74649604,
+        "nodes": [
+          {
+            "id": "noise",
+            "op": "noise",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "shift",
+            "op": "displace",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "cut",
+            "op": "matte",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "blur",
+            "op": "blur",
+            "calls": 2,
+            "reused": false
+          },
+          {
+            "id": "mix",
+            "op": "composite",
+            "calls": 1,
+            "reused": false
+          }
+        ]
+      }
+    },
+    {
+      "kind": 0,
+      "firstMs": 3.04816,
+      "hotMs": [
+        0.220128,
+        0.310432,
+        0.20416,
+        0.203616,
+        0.289504,
+        0.203488,
+        0.202912,
+        0.203392,
+        0.20064,
+        0.261984,
+        0.225376,
+        0.242624,
+        0.2032,
+        0.205376,
+        0.20544,
+        0.202528,
+        0.204096,
+        0.201984,
+        0.2056,
+        0.202016,
+        0.204352,
+        0.20176,
+        0.204512,
+        0.202208,
+        0.202848,
+        0.20304,
+        0.20464,
+        0.210816,
+        0.2024,
+        0.204064,
+        0.203744,
+        0.204832
+      ],
+      "firstStats": {
+        "drawCalls": 8,
+        "sceneCopies": 1,
+        "noiseCooks": 1,
+        "noiseHits": 0,
+        "targets": 5,
+        "bytes": 91238404,
+        "nodes": [
+          {
+            "id": "noise",
+            "op": "noise",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "shift",
+            "op": "displace",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "cut",
+            "op": "matte",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "blur",
+            "op": "blur",
+            "calls": 2,
+            "reused": false
+          },
+          {
+            "id": "mix",
+            "op": "composite",
+            "calls": 1,
+            "reused": false
+          }
+        ]
+      },
+      "hotStats": {
+        "drawCalls": 7,
+        "sceneCopies": 1,
+        "noiseCooks": 0,
+        "noiseHits": 1,
+        "targets": 5,
+        "bytes": 91238404,
+        "nodes": [
+          {
+            "id": "noise",
+            "op": "noise",
+            "calls": 0,
+            "reused": true
+          },
+          {
+            "id": "shift",
+            "op": "displace",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "cut",
+            "op": "matte",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "blur",
+            "op": "blur",
+            "calls": 2,
+            "reused": false
+          },
+          {
+            "id": "mix",
+            "op": "composite",
+            "calls": 1,
+            "reused": false
+          }
+        ]
+      }
+    },
+    {
+      "kind": 1,
+      "firstMs": 2.5472,
+      "hotMs": [
+        0.262048,
+        0.386336,
+        0.246432,
+        0.244096,
+        0.24208,
+        0.59536,
+        0.244512,
+        0.242912,
+        0.697984,
+        0.349504,
+        0.264704,
+        0.244736,
+        0.482016,
+        0.251712,
+        0.243744,
+        0.259488,
+        0.241632,
+        0.244224,
+        0.242112,
+        0.242848,
+        0.242432,
+        0.243232,
+        0.24528,
+        0.243712,
+        0.245312,
+        0.241504,
+        0.246592,
+        0.241568,
+        0.245568,
+        0.244352,
+        0.24144,
+        0.2368
+      ],
+      "firstStats": {
+        "drawCalls": 8,
+        "sceneCopies": 1,
+        "noiseCooks": 1,
+        "noiseHits": 0,
+        "targets": 4,
+        "bytes": 74649604,
+        "nodes": [
+          {
+            "id": "noise",
+            "op": "noise",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "shift",
+            "op": "displace",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "cut",
+            "op": "matte",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "blur",
+            "op": "blur",
+            "calls": 2,
+            "reused": false
+          },
+          {
+            "id": "mix",
+            "op": "composite",
+            "calls": 1,
+            "reused": false
+          }
+        ]
+      },
+      "hotStats": {
+        "drawCalls": 8,
+        "sceneCopies": 1,
+        "noiseCooks": 1,
+        "noiseHits": 0,
+        "targets": 4,
+        "bytes": 74649604,
+        "nodes": [
+          {
+            "id": "noise",
+            "op": "noise",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "shift",
+            "op": "displace",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "cut",
+            "op": "matte",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "blur",
+            "op": "blur",
+            "calls": 2,
+            "reused": false
+          },
+          {
+            "id": "mix",
+            "op": "composite",
+            "calls": 1,
+            "reused": false
+          }
+        ]
+      }
+    },
+    {
+      "kind": 0,
+      "firstMs": 3.09824,
+      "hotMs": [
+        0.2216,
+        0.356032,
+        0.201728,
+        0.203616,
+        0.344384,
+        0.201696,
+        0.201792,
+        0.201696,
+        0.202272,
+        0.20336,
+        0.301952,
+        0.20384,
+        0.199936,
+        0.200928,
+        0.204416,
+        0.202368,
+        0.20016,
+        0.201856,
+        0.201504,
+        0.201248,
+        0.19936,
+        0.202848,
+        0.214784,
+        0.204544,
+        0.203296,
+        0.200192,
+        0.201088,
+        0.20256,
+        0.2024,
+        0.201344,
+        0.55696,
+        0.21456
+      ],
+      "firstStats": {
+        "drawCalls": 8,
+        "sceneCopies": 1,
+        "noiseCooks": 1,
+        "noiseHits": 0,
+        "targets": 5,
+        "bytes": 91238404,
+        "nodes": [
+          {
+            "id": "noise",
+            "op": "noise",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "shift",
+            "op": "displace",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "cut",
+            "op": "matte",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "blur",
+            "op": "blur",
+            "calls": 2,
+            "reused": false
+          },
+          {
+            "id": "mix",
+            "op": "composite",
+            "calls": 1,
+            "reused": false
+          }
+        ]
+      },
+      "hotStats": {
+        "drawCalls": 7,
+        "sceneCopies": 1,
+        "noiseCooks": 0,
+        "noiseHits": 1,
+        "targets": 5,
+        "bytes": 91238404,
+        "nodes": [
+          {
+            "id": "noise",
+            "op": "noise",
+            "calls": 0,
+            "reused": true
+          },
+          {
+            "id": "shift",
+            "op": "displace",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "cut",
+            "op": "matte",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "blur",
+            "op": "blur",
+            "calls": 2,
+            "reused": false
+          },
+          {
+            "id": "mix",
+            "op": "composite",
+            "calls": 1,
+            "reused": false
+          }
+        ]
+      }
+    },
+    {
+      "kind": 0,
+      "firstMs": 3.048384,
+      "hotMs": [
+        0.228128,
+        0.271488,
+        0.202144,
+        0.27392,
+        0.206496,
+        0.201728,
+        0.203232,
+        0.374016,
+        0.202752,
+        0.202144,
+        0.202016,
+        0.202272,
+        0.554432,
+        0.202432,
+        0.592736,
+        0.20176,
+        0.203296,
+        0.203488,
+        0.204608,
+        0.20192,
+        0.202624,
+        0.2016,
+        0.200352,
+        0.2,
+        0.203232,
+        0.202464,
+        0.201344,
+        0.201824,
+        0.201088,
+        0.436096,
+        0.219808,
+        0.2008
+      ],
+      "firstStats": {
+        "drawCalls": 8,
+        "sceneCopies": 1,
+        "noiseCooks": 1,
+        "noiseHits": 0,
+        "targets": 5,
+        "bytes": 91238404,
+        "nodes": [
+          {
+            "id": "noise",
+            "op": "noise",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "shift",
+            "op": "displace",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "cut",
+            "op": "matte",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "blur",
+            "op": "blur",
+            "calls": 2,
+            "reused": false
+          },
+          {
+            "id": "mix",
+            "op": "composite",
+            "calls": 1,
+            "reused": false
+          }
+        ]
+      },
+      "hotStats": {
+        "drawCalls": 7,
+        "sceneCopies": 1,
+        "noiseCooks": 0,
+        "noiseHits": 1,
+        "targets": 5,
+        "bytes": 91238404,
+        "nodes": [
+          {
+            "id": "noise",
+            "op": "noise",
+            "calls": 0,
+            "reused": true
+          },
+          {
+            "id": "shift",
+            "op": "displace",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "cut",
+            "op": "matte",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "blur",
+            "op": "blur",
+            "calls": 2,
+            "reused": false
+          },
+          {
+            "id": "mix",
+            "op": "composite",
+            "calls": 1,
+            "reused": false
+          }
+        ]
+      }
+    },
+    {
+      "kind": 1,
+      "firstMs": 2.514208,
+      "hotMs": [
+        0.264416,
+        0.380384,
+        0.248416,
+        0.246784,
+        0.245472,
+        0.347872,
+        0.245728,
+        0.246496,
+        0.245216,
+        0.24704,
+        0.24656,
+        0.29712,
+        0.244896,
+        0.24592,
+        0.246048,
+        0.245696,
+        0.262624,
+        0.244512,
+        0.246336,
+        0.244832,
+        0.245888,
+        0.245568,
+        0.245536,
+        0.24832,
+        0.244672,
+        0.245856,
+        0.245216,
+        0.24512,
+        0.248896,
+        0.245216,
+        0.247136,
+        0.24304
+      ],
+      "firstStats": {
+        "drawCalls": 8,
+        "sceneCopies": 1,
+        "noiseCooks": 1,
+        "noiseHits": 0,
+        "targets": 4,
+        "bytes": 74649604,
+        "nodes": [
+          {
+            "id": "noise",
+            "op": "noise",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "shift",
+            "op": "displace",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "cut",
+            "op": "matte",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "blur",
+            "op": "blur",
+            "calls": 2,
+            "reused": false
+          },
+          {
+            "id": "mix",
+            "op": "composite",
+            "calls": 1,
+            "reused": false
+          }
+        ]
+      },
+      "hotStats": {
+        "drawCalls": 8,
+        "sceneCopies": 1,
+        "noiseCooks": 1,
+        "noiseHits": 0,
+        "targets": 4,
+        "bytes": 74649604,
+        "nodes": [
+          {
+            "id": "noise",
+            "op": "noise",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "shift",
+            "op": "displace",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "cut",
+            "op": "matte",
+            "calls": 1,
+            "reused": false
+          },
+          {
+            "id": "blur",
+            "op": "blur",
+            "calls": 2,
+            "reused": false
+          },
+          {
+            "id": "mix",
+            "op": "composite",
+            "calls": 1,
+            "reused": false
+          }
+        ]
+      }
+    }
+  ],
+  "summary": [
+    {
+      "mode": "static",
+      "coldFrames": 4,
+      "coldMs": [
+        3.03,
+        3.048,
+        3.098,
+        3.048
+      ],
+      "coldMedian": 3.048,
+      "hotFrames": 128,
+      "hotMedian": 0.202,
+      "hotP10": 0.181,
+      "hotP90": 0.279,
+      "hotDrawCalls": 7,
+      "bytes": 91238404
+    },
+    {
+      "mode": "animated",
+      "coldFrames": 4,
+      "coldMs": [
+        2.627,
+        2.657,
+        2.547,
+        2.514
+      ],
+      "coldMedian": 2.587,
+      "hotFrames": 128,
+      "hotMedian": 0.243,
+      "hotP10": 0.208,
+      "hotP90": 0.3,
+      "hotDrawCalls": 8,
+      "bytes": 74649604
+    }
+  ]
+}

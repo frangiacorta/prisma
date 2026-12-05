@@ -1,18 +1,20 @@
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=2a014504e288';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=2a014504e288';
-import {AUDIO_HELP} from './audio-model.js?v=2a014504e288';
-import {EXTRA_HELP} from './control-help-extra.js?v=2a014504e288';
-import {FRACTAL_HELP} from './fractal-form.js?v=2a014504e288';
-import {CELLULAR_HELP} from './cellular-form.js?v=2a014504e288';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=2a014504e288';
-import {livingWeights} from './living-composition.js?v=2a014504e288';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=2a014504e288';
-import {trailLightCompensation} from './particle-model.js?v=2a014504e288';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=2a014504e288';
-import {META} from './model.js?v=2a014504e288';
-import {selectionSupport} from './control-help-context.js?v=2a014504e288';
+import {DEFORM_HELP} from './deformation-stack.js?v=feeee426f5cf';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=feeee426f5cf';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=feeee426f5cf';
+import {AUDIO_HELP} from './audio-model.js?v=feeee426f5cf';
+import {EXTRA_HELP} from './control-help-extra.js?v=feeee426f5cf';
+import {FRACTAL_HELP} from './fractal-form.js?v=feeee426f5cf';
+import {CELLULAR_HELP} from './cellular-form.js?v=feeee426f5cf';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=feeee426f5cf';
+import {livingWeights} from './living-composition.js?v=feeee426f5cf';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=feeee426f5cf';
+import {trailLightCompensation} from './particle-model.js?v=feeee426f5cf';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=feeee426f5cf';
+import {META} from './model.js?v=feeee426f5cf';
+import {selectionSupport} from './control-help-context.js?v=feeee426f5cf';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
+ ...DEFORM_HELP,
  ...BOTANICAL_HELP,
  flowWarpAmount:'Piega la geometria nello spazio della scena. Lo zero mantiene la posa originale. Il segno inverte il verso della deformazione.',
  flowWarpScale:'Aumenta il valore per allargare le pieghe. Scendendo sotto 1× si raccolgono in zone più strette.',

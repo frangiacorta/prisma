@@ -1,9 +1,9 @@
-import {rng} from './particle-model.js?v=2a014504e288';
-import {livingOcclusionGLSL} from './living-composition.js?v=2a014504e288';
-import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=2a014504e288';
-import {botanicalAges} from './botanical-model.js?v=2a014504e288';
-import {linearRgb} from './material-color.js?v=2a014504e288';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=2a014504e288';
+import {rng} from './particle-model.js?v=feeee426f5cf';
+import {livingOcclusionGLSL} from './living-composition.js?v=feeee426f5cf';
+import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=feeee426f5cf';
+import {botanicalAges} from './botanical-model.js?v=feeee426f5cf';
+import {linearRgb} from './material-color.js?v=feeee426f5cf';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=feeee426f5cf';
 
 const TAU=Math.PI*2;
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -571,7 +571,7 @@ void main(){
  float size=mix(1.,.55+.3*rand,min(1.,shoot)) * mix(1.,.47,attachment);
  float physical=size*uFrame.x*uPlant.y;
  bool warp=uGeometryEnabled.w>0.||any(notEqual(uWarp.xyz,vec3(0.)));
- bool field=uForceCount>0||uDynAmount>0.||uFlowWarp.x!=0.;
+ bool field=uForceCount>0||uDynAmount>0.||spatialWarpActive();
  vec3 basalOffset=warp?plantCurveOffset(vec3(0.)):vec3(0.);
  // Host positions already include all world-space motion. Add only the
  // relative field displacement from the root to each point of this shoot.

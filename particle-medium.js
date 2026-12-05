@@ -1,14 +1,15 @@
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=2a014504e288';
-import {prismaPaletteGLSL} from './particle-shading.js?v=2a014504e288';
-import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=2a014504e288';
-import {hasMotionPoints} from './motion-keyframes.js?v=2a014504e288';
-import {grainDensityFieldGLSL} from './particle-surface.js?v=2a014504e288';
-import {cloudBody} from './body-layers.js?v=2a014504e288';
-import {LIGHT_RANGE_GLSL} from './surface-light.js?v=2a014504e288';
-import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=2a014504e288';
-import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=2a014504e288';
-import {volumeRollGLSL} from './volume-roll.js?v=2a014504e288';
-import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=2a014504e288';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=feeee426f5cf';
+import {prismaPaletteGLSL} from './particle-shading.js?v=feeee426f5cf';
+import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=feeee426f5cf';
+import {hasMotionPoints} from './motion-keyframes.js?v=feeee426f5cf';
+import {grainDensityFieldGLSL} from './particle-surface.js?v=feeee426f5cf';
+import {cloudBody} from './body-layers.js?v=feeee426f5cf';
+import {LIGHT_RANGE_GLSL} from './surface-light.js?v=feeee426f5cf';
+import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=feeee426f5cf';
+import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=feeee426f5cf';
+import {volumeRollGLSL} from './volume-roll.js?v=feeee426f5cf';
+import {bindDeformationStack,deformationRows} from './deformation-stack.js?v=feeee426f5cf';
+import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=feeee426f5cf';
 
 const header=`#version 300 es
 precision highp float;
@@ -311,7 +312,7 @@ uniform bool uFogGrains;
 mat3 fogWorldToLocal,fogLocalToWorld;
 vec3 fogWarpPadding;
 vec3 fogMaterialPoint(vec3 p){
- if(uFlowWarp.x==0.)return p;
+ if(!spatialWarpActive())return p;
  if(uFogGrains)return flowWarpInverse(p);
  vec3 world=uObjectPosition+fogLocalToWorld*p;
  return fogWorldToLocal*(flowWarpInverse(world)-uObjectPosition);
@@ -437,7 +438,7 @@ void main(){
  vec3 worldOrigin,worldRay;
  volumeCameraRay(screen,uOutputSize,uOrthographic,uVolumeDolly,worldOrigin,worldRay);
  fogWarpPadding=vec3(0.);
- if(uFlowWarp.x!=0.&&!uFogGrains){
+ if(spatialWarpActive()&&!uFogGrains){
   fogWorldToLocal=mat3(toLocal(vec3(1.,0.,0.)),toLocal(vec3(0.,1.,0.)),toLocal(vec3(0.,0.,1.)));
   fogLocalToWorld=inverse(fogWorldToLocal);
   fogWarpPadding=(abs(fogWorldToLocal[0])+abs(fogWorldToLocal[1])+abs(fogWorldToLocal[2]))*uFogWarpExcursion;
@@ -643,16 +644,16 @@ export class ParticleMedium{
   const smoke=[s.pVolumePorosity||0,granularity,s.pVolumeScale??1,s.pVolumeSmoke||0];
   const domainCenter=low.map((v,i)=>(v+high[i])*.5),domainScale=2/Math.max(.0001,...high.map((v,i)=>v-low[i]));
   const smokeAngle=scenePhase*2*Math.PI*Math.max(1,speed)*(s.pDirection||1);
-  const warp=flowWarpUniforms(s);
+  const warp=flowWarpUniforms(s),deformations=deformationRows(s);
   const sourceTexture=grainField?.texture||field?.texture;
-  const materialWarp=grainField&&warp[0]?[...warp,s.positionX||0,s.positionY||0]:[];
+  const materialWarp=grainField&&(warp[0]||deformations.length)?[...warp,...deformations.flat(),s.positionX||0,s.positionY||0]:[];
   const key=[resolution,!!field,field?.key,field?.inner,field?.atlas,field?.warp,field?.float,field?.sphere,field?.primitive,field?.form,field?.deferred,
    !!grainField,grainField?.revision,grainField?.voxel,grainField?.depositScale,...materialWarp,...low,...high,extent,s.seed,...motion,...smoke,pleat,roll,smoke[3]?smokeAngle:0,
    s.pOpening,s.pFill,s.pClumps,s.pBreath,contraction,contraction>=0?s.pCounterflow:0,s.pVolumeTurbulence,s.pVolumeFilaments,frequency,s.pPulse,s.pSignal,s.pSpeedSpread,s.pRhythm,s.structCoreDark,s.structCoreRadius].join('|');
   g.disable(g.DEPTH_TEST);g.disable(g.BLEND);g.disable(g.SCISSOR_TEST);g.bindVertexArray(o.empty);
   const common=p=>{
    o.u(p,'uFogAtlas',...atlas);o.u(p,'uFogMin',...low);o.u(p,'uFogMax',...high);
-   o.u(p,'uFlowWarp',...warp);o.u(p,'uFlowWarpCenter',s.positionX||0,s.positionY||0,0);
+   bindDeformationStack(g,p.program,s,deformations);o.u(p,'uFlowWarp',...warp);o.u(p,'uFlowWarpCenter',s.positionX||0,s.positionY||0,0);
   };
   if(this.key!==key||this.sourceTexture!==sourceTexture||(grainField&&grainField.revision==null)||(field?.texture&&field.key==null)){
    const p=this.bake;o.bind(this.density);g.useProgram(p.program);common(p);

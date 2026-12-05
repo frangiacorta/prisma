@@ -1,13 +1,14 @@
-import {lightLabel} from './studio-model.js?v=2a014504e288';
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=2a014504e288';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=2a014504e288';
-import {controlCondition} from './control-help.js?v=2a014504e288';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=2a014504e288';
-import {META} from './model.js?v=2a014504e288';
-import {syncMaterialControl} from './studio-model.js?v=2a014504e288';
-import {italianNumber,parameterUnits} from './parameter-units.js?v=2a014504e288';
-import {pathMeta} from './path-meta.js?v=2a014504e288';
-import {icon} from './studio-icons.js?v=2a014504e288';
+import {lightLabel} from './studio-model.js?v=feeee426f5cf';
+import {DEFORM_KINDS,deformationOrder} from './deformation-stack.js?v=feeee426f5cf';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=feeee426f5cf';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=feeee426f5cf';
+import {controlCondition} from './control-help.js?v=feeee426f5cf';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=feeee426f5cf';
+import {META} from './model.js?v=feeee426f5cf';
+import {syncMaterialControl} from './studio-model.js?v=feeee426f5cf';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=feeee426f5cf';
+import {pathMeta} from './path-meta.js?v=feeee426f5cf';
+import {icon} from './studio-icons.js?v=feeee426f5cf';
 
 const groups={
  shape:['sceneGrains','deform','asymmetry','twist','bendX','bendY','taper','roundness','pinch','hole','cut','lobeAmount','waves','filLength','petalAmount','stemAmount','veilAmount','cellMorph','fractalAmount','loopAmount','structShell','structFibres','structWeft','structRadial','structSlices','structLayers','structWeaveCradle','structWeaveNodes','structWeaveMembrane',...BOTANICAL_GROWTH_KEYS,'pCloudCore','pCloudHalo','pCellAmount','pClumps','pNeural','pLiving','pLinks','pTrailCount'],
@@ -40,6 +41,10 @@ export function formatControl(key,value){
 }
 export function sceneEffects(s){
  const result=[],grains=hasGrainLayer(s);
+ for(const slot of deformationOrder(s)){
+  const key='deform'+slot+'Gain',kind=Math.round(s['deform'+slot+'Kind']||0);
+  if(kind&&s[key])result.push({key,tab:'motion',title:DEFORM_KINDS[kind]+' '+String.fromCharCode(64+slot),value:formatControl(key,s[key])});
+ }
  for(const [tab,keys] of Object.entries(groups)){
   for(const key of keys){
    const value=controlValue(s,key);

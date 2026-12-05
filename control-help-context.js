@@ -1,6 +1,6 @@
-import {FINISH_FILTERS,TONE_NEUTRAL} from './finishing.js?v=2a014504e288';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=2a014504e288';
-import {META} from './model.js?v=2a014504e288';
+import {FINISH_FILTERS,TONE_NEUTRAL} from './finishing.js?v=feeee426f5cf';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=feeee426f5cf';
+import {META} from './model.js?v=feeee426f5cf';
 
 const name=key=>CONTROL_NAMES[key]||META[key]?.[0]||key;
 const bodyPart={'hand-a':'Mano A','hand-b':'Mano B','arm-a':'Braccio A','arm-b':'Braccio B'};
@@ -34,6 +34,8 @@ function trackSupport(track,label,path,property){
 }
 
 export function selectionSupport(s,key,selection={}){
+ const stage=/^deform([123])(Gain|Center|Width|Axis)$/.exec(key);
+ if(stage&&!(s['deform'+stage[1]+'Kind']>.5))return need('Scegli un’operazione in Movimento → Deformazioni in serie.',{['deform'+stage[1]+'Kind']:1});
  if(['flowWarpScale','flowWarpDetail','flowWarpCycles'].includes(key)&&!signal(s,'flowWarpAmount')){
   return need('Per vedere le pieghe, sposta Intensità del flusso da zero.',{flowWarpAmount:.55});
  }

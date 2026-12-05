@@ -1,7 +1,7 @@
-import {WARP_CHANNELS} from './warp-map.js?v=2a014504e288';
-import {BASE_FORMS} from './base-forms.js?v=2a014504e288';
-import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=2a014504e288';
-import {sliderTransfer} from './parameter-scales.js?v=2a014504e288';
+import {WARP_CHANNELS} from './warp-map.js?v=feeee426f5cf';
+import {BASE_FORMS} from './base-forms.js?v=feeee426f5cf';
+import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=feeee426f5cf';
+import {sliderTransfer} from './parameter-scales.js?v=feeee426f5cf';
 
 // Renderer units and display units are deliberately separate. For example a
 // point radius lives in scene coordinates, while a sprite diameter is measured
@@ -59,6 +59,8 @@ register('percent','%',100,`
  path.adherence path.softness body.deadzone body.offsetX body.offsetY audio.threshold audio.rhythmSoftness
  motion.hold motion.pace light.softness light.pulse.amplitude playground.mix`);
 register('percent','%',100,'flowWarpAmount flowWarpDetail');
+register('percent','%',100,'deform1Gain deform2Gain deform3Gain');
+register('multiplier','×',1,'deform1Width deform2Width deform3Width deform1Center deform2Center deform3Center');
 register('multiplier','×',1,'flowWarpScale');
 register('cycles','cicli',1,'flowWarpCycles');
 register('percent','%',1,'finishFeather audio.rhythmWidth audio.clipSeam path.coverage path.release region.x region.y region.w region.h');

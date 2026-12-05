@@ -1,24 +1,26 @@
-import {CooperativePreview} from './cooperative-preview.js?v=2a014504e288';
-import {applyParameterRoutes} from './parameter-routing.js?v=2a014504e288';
-import {surfaceDecorationActive} from './surface-web-model.js?v=2a014504e288';
-import {botanicalMotion} from './botanical-model.js?v=2a014504e288';
-import {PaletteFinishPass} from './finish-palette.js?v=2a014504e288';
-import {Dynamics,disposeDynamics} from './dynamics.js?v=2a014504e288';
-import {motionPeriod} from './animation-clock.js?v=2a014504e288';
-import {animationPhase} from './animation-clock.js?v=2a014504e288';
-import {WARP_TRACK_KEYS} from './warp-map.js?v=2a014504e288';
-import {ScanlinePass} from './finish-scanlines.js?v=2a014504e288';
-import {FilamentPass} from './filament-renderer.js?v=2a014504e288';
-import {VeilTransition} from './veil-transition.js?v=2a014504e288';
-import {BodySamples} from './body-samples.js?v=2a014504e288';
-import {BodyComposite} from './body-composite.js?v=2a014504e288';
-import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=2a014504e288';
-import {hasSolidForces} from './solid-forces.js?v=2a014504e288';
-import {analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=2a014504e288';
-import {ParticleRenderer} from './particle-renderer.js?v=2a014504e288';
-import {mediumAmount,mediumSource} from './particle-medium.js?v=2a014504e288';
-import {FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=2a014504e288';
-export {fieldAt,sampleFrame} from './solid-renderer.js?v=2a014504e288';
+import {CooperativePreview} from './cooperative-preview.js?v=feeee426f5cf';
+import {applyParameterRoutes,sceneSignal} from './parameter-routing.js?v=feeee426f5cf';
+import {sampleImageGraph} from './image-graph.js?v=feeee426f5cf';
+import {ImageGraphGPU} from './image-graph-gpu.js?v=feeee426f5cf';
+import {surfaceDecorationActive} from './surface-web-model.js?v=feeee426f5cf';
+import {botanicalMotion} from './botanical-model.js?v=feeee426f5cf';
+import {PaletteFinishPass} from './finish-palette.js?v=feeee426f5cf';
+import {Dynamics,disposeDynamics} from './dynamics.js?v=feeee426f5cf';
+import {motionPeriod} from './animation-clock.js?v=feeee426f5cf';
+import {animationPhase} from './animation-clock.js?v=feeee426f5cf';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=feeee426f5cf';
+import {ScanlinePass} from './finish-scanlines.js?v=feeee426f5cf';
+import {FilamentPass} from './filament-renderer.js?v=feeee426f5cf';
+import {VeilTransition} from './veil-transition.js?v=feeee426f5cf';
+import {BodySamples} from './body-samples.js?v=feeee426f5cf';
+import {BodyComposite} from './body-composite.js?v=feeee426f5cf';
+import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=feeee426f5cf';
+import {hasSolidForces} from './solid-forces.js?v=feeee426f5cf';
+import {analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=feeee426f5cf';
+import {ParticleRenderer} from './particle-renderer.js?v=feeee426f5cf';
+import {mediumAmount,mediumSource} from './particle-medium.js?v=feeee426f5cf';
+import {FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=feeee426f5cf';
+export {fieldAt,sampleFrame} from './solid-renderer.js?v=feeee426f5cf';
 function printPreviewOptions(s,o){
  return o.preview&&s.bgMode==='transparent'&&!finishingOff(s,o)&&s.finishFeedback&&s.finishFeedbackMix>0&&luminousPrintEnabled(s)?{...o,alphaPreview:true}:o;
 }
@@ -316,8 +318,19 @@ export class Renderer{
   if(descriptor){const [key,Pass]=descriptor;this[key]??=new Pass(this.gl);}
  }
  finish(s,o={},phase=0,timeline=phase){
-  if(finishingOff(s,o)){this.feedbackFinishing?.release();this.paletteFinishing?.release();return false;}
+  this.lastImageGraphStats=null;
+  if(finishingOff(s,o)){this.imageGraphPass?.release();this.feedbackFinishing?.release();this.paletteFinishing?.release();return false;}
   const values={...FINISH_DEFAULTS,...s},order=normalizeFinishOrder(s.finishOrder),w=this.canvas.width,h=this.canvas.height;
+  let graph;
+  if(s.imageGraph?.enabled&&s.imageGraph.output!=='scene'){
+   let frame;
+   graph=sampleImageGraph(s.imageGraph,timeline,key=>sceneSignal(frame??=grainFrame(s,phase,sampleFrame),key));
+   if(graph.output!=='scene'){
+    const after=s.imageGraph.after,idx=order.indexOf(after);
+    order.splice(after==='scene'?0:idx>=0?idx+1:order.length,0,'imageGraph');
+   }
+  }
+  if(!graph?.nodes.length)this.imageGraphPass?.release();
   const animatedFilters=[...WARP_TRACK_KEYS,'finishRgbMix','finishPrintNegative','finishPaletteMap','finishPaletteScale','finishPaletteOffset','finishPaletteBlur'].filter(key=>s.motions?.[key]?.enabled);
   if(animatedFilters.length){const at=sampleFrame(s,phase);for(const key of animatedFilters)values[key]=at[key];}
   const active={palette:values.finishPalette&&values.finishPaletteMap>0,feedback:values.finishFeedback&&values.finishFeedbackMix>0,scan:values.finishScan&&values.finishScanMix>0,warp:values.finishWarp&&values.finishWarpMix>0,glass:values.finishGlass&&values.finishGlassMix>0,mosaic:values.finishMosaic&&values.finishMosaicMix>0,rgb:values.finishRgb&&values.finishRgbMix>0,edge:values.finishEdge&&values.finishEdgeMix>0,glyph:values.finishGlyph&&values.finishGlyphMix>0,glitch:values.finishGlitch&&values.finishGlitchMix>0&&values.finishGlitchCoverage>0&&(values.finishGlitchAmount>0||values.finishGlitchSplit>0)};
@@ -325,7 +338,14 @@ export class Renderer{
   if(!active.palette)this.paletteFinishing?.release();
   let applied=false;
   for(let i=0;i<order.length;i++){
-   const kind=order[i];if(!active[kind])continue;applied=true;this.prepareFilter(kind);
+   const kind=order[i];
+   if(kind==='imageGraph'){
+    this.imageGraphPass??=new ImageGraphGPU(this.gl);
+    this.imageGraphPass.draw(graph,w,h,{phase:timeline});
+    this.lastImageGraphStats=this.imageGraphPass.stats;
+    applied=true;continue;
+   }
+   if(!active[kind])continue;applied=true;this.prepareFilter(kind);
    if(kind==='palette'){this.paletteFinishing.draw(values,w,h);}
    else if(kind==='mosaic'||kind==='rgb'){
     // Preserve the legacy fused pass when the two active filters remain adjacent.
@@ -406,6 +426,6 @@ export class Renderer{
  fence(){if(this.impl?.completionSync)this.gl.deleteSync(this.impl.completionSync);this.impl.completionSync=this.gl.fenceSync(this.gl.SYNC_GPU_COMMANDS_COMPLETE,0);this.gl.flush();}
  pollGpuTime(){this.impl?.pollGpuTime();const g=this.gl,e=this.frameTimer;if(!e||g.isContextLost())return;const disjoint=g.getParameter(e.GPU_DISJOINT_EXT);while(this.frameQueries.length&&(disjoint||g.getQueryParameter(this.frameQueries[0],g.QUERY_RESULT_AVAILABLE))){const q=this.frameQueries.shift();if(!disjoint){const ms=g.getQueryParameter(q,g.QUERY_RESULT)/1e6;if(Number.isFinite(ms)&&ms>0){this.frameGpuMs=ms;this.frameGpuSample++;}}g.deleteQuery(q);}if(disjoint)this.frameGpuMs=null;}pollCompletion(){this.cooperativePreview?.checkError();return this.impl?.pollCompletion();}async waitForGpu(o){if(this.cooperativePreview?.job)await this.cooperativePreview.job.promise;this.cooperativePreview?.checkError();return this.impl?this.impl.waitForGpu(o):true;}
  hardwareInfo(){if(this.impl)return this.impl.hardwareInfo();const gl=this.gl,e=gl.getExtension('WEBGL_debug_renderer_info'),name=gl.getParameter(e?e.UNMASKED_RENDERER_WEBGL:gl.RENDERER);return {name,software:/swiftshader|llvmpipe/i.test(name)};}
- pixels(){return this.impl.pixels();}releaseSurface(){if(this.cooperativePreview?.busy)return false;this.cooperativePreview?.worker.releaseSurface();const ok=this.impl?.releaseSurface()??true;if(ok){this.focusPass?.release();this.focusDepthTarget?.release();this.bodyComposite?.release();this.filamentPass?.release();this.feedbackFinishing?.release();this.finishing?.release();this.glyphFinishing?.release();this.detailFinishing?.release();this.opticalFinishing?.release();this.scanFinishing?.release();this.paletteFinishing?.release();}return ok;}
- dispose(o){this.cooperativePreview?.dispose();this.cooperativePreview=null;disposeDynamics(this.gl);if(!this.gl.isContextLost())for(const q of this.frameQueries)this.gl.deleteQuery(q);this.frameQueries=[];this.focusPass?.dispose();this.focusDepthTarget?.release();this.bodyComposite?.release();this.bodySamples?.dispose();this.bodySamples=null;this.webSamples?.dispose();this.webSamples=null;this.webRestSamples?.dispose();this.webRestSamples=null;this.filamentPass?.dispose();this.filamentPass=null;this.veilTransition?.dispose();this.veilTransition=null;this.scanFinishing?.dispose();this.scanFinishing=null;this.paletteFinishing?.dispose();this.paletteFinishing=null;this.opticalFinishing?.dispose();this.opticalFinishing=null;this.detailFinishing?.dispose();this.detailFinishing=null;this.feedbackFinishing?.dispose();this.feedbackFinishing=null;this.finishing?.dispose();this.finishing=null;this.glyphFinishing?.dispose();this.glyphFinishing=null;const implementations=new Set([...Object.values(this.implementations||{}),this.impl].filter(Boolean));for(const renderer of implementations)renderer.dispose({loseContext:false});if(o?.loseContext!==false)this.recoveryExtension?.loseContext();this.implementations={};this.impl=null;this.kind=null;}
+ pixels(){return this.impl.pixels();}releaseSurface(){if(this.cooperativePreview?.busy)return false;this.cooperativePreview?.worker.releaseSurface();const ok=this.impl?.releaseSurface()??true;if(ok){this.focusPass?.release();this.focusDepthTarget?.release();this.bodyComposite?.release();this.filamentPass?.release();this.feedbackFinishing?.release();this.finishing?.release();this.glyphFinishing?.release();this.detailFinishing?.release();this.opticalFinishing?.release();this.scanFinishing?.release();this.paletteFinishing?.release();this.imageGraphPass?.release();}return ok;}
+ dispose(o){this.cooperativePreview?.dispose();this.cooperativePreview=null;disposeDynamics(this.gl);if(!this.gl.isContextLost())for(const q of this.frameQueries)this.gl.deleteQuery(q);this.frameQueries=[];this.focusPass?.dispose();this.focusDepthTarget?.release();this.bodyComposite?.release();this.bodySamples?.dispose();this.bodySamples=null;this.webSamples?.dispose();this.webSamples=null;this.webRestSamples?.dispose();this.webRestSamples=null;this.filamentPass?.dispose();this.filamentPass=null;this.veilTransition?.dispose();this.veilTransition=null;this.scanFinishing?.dispose();this.scanFinishing=null;this.paletteFinishing?.dispose();this.paletteFinishing=null;this.imageGraphPass?.dispose();this.imageGraphPass=null;this.opticalFinishing?.dispose();this.opticalFinishing=null;this.detailFinishing?.dispose();this.detailFinishing=null;this.feedbackFinishing?.dispose();this.feedbackFinishing=null;this.finishing?.dispose();this.finishing=null;this.glyphFinishing?.dispose();this.glyphFinishing=null;const implementations=new Set([...Object.values(this.implementations||{}),this.impl].filter(Boolean));for(const renderer of implementations)renderer.dispose({loseContext:false});if(o?.loseContext!==false)this.recoveryExtension?.loseContext();this.implementations={};this.impl=null;this.kind=null;}
 }

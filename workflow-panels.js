@@ -1,10 +1,10 @@
-import {paletteCollectionMarkup} from './palette-workbench.js?v=2a014504e288';
-import {organizeSections} from './inspector-navigation.js?v=2a014504e288';
-import {BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth} from './botanical-model.js?v=2a014504e288';
-import {VEIL_GROUPS} from './veil-model.js?v=2a014504e288';
-import {clockStatus} from './animation-clock.js?v=2a014504e288';
-import {hasMotionPoints} from './motion-keyframes.js?v=2a014504e288';
-import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=2a014504e288';
+import {paletteCollectionMarkup} from './palette-workbench.js?v=feeee426f5cf';
+import {organizeSections} from './inspector-navigation.js?v=feeee426f5cf';
+import {BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth} from './botanical-model.js?v=feeee426f5cf';
+import {VEIL_GROUPS} from './veil-model.js?v=feeee426f5cf';
+import {clockStatus} from './animation-clock.js?v=feeee426f5cf';
+import {hasMotionPoints} from './motion-keyframes.js?v=feeee426f5cf';
+import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=feeee426f5cf';
 export const WORK_TABS=[['shape','Forma'],['material','Materiale'],['color','Colori'],['light','Luci'],['background','Scena'],['photo','Filtri'],['motion','Movimento'],['library','Preset']];
 const html=s=>{const d=document.createElement('div');d.innerHTML=s;return d;};
 const section=(title,id)=>{const d=document.createElement('details');d.className='control-details';if(id)d.id=id;const h=document.createElement('summary');h.textContent=title;d.append(h);return d;};
@@ -73,7 +73,7 @@ export function motionGroups(raw){
  }
  for(const el of root.querySelectorAll('[data-check],[data-particle-select]'))rowFor(el).remove();
  stripEmpty(root);
- return [...root.children].filter(d=>d.matches('details')&&d.querySelector('[data-param]'));
+ return [...root.children].filter(d=>d.matches('details')&&d.querySelector('[data-param],select[data-finish-select]'));
 }
 function addAnimationLinks(root,tracks,state){
  for(const el of root.querySelectorAll('[data-param]')){

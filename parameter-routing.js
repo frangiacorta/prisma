@@ -1,11 +1,11 @@
-import {GROUPS,META} from './model.js?v=2a014504e288';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=2a014504e288';
-import {LIGHT_META,lightLabel,syncMaterialControl} from './studio-model.js?v=2a014504e288';
-import {FORCE_META} from './particle-forces.js?v=2a014504e288';
-import {PATH_META} from './particle-paths.js?v=2a014504e288';
-import {cloudBody,grainMix} from './body-layers.js?v=2a014504e288';
-import {parameterUnits} from './parameter-units.js?v=2a014504e288';
-import {smoothUnit} from './animation-clock.js?v=2a014504e288';
+import {GROUPS,META} from './model.js?v=feeee426f5cf';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=feeee426f5cf';
+import {LIGHT_META,lightLabel,syncMaterialControl} from './studio-model.js?v=feeee426f5cf';
+import {FORCE_META} from './particle-forces.js?v=feeee426f5cf';
+import {PATH_META} from './particle-paths.js?v=feeee426f5cf';
+import {cloudBody,grainMix} from './body-layers.js?v=feeee426f5cf';
+import {parameterUnits} from './parameter-units.js?v=feeee426f5cf';
+import {smoothUnit} from './animation-clock.js?v=feeee426f5cf';
 
 export const MAX_ROUTES=64;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
@@ -150,6 +150,13 @@ function read(state,entry){
  if(entry.path==='sceneGrains')return grainMix(state);
  if(entry.path==='thinFilm'&&cloudBody(state)&&grainMix(state)>=1)return state.pFilm;
  return state[entry.path];
+}
+
+export function sceneSignal(state,path){
+ const entry=descriptor(path);
+ if(!entry)return;
+ const value=read(state,entry);
+ if(Number.isFinite(value))return clamp((value-entry.min)/(entry.max-entry.min),0,1);
 }
 
 // Keep the stored controls and tracks untouched. Bake only routed values for

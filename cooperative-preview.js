@@ -16,6 +16,7 @@ export class CooperativePreview{
    if(complete&&!cancelled()&&!this.owner.gl.isContextLost()){
     this.worker.pollGpuTime();this.stats={phase,width,height,wallMs:performance.now()-started,gpuMs:this.worker.impl?.gpuMilliseconds??null};
     this.present(job);this.owner.lastPreviewDynamicsFrame=this.worker.dynamicsFrame;
+    this.owner.lastImageGraphStats=this.worker.lastImageGraphStats;
     if(Number.isFinite(this.stats.gpuMs)){this.owner.frameGpuMs=this.stats.gpuMs;this.owner.frameGpuSample++;}
    }
   }catch(error){if(!cancelled())this.error=error;}finally{try{if(!this.disposed&&!this.worker.gl.isContextLost())await this.worker.waitForGpu();}catch{}if(this.job===job)this.job=null;}});

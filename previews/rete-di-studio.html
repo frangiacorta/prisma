@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Rete di studio · Prisma</title>
+<style>
+*{box-sizing:border-box}html{background:#101415;color:#eef0ea;font-family:Inter,"Segoe UI",sans-serif}body{margin:0}main{width:min(100% - 48px,1040px);margin:0 auto 72px}header{padding:42px 0 20px;display:grid;grid-template-columns:1fr minmax(210px,390px);align-items:end;gap:24px}h1,h2,p{margin:0}h1{font-size:clamp(34px,6vw,64px);letter-spacing:-.055em;font-weight:560;line-height:1.04}header p,.note{color:#bac2bc;line-height:1.5}figure{margin:0}video{display:block;width:100%;aspect-ratio:1024/560;background:#070a0c;border:1px solid #343a39}figcaption{font-size:.84rem;margin-top:8px;color:#aab4ae}.gallery{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:48px}article{display:grid;align-content:start;gap:12px}article img{width:100%;height:auto;display:block;background:#080b0f}h2{font-size:clamp(20px,3vw,30px);letter-spacing:-.035em;font-weight:570}nav{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:2px}a{color:#e6d8b8;text-underline-offset:.25em}a:focus-visible,video:focus-visible{outline:2px solid #e6d8b8;outline-offset:3px}nav a:first-child{background:#e8e9de;color:#141818;padding:9px 14px;text-decoration:none;font-weight:550;border-radius:3px}nav a:first-child:hover{background:#fff}nav a:last-child:hover{text-decoration-thickness:2px}
+@media(max-width:680px){main{width:calc(100% - 28px)}header{display:block;padding:28px 0 16px}header p{margin-top:12px}.gallery{grid-template-columns:1fr;gap:32px;margin-top:28px}}
+details{margin-top:32px;border-block:1px solid #343a39;padding:16px 0}summary{cursor:pointer;color:#e6d8b8}details img{width:100%;height:auto;display:block;margin-top:16px}footer{margin-top:24px}
+</style>
+</head>
+<body><main>
+<header><h1>Rete di studio</h1><p>Due scene di Prisma prima e dopo le deformazioni 3D e il trattamento dell’immagine. Le viste affiancate seguono la stessa fase del movimento.</p></header>
+<figure><video controls playsinline loop muted preload="metadata" aria-label="Confronto animato di Rame satinato e Corrente di granelli">
+ <source src="rete-di-studio.mp4" type="video/mp4"><a href="rete-di-studio.mp4">Apri il video</a>
+</video><figcaption>0–3 s · Rame satinato &nbsp;&nbsp; 3–6 s · Corrente di granelli</figcaption></figure>
+<section class="gallery" aria-label="Progetti modificabili">
+<article>
+ <img src="rete-di-studio.jpg" width="640" height="640" alt="Un nodo color rame con bande verdi e filamenti corti lungo la superficie.">
+ <h2>Rame satinato</h2><p class="note">Torsione e flessione modellano il nodo. Un secondo ramo isola le zone illuminate, le sfoca e le ricompone sulla superficie.</p>
+ <nav aria-label="Rame satinato"><a href="../?preset=previews/rete-di-studio.prisma.json">Modifica in Prisma</a><a href="rete-di-studio.prisma.json" download>Scarica il progetto</a></nav>
+</article>
+<article>
+ <img src="rete-di-studio-granelli.jpg" width="640" height="640" alt="Una corrente di granelli con pieghe azzurre e riflessi caldi.">
+ <h2>Corrente di granelli</h2><p class="note">Una mappa di rumore sposta l’immagine sui due assi. I contorni della corrente alimentano un ramo di luce sfocata.</p>
+ <nav aria-label="Corrente di granelli"><a href="../?preset=previews/rete-di-studio-granelli.prisma.json">Modifica in Prisma</a><a href="rete-di-studio-granelli.prisma.json" download>Scarica il progetto</a></nav>
+</article>
+</section>
+<details><summary>Vedi i collegamenti di Rame satinato in Prisma</summary>
+<img loading="lazy" src="rete-di-studio-editor.png" width="1600" height="1000" alt="Dall’immagine di Rame satinato partono due rami. Il ramo diretto e il ramo con Livelli e Sfocatura si riuniscono in Composizione."></details>
+<footer><a href="../integrations/touchdesigner/progetto-modulare.html">Sviluppo di Prisma e confronti con TouchDesigner</a></footer>
+</main></body></html>

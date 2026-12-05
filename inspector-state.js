@@ -1,15 +1,16 @@
-import {sceneEffects,formatControl} from './inspector-shelf.js?v=2a014504e288';
-import {controlCondition,conditionActivation} from './control-help.js?v=2a014504e288';
-import {cloudBody,grainMix} from './body-layers.js?v=2a014504e288';
-import {syncMaterialControl} from './studio-model.js?v=2a014504e288';
-import {hasMotionPoints} from './motion-keyframes.js?v=2a014504e288';
-import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=2a014504e288';
+import {sceneEffects,formatControl} from './inspector-shelf.js?v=feeee426f5cf';
+import {controlCondition,conditionActivation} from './control-help.js?v=feeee426f5cf';
+import {cloudBody,grainMix} from './body-layers.js?v=feeee426f5cf';
+import {syncMaterialControl} from './studio-model.js?v=feeee426f5cf';
+import {hasMotionPoints} from './motion-keyframes.js?v=feeee426f5cf';
+import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=feeee426f5cf';
 // Inspector actions are explicit state edits, recorded by the app's undo history.
 export const SHAPE_ZERO=['flowWarpAmount',...BOTANICAL_GROWTH_KEYS,'deform','asymmetry','twist','waves','hole','cut','roundness','taper','bendX','bendY','lobeAmount','pinch','rimRound','petalAmount','stemAmount','loopAmount','veilAmount','structWeaveCradle','structWeaveNodes','structWeaveMembrane','structShell','structFibres','structWeft','structSlices','structRadial','structLayers','structGrowth','structCurl','structFold','structBreath','structFlap','structScallop','structSpiral','structStagger','structRuffle','structTaper','filLength'];
 const PARTICLE_ZERO=['pOpening','pCloudCore','pCloudHalo','pCellAmount','pClumps','pLobeDepth','pOrganic','pWarp','pNeural','pTentacle','pOuter','pBundleAmount','pFoldDepth','pInflate','pContract','pPores','pSkinOpening'];
 export const MOTION_ZERO=['filWind','structWeaveFlex','pVeilFlow','pVeilBreath','dynAmount','growthFlow','filmFlow','filmSwirl','pTravel','pVortex','pReentry','pLife','pSignal','pBreath','pRandom','pJitter','pWander','pSpaceWarp','pOrbitPrecession','pOrbitDrift','pTentacleWave','pInflate','pContract','finishWarpMotion','finishGlassMotion','finishGlyphVariation'];
 export function simplifyShape(state,amount=0){
- const keys=[...SHAPE_ZERO,'cellMorph','fractalAmount',...PARTICLE_ZERO];
+ const stages=[1,2,3].filter(slot=>state['deform'+slot+'Kind']>.5).map(slot=>'deform'+slot+'Gain');
+ const keys=[...SHAPE_ZERO,'cellMorph','fractalAmount',...PARTICLE_ZERO,...stages];
  for(const k of keys)if(Number.isFinite(state[k]))state[k]*=amount;
  for(const k of ['volume','stretchX','stretchY','stretchZ','pGrainSpacing','pGroupSpacing'])if(Number.isFinite(state[k]))state[k]=1+(state[k]-1)*amount;
  if(amount===0){state.pLiving=0;state.pLivingBlend=0;state.pSurfaceBind=0;}

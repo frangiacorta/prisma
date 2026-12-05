@@ -1,17 +1,18 @@
 // Project-only data: never retain devices, canvases or a nested performance.
-import {META,GROUPS} from './model.js?v=2a014504e288';
-import {cloudBody,grainMix} from './body-layers.js?v=2a014504e288';
-import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=2a014504e288';
-import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=2a014504e288';
-import {migrateFiberMaterial} from './fiber-material.js?v=2a014504e288';
-import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=2a014504e288';
-import {pathMeta} from './path-meta.js?v=2a014504e288';
-import {FORCE_META} from './particle-forces.js?v=2a014504e288';
-import {PATH_META} from './particle-paths.js?v=2a014504e288';
-import {normalizeFlow} from './flow-model.js?v=2a014504e288';
-import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=2a014504e288';
-import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=2a014504e288';
-export {normalizeBinding,bindingName} from './playground-mapping.js?v=2a014504e288';
+import {META,GROUPS} from './model.js?v=feeee426f5cf';
+import {cloudBody,grainMix} from './body-layers.js?v=feeee426f5cf';
+import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=feeee426f5cf';
+import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=feeee426f5cf';
+import {migrateFiberMaterial} from './fiber-material.js?v=feeee426f5cf';
+import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=feeee426f5cf';
+import {pathMeta} from './path-meta.js?v=feeee426f5cf';
+import {IMAGE_OPERATORS} from './image-graph.js?v=feeee426f5cf';
+import {FORCE_META} from './particle-forces.js?v=feeee426f5cf';
+import {PATH_META} from './particle-paths.js?v=feeee426f5cf';
+import {normalizeFlow} from './flow-model.js?v=feeee426f5cf';
+import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=feeee426f5cf';
+import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=feeee426f5cf';
+export {normalizeBinding,bindingName} from './playground-mapping.js?v=feeee426f5cf';
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const number=(x,f,a,b)=>Number.isFinite(x)?clamp(x,a,b):f;
 const label=(x,f='',n=80)=>typeof x==='string'?x.replace(/[\x00-\x1f<>]/g,'').slice(0,n):f;
@@ -85,8 +86,20 @@ export function defaultPlayground(snapshot){
 }
 const enumValues={fiberTarget:Object.keys(FIBER_TARGETS),bgMode:['solid','gradient','studio','transparent'],blendMode:['normal','add','screen'],curve:['sine','triangle','smooth','linear'],mode:['wave','cycle'],axis:['x','y','z']};
 export function parameterCatalog(s){
- const entries=[];const add=(path,name,kind,min=0,max=1,step=.01,values)=>{const base=path.split('.')[0],group=base==='pVolumeDolly'?'background':base==='motions'?'motion':base==='lights'?'light':/^force|^dyn/.test(base)?'interaction':/^finish/.test(base)?'filters':Object.entries(GROUPS).find(([,keys])=>keys.includes(base))?.[0]||'shape';entries.push({path,name,kind,min,max,step,values,group});};
+ const entries=[];const add=(path,name,kind,min=0,max=1,step=.01,values)=>{const base=path.split('.')[0],group=base==='pVolumeDolly'?'background':base==='motions'?'motion':base==='lights'?'light':/^force|^dyn/.test(base)?'interaction':(base==='imageGraph'||/^finish/.test(base))?'filters':Object.entries(GROUPS).find(([,keys])=>keys.includes(base))?.[0]||'shape';entries.push({path,name,kind,min,max,step,values,group});};
  add('sceneGrains','Superficie ↔ granelli','number',0,1,.001);
+ if(s.imageGraph?.nodes?.length){
+  add('imageGraph.enabled','Rete di filtri · attiva','boolean',0,1,1);
+  for(const node of s.imageGraph.nodes){
+   if(!Object.hasOwn(IMAGE_OPERATORS,node.op))continue;
+   const base='imageGraph.node.'+node.id+'.',op=IMAGE_OPERATORS[node.op],label=op.label+' · '+node.id+' · ';
+   add(base+'enabled',label+'attivo','boolean',0,1,1);
+   for(const [key,p] of Object.entries(op.params)){
+    if(p.choices)add(base+key,label+p.label,'enum',0,p.choices.length-1,1,p.choices);
+    else add(base+key,label+p.label,'number',p.min,p.max,p.step);
+   }
+  }
+ }
  const meta={...META,...PARTICLE_META};
  for(const [key,value]of Object.entries(s)){
   if(forbidden.has(key)||['sceneGrains','pFilm','pVeilSourceKind','pVeilFromForm','pVeilMorph','finishGlitchSoftness'].includes(key)||legacyLight.test(key)||/Version$|^seed$|^duration$|^motionPeriod$/.test(key))continue;
@@ -129,9 +142,33 @@ export function parameterCatalog(s){
  }
  return entries;
 }
-export function readParameter(s,path){if(path==='sceneGrains')return grainMix(s);if(path==='thinFilm'&&cloudBody(s)&&grainMix(s)>=1)return s.pFilm;let o=s;for(const k of path.split('.')){if(forbidden.has(k)||!o||!Object.hasOwn(o,k))return undefined;o=o[k];}return o;}
+function imageParameter(s,path){
+ const [,id,key]=/^imageGraph\.node\.([a-zA-Z0-9_-]+)\.([a-zA-Z0-9]+)$/.exec(path)||[];
+ const node=id&&s.imageGraph?.nodes.find(n=>n.id===id);
+ return node&&(key==='enabled'||Object.hasOwn(IMAGE_OPERATORS[node.op].params,key))?{node,key}:null;
+}
+export function readParameter(s,path){
+ if(path.startsWith('imageGraph.node.')){
+  const slot=imageParameter(s,path);return slot?(slot.key==='enabled'?slot.node.enabled:slot.node.params[slot.key]):undefined;
+ }
+ if(path==='sceneGrains')return grainMix(s);if(path==='thinFilm'&&cloudBody(s)&&grainMix(s)>=1)return s.pFilm;let o=s;for(const k of path.split('.')){if(forbidden.has(k)||!o||!Object.hasOwn(o,k))return undefined;o=o[k];}return o;}
 export function writeParameter(s,entry,value){
- if(!entry)return false;const keys=entry.path.split('.');let o=s;for(const k of keys.slice(0,-1)){if(forbidden.has(k)||!o||!Object.hasOwn(o,k))return false;o=o[k];}const k=keys.at(-1);if(forbidden.has(k)||!o||k!=='sceneGrains'&&!Object.hasOwn(o,k))return false;
+ if(!entry)return false;
+ if(entry.path.startsWith('imageGraph.node.')){
+  const slot=imageParameter(s,entry.path);if(!slot)return false;
+  const {node,key}=slot,p=IMAGE_OPERATORS[node.op].params[key];
+  let next;
+  if(key==='enabled')next={...node,enabled:!!value};
+  else{
+   if(p.choices?!p.choices.includes(value):!Number.isFinite(value))return false;
+   const val=p.choices?value:clamp(p.step===1?Math.round(value):value,p.min,p.max);
+   next={...node,params:{...node.params,[key]:val}};
+  }
+  s.imageGraph={...s.imageGraph,nodes:s.imageGraph.nodes.map(n=>n.id===node.id?next:n)};
+  return true;
+ }
+ if(entry.path==='imageGraph.enabled'){if(!s.imageGraph)return false;s.imageGraph={...s.imageGraph,enabled:!!value};return true;}
+ const keys=entry.path.split('.');let o=s;for(const k of keys.slice(0,-1)){if(forbidden.has(k)||!o||!Object.hasOwn(o,k))return false;o=o[k];}const k=keys.at(-1);if(forbidden.has(k)||!o||k!=='sceneGrains'&&!Object.hasOwn(o,k))return false;
  if(entry.kind==='color'){if(!/^#[a-f\d]{6}$/i.test(value))return false;o[k]=value;}
  else if(entry.kind==='enum'){if(!entry.values.includes(value))return false;o[k]=value;}
  else if(entry.kind==='boolean')o[k]=!!value;

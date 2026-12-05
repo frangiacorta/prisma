@@ -1,12 +1,12 @@
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=2a014504e288';
-import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=2a014504e288';
-import {surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsMayAppear} from './surface-web-model.js?v=2a014504e288';
-import {grainSizingGLSL} from './particle-field.js?v=2a014504e288';
-import {BotanicalPass} from './botanical-renderer.js?v=2a014504e288';
-import {botanicalActive} from './botanical-model.js?v=2a014504e288';
-import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=2a014504e288';
-import {AnchoredFilaments} from './anchored-filaments.js?v=2a014504e288';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace,botanicalRootCount} from './botanical-space.js?v=2a014504e288';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=feeee426f5cf';
+import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=feeee426f5cf';
+import {surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsMayAppear} from './surface-web-model.js?v=feeee426f5cf';
+import {grainSizingGLSL} from './particle-field.js?v=feeee426f5cf';
+import {BotanicalPass} from './botanical-renderer.js?v=feeee426f5cf';
+import {botanicalActive} from './botanical-model.js?v=feeee426f5cf';
+import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=feeee426f5cf';
+import {AnchoredFilaments} from './anchored-filaments.js?v=feeee426f5cf';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace,botanicalRootCount} from './botanical-space.js?v=feeee426f5cf';
 
 // Three fibres meet on one actual surface patch. Sampling the same stable
 // anchor IDs for membranes, stalks and fruit keeps the junctions sewn in motion.
@@ -435,7 +435,7 @@ export class SurfaceWeb{
    // Select neighbours in a mature rest pose. Growth, wind and moving roots
    // subsequently move those material points without reconnecting the net.
    const rest={...s,...base,botShoots:shoots,botBranchDepth:depth,botAttach:rootCount?attach:0,filWind:0,
-    botBranching:1,botBloom:1,botLeaves:1,botBloomDelay:0,flowWarpAmount:0,_dynamics:null,bodyForces:[],forcePoints:[],
+    botBranching:1,botBloom:1,botLeaves:1,botBloomDelay:0,flowWarpAmount:0,_undeformedSource:true,_dynamics:null,bodyForces:[],forcePoints:[],
     hole:0,cut:0,structSlices:0,structRadial:0,structLayers:0,structFibres:0};
    const restRoots=this.botanicalRoots(rest,0,true);
    const coords=this.plantAnchors.sample(rest,0,restRoots,{rest:true});

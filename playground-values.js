@@ -1,5 +1,5 @@
-import {parameterUnits} from './parameter-units.js?v=2a014504e288';
-import {keyboardParameterValue,updateRangeReadout} from './parameter-fields.js?v=2a014504e288';
+import {parameterUnits} from './parameter-units.js?v=feeee426f5cf';
+import {keyboardParameterValue,updateRangeReadout} from './parameter-fields.js?v=feeee426f5cf';
 
 // Only the editor uses these scales. MIDI, gamepad and saved macro endpoints
 // keep the native range declared by the scene's parameter catalogue.
