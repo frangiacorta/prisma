@@ -1,6 +1,6 @@
-import {BASE_FORMS} from './base-forms.js?v=bed23cf7f02d';
-import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=bed23cf7f02d';
-import {sliderTransfer} from './parameter-scales.js?v=bed23cf7f02d';
+import {BASE_FORMS} from './base-forms.js?v=63c6927b9570';
+import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=63c6927b9570';
+import {sliderTransfer} from './parameter-scales.js?v=63c6927b9570';
 
 // Renderer units and display units are deliberately separate. For example a
 // point radius lives in scene coordinates, while a sprite diameter is measured
@@ -19,7 +19,7 @@ register('percent','%',100,`
  veilAmount pVeilMorph pVeilMemory pVeilSpread pVeilCrease pVeilAsymmetry pVeilOpacity
  pVeilEdge pVeilCoreDark pVeilLayerColor pVeilRhythm pCloudHalo pCellAmount pCellVariation
  pCellRelief pSelfShadow pVolumeShadow pShadow pLivingBlend pSurfaceBind pLivingOcclusion
- pVolumeDolly pVolumeContinuity pVolumeTurbulence pVolumeFilaments pVolumePorosity pVolumeGrain pVolumeSmoke pBundleAmount pSelfContact pVolumeHold
+ pVolumeDolly pVolumeContinuity pVolumeTurbulence pVolumeFilaments pVolumePorosity pVolumeGrain pVolumeSmoke pVolumePleat pVolumeRoll pSheetRoll pSheetFray pBundleAmount pSelfContact pVolumeHold
  pFray pThreadOpacity pWeft pElastic pBend pSkin pSkinOpening pPores pSkinFollow pLinkSurface pLinks
  pFilm pFilmVariation pFiberSheen pFiberSpread pLife pSignal pTrailFork pTrailPulseWidth pPropagation
  pNeural pConnect pSizeVar pOpacity pOpening pThickness pFill pClumps pLobeDepth pRough pWarp
@@ -90,7 +90,7 @@ register('frequency','Hz',1,'dynFrequency audio.lowCut audio.highCut');
 register('tempo','BPM',1,'audio.bpm playground.bpm');
 register('length','nm',1,'cellFilm filmThickness');
 register('exposure','EV',1,'exposure');
-register('turns','giri',1,'filWrap filCurlTurns pLinkTurns environmentCycles filmCycles path.orbitTurns');
+register('turns','giri',1,'filWrap filCurlTurns pLinkTurns pSheetTurns environmentCycles filmCycles path.orbitTurns');
 register('cycles','cicli',1,`motion.cycles path.cycles pCycles pWanderCycles pVeilCycles pTentacleCycles pWarpCycles
  pPulse filPulseCycles finishGlitchCycles finishWarpCycles finishGlassCycles finishScanCycles finishGlyphCycles growthCycles`);
 register('identifier','',1,'cellSeed growthSeed finishGlyphSeed finishGlitchSeed finishWarpSeed textureSeed pMotionSeed pShadowLight');

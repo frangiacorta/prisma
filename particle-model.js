@@ -1,4 +1,4 @@
-import {VEIL_DEFAULTS,VEIL_META,VEIL_GROUPS} from './veil-model.js?v=bed23cf7f02d';
+import {VEIL_DEFAULTS,VEIL_META,VEIL_GROUPS} from './veil-model.js?v=63c6927b9570';
 // Continuous, periodic particle fields. Units for point and trail sizes are pixels at 1080p.
 export const PARTICLE_VERSION=14;
 // Normalize the light accumulated by long, persistent trails.
@@ -27,6 +27,8 @@ export const PARTICLE_META={...VEIL_META,
  pVolumeDolly:['Avanzamento nel fumo',0,2,.005],pVolumeSource:['Sorgente del volume',0,2,1],pVolumeDensity:['Densità del fumo',0,12,.01],
  pVolumePorosity:['Porosità',0,1,.01],pVolumeScale:['Scala delle volute',.25,5,.01],
  pVolumeGrain:['Granulosità della materia',0,1,.01],pVolumeSmoke:['Moto interno del fumo',0,1,.01],
+ pVolumePleat:['Pieghe nel fumo',0,1,.01],pVolumeRoll:['Arricciatura del volume',-1,1,.01],
+ pSheetRoll:['Avvolgimento a strati',0,1,.01],pSheetTurns:['Giri di avvolgimento',0,2.5,.01],pSheetFray:['Sfrangiatura dei bordi',0,1,.01],
  pSelfShadow:['Ombre reciproche',0,1,.01],pVolumeShadow:['Assorbimento della nube',0,1,.01],pSelfShadowSoftness:['Sfumatura reciproca',0,4,.1],pSelfShadowBias:['Distanza antiartefatti',.002,.1,.002],pCausticSoftness:['Sfumatura della caustica',0,20,.1],pCaustic:['Intensità della caustica',0,4,.01],pOpticalExtent:['Area della mappa luce',1,16,.1],
  pShadow:['Intensità dell’ombra',0,1,.01],pShadowHeight:['Altezza del piano d’ombra',-4,2,.01],pShadowSoftness:['Morbidezza dell’ombra',0,40,.5],pShadowLight:['Luce dell’ombra',-1,1000000,1],
  pLivingBlend:['Passaggio particelle / struttura',0,1,.01],pSurfaceBind:['Adesione dei granelli alla struttura',0,1,.01],pLivingOcclusion:['Schermatura del nucleo',0,1,.01],
@@ -59,7 +61,8 @@ export const PARTICLE_META={...VEIL_META,
  pColorMode:['Colore sulle particelle',0,3,1],pColorScatter:['Variazione cromatica individuale',0,1,.01],pLumaVar:['Variazione luminosità individuale',0,1,.01],pDepthFade:['Attenuazione in profondità',0,1,.01],pLighting:['Risposta alle luci',0,1,.01],
 };
 export const PARTICLE_DEFAULTS={pVolumeContinuity:0,pVolumeTurbulence:.55,pVolumeFilaments:0,pSelfShadow:0,pVolumeShadow:0,pSelfShadowSoftness:1.5,pSelfShadowBias:.02,pCaustic:0,pCausticSoftness:2.5,pOpticalExtent:4,pShadow:0,pShadowHeight:-1.6,pShadowSoftness:8,pShadowLight:-1,...VEIL_DEFAULTS,
- pVolumeDolly:0,pVolumeSource:0,pVolumeDensity:1,pVolumePorosity:0,pVolumeScale:1,pVolumeGrain:0,pVolumeSmoke:0,
+ pVolumeDolly:0,pVolumeSource:0,pVolumeDensity:1,pVolumePorosity:0,pVolumeScale:1,pVolumeGrain:0,pVolumeSmoke:0,pVolumePleat:0,pVolumeRoll:0,
+ pSheetRoll:0,pSheetTurns:1,pSheetFray:0,
  pCloudCore:0,pCloudHalo:0,pCloudRadius:.65,pCellAmount:0,pCellDensity:4,pCellSize:.09,pCellVariation:.45,pCellAspect:0,pCellRelief:0,pCellLight:0,
  pLivingBlend:.5,pSurfaceBind:0,pLivingOcclusion:1,
  pBundleAmount:0,pSelfContact:0,pContactClearance:.65,pVolumeHold:0,pBundleDelay:0,pFray:0,pLiving:0,pBundles:8,pBundleSpread:.65,pStrands:512,pThreadWidth:.45,pThreadOpacity:.8,pWeft:0,pElastic:.6,pBend:.3,pSkin:0,pSkinOffset:0,pSkinOpening:.15,pFoldCount:5,pFoldDepth:.12,pInflate:.06,pContract:.15,pPores:0,pPoreCount:24,
@@ -85,20 +88,21 @@ export const PARTICLE_DEFAULTS={pVolumeContinuity:0,pVolumeTurbulence:.55,pVolum
 export const PARTICLE_GROUPS={
  background:['pShadow','pShadowHeight','pShadowSoftness','pSelfShadow','pVolumeShadow','pSelfShadowSoftness','pSelfShadowBias','pCaustic','pCausticSoftness','pOpticalExtent'],
  shape:['pSizeRatio','pNodeRatio','pSizeSpread','pSizeBias','pLargeCount','pSkinScale','pSkinFollow','pSkinThickness','pLinkSurface','pLinkTurns','pLinkMinReach','pGrainSpacing','pGroupSpacing','pDistributionCells','pBundleAmount','pLivingBlend','pSurfaceBind','pLivingOcclusion','pLiving','pBundles','pBundleSpread','pStrands','pThreadWidth','pThreadOpacity','pWeft','pSkin','pSkinOffset','pSkinOpening','pPores','pPoreCount','pFoldCount','pFoldDepth','pLinks','pLinkNodes','pLinkReach','pLinkNeighbors','pLinkWidth','pLinkCurve','pLinkStretch','pCount','pSize','pSizeVar','pSprite','pOpacity','pSoftness','pTrailCount','pTrailLength','pTrailWidth','pTrailOpacity','pTrailFork','pTrailForkSpread','pTrailFade','pTrailTaper','pTrailScatter','pTrailPersistence','pTrailSoftness','pTrailCoherence','pTrailDensity','pTrailQuality','pOpening','pThickness','pFill','pClumps','pLobes','pLobeDepth','pOrganic','pFrequency','pDetail','pRough','pWarp','pOuter','pReach','pBranches','pNeural','pNodes','pConnect','pSymmetry','pTentacle','pTentacleCount','pTentacleLength','pTentacleTaper','pTentacleCurl'],
- material:['pVolumeContinuity','pVolumeSource','pVolumeDolly','pVolumeDensity','pVolumePorosity','pVolumeScale','pVolumeGrain','pVolumeSmoke','pVolumeTurbulence','pVolumeFilaments','pFilm','pFilmScale','pFilmVariation','pFiberSheen','pFiberSpread'],
+ material:['pVolumeContinuity','pVolumeSource','pVolumeDolly','pVolumeDensity','pVolumePorosity','pVolumeScale','pVolumeGrain','pVolumeSmoke','pVolumePleat','pVolumeRoll','pVolumeTurbulence','pVolumeFilaments','pFilm','pFilmScale','pFilmVariation','pFiberSheen','pFiberSpread'],
  color:['pColorMode','pColorScatter','pLumaVar'],light:['pLighting','pDepthFade','pCellLight'],
  motion:['pSelfContact','pContactClearance','pVolumeHold','pBundleDelay','pFray','pElastic','pBend','pInflate','pContract','pCohesion','pRandom','pJitter','pVortex','pCounterflow','pReentry','pBreath','pTravel','pAttract','pRepel','pMagnet','pPoles','pRadius','pField','pCycles','pDirection','pRhythm','pPause','pSpeedSpread','pLife','pPulse','pSignal','pTrailPulse','pTrailPulseWidth','pPropagation','pMotionSoftness','pFollow','pOrbitOval','pOrbitTilt','pOrbitPrecession','pOrbitSpread','pOrbitDrift','pWander','pWanderScale','pWanderCycles','pFlowBalance','pMotionSeed','pTentacleWave','pTentacleCycles','pSpaceWarp','pWarpScale','pWarpCycles','pWarpTwist'],
 };
 for(const [group,keys] of Object.entries(VEIL_GROUPS))PARTICLE_GROUPS[group].push(...keys);
-PARTICLE_GROUPS.shape.push('pCloudCore','pCloudHalo','pCloudRadius','pCellAmount','pCellDensity','pCellSize','pCellVariation','pCellAspect','pCellRelief');
+PARTICLE_GROUPS.shape.push('pCloudCore','pCloudHalo','pCloudRadius','pCellAmount','pCellDensity','pCellSize','pCellVariation','pCellAspect','pCellRelief','pSheetRoll','pSheetTurns','pSheetFray');
+export const PARTICLE_SHEET_TRACKS=Object.fromEntries(['pSheetRoll','pSheetTurns','pSheetFray'].map(key=>[key,PARTICLE_META[key]]));
 export const PARTICLE_TRAIL_TRACKS={pTrailStraighten:PARTICLE_META.pTrailStraighten};
-export const PARTICLE_VOLUME_TRACKS=Object.fromEntries(['pVolumeContinuity','pVolumeDolly','pVolumeDensity','pVolumePorosity','pVolumeScale','pVolumeGrain','pVolumeSmoke','pVolumeTurbulence','pVolumeFilaments'].map(key=>{
+export const PARTICLE_VOLUME_TRACKS=Object.fromEntries(['pVolumeContinuity','pVolumeDolly','pVolumeDensity','pVolumePorosity','pVolumeScale','pVolumeGrain','pVolumeSmoke','pVolumePleat','pVolumeRoll','pVolumeTurbulence','pVolumeFilaments'].map(key=>{
  const [label,min,max,step]=PARTICLE_META[key];
  return [key,[label,0,max-min,step]];
 }));
 export const PARTICLE_CELL_TRACKS=Object.fromEntries(['pCellAmount','pCellAspect','pCellRelief','pCellLight'].map(key=>[key,[PARTICLE_META[key][0],0,1,.01]]));
 // Geometry-only reset: material, palette, seed and loop duration are preserved.
-export const SPHERE_FORM={pCloudCore:0,pCloudHalo:0,pCellAmount:0,pCellAspect:0,pCellRelief:0,pGrainSpacing:1,pGroupSpacing:1,pDistributionCells:4,pOpening:0,pThickness:.6,pFill:1,pClumps:0,pLobeDepth:0,pOrganic:0,pWarp:0,pNeural:0,pSymmetry:1,pTentacle:0,pOuter:0,pRandom:0,pJitter:0,pVortex:0,pCounterflow:0,pReentry:0,pBreath:0,pLife:0,pAttract:0,pRepel:0,pMagnet:0,pOrbitOval:0,pOrbitTilt:0,pOrbitPrecession:0,pOrbitDrift:0,pWander:0,pSpaceWarp:0,deform:0,twist:0,waves:0,volume:1,stretchX:1,stretchY:1,stretchZ:1,pTravel:1};
+export const SPHERE_FORM={pSheetRoll:0,pSheetFray:0,pCloudCore:0,pCloudHalo:0,pCellAmount:0,pCellAspect:0,pCellRelief:0,pGrainSpacing:1,pGroupSpacing:1,pDistributionCells:4,pOpening:0,pThickness:.6,pFill:1,pClumps:0,pLobeDepth:0,pOrganic:0,pWarp:0,pNeural:0,pSymmetry:1,pTentacle:0,pOuter:0,pRandom:0,pJitter:0,pVortex:0,pCounterflow:0,pReentry:0,pBreath:0,pLife:0,pAttract:0,pRepel:0,pMagnet:0,pOrbitOval:0,pOrbitTilt:0,pOrbitPrecession:0,pOrbitDrift:0,pWander:0,pSpaceWarp:0,deform:0,twist:0,waves:0,volume:1,stretchX:1,stretchY:1,stretchZ:1,pTravel:1};
 export function particleSphere(s){
  Object.assign(s,SPHERE_FORM);
  for(const k of ['volume','deform','twist','waves','pCellAmount','pCellAspect','pCellRelief'])if(s.motions?.[k])s.motions[k].enabled=false;

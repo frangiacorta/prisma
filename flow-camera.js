@@ -1,4 +1,4 @@
-import {activeVolumeTravel} from './volume-camera.js?v=bed23cf7f02d';
+import {activeVolumeTravel} from './volume-camera.js?v=63c6927b9570';
 
 // Distance is measured in scene intervals. Each new view joins the same
 // advancing clock when it goes on air, independently of its animation loop.

@@ -1,6 +1,6 @@
 // Set the anatomy and its optical scale together. Each pair of variations
 // uses the same editable controls, so the score can keep moving the material.
-import {mixSwatches as flowColorMix} from './material-color.js?v=bed23cf7f02d';
+import {mixSwatches as flowColorMix} from './material-color.js?v=63c6927b9570';
 
 function ground(s, base, stop, amount, upper=base) {
  const pigment=s.palette[stop % s.palette.length];

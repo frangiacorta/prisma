@@ -1,6 +1,6 @@
-import {veilPanel} from './veil-panel.js?v=bed23cf7f02d';
-import {livingPanel,livingComposition,livingMotion} from './living-panel.js?v=bed23cf7f02d';
-import {SPRITES,COLOR_MODES} from './particle-model.js?v=bed23cf7f02d';
+import {veilPanel} from './veil-panel.js?v=63c6927b9570';
+import {livingPanel,livingComposition,livingMotion} from './living-panel.js?v=63c6927b9570';
+import {SPRITES,COLOR_MODES} from './particle-model.js?v=63c6927b9570';
 export function particlePanel(tab,s,h,shared,selectedLight){
  const veil=s.pLiving===4&&tab!=='color'?veilPanel(tab,s,{...h,baseShapePanel:()=>particlePanel('shape',{...s,pLiving:s.pVeilSourceKind===4?0:s.pVeilSourceKind,engine:'solid'},h,shared,selectedLight)},shared,selectedLight):null;if(veil!==null)return veil;
  const {slider,section,details,colorField,check}=h;
@@ -16,6 +16,7 @@ export function particlePanel(tab,s,h,shared,selectedLight){
   return (h.cloud?livingComposition(s,h):'')+section('Granelli',
    sliders(['pCount','pSize','pOpacity'])+(!h.cloud?sliders(['pFill','pCloudCore']):'')+sizes+
    details('Sagoma e bordi',select('pSprite','Sagoma',SPRITES)+slider('pSoftness'))+
+   details('Membrana avvolta',sliders(['pSheetRoll','pSheetTurns','pSheetFray']))+
    details('Distribuzione nello spazio',sliders(['pGrainSpacing','pGroupSpacing','pDistributionCells'])+
     '<p class="help">Dispersione allarga ogni gruppo attorno al suo centro. Distanza sposta i gruppi tra loro. Con entrambi i valori a 1 ritrovi la distribuzione iniziale.</p>')+
    details('Cellule di granelli',sliders(['pCellAmount','pCellDensity','pCellSize'])+slider('pCellAspect',['Schiacciate','Allungate'])+sliders(['pCellRelief','pCellVariation'])+'<p class="help">Raccoglie i granelli della forma in cellule. Regola il numero di suddivisioni, il raggio e il rilievo di ogni gruppo.</p>'));

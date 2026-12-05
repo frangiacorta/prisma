@@ -1,14 +1,15 @@
-import {newCreation} from './creative-model.js?v=bed23cf7f02d';
-import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=bed23cf7f02d';
-import {composeFlowGeometry} from './flow-geometry.js?v=bed23cf7f02d';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=bed23cf7f02d';
-import {composeFlowLook} from './flow-look.js?v=bed23cf7f02d';
-import {flowLampColors} from './flow-lighting.js?v=bed23cf7f02d';
-import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=bed23cf7f02d';
-import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=bed23cf7f02d';
-import {planFlowMix} from './flow-mix-style.js?v=bed23cf7f02d';
-import {FlowCamera} from './flow-camera.js?v=bed23cf7f02d';
-import {composeFlowPassage} from './flow-passages.js?v=bed23cf7f02d';
+import {newCreation} from './creative-model.js?v=63c6927b9570';
+import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=63c6927b9570';
+import {composeFlowGeometry} from './flow-geometry.js?v=63c6927b9570';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=63c6927b9570';
+import {composeFlowLook} from './flow-look.js?v=63c6927b9570';
+import {flowLampColors} from './flow-lighting.js?v=63c6927b9570';
+import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=63c6927b9570';
+import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=63c6927b9570';
+import {planFlowMix} from './flow-mix-style.js?v=63c6927b9570';
+import {FlowCamera} from './flow-camera.js?v=63c6927b9570';
+import {composeFlowPassage} from './flow-passages.js?v=63c6927b9570';
+import {composeFlowMatter} from './flow-matter.js?v=63c6927b9570';
 
 // A uniform ink ground keeps the same horizon at both rendering endpoints.
 const grainGround=palette=>flowColorMix('#070a11',palette[0],.19);
@@ -49,6 +50,7 @@ export function flowScene(flow,ratio=16/9){
  }
  if(locked&&s.motions.sceneGrains)s.motions.sceneGrains.enabled=false;
  composeFlowPassage(s,study,palette);
+ composeFlowMatter(s,study,palette,{fixedGround});
  return {name:'Flow · '+study.name,state:s,ratio,phase:random(19)*Math.PI*2,playing:true,
   score:{recipe:study,autoPalette,effect,grading,fixedGround,intensity:flow.intensity}};
 }

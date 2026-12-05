@@ -1,8 +1,8 @@
-import {flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=bed23cf7f02d';
-import {mixSwatches as flowColorMix} from './material-color.js?v=bed23cf7f02d';
+import {flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=63c6927b9570';
+import {mixSwatches as flowColorMix} from './material-color.js?v=63c6927b9570';
 export {flowColorMix};
 
-export const FLOW_MOODS=[['calm','Calmo'],['organic','Organico'],['electric','Elettrico']];
+export const FLOW_MOODS=[['calm','Calmo'],['organic','Organico'],['electric','Elettrico'],['atmosphere','Atmosferico']];
 export const FLOW_CAMERA_MODES=[['auto','Inquadrature variabili'],['forward','Avanti infinito']];
 export const FLOW_COLORS=[['auto','Colori in evoluzione'],['current','Palette iniziale'],['custom','Personalizzata'],['pearl','Perla'],['ocean','Oceano'],['warm','Caldi'],['neon','Neon'],['mono','Bianco e nero']];
 export const FLOW_PALETTES={pearl:['#ddd9ff','#b4e8ed','#f4bdd7'],ocean:['#204cad','#18bbbf','#a7f3db'],warm:['#ac3854','#f78d50','#ffe5aa'],neon:['#8c47ff','#ff36a5','#32e5dd'],mono:['#707985','#d5dbe2','#ffffff']};
@@ -38,10 +38,10 @@ export function normalizeFlow(raw={}){
 }
 export const flowChoice=flowRecipe;
 export function flowTiming(flow){
- const seed=sceneSeed(flow),v=flow.variety,holdBase={calm:16,organic:10.5,electric:6.8}[flow.mood];
+ const seed=sceneSeed(flow),v=flow.variety,holdBase={calm:16,organic:10.5,electric:6.8,atmosphere:12.5}[flow.mood];
  const arcs=[1.05,.82,1.22,.69,1.12],arc=arcs[(flow.step+flow.seed)%arcs.length];
  return {hold:holdBase*((1-v)+v*(arc*(.8+.41*flowRandom(seed,23))))/flow.speed,
-  transition:({calm:5.8,organic:3.9,electric:2.1}[flow.mood])*(.67+.78*flowRandom(seed,24))/flow.speed};
+  transition:({calm:5.8,organic:3.9,electric:2.1,atmosphere:4.7}[flow.mood])*(.67+.78*flowRandom(seed,24))/flow.speed};
 }
 export function flowTransition(f){
  const family=flowChoice(f).family,r=flowRandom(f.seed+f.step*113,78),styles=f.mood==='calm'?['fade','iris','zoom']:['fade','iris','swirl','zoom','luma','wipe','add'];

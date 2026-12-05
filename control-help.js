@@ -1,16 +1,16 @@
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=bed23cf7f02d';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=bed23cf7f02d';
-import {AUDIO_HELP} from './audio-model.js?v=bed23cf7f02d';
-import {EXTRA_HELP} from './control-help-extra.js?v=bed23cf7f02d';
-import {FRACTAL_HELP} from './fractal-form.js?v=bed23cf7f02d';
-import {CELLULAR_HELP} from './cellular-form.js?v=bed23cf7f02d';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=bed23cf7f02d';
-import {livingWeights} from './living-composition.js?v=bed23cf7f02d';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=bed23cf7f02d';
-import {trailLightCompensation} from './particle-model.js?v=bed23cf7f02d';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=bed23cf7f02d';
-import {META} from './model.js?v=bed23cf7f02d';
-import {selectionSupport} from './control-help-context.js?v=bed23cf7f02d';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=63c6927b9570';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=63c6927b9570';
+import {AUDIO_HELP} from './audio-model.js?v=63c6927b9570';
+import {EXTRA_HELP} from './control-help-extra.js?v=63c6927b9570';
+import {FRACTAL_HELP} from './fractal-form.js?v=63c6927b9570';
+import {CELLULAR_HELP} from './cellular-form.js?v=63c6927b9570';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=63c6927b9570';
+import {livingWeights} from './living-composition.js?v=63c6927b9570';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=63c6927b9570';
+import {trailLightCompensation} from './particle-model.js?v=63c6927b9570';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=63c6927b9570';
+import {META} from './model.js?v=63c6927b9570';
+import {selectionSupport} from './control-help-context.js?v=63c6927b9570';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  ...BOTANICAL_HELP,
@@ -217,6 +217,11 @@ const HELP={
  pVolumePorosity:'Scava vuoti fra gli addensamenti. Aumentala per far passare la luce attraverso aperture più ampie.',
  pVolumeScale:'Cambia la dimensione delle volute. A 1× usi la scala di partenza.',
  pVolumeGrain:'Spezza la densità in granuli fini nel volume. Il diametro e il numero delle particelle nella scena si regolano in Forma.',
+ pVolumePleat:'Concentra il fumo in veli sottili separati da cavità. La luce radente rende leggibile lo spessore di ciascuna piega.',
+ pVolumeRoll:'Ripiega il fronte del volume su se stesso. A zero il profilo resta aperto. Il segno sceglie il lato verso cui si arriccia.',
+ pSheetRoll:'Avvolge la distribuzione dei granelli attorno a un asse formando una membrana. Puoi usarlo anche sui granelli che seguono una superficie.',
+ pSheetTurns:'Numero di giri della membrana quando Avvolgimento a strati è attivo. Un giro riporta il lembo dalla stessa parte dell’asse.',
+ pSheetFray:'Separa parte dei granelli ai margini della membrana. Aumenta il numero dei granelli per leggere i fili più fini.',
  pVolumeSmoke:'Mette in movimento le volute all’interno della sagoma. A zero questa componente resta ferma. Le luci seguono le proprie curve.',
  pVolumeTurbulence:'Rende irregolare la distribuzione della densità e piega le volute.',pVolumeFilaments:'Concentra la materia in filamenti sottili fra le volute.',
  pSelfShadow:'Attenua la luce scelta sulle parti coperte dalla geometria. Richiede Risposta alle luci sopra zero. Non attenua emissione e luce ambiente.',pSelfShadowSoftness:'Sfumatura della mappa di ombre reciproche. Valori alti ammorbidiscono i bordi sottili.',pSelfShadowBias:'Distanza minima fra superficie e ombra: aumentala per eliminare puntinature, riducila se spariscono contatti ravvicinati.',pCausticSoftness:'Sfuma l’accumulo dei raggi rifratti sul piano. Valori bassi conservano dettaglio; valori alti attenuano la trama puntiforme.',pCaustic:'Concentra sul piano la luce rifratta dalla prima superficie visibile alla sorgente. Richiede trasparenza, rifrazione maggiore di 1 e materiale non metallico. Approssimazione a un solo passaggio, senza rifrazioni interne multiple.',pOpticalExtent:'Semilarghezza della mappa vista dalla luce. Aumentala se parti della figura escono dalla zona delle ombre; riducila per avere più dettaglio.',
@@ -359,7 +364,7 @@ export function controlCondition(s,key,selection){
  if(['gradientScale','gradientAngle','gradientOffset','colorSoftness','colorWaveAmount','colorLayers','colorLayerScale','colorLayerShift','colorLayerMix','colorWaveHeight','colorWaveRadius','colorWaveSwirl','colorWaveBands','colorWaveWarp','colorWavePhase'].includes(key)&&s.palette?.length<2)return 'Aggiungi un secondo colore nella palette.';
  if(['hollow','wallThickness','fullness'].includes(key)&&!['transparency','scattering','translucency','subsurface'].some(positive))return 'Aumenta Trasparenza o Diffusione interna.';
  if(['dispersion','absorption','tintStrength','environmentRefraction'].includes(key)&&!positive('transparency'))return 'Aumenta la trasparenza.';
- if(['pVolumeDolly','pVolumeDensity','pVolumePorosity','pVolumeScale','pVolumeGrain','pVolumeSmoke','pVolumeTurbulence','pVolumeFilaments'].includes(key)&&!positive('pVolumeContinuity'))return 'Aumenta Continuità del volume.';
+ if(['pVolumeDolly','pVolumeDensity','pVolumePorosity','pVolumeScale','pVolumeGrain','pVolumeSmoke','pVolumePleat','pVolumeRoll','pVolumeTurbulence','pVolumeFilaments'].includes(key)&&!positive('pVolumeContinuity'))return 'Aumenta Continuità del volume.';
  if(key==='scatterDirection'&&!positive('scattering')&&!positive('translucency')&&!positive('subsurface'))return 'Aumenta la diffusione interna.';
  if(['groundShadow','pShadow','grounding'].includes(key)&&s.bgMode==='solid'&&s.background==='#000000')return 'Scegli un fondale più chiaro per vedere l’ombra.';
  if(key==='filmIslands'&&!positive('filmPattern'))return 'Aumenta Venature di interferenza.';
@@ -369,7 +374,7 @@ export function controlCondition(s,key,selection){
  if(['pColorMode','pColorScatter','pLumaVar','pDepthFade','pLinks','pTrailCount','pOpacity','pCount','pSize'].includes(key)&&!particles&&!(cloudSurface&&['pCount','pOpacity'].includes(key)))return 'Porta Superficie ↔ granelli sopra zero in Forma.';
  if(['pCount','pSize'].includes(key)&&!positive('pOpacity')&&!s.motions?.pOpacity?.enabled)return 'Aumenta Opacità dei granelli per vederli.';
  if(key==='pSize'&&!positive('pCount'))return 'Imposta un numero di granelli maggiore di zero.';
- if(key==='pFill'&&!particles&&!cloudSurface)return 'Porta Superficie ↔ granelli sopra zero in Forma.';
+ if(['pSheetRoll','pSheetTurns','pSheetFray','pFill'].includes(key)&&!particles&&!cloudSurface)return 'Porta Superficie ↔ granelli sopra zero in Forma.';
  if(key==='refraction'&&!positive('transparency'))return 'Aumenta Trasparenza per vedere la rifrazione.';
  if(key==='dispersion'&&!surface&&!positive('pLighting'))return 'Attiva Risposta alle luci per separare i colori sui granelli.';
  if(key==='refraction'&&!surface&&!positive('pLighting')&&!positive('pCaustic'))return 'Attiva Risposta alle luci per vedere l’indice dei granelli.';
@@ -388,6 +393,7 @@ export function controlCondition(s,key,selection){
  if(/^pTrail[A-Z]/.test(key)&&key!=='pTrailCount'&&(!s.pTrailCount||key!=='pTrailOpacity'&&!s.pTrailOpacity))return 'Aumenta Quantità e Opacità delle scie.';
  if(key==='pTrailDensity'&&trailLightCompensation(s)===1)return 'Aumenta le scie per vedere la compensazione della luce.';
  if(/^pLink[A-Z]/.test(key)&&!positive('pLinks'))return 'Aumenta Visibilità dei fili.';
+ if(['pSheetTurns','pSheetFray'].includes(key)&&!positive('pSheetRoll'))return 'Aumenta Avvolgimento a strati.';
  if(key==='pLinkTurns'&&!positive('pLinkSurface'))return 'Aumenta Percorso sulla distribuzione.';
  if(cloudBody(s)&&!s.pLiving&&['pSkin','pSkinScale','pSkinThickness','pSkinFollow','pSkinOpening','pSkinOffset','pLivingBlend','pSurfaceBind','pLivingOcclusion','pInflate','pContract','pBundleDelay','pElastic','pBend','pVolumeHold','pSelfContact','pContactClearance','pThreadOpacity','pThreadWidth','pStrands','pWeft','pBundleAmount','pBundles','pBundleSpread','pFray','pFoldCount','pFoldDepth','pPores','pPoreCount'].includes(key))return 'Attiva Superficie connessa alle particelle in Forma → Pelle.';
  if(['pSkinThickness','pPores','pPoreCount'].includes(key)&&!positive('pSkin'))return 'Aumenta la visibilità della pelle.';
@@ -503,7 +509,7 @@ const conditionValues={
   'Aumenta Onde di colore.':{colorWaveAmount:.61},'Scegli Fondale morbido.':{bgMode:'studio'},'Aumenta la grana.':{grain:.07},
   'Aumenta la caustica.':{pCaustic:.72},'Aumenta l’ombra sul piano o la caustica.':{pShadow:.78},
   'Aumenta Lucentezza per vedere il riflesso delle fibre.':{gloss:.65},'Aumenta Risposta alle luci per vedere il riflesso delle fibre.':{pLighting:1},
-  'Aumenta Distorsione spaziale.':{pSpaceWarp:.64},'Aumenta Deriva.':{pWander:.62},
+  'Aumenta Avvolgimento a strati.':{pSheetRoll:.7},'Aumenta Distorsione spaziale.':{pSpaceWarp:.64},'Aumenta Deriva.':{pWander:.62},
   'Aumenta il gambo.':{stemAmount:.67},
   'Aumenta Diffusione sotto la superficie.':{subsurface:.54},'Aumenta Trasparenza o Diffusione interna.':{transparency:.54},
   'Scegli Gradiente per ruotare il passaggio fra i colori.':{bgMode:'gradient'},

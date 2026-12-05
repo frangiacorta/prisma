@@ -68,7 +68,8 @@ try{
   for(const level of levelsFor(engine)){
   await page.locator('#control-level').selectOption(level);
   for(const tab of ['shape','material','color','light','background','photo','motion','fields','body','audio','library']){
-   await page.locator('#tabs [data-tab="'+tab+'"]').last().click();
+   const navigation=tab==='body'||tab==='audio'?'.desk-subtabs':'#tabs';
+   await page.locator(navigation+' [data-tab="'+tab+'"]').click();
    if(tab==='body')await page.locator('#controls [data-body-param]').first().waitFor({state:'attached'});
    if(tab==='audio')await page.locator('#controls [data-audio-setting]').first().waitFor({state:'attached'});
    const rows=await page.locator('#controls').evaluate(collectRows);
@@ -91,9 +92,14 @@ try{
      const prefix='lights.1.'+kind;
      await page.locator('#controls [data-animate-path="'+prefix+'"]').first().evaluate(b=>b.click());
      const editor=page.locator('#animation-editor');
+     await editor.getByRole('combobox',{name:'Tipo di automazione'}).selectOption('wave');
      const available=(await editor.evaluate(collectRows)).map(row=>row.key);
-     const settings=kind==='orbit'?['axis','curve','direction']:['curve','direction'];
-     for(const key of settings)assert(available.includes(prefix+'.'+key),engine+' lost '+prefix+'.'+key);
+     const settings=kind==='orbit'?['axis','direction']:['direction'];
+     for(const key of settings)assert(available.includes(prefix+'.'+key),engine+' lost '+prefix+'.'+key+': '+available.join(', '));
+     const waveforms=editor.locator('.mod-shapes button');
+     assert.deepEqual(await waveforms.evaluateAll(nodes=>nodes.map(node=>node.value).sort()),['sine','soft','triangle']);
+     await waveforms.filter({hasText:'Triangolo'}).evaluate(b=>b.click());
+     assert.equal(await editor.locator('.mod-shapes [value="triangle"]').getAttribute('aria-pressed'),'true');
      // The keyframe style select writes directly through its own editor change handler.
      if(kind==='orbit')assert.equal(await editor.locator('select').filter({has:page.locator('option[value="points"]')}).count(),1);
      await editor.locator('[aria-label="Chiudi editor"]').evaluate(b=>b.click());

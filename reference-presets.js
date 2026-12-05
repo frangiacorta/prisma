@@ -1,5 +1,5 @@
-import {REFERENCE_ALIASES} from './reference-aliases.js?v=bed23cf7f02d';
-import {PRESET_FAMILIES} from './preset-families.js?v=bed23cf7f02d';
+import {REFERENCE_ALIASES} from './reference-aliases.js?v=63c6927b9570';
+import {PRESET_FAMILIES} from './preset-families.js?v=63c6927b9570';
 
 export const REFERENCE_FAMILIES=[
  ...PRESET_FAMILIES.map(([key,label])=>[key,key==='branches'?'Rami e fiori':label]),
@@ -10,6 +10,8 @@ export const REFERENCE_FAMILIES=[
 // The same catalog supplies the studio gallery and both release packages.
 const reconstructions={
  volume:[
+  ['studio-film-01','Pieghe di fumo in controluce','zoon_works · veli di densità sovrapposti e illuminazione radente'],
+  ['studio-film-02','Polvere in controluce','zoon_works · fronte di polvere arricciato, granulosità e luce diffusa'],
   ['primary-fear','Primary Fear','incrprl.dsgn · fumo poroso, materia granulare e lampi locali'],
   ['primary-fear-traversata','Primary Fear · Dentro il fumo','Traversata di camera tra banchi di fumo e sorgenti luminose interne'],
   ['volume-denso','Volume denso di particelle','Volumi di particelle'],
@@ -57,6 +59,7 @@ const reconstructions={
   ['dinamica-superficie','Superficie connessa in dinamica','Vincoli del tessuto','png']
  ],
  layers:[
+  ['studio-film-03','Membrana avvolta · scie di particelle','zoon_works · strati avvolti e dispersione dei granelli lungo i bordi'],
   ['membrana-ricircolo','Membrana particellare in ricircolo','Granelli e pieghe'],
   ['membrana-viva','Membrana viva','Respirazione periodica','png'],
   ['membrana-contatto','Contatto della membrana','Vincoli e dinamica delle strutture'],

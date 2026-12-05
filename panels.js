@@ -1,29 +1,29 @@
-import {PARTICLE_VOLUME_TRACKS} from './particle-model.js?v=bed23cf7f02d';
-import {parameterRow,escapeMarkup} from './parameter-fields.js?v=bed23cf7f02d';
-import {botanicalPanel,petalColorPanel,BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth,sceneSeedButton} from './botanical-model.js?v=bed23cf7f02d';
-import {sharedVeilControls} from './veil-panel.js?v=bed23cf7f02d';
-import {FIBER_TARGETS} from './control-vocabulary.js?v=bed23cf7f02d';
-import {paletteTonePanel} from './finish-palette-panel.js?v=bed23cf7f02d';
-import {dynamicsPanel} from './dynamics-panel.js?v=bed23cf7f02d';
-import {trackSeconds} from './animation-clock.js?v=bed23cf7f02d';
-import {pathValue,pathMeta} from './path-meta.js?v=bed23cf7f02d';
+import {PARTICLE_VOLUME_TRACKS} from './particle-model.js?v=63c6927b9570';
+import {parameterRow,escapeMarkup} from './parameter-fields.js?v=63c6927b9570';
+import {botanicalPanel,petalColorPanel,BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth,sceneSeedButton} from './botanical-model.js?v=63c6927b9570';
+import {sharedVeilControls} from './veil-panel.js?v=63c6927b9570';
+import {FIBER_TARGETS} from './control-vocabulary.js?v=63c6927b9570';
+import {paletteTonePanel} from './finish-palette-panel.js?v=63c6927b9570';
+import {dynamicsPanel} from './dynamics-panel.js?v=63c6927b9570';
+import {trackSeconds} from './animation-clock.js?v=63c6927b9570';
+import {pathValue,pathMeta} from './path-meta.js?v=63c6927b9570';
 export {pathValue,pathMeta};
-import {GROWTH_STUDIES} from './growth-material.js?v=bed23cf7f02d';
-import {GLYPH_FONTS} from './finishing.js?v=bed23cf7f02d';
-import {BASE_FORMS} from './base-forms.js?v=bed23cf7f02d';
-import {structurePanel,weavePanel,STRUCTURE_TRACKS,WEAVE_TRACKS} from './structure-model.js?v=bed23cf7f02d';
-import {FRACTAL_FORMULAS,FRACTAL_TRACKS} from './fractal-form.js?v=bed23cf7f02d';
-import {CELLULAR_TRACKS,CELLULAR_PHASES} from './cellular-form.js?v=bed23cf7f02d';
-import {finishingOrderPanel} from './finishing-order.js?v=bed23cf7f02d';
-import {rootMotionSuspended} from './solid-renderer.js?v=bed23cf7f02d';
-import {MAX_LIGHTS,lightLabel,LIGHT_TYPES,TRACK_META,MATERIAL_STYLES,LEGACY_MATERIAL_STYLES,ENVIRONMENTS,BACKDROPS,LIGHT_SOURCES,LIGHT_RIGS,TEXTURE_STYLES} from './studio-model.js?v=bed23cf7f02d';
-import {META} from './model.js?v=bed23cf7f02d';
-import {paletteWorkbench} from './palette-workbench.js?v=bed23cf7f02d';
-import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=bed23cf7f02d';
-import {MOTION_PRESETS,SCULPT_EXAMPLES} from './creative-model.js?v=bed23cf7f02d';
+import {GROWTH_STUDIES} from './growth-material.js?v=63c6927b9570';
+import {GLYPH_FONTS} from './finishing.js?v=63c6927b9570';
+import {BASE_FORMS} from './base-forms.js?v=63c6927b9570';
+import {structurePanel,weavePanel,STRUCTURE_TRACKS,WEAVE_TRACKS} from './structure-model.js?v=63c6927b9570';
+import {FRACTAL_FORMULAS,FRACTAL_TRACKS} from './fractal-form.js?v=63c6927b9570';
+import {CELLULAR_TRACKS,CELLULAR_PHASES} from './cellular-form.js?v=63c6927b9570';
+import {finishingOrderPanel} from './finishing-order.js?v=63c6927b9570';
+import {rootMotionSuspended} from './solid-renderer.js?v=63c6927b9570';
+import {MAX_LIGHTS,lightLabel,LIGHT_TYPES,TRACK_META,MATERIAL_STYLES,LEGACY_MATERIAL_STYLES,ENVIRONMENTS,BACKDROPS,LIGHT_SOURCES,LIGHT_RIGS,TEXTURE_STYLES} from './studio-model.js?v=63c6927b9570';
+import {META} from './model.js?v=63c6927b9570';
+import {paletteWorkbench} from './palette-workbench.js?v=63c6927b9570';
+import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=63c6927b9570';
+import {MOTION_PRESETS,SCULPT_EXAMPLES} from './creative-model.js?v=63c6927b9570';
 export function writePath(s,path,value){const parts=path.split('.');let object=s;for(let i=0;i<parts.length-1;i++){if(i===1&&parts[0]==='lights')object=object.find(l=>l.id===Number(parts[i]));else object=object[parts[i]];}if(object)object[parts.at(-1)]=value}
-import {livingChooser} from './living-panel.js?v=bed23cf7f02d';
-import {particlePanel} from './particle-panel.js?v=bed23cf7f02d';
+import {livingChooser} from './living-panel.js?v=63c6927b9570';
+import {particlePanel} from './particle-panel.js?v=63c6927b9570';
 function uniqueControls(primary,extra){
  const main=document.createElement('div'),addition=document.createElement('div');
  main.innerHTML=primary;addition.innerHTML=extra;
@@ -43,7 +43,7 @@ function uniqueControls(primary,extra){
  for(const p of addition.querySelectorAll(':scope > p.help,:scope > p.control-intro'))p.remove();
  return main.innerHTML+addition.innerHTML;
 }
-import {cloudBody,grainMix} from './body-layers.js?v=bed23cf7f02d';
+import {cloudBody,grainMix} from './body-layers.js?v=63c6927b9570';
 export function buildPanel(tab,s,h,selectedLight){
  const cloud=cloudBody(s),base=(id=tab)=>sharedPanel(id,s,h,selectedLight),particles=(id=tab)=>particlePanel(id,s,{...h,cloud,grainMix:grainMix(s)},sharedPanel,selectedLight);
  if(tab==='shape'){
@@ -125,7 +125,7 @@ export function sharedPanel(tab,s,h,selectedLight){
  +details('Fumo e volume',slider('pVolumeContinuity',['Spento','Volume continuo'])
   +`<label class="field">Sorgente del volume<select data-particle-select="pVolumeSource" aria-describedby="volume-source-help">${['Scena attuale','Corpo','Granelli'].map((name,i)=>`<option value="${i}" ${(s.pVolumeSource||0)===i?'selected':''}>${name}</option>`).join('')}</select></label>`
   +'<p id="volume-source-help" class="help">Corpo segue la sagoma della forma. Granelli ricava la nube dalle loro posizioni.</p>'
-  +['pVolumeDensity','pVolumePorosity','pVolumeScale','pVolumeTurbulence','pVolumeFilaments','pVolumeGrain','pVolumeSmoke'].map(k=>slider(k)).join('')
+  +['pVolumeDensity','pVolumePorosity','pVolumeScale','pVolumeTurbulence','pVolumeFilaments','pVolumePleat','pVolumeRoll','pVolumeGrain','pVolumeSmoke'].map(k=>slider(k)).join('')
   +slider('pVolumeDolly',['Esterno','Oltre il centro']))
  +details('Interferenza di pellicola',slider('iridescence',['Spenta','Intensa'])+slider('thinFilm',['Riflesso di palette','Interferenza ottica'])+slider('filmIslands',['Venature','Isole'])+['filmThickness','filmPattern','filmPatternScale','filmPatternWarp','filmPatternDetail','filmChroma','filmDuo'].map(k=>slider(k)).join('')+'<p class="help">I comandi funzionano su qualsiasi materia: aumenta Iridescenza per vedere i riflessi e Interferenza ottica per le bande della pellicola. Cobalto e oro è una combinazione facoltativa di questi valori.</p>'+details('Esempi di interferenza','<button class="outline" data-film-look="cobalt">Cobalto e oro · solo interferenza</button><p class="help">Conserva geometria, palette, trasparenza, rugosità, luci e movimenti.</p>'))
  +details('Rivestimento',slider('hollow')+slider('wallThickness')+'<p class="help">Svuotamento in Forma scava l’involucro generale. Qui rendi cava la materia dei singoli elementi ottenuti, per esempio i fili.</p>'+slider('thickness')+slider('coat')+slider('coatRoughness')+slider('fresnel'))

@@ -1,9 +1,10 @@
-import {bodySampleGLSL} from './body-samples.js?v=bed23cf7f02d';
-import {DYNAMICS_GLSL} from './dynamics.js?v=bed23cf7f02d';
+import {bodySampleGLSL} from './body-samples.js?v=63c6927b9570';
+import {DYNAMICS_GLSL} from './dynamics.js?v=63c6927b9570';
 // Analytic periodic fields, not an accumulating particle simulation: any frame is seekable.
-import {guideGLSL} from './particle-path-field.js?v=bed23cf7f02d';
-import {forceBarrierGLSL} from './particle-forces.js?v=bed23cf7f02d';
-import {geometryOperatorsGLSL} from './geometry-operators.js?v=bed23cf7f02d';
+import {guideGLSL} from './particle-path-field.js?v=63c6927b9570';
+import {forceBarrierGLSL} from './particle-forces.js?v=63c6927b9570';
+import {geometryOperatorsGLSL} from './geometry-operators.js?v=63c6927b9570';
+import {grainSheetGLSL} from './grain-sheet.js?v=63c6927b9570';
 export const grainSizingGLSL=`
 uniform vec2 uNodeStyle,uLargeGrains,uGrainDistribution;
 float grainDiameter(vec4 seed,int index){
@@ -351,6 +352,7 @@ vec3 rollReturnFlow(vec3 point,float phase,float mobility){
 #endif
  return vec3(horizontal.x,height,horizontal.y);
 }
+${grainSheetGLSL}
 vec3 scenePointOffset(vec3 p){
  vec3 pull=vec3(0.);float influence=0.;
  for(int i=0;i<uForceCount;i++){
@@ -371,8 +373,9 @@ vec3 positionUnconstrained(vec4 r,float phase){
    vec3 rest=cloudRestPoint(r);
    anchor+=(cloudMotion(r,phase,rest)-rest)*uStudioBody.y;
   }
-  p=studioTransform(rollReturnFlow(anchor,phase,uStudioBody.y));
+  p=studioTransform(rollGrainSheet(rollReturnFlow(anchor,phase,uStudioBody.y),r,phase,uStudioBody.y));
 #ifdef RETURN_FLOW_NORMAL
+  if(uGrainSheet.x>0.)grainSheetTangent=studioTransform(grainSheetTangent)-studioTransform(vec3(0.));
   if(returnFlowWeight>0.){
    vec3 n=returnFlowNormal/vec3(uForm.xy,max(.06,uForm.z*uForm.w));
    n.yz=rot(-uRotation.x)*n.yz;n.xz=rot(-uRotation.y)*n.xz;n.xy=rot(-uRotation.z)*n.xy;
@@ -382,7 +385,7 @@ vec3 positionUnconstrained(vec4 r,float phase){
  }else{
   float global=clockAt(phase*uClock.x);
   vec3 rest=cloudRestPoint(r);p=mix(rest,cloudMotion(r,phase,rest),uGrainMotionAmount);
-  p=rollReturnFlow(p,phase,uGrainMotionAmount);
+  p=rollGrainSheet(rollReturnFlow(p,phase,uGrainMotionAmount),r,phase,uGrainMotionAmount);
   if(uGeometrySkin.x>0.){
    float shell=max(.02,uGeometrySkin.y*(1.-uGeometrySkin.z*.85*min(1.,length(p.xy))));
    if(length(p)<uGeometrySkin.x*max(0.,uShape.w*2.-shell))return vec3(0.,0.,-1200.);
@@ -414,6 +417,13 @@ vec3 positionUnconstrained(vec4 r,float phase){
    if(section>feather*r.w)return vec3(0.,0.,-1200.);
   }
   p.xy=rot(uRotation.z)*p.xy;p.yz=rot(uRotation.x)*p.yz;p.xz=rot(uRotation.y)*p.xz;
+#ifdef RETURN_FLOW_NORMAL
+  if(uGrainSheet.x>0.){
+   vec3 tangent=grainSheetTangent*vec3(uForm.xy,uForm.z*uForm.w);
+   tangent.xy=rot(uRotation.z)*tangent.xy;tangent.yz=rot(uRotation.x)*tangent.yz;tangent.xz=rot(uRotation.y)*tangent.xz;
+   grainSheetTangent=tangent;
+  }
+#endif
   p*=uFrame.x;p.xy+=uFrame.yz;
  }
  // Static scene-space fields preserve periodicity and work equally on points and tails.

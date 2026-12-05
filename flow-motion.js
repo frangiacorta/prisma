@@ -1,5 +1,5 @@
-import {META} from './model.js?v=bed23cf7f02d';
-import {flowRandom} from './flow-model.js?v=bed23cf7f02d';
+import {META} from './model.js?v=63c6927b9570';
+import {flowRandom} from './flow-model.js?v=63c6927b9570';
 
 // Each phrase is a single closed envelope. Equal neighbouring heights sustain
 // a pose; different time intervals determine acceleration and release.
@@ -61,7 +61,7 @@ const TRACKING_SHOTS={current:[.33,4],plates:[.23,8],quills:[.19,7],web:[.22,5],
 const limit=(n,min,max)=>Math.max(min,Math.min(max,n));
 const wrap=t=>t-Math.floor(t);
 
-function pointTrack(existing,phrase,positive,negative,shift,reverse,bend){
+export function pointTrack(existing,phrase,positive,negative,shift,reverse,bend){
  const points=PHRASES[phrase].map(([time,height])=>{
   // Warp time without reordering points. Offsetting a phrase keeps the wrap
   // continuous and lets the light catch the form before or after it opens.

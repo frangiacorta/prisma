@@ -3,12 +3,12 @@
 const scores=[
  {id:'focus',label:'Cambio di fuoco',mood:'calm',affinity:s=>Math.max(s.transparency||0,s.veilAmount||0)},
  {id:'ink',label:'Diffusione d’inchiostro',mood:'organic',affinity:s=>Math.max(s.roughness||0,s.colorLayers||0,s.growthAmount||0)},
- {id:'grain',label:'Deposizione dei granelli',mood:'organic',affinity:s=>Math.max(s.sceneGrains||0,s.pVolumeContinuity||0)},
+ {id:'grain',label:'Deposizione dei granelli',mood:'organic',affinity:s=>Math.max(s.sceneGrains||0,s.pVolumeContinuity||0,s.pSheetFray||0)},
  {id:'ribs',label:'Scorrimento a lamelle',mood:'electric',affinity:s=>Math.max(s.structSlices||0,s.structLayers||0,s.loopFlat||0)},
  {id:'prism',label:'Rifrazione prismatica',mood:'electric',affinity:s=>Math.max(s.thinFilm||0,s.cellPearl||0,s.metal||0)},
  {id:'thread',label:'Intreccio di fili',mood:'organic',affinity:s=>Math.max(s.structFibres||0,s.structWeft||0,s.filLength||0,s.pLinks||0)},
  {id:'contour',label:'Passaggio di luce',mood:'calm',affinity:s=>Math.max(s.coat||0,s.gloss||0,s.emission||0)},
- {id:'tide',label:'Marea radiale',mood:'calm',affinity:s=>Math.max(s.loopAmount||0,s.pVortex||0,s.structRadial||0)}
+ {id:'tide',label:'Marea radiale',mood:'calm',affinity:s=>Math.max(s.loopAmount||0,s.pVortex||0,s.structRadial||0,Math.abs(s.pVolumeRoll||0),s.pSheetRoll||0)}
 ];
 export const FLOW_MIX_STYLES=scores.map(({id,label})=>({id,label}));
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
@@ -26,8 +26,9 @@ function center(s){
 }
 export function planFlowMix(flow,{from={},to={},history=[],reverse=false}={}){
  const energy=clamp(flow.intensity??.55,0,1),variety=clamp(flow.variety??.65,0,1);
- const quiet=flow.mood==='calm',step=Math.max(0,Math.floor(flow.step||0));
- const deck=variety<.23?scores.filter(s=>s.mood===flow.mood||s.id==='focus'):scores.slice();
+ const atmosphere=flow.mood==='atmosphere',quiet=flow.mood==='calm'||atmosphere,step=Math.max(0,Math.floor(flow.step||0));
+ const deck=atmosphere?scores.filter(s=>['focus','grain','tide',...(variety>.35?['ink','contour','thread']:[])].includes(s.id)):
+  variety<.23?scores.filter(s=>s.mood===flow.mood||s.id==='focus'):scores.slice();
  const chapter=Math.floor(step/deck.length),slot=step%deck.length;
  const shuffle=generator((flow.seed||0)^Math.imul(chapter+1,0x85ebca6b));
  for(let i=deck.length-1;i>0;i--){
