@@ -335,6 +335,24 @@
       "invert": false,
       "pickup": false
     },
+    "cue.generate": {
+      "input": {
+        "kind": "key",
+        "code": "KeyO"
+      },
+      "mode": "toggle",
+      "invert": false,
+      "pickup": false
+    },
+    "cue.load": {
+      "input": {
+        "kind": "key",
+        "code": "BracketRight"
+      },
+      "mode": "toggle",
+      "invert": false,
+      "pickup": false
+    },
     "mix": {
       "input": {
         "kind": "pointer",

@@ -38,6 +38,7 @@ try{
  await view('fx').click();assert(await page.getByRole('button',{name:'Tieni Mosaico'}).isVisible());
  await view('mod').click();await shell.getByRole('button',{name:'Sequencer',exact:true}).click();
  const step12=shell.locator('[data-sequence-step="11"]').first();await step12.waitFor();
+ await page.evaluate(()=>window.manualRenderers=Object.values(prismaPlayground.engine.decks).map(d=>d.renderer));
  await page.locator('[data-pg-mode=flow]').click();const flowPlot=page.locator('#pg-panel-flow .pg-flow-frame');await flowPlot.waitFor();
  assert(await view('fx').isVisible());assert(!(await view('mix').isVisible()));
  await page.locator('[data-flow-pause]').click();await shot('flow');
@@ -46,6 +47,8 @@ try{
  await page.locator('#director-toggle').click();assert(await page.getByLabel('Direzione della regia AI').isVisible());
  assert.equal(await shell.getAttribute('data-desk-mode'),'director');
  await page.locator('[data-pg-mode=manual]').click();await page.locator('#pg-panel-mix').waitFor();
+ assert(await page.evaluate(()=>Object.values(prismaPlayground.engine.decks).every((d,i)=>d.renderer===manualRenderers[i])),
+  'Rientrando in Manuale si riutilizzano entrambi i renderer già preparati.');
  await page.setViewportSize({width:390,height:844});const height=(await measure()).height;
  await grip.focus();await page.keyboard.press('Shift+ArrowDown');assert((await measure()).height>height+25);
  await page.keyboard.press('Shift+ArrowUp');await shot('mobile');
@@ -59,6 +62,7 @@ try{
  await deckB.getByRole('button',{name:'Modifica nell’editor'}).click();
  assert.equal(await page.locator('#assistant-change-list > li').count(),2,'Edit a deck keeps the containing project transcript');
  await page.locator('#gallery-open').click();
+ await page.locator('#gallery-tab-saved').click();
  const download=page.waitForEvent('download');
  await page.locator('[data-export-favorite]').click();
  const saved=JSON.parse(await readFile(await (await download).path(),'utf8'));

@@ -1,5 +1,5 @@
-import {clamp,ease} from './playground-model.js?v=6f2653f3fda9';
-import {flowTiming,flowTransition} from './flow-model.js?v=6f2653f3fda9';
+import {clamp,ease} from './playground-model.js?v=b1846682a65b';
+import {flowTiming,flowTransition} from './flow-model.js?v=b1846682a65b';
 
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const makeButton=(cls,text,click)=>{const b=make('button',cls,text);b.type='button';b.onclick=click;return b;};
@@ -53,7 +53,7 @@ export function mountPerformanceDesk({shell,header,stage,status,consolePanel,pan
  const lamps=make('span','pg-beat-lamps');lamps.setAttribute('aria-hidden','true');lamps.append(...beats);transport.append(tempo,lamps);
  head.append(caption,spec,transport,clock,blackout,screenMenu);const channelStrip=make('div','pg-channels'),channels={};
  for(const id of ['A','B']){
-  const card=makeButton('pg-channel','',()=>{selectedChannel=id;choose('scenes');panels.scenes.querySelector('[data-pg-deck="'+id+'"]')?.focus({preventScroll:true});});
+  const card=makeButton('pg-channel','',()=>{selectedChannel=id;choose('scenes',id);panels.scenes.querySelector('[data-pg-deck="'+id+'"]')?.focus({preventScroll:true});});
   card.dataset.channel=id;card.setAttribute('aria-label','Controlli scena '+id);
   const thumb=make('canvas','pg-preview');thumb.width=320;thumb.height=180;thumb.setAttribute('aria-label','Anteprima scena '+id);
   const text=make('span','pg-channel-text'),name=make('strong','','Scena '+id),meter=make('span','pg-channel-meter'),share=make('small','','0%'),letter=make('b','pg-channel-letter',id);
@@ -94,7 +94,7 @@ export function mountPerformanceDesk({shell,header,stage,status,consolePanel,pan
   e.preventDefault();e.stopPropagation();
   const key=views[mode][next];choose(key);tabs[key].focus();
  });
- function choose(key){
+ function choose(key,deckId){
   if(!views[mode].includes(key))return;
   const switched=view!==key;view=key;remembered[mode]=key;shell.dataset.pgView=key;
   for(const [k,panel]of Object.entries(panels)){
@@ -103,7 +103,7 @@ export function mountPerformanceDesk({shell,header,stage,status,consolePanel,pan
   }
   if(switched)viewport.scrollTop=0;
   for(const id of ['A','B'])channels[id].card.setAttribute('aria-pressed',String(key==='scenes'&&selectedChannel===id));
-  if(key==='scenes'){const node=panels.scenes.querySelector('[data-pg-deck="'+selectedChannel+'"]');if(node)viewport.scrollTop=Math.max(0,node.offsetTop-panels.scenes.offsetTop);}
+  if(key==='scenes'){const node=deckId&&panels.scenes.querySelector('[data-pg-deck="'+deckId+'"]');viewport.scrollTop=node?Math.max(0,node.offsetTop-panels.scenes.offsetTop):0;}
  }
  function setMode(next,force=false){if(mode===next&&!force)return;mode=next;shell.dataset.deskMode=mode;positionTransport();choose(remembered[mode]);}
  setMode('manual',true);

@@ -1,11 +1,11 @@
-import {bodySampleGLSL} from './body-samples.js?v=6f2653f3fda9';
-import {DYNAMICS_GLSL} from './dynamics.js?v=6f2653f3fda9';
+import {bodySampleGLSL} from './body-samples.js?v=b1846682a65b';
+import {DYNAMICS_GLSL} from './dynamics.js?v=b1846682a65b';
 // Analytic periodic fields, not an accumulating particle simulation: any frame is seekable.
-import {guideGLSL} from './particle-path-field.js?v=6f2653f3fda9';
-import {forceBarrierGLSL} from './particle-forces.js?v=6f2653f3fda9';
-import {geometryOperatorsGLSL} from './geometry-operators.js?v=6f2653f3fda9';
-import {grainSheetGLSL} from './grain-sheet.js?v=6f2653f3fda9';
-import {spatialFieldGLSL} from './spatial-field.js?v=6f2653f3fda9';
+import {guideGLSL} from './particle-path-field.js?v=b1846682a65b';
+import {forceBarrierGLSL} from './particle-forces.js?v=b1846682a65b';
+import {geometryOperatorsGLSL} from './geometry-operators.js?v=b1846682a65b';
+import {grainSheetGLSL} from './grain-sheet.js?v=b1846682a65b';
+import {spatialFieldGLSL} from './spatial-field.js?v=b1846682a65b';
 export const grainSizingGLSL=`
 uniform vec2 uNodeStyle,uLargeGrains,uGrainDistribution;
 float grainDiameter(vec4 seed,int index,vec3 world){

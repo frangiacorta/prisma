@@ -1,4 +1,4 @@
-import {parameterCatalog, readParameter, writeParameter} from './playground-model.js?v=6f2653f3fda9';
+import {parameterCatalog, readParameter, writeParameter} from './playground-model.js?v=b1846682a65b';
 
 const protocol = 'prisma-td/1';
 const rgb = ['r', 'g', 'b'];
@@ -170,5 +170,21 @@ export function mountTouchDesigner(host) {
  const open = () => { bank.parentElement.hidden = !host.performing(); dialog.showModal(); };
  document.getElementById('td-open').onclick = open;
  window.addEventListener('pagehide',()=>detach('Scollegato.'));
- return {open};
+ // The oscilloscope-style channel readout in the guide uses the same schema,
+ // bank and write path as the desktop component, even before pairing.
+ let monitorScene,monitorCatalog;
+ function selectedChannel(path){
+  const scene=view()?.state;if(!scene)return null;
+  if(scene!==monitorScene){monitorScene=scene;monitorCatalog=desktopChannels(scene);}
+  const channel=monitorCatalog.get(path);return channel&&{scene,channel};
+ }
+ return {open,probe(path){
+  const selected=selectedChannel(path);if(!selected)return null;
+  const {scene,channel}=selected;
+  return {connected:ready,bank:host.performing()?bank.value:'Studio',value:channelValue(scene,channel),
+   min:channel.min,max:channel.max,step:channel.step};
+ },adjust(path,value){
+  const selected=selectedChannel(path);
+  if(selected&&Number.isFinite(value))host.edit(bank.value,[[selected.channel,value]]);
+ }};
 }

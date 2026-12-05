@@ -1,5 +1,5 @@
-import {FACTORY_MAP,FACTORY_NAME,bindingName,exportMapping,importMapping,mappingName,recordMappingEdit,renameMapping,saveMappingAs,selectMapping,unlistMapping} from './playground-mapping.js?v=6f2653f3fda9';
-import {uniqueDownloadName} from './preset-files.js?v=6f2653f3fda9';
+import {FACTORY_MAP,FACTORY_NAME,bindingName,exportMapping,importMapping,mappingName,recordMappingEdit,renameMapping,saveMappingAs,selectMapping,unlistMapping} from './playground-mapping.js?v=b1846682a65b';
+import {uniqueDownloadName} from './preset-files.js?v=b1846682a65b';
 
 function element(tag,text,className){
  const node=document.createElement(tag);
@@ -26,7 +26,7 @@ function groupOf(key){
  if(key.startsWith('fx.'))return 1;
  if(/^(lfo\.|step:|sequence)/.test(key))return 2;
  if(key.startsWith('flow.'))return 3;
- if(/^(param:|macro:|mutate\.|variant\.|close\.|play:)/.test(key))return 4;
+ if(/^(cue\.|param:|macro:|mutate\.|variant\.|close\.|play:)/.test(key))return 4;
  return 0;
 }
 

@@ -56,6 +56,7 @@ export function factoryBindings() {
  key('sequence.division','KeyU','step');key('sequence.depth','KeyI','step');
  key('flow.enabled','KeyF'); key('flow.next','KeyN'); key('flow.paused','KeyH'); key('flow.cameraMode','KeyG','step');
  key('flow.mood','KeyM','step'); key('flow.colors','KeyP','step'); key('flow.speed','KeyV','step');
+ key('cue.generate','KeyO');key('cue.load','BracketRight');
  add('mix',{kind:'pointer',control:'x'}); add('macro:1',{kind:'pointer',control:'y'}); add('master',{kind:'pointer',control:'wheel'});
  return bindings;
 }
@@ -78,8 +79,11 @@ export function normalizeMapping(config,raw) {
   config.mappingPreset=raw.mappingPreset;
   if(raw.mappingPreset===FACTORY_MAP){
    installRhythmShortcuts(config);
-   const cameraKey=factoryBindings()['flow.cameraMode'];
-   if(!config.bindings['flow.cameraMode']&&!Object.values(config.bindings).some(b=>b.input.code===cameraKey.input.code))config.bindings['flow.cameraMode']=cameraKey;
+   const defaults=factoryBindings();
+   for(const key of ['flow.cameraMode','cue.generate','cue.load']){
+    const binding=defaults[key];
+    if(!config.bindings[key]&&!Object.values(config.bindings).some(b=>b.input.code===binding.input.code))config.bindings[key]=binding;
+   }
   }
   return;
  }

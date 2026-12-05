@@ -1,6 +1,6 @@
-import {BASE_FORM_RADIUS_GLSL} from './base-forms.js?v=6f2653f3fda9';
-import {geometryShapeProfileActive,geometryShapeProfilesGLSL,geometryShapeProfileUniforms} from './geometry-shape-profiles.js?v=6f2653f3fda9';
-import {knotTurns} from './structure-model.js?v=6f2653f3fda9';
+import {BASE_FORM_RADIUS_GLSL} from './base-forms.js?v=b1846682a65b';
+import {geometryShapeProfileActive,geometryShapeProfilesGLSL,geometryShapeProfileUniforms} from './geometry-shape-profiles.js?v=b1846682a65b';
+import {knotTurns} from './structure-model.js?v=b1846682a65b';
 
 // Coordinates are in the scene's unit shape before scale and rotation.
 // The forward operators work on samples and curves; an implicit body applies

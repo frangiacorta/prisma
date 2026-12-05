@@ -1,18 +1,18 @@
 // Project-only data: never retain devices, canvases or a nested performance.
-import {META,GROUPS} from './model.js?v=6f2653f3fda9';
-import {cloudBody,grainMix} from './body-layers.js?v=6f2653f3fda9';
-import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=6f2653f3fda9';
-import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=6f2653f3fda9';
-import {migrateFiberMaterial} from './fiber-material.js?v=6f2653f3fda9';
-import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=6f2653f3fda9';
-import {pathMeta} from './path-meta.js?v=6f2653f3fda9';
-import {IMAGE_OPERATORS} from './image-graph.js?v=6f2653f3fda9';
-import {FORCE_META} from './particle-forces.js?v=6f2653f3fda9';
-import {PATH_META} from './particle-paths.js?v=6f2653f3fda9';
-import {normalizeFlow} from './flow-model.js?v=6f2653f3fda9';
-import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=6f2653f3fda9';
-import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=6f2653f3fda9';
-export {normalizeBinding,bindingName} from './playground-mapping.js?v=6f2653f3fda9';
+import {META,GROUPS} from './model.js?v=b1846682a65b';
+import {cloudBody,grainMix} from './body-layers.js?v=b1846682a65b';
+import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=b1846682a65b';
+import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=b1846682a65b';
+import {migrateFiberMaterial} from './fiber-material.js?v=b1846682a65b';
+import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=b1846682a65b';
+import {pathMeta} from './path-meta.js?v=b1846682a65b';
+import {IMAGE_OPERATORS} from './image-graph.js?v=b1846682a65b';
+import {FORCE_META} from './particle-forces.js?v=b1846682a65b';
+import {PATH_META} from './particle-paths.js?v=b1846682a65b';
+import {normalizeFlow} from './flow-model.js?v=b1846682a65b';
+import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=b1846682a65b';
+import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=b1846682a65b';
+export {normalizeBinding,bindingName} from './playground-mapping.js?v=b1846682a65b';
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const number=(x,f,a,b)=>Number.isFinite(x)?clamp(x,a,b):f;
 const label=(x,f='',n=80)=>typeof x==='string'?x.replace(/[\x00-\x1f<>]/g,'').slice(0,n):f;
@@ -41,6 +41,13 @@ export function normalizePlayground(raw){
  const c={version:2,decks:{A:deck(raw.decks?.A),B:deck(raw.decks?.B)},mix:number(raw.mix,0,0,1),transition:TRANSITIONS.includes(raw.transition)?raw.transition:'fade',direction:number(raw.direction,0,0,3)|0,duration:number(raw.duration,2,.05,64),unit:raw.unit==='beats'?'beats':'seconds',bpm:number(raw.bpm,120,30,300),curve:['linear','smooth','in','out'].includes(raw.curve)?raw.curve:'smooth',quantize:!!raw.quantize,master:number(raw.master,1,0,1),blackout:false,resolution:[360,540,720,1080].includes(raw.resolution)?raw.resolution:540,autoQuality:raw.autoQuality!==false,macros:[],bindings:{},xyX:number(raw.xyX,0,0,7)|0,xyY:number(raw.xyY,1,0,7)|0};
  c.ratio=number(raw.ratio,16/9,.1,10);const old=Array.isArray(raw.slots)?raw.slots:[];
  c.flow=normalizeFlow(raw.flow);
+ // A prepared scene is reproducible from its recipe. Store that recipe instead
+ // of a third copy of the complete render state in every performance project.
+ const manual=raw.cue||{};
+ const settings=normalizeFlow({seed:(c.flow.seed^0x6d2b79f5)>>>0,...manual.settings});
+ const saved=manual.prepared;
+ c.cue={settings,prepared:saved?.recipe&&Number.isFinite(saved.recipe.seed)&&Number.isFinite(saved.recipe.step)
+  ?{recipe:normalizeFlow(saved.recipe),ratio:number(saved.ratio,c.ratio,.1,10),name:label(saved.name,'Scena generata')}:null};
  c.liveFx=Object.fromEntries(LIVE_BUSES.map(([bus])=>[bus,Object.fromEntries(LIVE_FILTERS.map(([id])=>[id,number(raw.liveFx?.[bus]?.[id],0,0,1)]))]));
  c.freeze=false;c.strobe=false;c.invert=raw.invert===true;
  c.banks=Object.fromEntries(['A','B'].map(id=>[id,Array.from({length:8},(_,i)=>{

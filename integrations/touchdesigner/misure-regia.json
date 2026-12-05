@@ -1,0 +1,111 @@
+{
+  "build": "2025.33230",
+  "format": "rgba32float",
+  "dimensions": [
+    64,
+    32
+  ],
+  "testedFader": [
+    0,
+    0.25,
+    0.5,
+    0.75,
+    1
+  ],
+  "programRGBA": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      0.75,
+      0.25,
+      0.0,
+      1.0
+    ],
+    [
+      0.5,
+      0.5,
+      0.0,
+      1.0
+    ],
+    [
+      0.25,
+      0.75,
+      0.0,
+      1.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "maxProgramError": 0,
+  "offAirReplacementChangedProgramPixels": 0,
+  "offAirReplacementChangedPreviewPixels": 2048,
+  "modulationMax": 0.8,
+  "modulation": [
+    {
+      "input": -1,
+      "amount": 0.0,
+      "previewRGBA": [
+        0.0,
+        1.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "input": -0.5,
+      "amount": 0.2,
+      "previewRGBA": [
+        0.1430400013923645,
+        0.9430400133132935,
+        0.1430400013923645,
+        1.0
+      ]
+    },
+    {
+      "input": 0,
+      "amount": 0.4,
+      "previewRGBA": [
+        0.286080002784729,
+        0.8860800266265869,
+        0.286080002784729,
+        1.0
+      ]
+    },
+    {
+      "input": 0.5,
+      "amount": 0.6,
+      "previewRGBA": [
+        0.4291200339794159,
+        0.8291200399398804,
+        0.4291200339794159,
+        1.0
+      ]
+    },
+    {
+      "input": 1,
+      "amount": 0.8,
+      "previewRGBA": [
+        0.572160005569458,
+        0.772159993648529,
+        0.572160005569458,
+        1.0
+      ]
+    }
+  ],
+  "componentReloaded": true,
+  "spatialGradients": {
+    "inputA": "(u, v, u*v, u)",
+    "inputB": "(1-v, u, v*v, 1-u)",
+    "positions": 9,
+    "rgbaCompared": 73728,
+    "maxAbsoluteError": 0.0
+  }
+}

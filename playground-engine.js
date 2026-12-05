@@ -1,19 +1,20 @@
-import {Renderer} from './renderer.js?v=6f2653f3fda9';
-import {activateEditedTint} from './studio-model.js?v=6f2653f3fda9';
-import {FlowDirector} from './playground-flow.js?v=6f2653f3fda9';
-import {passageLens} from './flow-camera.js?v=6f2653f3fda9';
-import {PlaygroundMixer} from './playground-mixer.js?v=6f2653f3fda9';
-import {hasMotion,normalizeCreation} from './creative-model.js?v=6f2653f3fda9';
-import {PlaygroundStill} from './playground-still.js?v=6f2653f3fda9';
-import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=6f2653f3fda9';
-import {filterOverlay,mutationBetween} from './playground-performance.js?v=6f2653f3fda9';
-import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=6f2653f3fda9';
+import {Renderer} from './renderer.js?v=b1846682a65b';
+import {activateEditedTint} from './studio-model.js?v=b1846682a65b';
+import {FlowDirector,manualFlowScene} from './playground-flow.js?v=b1846682a65b';
+import {passageLens} from './flow-camera.js?v=b1846682a65b';
+import {PlaygroundMixer} from './playground-mixer.js?v=b1846682a65b';
+import {hasMotion,normalizeCreation} from './creative-model.js?v=b1846682a65b';
+import {PlaygroundStill} from './playground-still.js?v=b1846682a65b';
+import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=b1846682a65b';
+import {filterOverlay,mutationBetween} from './playground-performance.js?v=b1846682a65b';
+import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=b1846682a65b';
 
 export class PlaygroundEngine{
  constructor(canvas,config,notify=()=>{}){
   this.config=config;this.notify=notify;this.mixer=new PlaygroundMixer(canvas);this.decks={A:null,B:null};this.generation={A:0,B:0};this.pending={A:false,B:false};this.closed=false;this.clock=0;this.beats=0;this.job=null;this.ratio=config.ratio||16/9;this.height=config.resolution;this.scale=1;this.workload=1;this.last=0;this.lastAdapt=0;this.stats={frames:0,fps:0,ms:0};this.flow=new FlowDirector(this);this.frame=()=>this.tick(performance.now());this.animationWindow=window;this.raf=this.animationWindow.requestAnimationFrame(this.frame);
   this.heldFx={A:{},B:{},output:{}};
   this.outputMix=config.mix;
+  this.cueRevision=0;this.cueTask=Promise.resolve();this.cueBusy=false;this.cueError='';
   this.lfoTurns={sine:0,triangle:0};
   this.liveLevels={A:{},B:{},output:{}};
   this.listeners=new AbortController();
@@ -36,16 +37,36 @@ export class PlaygroundEngine{
   if(this.manual)return;
   const keys=['mix','transition','direction','duration','unit','curve','quantize'];
   this.manual={decks:{A:this.deckSnapshot('A'),B:this.deckSnapshot('B')},settings:Object.fromEntries(keys.map(key=>[key,this.config[key]]))};
+  this.manualDecks={...this.decks};
  }
  restoreManual(){
   const manual=this.manual;
   if(!manual||this.closed)return;
   this.manual=null;this.restoring=manual;this.job=null;
   Object.assign(this.config,manual.settings,{decks:structuredClone(manual.decks)});
-  void Promise.allSettled(['A','B'].map(id=>this.load(id,manual.decks[id]))).then(()=>{
+  const retained=this.manualDecks;this.manualDecks=null;
+  const reload=[];
+  for(const id of ['A','B']){
+   const d=retained?.[id],snapshot=manual.decks[id];
+   if(!d||d.renderer.gl.isContextLost()){
+    if(d&&d!==this.decks[id])d.renderer.dispose();
+    reload.push(this.load(id,snapshot));continue;
+   }
+   this.generation[id]++;this.pending[id]=false;
+   // Reuse the compiled manual scene. Flow may have advanced its clock,
+   // recoloured it or replaced its slot, but the original renderer is warm.
+   d.state=snapshot.state;d.phase=snapshot.phase;d.catalog=parameterCatalog(d.state);
+   d.renderer.resetLiveDynamics();d.revision++;d.dirty=true;
+   d.lastTime=this.clock;d.name=snapshot.name;d.ratio=snapshot.ratio;d.playing=snapshot.playing;d.mutation=null;
+   if(this.decks[id]!==d){this.still.reset(id);this.installDeck(id,d);}
+   else this.config.decks[id]={...snapshot,state:d.state};
+   this.mixer.variantMix[id==='A'?0:1]=1;
+  }
+  const finish=()=>{
    if(this.restoring!==manual||this.closed)return;
    this.restoring=null;this.notify('flow');
-  });
+  };
+  if(reload.length)void Promise.allSettled(reload).then(finish);else finish();
  }
  setHeldFx(bus,key,level){this.heldFx[bus][key]=level;if(bus!=='output')this.refresh(bus);}
  overlays(bus,modulations){
@@ -63,7 +84,7 @@ export class PlaygroundEngine{
  }
  async startAudio(file,host){
   const token=this.audioRevision=(this.audioRevision||0)+1;
-  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=6f2653f3fda9');
+  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=b1846682a65b');
   if(this.closed||token!==this.audioRevision)return false;
   this.audio??=new OrbAudioInput();
   this.audio.attack=.055;this.audio.release=.2;
@@ -165,10 +186,9 @@ export class PlaygroundEngine{
   if(job.palette){const [a,b]=job.palette;d.state.palette=a.map((c,i)=>colorMix(c,b[i%b.length],t));}
   d.dirty=true;d.revision++;return true;
  }
- async load(id,definition){
-  if(this.closed)return false;this.still.reset(id);const token=++this.generation[id];this.pending[id]=true;this.notify('loading',id);
-  const cancelled=()=>this.closed||token!==this.generation[id];let r;
+ async prepareScene(definition,cancelled){
   const options={preview:true,quality:'fast',liveDynamics:true,geometryBudget:this.workload,cancelled};
+  let r,prepared;
   try{
    const canvas=document.createElement('canvas'),state=normalizeCreation(sceneOnly(definition.state)),phase=definition.phase||0;r=new Renderer(canvas);
    r.flowPlayback=!!definition.score;
@@ -177,12 +197,80 @@ export class PlaygroundEngine{
    if(!await r.prepareAsync(firstView,phase,options)||cancelled())return false;
    const ratio=definition.ratio||this.ratio,h=Math.min(540,Math.round(this.config.resolution*this.scale),Math.floor(960/Math.max(1,ratio))),w=Math.round(h*ratio);
    if(!r.draw(firstView,phase,w,h,options)||!await r.waitForGpu(options)||cancelled())return false;
-   const d={state,phase,ratio,name:definition.name||'Scena',playing:definition.playing!==false,renderer:r,canvas,catalog:parameterCatalog(state),frames:1,dirty:false,submitted:false,lastTime:this.clock,revision:0,drawRevision:0,lastScene:firstView,lastPhase:phase};
-   const index=id==='A'?0:1;
-   this.mixer.variantMix[index]=1;this.mixer.aspects[index]=ratio/this.ratio;this.mixer.upload(index,canvas);
-   const old=this.decks[id];this.decks[id]=d;this.config.decks[id]={state,name:d.name,phase,ratio:d.ratio,playing:d.playing};old?.renderer.dispose();this.pending[id]=false;this.notify('ready',id);return true;
+   prepared={state,phase,ratio,name:definition.name||'Scena',playing:definition.playing!==false,renderer:r,canvas,catalog:parameterCatalog(state),frames:1,dirty:false,submitted:false,lastTime:this.clock,revision:0,drawRevision:0,lastScene:firstView,lastPhase:phase};
+   return prepared;
+  }finally{if(!prepared)r?.dispose();}
+ }
+ installDeck(id,d){
+  const index=id==='A'?0:1;
+  this.mixer.upload(index,d.canvas);this.mixer.variantMix[index]=1;this.mixer.aspects[index]=d.ratio/this.ratio;
+  const old=this.decks[id];d.lastTime=this.clock;this.decks[id]=d;
+  this.config.decks[id]={state:d.state,name:d.name,phase:d.phase,ratio:d.ratio,playing:d.playing};
+  if(old&&old!==this.manualDecks?.[id])old.renderer.dispose();
+ }
+ async load(id,definition){
+  if(this.closed)return false;this.still.reset(id);const token=++this.generation[id];this.pending[id]=true;this.notify('loading',id);
+  const cancelled=()=>this.closed||token!==this.generation[id];let d;
+  try{
+   d=await this.prepareScene(definition,cancelled);if(!d||cancelled())return false;
+   this.installDeck(id,d);this.pending[id]=false;this.notify('ready',id);return true;
   }catch(e){if(!cancelled()){this.pending[id]=false;this.notify('error',id,e.message);}return false;}
-  finally{if(!cancelled())this.pending[id]=false;if(r&&this.decks[id]?.renderer!==r)r.dispose();}
+  finally{if(!cancelled())this.pending[id]=false;if(d&&this.decks[id]!==d)d.renderer.dispose();}
+ }
+ cueDeck(){
+  if(this.closed||this.restoring||this.directed||this.config.flow.enabled||this.job||this.outputMix!==this.config.mix)return null;
+  const id=this.outputMix===0?'B':this.outputMix===1?'A':null;
+  return id&&!this.pending[id]&&this.decks.A&&this.decks.B?id:null;
+ }
+ cueStatus(){
+  const saved=this.config.cue.prepared;
+  return {status:this.cueBusy?'loading':this.cueError?'error':this.cueDeckScene?'ready':saved?'saved':'empty',
+   name:saved?.name||'',availableDeck:this.cueDeck(),error:this.cueError};
+ }
+ suspendCue(){
+  this.cueRevision++;this.cueBusy=false;this.cueError='';
+  this.cueDeckScene?.renderer.dispose();this.cueDeckScene=null;
+ }
+ generateCue(restore=false){
+  if(this.closed||this.config.flow.enabled||this.directed||this.restoring)return Promise.resolve(false);
+  const cue=this.config.cue;
+  if(restore&&!cue.prepared)return Promise.resolve(false);
+  const recipe=structuredClone(restore?cue.prepared.recipe:cue.settings),ratio=restore?cue.prepared.ratio:this.ratio;
+  if(!restore){
+   cue.settings.step=(cue.settings.step+1)%1000000001;
+   const current=this.decks[this.outputMix<.5?'A':'B']?.state.palette;
+   if(current?.length)recipe.sourcePalette=[...current];
+  }
+  const ticket=++this.cueRevision;
+  const cancelled=()=>this.closed||ticket!==this.cueRevision||this.config.flow.enabled||!!this.directed||!!this.restoring;
+  this.cueBusy=true;this.cueError='';this.notify('cue');
+  // Serialize preparations. Repeated key presses supersede a pending shader
+  // compile instead of allocating a renderer for every press.
+  this.cueTask=this.cueTask.then(async()=>{
+   let prepared;
+   try{
+    if(cancelled())return false;
+    const definition=manualFlowScene(recipe,ratio);
+    prepared=await this.prepareScene(definition,cancelled);
+    if(cancelled())return false;
+    if(!prepared)throw Error('Anteprima interrotta. Riprova.');
+    this.cueDeckScene?.renderer.dispose();this.cueDeckScene=prepared;
+    cue.prepared={recipe,ratio,name:prepared.name};
+    return true;
+   }catch(error){if(!cancelled())this.cueError=error.message||'Anteprima non disponibile.';return false;}
+   finally{
+    if(prepared&&this.cueDeckScene!==prepared)prepared.renderer.dispose();
+    if(!this.closed&&ticket===this.cueRevision){this.cueBusy=false;this.notify('cue');}
+   }
+  });
+  return this.cueTask;
+ }
+ loadCue(id){
+  const d=this.cueDeckScene;
+  if(!d||this.cueBusy||!id||id!==this.cueDeck())return false;
+  if(d.renderer.gl.isContextLost()){this.cueDeckScene=null;d.renderer.dispose();void this.generateCue(true);return false;}
+  this.still.reset(id);this.installDeck(id,d);this.cueDeckScene=null;this.config.cue.prepared=null;this.cueError='';
+  this.notify('ready',id);return true;
  }
  refresh(id){const d=this.decks[id];if(!d)return;this.still.reset(id);d.renderer.cancelCooperative();d.dirty=true;d.revision++;this.notify('change',id);}
  setParameter(id,path,value){const d=this.decks[id];if(!d)return false;const entry=d.catalog.find(x=>x.path===path);if(!writeParameter(d.state,entry,value))return false;if(entry.kind==='color')activateEditedTint(d.state,path);if(path==='pLiving')d.catalog=parameterCatalog(d.state);this.refresh(id);return true;}
@@ -335,5 +423,11 @@ export class PlaygroundEngine{
    if(this.lastRenderError!==message){this.lastRenderError=message;this.notify('error','',message);}
   }
  }
- dispose(){this.closed=true;this.still.release();this.stopAudio();this.listeners.abort();this.animationWindow.cancelAnimationFrame(this.raf);for(const id of ['A','B']){this.generation[id]++;this.decks[id]?.renderer.dispose();}this.mixer.dispose();}
+ dispose(){this.closed=true;this.suspendCue();this.still.release();this.stopAudio();this.listeners.abort();this.animationWindow.cancelAnimationFrame(this.raf);
+  for(const id of ['A','B']){
+   this.generation[id]++;this.decks[id]?.renderer.dispose();
+   const retained=this.manualDecks?.[id];if(retained&&retained!==this.decks[id])retained.renderer.dispose();
+  }
+  this.manualDecks=null;this.mixer.dispose();
+ }
 }

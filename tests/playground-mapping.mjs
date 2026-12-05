@@ -6,10 +6,12 @@ import {FACTORY_MAP,exportMapping,importMapping,installRhythmShortcuts,renameMap
 
 const fresh=()=>defaultPlayground({state:newCreation(),name:'Prova',phase:0,ratio:1});
 const source=fresh(), factory=structuredClone(source.bindings);
-assert.equal(Object.keys(factory).length,40);
+assert.equal(Object.keys(factory).length,42);
+assert.equal(factory['cue.generate'].input.code,'KeyO');
+assert.equal(factory['cue.load'].input.code,'BracketRight');
 assert.equal(new Set(Object.values(factory).map(b=>JSON.stringify(b.input))).size,Object.keys(factory).length);
 assert.equal(factory['flow.cameraMode'].input.code,'KeyG');
-const rhythmKeys=['sequence.1.muted','sequence.2.muted','sequence.3.muted','sequence.division','sequence.depth'];
+const rhythmKeys=['sequence.1.muted','sequence.2.muted','sequence.3.muted','sequence.division','sequence.depth','cue.generate','cue.load'];
 const previous={...source,bindings:Object.fromEntries(Object.entries(factory).filter(([key])=>!rhythmKeys.includes(key)))};
 assert.deepEqual(normalizePlayground(previous).bindings,factory);
 assert.equal(source.modulations.length,2);
