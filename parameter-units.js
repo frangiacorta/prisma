@@ -1,7 +1,7 @@
-import {WARP_CHANNELS} from './warp-map.js?v=bef24080a737';
-import {BASE_FORMS} from './base-forms.js?v=bef24080a737';
-import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=bef24080a737';
-import {sliderTransfer} from './parameter-scales.js?v=bef24080a737';
+import {WARP_CHANNELS} from './warp-map.js?v=c5ec6f21111a';
+import {BASE_FORMS} from './base-forms.js?v=c5ec6f21111a';
+import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=c5ec6f21111a';
+import {sliderTransfer} from './parameter-scales.js?v=c5ec6f21111a';
 
 // Renderer units and display units are deliberately separate. For example a
 // point radius lives in scene coordinates, while a sprite diameter is measured
@@ -60,9 +60,9 @@ register('percent','%',100,`
  motion.hold motion.pace light.softness light.pulse.amplitude playground.mix`);
 register('percent','%',100,'flowWarpAmount flowWarpDetail');
 register('percent','%',100,'deform1Gain deform2Gain deform3Gain');
-register('percent','%',100,'fieldSoftness fieldGrainSize fieldFiberLength fieldDensity fieldTint');
+register('percent','%',100,'fieldSoftness fieldGrainSize fieldFiberLength fieldDensity fieldTint fieldShift');
 register('distance','u',1,'fieldX fieldY fieldZ fieldRadius');
-register('angle','°',1,'fieldAngle fieldTilt');
+register('angle','°',1,'fieldAngle fieldTilt fieldTwist');
 register('identifier','',1,'fieldSeed');
 register('multiplier','×',1,'deform1Width deform2Width deform3Width deform1Center deform2Center deform3Center');
 register('multiplier','×',1,'flowWarpScale');

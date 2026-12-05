@@ -1,33 +1,43 @@
-import {SPATIAL_META,spatialFieldValue} from './spatial-field.js?v=bef24080a737';
+import {SPATIAL_META,spatialFieldValue} from './spatial-field.js?v=c5ec6f21111a';
+import {spatialDeformLocal} from './spatial-deformation.js?v=c5ec6f21111a';
 
 const patterns=['Sfera','Gradiente','Rumore 3D'];
+const localPoseKeys=['fieldShift','fieldTwist'];
+const usesAxis=s=>s.fieldPattern>0||localPoseKeys.some(k=>s[k]||s.motions?.[k]?.enabled||
+ s.parameterRoutes?.some(route=>route.enabled!==false&&route.target===k));
 export function spatialFieldPanel(s,{section,slider}){
  const options=patterns.map((name,i)=>'<option value="'+i+'"'+(s.fieldPattern===i?' selected':'')+'>'+name+'</option>').join('');
  const profile='<label class="field">Profilo del campo<select data-finish-select="fieldPattern">'+options+'</select></label>';
  const rows=keys=>keys.map(key=>slider(key)).join('');
  const coordinates=rows(['fieldX','fieldY','fieldZ','fieldRadius','fieldSoftness']);
- const orientation=s.fieldPattern>0?rows(['fieldAngle','fieldTilt']):'';
+ const orientation='<div class="spatial-axis"'+(usesAxis(s)?'':' hidden')+'>'+rows(['fieldAngle','fieldTilt'])+'</div>';
  const preview='<figure class="spatial-slice"><canvas width="288" height="128" aria-label="Maschera di base sul piano XY a profondità zero. Le zone chiare hanno più influenza."></canvas><figcaption>Piano XY a Z = 0 · trascina per spostare il campo</figcaption></figure>';
- return section('Campo spaziale',profile+preview+coordinates+orientation+(s.fieldPattern===2?slider('fieldSeed'):'')+
-  '<h3 class="spatial-destinations">Influenza sui parametri</h3>'+rows(['fieldGrainSize','fieldFiberLength','fieldDensity','fieldTint'])+
-  '<p class="help">Le zone chiare ricevono più influenza. Scegli quali proprietà variare con i quattro valori sotto la mappa. Lo zero mantiene il valore della scena.</p>');
+ return section('Campo spaziale',profile+preview+coordinates+(s.fieldPattern===2?slider('fieldSeed'):'')+
+  '<h3 class="spatial-destinations">Deformazione locale</h3>'+rows(localPoseKeys)+orientation+
+  '<h3 class="spatial-destinations">Materia e dettaglio</h3>'+rows(['fieldGrainSize','fieldFiberLength','fieldDensity','fieldTint']));
 }
 
 // Show the same scalar field used by the shaders on an object-space XY slice.
-export function mountSpatialSlice(panel,{getState,remember,setValue}){
+export function mountSpatialSlice(panel,{getState,getSpatialPose,remember,setValue}){
  const canvas=panel.querySelector('.spatial-slice canvas');
  if(!canvas)return;
- const section=canvas.closest('details'),ctx=canvas.getContext('2d');
+ const section=canvas.closest('details'),axisControls=section.querySelector('.spatial-axis'),ctx=canvas.getContext('2d');
+ const caption=canvas.closest('figure').querySelector('figcaption');
  if(!ctx)return;
  const tile=document.createElement('canvas');
  tile.width=96;tile.height=48;
  const sample=tile.getContext('2d'),image=sample.createImageData(tile.width,tile.height);
  const aspect=canvas.width/canvas.height;
- let frame=0,halfY=2,drag=null;
+ let frame=0,halfY=2,drag=null,lastDraw=0,followsTimeline=false;
  function draw(){
   frame=0;
   if(!section.open||!section.isConnected)return;
-  const s=getState(),x=s.fieldX,y=s.fieldY;
+  lastDraw=performance.now();
+  const base=getState();
+  followsTimeline=Object.keys(SPATIAL_META).some(k=>base.motions?.[k]?.enabled)||
+   base.parameterRoutes?.some(route=>route.enabled!==false&&Object.hasOwn(SPATIAL_META,route.target));
+  const s=drag===null&&followsTimeline&&getSpatialPose?getSpatialPose():base,x=s.fieldX,y=s.fieldY;
+  axisControls.hidden=!usesAxis(base);
   if(drag===null){
    const span=Math.max(2,Math.abs(y)+s.fieldRadius*1.05,(Math.abs(x)+s.fieldRadius*1.05)/aspect);
    halfY=2**Math.ceil(Math.log2(span));
@@ -47,6 +57,28 @@ export function mountSpatialSlice(panel,{getState,remember,setValue}){
   ctx.lineWidth=1;ctx.strokeStyle='rgba(134,157,167,.52)';ctx.beginPath();
   ctx.moveTo(cx,.5);ctx.lineTo(cx,canvas.height);ctx.moveTo(0,cy);ctx.lineTo(canvas.width,cy);ctx.stroke();
   const px=cx*(1+x/halfX),py=cy*(1-y/halfY);
+  const pose=!!(s.fieldShift||s.fieldTwist);
+  caption.textContent=pose?'Piano XY a Z = 0 · spostamenti in azzurro · trascina il centro':'Piano XY a Z = 0 · trascina per spostare il campo';
+  if(pose){
+   // A miniature section of the same deformation used by the renderers.
+   // Flat projection alone would make a movement parallel to Z invisible.
+   ctx.lineWidth=1.5;ctx.strokeStyle='#65d9e7';ctx.fillStyle='#13516b';
+   for(let j=12;j<canvas.height;j+=18)for(let i=12;i<canvas.width;i+=18){
+    const sampleX=halfX*(i/cx-1),sampleY=halfY*(1-j/cy);
+    const q=spatialDeformLocal([sampleX,sampleY,0],s);
+    const dx=(q[0]-sampleX)*cx/halfX,dy=(sampleY-q[1])*cy/halfY,dz=q[2]*cy/halfY;
+    if(Math.hypot(dx,dy)>1.3){
+     const ex=i+dx,ey=j+dy;
+     ctx.beginPath();ctx.moveTo(i,j);ctx.lineTo(ex,ey);ctx.stroke();
+     ctx.beginPath();ctx.arc(ex,ey,1.35,0,Math.PI*2);ctx.fill();
+    }else if(Math.abs(dz)>1.3){
+     const radius=Math.min(3,1+Math.sqrt(Math.abs(dz))*.45);
+     ctx.beginPath();ctx.arc(i,j,radius,0,Math.PI*2);ctx.stroke();
+     if(dz>0){ctx.beginPath();ctx.arc(i,j,1,0,Math.PI*2);ctx.fill();}
+     else{ctx.beginPath();ctx.moveTo(i-1.6,j);ctx.lineTo(i+1.6,j);ctx.stroke();}
+    }
+   }
+  }
   ctx.beginPath();ctx.arc(px,py,4,0,Math.PI*2);
   ctx.lineWidth=3;ctx.strokeStyle='#15252d';ctx.stroke();ctx.lineWidth=1.5;ctx.strokeStyle='#baf7ee';ctx.stroke();
   // Use fixed zoom steps and a scale bar so editing the radius visibly
@@ -70,6 +102,7 @@ export function mountSpatialSlice(panel,{getState,remember,setValue}){
  }
  section.addEventListener('toggle',schedule);
  section.addEventListener('input',schedule);
+ section.addEventListener('change',schedule);
  canvas.addEventListener('pointerdown',e=>{
   if(e.button!==0||drag!==null)return;
   remember(undefined,'Sposta il campo spaziale');drag=e.pointerId;canvas.setPointerCapture(drag);move(e);
@@ -77,4 +110,5 @@ export function mountSpatialSlice(panel,{getState,remember,setValue}){
  canvas.addEventListener('pointermove',move);
  canvas.addEventListener('lostpointercapture',()=>{drag=null;schedule();});
  schedule();
+ return ()=>{if(followsTimeline&&section.open&&section.isConnected&&performance.now()-lastDraw>=95)schedule();};
 }

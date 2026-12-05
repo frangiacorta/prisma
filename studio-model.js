@@ -1,17 +1,17 @@
-import {BOTANICAL_META,BOTANICAL_TRACKS,BOTANICAL_DEFAULTS} from './botanical-model.js?v=bef24080a737';
-import {DEFORM_DEFAULTS,DEFORM_META,DEFORM_TRACKS} from './deformation-stack.js?v=bef24080a737';
-import {SPATIAL_DEFAULTS,SPATIAL_META} from './spatial-field.js?v=bef24080a737';
-import {FLOW_WARP_DEFAULTS,FLOW_WARP_META,FLOW_WARP_TRACKS} from './flow-warp-model.js?v=bef24080a737';
-import {VEIL_META,VEIL_TRACK_KEYS} from './veil-model.js?v=bef24080a737';
-import {WARP_TRACK_KEYS} from './warp-map.js?v=bef24080a737';
-import {PALETTE_TRACKS} from './finish-palette.js?v=bef24080a737';
-import {GROWTH_DEFAULTS,GROWTH_META,GROWTH_TRACKS} from './growth-material.js?v=bef24080a737';
-import {STRUCTURE_DEFAULTS,STRUCTURE_META,STRUCTURE_TRACKS} from './structure-model.js?v=bef24080a737';
-import {FRACTAL_DEFAULTS,FRACTAL_META,FRACTAL_TRACKS} from './fractal-form.js?v=bef24080a737';
-import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META,CELLULAR_TRACKS} from './cellular-form.js?v=bef24080a737';
-import {FINISH_DEFAULTS,FINISH_META} from './finishing.js?v=bef24080a737';
-import {PARTICLE_CELL_TRACKS,PARTICLE_META,PARTICLE_VOLUME_TRACKS,PARTICLE_SHEET_TRACKS,PARTICLE_TRAIL_TRACKS} from './particle-model.js?v=bef24080a737';
-import {BODY_LAYER_META,GRAIN_MOTION_DEFAULTS} from './body-layers.js?v=bef24080a737';
+import {BOTANICAL_META,BOTANICAL_TRACKS,BOTANICAL_DEFAULTS} from './botanical-model.js?v=c5ec6f21111a';
+import {DEFORM_DEFAULTS,DEFORM_META,DEFORM_TRACKS} from './deformation-stack.js?v=c5ec6f21111a';
+import {SPATIAL_DEFAULTS,SPATIAL_META} from './spatial-field.js?v=c5ec6f21111a';
+import {FLOW_WARP_DEFAULTS,FLOW_WARP_META,FLOW_WARP_TRACKS} from './flow-warp-model.js?v=c5ec6f21111a';
+import {VEIL_META,VEIL_TRACK_KEYS} from './veil-model.js?v=c5ec6f21111a';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=c5ec6f21111a';
+import {PALETTE_TRACKS} from './finish-palette.js?v=c5ec6f21111a';
+import {GROWTH_DEFAULTS,GROWTH_META,GROWTH_TRACKS} from './growth-material.js?v=c5ec6f21111a';
+import {STRUCTURE_DEFAULTS,STRUCTURE_META,STRUCTURE_TRACKS} from './structure-model.js?v=c5ec6f21111a';
+import {FRACTAL_DEFAULTS,FRACTAL_META,FRACTAL_TRACKS} from './fractal-form.js?v=c5ec6f21111a';
+import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META,CELLULAR_TRACKS} from './cellular-form.js?v=c5ec6f21111a';
+import {FINISH_DEFAULTS,FINISH_META} from './finishing.js?v=c5ec6f21111a';
+import {PARTICLE_CELL_TRACKS,PARTICLE_META,PARTICLE_VOLUME_TRACKS,PARTICLE_SHEET_TRACKS,PARTICLE_TRAIL_TRACKS} from './particle-model.js?v=c5ec6f21111a';
+import {BODY_LAYER_META,GRAIN_MOTION_DEFAULTS} from './body-layers.js?v=c5ec6f21111a';
 export const MAX_COLORS=12,MAX_LIGHTS=8;
 export const LIGHT_TYPES=[['circle','Circolare'],['bar','Barra'],['spot','Faro'],['diffuser','Diffusore'],['grid','Griglia'],['ring','Anello luminoso'],['orb','Sfera omnidirezionale']];
 export const LIGHT_META={x:['X · destra / sinistra',-5,5,.01],y:['Y · alto / basso',-5,5,.01],z:['Z · davanti / dietro',-5,5,.01],power:['Intensità',0,6,.01],range:['Raggio di illuminazione',0,8,.01],size:['Larghezza sorgente',.05,3,.01],length:['Altezza sorgente',.05,3,.01],roll:['Rotazione sorgente',-180,180,1],softness:['Diffusione',.01,1,.01],cone:['Apertura faro',5,85,1],grid:['Divisioni griglia',2,12,1]};
@@ -100,7 +100,7 @@ export const LIGHT_RIGS=[
  {name:'Studio diffuso',lights:[{...LIGHT_SOURCES[2].values,visible:false},{...LIGHT_SOURCES[2].values,x:1.6,y:-.2,z:1.5,size:.65,length:.9,power:.9,color:'#dfd6ff',visible:false}]}
 ];
 export function legacyLights(s){const build=(id,p)=>{const angle=s[p+'Angle']*Math.PI/180,height=s[p+'Height']*Math.PI/180;return{...newLight(id),visible:true,type:'bar',x:3.2*Math.sin(angle)*Math.cos(height),y:3.2*Math.sin(height),z:3.2*Math.cos(angle)*Math.cos(height),color:s[p+'Color'],power:s[p+'Power'],size:1.7,length:s[p+'Size']*.6,softness:s[p+'Size'],enabled:id===1||s.light2}};return[build(1,'light'),build(2,'light2')]}
-for(const key of ['fieldAngle','fieldTilt'])EXTRA_BASE.motions[key].amplitude=30;
+for(const key of ['fieldAngle','fieldTilt','fieldTwist'])EXTRA_BASE.motions[key].amplitude=30;
 export const EXTRA_META={
  ...FLOW_WARP_META,...DEFORM_META,
  ...SPATIAL_META,

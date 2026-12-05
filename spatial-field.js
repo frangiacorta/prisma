@@ -1,18 +1,19 @@
-import {linearRgb} from './material-color.js?v=bef24080a737';
+import {linearRgb} from './material-color.js?v=c5ec6f21111a';
 
 // Coordinates are object-relative distances after stretching, before the final
 // rotation, translation and uniform scene scale. The same point receives the
 // same mask in a volume, on a surface and at an instance root.
 export const SPATIAL_DEFAULTS={
  fieldPattern:0,fieldX:0,fieldY:0,fieldZ:0,fieldRadius:1.5,fieldSoftness:.65,
- fieldAngle:0,fieldTilt:0,fieldSeed:42,fieldGrainSize:0,fieldFiberLength:0,fieldDensity:0,fieldTint:0
+ fieldAngle:0,fieldTilt:0,fieldSeed:42,fieldGrainSize:0,fieldFiberLength:0,fieldDensity:0,fieldTint:0,fieldShift:0,fieldTwist:0
 };
 export const SPATIAL_META={
  fieldPattern:['Profilo del campo',0,2,1],fieldX:['Centro X del campo',-6,6,.01],fieldY:['Centro Y del campo',-6,6,.01],
  fieldZ:['Centro Z del campo',-6,6,.01],fieldRadius:['Scala del campo',.02,8,.01],fieldSoftness:['Sfumatura del campo',0,1,.01],
  fieldAngle:['Azimut del campo',-180,180,.1],fieldTilt:['Elevazione del campo',-90,90,.1],fieldSeed:['Seme del campo',0,9999,1],
  fieldGrainSize:['Diametro locale dei granelli',-1,1,.01],fieldFiberLength:['Lunghezza locale dei filamenti',-1,1,.01],
- fieldDensity:['Densità locale del volume',-1,1,.01],fieldTint:['Tinta locale dalla palette',-1,1,.01]
+ fieldDensity:['Densità locale del volume',-1,1,.01],fieldTint:['Tinta locale dalla palette',-1,1,.01],
+ fieldShift:['Spostamento lungo il campo',-1,1,.01],fieldTwist:['Torsione nel campo',-180,180,1]
 };
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function smooth(a,b,x){
@@ -63,19 +64,22 @@ highp float spatialNoiseCorner(highp ivec3 cell){
  h=(h^(h>>16u))*0x7feb352du;h=(h^(h>>15u))*0x846ca68bu;
  return float((h^(h>>16u))>>8u)*(1./16777216.);
 }
-highp float spatialFieldValue(highp vec3 localPosition){
- highp vec3 p=(localPosition-uSpatialCenterRadius.xyz)/uSpatialCenterRadius.w;
- highp float soft=max(.0001,uSpatialShape.y);
- if(uSpatialShape.x<.5)return 1.-smoothstep(1.-soft,1.,length(p));
+highp mat3 spatialBasis(){
  highp vec4 orientation=uSpatialOrientation;
- highp float az=dot(p.xy,orientation.xy);
- p=vec3(az*orientation.z+p.z*orientation.w,p.y*orientation.x-p.x*orientation.y,p.z*orientation.z-az*orientation.w);
+ return mat3(vec3(orientation.xy*orientation.z,orientation.w),vec3(-orientation.y,orientation.x,0.),vec3(-orientation.xy*orientation.w,orientation.z));
+}
+highp float spatialFieldInBasisSoft(highp vec3 p,highp float soft){
+ if(uSpatialShape.x<.5)return 1.-smoothstep(1.-soft,1.,length(p));
  if(uSpatialShape.x<1.5)return smoothstep(-soft,soft,p.x);
  highp ivec3 cell=ivec3(floor(p));highp vec3 f=fract(p);f=f*f*(3.-2.*f);
  highp float value=0.;
  for(int k=0;k<2;k++)for(int j=0;j<2;j++)for(int i=0;i<2;i++)
   value+=spatialNoiseCorner(cell+ivec3(i,j,k))*(i==0?1.-f.x:f.x)*(j==0?1.-f.y:f.y)*(k==0?1.-f.z:f.z);
  return smoothstep(.5-.5*soft,.5+.5*soft,value);
+}
+highp float spatialFieldValue(highp vec3 localPosition){
+ highp vec3 p=(localPosition-uSpatialCenterRadius.xyz)/uSpatialCenterRadius.w;
+ return spatialFieldInBasisSoft(uSpatialShape.x<.5?p:p*spatialBasis(),max(.0001,uSpatialShape.y));
 }
 highp float spatialFieldScale(highp float mask,highp float amount){return 1.+mask*amount*(amount>0.?3.:1.);}
 highp vec3 spatialFieldColor(highp vec3 base,highp float mask){
@@ -92,9 +96,10 @@ export function setSpatialFieldUniforms(gl,program,s){
    orientation:loc('uSpatialOrientation'),first:loc('uSpatialFirst'),last:loc('uSpatialLast'),active:false};
   uniformsByProgram.set(program,u);
  }
- if(u.amounts===null)return;
+ if(u.amounts===null&&u.center===null)return;
  const grain=s.fieldGrainSize||0,fiber=s.fieldFiberLength||0,density=s.fieldDensity||0,tint=s.fieldTint||0;
- if(!(grain||fiber||density||tint)){
+ const deform=!s._undeformedSource&&(s.fieldShift||s.fieldTwist);
+ if(!(grain||fiber||density||tint||deform)){
   if(u.active)gl.uniform4f(u.amounts,0,0,0,0);
   u.active=false;return;
  }
@@ -102,7 +107,7 @@ export function setSpatialFieldUniforms(gl,program,s){
  gl.uniform4f(u.amounts,grain,fiber,density,tint);
  gl.uniform4f(u.center,s.fieldX||0,s.fieldY||0,s.fieldZ||0,Math.max(.02,s.fieldRadius??1.5));
  gl.uniform4f(u.shape,Math.round(s.fieldPattern||0),s.fieldSoftness??.65,Math.round(s.fieldSeed??42),0);
- if(s.fieldPattern){
+ if(s.fieldPattern||deform){
   const a=(s.fieldAngle||0)*Math.PI/180,e=(s.fieldTilt||0)*Math.PI/180;
   gl.uniform4f(u.orientation,Math.cos(a),Math.sin(a),Math.cos(e),Math.sin(e));
  }

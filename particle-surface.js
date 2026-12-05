@@ -340,7 +340,7 @@ export class ParticleSurface{
   if(held&&knownSource&&!o.shadowPass&&!s.pLiving&&!s._dynamics&&!s._grainField&&
      !s.forcePoints?.length&&!s.forcePaths?.length&&!s.bodyForces?.length){
    const {lights,playground,audioClip,layerMemory,pVolumeDensity,fieldTint,fieldFiberLength,fieldDensity,...sampleState}=s;
-   if(!s.fieldGrainSize){
+   if(!s.fieldGrainSize&&!s.fieldShift&&!s.fieldTwist){
     for(const k of ['fieldPattern','fieldX','fieldY','fieldZ','fieldRadius','fieldSoftness','fieldAngle','fieldTilt','fieldSeed'])delete sampleState[k];
    }
    key=JSON.stringify([phase,o.width,o.height,attachment&&[attachment.kind,attachment.key,attachment.inner,attachment.lo,attachment.hi,attachment.width,attachment.height],sampleState]);

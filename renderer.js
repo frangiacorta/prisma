@@ -1,26 +1,28 @@
-import {CooperativePreview} from './cooperative-preview.js?v=bef24080a737';
-import {applyParameterRoutes,sceneSignal} from './parameter-routing.js?v=bef24080a737';
-import {sampleImageGraph} from './image-graph.js?v=bef24080a737';
-import {ImageGraphGPU} from './image-graph-gpu.js?v=bef24080a737';
-import {surfaceDecorationActive} from './surface-web-model.js?v=bef24080a737';
-import {botanicalMotion} from './botanical-model.js?v=bef24080a737';
-import {PaletteFinishPass} from './finish-palette.js?v=bef24080a737';
-import {Dynamics,disposeDynamics} from './dynamics.js?v=bef24080a737';
-import {motionPeriod} from './animation-clock.js?v=bef24080a737';
-import {animationPhase} from './animation-clock.js?v=bef24080a737';
-import {WARP_TRACK_KEYS} from './warp-map.js?v=bef24080a737';
-import {ScanlinePass} from './finish-scanlines.js?v=bef24080a737';
-import {FilamentPass} from './filament-renderer.js?v=bef24080a737';
-import {VeilTransition} from './veil-transition.js?v=bef24080a737';
-import {BodySamples} from './body-samples.js?v=bef24080a737';
-import {BodyComposite} from './body-composite.js?v=bef24080a737';
-import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=bef24080a737';
-import {hasSolidForces} from './solid-forces.js?v=bef24080a737';
-import {analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=bef24080a737';
-import {ParticleRenderer} from './particle-renderer.js?v=bef24080a737';
-import {mediumAmount,mediumSource} from './particle-medium.js?v=bef24080a737';
-import {FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=bef24080a737';
-export {fieldAt,sampleFrame} from './solid-renderer.js?v=bef24080a737';
+import {CooperativePreview} from './cooperative-preview.js?v=c5ec6f21111a';
+import {stillRasterSize,resolveStillRaster} from './still-antialias.js?v=c5ec6f21111a';
+import {applyParameterRoutes,sceneSignal} from './parameter-routing.js?v=c5ec6f21111a';
+import {sampleImageGraph} from './image-graph.js?v=c5ec6f21111a';
+import {ImageGraphGPU} from './image-graph-gpu.js?v=c5ec6f21111a';
+import {surfaceDecorationActive} from './surface-web-model.js?v=c5ec6f21111a';
+import {botanicalMotion} from './botanical-model.js?v=c5ec6f21111a';
+import {PaletteFinishPass} from './finish-palette.js?v=c5ec6f21111a';
+import {Dynamics,disposeDynamics} from './dynamics.js?v=c5ec6f21111a';
+import {motionPeriod} from './animation-clock.js?v=c5ec6f21111a';
+import {animationPhase} from './animation-clock.js?v=c5ec6f21111a';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=c5ec6f21111a';
+import {ScanlinePass} from './finish-scanlines.js?v=c5ec6f21111a';
+import {FilamentPass} from './filament-renderer.js?v=c5ec6f21111a';
+import {VeilTransition} from './veil-transition.js?v=c5ec6f21111a';
+import {BodySamples} from './body-samples.js?v=c5ec6f21111a';
+import {BodyComposite} from './body-composite.js?v=c5ec6f21111a';
+import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=c5ec6f21111a';
+import {spatialDeformationVariant} from './spatial-deformation.js?v=c5ec6f21111a';
+import {hasSolidForces} from './solid-forces.js?v=c5ec6f21111a';
+import {lightRigProfile,analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=c5ec6f21111a';
+import {ParticleRenderer} from './particle-renderer.js?v=c5ec6f21111a';
+import {mediumAmount,mediumSource} from './particle-medium.js?v=c5ec6f21111a';
+import {FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=c5ec6f21111a';
+export {fieldAt,sampleFrame} from './solid-renderer.js?v=c5ec6f21111a';
 function printPreviewOptions(s,o){
  return o.preview&&s.bgMode==='transparent'&&!finishingOff(s,o)&&s.finishFeedback&&s.finishFeedbackMix>0&&luminousPrintEnabled(s)?{...o,alphaPreview:true}:o;
 }
@@ -313,10 +315,13 @@ export class Renderer{
  }
  needsFilaments(s,p){s=this.endpoint(s,p);return !(s.engine==='particles'||s.pLiving>0)&&sampleFrame(s,p).filLength>0;}
  filamentVariant(s){
-  const ellipsoid=!!this.flowPlayback&&!s.loopAmount&&!hasSolidForces(s)&&analyticShape(s)
-   &&filamentCoatings.every(key=>!s[key]&&!s.motions?.[key]?.enabled);
-  if(this.filamentPass&&this.filamentPass.ellipsoid!==ellipsoid){this.filamentPass.dispose();this.filamentPass=null;}
-  return this.filamentPass??=new FilamentPass(this.gl,ellipsoid);
+  const rigid=!hasSolidForces(s)&&!s.motions?.dynAmount?.enabled;
+  const plain=filamentCoatings.every(key=>!s[key]&&!s.motions?.[key]?.enabled);
+  const ellipsoid=!!this.flowPlayback&&!s.loopAmount&&rigid&&analyticShape(s)&&plain;
+  const spatial=spatialDeformationVariant(s);
+  const features=Number(rigid)+2*Number(plain)+4*Number(!s.fractalAmount&&!s.motions?.fractalAmount?.enabled)+8*lightRigProfile(s);
+  if(this.filamentPass&&(this.filamentPass.ellipsoid!==ellipsoid||this.filamentPass.spatialMotion!==spatial||this.filamentPass.features!==features)){this.filamentPass.dispose();this.filamentPass=null;}
+  return this.filamentPass??=new FilamentPass(this.gl,ellipsoid,spatial,features);
  }
  prepareFilaments(s,p){if(!this.needsFilaments(s,p))return true;return this.filamentVariant(sampleFrame(s,p)).prepare(!!(s.filWrap||s.motions?.filWrap?.enabled));}
  filaments(s,p,w,h,o,async=false){
@@ -396,6 +401,10 @@ export class Renderer{
   s=await this.physicalState(s,p*motionPeriod(s)/(Math.PI*2),o,true);if(!s)return false;
   s=this.veilFrame(s,p);o=printPreviewOptions(s,o);if(!await this.prepareFocus(s,p,o,true))return false;
   const plan=this.layerPlan(s,p);
+  const outWidth=w,outHeight=h;
+  const raster=o.stillPreview&&method==='drawAccumulated'&&o.samples>1&&
+   (plan?.grains||s.engine==='particles'||s.pLiving>0||this.needsFilaments(s,p))&&stillRasterSize(w,h,o.samples);
+  if(raster){[w,h]=raster;o={...o,samples:1};}
   let drawsAfterBase=false;
   if(plan){
    if(!await this.prepareLayersAsync(plan,p,o)||o.cancelled?.())return false;
@@ -427,10 +436,12 @@ export class Renderer{
    if(filaments&&!await this.filaments(s,p,w,h,o,true))return false;
    drawsAfterBase=filaments||transition;
   }
-  const focus=this.applyFocus(s,p,w,h,plan,o),filters=this.finish(s,o,p,timeline);
+  const focus=this.applyFocus(s,p,w,h,plan,o);
+  if(raster)resolveStillRaster(this.gl,this.canvas,outWidth,outHeight);
+  const filters=this.finish(s,o,p,timeline);
   // Base passes already wait for their frame. A second fence is necessary
   // only when a later pass modified the canvas.
-  if(drawsAfterBase||focus||filters){this.fence();if(!await this.waitForGpu(o))return false;}
+  if(drawsAfterBase||focus||filters||raster){this.fence();if(!await this.waitForGpu(o))return false;}
   if(o.liveDynamics&&!o.cancelled?.())this.lastPreviewDynamicsFrame=s._dynamics||null;
   o.progress?.(1);return !o.cancelled?.();
  }

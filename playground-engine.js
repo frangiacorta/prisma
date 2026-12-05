@@ -1,12 +1,13 @@
-import {Renderer} from './renderer.js?v=bef24080a737';
-import {activateEditedTint} from './studio-model.js?v=bef24080a737';
-import {FlowDirector} from './playground-flow.js?v=bef24080a737';
-import {passageLens} from './flow-camera.js?v=bef24080a737';
-import {PlaygroundMixer} from './playground-mixer.js?v=bef24080a737';
-import {normalizeCreation} from './creative-model.js?v=bef24080a737';
-import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=bef24080a737';
-import {filterOverlay,mutationBetween} from './playground-performance.js?v=bef24080a737';
-import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=bef24080a737';
+import {Renderer} from './renderer.js?v=c5ec6f21111a';
+import {activateEditedTint} from './studio-model.js?v=c5ec6f21111a';
+import {FlowDirector} from './playground-flow.js?v=c5ec6f21111a';
+import {passageLens} from './flow-camera.js?v=c5ec6f21111a';
+import {PlaygroundMixer} from './playground-mixer.js?v=c5ec6f21111a';
+import {hasMotion,normalizeCreation} from './creative-model.js?v=c5ec6f21111a';
+import {PlaygroundStill} from './playground-still.js?v=c5ec6f21111a';
+import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=c5ec6f21111a';
+import {filterOverlay,mutationBetween} from './playground-performance.js?v=c5ec6f21111a';
+import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=c5ec6f21111a';
 
 export class PlaygroundEngine{
  constructor(canvas,config,notify=()=>{}){
@@ -16,12 +17,14 @@ export class PlaygroundEngine{
   this.lfoTurns={sine:0,triangle:0};
   this.liveLevels={A:{},B:{},output:{}};
   this.listeners=new AbortController();
+  this.still=new PlaygroundStill(this);
+  window.addEventListener('prisma-still-refinement',()=>{for(const id of ['A','B'])this.still.reset(id);},{signal:this.listeners.signal});
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();this.notify('notice','','Ripristino dell’uscita in corso…');},{signal:this.listeners.signal});
   canvas.addEventListener('webglcontextrestored',()=>{
    if(this.closed)return;
    this.mixer=new PlaygroundMixer(canvas);
    for(const [i,id] of ['A','B'].entries()){
-    const d=this.decks[id];if(!d)continue;
+    const d=this.decks[id];if(!d)continue;this.still.reset(id);
     this.mixer.aspects[i]=d.ratio/this.ratio;this.mixer.upload(i,d.canvas);
     if(d.mutation?.fallback){d.mutation.fallback=false;d.mutation.start=Infinity;d.mutation.position=1;}
    }
@@ -54,9 +57,13 @@ export class PlaygroundEngine{
   return filterOverlay(levels,this.heldFx[bus]);
  }
  nextBeat(){return this.clock+(1-this.beats%1)*60/this.config.bpm;}
+ get mixMoving(){
+  const c=this.config;
+  return !!this.job&&!(c.flow.enabled&&(c.flow.paused||c.freeze&&(c.flow.cameraMode==='forward'||c.flowMixStyle?.id==='passage')));
+ }
  async startAudio(file,host){
   const token=this.audioRevision=(this.audioRevision||0)+1;
-  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=bef24080a737');
+  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=c5ec6f21111a');
   if(this.closed||token!==this.audioRevision)return false;
   this.audio??=new OrbAudioInput();
   this.audio.attack=.055;this.audio.release=.2;
@@ -101,7 +108,7 @@ export class PlaygroundEngine{
   }else this.step=-1;
   return values;
  }
- modulatedDeck(id,deck,values){
+ modulatedDeck(id,deck,values,observed){
   let state=deck.state;
   for(const [name,amount] of Object.entries(values)){
    if(!name.startsWith('macro:'))continue;
@@ -123,14 +130,15 @@ export class PlaygroundEngine{
      copy=copy[key];original=original[key];
     }
     this.applyRoute(state,entry,route,v);
+    if(observed)observed[route.path]=readParameter(state,route.path);
    }
   }
   const variation=values['variant.'+id],job=deck.mutation;
   if(job&&variation&&!job.fallback){
    if(state===deck.state)state={...state};
    const t=clamp(job.position+variation);
-   for(const [key,a,b] of job.numbers)state[key]=a+(b-a)*t;
-   if(job.palette){const [a,b]=job.palette;state.palette=a.map((c,i)=>colorMix(c,b[i%b.length],t));}
+   for(const [key,a,b] of job.numbers){state[key]=a+(b-a)*t;if(observed)observed[key]=state[key];}
+   if(job.palette){const [a,b]=job.palette;state.palette=a.map((c,i)=>colorMix(c,b[i%b.length],t));if(observed)observed.palette=state.palette;}
   }
   return state;
  }
@@ -158,7 +166,7 @@ export class PlaygroundEngine{
   d.dirty=true;d.revision++;return true;
  }
  async load(id,definition){
-  if(this.closed)return false;const token=++this.generation[id];this.pending[id]=true;this.notify('loading',id);
+  if(this.closed)return false;this.still.reset(id);const token=++this.generation[id];this.pending[id]=true;this.notify('loading',id);
   const cancelled=()=>this.closed||token!==this.generation[id];let r;
   const options={preview:true,quality:'fast',liveDynamics:true,geometryBudget:this.workload,cancelled};
   try{
@@ -169,14 +177,14 @@ export class PlaygroundEngine{
    if(!await r.prepareAsync(firstView,phase,options)||cancelled())return false;
    const ratio=definition.ratio||this.ratio,h=Math.min(540,Math.round(this.config.resolution*this.scale),Math.floor(960/Math.max(1,ratio))),w=Math.round(h*ratio);
    if(!r.draw(firstView,phase,w,h,options)||!await r.waitForGpu(options)||cancelled())return false;
-   const d={state,phase,ratio,name:definition.name||'Scena',playing:definition.playing!==false,renderer:r,canvas,catalog:parameterCatalog(state),frames:1,dirty:false,submitted:false,lastTime:this.clock,revision:0,drawRevision:0};
+   const d={state,phase,ratio,name:definition.name||'Scena',playing:definition.playing!==false,renderer:r,canvas,catalog:parameterCatalog(state),frames:1,dirty:false,submitted:false,lastTime:this.clock,revision:0,drawRevision:0,lastScene:firstView,lastPhase:phase};
    const index=id==='A'?0:1;
    this.mixer.variantMix[index]=1;this.mixer.aspects[index]=ratio/this.ratio;this.mixer.upload(index,canvas);
    const old=this.decks[id];this.decks[id]=d;this.config.decks[id]={state,name:d.name,phase,ratio:d.ratio,playing:d.playing};old?.renderer.dispose();this.pending[id]=false;this.notify('ready',id);return true;
   }catch(e){if(!cancelled()){this.pending[id]=false;this.notify('error',id,e.message);}return false;}
   finally{if(!cancelled())this.pending[id]=false;if(r&&this.decks[id]?.renderer!==r)r.dispose();}
  }
- refresh(id){const d=this.decks[id];if(!d)return;d.renderer.cancelCooperative();d.dirty=true;d.revision++;this.notify('change',id);}
+ refresh(id){const d=this.decks[id];if(!d)return;this.still.reset(id);d.renderer.cancelCooperative();d.dirty=true;d.revision++;this.notify('change',id);}
  setParameter(id,path,value){const d=this.decks[id];if(!d)return false;const entry=d.catalog.find(x=>x.path===path);if(!writeParameter(d.state,entry,value))return false;if(entry.kind==='color')activateEditedTint(d.state,path);if(path==='pLiving')d.catalog=parameterCatalog(d.state);this.refresh(id);return true;}
  macro(index,value){
   const m=this.config.macros[index];if(!m)return;m.value=clamp(value);
@@ -187,11 +195,12 @@ export class PlaygroundEngine{
   const needed=target>this.config.mix?'B':'A',deck=this.decks[needed];
   if(!deck||this.pending[needed]){this.notify('notice',needed,'Attendi che la scena '+needed+' sia pronta.');return false;}
   const warming=deck.playing&&!this.config.freeze&&(this.clock-(deck.lastDraw??-Infinity)>.15);
+  if(warming)deck.dirty=true;
   this.job={from:this.config.mix,to:target,start:this.config.quantize?this.nextBeat():this.clock,seconds:transitionSeconds(this.config),curve:this.config.curve,ready:warming?{id:needed,after:deck.frames,until:this.clock+2}:null};
   this.notify('transition');return true;
  }
  mix(value){if(value>0&&!this.decks.B||value<1&&!this.decks.A){this.notify('notice','','Attendi che entrambe le scene siano pronte.');return;}this.job=null;this.config.mix=clamp(value);this.notify('mix');}
- toggle(id){const d=this.decks[id];if(d){d.playing=!d.playing;d.lastTime=this.clock;this.config.decks[id].playing=d.playing;this.notify('change',id);}}
+ toggle(id){const d=this.decks[id];if(d){this.still.reset(id);d.playing=!d.playing;d.lastTime=this.clock;this.config.decks[id].playing=d.playing;this.notify('change',id);}}
  snapshot(){
   const saved=this.manual||this.restoring;
   const {flowMixStyle,...config}=this.config;
@@ -202,8 +211,11 @@ export class PlaygroundEngine{
   if(this.closed)return;
   const next=output&&!output.closed?output:window;
   if(next===this.animationWindow)return;
+  if(this.outputClosed)this.animationWindow.removeEventListener('pagehide',this.outputClosed);
   this.animationWindow.cancelAnimationFrame(this.raf);
   this.animationWindow=next;
+  this.outputClosed=next===window?null:()=>this.useOutputWindow(null);
+  if(this.outputClosed)next.addEventListener('pagehide',this.outputClosed,{once:true,signal:this.listeners.signal});
   this.raf=next.requestAnimationFrame(this.frame);
  }
  tick(time){
@@ -222,6 +234,7 @@ export class PlaygroundEngine{
   if(this.job&&!this.job.ready){this.config.mix=transitionValue(this.job,this.clock);if(this.clock>=this.job.start+this.job.seconds){this.config.mix=this.job.to;this.job=null;this.notify('transition-end');}}
   this.audioLevels=this.audio?.read(deltaTime)||null;
   const mods=this.modulations(deltaTime),mix=clamp(this.config.mix+(mods.mix||0)),master=clamp(this.config.master+(mods.master||0));
+  const outputFx=this.overlays('output',mods);
   const onAir=id=>!!this.job||(id==='A'?mix<.999:mix>.001);
   let completed=0;
   try{
@@ -260,32 +273,55 @@ export class PlaygroundEngine{
      else this.mutationPosition(id,t,false);
      if(x>=1){job.start=Infinity;job.fallback=false;this.mixer.variantMix[index]=1;}
     }
-    const modulated=this.modulatedDeck(id,d,mods);
+    const observed={},modulated=this.modulatedDeck(id,d,mods,observed);
     const delta=this.clock-d.lastTime;d.lastTime=this.clock;
     const visible=onAir(id);
-    if(d.playing&&!this.config.freeze&&(!this.config.flow.enabled||visible)){
-     d.phase+=Math.min(delta,modulated.dynAmount>0?.1:.25)*(modulated.speed??1)/Math.max(.001,modulated.duration||12)*Math.PI*2;d.dirty=true;
+    const overlay=this.overlays(id,mods);
+    const inputSignature=JSON.stringify(Object.assign(observed,overlay));
+    const inputChanged=inputSignature!==(d.inputSignature||'{}');
+    if(inputChanged){
+     // Continuously changing live input already guarantees a new image.
+     // Inspect the underlying tracks once, after the control settles.
+     d.timeVarying=true;d.motionRevision=-1;
+    }else if(d.motionRevision!==d.revision){
+     d.timeVarying=hasMotion({...modulated,...overlay});d.motionRevision=d.revision;
     }
-    if(r.completionSync)continue;
-    const isModulated=modulated!==d.state||Object.keys(mods).some(key=>key.startsWith('fx.'+id+'.'));
-    if(isModulated||d.wasModulated)d.dirty=true;d.wasModulated=isModulated;
-    if(!visible&&d.revision===d.drawRevision)continue;
+    d.inputSignature=inputSignature;
+    if(inputChanged)d.dirty=true;
+    const hasFeedback=!!r.feedbackFinishing?.previous||(
+     (overlay.finishFeedback||d.state.finishEnabled!==false&&!d.state.finishCompare&&d.state.finishFeedback)&&
+     (overlay.finishFeedbackMix??d.state.finishFeedbackMix)>0);
+    const advances=d.playing&&!this.config.freeze&&(!this.config.flow.enabled||visible);
+    if(advances){
+     d.phase+=Math.min(delta,modulated.dynAmount>0?.1:.25)*(modulated.speed??1)/Math.max(.001,modulated.duration||12)*Math.PI*2;
+     if(d.timeVarying||hasFeedback)d.dirty=true;
+    }
     const cameraDepth=this.flow.cameraDepth(d);
-    if(cameraDepth!==d.drawCameraDepth)d.dirty=true;
     const h=Math.min(Math.max(144,Math.round(this.config.resolution*this.scale)),Math.floor(2048/Math.max(1,d.ratio))),w=Math.round(h*d.ratio);
+    const activeMutation=job?.waiting?.length||job?.fallback||Number.isFinite(job?.start);
+    const inOutput=id==='A'?mix<.999:mix>.001;
+    const still=inOutput&&!this.pending[id]&&!this.mixMoving&&!this.config.blackout&&!outputFx.finishFeedback&&!activeMutation&&
+      !hasFeedback&&!(advances&&d.timeVarying)&&cameraDepth===d.drawCameraDepth&&
+      !r.completionSync&&!d.dirty&&!d.submitted&&d.canvas.width===w&&d.canvas.height===h;
+    this.still.observe(id,still,w,h);
+    if(r.completionSync)continue;
+    if(!visible&&d.revision===d.drawRevision)continue;
+    if(cameraDepth!==d.drawCameraDepth)d.dirty=true;
     if(!d.dirty&&d.canvas.width===w&&d.canvas.height===h)continue;
     const opts={preview:true,quality:'fast',liveDynamics:true,frameInterval:Math.min(deltaTime,.067),geometryBudget:this.workload};
-    const renderState={...modulated,...this.overlays(id,mods)};
+    const renderState={...modulated,...overlay};
     if(cameraDepth!=null){
      renderState.flowCameraDepth=cameraDepth;
      renderState.flowCameraOrigin=this.flow.camera.routes.get(d)?.manualOrigin;
     }
     if(!r.prepare(renderState,d.phase,opts))continue;
-    if(r.draw(renderState,d.phase,w,h,opts)){d.lastDraw=this.clock;d.submitted=true;d.dirty=false;d.drawRevision=d.revision;d.drawCameraDepth=cameraDepth;}
+    if(r.draw(renderState,d.phase,w,h,opts)){d.lastScene=renderState;d.lastPhase=d.phase;d.lastDraw=this.clock;d.submitted=true;d.dirty=false;d.drawRevision=d.revision;d.drawCameraDepth=cameraDepth;}
    }
-   const h=Math.round(this.config.resolution*this.scale);
+   this.still.start();
+   const completeMix=(mix>=.999||this.decks.A?.stillStage>0)&&(mix<=.001||this.decks.B?.stillStage>0);
+   const h=completeMix?Math.min(this.config.resolution,Math.floor(4096/this.ratio),Math.floor(Math.sqrt(8388608/this.ratio))):Math.round(this.config.resolution*this.scale);
    this.outputMix=mix;
-   this.mixer.draw({...this.config,mix,master,blackout:this.config.blackout||this.config.strobe&&this.clock%.5>=.25,impact:Math.max(0,(this.impactUntil-this.clock||0)*3)*.29,flash:Math.max(0,(this.flashUntil-this.clock||0)*3)*.65},Math.round(h*this.ratio),h,this.overlays('output',mods),this.clock,dt);this.stats.frames++;
+   this.mixer.draw({...this.config,mix,master,blackout:this.config.blackout||this.config.strobe&&this.clock%.5>=.25,impact:Math.max(0,(this.impactUntil-this.clock||0)*3)*.29,flash:Math.max(0,(this.flashUntil-this.clock||0)*3)*.65},Math.round(h*this.ratio),h,outputFx,this.clock,dt);this.stats.frames++;
    this.stats.ms=this.stats.ms*.95+(performance.now()-start)*.05;this.stats.fps=this.stats.fps*.95+(dt>0?Math.min(240,1/dt):60)*.05;
    if(time-this.lastAdapt>1800){
     const times=Object.entries(this.decks).filter(([id,d])=>d&&onAir(id)&&this.clock-(d.lastDraw||0)<2).map(([,d])=>d.renderer.gpuMilliseconds||0),cost=Math.max(this.stats.ms,times.reduce((a,b)=>a+b,0));
@@ -299,5 +335,5 @@ export class PlaygroundEngine{
    if(this.lastRenderError!==message){this.lastRenderError=message;this.notify('error','',message);}
   }
  }
- dispose(){this.closed=true;this.stopAudio();this.listeners.abort();this.animationWindow.cancelAnimationFrame(this.raf);for(const id of ['A','B']){this.generation[id]++;this.decks[id]?.renderer.dispose();}this.mixer.dispose();}
+ dispose(){this.closed=true;this.still.release();this.stopAudio();this.listeners.abort();this.animationWindow.cancelAnimationFrame(this.raf);for(const id of ['A','B']){this.generation[id]++;this.decks[id]?.renderer.dispose();}this.mixer.dispose();}
 }

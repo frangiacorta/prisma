@@ -1,17 +1,17 @@
-import {DEFORM_HELP} from './deformation-stack.js?v=bef24080a737';
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=bef24080a737';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=bef24080a737';
-import {AUDIO_HELP} from './audio-model.js?v=bef24080a737';
-import {EXTRA_HELP} from './control-help-extra.js?v=bef24080a737';
-import {FRACTAL_HELP} from './fractal-form.js?v=bef24080a737';
-import {CELLULAR_HELP} from './cellular-form.js?v=bef24080a737';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=bef24080a737';
-import {livingWeights} from './living-composition.js?v=bef24080a737';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=bef24080a737';
-import {trailLightCompensation} from './particle-model.js?v=bef24080a737';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=bef24080a737';
-import {META} from './model.js?v=bef24080a737';
-import {selectionSupport} from './control-help-context.js?v=bef24080a737';
+import {DEFORM_HELP} from './deformation-stack.js?v=c5ec6f21111a';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=c5ec6f21111a';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=c5ec6f21111a';
+import {AUDIO_HELP} from './audio-model.js?v=c5ec6f21111a';
+import {EXTRA_HELP} from './control-help-extra.js?v=c5ec6f21111a';
+import {FRACTAL_HELP} from './fractal-form.js?v=c5ec6f21111a';
+import {CELLULAR_HELP} from './cellular-form.js?v=c5ec6f21111a';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=c5ec6f21111a';
+import {livingWeights} from './living-composition.js?v=c5ec6f21111a';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=c5ec6f21111a';
+import {trailLightCompensation} from './particle-model.js?v=c5ec6f21111a';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=c5ec6f21111a';
+import {META} from './model.js?v=c5ec6f21111a';
+import {selectionSupport} from './control-help-context.js?v=c5ec6f21111a';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  ...DEFORM_HELP,
@@ -20,14 +20,16 @@ const HELP={
  fieldY:'Sposta la maschera lungo l’asse Y della forma. Un valore positivo alza il centro sul disegno del piano XY.',
  fieldZ:'Sposta la maschera in profondità, lungo l’asse Z della forma. Il disegno mostra la sezione che attraversa Z = 0.',
  fieldRadius:'Nella sfera misura il raggio. Nel gradiente misura metà della distanza di transizione. Nel rumore regola la dimensione delle celle.',
- fieldSoftness:'Nella sfera sfuma il bordo verso il centro. Nel gradiente ammorbidisce il passaggio fra le due zone. Nel rumore regola il contrasto fra le celle.',
- fieldAngle:'Ruota il gradiente o il reticolo del rumore nel piano XY. A 0° l’asse del gradiente punta verso X positivo.',
- fieldTilt:'Inclina l’asse del gradiente o del reticolo rispetto al piano XY. A +90° il gradiente cresce lungo Z.',
+ fieldSoftness:'Nella sfera sfuma il bordo verso il centro. Nel gradiente allarga il passaggio fra le due zone. Nel rumore regola il contrasto fra le celle. A zero il bordo del colore è netto. Spinta e torsione conservano un breve raccordo per evitare pieghe sovrapposte.',
+ fieldAngle:'Orienta l’asse di spinta e torsione nel piano XY. A 0° punta verso +X e a 90° verso +Y. Nei profili Gradiente e Rumore 3D ruota anche la maschera.',
+ fieldTilt:'Inclina l’asse del campo rispetto al piano XY. A +90° la spinta punta verso +Z e la torsione gira attorno a Z. A −90° il verso si inverte.',
  fieldSeed:'Sceglie una diversa disposizione delle celle di rumore. Lo stesso numero riproduce la stessa mappa.',
  fieldGrainSize:'Varia il diametro dei granelli nelle zone chiare. Alla massima influenza, −100% li riduce a zero e +100% quadruplica il diametro di base.',
  fieldFiberLength:'Il campo si misura alla radice di ogni filamento su una superficie, un granello o uno stelo. Nelle zone di massima influenza −100% lo accorcia fino alla radice e +100% ne quadruplica la lunghezza. La trama della pelle e le connessioni fra nodi seguono i propri punti di aggancio.',
  fieldDensity:'Varia la densità del fumo nelle zone chiare. Alla massima influenza, −100% svuota il volume e +100% ne quadruplica la densità locale.',
  fieldTint:'Miscela il colore locale con un estremo della palette. I valori negativi avvicinano al primo colore e i positivi all’ultimo. Il bianco della maschera indica l’influenza massima.',
+ fieldShift:'Sposta la materia lungo l’asse del campo. Il valore esprime una frazione del raggio: a +50% la spinta richiesta è metà del raggio, a −50% ha verso opposto. La sfumatura raccorda il movimento con il resto della forma. Anima il valore o il centro per far viaggiare la spinta.',
+ fieldTwist:'Avvita la materia attorno all’asse che attraversa il centro del campo. Il segno inverte il verso. Il valore in gradi imposta la torsione richiesta nella zona più influenzata. Sposta il centro verso un bordo per vedere la torsione anche su una forma simmetrica.',
  ...BOTANICAL_HELP,
  flowWarpAmount:'Piega la geometria nello spazio della scena. Lo zero mantiene la posa originale. Il segno inverte il verso della deformazione.',
  flowWarpScale:'Aumenta il valore per allargare le pieghe. Scendendo sotto 1× si raccolgono in zone più strette.',

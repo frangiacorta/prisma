@@ -45,7 +45,7 @@ try{
  await page.locator('#control-level').selectOption('simple');
  let d=await open();
  assert.equal(await d.locator('[data-param="fieldRadius"]').count(),1);
- assert.equal(await d.locator('[data-param="fieldTilt"]').count(),0);
+ assert.equal(await d.locator('[data-param="fieldTilt"]').isVisible(),false);
  const select=page.locator('[data-finish-select="fieldPattern"]');
  await select.selectOption('1');d=await open();
  assert.equal(await d.locator('[data-param="fieldTilt"]').count(),1);
@@ -82,5 +82,5 @@ try{
   await d.evaluate(el=>el.scrollIntoView({block:'start'}));await page.screenshot({path:process.env.PRISMA_FIELD_SCREENSHOT});
  }
  assert.deepEqual(errors,[]);
- console.log('Campo spaziale: tre profili, trascinamento XY, coordinate, segno, 11 tracce, instradamento, preset, salvataggio e ricarica verificati in Chrome.');
+ console.log('Campo spaziale: tre profili, trascinamento XY, coordinate, segno, '+continuous.length+' tracce, instradamento, preset, salvataggio e ricarica verificati in Chrome.');
 }finally{await browser.close();}

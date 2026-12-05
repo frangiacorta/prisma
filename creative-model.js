@@ -1,26 +1,26 @@
-import {proceduralWarpMoves} from './warp-map.js?v=bef24080a737';
-import {flowWarpMoves} from './flow-warp-model.js?v=bef24080a737';
-import {surfaceWebStrength} from './surface-web-model.js?v=bef24080a737';
-import {botanicalActive,BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=bef24080a737';
-import {migrateFiberMaterial} from './fiber-material.js?v=bef24080a737';
-import {normalizeFinishPalette} from './finish-palette.js?v=bef24080a737';
-import {normalizePlayground} from './playground-model.js?v=bef24080a737';
-import {applyParameterRoutes,normalizeRoutes} from './parameter-routing.js?v=bef24080a737';
-import {imageGraphAnimates,normalizeImageGraph} from './image-graph.js?v=bef24080a737';
-import {cloudBody,hasGrainLayer,normalizeBodyLayers} from './body-layers.js?v=bef24080a737';
-import {integrateStructure,STRUCTURE_META} from './structure-model.js?v=bef24080a737';
-import {FRACTAL_META} from './fractal-form.js?v=bef24080a737';
-import {CELLULAR_META,restoreNacre} from './cellular-form.js?v=bef24080a737';
-import {normalizeFinishRegions,normalizeFinishOrder,normalizeBrushStrokes} from './finishing.js?v=bef24080a737';
-import {normalizeAudioClip} from './audio-recording.js?v=bef24080a737';
-import {normalizeBodyTracking} from './body-tracking-model.js?v=bef24080a737';
-import {hasMotionPoints,motionParameterRange,normalizeMotionPoints} from './motion-keyframes.js?v=bef24080a737';
-import {normalizeAudio} from './audio-model.js?v=bef24080a737';
-import {PARTICLE_META,PARTICLE_VERSION,varyParticles,migrateGrainSizes} from './particle-model.js?v=bef24080a737';
-import {normalizeForcePaths} from './particle-paths.js?v=bef24080a737';
-import {normalizeForcePoints} from './particle-forces.js?v=bef24080a737';
-import {preset,MOODS,META,GROUPS,random,randomize} from './model.js?v=bef24080a737';
-import {newLight,cleanLightName,MATERIAL_STYLES,MODERN_BASE,EXTRA_BASE,SHAPE_TRACKS,LIGHT_RIGS,TEXTURE_STYLES,ORGANIC_DETAIL_DEFAULTS,TRACK_META,syncMaterialControl} from './studio-model.js?v=bef24080a737';
+import {proceduralWarpMoves} from './warp-map.js?v=c5ec6f21111a';
+import {flowWarpMoves} from './flow-warp-model.js?v=c5ec6f21111a';
+import {surfaceWebStrength} from './surface-web-model.js?v=c5ec6f21111a';
+import {botanicalActive,BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=c5ec6f21111a';
+import {migrateFiberMaterial} from './fiber-material.js?v=c5ec6f21111a';
+import {normalizeFinishPalette} from './finish-palette.js?v=c5ec6f21111a';
+import {normalizePlayground} from './playground-model.js?v=c5ec6f21111a';
+import {applyParameterRoutes,normalizeRoutes} from './parameter-routing.js?v=c5ec6f21111a';
+import {imageGraphAnimates,normalizeImageGraph} from './image-graph.js?v=c5ec6f21111a';
+import {cloudBody,hasGrainLayer,normalizeBodyLayers} from './body-layers.js?v=c5ec6f21111a';
+import {integrateStructure,STRUCTURE_META} from './structure-model.js?v=c5ec6f21111a';
+import {FRACTAL_META} from './fractal-form.js?v=c5ec6f21111a';
+import {CELLULAR_META,restoreNacre} from './cellular-form.js?v=c5ec6f21111a';
+import {normalizeFinishRegions,normalizeFinishOrder,normalizeBrushStrokes} from './finishing.js?v=c5ec6f21111a';
+import {normalizeAudioClip} from './audio-recording.js?v=c5ec6f21111a';
+import {normalizeBodyTracking} from './body-tracking-model.js?v=c5ec6f21111a';
+import {hasMotionPoints,motionParameterRange,normalizeMotionPoints} from './motion-keyframes.js?v=c5ec6f21111a';
+import {normalizeAudio} from './audio-model.js?v=c5ec6f21111a';
+import {PARTICLE_META,PARTICLE_VERSION,varyParticles,migrateGrainSizes} from './particle-model.js?v=c5ec6f21111a';
+import {normalizeForcePaths} from './particle-paths.js?v=c5ec6f21111a';
+import {normalizeForcePoints} from './particle-forces.js?v=c5ec6f21111a';
+import {preset,MOODS,META,GROUPS,random,randomize} from './model.js?v=c5ec6f21111a';
+import {newLight,cleanLightName,MATERIAL_STYLES,MODERN_BASE,EXTRA_BASE,SHAPE_TRACKS,LIGHT_RIGS,TEXTURE_STYLES,ORGANIC_DETAIL_DEFAULTS,TRACK_META,syncMaterialControl} from './studio-model.js?v=c5ec6f21111a';
 
 export function setFullness(s,value){s.fullness=value;syncMaterialControl(s,'fullness');}
 export function upgrade(s){if((s.renderVersion||1)<2){Object.assign(s,MODERN_BASE,{fullness:1-(s.hollow||0)*(1-(s.wallThickness??.08))});}return s;}
@@ -64,9 +64,16 @@ export function motionPreset(s,key){
 function nativeMotion(s){return flowWarpMoves(s)||(botanicalActive(s)&&s.filWind>0)||(s.veilAmount>0&&(s.pVeilFlow>0||s.pVeilBreath>0||s.pVeilRipple>0))||(s.grainMotion!==false&&s.structWeaveFlex>0&&surfaceWebStrength(s)>0)||s.dynAmount>0||(s.grainMotion!==false&&(hasGrainLayer(s)&&s.grainDispersal>0||cloudBody(s)||s.pLiving>0))||(s.filLength>0&&s.filPulse>0)||(s.finishEnabled!==false&&s.finishScan&&s.finishScanMix>0&&s.finishScanAnimate&&s.finishScanCycles!==0)||(s.growthAmount>0&&s.growthFlow>0)||(s.finishEnabled!==false&&((proceduralWarpMoves(s))||(s.finishGlass&&s.finishGlassMix>0&&s.finishGlassMotion>0)))||(s.finishEnabled!==false&&s.finishGlitch&&s.finishGlitchAnimate&&s.finishGlitchMix>0&&s.finishGlitchCoverage>0&&(s.finishGlitchAmount>0||s.finishGlitchSplit>0))||(s.finishEnabled!==false&&s.finishGlyph&&s.finishGlyphMix>0&&s.finishGlyphVariation>0)|| Object.values(s.motions||{}).some(t=>t.enabled)||s.lights.some(l=>l.orbit?.enabled||l.pulse?.enabled)||!!s.environmentRotate||(s.filmFlow||0)>0||(s.filmSwirl||0)>0;}
 export function hasMotion(s){
  if(s.finishEnabled!==false&&imageGraphAnimates(s.imageGraph))return true;
- if(nativeMotion(s))return true;
+ if(nativeMotion(s)||movingVolume(s))return true;
  const routed=applyParameterRoutes(s);
- return routed!==s&&nativeMotion(routed);
+ return routed!==s&&(nativeMotion(routed)||movingVolume(routed));
+}
+function movingVolume(s){
+ if(!(s.pVolumeContinuity>0)||(s.pVolumeDensity??1)===0||s.pLiving===4&&!s.pVolumeSource)return false;
+ // Smoke advection uses scene time, independently of the grain transport.
+ if(s.pVolumeSmoke>0)return true;
+ return s.grainMotion!==false&&((s.pTravel??PARTICLE_DEFAULTS.pTravel)>0||
+  Math.abs(s.pVortex??PARTICLE_DEFAULTS.pVortex)>0||s.pVolumeFilaments*(s.pSignal??PARTICLE_DEFAULTS.pSignal)>0);
 }
 function hue(hex,angle){let [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255),max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=d?(max===r?(g-b)/d:max===g?(b-r)/d+2:(r-g)/d+4)/6:0;h=(h+angle/360+1)%1;const sat=max?d/max:0,x=h*6,j=Math.floor(x),f=x-j,p=max*(1-sat),q=max*(1-f*sat),t=max*(1-(1-f)*sat);const c=[[max,t,p],[q,max,p],[p,max,t],[p,q,max],[t,p,max],[max,p,q]][j%6];return '#'+c.map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');}
 const clamp=(key,value)=>META[key]?Math.max(META[key][1],Math.min(META[key][2],value)):value;

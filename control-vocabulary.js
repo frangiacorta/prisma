@@ -1,4 +1,4 @@
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=bef24080a737';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=c5ec6f21111a';
 
 // Public wording and search aliases share one source. State/preset keys stay stable.
 export const FIBER_TARGETS={all:'Tutta la superficie',nodes:'Solo noduli'};
@@ -115,7 +115,7 @@ export const ESSENTIALS={
   botanical:basicBotanical,
   veils:['veilAmount','pVeilStyle','pVeilLayers'],
   base:['volume','deform'],
-  spatialField:['fieldX','fieldY','fieldZ','fieldRadius','fieldSoftness','fieldAngle','fieldTilt','fieldGrainSize','fieldFiberLength','fieldDensity','fieldTint'],
+  spatialField:['fieldX','fieldY','fieldZ','fieldRadius','fieldSoftness','fieldAngle','fieldTilt','fieldShift','fieldTwist','fieldGrainSize','fieldFiberLength','fieldDensity','fieldTint'],
   profile:['twist','hole','cut'],
   shell:['structShell','structThickness'],
   fibre:['structWeaveCradle','structWeaveNodes','structWeaveMembrane','structWeaveCupSize','structFibres','structWeft'],

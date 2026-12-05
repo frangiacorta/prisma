@@ -1,21 +1,21 @@
-import {organizeWorkspace} from './workspace-layout.js?v=bef24080a737';
-import {mountPresetLibrary} from './preset-library.js?v=bef24080a737';
-import {newCreation,material} from './creative-model.js?v=bef24080a737';
-import {addHelp} from './inspector-ui.js?v=bef24080a737';
-import {META} from './model.js?v=bef24080a737';
-import {EXTRA_BASE,newLight} from './studio-model.js?v=bef24080a737';
-import {bindDesktopMenu} from './desktop-menu.js?v=bef24080a737';
-import {automationEditor} from './automation-editor.js?v=bef24080a737';
-import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=bef24080a737';
-import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=bef24080a737';
-import {pathValue} from './panels.js?v=bef24080a737';
-import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=bef24080a737';
-import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=bef24080a737';
-import {createParameterShelf} from './inspector-shelf.js?v=bef24080a737';
-import {installParameterActions} from './inspector-actions.js?v=bef24080a737';
-import {mountParameterRoutes,canRouteParameter} from './parameter-route-editor.js?v=bef24080a737';
-import {mountImageGraphEditor} from './image-graph-editor.js?v=bef24080a737';
-import {mountSpatialSlice} from './spatial-field-panel.js?v=bef24080a737';
+import {organizeWorkspace} from './workspace-layout.js?v=c5ec6f21111a';
+import {mountPresetLibrary} from './preset-library.js?v=c5ec6f21111a';
+import {newCreation,material} from './creative-model.js?v=c5ec6f21111a';
+import {addHelp} from './inspector-ui.js?v=c5ec6f21111a';
+import {META} from './model.js?v=c5ec6f21111a';
+import {EXTRA_BASE,newLight} from './studio-model.js?v=c5ec6f21111a';
+import {bindDesktopMenu} from './desktop-menu.js?v=c5ec6f21111a';
+import {automationEditor} from './automation-editor.js?v=c5ec6f21111a';
+import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=c5ec6f21111a';
+import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=c5ec6f21111a';
+import {pathValue} from './panels.js?v=c5ec6f21111a';
+import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=c5ec6f21111a';
+import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=c5ec6f21111a';
+import {createParameterShelf} from './inspector-shelf.js?v=c5ec6f21111a';
+import {installParameterActions} from './inspector-actions.js?v=c5ec6f21111a';
+import {mountParameterRoutes,canRouteParameter} from './parameter-route-editor.js?v=c5ec6f21111a';
+import {mountImageGraphEditor} from './image-graph-editor.js?v=c5ec6f21111a';
+import {mountSpatialSlice} from './spatial-field-panel.js?v=c5ec6f21111a';
 const get=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 const put=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
 export function mountWorkflowTools(api){
@@ -26,7 +26,7 @@ export function mountWorkflowTools(api){
  const shelf=createParameterShelf({root,getState,getTab:api.getTab,showTab,openTrack:(path,label)=>openEditor({path,label}),revealControl,get,put,getRange:api.controlMeta,
   setValue:(key,value)=>{remember(undefined,'Modifica parametro fissato');if(key.includes('.'))api.setNested(key,value);else api.setValue(key,value);renderControls();},
   edit:(change,label)=>{remember(undefined,label);change(getState());api.syncMasterStates();mark();renderControls();}});
- let routeEditor,graphEditor;
+ let routeEditor,graphEditor,spatialPlayhead;
  const graphView={open:false,id:'scene',op:'blur',mod:null};
  const parameterActions=installParameterActions({root,getTab:api.getTab,getState,shelf,remember,mark,
   routeAvailable:key=>canRouteParameter(getState(),key),
@@ -202,7 +202,7 @@ export function mountWorkflowTools(api){
  document.getElementById('random-settings').addEventListener('click',()=>{const box=document.getElementById('parameter-locks')||document.createElement('details');box.id='parameter-locks';box.innerHTML='<summary>Valori da conservare</summary>';const seen=new Set();for(const [tab] of WORK_TABS.filter(([t])=>t!=='library')){const d=document.createElement('div');d.innerHTML=composePanel(tab,api.rawPanelMarkup,getState());for(const input of d.querySelectorAll('[data-param]')){const key=input.dataset.param;if(seen.has(key))continue;seen.add(key);const label=document.createElement('label');label.className='check';const check=document.createElement('input');check.type='checkbox';check.checked=(getState().controlLocks||[]).includes(key);label.append(check,input.closest('.param').querySelector('label').textContent);check.onchange=()=>{remember(undefined,'Blocco parametro');const keys=new Set(getState().controlLocks||[]);check.checked?keys.add(key):keys.delete(key);getState().controlLocks=[...keys];mark(false);};box.append(label);}}document.querySelector('#random-dialog .dialog-body').append(box);});
  document.addEventListener('pointerdown',e=>{const target=e.target.closest('.param,.check,.field,button');if(target)lastAction=(target.querySelector('label')?.textContent||target.getAttribute('aria-label')||target.textContent||'Modifica').replace(/\s+/g,' ').trim().slice(0,90);},true);
  function decorate(panel){
-  if(api.getTab()==='shape')mountSpatialSlice(panel,api);
+  spatialPlayhead=api.getTab()==='shape'?mountSpatialSlice(panel,api):null;
   routeEditor=mountParameterRoutes(panel.querySelector('#parameter-routes'),api);
   if(api.getTab()==='photo')graphEditor=mountImageGraphEditor(panel,api,graphView);
   const seed=document.querySelector('.seed');
@@ -223,5 +223,5 @@ export function mountWorkflowTools(api){
  }
  function beforeRender(){graphEditor?.dispose();graphEditor=null;root.refreshParameterShelf=null;sectionHome.append(...sectionButtons);if(popup){curveEditor?.dispose();curveEditor=null;if(popup.tagName==='DIALOG'&&!popup.open)popupRequest=null;popup.remove();popup=null;}thumbnailObserver?.disconnect();thumbnailObserver=null;if(presets.isConnected)presetHome.append(presets);}
  function afterRender(){if(popupRequest)openEditor(popupRequest);}
- return {beforeRender,afterRender,removeTrack,get editingTrack(){return popupRequest?.path;},openTrack:(path,label,pointAt)=>openEditor({path,label,...(Number.isFinite(pointAt)?{pointAt,pointView:'curve',focusPoint:true}:{})}),syncPlayhead:()=>{curveEditor?.playhead();graphEditor?.playhead();},revealControl,closeEditor,get level(){return level;},get lastAction(){return lastAction;},get lockedKeys(){return getState().controlLocks||[];},decorate,dirty:()=>{status.textContent='Salvataggio…';},saved:()=>{status.textContent='Sessione salvata in questo browser';},saveFailed:()=>{status.textContent='Salvataggio locale non riuscito · esporta un preset';},refreshStatus:()=>{status.textContent='Sessione locale · preset salvati in I miei preset';}};
+ return {beforeRender,afterRender,removeTrack,get editingTrack(){return popupRequest?.path;},openTrack:(path,label,pointAt)=>openEditor({path,label,...(Number.isFinite(pointAt)?{pointAt,pointView:'curve',focusPoint:true}:{})}),syncPlayhead:()=>{curveEditor?.playhead();graphEditor?.playhead();spatialPlayhead?.();},revealControl,closeEditor,get level(){return level;},get lastAction(){return lastAction;},get lockedKeys(){return getState().controlLocks||[];},decorate,dirty:()=>{status.textContent='Salvataggio…';},saved:()=>{status.textContent='Sessione salvata in questo browser';},saveFailed:()=>{status.textContent='Salvataggio locale non riuscito · esporta un preset';},refreshStatus:()=>{status.textContent='Sessione locale · preset salvati in I miei preset';}};
 }

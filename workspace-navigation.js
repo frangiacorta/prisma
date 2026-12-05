@@ -1,4 +1,4 @@
-import {icon} from './studio-icons.js?v=bef24080a737';
+import {icon} from './studio-icons.js?v=c5ec6f21111a';
 // Index the sections that are actually editable in this scene and detail level.
 const normalized=text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('it');
 const sectionSelector='details[data-disclosure-key]';

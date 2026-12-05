@@ -55,7 +55,7 @@ try{
   const download=await pending;await download.saveAs(file);
   files.push(file);await studio.locator('#export-close').click();
   const html=await readFile(file,'utf8');
-  for(const entry of ['renderer.js','image-graph.js','image-graph-gpu.js','deformation-stack.js','parameter-routing.js','spatial-field.js'])assert.ok(html.includes(entry),entry);
+  for(const entry of ['renderer.js','image-graph.js','image-graph-gpu.js','deformation-stack.js','parameter-routing.js','spatial-field.js','spatial-deformation.js','still-antialias.js'])assert.ok(html.includes(entry),entry);
   const wall=await offline.newPage();wall.on('pageerror',err=>errors.push(err.message));
   const opened=performance.now();
   await wall.goto(pathToFileURL(file).href);

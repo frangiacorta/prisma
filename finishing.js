@@ -1,5 +1,5 @@
-import {shadowLight} from './particle-shadow.js?v=bef24080a737';
-import {PALETTE_DEFAULTS,PALETTE_META} from './finish-palette.js?v=bef24080a737';
+import {shadowLight} from './particle-shadow.js?v=c5ec6f21111a';
+import {PALETTE_DEFAULTS,PALETTE_META} from './finish-palette.js?v=c5ec6f21111a';
 // One final image pass, after the complete frame (including tiled/accumulated exports).
 export const FINISH_DEFAULTS={finishEnabled:true,finishTone:true,finishRgb:false,finishMosaic:false,finishCompare:false,finishRgbR:8,finishRgbG:0,finishRgbB:-8,finishRgbAngle:0,finishRgbMix:1,finishCellX:12,finishCellY:12,finishMosaicMix:1};
 export const FINISH_META={finishRgbR:['Spostamento rosso',-60,60,.1],finishRgbG:['Spostamento verde',-60,60,.1],finishRgbB:['Spostamento blu',-60,60,.1],finishRgbAngle:['Direzione RGB',-180,180,1],finishRgbMix:['Intensità RGB',0,1,.01],finishCellX:['Larghezza celle',1,160,1],finishCellY:['Altezza celle',1,160,1],finishMosaicMix:['Intensità mosaico',0,1,.01]};
@@ -90,7 +90,7 @@ FINISH_META.finishFeather=['Sfumatura bordo',0,20,.1];
 export function normalizeFinishRegions(raw){return (Array.isArray(raw)?raw:[]).filter(r=>r&&['x','y','w','h'].every(k=>Number.isFinite(r[k]))).slice(0,MAX_FINISH_REGIONS).map((r,i)=>{const x=Math.max(0,Math.min(99,r.x)),y=Math.max(0,Math.min(99,r.y));return {id:i+1,x,y,w:Math.max(1,Math.min(100-x,r.w)),h:Math.max(1,Math.min(100-y,r.h))};});}
 export const TONE_NEUTRAL={exposure:0,brightness:0,contrast:1,saturation:1,temperature:0,photoTint:0,gamma:1,gammaLuma:false,blacks:0,highlights:0};
 export const PHOTO_NEUTRAL={...TONE_NEUTRAL,vignette:0,lensDistortion:0,grain:0,grainSize:1};
-export function finishingOff(s,o={}){return s.finishEnabled===false||(o.preview&&s.finishCompare===true);}
+export function finishingOff(s,o={}){return s.finishEnabled===false||((o.preview||o.stillPreview)&&s.finishCompare===true);}
 export function finishingSource(s,o={}){return s.finishTone===false?{...s,...TONE_NEUTRAL}:s;}
 
 const FINISH_VERTEX=`#version 300 es

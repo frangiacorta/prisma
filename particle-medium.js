@@ -1,16 +1,17 @@
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=bef24080a737';
-import {prismaPaletteGLSL} from './particle-shading.js?v=bef24080a737';
-import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=bef24080a737';
-import {hasMotionPoints} from './motion-keyframes.js?v=bef24080a737';
-import {grainDensityFieldGLSL} from './particle-surface.js?v=bef24080a737';
-import {cloudBody} from './body-layers.js?v=bef24080a737';
-import {LIGHT_RANGE_GLSL} from './surface-light.js?v=bef24080a737';
-import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=bef24080a737';
-import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=bef24080a737';
-import {volumeRollGLSL} from './volume-roll.js?v=bef24080a737';
-import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=bef24080a737';
-import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=bef24080a737';
-import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=bef24080a737';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=c5ec6f21111a';
+import {prismaPaletteGLSL} from './particle-shading.js?v=c5ec6f21111a';
+import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=c5ec6f21111a';
+import {hasMotionPoints} from './motion-keyframes.js?v=c5ec6f21111a';
+import {grainDensityFieldGLSL} from './particle-surface.js?v=c5ec6f21111a';
+import {cloudBody} from './body-layers.js?v=c5ec6f21111a';
+import {LIGHT_RANGE_GLSL} from './surface-light.js?v=c5ec6f21111a';
+import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=c5ec6f21111a';
+import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=c5ec6f21111a';
+import {volumeRollGLSL} from './volume-roll.js?v=c5ec6f21111a';
+import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=c5ec6f21111a';
+import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=c5ec6f21111a';
+import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=c5ec6f21111a';
+import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=c5ec6f21111a';
 
 const header=`#version 300 es
 precision highp float;
@@ -191,13 +192,18 @@ void main(){
  // Porosity exposes the folded banks. Grain size and motion only change
  // the fine detail and transport, including when there are no open pores.
  vec4 pleated=vec4(0.);
+ #ifdef PRISMA_MEDIUM_PLEATS
  if(uFogPleat>0.){
   pleated=volumePleats(p,bend,d,occupancy);
   if(uFogPleat>=1.){color=pleated;return;}
  }
+ #endif
  float shaped=smoothstep(0.,.55,uSmokeMaterial.x);
  vec4 advected=vec4(0.);
  if(shaped>0.)advected=smokeDensity(p,bend,d,occupancy);
+ #ifdef PRISMA_MEDIUM_DENSE
+ color=mix(advected,pleated,uFogPleat);return;
+ #else
  if(shaped>=1.){color=mix(advected,pleated,uFogPleat);return;}
  vec3 q=bend*(frequency*uSmokeMaterial.z)+vec3(uFogSeed*.83,uFogSeed,-uFogSeed*.65);
  vec3 curl=vec3(snoise(q*.5),snoise(q*.5+vec3(13.,7.,3.)),snoise(q*.5+vec3(2.,15.,5.)));
@@ -300,6 +306,7 @@ void main(){
  color=vec4(clamp((cloud*hollow*(.65+uFogPattern.w*.5)+edge*ridge*.025)*occupancy,0.,1.),strands.xy,strands.z*hollow*occupancy);
  color=mix(color,advected,shaped);
  if(uFogPleat>0.)color=mix(color,pleated,uFogPleat);
+ #endif
 }`;
 
 const march=header+bounds+prismaPaletteGLSL+simplex3DGLSL+ringField+FLOW_WARP_GLSL+spatialFieldGLSL+`
@@ -525,6 +532,7 @@ void main(){
   vec3 restPoint=fogMaterialPoint(p);
   if(uSmokeMaterial.y>.001){
    if(uPleatDetail.x<1.)grain=grainCoverage(restPoint,fold,localStep);
+   #ifdef PRISMA_MEDIUM_PLEATS
    if(uPleatDetail.x>0.){
     // Narrow, directional striations in the same rotating material frame as
     // the density. A finite sample damps unresolved grooves during a dolly.
@@ -544,6 +552,7 @@ void main(){
     float grainAlong=.66+(.50*signal+.32*fibre)*band;
     grain=mix(grain,grainAlong,uPleatDetail.x);
    }
+   #endif
    density.r*=mix(1.,.38+1.43*grain,uSmokeMaterial.y);
   }
   // Resolve narrower folds within the bank represented by the bake. Vary
@@ -652,11 +661,30 @@ export class ParticleMedium{
   // Shadow rays and gradient probes repeatedly evaluate the inverse warp.
   // Leave the entire chain out of an untouched scene's driver compilation.
   // An authored or routed warp can take over without losing the density atlas.
-  this.warpRequested||=!!(s.flowWarpAmount||s.motions?.flowWarpAmount?.enabled||deformationActive(s));
+  this.spatialRequested=spatialDeformationVariant(s);
+  this.warpRequested||=!!(s.flowWarpAmount||s.motions?.flowWarpAmount?.enabled||deformationActive(s)||this.spatialRequested);
   const warpBake=this.warpRequested&&mediumSource(s)==='grains';
+  const mayUse=key=>!!(s[key]||s.motions?.[key]?.enabled);
+  const pleats=mayUse('pVolumePleat'),roll=mayUse('pVolumeRoll'),web=mayUse('pVolumeFilaments');
+  const dense=s.pVolumePorosity>=.55&&!s.motions?.pVolumePorosity?.enabled;
   const variant=(name,source,warped)=>{
-   const key=name+Number(!!warped);
-   if(!this.variants.has(key))this.variants.set(key,this.owner.program(vertex,warped?source:source.replace(FLOW_WARP_GLSL,unwarpedDomain)));
+   const spatial=warped?this.spatialRequested:0;
+   const key=[name,!!warped,spatial,pleats,roll,web,name==='bake'&&dense].join('/');
+   if(!this.variants.has(key)){
+    if(!warped)source=source.replace(FLOW_WARP_GLSL,unwarpedDomain);
+    if(!roll)source=source.replace('uniform float uFogPleat,uVolumeRoll;','uniform float uFogPleat;const float uVolumeRoll=0.;')
+     .replace('uniform float uVolumeRoll;','const float uVolumeRoll=0.;');
+    if(!web)source=source.replace('uFogPattern.y,frequency=', '0.,frequency=')
+     .replace('uniform float uOrthographic,uSurface,uPerspectiveCloud,uFogWeb,uFogSourceDensity;',
+      'uniform float uOrthographic,uSurface,uPerspectiveCloud,uFogSourceDensity;const float uFogWeb=0.;');
+    const defines='\n'+spatialDeformationDefines(spatial)+
+     (pleats?'\n#define PRISMA_MEDIUM_PLEATS':'')+(dense?'\n#define PRISMA_MEDIUM_DENSE':'');
+    this.variants.set(key,this.owner.program(vertex,source.replace('#version 300 es','#version 300 es'+defines)));
+    if(this.variants.size>12){
+     const [old,program]=[...this.variants].find(([id,p])=>id!==key&&p!==this.bake&&p!==this.march);
+     this.variants.delete(old);this.owner.pendingPrograms.delete(program);this.owner.gl.deleteProgram(program.program);
+    }
+   }
    return this.variants.get(key);
   };
   this.bake=variant('bake',bake,warpBake);
@@ -697,6 +725,9 @@ export class ParticleMedium{
   const warp=flowWarpUniforms(s),deformations=deformationRows(s);
   const sourceTexture=grainField?.texture||field?.texture;
   const materialWarp=grainField&&(warp[0]||deformations.length)?[...warp,...deformations.flat(),s.positionX||0,s.positionY||0]:[];
+  if(grainField&&spatialDeformationActive(s))materialWarp.push(s.fieldShift,s.fieldTwist,s.fieldPattern,
+   s.fieldRadius,s.fieldSoftness,s.fieldX,s.fieldY,s.fieldZ,s.fieldAngle,s.fieldTilt,s.fieldSeed,
+   s.scale,s.rotateX,s.rotateY,s.rotateZ,s.positionX,s.positionY);
   const key=[resolution,!!field,field?.key,field?.inner,field?.atlas,field?.warp,field?.float,field?.sphere,field?.primitive,field?.form,field?.deferred,
    !!grainField,grainField?.revision,grainField?.voxel,grainField?.depositScale,...materialWarp,...low,...high,extent,s.seed,...motion,...smoke,pleat,roll,smoke[3]?smokeAngle:0,
    s.pOpening,s.pFill,s.pClumps,s.pBreath,contraction,contraction>=0?s.pCounterflow:0,s.pVolumeTurbulence,s.pVolumeFilaments,frequency,s.pPulse,s.pSignal,s.pSpeedSpread,s.pRhythm,s.structCoreDark,s.structCoreRadius].join('|');
@@ -704,6 +735,7 @@ export class ParticleMedium{
   const common=p=>{
    o.u(p,'uFogAtlas',...atlas);o.u(p,'uFogMin',...low);o.u(p,'uFogMax',...high);
    bindDeformationStack(g,p.program,s,deformations);o.u(p,'uFlowWarp',...warp);o.u(p,'uFlowWarpCenter',s.positionX||0,s.positionY||0,0);
+   if(this.spatialRequested)bindSpatialDeformation(g,p.program,s,grainField?cloudBody(s):!field&&!layer?.attachment);
   };
   if(this.key!==key||this.sourceTexture!==sourceTexture||(grainField&&grainField.revision==null)||(field?.texture&&field.key==null)){
    const p=this.bake;o.bind(this.density);g.useProgram(p.program);common(p);

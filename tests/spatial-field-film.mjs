@@ -9,6 +9,7 @@ import {defaultPlayground} from '../playground-model.js';
 const studio=fileURLToPath(new URL('../',import.meta.url));
 const out=path.join(studio,'previews'),fps=30,seconds=4,frames=fps*seconds;
 const still=process.argv.includes('--still');
+const geometry=process.argv.includes('--deform'),slug=geometry?'deformazione-locale':'campo-spaziale';
 const s=newCreation();
 Object.assign(s,{duration:seconds,speed:1,keepMotionSpeed:false,perfectLoop:true,seed:407,volume:1.04,
  stretchX:1.18,stretchY:.75,stretchZ:.92,waves:.09,waveScale:4.7,twist:1.12,rotateZ:-17,rotateY:18,
@@ -39,7 +40,25 @@ const macros=[['Centro X','fieldX',-1.6,1.6],['Ampiezza','fieldRadius',.12,2.4],
 live.macros=macros.map(([name,path,min,max])=>({name,value:((s[path]??375)-min)/(max-min),
  routes:['A','B'].map(deck=>({deck,path,min,max}))}));
 s.playground=live;
-await writeFile(path.join(out,'campo-spaziale.prisma.json'),JSON.stringify(project,null,2)+'\n');
+if(geometry){
+ const body=Object.assign(newCreation(),{duration:4,keepMotionSpeed:false,perfectLoop:true,seed:313,
+  volume:1.04,stretchX:.84,stretchY:1.42,stretchZ:.62,lobeAmount:.26,lobes:3,
+  twist:.38,asymmetry:.09,waves:.12,waveScale:8.5,rotateY:18,rotateZ:-17,scale:.88,
+  palette:['#0d383c','#217784','#88c9bb','#cf986b'],gradientScale:2.6,gradientAngle:14,
+  roughness:.28,metal:.42,coat:.28,background:'#090f12',background2:'#090f12',
+  fieldPattern:0,fieldX:.22,fieldY:.39,fieldZ:.26,fieldRadius:1.26,fieldSoftness:.94,
+  fieldAngle:18,fieldTilt:8,fieldShift:0,fieldTwist:0,
+  motions:{fieldShift:{...wave,amplitude:.85},fieldTwist:{...wave,amplitude:125}}});
+ project.name='Torsione e spostamento locale';project.state=body;project.phase=Math.PI/2;
+ const performance=defaultPlayground(project);
+ performance.decks.A.name='Superficie';performance.decks.B.name='Superficie con granelli';
+ Object.assign(performance.decks.B.state,{sceneGrains:.58,grainSource:'body',pCount:12000,pSize:1.5,pFill:0,grainDispersal:0,grainMotion:false});
+ performance.macros=[['Centro X','fieldX',-1.6,1.6],['Centro Y','fieldY',-1.6,1.6],['Raggio','fieldRadius',.02,2],
+  ['Sfumatura','fieldSoftness',0,1],['Spostamento','fieldShift',-1,1],['Torsione','fieldTwist',-180,180],
+  ['Azimut','fieldAngle',-180,180],['Elevazione','fieldTilt',-90,90]].map(([name,path,min,max])=>({name,value:(body[path]-min)/(max-min),routes:['A','B'].map(deck=>({deck,path,min,max}))}));
+ body.playground=performance;
+}
+await writeFile(path.join(out,slug+'.prisma.json'),JSON.stringify(project,null,2)+'\n');
 if(process.argv.includes('--project'))process.exit(0);
 const browser=await chromium.launch({channel:'chrome',headless:true});
 try{
@@ -50,11 +69,11 @@ try{
   return file?r.fulfill({path:path.join(studio,file)}):r.fulfill({contentType:'text/html',body:'<!doctype html>'});
  });
  await pg.goto(origin);
- const report=await pg.evaluate(async({state,still,fps,frames})=>{
+ const report=await pg.evaluate(async({state,still,fps,frames,geometry})=>{
   const [{Renderer},{normalizeCreation},{VideoExportSession}]=await Promise.all(
    ['./renderer.js','./creative-model.js','./video-export.js'].map(u=>import(u)));
   const r=new Renderer(document.createElement('canvas')),scene=normalizeCreation(state);
-  const neutral={...scene,fieldGrainSize:0,fieldFiberLength:0,fieldDensity:0,fieldTint:0};
+  const neutral=geometry?{...scene,fieldShift:0,fieldTwist:0,motions:{}}:{...scene,fieldGrainSize:0,fieldFiberLength:0,fieldDensity:0,fieldTint:0};
   const size=480,head=38,canvas=Object.assign(document.createElement('canvas'),{width:size*2,height:size+head});
   const c=canvas.getContext('2d',{alpha:false}),opts={preview:false,quality:'final',samples:1,cooperative:false,trackTiming:false};
   async function draw(state,phase){
@@ -70,7 +89,7 @@ try{
    // The reference frame is static: fieldX drives only the four spatial destinations.
    await draw(neutral,0);const baseline=r.pixels().slice();
    c.fillStyle='#10171b';c.fillRect(0,0,canvas.width,canvas.height);c.drawImage(r.canvas,0,head);
-   c.fillStyle='#cfd8d9';c.font='15px system-ui';c.fillText('Campo neutro',16,24);c.fillText('Campo in movimento',size+16,24);
+   c.fillStyle='#cfd8d9';c.font='15px system-ui';c.fillText('Campo neutro',16,24);c.fillText(geometry?'Spostamento e torsione':'Campo in movimento',size+16,24);
    await draw(scene,0);const first=r.pixels().slice();await draw(scene,Math.PI*2);const seam=difference(first,r.pixels());
    await draw(scene,Math.PI/2);const next=r.pixels().slice(),poster=r.canvas.toDataURL('image/jpeg',.94);
    c.drawImage(r.canvas,size,head);
@@ -86,11 +105,11 @@ try{
    const file=await video.finish();
    try{return {poster,comparison,visual,film:await image(file.blob)};}finally{await file.release();}
   }finally{video?.dispose();r.dispose();}
- },{state:s,still,fps,frames});
- await writeFile(path.join(out,'campo-spaziale.jpg'),Buffer.from(report.poster.split(',')[1],'base64'));
- await writeFile(path.join(out,'campo-spaziale-confronto.jpg'),Buffer.from(report.comparison.split(',')[1],'base64'));
+ },{state:project.state,still,fps,frames,geometry});
+ await writeFile(path.join(out,slug+'.jpg'),Buffer.from(report.poster.split(',')[1],'base64'));
+ await writeFile(path.join(out,slug+'-confronto.jpg'),Buffer.from(report.comparison.split(',')[1],'base64'));
  console.log(report.visual);
  assert.ok(report.visual.motion.count>1200&&report.visual.effect.count>1200);
  assert.equal(report.visual.seam.max,0);
- if(report.film)await writeFile(path.join(out,'campo-spaziale.mp4'),Buffer.from(report.film.split(',')[1],'base64'));
+ if(report.film)await writeFile(path.join(out,slug+'.mp4'),Buffer.from(report.film.split(',')[1],'base64'));
 }finally{await browser.close();}

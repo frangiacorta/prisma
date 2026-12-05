@@ -1,11 +1,11 @@
-import {GROUPS,META} from './model.js?v=bef24080a737';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=bef24080a737';
-import {LIGHT_META,lightLabel,syncMaterialControl} from './studio-model.js?v=bef24080a737';
-import {FORCE_META} from './particle-forces.js?v=bef24080a737';
-import {PATH_META} from './particle-paths.js?v=bef24080a737';
-import {cloudBody,grainMix} from './body-layers.js?v=bef24080a737';
-import {parameterUnits} from './parameter-units.js?v=bef24080a737';
-import {smoothUnit} from './animation-clock.js?v=bef24080a737';
+import {GROUPS,META} from './model.js?v=c5ec6f21111a';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=c5ec6f21111a';
+import {LIGHT_META,lightLabel,syncMaterialControl} from './studio-model.js?v=c5ec6f21111a';
+import {FORCE_META} from './particle-forces.js?v=c5ec6f21111a';
+import {PATH_META} from './particle-paths.js?v=c5ec6f21111a';
+import {cloudBody,grainMix} from './body-layers.js?v=c5ec6f21111a';
+import {parameterUnits} from './parameter-units.js?v=c5ec6f21111a';
+import {smoothUnit} from './animation-clock.js?v=c5ec6f21111a';
 
 export const MAX_ROUTES=64;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
@@ -197,6 +197,9 @@ export function applyParameterRoutes(state,sample=()=>state){
  }
  if(!values.size)return state;
  const result={...state,parameterRoutes:[]};
+ // Keep the compiled geometry pass through a zero crossing. This flag
+ // belongs to the evaluated frame and never enters the authored project.
+ if(inputs.has('fieldShift')||inputs.has('fieldTwist'))result._spatialMotionRoute=true;
  for(const {target} of plan){
   if(!values.has(target.path))continue;
   const value=values.get(target.path);

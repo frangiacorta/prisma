@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {chromium} from 'playwright';
+import {stillPlans} from '../still-preview.js';
+const root=process.argv[2]||fileURLToPath(new URL('../',import.meta.url));
+const levels=stillPlans(240,135,1280,720);
+assert.deepEqual(levels.map(x=>x.samples),[1,1,4]);
+assert.equal(levels.at(-1).quality,'final');
+assert.equal(levels[1].width,1280);
+assert.ok(stillPlans(100,100,8000,8000).every(p=>p.width*p.height<=8400000));
+const browser=await chromium.launch({channel:'chrome',headless:true});
+try{
+ const page=await browser.newPage({viewport:{width:1366,height:850},deviceScaleFactor:1}),origin='http://localhost:8418/',errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.route(origin+'**',route=>route.fulfill({path:path.join(root,decodeURIComponent(new URL(route.request().url()).pathname.slice(1))||'index.html')}).catch(()=>route.fulfill({status:404})));
+ await page.addInitScript(()=>{localStorage.setItem('prisma-preview-quality','auto');});
+ await page.goto(origin);
+ const button=page.locator('.preview-performance .still-switch');
+ await button.waitFor({timeout:60000});
+ assert.equal(await button.getAttribute('aria-pressed'),'true');
+ const settled=()=>page.waitForFunction(()=>!document.getElementById('art-refined').hidden&&document.getElementById('preview-size').textContent.endsWith('rifinita'),null,{timeout:120000});
+ await settled();
+ const capture=()=>page.evaluate(()=>{
+  const c=document.querySelector('#art-refined'),live=document.querySelector('#art'),ctx=c.getContext('2d');
+  const data=ctx.getImageData(0,0,c.width,c.height).data;
+  let lit=0;for(let i=0;i<data.length;i+=4)if(data[i]+data[i+1]+data[i+2]>65)lit++;
+  return {live:[live.width,live.height],refined:[c.width,c.height],lit,stage:+c.dataset.stage};
+ });
+ const result=await capture();assert.ok(result.lit>100);assert.ok(result.refined[0]>=result.live[0]);assert.ok(result.stage>=1);
+ await button.click();assert.equal(await button.getAttribute('aria-pressed'),'false');assert.ok(await page.locator('#art-refined').isHidden());
+ await page.reload();await button.waitFor();assert.equal(await button.getAttribute('aria-pressed'),'false');
+ await page.waitForTimeout(1400);assert.ok(await page.locator('#art-refined').isHidden());
+ await button.click();await settled();
+ await page.locator('#play').click();
+ await settled();
+ await page.locator('#play').click();
+ await page.locator('#playground-open').click();
+ const liveButton=page.locator('.pg-monitor-head .still-switch');
+ await liveButton.waitFor({timeout:60000});
+ assert.equal(await liveButton.getAttribute('aria-pressed'),'true');
+ await liveButton.click();assert.equal(await button.getAttribute('aria-pressed'),'false');
+ await page.locator('[data-pg-mode="flow"]').click();
+ assert.equal(await liveButton.getAttribute('aria-pressed'),'false');
+ await liveButton.click();assert.equal(await button.getAttribute('aria-pressed'),'true');
+ await page.getByRole('button',{name:'Torna allo Studio'}).click();await settled();
+ assert.deepEqual(errors,[]);console.log(JSON.stringify(result));
+}finally{await browser.close();}

@@ -1,6 +1,7 @@
-import {deformationActive} from './deformation-stack.js?v=bef24080a737';
-import {makeLivingTopology,setLivingRest,relaxLiving,preserveLivingVolume,separateLivingContacts,separateLivingFaces,separateLivingSurfaceEdges} from './living-topology.js?v=bef24080a737';
-import {excludeForcePositions,scenePointFields} from './particle-forces.js?v=bef24080a737';
+import {spatialDeformationActive} from './spatial-deformation.js?v=c5ec6f21111a';
+import {deformationActive} from './deformation-stack.js?v=c5ec6f21111a';
+import {makeLivingTopology,setLivingRest,relaxLiving,preserveLivingVolume,separateLivingContacts,separateLivingFaces,separateLivingSurfaceEdges} from './living-topology.js?v=c5ec6f21111a';
+import {excludeForcePositions,scenePointFields} from './particle-forces.js?v=c5ec6f21111a';
 
 const controls=`uniform vec4 uLivingShape,uLivingFold;uniform float uLivingMode;
 uniform float uBundleAmount;uniform vec3 uLivingMotion,uSkinFit;uniform int uSkinSamples;`;
@@ -111,7 +112,7 @@ void main(){vec3 barrierPoint=guidePixelPosition(gl_FragCoord.xy,vPosition);if(d
   this.feedback=gl.createTransformFeedback();this.captureBuffer=gl.createBuffer();this.seedBuffer=gl.createBuffer();this.anchorBuffer=gl.createBuffer();this.indices=gl.createBuffer();this.vao=gl.createVertexArray();this.texture=gl.createTexture();
   gl.bindVertexArray(this.vao);gl.bindBuffer(gl.ARRAY_BUFFER,this.seedBuffer);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,this.anchorBuffer);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,this.indices);gl.bindVertexArray(null);
  }
- needsConstraint(s){return deformationActive(s)||!!s.flowWarpAmount||s.dynAmount>0||(s.forcePaths||[]).some(p=>p.enabled&&(p.mode==='avoid'?p.strength>1.2:p.strength>=2.99999));}
+ needsConstraint(s){return spatialDeformationActive(s)||deformationActive(s)||!!s.flowWarpAmount||s.dynAmount>0||(s.forcePaths||[]).some(p=>p.enabled&&(p.mode==='avoid'?p.strength>1.2:p.strength>=2.99999));}
  programs(s){
   const required=[this.capture];
   if(this.needsConstraint(s))required.push(this.constrain??=this.makeConstraint());

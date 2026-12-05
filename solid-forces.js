@@ -1,11 +1,12 @@
-import {deformationActive} from './deformation-stack.js?v=bef24080a737';
-import {flowWarpBound,flowWarpSlope} from './flow-warp.js?v=bef24080a737';
-import {DYNAMICS_GLSL,bindDynamics} from './dynamics.js?v=bef24080a737';
-import {scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=bef24080a737';
-import {samplePath} from './particle-paths.js?v=bef24080a737';
+import {deformationActive} from './deformation-stack.js?v=c5ec6f21111a';
+import {flowWarpBound,flowWarpSlope} from './flow-warp.js?v=c5ec6f21111a';
+import {DYNAMICS_GLSL,bindDynamics} from './dynamics.js?v=c5ec6f21111a';
+import {scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=c5ec6f21111a';
+import {samplePath} from './particle-paths.js?v=c5ec6f21111a';
 // Manual sculpting fields live in scene space, independently of the object transform.
 // The inverse map keeps the original material, topology and animation composable.
-export const hasSolidForces=s=>deformationActive(s)||!!s.flowWarpAmount||!!s.motions?.flowWarpAmount?.enabled||(s.dynAmount||0)>0||(s.forcePoints||[]).some(p=>p.enabled&&(Math.abs(p.strength)>1e-6||Math.abs(p.swirl)>1e-6))||(s.bodyForces||[]).some(p=>p.enabled&&(Math.abs(p.strength)>1e-6||Math.abs(p.swirl)>1e-6))||(s.forcePaths||[]).some(p=>p.enabled&&p.mode!=='contain'&&p.strength>1e-6);
+import {spatialDeformationActive} from './spatial-deformation.js?v=c5ec6f21111a';
+export const hasSolidForces=s=>spatialDeformationActive(s)||deformationActive(s)||!!s.flowWarpAmount||!!s.motions?.flowWarpAmount?.enabled||(s.dynAmount||0)>0||(s.forcePoints||[]).some(p=>p.enabled&&(Math.abs(p.strength)>1e-6||Math.abs(p.swirl)>1e-6))||(s.bodyForces||[]).some(p=>p.enabled&&(Math.abs(p.strength)>1e-6||Math.abs(p.swirl)>1e-6))||(s.forcePaths||[]).some(p=>p.enabled&&p.mode!=='contain'&&p.strength>1e-6);
 export function solidForceSlope(s){return flowWarpSlope(s)+scenePointFields(s).reduce((n,p)=>n+Math.abs(p.strength)*.6+Math.abs(p.swirl||0)*.6,0)+(s.forcePaths||[]).filter(p=>p.enabled).reduce((n,p)=>n+p.strength*.6,0);}
 const solidCurveCache=new WeakMap();
 function solidCurves(s){const paths=(s.forcePaths||[]).filter(p=>p.enabled&&p.mode!=='contain'&&p.strength>1e-6).slice(0,4);return paths.map(p=>{const key=JSON.stringify([p.points,p.closed]);let cached=solidCurveCache.get(p);if(cached?.key!==key){cached={key,points:samplePath(p,32)};solidCurveCache.set(p,cached);}return {path:p,points:cached.points};});}

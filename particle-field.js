@@ -1,11 +1,11 @@
-import {bodySampleGLSL} from './body-samples.js?v=bef24080a737';
-import {DYNAMICS_GLSL} from './dynamics.js?v=bef24080a737';
+import {bodySampleGLSL} from './body-samples.js?v=c5ec6f21111a';
+import {DYNAMICS_GLSL} from './dynamics.js?v=c5ec6f21111a';
 // Analytic periodic fields, not an accumulating particle simulation: any frame is seekable.
-import {guideGLSL} from './particle-path-field.js?v=bef24080a737';
-import {forceBarrierGLSL} from './particle-forces.js?v=bef24080a737';
-import {geometryOperatorsGLSL} from './geometry-operators.js?v=bef24080a737';
-import {grainSheetGLSL} from './grain-sheet.js?v=bef24080a737';
-import {spatialFieldGLSL} from './spatial-field.js?v=bef24080a737';
+import {guideGLSL} from './particle-path-field.js?v=c5ec6f21111a';
+import {forceBarrierGLSL} from './particle-forces.js?v=c5ec6f21111a';
+import {geometryOperatorsGLSL} from './geometry-operators.js?v=c5ec6f21111a';
+import {grainSheetGLSL} from './grain-sheet.js?v=c5ec6f21111a';
+import {spatialFieldGLSL} from './spatial-field.js?v=c5ec6f21111a';
 export const grainSizingGLSL=`
 uniform vec2 uNodeStyle,uLargeGrains,uGrainDistribution;
 float grainDiameter(vec4 seed,int index,vec3 world){
@@ -51,6 +51,9 @@ ${geometryOperatorsGLSL}
 ${bodySampleGLSL}
 ${spatialFieldGLSL}
 float particleSpatialMask(vec3 p){
+#ifdef PRISMA_FIELD_DEFORMATION
+ if(spatialMotionActive())p=flowWarpInverse(p);
+#endif
  return spatialFieldValue(spatialFieldLocalFromWorld(p,uRotation.xyz,vec3(uFrame.yz,0.),uFrame.x,uStudioBody.x<.5));
 }
 float clockAt(float q){

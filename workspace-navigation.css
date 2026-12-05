@@ -144,7 +144,7 @@
  .studio-desk .scene-tools-docked .scene-interactions:not([open]) .scene-interaction-options{display:none}
  .studio-desk .scene-tools-docked .scene-interaction-options .tool{display:flex;gap:9px;justify-content:flex-start;padding:5px 8px;min-height:30px}
  .studio-desk .scene-tools-docked .scene-interaction-options .tool[hidden]{display:none}
- .studio-desk .stage-foot #gesture-hint{flex:1;min-width:0;color:#99a59c;font-size:11px}
+ .studio-desk .stage-foot #gesture-hint{flex:1;min-width:0;color:#99a59c;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .studio-desk .stage-foot .preview-performance{margin-left:auto;white-space:nowrap;flex-shrink:0}
  .compact-stage-tools #gesture-hint{display:none}
  .compact-stage-tools .scene-tools-docked>.tool:not(.active) .tool-label{display:none}
@@ -176,3 +176,9 @@
  .topbar.desk-header-nav #tabs .nav-group:not([aria-pressed=true]) .studio-icon{display:none}
  .topbar.desk-header-nav{gap:8px;padding-inline:12px}
 }
+.still-switch{display:inline-flex;align-items:center;gap:5px;border:1px solid #515a55;border-radius:4px;padding:4px 7px;background:#1a201d;color:#ccd4cd;font:500 11px/1.2 "Segoe UI",sans-serif;white-space:nowrap;cursor:pointer}
+.still-switch::before{content:'';display:block;width:7px;height:7px;border:1px solid currentColor;border-radius:50%}
+.still-switch[aria-pressed="true"]::before{background:#b4d79a;border-color:#b4d79a}
+.still-switch:focus-visible{outline:2px solid #b4d79a;outline-offset:2px}
+#art:has(+ #art-refined:not([hidden])){opacity:0}
+.preview-performance #preview-size{max-width:15ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}

@@ -18,7 +18,7 @@
 <a href="../../">Prisma Studio</a>
 <main>
 <h1>TouchDesigner e Prisma</h1>
-<p><a href="progetto-modulare.html">Il progetto modulare, le prove e i prossimi interventi</a> · <a href="../../previews/rete-di-studio.html">Guarda le due scene di studio</a></p>
+<p><a href="progetto-modulare.html#prove148">Campo locale e qualità dell’anteprima</a> · <a href="../../previews/deformazione-locale.html">Guarda la deformazione in movimento</a> · <a href="../../previews/rete-di-studio.html">Rete di filtri e geometria</a></p>
 <h2>Strumenti dentro Prisma</h2>
 <p>In <b>Forma → Campo spaziale</b> una stessa zona 3D può modificare il diametro dei granelli, la lunghezza dei filamenti, la densità del fumo e il pigmento. Ogni risposta ha la propria intensità. <a href="../../previews/campo-spaziale.html">Guarda il campo in movimento e apri il progetto in Studio o in Playground</a>.</p>
 <p>In <b>Filtri → Distorsione ricorsiva 2D → Mappa di spostamento</b> puoi usare, per esempio, il rosso per piegare in orizzontale le strisce di un materiale e il blu per piegarle in verticale. Ogni asse ha un’intensità con segno e una traccia di animazione. <a href="../../previews/mappa-vettoriale.html">Guarda il confronto e apri il nodo di smalto</a>.</p>
@@ -27,7 +27,7 @@
 <p>In <b>Colore ed esposizione</b>, attiva <b>Gamma sulla luminanza</b> per schiarire i mezzitoni insieme, conservando i rapporti tra i canali finché i valori rimangono nella gamma visualizzabile. Il controllo si applica anche a granelli e filamenti.</p>
 <h2>Collegamento al programma desktop</h2>
 <p>Porta l’immagine di Prisma in un network TouchDesigner e scambia i parametri della scena durante il lavoro. Apri Prisma nello stesso PC dove gira TouchDesigner.</p>
-<p><a class="download" href="./Prisma.tox?v=bef24080a737" download>Scarica il componente .tox</a> <a href="./prisma_touchdesigner.py?v=bef24080a737" download>Scarica il sorgente Python</a></p>
+<p><a class="download" href="./Prisma.tox?v=c5ec6f21111a" download>Scarica il componente .tox</a> <a href="./prisma_touchdesigner.py?v=c5ec6f21111a" download>Scarica il sorgente Python</a></p>
 <h2>Primo collegamento</h2>
 <ol>
   <li>Trascina <b>Prisma.tox</b> nel network della tua composizione. Seleziona il componente, apri la pagina <b>Prisma</b> dei suoi parametri, lascia <b>Attivo</b> acceso e premi <b>Copia codice</b>.</li>
@@ -37,14 +37,14 @@
 <h2 id="luce-radente">Muovere una lampada con la scena ferma</h2>
 <p>Apri lo <a href="../../previews/reticolo-luce.html">studio di luce sul reticolo e sul cubo</a> e scegli un progetto modificabile. Per posizionare manualmente la seconda lampada disattiva la sua orbita nel pannello Luci di Prisma.</p>
 <ol>
- <li>Collega <b>Prisma.tox</b> come descritto sopra. Trascina <a href="./Luce-radente.tox?v=bef24080a737" download>Luce-radente.tox</a> nello stesso network. Nel campo <b>Componente Prisma</b> del nuovo componente seleziona il ponte collegato.</li>
+ <li>Collega <b>Prisma.tox</b> come descritto sopra. Trascina <a href="./Luce-radente.tox?v=c5ec6f21111a" download>Luce-radente.tox</a> nello stesso network. Nel campo <b>Componente Prisma</b> del nuovo componente seleziona il ponte collegato.</li>
  <li>Alla voce <b>ID luce</b> inserisci <b>2</b> per questi due progetti. Negli altri progetti trovi gli ID nella tabella <code>values</code> del ponte, alle righe <code>lights.0.id</code>, <code>lights.1.id</code> e successive.</li>
  <li>Attiva <b>Invia variazioni</b> e trascina <b>Azimut</b>. Puoi fermare la timeline e mettere la sorgente di taglio per osservare la peluria. <b>Raggio orbita</b> e <b>Altezza</b> ne regolano distanza orizzontale e quota.</li>
 </ol>
-<p><a href="./luce-radente.py?v=bef24080a737" download>Scarica il sorgente del componente luce</a></p>
+<p><a href="./luce-radente.py?v=c5ec6f21111a" download>Scarica il sorgente del componente luce</a></p>
 <h2>Immagine e trasporto</h2>
 <figure>
-  <a href="./confronto-edge.jpg?v=bef24080a737" aria-label="Ingrandisci il confronto Edge TOP"><img src="./confronto-edge.jpg?v=bef24080a737" alt="Il fumo di Primary Fear e i riflessi della Membrana in ricircolo, ciascuno accanto ai contorni azzurri estratti in TouchDesigner." width="1260" height="545" loading="lazy"></a>
+  <a href="./confronto-edge.jpg?v=c5ec6f21111a" aria-label="Ingrandisci il confronto Edge TOP"><img src="./confronto-edge.jpg?v=c5ec6f21111a" alt="Il fumo di Primary Fear e i riflessi della Membrana in ricircolo, ciascuno accanto ai contorni azzurri estratti in TouchDesigner." width="1260" height="545" loading="lazy"></a>
   <figcaption>Lo stesso Edge TOP riceve prima Primary Fear e poi Membrana in ricircolo. In ciascuna coppia trovi il fotogramma di Prisma a sinistra e i contorni elaborati a destra.</figcaption>
 </figure>
 <p>Attiva l’invio dell’anteprima nel browser. Collega l’uscita del componente a un TOP, per esempio Level o Composite. Dentro il componente la trovi come <code>OUT_PRISMA</code>. L’anteprima RGB viaggia in JPEG, fino a 960 pixel sul lato lungo e 10 fotogrammi al secondo. Per la consegna alla risoluzione di progetto usa l’export di Prisma.</p>

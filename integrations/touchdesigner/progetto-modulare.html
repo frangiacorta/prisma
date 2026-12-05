@@ -23,16 +23,34 @@ section{padding:1.45rem 0;border-top:1px solid #3c463e}.flow{margin:.75rem 0 0;p
 </style>
 </head>
 <body><main>
-<nav aria-label="Navigazione"><a href="./index.html">TouchDesigner e Prisma</a><a href="#prove147">Prove 147</a><a href="#ambiti">Sviluppo per ambito</a><a href="../../moodboard/">Moodboard</a><a href="../../">Apri Prisma</a></nav>
+<nav aria-label="Navigazione"><a href="./index.html">TouchDesigner e Prisma</a><a href="#prove148">Prove 148</a><a href="#prove147">Prove 147</a><a href="#ambiti">Sviluppo per ambito</a><a href="../../moodboard/">Moodboard</a><a href="../../index.html">Apri Prisma</a></nav>
 <header>
  <div><h1>Immagini, segnali e geometria</h1>
- <p>In Prisma 147 puoi far attraversare un oggetto da una zona in cui i granelli crescono, le fibre si allungano, il fumo si addensa e il pigmento cambia. Le quattro risposte si regolano separatamente. Nel film la tinta vira al rame mentre il raggio della zona segue il movimento con 375 ms di ritardo.</p>
- <a href="../../previews/campo-spaziale.html">Guarda il confronto e modifica la scena</a></div>
- <a class="still" href="../../previews/campo-spaziale.html" aria-label="Guarda Fibre in sospensione"><img src="../../previews/campo-spaziale-confronto.jpg" width="960" height="518" alt="Lo stesso corpo fibroso con il campo neutro a sinistra e con la zona color rame a destra"></a>
+ <p>Il campo ora muove e torce la parte di materia che attraversa. Nel confronto la punta inferiore resta quasi ferma mentre la piega centrale ruota e il riflesso si sposta sulla superficie. Entrambi i lati usano le stesse luci e la stessa camera.</p>
+ <a href="../../previews/deformazione-locale.html">Guarda il movimento e apri il progetto</a></div>
+ <a class="still" href="../../previews/deformazione-locale.html"><img src="../../previews/deformazione-locale-confronto.jpg" width="960" height="518" alt="Superficie verde e rame prima e durante la torsione locale"></a>
 </header>
 <section aria-labelledby="processo"><h2 id="processo">Come si forma un fotogramma</h2>
  <p>In <b>Forma → Campo spaziale</b> scegli sfera, gradiente o rumore. Il campo usa le coordinate locali dell’oggetto, così la zona di influenza segue il corpo quando lo ruoti. Per muovere la zona all’interno del corpo anima il suo centro. In <b>Movimento → Collegamenti</b> puoi far seguire a un secondo parametro il segnale del primo con un ritardo da 0 a 4 secondi.</p>
  <ol class="flow" aria-label="Percorso principale"><li><span>Curve e segnali</span></li><li><span>Campo 3D e geometria</span></li><li><span>Materiali e luci</span></li><li><span>Composizione GPU</span></li><li><span>Anteprima o export</span></li></ol>
+</section>
+<section aria-labelledby="prove148"><h2 id="prove148">Geometria e anteprima · versione 148</h2>
+ <h3>Spostare una parte del corpo</h3>
+ <p class="source">In <b>Forma → Campo spaziale → Deformazione locale</b> lo spostamento segue l’asse del campo. Il segno inverte il verso. La torsione ruota la materia intorno allo stesso asse. Azimut ed elevazione lo orientano, centro e raggio scelgono la zona. La sfumatura regola il raccordo. Le risposte a pigmento, granelli, fibre e densità sono indipendenti.</p>
+ <p class="source">In TouchDesigner abbiamo applicato un Field POP a una griglia di 231 punti. Un Transform POP ha traslato i punti lungo Z di 0,75 unità moltiplicate per il loro peso. Un Twist POP ha usato lo stesso peso. In tre posizioni della sfera, i 100 punti esterni sono rimasti fermi e 86 hanno ricevuto una trasformazione parziale. Il componente scaricabile include tre letture delle coordinate per ripetere la misura. <a href="Campo-locale.tox" download>Scarica la rete TouchDesigner</a> · <a href="https://docs.derivative.ca/Field_POP">Field POP</a> · <a href="https://docs.derivative.ca/Transform_POP">Transform POP</a> · <a href="https://docs.derivative.ca/Twist_POP">Twist POP</a></p>
+<p class="source">In Prisma la superficie implicita e i suoi elementi ancorati richiedono due letture della stessa deformazione. La superficie risale dalla posizione deformata a quella iniziale. I granelli e i fili procedono dalla posizione iniziale a quella deformata. Il film isola questi controlli in un giro di 120 fotogrammi a 30 fps. Il fotogramma calcolato a quattro secondi coincide pixel per pixel con quello iniziale. <a href="../../previews/deformazione-locale.html">Confronto animato e banchi modificabili</a> · <a href="https://github.com/frangiacorta/prisma/blob/gh-pages/tests/spatial-field-deformation.mjs">Prova sulle coordinate</a></p>
+ <h3>Rifinire un’immagine ferma</h3>
+ <p class="source"><b>Rifinisci</b>, accanto all’anteprima di Studio e al monitor di Playground e Flow, consente di dedicare il tempo GPU disponibile al fotogramma fermo. L’immagine passa per risoluzioni crescenti. Ogni livello sostituisce il precedente soltanto quando è completo. Alla modifica di un parametro, a una transizione o alla ripresa di un movimento torna la vista interattiva. Il feedback temporale conserva la propria storia.</p>
+ <p class="source">In Chrome a 1366 × 850, la sfera è passata da 480 × 269 a 928 × 521 in tre livelli. In un mix A/B i due banchi si sono alternati a 256 e 360 pixel di lato, seguiti dall’antialiasing. La prova verifica anche il cambio di progetto durante un passaggio GPU e l’uscita su una seconda finestra. <a href="https://github.com/frangiacorta/prisma/blob/gh-pages/tests/still-preview.mjs">Verifica nell’editor</a> · <a href="https://github.com/frangiacorta/prisma/blob/gh-pages/tests/playground-still-refinement.mjs">Verifica del mix</a></p>
+ <h3>Quanto passa prima che l’immagine sia pronta</h3>
+ <p class="source">Due avvii per progetto e versione, ciascuno in un processo Chrome con profilo temporaneo nuovo, finestra 1366 × 850 e GeForce RTX 5090 Laptop. I tempi partono dall’apertura del progetto e terminano quando la GPU conferma un fotogramma contenente la scena. La cache del driver è condivisa sul PC. Il render finale alla risoluzione di esportazione è un’operazione distinta.</p>
+ <div class="table-scroll"><table class="matrix"><thead><tr><th>Scena</th><th>Primo render · 147</th><th>Primo render · 148</th><th>Anteprima rifinita · 148</th></tr></thead><tbody>
+ <tr><th>Fibre in sospensione</th><td>14,76–15,00 s</td><td>10,98–11,61 s</td><td>26,08–27,15 s</td></tr>
+ <tr><th>Primary Fear</th><td>5,88–5,89 s</td><td>5,54–5,78 s</td><td>5,73–5,96 s</td></tr>
+ <tr><th>Sfera semplice</th><td>2,74–2,81 s</td><td>1,48–1,51 s</td><td>2,57–2,58 s</td></tr>
+ </tbody></table></div>
+ <p class="source">Per controllare la qualità abbiamo confrontato anche gli export a 144 × 128, con due campioni e la stessa fase. Il fumo coincide su tutti i canali. In «Fibre in sospensione» cambiano 4 pixel su 18.432 di un solo livello su 255. Nella variante con madreperla, luce al neon e iridescenza cambiano 6 pixel di un livello. <a href="https://github.com/frangiacorta/prisma/blob/gh-pages/tests/preview-startup-compare.mjs">Ripeti le misure e i confronti</a></p>
+ <p class="source">L’analisi strutturale REA su dodici moduli segue i collegamenti fra campo, geometria e raffinamento dell’anteprima. Le misure sopra provengono dall’esecuzione di TouchDesigner e di Prisma. <a href="https://github.com/morluto/rea">REA</a></p>
 </section>
 <section aria-labelledby="prove147"><h2 id="prove147">Prove della versione 147</h2>
  <h3>Un campo per scala e colore in TouchDesigner e Prisma</h3>

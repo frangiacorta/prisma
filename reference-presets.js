@@ -1,5 +1,5 @@
-import {REFERENCE_ALIASES} from './reference-aliases.js?v=bef24080a737';
-import {PRESET_FAMILIES} from './preset-families.js?v=bef24080a737';
+import {REFERENCE_ALIASES} from './reference-aliases.js?v=c5ec6f21111a';
+import {PRESET_FAMILIES} from './preset-families.js?v=c5ec6f21111a';
 
 export const REFERENCE_FAMILIES=[
  ...PRESET_FAMILIES.map(([key,label])=>[key,key==='branches'?'Rami e fiori':label]),
@@ -66,6 +66,7 @@ const reconstructions={
   ['dinamica-superficie','Superficie connessa in dinamica','Vincoli del tessuto','png']
  ],
  layers:[
+  ['deformazione-locale','Torsione e spostamento locale','Un campo sferico piega una superficie costolata; la seconda scena aggiunge granelli','jpg',148],
   ['studio-film-03','Membrana avvolta · scie di particelle','zoon_works · strati avvolti e dispersione dei granelli lungo i bordi','webp',140],
   ['membrana-ricircolo','Membrana particellare in ricircolo','Granelli e pieghe'],
   ['membrana-viva','Membrana viva','Respirazione periodica','png'],
