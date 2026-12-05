@@ -1,11 +1,11 @@
-import {showDesktopMenu,bindDesktopMenu} from './desktop-menu.js?v=65960eda48d0';
-import {schemaFor,fieldRaw} from './parameter-fields.js?v=65960eda48d0';
-import {describeControl,primaryControl} from './inspector-shelf.js?v=65960eda48d0';
+import {showDesktopMenu,bindDesktopMenu} from './desktop-menu.js?v=4c9a2bb501a8';
+import {schemaFor,fieldRaw} from './parameter-fields.js?v=4c9a2bb501a8';
+import {describeControl,primaryControl} from './inspector-shelf.js?v=4c9a2bb501a8';
 
 const rowSelector='.param,.color-field,.check,.field';
 const actionHost=row=>row?.closest('.control-with-help')||row;
 
-export function installParameterActions({root,getTab,getState,shelf,remember,mark}){
+export function installParameterActions({root,getTab,getState,shelf,remember,mark,routeAvailable,connectParameter}){
  let copied=null;
  function open(row,anchor,event){
   const input=primaryControl(row),entry=describeControl(row,getTab()),units=schemaFor(row),num=row?.querySelector('input[type=number]');
@@ -34,6 +34,7 @@ export function installParameterActions({root,getTab,getState,shelf,remember,mar
   if(reset)item('Ripristina valore iniziale',()=>reset.click(),{disabled:reset.disabled,hint:reset.dataset.initialDisplay});
   const animation=row.querySelector('[data-animate-path]');
   if(animation)item(animation.getAttribute('aria-pressed')==='true'?'Modifica animazione…':'Anima parametro…',()=>animation.click(),{separatorBefore:true,icon:'motion'});
+  if(routeAvailable?.(key))item('Collega a un parametro…',()=>connectParameter(key));
   item(shelf.isPinned(key)?'Rimuovi dai fissati':'Fissa parametro',()=>shelf.pin(entry),{separatorBefore:!animation,icon:'pin'});
   if(input.hasAttribute('data-param')){
    const locked=(state.controlLocks||[]).includes(key);

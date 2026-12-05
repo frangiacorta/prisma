@@ -1,18 +1,19 @@
-import {organizeWorkspace} from './workspace-layout.js?v=65960eda48d0';
-import {mountPresetLibrary} from './preset-library.js?v=65960eda48d0';
-import {newCreation,material} from './creative-model.js?v=65960eda48d0';
-import {addHelp} from './inspector-ui.js?v=65960eda48d0';
-import {META} from './model.js?v=65960eda48d0';
-import {EXTRA_BASE,newLight} from './studio-model.js?v=65960eda48d0';
-import {bindDesktopMenu} from './desktop-menu.js?v=65960eda48d0';
-import {automationEditor} from './automation-editor.js?v=65960eda48d0';
-import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=65960eda48d0';
-import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=65960eda48d0';
-import {pathValue} from './panels.js?v=65960eda48d0';
-import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=65960eda48d0';
-import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=65960eda48d0';
-import {createParameterShelf} from './inspector-shelf.js?v=65960eda48d0';
-import {installParameterActions} from './inspector-actions.js?v=65960eda48d0';
+import {organizeWorkspace} from './workspace-layout.js?v=4c9a2bb501a8';
+import {mountPresetLibrary} from './preset-library.js?v=4c9a2bb501a8';
+import {newCreation,material} from './creative-model.js?v=4c9a2bb501a8';
+import {addHelp} from './inspector-ui.js?v=4c9a2bb501a8';
+import {META} from './model.js?v=4c9a2bb501a8';
+import {EXTRA_BASE,newLight} from './studio-model.js?v=4c9a2bb501a8';
+import {bindDesktopMenu} from './desktop-menu.js?v=4c9a2bb501a8';
+import {automationEditor} from './automation-editor.js?v=4c9a2bb501a8';
+import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=4c9a2bb501a8';
+import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=4c9a2bb501a8';
+import {pathValue} from './panels.js?v=4c9a2bb501a8';
+import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=4c9a2bb501a8';
+import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=4c9a2bb501a8';
+import {createParameterShelf} from './inspector-shelf.js?v=4c9a2bb501a8';
+import {installParameterActions} from './inspector-actions.js?v=4c9a2bb501a8';
+import {mountParameterRoutes,canRouteParameter} from './parameter-route-editor.js?v=4c9a2bb501a8';
 const get=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 const put=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
 export function mountWorkflowTools(api){
@@ -23,7 +24,11 @@ export function mountWorkflowTools(api){
  const shelf=createParameterShelf({root,getState,getTab:api.getTab,showTab,openTrack:(path,label)=>openEditor({path,label}),revealControl,get,put,getRange:api.controlMeta,
   setValue:(key,value)=>{remember(undefined,'Modifica parametro fissato');if(key.includes('.'))api.setNested(key,value);else api.setValue(key,value);renderControls();},
   edit:(change,label)=>{remember(undefined,label);change(getState());api.syncMasterStates();mark();renderControls();}});
- const parameterActions=installParameterActions({root,getTab:api.getTab,getState,shelf,remember,mark});
+ let routeEditor;
+ const parameterActions=installParameterActions({root,getTab:api.getTab,getState,shelf,remember,mark,
+  routeAvailable:key=>canRouteParameter(getState(),key),
+  connectParameter:key=>{showTab('motion');routeEditor?.compose({source:key});}
+ });
  let popup=null,popupRequest=null,popupAdvanced=false,curveEditor=null;
  const savedLevel=get('prisma-control-level','expert');
  let level=['simple','complete','expert'].includes(savedLevel)?savedLevel:'expert',lastAction='Modifica',comparison=null;
@@ -194,6 +199,7 @@ export function mountWorkflowTools(api){
  document.getElementById('random-settings').addEventListener('click',()=>{const box=document.getElementById('parameter-locks')||document.createElement('details');box.id='parameter-locks';box.innerHTML='<summary>Valori da conservare</summary>';const seen=new Set();for(const [tab] of WORK_TABS.filter(([t])=>t!=='library')){const d=document.createElement('div');d.innerHTML=composePanel(tab,api.rawPanelMarkup,getState());for(const input of d.querySelectorAll('[data-param]')){const key=input.dataset.param;if(seen.has(key))continue;seen.add(key);const label=document.createElement('label');label.className='check';const check=document.createElement('input');check.type='checkbox';check.checked=(getState().controlLocks||[]).includes(key);label.append(check,input.closest('.param').querySelector('label').textContent);check.onchange=()=>{remember(undefined,'Blocco parametro');const keys=new Set(getState().controlLocks||[]);check.checked?keys.add(key):keys.delete(key);getState().controlLocks=[...keys];mark(false);};box.append(label);}}document.querySelector('#random-dialog .dialog-body').append(box);});
  document.addEventListener('pointerdown',e=>{const target=e.target.closest('.param,.check,.field,button');if(target)lastAction=(target.querySelector('label')?.textContent||target.getAttribute('aria-label')||target.textContent||'Modifica').replace(/\s+/g,' ').trim().slice(0,90);},true);
  function decorate(panel){
+  routeEditor=mountParameterRoutes(panel.querySelector('#parameter-routes'),api);
   const seed=document.querySelector('.seed');
   if(!seed.closest('[data-seed-editor]'))(document.getElementById('workspace-variants')||document.querySelector('#random-dialog .dialog-body')).append(seed);
   const actions=panel.querySelector('.section-visibility');if(actions)actions.append(...sectionButtons);

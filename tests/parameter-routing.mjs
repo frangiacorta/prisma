@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict';
+import {newCreation,normalizeCreation,hasMotion} from '../creative-model.js';
+import {routeCatalog,routeProblem,normalizeRoutes,applyParameterRoutes,routeResponse,ROUTE_CURVES} from '../parameter-routing.js';
+import {routedScene,sampleFrame} from '../renderer.js';
+import {animationPhase} from '../animation-clock.js';
+import {nextSceneItemId} from '../path-meta.js';
+
+const route=(source,target,depth=1,enabled=true)=>({source,target,depth,enabled});
+const s=newCreation();
+assert.equal(routedScene(s),s);
+const paths=routeCatalog(s).map(e=>e.path);
+assert.ok(['deform','pCount','cellPearl','botFlowerGrowth','finishWarpMix','lights.1.power'].every(p=>paths.includes(p)));
+assert.equal(paths.length,new Set(paths).size);
+const rows=[route('roughness','metal',.5),route('deform','roughness',.5),route('gloss','metal',-.25)];
+assert.deepEqual(normalizeRoutes([...rows,route('metal','deform'),route('deform','roughness'),route('doesNotExist','metal'),route('constructor','metal')]),rows);
+assert.ok(routeProblem(rows,route('deform','deform')));
+assert.ok(routeProblem([route('deform','metal',1,false)],route('metal','deform')));
+Object.assign(s,{deform:.375,roughness:.5,gloss:.5,metal:.1,parameterRoutes:rows});
+assert.equal(routedScene(s).roughness,.75);
+assert.equal(routedScene(s).metal,.35);
+assert.equal(s.roughness,.5);
+s.parameterRoutes=[...rows].reverse();
+assert.equal(routedScene(s).metal,.35);
+s.motions.deform={...s.motions.deform,enabled:true,amplitude:.08};
+s.motions.roughness={...s.motions.roughness,enabled:true,amplitude:.02};
+for(const phase of [0,Math.PI/2,Math.PI*2,.3]){
+ const sampled=sampleFrame(s,animationPhase(s,phase)),routed=routedScene(s,phase);
+ const expected=sampled.roughness+sampled.deform/.75*.5;
+ assert.ok(Math.abs(sampleFrame(routed,animationPhase(s,phase)).roughness-expected)<1e-10);
+ assert.deepEqual(normalizeCreation(JSON.parse(JSON.stringify(s))).parameterRoutes,s.parameterRoutes);
+}
+s.forcePoints=[{id:7,enabled:true,strength:0,radius:1,swirl:0,x:0,y:0,z:0}];
+s.parameterRoutes=[route('deform','forcePoints.7.strength',.5),route('forcePoints.7.strength','lights.2.power',.1)];
+const saved=normalizeCreation(s),light=saved.lights.find(l=>l.id===2);
+const applied=routedScene(saved);
+assert.equal(applied.forcePoints[0].strength,1.5);
+assert.ok(Math.abs(applied.lights.find(l=>l.id===2).power-light.power-.45)<1e-10);
+assert.equal(saved.forcePoints[0].strength,0);
+saved.lights.reverse();
+assert.equal(routedScene(saved).lights[0].power,applied.lights.find(l=>l.id===2).power);
+saved.forcePoints=[];
+assert.equal(routedScene(saved),saved);
+assert.equal(nextSceneItemId({lights:[{id:1}],parameterRoutes:s.parameterRoutes},'lights'),3);
+s.parameterRoutes=[route('deform','metal',0),route('deform','roughness',.25,false)];
+assert.equal(applyParameterRoutes(s),s);
+const smoke=newCreation();
+Object.assign(smoke,{deform:.75,parameterRoutes:[route('deform','dynAmount')]});
+assert.equal(hasMotion(smoke),true);
+const old=newCreation();delete old.parameterRoutes;
+assert.deepEqual(normalizeCreation(old).parameterRoutes,[]);
+const edited={...old,gloss:1,metal:0,parameterRoutes:[route('gloss','metal',.1)]};
+assert.equal(routedScene(edited).metal,.1);
+edited.parameterRoutes[0].depth=.45;
+assert.equal(routedScene(edited).metal,.45);
+edited.parameterRoutes[0].enabled=false;
+assert.equal(routedScene(edited),edited);
+for(const [curve] of ROUTE_CURVES){
+ assert.equal(routeResponse(0,curve),0);assert.equal(routeResponse(1,curve),1);
+}
+assert.equal(routeResponse(.25,'smooth'),.15625);
+const pair={...old,gloss:.25,metal:0,coat:0,parameterRoutes:[
+ {...route('gloss','metal'),curve:'early'},{...route('gloss','coat'),curve:'late'}]};
+assert.equal(routedScene(pair).metal,.5);
+assert.equal(routedScene(pair).coat,0);
+const reprise=normalizeCreation(JSON.parse(JSON.stringify(pair)));
+reprise.gloss=.75;
+assert.equal(routedScene(reprise).metal,1);
+assert.equal(routedScene(reprise).coat,.5);
+console.log('Routing di scena verificato · '+paths.length+' percorsi nella creazione iniziale.');

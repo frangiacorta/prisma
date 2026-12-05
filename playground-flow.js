@@ -1,15 +1,15 @@
-import {newCreation} from './creative-model.js?v=65960eda48d0';
-import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=65960eda48d0';
-import {composeFlowGeometry} from './flow-geometry.js?v=65960eda48d0';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=65960eda48d0';
-import {composeFlowLook} from './flow-look.js?v=65960eda48d0';
-import {flowLampColors} from './flow-lighting.js?v=65960eda48d0';
-import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=65960eda48d0';
-import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=65960eda48d0';
-import {planFlowMix} from './flow-mix-style.js?v=65960eda48d0';
-import {FlowCamera} from './flow-camera.js?v=65960eda48d0';
-import {composeFlowPassage} from './flow-passages.js?v=65960eda48d0';
-import {composeFlowMatter} from './flow-matter.js?v=65960eda48d0';
+import {newCreation} from './creative-model.js?v=4c9a2bb501a8';
+import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=4c9a2bb501a8';
+import {composeFlowGeometry} from './flow-geometry.js?v=4c9a2bb501a8';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=4c9a2bb501a8';
+import {composeFlowLook} from './flow-look.js?v=4c9a2bb501a8';
+import {flowLampColors} from './flow-lighting.js?v=4c9a2bb501a8';
+import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=4c9a2bb501a8';
+import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=4c9a2bb501a8';
+import {planFlowMix} from './flow-mix-style.js?v=4c9a2bb501a8';
+import {FlowCamera} from './flow-camera.js?v=4c9a2bb501a8';
+import {composeFlowPassage} from './flow-passages.js?v=4c9a2bb501a8';
+import {composeFlowMatter} from './flow-matter.js?v=4c9a2bb501a8';
 
 // A uniform ink ground keeps the same horizon at both rendering endpoints.
 const grainGround=palette=>flowColorMix('#070a11',palette[0],.19);
@@ -124,6 +124,8 @@ export class FlowDirector{
   this.plan=scenePlan(this.settings);let ok=false;
   try{
    const definition=flowScene(this.settings,e.ratio);
+   const routes=e.decks[id]?.state?.parameterRoutes;
+   if(routes?.length)definition.state.parameterRoutes=structuredClone(routes);
    ok=await e.load(id,definition);
    if(ok&&token===this.token&&e.decks[id])this.scores.set(e.decks[id],definition.score);
   }catch{ok=false;}

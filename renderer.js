@@ -1,28 +1,32 @@
-import {CooperativePreview} from './cooperative-preview.js?v=65960eda48d0';
-import {surfaceDecorationActive} from './surface-web-model.js?v=65960eda48d0';
-import {botanicalMotion} from './botanical-model.js?v=65960eda48d0';
-import {PaletteFinishPass} from './finish-palette.js?v=65960eda48d0';
-import {Dynamics,disposeDynamics} from './dynamics.js?v=65960eda48d0';
-import {motionPeriod} from './animation-clock.js?v=65960eda48d0';
-import {animationPhase} from './animation-clock.js?v=65960eda48d0';
-import {ScanlinePass} from './finish-scanlines.js?v=65960eda48d0';
-import {FilamentPass} from './filament-renderer.js?v=65960eda48d0';
-import {VeilTransition} from './veil-transition.js?v=65960eda48d0';
-import {BodySamples} from './body-samples.js?v=65960eda48d0';
-import {BodyComposite} from './body-composite.js?v=65960eda48d0';
-import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=65960eda48d0';
-import {hasSolidForces} from './solid-forces.js?v=65960eda48d0';
-import {analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=65960eda48d0';
-import {ParticleRenderer} from './particle-renderer.js?v=65960eda48d0';
-import {mediumAmount,mediumSource} from './particle-medium.js?v=65960eda48d0';
-import {FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=65960eda48d0';
-export {fieldAt,sampleFrame} from './solid-renderer.js?v=65960eda48d0';
+import {CooperativePreview} from './cooperative-preview.js?v=4c9a2bb501a8';
+import {applyParameterRoutes} from './parameter-routing.js?v=4c9a2bb501a8';
+import {surfaceDecorationActive} from './surface-web-model.js?v=4c9a2bb501a8';
+import {botanicalMotion} from './botanical-model.js?v=4c9a2bb501a8';
+import {PaletteFinishPass} from './finish-palette.js?v=4c9a2bb501a8';
+import {Dynamics,disposeDynamics} from './dynamics.js?v=4c9a2bb501a8';
+import {motionPeriod} from './animation-clock.js?v=4c9a2bb501a8';
+import {animationPhase} from './animation-clock.js?v=4c9a2bb501a8';
+import {ScanlinePass} from './finish-scanlines.js?v=4c9a2bb501a8';
+import {FilamentPass} from './filament-renderer.js?v=4c9a2bb501a8';
+import {VeilTransition} from './veil-transition.js?v=4c9a2bb501a8';
+import {BodySamples} from './body-samples.js?v=4c9a2bb501a8';
+import {BodyComposite} from './body-composite.js?v=4c9a2bb501a8';
+import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=4c9a2bb501a8';
+import {hasSolidForces} from './solid-forces.js?v=4c9a2bb501a8';
+import {analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=4c9a2bb501a8';
+import {ParticleRenderer} from './particle-renderer.js?v=4c9a2bb501a8';
+import {mediumAmount,mediumSource} from './particle-medium.js?v=4c9a2bb501a8';
+import {FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=4c9a2bb501a8';
+export {fieldAt,sampleFrame} from './solid-renderer.js?v=4c9a2bb501a8';
 function printPreviewOptions(s,o){
  return o.preview&&s.bgMode==='transparent'&&!finishingOff(s,o)&&s.finishFeedback&&s.finishFeedbackMix>0&&luminousPrintEnabled(s)?{...o,alphaPreview:true}:o;
 }
 const solidBody=s=>({...s,engine:'solid',pLiving:0});
 const focusOptions={layers:true,focusDepthOnly:true,preview:true,quality:'fast',trackTiming:false,deferCompletion:true,keepCanvas:true};
 const depthEffectsEnabled=s=>s.focusBlur>0||s.pSelfShadow>0;
+export function routedScene(state,timelinePhase=0){
+ return applyParameterRoutes(state,()=>grainFrame(state,animationPhase(state,timelinePhase),sampleFrame));
+}
 const filamentCoatings=['cellPearl','thinFilm','iridescence','growthAmount','textureWrinkles','textureFolds','textureWear','textureRipples'];
 const focusFrame=(s,p)=>s.pSelfShadow>0||s.motions?.pSelfShadow?.enabled||s.motions?.focusBlur?.enabled||s.motions?.focusDepth?.enabled||s.motions?.focusTilt?.enabled?sampleFrame(s,p):s;
 // A scene owns a clock, a simulation and a shared graphics context.
@@ -258,6 +262,7 @@ export class Renderer{
   return true;
  }
  prepare(s,p,o={}){
+  s=routedScene(s,p);
   if(this.needsCooperative(s,p,o))return this.cooperative().prepare(s,p,o);
   p=animationPhase(s,p||0);s=this.physicalState(s,p*motionPeriod(s)/(Math.PI*2),o);
   if(!s)return false;
@@ -271,6 +276,7 @@ export class Renderer{
   return ready&&fil&&focusReady;
  }
  async prepareAsync(s,p,o={}){
+  s=routedScene(s,p);
   if(o.preview&&this.needsCooperative(s,p,o))return this.cooperative().worker.prepareAsync(s,p,{...o,cooperative:false});
   p=animationPhase(s,p||0);s=await this.physicalState(s,p*motionPeriod(s)/(Math.PI*2),o,true);
   if(!s)return false;
@@ -335,6 +341,7 @@ export class Renderer{
 
  transitionAmount(s,p){if(s.pLiving!==4||!s.pVeilFromForm)return 1;const m=s._veilSource?s.pVeilMorph:sampleFrame(s,p).pVeilMorph/.12;return m<=0?0:m>=1?1:m*m*(3-2*m);}
  draw(s,p,w,h,o={}){
+  s=routedScene(s,p);
   if(this.needsCooperative(s,p,o))return this.cooperative().submit(s,p,w,h,o);
   const timeline=p;p=animationPhase(s,p);s=this.physicalState(s,p*motionPeriod(s)/(Math.PI*2),o);if(!s)return false;s=this.veilFrame(s,p);
   // Measure the complete composed frame, including filters and transitions.
@@ -350,6 +357,7 @@ export class Renderer{
   finally{if(q){g.endQuery(this.frameTimer.TIME_ELAPSED_EXT);this.frameQueries.push(q);}if(completed)this.fence();else if(q)g.flush();}
  }
  async drawWithTransition(method,s,p,w,h,o){
+  s=routedScene(s,p);
   const timeline=p;p=animationPhase(s,p);
   s=await this.physicalState(s,p*motionPeriod(s)/(Math.PI*2),o,true);if(!s)return false;
   s=this.veilFrame(s,p);o=printPreviewOptions(s,o);if(!await this.prepareFocus(s,p,o,true))return false;

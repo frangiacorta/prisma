@@ -1,5 +1,6 @@
 // Artist-drawn guides in scene space. Curves are resampled by arc length so
 // drawing slowly does not cause particles to slow down at densely sampled knots.
+import {nextSceneItemId} from './path-meta.js?v=4c9a2bb501a8';
 export const MAX_FORCE_PATHS=4,MAX_PATH_KNOTS=32,PATH_SAMPLES=128;
 export const PATH_META={
  coverage:['Particelle coinvolte · %',0,100,1],
@@ -39,7 +40,7 @@ export function normalizeForcePaths(raw){
  }return out;
 }
 export function newForcePath(state,points,mode='follow',closed=false){
- const paths=state.forcePaths||[];let id=Math.max(0,...paths.map(p=>p.id))+1;if(id>999999)id=1;while(paths.some(p=>p.id===id))id++;
+ const id=nextSceneItemId(state,'forcePaths');
  return normalizeForcePaths([{...PATH_DEFAULTS,id,points,mode,closed}])[0]||null;
 }
 export function samplePath(path,count=PATH_SAMPLES){

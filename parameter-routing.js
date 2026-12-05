@@ -1,0 +1,197 @@
+import {GROUPS,META} from './model.js?v=4c9a2bb501a8';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=4c9a2bb501a8';
+import {LIGHT_META,lightLabel,syncMaterialControl} from './studio-model.js?v=4c9a2bb501a8';
+import {FORCE_META} from './particle-forces.js?v=4c9a2bb501a8';
+import {PATH_META} from './particle-paths.js?v=4c9a2bb501a8';
+import {cloudBody,grainMix} from './body-layers.js?v=4c9a2bb501a8';
+import {parameterUnits} from './parameter-units.js?v=4c9a2bb501a8';
+import {smoothUnit} from './animation-clock.js?v=4c9a2bb501a8';
+
+export const MAX_ROUTES=64;
+const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+export const ROUTE_CURVES=[['linear','Lineare'],['smooth','Morbida'],['early','Prima metà'],['late','Seconda metà']];
+const curves=new Set(ROUTE_CURVES.map(([key])=>key));
+// Phaser's published GLSL kernel, adapted to JavaScript for staggered routes.
+// https://github.com/DBraun/PhaserCHOP/tree/5f06605f0ac357a50269c0cb3d232de5ee48c5c0#the-phaser-glsl-function
+/*
+MIT License
+
+Copyright (c) 2019 David Braun
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+function phaser(progress,phase,edge){
+ return clamp((phase-1+progress*(1+edge))/edge,0,1);
+}
+export function routeResponse(unit,curve='linear'){
+ const t=clamp(unit,0,1);
+ if(curve==='early'||curve==='late')return smoothUnit(phaser(t,curve==='early'?1:0,1));
+ return curve==='smooth'?smoothUnit(t):t;
+}
+const collections={lights:LIGHT_META,forcePoints:FORCE_META,forcePaths:PATH_META};
+const componentPath=/^(lights|forcePoints|forcePaths)\.([1-9]\d{0,6})\.([A-Za-z]+)$/;
+// Clock configuration, selectors, legacy storage and alternate names for the
+// same material property do not represent independent continuous signals.
+const excluded=new Set('duration speed motion motionPeriod baseForm pTarget pFamily pLiving pFilm pVeilSourceKind pVeilFromForm pVeilMorph pVolumeSource finishGlitchSoftness hollow wallThickness thinShell pShadowLight'.split(' '));
+const parameters=new Map();
+for(const [key,meta] of Object.entries(META)){
+ if(excluded.has(key)||/Version$|Seed$|^light2?(?:Angle|Height|Power|Size)$/.test(key)||parameterUnits(key,meta).choices)continue;
+ const group=key==='pVolumeDolly'?'background':key.startsWith('finish')?'filters':key.startsWith('dyn')?'interaction':Object.entries(GROUPS).find(([,keys])=>keys.includes(key))?.[0]||'shape';
+ parameters.set(key,{path:key,name:CONTROL_NAMES[key]||meta[0],min:meta[1],max:meta[2],step:meta[3],group});
+}
+
+function descriptor(path){
+ if(typeof path!=='string')return;
+ if(parameters.has(path))return parameters.get(path);
+ const parts=componentPath.exec(path);
+ if(!parts)return;
+ const [,collection,id,key]=parts,table=collections[collection];
+ if(!Object.hasOwn(table,key)||Number(id)>1000000)return;
+ const [name,min,max,step]=table[key];
+ return {path,name,min,max,step,collection,id:Number(id),key,group:collection==='lights'?'light':'interaction'};
+}
+
+export function routeCatalog(state){
+ const result=[...parameters.values()].filter(entry=>entry.path==='sceneGrains'||Number.isFinite(state[entry.path]));
+ for(const [collection,meta] of Object.entries(collections)){
+  for(const [index,element] of (state[collection]||[]).entries()){
+   const label=collection==='lights'?lightLabel(element,index):(collection==='forcePoints'?'Campo ':'Percorso ')+element.id;
+   for(const key of Object.keys(meta)){
+    const entry=descriptor(collection+'.'+element.id+'.'+key);
+    if(entry&&Number.isFinite(element[key]))result.push({...entry,name:label+' · '+entry.name});
+   }
+  }
+ }
+ return result;
+}
+
+export function routeProblem(rows,{source,target}={}){
+ if(!descriptor(source)||!descriptor(target))return 'Scegli una sorgente e una destinazione.';
+ if(source===target)return 'Sorgente e destinazione coincidono.';
+ if(rows.length>=MAX_ROUTES)return 'Hai raggiunto il limite di '+MAX_ROUTES+' collegamenti.';
+ if(rows.some(row=>row.source===source&&row.target===target))return 'Questo collegamento esiste già.';
+ const pending=[target],seen=new Set();
+ while(pending.length){
+  const key=pending.pop();
+  if(key===source)return 'Questo collegamento chiuderebbe un ciclo.';
+  if(seen.has(key))continue;
+  seen.add(key);
+  for(const row of rows)if(row.source===key)pending.push(row.target);
+ }
+ return '';
+}
+
+export function normalizeRoutes(raw){
+ const rows=[];
+ if(!Array.isArray(raw))return rows;
+ for(const row of raw.slice(0,MAX_ROUTES)){
+  if(!row||routeProblem(rows,row))continue;
+  const clean={source:row.source,target:row.target,depth:Number.isFinite(row.depth)?clamp(row.depth,-1,1):.5,enabled:row.enabled!==false};
+  if(row.curve!=='linear'&&curves.has(row.curve))clean.curve=row.curve;
+  rows.push(clean);
+ }
+ return rows;
+}
+
+const plans=new WeakMap();
+function routePlan(routes){
+ const saved=plans.get(routes);
+ if(saved&&saved.keys.length===routes.length&&saved.keys.every((key,i)=>{
+  const row=routes[i];
+  return key.source===row?.source&&key.target===row?.target&&key.enabled===row?.enabled&&key.depth===row?.depth&&key.curve===row?.curve;
+ }))return saved.sorted;
+ const inputs=new Map();
+ for(const row of normalizeRoutes(routes)){
+  if(!row.enabled||row.depth===0)continue;
+  const incoming=inputs.get(row.target)||[];
+  incoming.push({source:descriptor(row.source),depth:row.depth,curve:row.curve});
+  inputs.set(row.target,incoming);
+ }
+ const sorted=[],seen=new Set();
+ function visit(key){
+  if(seen.has(key)||!inputs.has(key))return;
+  seen.add(key);
+  const edges=inputs.get(key);
+  for(const edge of edges)visit(edge.source.path);
+  sorted.push({target:descriptor(key),edges});
+ }
+ for(const key of inputs.keys())visit(key);
+ const keys=routes.slice(0,MAX_ROUTES).map(row=>({source:row?.source,target:row?.target,depth:row?.depth,enabled:row?.enabled,curve:row?.curve}));
+ plans.set(routes,{sorted,keys});
+ return sorted;
+}
+
+function read(state,entry){
+ if(entry.collection)return state[entry.collection]?.find(item=>item.id===entry.id)?.[entry.key];
+ if(entry.path==='sceneGrains')return grainMix(state);
+ if(entry.path==='thinFilm'&&cloudBody(state)&&grainMix(state)>=1)return state.pFilm;
+ return state[entry.path];
+}
+
+// Keep the stored controls and tracks untouched. Bake only routed values for
+// this frame so subsequent geometry, material, simulation and filter passes
+// all see the same inputs and cannot sample a target's automation twice.
+export function applyParameterRoutes(state,sample=()=>state){
+ if(!Array.isArray(state.parameterRoutes)||!state.parameterRoutes.length)return state;
+ const plan=routePlan(state.parameterRoutes);
+ if(!plan.length)return state;
+ const frame=sample(),values=new Map();
+ for(const {target,edges} of plan){
+  const base=read(frame,target);
+  if(!Number.isFinite(base))continue;
+  let delta=0;
+  for(const {source,depth,curve} of edges){
+   const value=values.get(source.path)??read(frame,source);
+   if(Number.isFinite(value))delta+=routeResponse((value-source.min)/(source.max-source.min),curve)*depth;
+  }
+  if(!delta)continue;
+  const raw=clamp(base+delta*(target.max-target.min),target.min,target.max);
+  const next=target.step>=1?clamp(target.min+Math.round((raw-target.min)/target.step)*target.step,target.min,target.max):raw;
+  if(next!==base)values.set(target.path,next);
+ }
+ if(!values.size)return state;
+ const result={...state,parameterRoutes:[]};
+ for(const {target} of plan){
+  if(!values.has(target.path))continue;
+  const value=values.get(target.path);
+  if(target.collection){
+   const collection=target.collection;
+   if(result[collection]===state[collection])result[collection]=state[collection].map(item=>({...item}));
+   const item=result[collection].find(item=>item.id===target.id);
+   if(collection==='lights'){
+    if(['x','y','z'].includes(target.key)&&item.orbit?.enabled){
+     const pose=frame.lights.find(item=>item.id===target.id);
+     Object.assign(item,{x:pose.x,y:pose.y,z:pose.z,orbit:{...item.orbit,enabled:false}});
+    }
+    if(target.key==='power'&&item.pulse?.enabled)item.pulse={...item.pulse,enabled:false};
+   }
+   item[target.key]=value;
+  }else{
+   const key=target.path;
+   result[key]=value;
+   if(state.motions?.[key]?.enabled){
+    if(result.motions===state.motions)result.motions={...state.motions};
+    result.motions[key]={...state.motions[key],enabled:false};
+   }
+   if(key==='environmentAngle')result.environmentRotate=false;
+   syncMaterialControl(result,key);
+  }
+ }
+ return result;
+}

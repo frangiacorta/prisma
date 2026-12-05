@@ -1,26 +1,26 @@
-import {FIBER_TARGETS} from './control-vocabulary.js?v=65960eda48d0';
-import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=65960eda48d0';
-import {openPCHandoff} from './assistant-handoff.js?v=65960eda48d0';
-import {PlaygroundDirector} from './playground-director.js?v=65960eda48d0';
-import {FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,FLOW_CAMERA_MODES,flowTiming,flowPalette} from './flow-model.js?v=65960eda48d0';
-import {familyName,presetFamily} from './preset-families.js?v=65960eda48d0';
-import {CREATION_GROUPS} from './reference-presets.js?v=65960eda48d0';
-import {bindDesktopMenu} from './desktop-menu.js?v=65960eda48d0';
-import {parameterEditor} from './playground-values.js?v=65960eda48d0';
-import {closeLivingSkin} from './living-panel.js?v=65960eda48d0';
-import {PlaygroundEngine} from './playground-engine.js?v=65960eda48d0';
-import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=65960eda48d0';
-import {PlaygroundInputs} from './playground-inputs.js?v=65960eda48d0';
-import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=65960eda48d0';
-import {drawMappingDialog} from './playground-mapping-view.js?v=65960eda48d0';
-import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=65960eda48d0';
-import {particleCreation} from './particle-model.js?v=65960eda48d0';
-import {readPreset} from './preset-files.js?v=65960eda48d0';
-import {controlHelp,controlCondition} from './control-help.js?v=65960eda48d0';
-import {MUTATIONS} from './playground-performance.js?v=65960eda48d0';
-import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=65960eda48d0';
-import {FINISH_ORDER} from './finishing.js?v=65960eda48d0';
-import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=65960eda48d0';
+import {FIBER_TARGETS} from './control-vocabulary.js?v=4c9a2bb501a8';
+import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=4c9a2bb501a8';
+import {openPCHandoff} from './assistant-handoff.js?v=4c9a2bb501a8';
+import {PlaygroundDirector} from './playground-director.js?v=4c9a2bb501a8';
+import {FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,FLOW_CAMERA_MODES,flowTiming,flowPalette} from './flow-model.js?v=4c9a2bb501a8';
+import {familyName,presetFamily} from './preset-families.js?v=4c9a2bb501a8';
+import {CREATION_GROUPS} from './reference-presets.js?v=4c9a2bb501a8';
+import {bindDesktopMenu} from './desktop-menu.js?v=4c9a2bb501a8';
+import {parameterEditor} from './playground-values.js?v=4c9a2bb501a8';
+import {closeLivingSkin} from './living-panel.js?v=4c9a2bb501a8';
+import {PlaygroundEngine} from './playground-engine.js?v=4c9a2bb501a8';
+import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=4c9a2bb501a8';
+import {PlaygroundInputs} from './playground-inputs.js?v=4c9a2bb501a8';
+import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=4c9a2bb501a8';
+import {drawMappingDialog} from './playground-mapping-view.js?v=4c9a2bb501a8';
+import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=4c9a2bb501a8';
+import {particleCreation} from './particle-model.js?v=4c9a2bb501a8';
+import {readPreset} from './preset-files.js?v=4c9a2bb501a8';
+import {controlHelp,controlCondition} from './control-help.js?v=4c9a2bb501a8';
+import {MUTATIONS} from './playground-performance.js?v=4c9a2bb501a8';
+import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=4c9a2bb501a8';
+import {FINISH_ORDER} from './finishing.js?v=4c9a2bb501a8';
+import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=4c9a2bb501a8';
 
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const button=(text,fn,cls='outline')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b;};
@@ -97,6 +97,7 @@ export function mountPlayground(api){
  });
  const mappingButton=button('Mappature',()=>openMapping(config.flow.enabled?'flow.speed':'mix'),'pg-header-mapping');
  const studioButton=button('Studio',()=>close(),'pg-studio-return');
+ morePanel.append(button('TouchDesigner',()=>api.openTouchDesigner?.()));
  studioButton.setAttribute('aria-label','Torna allo Studio');
  morePanel.append(librarySave,button('Esporta progetto JSON',()=>{persist();api.exportProject();}),button('Torna all’editor',()=>close(),'pg-return-menu'));
  screenPanel.append(button('Schermo intero',fullscreen),button('Seconda finestra',projectOutput),button('Solo scena',()=>{shell.classList.add('pg-clean');stage.querySelector('.pg-reveal').focus();}));
@@ -776,5 +777,11 @@ director?.stop();director=null;inputs?.dispose();persist();active=false;clearTim
   const key=node.dataset.control||node.closest('.pg-control')?.querySelector('[data-control]')?.dataset.control;
   if(!key||!directorOverlayControl(key))director.stop();
  },true);
- return {open,close,get active(){return active;},get engine(){return engine;},get director(){return director;},getSnapshot:performanceSnapshot,loadScene,setControl:touch,getStatus:()=>engine?{pending:{...engine.pending},decks:Object.fromEntries(Object.entries(engine.decks).map(([id,d])=>[id,d?{engine:d.state.engine,frames:d.frames,phase:d.phase,playing:d.playing}:null])),mix:config.mix,transitioning:!!engine.job,stats:engine.stats,flow:engine.flow.status(),flowSettings:{...config.flow}}:null};
+ function externalEdit(id){if(engine?.decks[id]){engine.refresh(id);changed();}}
+ function externalTransport(id,position,run){
+  const deck=engine?.decks[id];if(!deck)return;
+  deck.phase=position*Math.PI*2;deck.renderer.resetLiveDynamics();externalEdit(id);
+  if(deck.playing!==run)engine.toggle(id);
+ }
+ return {open,close,externalEdit,externalTransport,get active(){return active;},get engine(){return engine;},get director(){return director;},getSnapshot:performanceSnapshot,loadScene,setControl:touch,getStatus:()=>engine?{pending:{...engine.pending},decks:Object.fromEntries(Object.entries(engine.decks).map(([id,d])=>[id,d?{engine:d.state.engine,frames:d.frames,phase:d.phase,playing:d.playing}:null])),mix:config.mix,transitioning:!!engine.job,stats:engine.stats,flow:engine.flow.status(),flowSettings:{...config.flow}}:null};
 }

@@ -1,17 +1,17 @@
-import {DYNAMICS_DEFAULTS,DYNAMICS_META} from './dynamics.js?v=65960eda48d0';
-import {GROWTH_DEFAULTS} from './growth-material.js?v=65960eda48d0';
-import {FINISH_DEFAULTS} from './finishing.js?v=65960eda48d0';
-import {hasGrainLayer} from './body-layers.js?v=65960eda48d0';
-import {FIGURE_SCALE} from './base-forms.js?v=65960eda48d0';
-import {BOTANICAL_META,PETAL_APPEARANCE} from './botanical-model.js?v=65960eda48d0';
-import {STRUCTURE_GROUPS} from './structure-model.js?v=65960eda48d0';
-import {FRACTAL_KEYS} from './fractal-form.js?v=65960eda48d0';
-import {CELLULAR_SHAPE,CELLULAR_MATERIAL,CELLULAR_POSE} from './cellular-form.js?v=65960eda48d0';
-import {REFERENCE_PALETTES} from './reference-palettes.js?v=65960eda48d0';
-import {EXTRA_BASE,EXTRA_META,MORE_MOODS,legacyLights,newLight,MATERIAL_STYLES} from './studio-model.js?v=65960eda48d0';
-import {PARTICLE_META,PARTICLE_DEFAULTS,PARTICLE_GROUPS} from './particle-model.js?v=65960eda48d0';
+import {DYNAMICS_DEFAULTS,DYNAMICS_META} from './dynamics.js?v=4c9a2bb501a8';
+import {GROWTH_DEFAULTS} from './growth-material.js?v=4c9a2bb501a8';
+import {FINISH_DEFAULTS} from './finishing.js?v=4c9a2bb501a8';
+import {hasGrainLayer} from './body-layers.js?v=4c9a2bb501a8';
+import {FIGURE_SCALE} from './base-forms.js?v=4c9a2bb501a8';
+import {BOTANICAL_META,PETAL_APPEARANCE} from './botanical-model.js?v=4c9a2bb501a8';
+import {STRUCTURE_GROUPS} from './structure-model.js?v=4c9a2bb501a8';
+import {FRACTAL_KEYS} from './fractal-form.js?v=4c9a2bb501a8';
+import {CELLULAR_SHAPE,CELLULAR_MATERIAL,CELLULAR_POSE} from './cellular-form.js?v=4c9a2bb501a8';
+import {REFERENCE_PALETTES} from './reference-palettes.js?v=4c9a2bb501a8';
+import {EXTRA_BASE,EXTRA_META,MORE_MOODS,legacyLights,newLight,MATERIAL_STYLES} from './studio-model.js?v=4c9a2bb501a8';
+import {PARTICLE_META,PARTICLE_DEFAULTS,PARTICLE_GROUPS} from './particle-model.js?v=4c9a2bb501a8';
 export const BASE = {
- ...DYNAMICS_DEFAULTS,...PARTICLE_DEFAULTS,engine:'solid',keepMotionSpeed:true,motionPeriod:0,
+ ...DYNAMICS_DEFAULTS,...PARTICLE_DEFAULTS,engine:'solid',keepMotionSpeed:true,motionPeriod:0,parameterRoutes:[],
   volume:1, stretchX:1, stretchY:1, stretchZ:1, deform:.22, asymmetry:.08, twist:.3, waves:.12, waveScale:3.5,
   hole:0, holeX:0, holeY:0, holeShape:0, cut:0, cutX:.7, cutY:.1, edge:.015,
   transparency:.58, refraction:1.38, thickness:.7, metal:.38, roughness:.12, gloss:.9, iridescence:.7, emission:.02,

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prisma · Collegamento a TouchDesigner</title>
+<style>
+  :root{color-scheme:dark;font:16px/1.6 "Segoe UI",sans-serif;background:#141819;color:#ebeee9}
+  body{max-width:48rem;margin:auto;padding:3rem clamp(1.25rem,5vw,4rem) 5rem}
+  h1,h2{line-height:1.15;letter-spacing:-.03em}h1{font-size:clamp(2rem,4vw,3rem);margin:.7rem 0}h2{font-size:1.4rem;margin:2.1rem 0 .6rem}
+  a{color:#cef0a6;text-underline-offset:.2em}a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+  p,ol{margin:.65rem 0}ol{padding-left:1.4rem}li+li{margin-top:.65rem}code{color:#e0edc9;overflow-wrap:anywhere}
+  pre{background:#242b29;border-radius:.4rem;padding:1rem;overflow:auto;line-height:1.45}pre code{font-size:.875rem}
+  .download{display:inline-block;background:#cef0a6;color:#111a10;font-weight:650;text-decoration:none;padding:.55rem .95rem;border-radius:.4rem;margin:.5rem 1rem .5rem 0}
+</style>
+</head>
+<body>
+<a href="../../">Prisma Studio</a>
+<main>
+<h1>Collegare TouchDesigner</h1>
+<p>Porta l’immagine di Prisma in un network TouchDesigner e scambia i parametri della scena durante il lavoro. Apri Prisma nello stesso PC dove gira TouchDesigner.</p>
+<p><a class="download" href="./Prisma.tox?v=4c9a2bb501a8" download>Scarica il componente .tox</a> <a href="./prisma_touchdesigner.py?v=4c9a2bb501a8" download>Scarica il sorgente Python</a></p>
+<h2>Primo collegamento</h2>
+<ol>
+  <li>Trascina <b>Prisma.tox</b> nel network della tua composizione. Seleziona il componente, apri la pagina <b>Prisma</b> dei suoi parametri, lascia <b>Attivo</b> acceso e premi <b>Copia codice</b>.</li>
+  <li>In Prisma apri il collegamento <b>TouchDesigner</b>, incolla il codice e connetti. Se il browser chiede accesso alla rete locale, concedilo al sito di Prisma. Il componente ascolta su <code>ws://127.0.0.1:9988</code>.</li>
+  <li>Cambia un parametro della scena. Nella tabella <code>values</code> del componente trovi il valore, il minimo e il massimo. Quando cambi progetto, Prisma sostituisce l’elenco. Puoi salvare il componente nel tuo <code>.toe</code>.</li>
+</ol>
+<h2>Immagine e trasporto</h2>
+<p>Attiva l’invio dell’anteprima nel browser. Collega l’uscita del componente a un TOP, per esempio Level o Composite. Dentro il componente la trovi come <code>OUT_PRISMA</code>. L’anteprima RGB viaggia in JPEG, fino a 960 pixel sul lato lungo e 10 fotogrammi al secondo. Per la consegna alla risoluzione di progetto usa l’export di Prisma.</p>
+<p>La tabella <code>transport</code> riceve la posizione normalizzata del loop (0–1) e lo stato di riproduzione. Per spostare il playhead di Prisma scegli <b>Posizione loop</b> e <b>In riproduzione</b>, poi premi <b>Invia trasporto</b>.</p>
+<h2>Modulare un parametro</h2>
+<p>Nel menu <b>Parametro</b> scegli la destinazione. Imposta <b>Valore</b> e premi <b>Invia valore</b>. Per pilotarlo continuamente, esporta un canale CHOP su <b>Valore</b> e abilita <b>Invia variazioni</b>. Il valore usa le unità della destinazione.</p>
+<p>Per leggere un valore e inviarne più di uno dal tuo DAT, usa i nomi della prima colonna di <code>values</code>. In questo esempio il DAT si trova accanto al componente chiamato <code>prisma_bridge</code>.</p>
+<pre><code>prisma = op('prisma_bridge')
+angolo = float(prisma.op('values')['rotateY', 'value'])
+prisma.op('bridge').module.send_values({'rotateY': 45, 'roughness': 0.3})
+prisma.op('bridge').module.send_transport(0.5, False)</code></pre>
+<p>Il codice di abbinamento resta in memoria nel componente. Premendo di nuovo <b>Copia codice</b> interrompi la sessione precedente e ottieni un nuovo codice. Disattiva <b>Attivo</b> per spegnere il server. Se due network lo avviano sullo stesso PC, lascia attivo un solo componente sulla porta 9988.</p>
+</main>
+</body>
+</html>

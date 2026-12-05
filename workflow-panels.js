@@ -1,10 +1,10 @@
-import {paletteCollectionMarkup} from './palette-workbench.js?v=65960eda48d0';
-import {organizeSections} from './inspector-navigation.js?v=65960eda48d0';
-import {BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth} from './botanical-model.js?v=65960eda48d0';
-import {VEIL_GROUPS} from './veil-model.js?v=65960eda48d0';
-import {clockStatus} from './animation-clock.js?v=65960eda48d0';
-import {hasMotionPoints} from './motion-keyframes.js?v=65960eda48d0';
-import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=65960eda48d0';
+import {paletteCollectionMarkup} from './palette-workbench.js?v=4c9a2bb501a8';
+import {organizeSections} from './inspector-navigation.js?v=4c9a2bb501a8';
+import {BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth} from './botanical-model.js?v=4c9a2bb501a8';
+import {VEIL_GROUPS} from './veil-model.js?v=4c9a2bb501a8';
+import {clockStatus} from './animation-clock.js?v=4c9a2bb501a8';
+import {hasMotionPoints} from './motion-keyframes.js?v=4c9a2bb501a8';
+import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=4c9a2bb501a8';
 export const WORK_TABS=[['shape','Forma'],['material','Materiale'],['color','Colori'],['light','Luci'],['background','Scena'],['photo','Filtri'],['motion','Movimento'],['library','Preset']];
 const html=s=>{const d=document.createElement('div');d.innerHTML=s;return d;};
 const section=(title,id)=>{const d=document.createElement('details');d.className='control-details';if(id)d.id=id;const h=document.createElement('summary');h.textContent=title;d.append(h);return d;};
@@ -131,6 +131,10 @@ export function composePanel(id,getRaw,state){
   const original=html(raw('motion')),root=document.createElement('div'),time=section('Tempo del loop','motion-time'),list=section('Animazioni','animation-list'),recipes=section('Movimenti pronti','motion-recipes');time.dataset.defaultOpen='true';list.dataset.defaultOpen='true';const grainMotion=original.querySelector('[data-grain-motion-panel]');if(grainMotion)root.append(grainMotion);
   for(const e of original.querySelectorAll('[data-param],[data-check],[data-particle-select]'))if(['duration','speed','motion','pCycles','pDirection','perfectLoop'].includes(e.dataset.param||e.dataset.check||e.dataset.particleSelect))time.append(rowFor(e));
   listMotionTracks(list,tracks,state);
+  const routes=section('Collegamenti','parameter-routes');
+  routes.insertAdjacentHTML('beforeend','<div data-route-list></div><button type="button" class="outline" data-route-add>Aggiungi collegamento</button><p class="help">Al minimo della sorgente, questo collegamento aggiunge zero. Al massimo, una quantità di +25% aggiunge un quarto dell’intervallo della destinazione. Usa una quantità negativa per ridurne il valore.</p>');
+  routes.dataset.defaultOpen=String(Boolean(state.parameterRoutes?.length));
+  root.append(routes);
   const motionSections=motionGroups(raw);
   for(const e of original.querySelectorAll('[data-motion-preset],#roots-flow-loop,#roots-orbit-loop,#vary-motion'))recipes.append(e);
   const preserve=document.createElement('label');preserve.className='check';preserve.innerHTML='<input type="checkbox" data-check="keepMotionSpeed" '+(state.keepMotionSpeed!==false?'checked':'')+'> Mantieni la velocità dei moti procedurali';time.append(preserve);const status=document.createElement('p');status.className='help';status.id='motion-clock-status';status.setAttribute('role','status');status.textContent=clockStatus(state);time.append(status);const duration=document.createElement('p');duration.className='help';duration.setAttribute('role','status');duration.innerHTML='Durata video: <strong id="effective-duration">'+(state.duration/state.speed).toFixed(1)+' s</strong>';time.append(duration);const loopLabel=time.querySelector('[data-check=perfectLoop]')?.closest('label');if(loopLabel)for(const text of loopLabel.childNodes)if(text.nodeType===3)text.textContent=' Cicli interi per colori, luci e forma';if(loopLabel)loopLabel.title='Il render usa il numero intero più vicino. I valori che hai inserito restano salvati.';root.append(time);const dynamics=original.querySelector('[data-dynamics-panel]');root.append(list);const veilMotion=section('Movimento dei veli','motion-veils');moveRows(original,veilMotion,VEIL_GROUPS.motion);if(veilMotion.querySelector('input'))root.append(veilMotion);if(dynamics)root.append(dynamics);root.append(...motionSections,recipes);nameControls(root);addAnimationLinks(root,tracks,state);organizeSections(root,id);return root.innerHTML;
@@ -155,7 +159,7 @@ export function refinePanel(root,level='simple',{state={},baseline={},tab='shape
  // Detail levels choose parameters, never remove precision or help from a visible one.
  if(level==='simple'){
   for(const e of [...root.querySelectorAll('input[data-check],select')]){const key=e.dataset.check||e.dataset.particleSelect||e.dataset.finishSelect||e.id;if(!(e.matches('select')?ESSENTIAL_FIELDS.has(key)||key==='add-animation':ESSENTIAL_FLAGS.has(key)))rowFor(e).remove();}
-  for(const e of [...root.querySelectorAll('button')])if(!e.matches(ESSENTIAL_BUTTONS+',.parameter-info,[data-help-text],[data-color-move],[data-color-remove]')&&!e.closest('.base-form-grid,.light-list,.finish-order,.palette-workbench'))e.remove();
+  for(const e of [...root.querySelectorAll('button')])if(!e.matches(ESSENTIAL_BUTTONS+',.parameter-info,[data-help-text],[data-color-move],[data-color-remove],[data-route-add]')&&!e.closest('.base-form-grid,.light-list,.finish-order,.palette-workbench'))e.remove();
  }
  if(level==='simple')for(const layer of root.querySelectorAll('[data-particle-layer]'))for(const d of [...layer.querySelectorAll('details')].reverse()){d.querySelector(':scope > summary')?.remove();for(const p of d.querySelectorAll(':scope > .help'))p.remove();d.replaceWith(...d.childNodes);}
  if(level==='simple')for(const [i,keys]of [['pOpening','pFill','pThickness','pOrganic'],['pCount','pSize','pSprite','pOpacity'],['pLinks','pLinkNodes','pLinkWidth','pLinkReach'],['pTrailLength','pTrailWidth','pTrailCount'],['pSkin','pFoldDepth','pPores']].entries()){const layer=root.querySelector('[data-particle-layer="'+i+'"]');if(!layer)continue;let anchor=layer.querySelector('summary');for(const key of keys){const input=layer.querySelector('[data-param="'+key+'"],[data-particle-select="'+key+'"]');if(input){const row=rowFor(input);anchor.after(row);anchor=row;}}}

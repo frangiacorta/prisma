@@ -1,13 +1,13 @@
-import {lightLabel} from './studio-model.js?v=65960eda48d0';
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=65960eda48d0';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=65960eda48d0';
-import {controlCondition} from './control-help.js?v=65960eda48d0';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=65960eda48d0';
-import {META} from './model.js?v=65960eda48d0';
-import {syncMaterialControl} from './studio-model.js?v=65960eda48d0';
-import {italianNumber,parameterUnits} from './parameter-units.js?v=65960eda48d0';
-import {pathMeta} from './path-meta.js?v=65960eda48d0';
-import {icon} from './studio-icons.js?v=65960eda48d0';
+import {lightLabel} from './studio-model.js?v=4c9a2bb501a8';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=4c9a2bb501a8';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=4c9a2bb501a8';
+import {controlCondition} from './control-help.js?v=4c9a2bb501a8';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=4c9a2bb501a8';
+import {META} from './model.js?v=4c9a2bb501a8';
+import {syncMaterialControl} from './studio-model.js?v=4c9a2bb501a8';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=4c9a2bb501a8';
+import {pathMeta} from './path-meta.js?v=4c9a2bb501a8';
+import {icon} from './studio-icons.js?v=4c9a2bb501a8';
 
 const groups={
  shape:['sceneGrains','deform','asymmetry','twist','bendX','bendY','taper','roundness','pinch','hole','cut','lobeAmount','waves','filLength','petalAmount','stemAmount','veilAmount','cellMorph','fractalAmount','loopAmount','structShell','structFibres','structWeft','structRadial','structSlices','structLayers','structWeaveCradle','structWeaveNodes','structWeaveMembrane',...BOTANICAL_GROWTH_KEYS,'pCloudCore','pCloudHalo','pCellAmount','pClumps','pNeural','pLiving','pLinks','pTrailCount'],

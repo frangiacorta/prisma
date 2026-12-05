@@ -1,5 +1,22 @@
-import {usesMotionClock} from './animation-clock.js?v=65960eda48d0';
-import {LIGHT_META,TRACK_META} from './studio-model.js?v=65960eda48d0';
+import {usesMotionClock} from './animation-clock.js?v=4c9a2bb501a8';
+import {LIGHT_META,TRACK_META} from './studio-model.js?v=4c9a2bb501a8';
+
+// Deleted objects may still be addressed by a saved route. A new light or
+// field must not silently inherit the old one's modulation.
+export function nextSceneItemId(state,collection){
+ const current=(state[collection]||[]).map(item=>item.id);
+ const reserved=new Set(current);
+ for(const row of state.parameterRoutes||[]){
+  for(const path of [row.source,row.target]){
+   const [kind,id]=String(path).split('.');
+   if(kind===collection)reserved.add(Number(id));
+  }
+ }
+ let id=Math.max(0,...current)+1;
+ if(id>999999)id=1;
+ while(reserved.has(id))id=id===999999?1:id+1;
+ return id;
+}
 
 // Editor paths address lights by their saved id. Playground catalogues may
 // supply just a path to obtain bounds without resolving the addressed light.

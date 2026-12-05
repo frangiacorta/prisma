@@ -1,53 +1,55 @@
-import {presetFamily,familyName} from './preset-families.js?v=65960eda48d0';
-import {closeLivingSkin} from './living-panel.js?v=65960eda48d0';
-import {mountDynamicsOverlay} from './dynamics-overlay.js?v=65960eda48d0';
-import {DYNAMICS_DEFAULTS} from './dynamics.js?v=65960eda48d0';
-import {animationPhase,setDuration,setKeepMotionSpeed,trackSeconds,usesFixedCadence,clockStatus,exportLoop,loopSeamAmount,loopStatus} from './animation-clock.js?v=65960eda48d0';
-import {VeilTransition} from './veil-transition.js?v=65960eda48d0';
-import {mountSavedPresets,mountGalleryReferences} from './preset-library.js?v=65960eda48d0';
-import {REFERENCE_PRESETS} from './reference-presets.js?v=65960eda48d0';
-import {mountPresetSync} from './preset-sync.js?v=65960eda48d0';
-import {composePanel,refinePanel} from './workflow-panels.js?v=65960eda48d0';
-import {mountDesk} from './studio-desk.js?v=65960eda48d0';
-import {mountWorkflowTools} from './workflow-tools.js?v=65960eda48d0';
-import {decorateInspector} from './inspector-state.js?v=65960eda48d0';
-import {GROWTH_DEFAULTS,GROWTH_STUDIES} from './growth-material.js?v=65960eda48d0';
-import {BASE_FORMS} from './base-forms.js?v=65960eda48d0';
-import {BOTANICAL_GROWTH_KEYS,hasBotanicalGrowth,petalCountLabel} from './botanical-model.js?v=65960eda48d0';
-import {integrateStructure} from './structure-model.js?v=65960eda48d0';
-import {applyVeilLook,applyVeilGeometry,beginVeilTransform,VEIL_LOOKS} from './veil-model.js?v=65960eda48d0';
-import {mountFinishingOrder} from './finishing-order.js?v=65960eda48d0';
-import {mountFinishingAreas} from './finishing-areas.js?v=65960eda48d0';
-import {FINISH_DEFAULTS,FINISH_FILTERS,GLYPH_DEFAULTS,EDGE_DEFAULTS,GLITCH_DEFAULTS,TONE_NEUTRAL,PHOTO_NEUTRAL,luminousPrintEnabled,feedbackWarmupFrames} from './finishing.js?v=65960eda48d0';
-import {Renderer,fieldAt,sampleFrame} from './renderer.js?v=65960eda48d0';
-import {showDesktopMenu,bindDesktopMenu} from './desktop-menu.js?v=65960eda48d0';
-import {parameterUnits} from './parameter-units.js?v=65960eda48d0';
-import {parameterRow,fieldRaw,syncField,installScaleKeys} from './parameter-fields.js?v=65960eda48d0';
-import {setGrainMotion,cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=65960eda48d0';
-import {buildPanel,pathValue,pathMeta,writePath} from './panels.js?v=65960eda48d0';
-import {MAX_COLORS,MAX_LIGHTS,newLight,cleanLightName,lightLabel,MATERIAL_STYLES,LEGACY_MATERIAL_STYLES,EXTRA_BASE,BACKDROPS,SHAPE_TRACKS,LIGHT_SOURCES,INTERFERENCE_STYLE,activateEditedTint,syncMaterialControl} from './studio-model.js?v=65960eda48d0';
-import {mountPaletteWorkbench,mountPaletteBrowser,paletteCount} from './palette-workbench.js?v=65960eda48d0';
-import {BASE,PRESETS,META,GROUPS,preset,randomize} from './model.js?v=65960eda48d0';
-import {newCreation,material,upgrade,motionPreset,surprise,similar,varyCreation,hasMotion,normalizeCreation,sculpt,bloomExample,lightRig,textureStyle} from './creative-model.js?v=65960eda48d0';
-import {animateCellular} from './cellular-form.js?v=65960eda48d0';
-import {interpretDescription,applyDescriptionPlan,descriptionCatalog} from './description.js?v=65960eda48d0';
-import {PreviewQuality,PREVIEW_MODES} from './preview-quality.js?v=65960eda48d0';
-import {MAX_PRESET_BYTES,cleanPresetName,favoriteName,favoriteDate,uniqueDownloadName,presetDocument,readPreset} from './preset-files.js?v=65960eda48d0';
-import {VideoExportSession} from './video-export.js?v=65960eda48d0';
-import {RenderSession} from './render-session.js?v=65960eda48d0';
-import {usesParticleSurface,supportsManualFields} from './living-composition.js?v=65960eda48d0';
-import {MAX_FORCE_POINTS} from './particle-forces.js?v=65960eda48d0';
-import {applyLivingStyle} from './living-panel.js?v=65960eda48d0';
-import {PARTICLE_META,PARTICLE_STUDIES,particleSphere,particleCreation,varyParticles,varyParticleMotion,FIBER_STYLES,FILM_STYLES,LINK_STYLES,LIVING_STYLES} from './particle-model.js?v=65960eda48d0';
-import {assistantCatalog} from './assistant-model.js?v=65960eda48d0';
-import {readAssistantHistory} from './assistant-history.js?v=65960eda48d0';
-import {mountParticlePaths} from './particle-path-interaction.js?v=65960eda48d0';
-import {mountParticleForces} from './particle-interaction.js?v=65960eda48d0';
-import {renderNavigation,navigationTabs,mountControlSearch} from './inspector-navigation.js?v=65960eda48d0';
-import {prepareInspector,captureInspector,mountStudioLayout,configureControlHelp} from './inspector-ui.js?v=65960eda48d0';
+import {presetFamily,familyName} from './preset-families.js?v=4c9a2bb501a8';
+import {nextSceneItemId} from './path-meta.js?v=4c9a2bb501a8';
+import {mountTouchDesigner,editChannel,channelValue} from './touchdesigner-link.js?v=4c9a2bb501a8';
+import {closeLivingSkin} from './living-panel.js?v=4c9a2bb501a8';
+import {mountDynamicsOverlay} from './dynamics-overlay.js?v=4c9a2bb501a8';
+import {DYNAMICS_DEFAULTS} from './dynamics.js?v=4c9a2bb501a8';
+import {animationPhase,setDuration,setKeepMotionSpeed,trackSeconds,usesFixedCadence,clockStatus,exportLoop,loopSeamAmount,loopStatus} from './animation-clock.js?v=4c9a2bb501a8';
+import {VeilTransition} from './veil-transition.js?v=4c9a2bb501a8';
+import {mountSavedPresets,mountGalleryReferences} from './preset-library.js?v=4c9a2bb501a8';
+import {REFERENCE_PRESETS} from './reference-presets.js?v=4c9a2bb501a8';
+import {mountPresetSync} from './preset-sync.js?v=4c9a2bb501a8';
+import {composePanel,refinePanel} from './workflow-panels.js?v=4c9a2bb501a8';
+import {mountDesk} from './studio-desk.js?v=4c9a2bb501a8';
+import {mountWorkflowTools} from './workflow-tools.js?v=4c9a2bb501a8';
+import {decorateInspector} from './inspector-state.js?v=4c9a2bb501a8';
+import {GROWTH_DEFAULTS,GROWTH_STUDIES} from './growth-material.js?v=4c9a2bb501a8';
+import {BASE_FORMS} from './base-forms.js?v=4c9a2bb501a8';
+import {BOTANICAL_GROWTH_KEYS,hasBotanicalGrowth,petalCountLabel} from './botanical-model.js?v=4c9a2bb501a8';
+import {integrateStructure} from './structure-model.js?v=4c9a2bb501a8';
+import {applyVeilLook,applyVeilGeometry,beginVeilTransform,VEIL_LOOKS} from './veil-model.js?v=4c9a2bb501a8';
+import {mountFinishingOrder} from './finishing-order.js?v=4c9a2bb501a8';
+import {mountFinishingAreas} from './finishing-areas.js?v=4c9a2bb501a8';
+import {FINISH_DEFAULTS,FINISH_FILTERS,GLYPH_DEFAULTS,EDGE_DEFAULTS,GLITCH_DEFAULTS,TONE_NEUTRAL,PHOTO_NEUTRAL,luminousPrintEnabled,feedbackWarmupFrames} from './finishing.js?v=4c9a2bb501a8';
+import {Renderer,fieldAt,sampleFrame} from './renderer.js?v=4c9a2bb501a8';
+import {showDesktopMenu,bindDesktopMenu} from './desktop-menu.js?v=4c9a2bb501a8';
+import {parameterUnits} from './parameter-units.js?v=4c9a2bb501a8';
+import {parameterRow,fieldRaw,syncField,installScaleKeys} from './parameter-fields.js?v=4c9a2bb501a8';
+import {setGrainMotion,cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=4c9a2bb501a8';
+import {buildPanel,pathValue,pathMeta,writePath} from './panels.js?v=4c9a2bb501a8';
+import {MAX_COLORS,MAX_LIGHTS,newLight,cleanLightName,lightLabel,MATERIAL_STYLES,LEGACY_MATERIAL_STYLES,EXTRA_BASE,BACKDROPS,SHAPE_TRACKS,LIGHT_SOURCES,INTERFERENCE_STYLE,activateEditedTint,syncMaterialControl} from './studio-model.js?v=4c9a2bb501a8';
+import {mountPaletteWorkbench,mountPaletteBrowser,paletteCount} from './palette-workbench.js?v=4c9a2bb501a8';
+import {BASE,PRESETS,META,GROUPS,preset,randomize} from './model.js?v=4c9a2bb501a8';
+import {newCreation,material,upgrade,motionPreset,surprise,similar,varyCreation,hasMotion,normalizeCreation,sculpt,bloomExample,lightRig,textureStyle} from './creative-model.js?v=4c9a2bb501a8';
+import {animateCellular} from './cellular-form.js?v=4c9a2bb501a8';
+import {interpretDescription,applyDescriptionPlan,descriptionCatalog} from './description.js?v=4c9a2bb501a8';
+import {PreviewQuality,PREVIEW_MODES} from './preview-quality.js?v=4c9a2bb501a8';
+import {MAX_PRESET_BYTES,cleanPresetName,favoriteName,favoriteDate,uniqueDownloadName,presetDocument,readPreset} from './preset-files.js?v=4c9a2bb501a8';
+import {VideoExportSession} from './video-export.js?v=4c9a2bb501a8';
+import {RenderSession} from './render-session.js?v=4c9a2bb501a8';
+import {usesParticleSurface,supportsManualFields} from './living-composition.js?v=4c9a2bb501a8';
+import {MAX_FORCE_POINTS} from './particle-forces.js?v=4c9a2bb501a8';
+import {applyLivingStyle} from './living-panel.js?v=4c9a2bb501a8';
+import {PARTICLE_META,PARTICLE_STUDIES,particleSphere,particleCreation,varyParticles,varyParticleMotion,FIBER_STYLES,FILM_STYLES,LINK_STYLES,LIVING_STYLES} from './particle-model.js?v=4c9a2bb501a8';
+import {assistantCatalog} from './assistant-model.js?v=4c9a2bb501a8';
+import {readAssistantHistory} from './assistant-history.js?v=4c9a2bb501a8';
+import {mountParticlePaths} from './particle-path-interaction.js?v=4c9a2bb501a8';
+import {mountParticleForces} from './particle-interaction.js?v=4c9a2bb501a8';
+import {renderNavigation,navigationTabs,mountControlSearch} from './inspector-navigation.js?v=4c9a2bb501a8';
+import {prepareInspector,captureInspector,mountStudioLayout,configureControlHelp} from './inspector-ui.js?v=4c9a2bb501a8';
 let studioDesk,inspectorStatus,workflowTools,playground,playgroundModule,playgroundSuspended=false;let panelCache=new Map();
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-import {icon} from './studio-icons.js?v=65960eda48d0';
+import {icon} from './studio-icons.js?v=4c9a2bb501a8';
 function icons(root=document){root.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon))}icons();$('#undo').innerHTML=icon('undo');$('#redo').innerHTML=icon('redo');
 let state=newCreation(),activePreset=-1,tab='shape',mode='rotate',phase=0,playing=false,dirty=true,ratio=16/9,renderer,history=[],future=[],dragBefore=null;
 let randomAnchor=structuredClone(state),locks={},randomAmount=.45,randomScope='all',lastTick=0,lastDraw=0;
@@ -139,7 +141,7 @@ function toast(msg){$('#toast').textContent=msg;$('#toast').classList.add('show'
 function remember(before=state,label){history.push({...projectSnapshot(),state:structuredClone(before),label:label||workflowTools?.lastAction||'Modifica'});if(history.length>50)history.shift();future=[];historyButtons()}
 function historyButtons(){$('#undo').disabled=!history.length;$('#redo').disabled=!future.length;$('#description-undo').hidden=!history.at(-1)?.assistantEntry;}historyButtons();
 let inspectorRefresh=0;
-function mark(manual=true){projectRevision++;renderer?.cancelCooperative();workflowTools?.dirty();studioDesk?.schedule();if(!inspectorRefresh)inspectorRefresh=requestAnimationFrame(()=>{inspectorRefresh=0;inspectorStatus?.refresh();});cancelIdlePreview();dirty=true;refined=false;previewRevision++;lastEdit=performance.now();scheduleSave();if(manual){randomAnchor=null;if(activePreset!==-1){activePreset=-1;$('.preset.active').forEach(x=>x.classList.remove('active'))}}syncHandles();syncTransport();finishAreas?.sync()}
+function mark(manual=true){projectRevision++;renderer?.cancelCooperative();workflowTools?.dirty();studioDesk?.schedule();if(!inspectorRefresh)inspectorRefresh=requestAnimationFrame(()=>{inspectorRefresh=0;inspectorStatus?.refresh();});cancelIdlePreview();dirty=true;refined=false;previewRevision++;lastEdit=performance.now();scheduleSave();if(manual){randomAnchor=null;if(activePreset!==-1){activePreset=-1;$$('.preset.active').forEach(x=>x.classList.remove('active'))}}syncHandles();syncTransport();finishAreas?.sync()}
 function controlMeta(key){
  const m=META[key];
  if(key==='roundness'&&hasBotanicalGrowth(state))return ['Squadratura',...m.slice(1)];
@@ -274,14 +276,14 @@ $('#controls').addEventListener('click',e=>{const b=e.target.closest('button');i
  if(b.id==='reset-texture'){remember();for(const k of ['textureDepth','textureScale','textureOrganic','textureAngle','textureWrinkles','textureFolds','textureWear','textureRipples','surfaceTexture','textureRandomness','textureWarp','textureLink','texturePatch','textureSeed'])state[k]=EXTRA_BASE[k];mark();renderControls();toast('Texture azzerata');}
  if(b.id==='organic-spines'){remember();upgrade(state);state.petalBlend=Math.max(.78,state.petalBlend||0);state.petalRoot=Math.max(.55,state.petalRoot||0);state.petalRandom=Math.max(.22,state.petalRandom||0);state.petalDisorder=Math.max(.28,state.petalDisorder||0);state.petalWander=Math.max(.18,state.petalWander||0);state.petalKnots=Math.max(.2,state.petalKnots||0);if(Math.abs(state.petalCurl)<.01)state.petalCurl=.18;mark();renderControls();toast('Punte fuse nella superficie · materia e colori conservati')}
  if(b.dataset.sculpt!==undefined){remember();sculpt(state,Number(b.dataset.sculpt));syncMasterStates();mark();renderControls();}
- if(b.dataset.lightSource!==undefined&&state.lights.length<MAX_LIGHTS){remember();upgrade(state);const id=Math.max(0,...state.lights.map(l=>l.id))+1;state.lights.push({...newLight(id),...LIGHT_SOURCES[Number(b.dataset.lightSource)].values});selectedLightId=id;mark();renderControls();setMode('light');}
+ if(b.dataset.lightSource!==undefined&&state.lights.length<MAX_LIGHTS){remember();upgrade(state);const id=nextSceneItemId(state,'lights');state.lights.push({...newLight(id),...LIGHT_SOURCES[Number(b.dataset.lightSource)].values});selectedLightId=id;mark();renderControls();setMode('light');}
  if(b.dataset.backdrop!==undefined){const backdrop=BACKDROPS[Number(b.dataset.backdrop)];if(backdrop){remember();Object.assign(state,{bgMode:backdrop.mode||'studio',background:backdrop.colors[0],background2:backdrop.colors[1],bgHeight:-.65,bgSoftness:1.1,bgWash:backdrop.wash??.12,bgShade:backdrop.shade??.06});mark();renderControls();toast(`Fondale ${backdrop.name}`);}}
  if(b.id==='finish-palette-add'&&state.finishPaletteColors.length<MAX_COLORS){remember();state.finishPaletteColors.push(state.finishPaletteColors.at(-1));mark();renderControls()}
  if(b.id==='finish-palette-copy'){remember();state.finishPaletteColors=[...state.palette];mark();renderControls()}
  if(b.dataset.finishPaletteRemove!==undefined&&state.finishPaletteColors.length>1){remember();state.finishPaletteColors.splice(Number(b.dataset.finishPaletteRemove),1);mark();renderControls()}
  if(b.dataset.finishPaletteMove!==undefined){const i=Number(b.dataset.finishPaletteMove),j=i+Number(b.dataset.direction);if(j>=0&&j<state.finishPaletteColors.length){remember();[state.finishPaletteColors[i],state.finishPaletteColors[j]]=[state.finishPaletteColors[j],state.finishPaletteColors[i]];mark();renderControls()}}
  if(b.id==='reset-palette-map'){remember();for(const [key,value]of Object.entries(FINISH_DEFAULTS))if(key.startsWith('finishPalette'))state[key]=structuredClone(value);for(const [key,track]of Object.entries(state.motions))if(key.startsWith('finishPalette'))track.enabled=false;mark();renderControls()}
- if(b.id==='add-light'&&state.lights.length<MAX_LIGHTS){remember();const id=Math.max(0,...state.lights.map(l=>l.id))+1;const light=newLight(id);light.x=(state.lights.length%2?1:-1)*2;light.color=state.palette[state.lights.length%state.palette.length];state.lights.push(light);selectedLightId=id;mark();renderControls();setMode('light')}
+ if(b.id==='add-light'&&state.lights.length<MAX_LIGHTS){remember();const id=nextSceneItemId(state,'lights');const light=newLight(id);light.x=(state.lights.length%2?1:-1)*2;light.color=state.palette[state.lights.length%state.palette.length];state.lights.push(light);selectedLightId=id;mark();renderControls();setMode('light')}
  if(b.dataset.lightSelect){selectedLightId=Number(b.dataset.lightSelect);renderControls();syncHandles()}
  if(b.dataset.removeLight){remember();const id=Number(b.dataset.removeLight);state.lights=state.lights.filter(l=>l.id!==id);if(state.pShadowLight===id)state.pShadowLight=-1;syncMasterStates();mark();renderControls()}
  if(b.id==='add-inside-light')addInsideLight();
@@ -290,7 +292,7 @@ $('#controls').addEventListener('click',e=>{const b=e.target.closest('button');i
  if(b.dataset.legacyMaterial!==undefined){remember();const textured=['textureWrinkles','textureFolds','textureWear','textureRipples'].some(k=>state[k]>0);Object.assign(state,LEGACY_MATERIAL_STYLES[+b.dataset.legacyMaterial].values,{renderVersion:textured?2:1,fullness:1});state.fullness=1-state.hollow*(1-state.wallThickness);state.materialName=LEGACY_MATERIAL_STYLES[+b.dataset.legacyMaterial].name;mark();renderControls();}
  if(b.dataset.lightDepth){const l=state.lights.find(l=>l.id===selectedLightId);if(l){remember();if(b.dataset.lightDepth==='inside'){upgrade(state);const p=interiorPosition();[l.x,l.y,l.z]=p;Object.assign(l,{type:'orb',size:.12,length:.12});}else l.z=Math.max(1.5,Math.abs(l.z))*(b.dataset.lightDepth==='back'?-1:1);mark();renderControls()}}
  if(b.dataset.material!==undefined){remember();material(state,Number(b.dataset.material));state.materialName=MATERIAL_STYLES[+b.dataset.material].name;$('#art-name').textContent=state.materialName;mark();renderControls();$('#art-name').textContent=state.materialName;}
- if(b.id==='test-backlight'){remember();let l=state.lights.find(l=>l.id===selectedLightId);if(!l){l=newLight(1);state.lights.push(l);selectedLightId=l.id}Object.assign(l,{enabled:true,visible:true,type:'circle',x:0,y:.12,z:-2.6,size:.22,power:2.6,softness:.1,color:'#dfeaff',orbit:{...l.orbit,enabled:true,mode:'cycle',cycles:1,phase:0,direction:1,axis:'y'}});phase=0;syncMasterStates();mark();renderControls();setPlaying(true);toast('Luce in orbita · passa davanti e dietro la figura')}
+ if(b.id==='test-backlight'){remember();let l=state.lights.find(l=>l.id===selectedLightId);if(!l){l=newLight(nextSceneItemId(state,'lights'));state.lights.push(l);selectedLightId=l.id}Object.assign(l,{enabled:true,visible:true,type:'circle',x:0,y:.12,z:-2.6,size:.22,power:2.6,softness:.1,color:'#dfeaff',orbit:{...l.orbit,enabled:true,mode:'cycle',cycles:1,phase:0,direction:1,axis:'y'}});phase=0;syncMasterStates();mark();renderControls();setPlaying(true);toast('Luce in orbita · passa davanti e dietro la figura')}
  if(b.dataset.fractalFormula!==undefined){remember();upgrade(state);state.fractalKind=Number(b.dataset.fractalFormula);if(!(state.fractalAmount>0))state.fractalAmount=1;mark();renderControls();return;}
  if(b.dataset.baseForm!==undefined){
   const form=Number(b.dataset.baseForm);
@@ -440,7 +442,7 @@ function lightMenu(target){
   {label:'Modifica luce…',action:()=>{selectedLightId=id;showTab('light');setMode('light');}},
   {label:light.enabled?'Spegni luce':'Accendi luce',action:()=>change('Attivazione luce',()=>{light.enabled=!light.enabled;})},
   {label:'Duplica luce',disabled:state.lights.length>=MAX_LIGHTS,action:()=>change('Duplica luce',()=>{
-   const copy=structuredClone(light);copy.id=1+Math.max(0,...state.lights.map(l=>l.id));state.lights.push(copy);selectedLightId=copy.id;
+   const copy=structuredClone(light);copy.id=nextSceneItemId(state,'lights');state.lights.push(copy);selectedLightId=copy.id;
   })},
   {label:'Rimuovi luce',action:()=>change('Rimuovi luce',()=>{
    state.lights=state.lights.filter(l=>l.id!==id);if(state.pShadowLight===id)state.pShadowLight=-1;if(selectedLightId===id)selectedLightId=state.lights[0]?.id;
@@ -686,7 +688,7 @@ async function download(){if(busy)return;let rendererFailed=false,seam=null;cons
  try{if(exportType!=='wallpaper'){exportWidth=+$('#export-width').value;exportHeight=+$('#export-height').value;if(!Number.isInteger(exportWidth)||!Number.isInteger(exportHeight)||exportWidth<64||exportHeight<64||exportWidth>4096||exportHeight>4096)throw new Error('Scegli dimensioni intere tra 64 e 4096 pixel.');if(exportType==='video'){exportWidth+=exportWidth%2;exportHeight+=exportHeight%2;}updateExportSize(exportWidth,exportHeight)}
  busyUI(true);progress(0,'Preparo la tua creazione…');await awaitIdleStop();await primingExport;await thumbnailQueue;await waitPaint();if(exportType!=='wallpaper'&&renderer&&!renderer.gl.isContextLost())await renderer.waitForGpu({cancelled:()=>cancelled});if(cancelled)return;
  if(exportType==='wallpaper'){
-  const {createWallpaper}=await import('./wallpaper-export.js?v=65960eda48d0');
+  const {createWallpaper}=await import('./wallpaper-export.js?v=4c9a2bb501a8');
   const file=await createWallpaper(snapshot);
   if(cancelled)return;
   save(file,uniqueDownloadName('prisma-wallpaper','html'));toast('Wallpaper HTML scaricato');return;
@@ -783,7 +785,7 @@ function recordAssistantTurn(entry,sceneChanged,previousPlayback){
 }
 const assistantOptions={getState:()=>state,applyPlan:applyTextPlan,quickCommand:applyTextDescription,setPlaying,getPlaying:()=>playing,getSnapshot:projectSnapshot,getHistory:()=>assistantHistory,recordTurn:recordAssistantTurn};
 let assistantModule;
-function loadAssistant(){return assistantModule??=import('./assistant-client.js?v=65960eda48d0').then(m=>{refreshAssistant=m.mountCreativeAssistant(assistantOptions);}).catch(()=>{assistantModule=null;$('#description-status').textContent='Assistente non disponibile. Chiudi e riapri per riprovare.';});}
+function loadAssistant(){return assistantModule??=import('./assistant-client.js?v=4c9a2bb501a8').then(m=>{refreshAssistant=m.mountCreativeAssistant(assistantOptions);}).catch(()=>{assistantModule=null;$('#description-status').textContent='Assistente non disponibile. Chiudi e riapri per riprovare.';});}
 // Block normal form navigation even when Enter is pressed before the lazy
 // assistant module finishes loading on the first opening of the panel.
 async function submitWhenAssistantReady(event){
@@ -805,7 +807,7 @@ function interiorPosition(){
 }
 function addInsideLight(){
  if(state.lights.length>=MAX_LIGHTS){toast('Puoi usare fino a otto luci.');return;}
- remember();upgrade(state);const id=Math.max(0,...state.lights.map(l=>l.id))+1,[x,y,z]=interiorPosition(),l={...newLight(id),type:'orb',x,y,z,size:.12,length:.12,power:3,color:'#fff0de',visible:true};state.lights.push(l);selectedLightId=id;mark();renderControls();setMode('light');toast('Luce interna · trascina il punto, scorri per la profondità');
+ remember();upgrade(state);const id=nextSceneItemId(state,'lights'),[x,y,z]=interiorPosition(),l={...newLight(id),type:'orb',x,y,z,size:.12,length:.12,power:3,color:'#fff0de',visible:true};state.lights.push(l);selectedLightId=id;mark();renderControls();setMode('light');toast('Luce interna · trascina il punto, scorri per la profondità');
 }
 function doSurprise(){doRandom();}
 
@@ -982,8 +984,8 @@ function loadInteractionPanel(id){
  if(id!=='audio'&&id!=='body')return;
  const invalidate=()=>{cancelIdlePreview();dirty=true;refined=false;};
  return interactionModules[id]??=(id==='audio'
-  ?import('./audio-reactive.js?v=65960eda48d0').then(m=>{audioReactive=m.mountAudioReactive({getState:()=>state,remember,mark,renderControls,showTab,toast,setPlaying,invalidate});})
-  :import('./body-tracking.js?v=65960eda48d0').then(m=>{bodyTracking=m.mountBodyTracking({board,getState:()=>state,remember,mark,renderControls,showTab,toast,invalidate});})
+  ?import('./audio-reactive.js?v=4c9a2bb501a8').then(m=>{audioReactive=m.mountAudioReactive({getState:()=>state,remember,mark,renderControls,showTab,toast,setPlaying,invalidate});})
+  :import('./body-tracking.js?v=4c9a2bb501a8').then(m=>{bodyTracking=m.mountBodyTracking({board,getState:()=>state,remember,mark,renderControls,showTab,toast,invalidate});})
  ).then(()=>{if(tab===id)renderControls();}).catch(()=>{delete interactionModules[id];if(tab===id)$('#controls').textContent='Controlli non disponibili. Riapri la scheda per riprovare.';});
 }
 try{tab=localStorage.getItem('prisma-last-tab')||'shape';}catch{}
@@ -994,10 +996,48 @@ studioDesk=mountDesk({getState:()=>state,showTab,openTrack:(path,label,pointAt)=
  seek:seekLoop,getPosition:loopPosition,icon,remember,mark,setPlaying,
  onTrackChange:()=>{syncMasterStates();renderControls();}});
 const playgroundOptions={getSnapshot:()=>structuredClone(projectSnapshot()),suspend:async()=>{playgroundSuspended=true;await awaitIdleStop();await renderer?.waitForGpu();},resume:()=>{playgroundSuspended=false;lastTick=0;dirty=true;lastEdit=performance.now();},save:config=>{state.playground=config;persistCurrent();},savePerformance,exportProject:()=>exportCurrentPreset(),favorites,adopt:q=>{remember();adopt(q.state,q.name,q);},toast};
+const desktopButton=document.createElement('button');
+desktopButton.type='button';desktopButton.id='td-open';desktopButton.className='quiet';desktopButton.textContent='TouchDesigner';
+$('#performance-open').before(desktopButton);
+let lastDesktopEdit=-Infinity,desktopEditedState;
+const desktopLink=mountTouchDesigner({
+ performing:()=>!!playground?.active,
+ picture:()=>playground?.active?document.getElementById('playground-output'):(!idleCanvas.hidden?idleCanvas:canvas),
+ view(id){
+  if(!playground?.active)return {state,revision:projectRevision,phase:loopPosition(),playing};
+  const deck=playground.engine?.decks[id];
+  return deck&&{state:deck.state,revision:deck.revision,phase:((deck.phase/(2*Math.PI))%1+1)%1,playing:deck.playing};
+ },
+ edit(id,changes){
+  const pg=playground?.active,scene=pg?playground.engine?.decks[id]?.state:state;
+  if(!scene)return;
+  const edits=[...changes].filter(([channel,value])=>channelValue(scene,channel)!==value);
+  if(!edits.length)return;
+  const now=performance.now();
+  if(!pg&&(scene!==desktopEditedState||now-lastDesktopEdit>650))remember(undefined,'TouchDesigner · modifica parametri');
+  desktopEditedState=scene;lastDesktopEdit=now;
+  const paths=new Set();
+  for(const [channel,value] of edits)if(editChannel(scene,channel,value))paths.add(channel.entry.path);
+  if(!paths.size)return;
+  if(pg){playground.externalEdit(id);return;}
+  syncMasterStates();mark();
+  for(const path of paths){
+   if(path.includes('.'))syncNested(path);else if(META[path])syncValue(path);
+  }
+  // Checkboxes, colour wells and conditional controls are rebuilt after a complete gesture.
+  clearTimeout(desktopButton.refresh);desktopButton.refresh=setTimeout(()=>{if(scene===state)renderControls();},180);
+ },
+ transport(id,position,run){
+  if(playground?.active){playground.externalTransport(id,position,run);return;}
+  if(Math.abs(loopPosition()-position)>.00001)seekLoop(position);
+  if(playing!==run)setPlaying(run);
+ }
+});
+playgroundOptions.openTouchDesigner=desktopLink.open;
 async function openPlayground(){
  const button=$('#playground-open');button.disabled=true;
  try{
-  playgroundModule??=import('./playground.js?v=65960eda48d0');
+  playgroundModule??=import('./playground.js?v=4c9a2bb501a8');
   const {mountPlayground}=await playgroundModule;
   playground??=mountPlayground(playgroundOptions);
   window.prismaPlayground=playground;
@@ -1029,7 +1069,7 @@ async function openLinkedScene(){
    ||document.querySelector('meta[name="prisma-director-provider"]')?.content==='online';
   if(receivesTransfer){
    try{
-    const {readAssistantTransfer}=await import('./assistant-handoff.js?v=65960eda48d0');
+    const {readAssistantTransfer}=await import('./assistant-handoff.js?v=4c9a2bb501a8');
     const project=await readAssistantTransfer(url.hash);
     importProject(project);
     toast('Creazione trasferita');
@@ -1047,7 +1087,7 @@ async function openLinkedScene(){
   await openPlayground();
   if(playground?.active&&performanceMode!=='1'){
    if(url.searchParams.get('mood')==='atmosphere'){
-    const {FLOW_MOODS}=await import('./flow-model.js?v=65960eda48d0');
+    const {FLOW_MOODS}=await import('./flow-model.js?v=4c9a2bb501a8');
     playground.setControl('flow.mood',FLOW_MOODS.findIndex(([id])=>id==='atmosphere')/(FLOW_MOODS.length-1));
    }
    if(performanceMode==='forward'){

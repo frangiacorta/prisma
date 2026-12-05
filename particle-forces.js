@@ -1,4 +1,5 @@
-import {parameterRow} from './parameter-fields.js?v=65960eda48d0';
+import {parameterRow} from './parameter-fields.js?v=4c9a2bb501a8';
+import {nextSceneItemId} from './path-meta.js?v=4c9a2bb501a8';
 // Scene-space artistic fields. Coordinates match the particle camera at every aspect ratio.
 export const MAX_FORCE_POINTS=8;
 export const MAX_LIVE_FIELDS=MAX_FORCE_POINTS+4;
@@ -45,8 +46,13 @@ export function excludeForcePositions(positions,forces){
 export const FORCE_META={x:['Posizione X',-12,12,.01],y:['Posizione Y',-12,12,.01],z:['Profondità',-4,4,.01],strength:['Forza · − respinge / + attira',-3,3,.01],radius:['Raggio della sfera 3D',.1,5,.01],swirl:['Avvolgimento',-2,2,.01]};
 export function normalizeForcePoints(raw){
  if(!Array.isArray(raw))return [];
- return raw.filter(p=>p&&typeof p==='object'&&!Array.isArray(p)).slice(0,MAX_FORCE_POINTS).map((p,i)=>{
-  const q={id:i+1,enabled:p.enabled!==false,x:0,y:0,z:0,strength:1,radius:1.2,swirl:0};
+ const points=raw.filter(p=>p&&typeof p==='object'&&!Array.isArray(p)).slice(0,MAX_FORCE_POINTS);
+ const reserved=new Set(points.map(p=>p.id).filter(id=>Number.isSafeInteger(id)&&id>0&&id<=1000000)),used=new Set();
+ return points.map(p=>{
+  let id=p.id;
+  if(!reserved.has(id)||used.has(id)){id=1;while(reserved.has(id)||used.has(id))id++;}
+  used.add(id);
+  const q={id,enabled:p.enabled!==false,x:0,y:0,z:0,strength:1,radius:1.2,swirl:0};
   for(const [k,[,lo,hi]] of Object.entries(FORCE_META))if(Number.isFinite(p[k]))q[k]=Math.max(lo,Math.min(hi,p[k]));
   return q;
  });
@@ -60,7 +66,7 @@ export function screenToForce(x,y,aspect,z=0,state=null){if(usesSurfaceProjectio
 export function forceToScreen(p,aspect,state=null){if(usesSurfaceProjection(state)){let factor=1;for(let i=0;i<12;i++){const r2=(p.x*p.x+p.y*p.y)/(factor*factor);factor=Math.max(.15,1+(state.lensDistortion||0)*r2*.18);}return{x:.5+p.x/factor/(3.4*Math.max(1,aspect)),y:.5-p.y/factor/(3.4*Math.max(1,1/aspect)),radius:p.radius/(3.4*Math.max(1,1/aspect))};}const depth=Math.max(2,7.5-p.z);return {x:.5+p.x*2.6/depth/aspect*.5,y:.5-p.y*2.6/depth*.5,radius:p.radius*2.6/depth*.5};}
 export function addForcePoint(state,kind,x=.5,y=.5,aspect=1){
  const points=state.forcePoints||(state.forcePoints=[]);if(points.length>=MAX_FORCE_POINTS)return null;
- const p={id:Math.max(0,...points.map(p=>p.id))+1,enabled:true,...screenToForce(x,y,aspect,0,state),z:0,strength:kind==='repel'?-1.2:1.2,radius:1.2,swirl:0};points.push(p);return p;
+ const p={id:nextSceneItemId(state,'forcePoints'),enabled:true,...screenToForce(x,y,aspect,0,state),z:0,strength:kind==='repel'?-1.2:1.2,radius:1.2,swirl:0};points.push(p);return p;
 }
 export function forcePanel(state,selected){
  const solid=state.engine!=='particles'&&!(state.pLiving>0);const points=state.forcePoints||[],p=points.find(p=>p.id===selected)||points[0];

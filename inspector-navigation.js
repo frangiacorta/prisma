@@ -1,7 +1,7 @@
-import {PANEL_GUIDES} from './workspace-layout.js?v=65960eda48d0';
-import {referenceCards} from './preset-library.js?v=65960eda48d0';
-import {hasBotanicalGrowth} from './botanical-model.js?v=65960eda48d0';
-import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=65960eda48d0';
+import {PANEL_GUIDES} from './workspace-layout.js?v=4c9a2bb501a8';
+import {referenceCards} from './preset-library.js?v=4c9a2bb501a8';
+import {hasBotanicalGrowth} from './botanical-model.js?v=4c9a2bb501a8';
+import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=4c9a2bb501a8';
 // Navigation only: the creation and its renderer are never changed here.
 export const NAV_GROUPS=[
  {id:'shape',label:'Forma',tabs:[['shape','Forma','shape']]},
@@ -138,7 +138,7 @@ export function organizeSections(root,tab,state={}){
   const grains=root.querySelector('[data-grain-motion-panel]');
   nest(grains,['Interpolazione del moto','Orbite','Pulsazione','Casualità del movimento','Correnti organiche','Tentacoli in movimento','Fasci esterni','Distorsione','Ritmo e cadenze','Vincoli di distanza e flessione']);
   group('Movimento della forma','motion-structure',['Posa','Vento','Crescita botanica','Curve toroidali e nodi','Filamenti su superficie','Impulsi sui filamenti','Radici: scorrimento','Radici: crescita','Radici: distribuzione','Reticolo di fibre','Cellule e spine','Movimento dei veli']);
-  order(['Tempo del loop','Animazioni','Movimento della forma','Movimento dei granelli','Dinamica','Movimenti pronti']);
+  order(['Tempo del loop','Animazioni','Collegamenti','Movimento della forma','Movimento dei granelli','Dinamica','Movimenti pronti']);
  }
  if(tab==='photo'){
   group('Colore e canali','effects-color',['Mappa tonale','Separazione dei colori']);

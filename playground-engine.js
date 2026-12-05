@@ -1,12 +1,12 @@
-import {Renderer} from './renderer.js?v=65960eda48d0';
-import {activateEditedTint} from './studio-model.js?v=65960eda48d0';
-import {FlowDirector} from './playground-flow.js?v=65960eda48d0';
-import {passageLens} from './flow-camera.js?v=65960eda48d0';
-import {PlaygroundMixer} from './playground-mixer.js?v=65960eda48d0';
-import {normalizeCreation} from './creative-model.js?v=65960eda48d0';
-import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=65960eda48d0';
-import {filterOverlay,mutationBetween} from './playground-performance.js?v=65960eda48d0';
-import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=65960eda48d0';
+import {Renderer} from './renderer.js?v=4c9a2bb501a8';
+import {activateEditedTint} from './studio-model.js?v=4c9a2bb501a8';
+import {FlowDirector} from './playground-flow.js?v=4c9a2bb501a8';
+import {passageLens} from './flow-camera.js?v=4c9a2bb501a8';
+import {PlaygroundMixer} from './playground-mixer.js?v=4c9a2bb501a8';
+import {normalizeCreation} from './creative-model.js?v=4c9a2bb501a8';
+import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=4c9a2bb501a8';
+import {filterOverlay,mutationBetween} from './playground-performance.js?v=4c9a2bb501a8';
+import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=4c9a2bb501a8';
 
 export class PlaygroundEngine{
  constructor(canvas,config,notify=()=>{}){
@@ -56,7 +56,7 @@ export class PlaygroundEngine{
  nextBeat(){return this.clock+(1-this.beats%1)*60/this.config.bpm;}
  async startAudio(file,host){
   const token=this.audioRevision=(this.audioRevision||0)+1;
-  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=65960eda48d0');
+  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=4c9a2bb501a8');
   if(this.closed||token!==this.audioRevision)return false;
   this.audio??=new OrbAudioInput();
   this.audio.attack=.055;this.audio.release=.2;

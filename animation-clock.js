@@ -1,5 +1,5 @@
-import {botanicalActive,botanicalMotion} from './botanical-model.js?v=65960eda48d0';
-import {surfaceWebStrength} from './surface-web-model.js?v=65960eda48d0';
+import {botanicalActive,botanicalMotion} from './botanical-model.js?v=4c9a2bb501a8';
+import {surfaceWebStrength} from './surface-web-model.js?v=4c9a2bb501a8';
 
 // The timeline measures the video. Procedural motion can keep its own period,
 // and each parameter track can choose which of the two clocks to follow.
@@ -66,11 +66,12 @@ export function exportLoop(s,method='seam'){
  const result=loopStatus(state);
  return {state,seconds:state.duration/state.speed,repeat:result.closed,smooth:method==='seam'&&!result.closed,status:result};
 }
+export const smoothUnit=t=>t*t*(3-2*t);
 export function loopSeamAmount(index,total,fps){
  const span=Math.min(Math.max(2,Math.round(fps*.42)),Math.floor(total/3));
  if(span<2||index<total-span)return 0;
  const t=(index-(total-span))/(span-1);
- return t*t*(3-2*t);
+ return smoothUnit(t);
 }
 export function clockStatus(s){
  const {period,closed,free,fractional,temporal}=loopStatus(s);
