@@ -1,7 +1,7 @@
-import {PANEL_GUIDES} from './workspace-layout.js?v=ff3326321734';
-import {referenceCards} from './preset-library.js?v=ff3326321734';
-import {hasBotanicalGrowth} from './botanical-model.js?v=ff3326321734';
-import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=ff3326321734';
+import {PANEL_GUIDES} from './workspace-layout.js?v=255a92d35fba';
+import {referenceCards} from './preset-library.js?v=255a92d35fba';
+import {hasBotanicalGrowth} from './botanical-model.js?v=255a92d35fba';
+import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=255a92d35fba';
 // Navigation only: the creation and its renderer are never changed here.
 export const NAV_GROUPS=[
  {id:'shape',label:'Forma',tabs:[['shape','Forma','shape']]},
@@ -17,6 +17,7 @@ export const NAV_GROUPS=[
 const PROCEDURES=[{"label": "Guscio e spessore", "aliases": ["Membrana", "Membrane vive"], "description": "Svuota il volume della forma mantenendo una parete di spessore regolabile. È una costruzione geometrica; non simula una membrana fisica."}, {"label": "Reticolo di fibre", "aliases": ["Fibre e tessitura", "Tessuto e connessioni"], "description": "Modella fili portanti, ponti di microfibre e noduli. Dagli stessi noduli puoi far crescere steli e coppe."}, {"label": "Suddivisione radiale e strati", "aliases": ["Lamelle e strati", "Veli e aureole", "Veli trasparenti e aureole"], "description": "Apre intervalli radiali, sezioni e gusci concentrici nella forma corrente. Trasparenza ed emissione si regolano nel materiale."}, {"label": "Filamenti su superficie", "aliases": ["Filamenti e spine", "Pianeti di filamenti"], "description": "Distribuisce filamenti ancorati alla superficie. Lunghezza, diametro, curvatura e raggruppamento permettono pelo, ciuffi e spine."}, {"label": "Curve toroidali e nodi", "aliases": ["Anelli e nodi", "Nodi morbidi"], "description": "Costruisce tubi o nastri lungo percorsi chiusi. Raggio, sezione, torsione e intreccio sono indipendenti."}, {"label": "Reazione-diffusione", "aliases": ["Crescita organica", "Gray Scott"], "description": "Il modello Gray–Scott genera un campo 3D. Qui il campo modifica colore, rugosità e normali (bump), non il contorno. Scorrimento trasporta il campo già calcolato."}, {"label": "Interferenza di pellicola", "aliases": ["Interferenza e iridescenza", "Cobalto e oro", "Pellicola madreperlacea"], "description": "I riflessi dipendono dallo spessore ottico e dalla variazione della pellicola. Cobalto e oro è un esempio di valori, non una modalità."}, {"label": "Bump procedurale", "aliases": ["Texture organica", "Grinze", "Pieghe della materia"], "description": "Una trama perturba le normali usate dalla luce. Produce l’aspetto di un rilievo senza cambiare la silhouette della geometria."}, {"label": "Distorsione ricorsiva 2D", "aliases": ["Warp ricorsivo", "Warp"], "description": "Ripete una deformazione delle coordinate dell’immagine nello stesso fotogramma. Non conserva immagini precedenti: il feedback temporale è un’altra funzione."}, {"label": "Rifrazione 2D", "aliases": ["Vetro", "Vetro ottico"], "description": "Deforma e filtra l’immagine della scena. È un trattamento finale, distinto dalla rifrazione del materiale 3D."}, {"label": "Oscillazione delle fibre", "aliases": ["Fibre che respirano", "Respiro delle fibre"], "description": "Varia periodicamente la posa delle fibre. Ampiezza, fase e ritardo regolano il movimento; non implica una simulazione di vento."}];
 export const navigationTabs=engine=>NAV_GROUPS.flatMap(g=>g.tabs.map(t=>({id:t[0],label:t[1],icon:t[2],group:g.id,groupLabel:g.label})));
 const clean=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+PROCEDURES.push({label:'Campo di flusso',aliases:['flusso volumetrico','deformazione dello spazio','curl','advezione','vortici'],description:'Deforma superficie, fibre e granelli nello stesso campo. Intensità, dimensione e pieghe fini si possono automatizzare in Movimento.'});
 PROCEDURES.push({label:'Crescita botanica',aliases:['germinazione','pianta','fiore','infiorescenza','fioritura','albero','foglie','rami'],description:'Stelo, rami, foglie e fiori crescono con quattro controlli indipendenti. Scegli una pianta centrata oppure fai partire i germogli dalla superficie o dai granelli.'});
 PROCEDURES.push({label:'Cellule e spine',aliases:['Cellule madreperlacee','Bolle iridescenti'],description:'Sviluppo cellulare fa crescere cellule e spine 3D sulla forma di base. Regola la madreperla in Materiale e anima crescita, respiro e flessione in Movimento.'});
 export function renderNavigation(root,engine,tab,icon){
@@ -136,9 +137,9 @@ export function organizeSections(root,tab,state={}){
  }
  if(tab==='motion'){
   const grains=root.querySelector('[data-grain-motion-panel]');
-  nest(grains,['Interpolazione del moto','Orbite','Pulsazione','Casualità del movimento','Correnti organiche','Tentacoli in movimento','Fasci esterni','Distorsione','Ritmo e cadenze','Vincoli di distanza e flessione']);
+  nest(grains,['Interpolazione del moto','Orbite','Pulsazione','Casualità del movimento','Correnti organiche','Tentacoli in movimento','Fasci esterni','Distorsione delle orbite','Ritmo e cadenze','Vincoli di distanza e flessione']);
   group('Movimento della forma','motion-structure',['Posa','Vento','Crescita botanica','Curve toroidali e nodi','Filamenti su superficie','Impulsi sui filamenti','Radici: scorrimento','Radici: crescita','Radici: distribuzione','Reticolo di fibre','Cellule e spine','Movimento dei veli']);
-  order(['Tempo del loop','Animazioni','Collegamenti','Movimento della forma','Movimento dei granelli','Dinamica','Movimenti pronti']);
+  order(['Tempo del loop','Animazioni','Collegamenti','Campo di flusso','Movimento della forma','Movimento dei granelli','Dinamica','Movimenti pronti']);
  }
  if(tab==='photo'){
   group('Colore e canali','effects-color',['Mappa tonale','Separazione dei colori']);

@@ -1,26 +1,27 @@
-import {PARTICLE_VOLUME_TRACKS} from './particle-model.js?v=ff3326321734';
-import {parameterRow,escapeMarkup} from './parameter-fields.js?v=ff3326321734';
-import {botanicalPanel,petalColorPanel,BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth,sceneSeedButton} from './botanical-model.js?v=ff3326321734';
-import {sharedVeilControls} from './veil-panel.js?v=ff3326321734';
-import {FIBER_TARGETS} from './control-vocabulary.js?v=ff3326321734';
-import {paletteTonePanel} from './finish-palette-panel.js?v=ff3326321734';
-import {dynamicsPanel} from './dynamics-panel.js?v=ff3326321734';
-import {trackSeconds} from './animation-clock.js?v=ff3326321734';
-import {pathValue,pathMeta} from './path-meta.js?v=ff3326321734';
+import {PARTICLE_VOLUME_TRACKS} from './particle-model.js?v=255a92d35fba';
+import {parameterRow,escapeMarkup} from './parameter-fields.js?v=255a92d35fba';
+import {botanicalPanel,petalColorPanel,BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth,sceneSeedButton} from './botanical-model.js?v=255a92d35fba';
+import {sharedVeilControls} from './veil-panel.js?v=255a92d35fba';
+import {FIBER_TARGETS} from './control-vocabulary.js?v=255a92d35fba';
+import {paletteTonePanel} from './finish-palette-panel.js?v=255a92d35fba';
+import {dynamicsPanel} from './dynamics-panel.js?v=255a92d35fba';
+import {FLOW_WARP_META,FLOW_WARP_TRACKS} from './flow-warp-model.js?v=255a92d35fba';
+import {trackSeconds} from './animation-clock.js?v=255a92d35fba';
+import {pathValue,pathMeta} from './path-meta.js?v=255a92d35fba';
 export {pathValue,pathMeta};
-import {GROWTH_STUDIES} from './growth-material.js?v=ff3326321734';
-import {GLYPH_FONTS} from './finishing.js?v=ff3326321734';
-import {BASE_FORMS} from './base-forms.js?v=ff3326321734';
-import {structurePanel,weavePanel,STRUCTURE_TRACKS,WEAVE_TRACKS} from './structure-model.js?v=ff3326321734';
-import {FRACTAL_FORMULAS,FRACTAL_TRACKS} from './fractal-form.js?v=ff3326321734';
-import {CELLULAR_TRACKS,CELLULAR_PHASES} from './cellular-form.js?v=ff3326321734';
-import {finishingOrderPanel} from './finishing-order.js?v=ff3326321734';
-import {rootMotionSuspended} from './solid-renderer.js?v=ff3326321734';
-import {MAX_LIGHTS,lightLabel,LIGHT_TYPES,TRACK_META,MATERIAL_STYLES,LEGACY_MATERIAL_STYLES,ENVIRONMENTS,BACKDROPS,LIGHT_SOURCES,LIGHT_RIGS,TEXTURE_STYLES} from './studio-model.js?v=ff3326321734';
-import {META} from './model.js?v=ff3326321734';
-import {paletteWorkbench} from './palette-workbench.js?v=ff3326321734';
-import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=ff3326321734';
-import {MOTION_PRESETS,SCULPT_EXAMPLES} from './creative-model.js?v=ff3326321734';
+import {GROWTH_STUDIES} from './growth-material.js?v=255a92d35fba';
+import {GLYPH_FONTS} from './finishing.js?v=255a92d35fba';
+import {BASE_FORMS} from './base-forms.js?v=255a92d35fba';
+import {structurePanel,weavePanel,STRUCTURE_TRACKS,WEAVE_TRACKS} from './structure-model.js?v=255a92d35fba';
+import {FRACTAL_FORMULAS,FRACTAL_TRACKS} from './fractal-form.js?v=255a92d35fba';
+import {CELLULAR_TRACKS,CELLULAR_PHASES} from './cellular-form.js?v=255a92d35fba';
+import {finishingOrderPanel} from './finishing-order.js?v=255a92d35fba';
+import {rootMotionSuspended} from './solid-renderer.js?v=255a92d35fba';
+import {MAX_LIGHTS,lightLabel,LIGHT_TYPES,TRACK_META,MATERIAL_STYLES,LEGACY_MATERIAL_STYLES,ENVIRONMENTS,BACKDROPS,LIGHT_SOURCES,LIGHT_RIGS,TEXTURE_STYLES} from './studio-model.js?v=255a92d35fba';
+import {META} from './model.js?v=255a92d35fba';
+import {paletteWorkbench} from './palette-workbench.js?v=255a92d35fba';
+import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=255a92d35fba';
+import {MOTION_PRESETS,SCULPT_EXAMPLES} from './creative-model.js?v=255a92d35fba';
 export function writePath(s,path,value){
  const parts=path.split('.');let object=s;
  for(let i=0;i<parts.length-1;i++){
@@ -32,8 +33,8 @@ export function writePath(s,path,value){
  if(key==='enabled'&&(parts[0]==='motions'||parts[0]==='lights'&&parts.length===4)&&object.enabled!==value)object.inTimeline=true;
  object[key]=value;
 }
-import {livingChooser} from './living-panel.js?v=ff3326321734';
-import {particlePanel} from './particle-panel.js?v=ff3326321734';
+import {livingChooser} from './living-panel.js?v=255a92d35fba';
+import {particlePanel} from './particle-panel.js?v=255a92d35fba';
 function uniqueControls(primary,extra){
  const main=document.createElement('div'),addition=document.createElement('div');
  main.innerHTML=primary;addition.innerHTML=extra;
@@ -53,7 +54,7 @@ function uniqueControls(primary,extra){
  for(const p of addition.querySelectorAll(':scope > p.help,:scope > p.control-intro'))p.remove();
  return main.innerHTML+addition.innerHTML;
 }
-import {cloudBody,grainMix} from './body-layers.js?v=ff3326321734';
+import {cloudBody,grainMix} from './body-layers.js?v=255a92d35fba';
 export function buildPanel(tab,s,h,selectedLight){
  const cloud=cloudBody(s),base=(id=tab)=>sharedPanel(id,s,h,selectedLight),particles=(id=tab)=>particlePanel(id,s,{...h,cloud,grainMix:grainMix(s)},sharedPanel,selectedLight);
  if(tab==='shape'){
@@ -163,6 +164,7 @@ export function sharedPanel(tab,s,h,selectedLight){
    +details('Animazione',trackPanel(prefix+'.orbit','Orbita',true)+trackPanel(prefix+'.pulse','Pulsazione di intensità'));
  }
  if(tab==='motion')return sharedVeilControls(tab,s,{...h,trackPanel})
+  +details('Campo di flusso',Object.keys(FLOW_WARP_META).map(k=>slider(k)).join('')+'<p class="help">Sposta l’intensità da zero per piegare la geometria. Con zero cicli la posa rimane ferma. Premi Riproduci per vedere le pieghe evolvere.</p>'+Object.entries(FLOW_WARP_TRACKS).map(([k,[name]])=>trackPanel('motions.'+k,name)).join(''))
   +details('Camera',trackPanel('motions.pVolumeDolly','Avanzamento camera'))
   +details('Fumo e volume',Object.entries(PARTICLE_VOLUME_TRACKS).map(([key,[label]])=>trackPanel('motions.'+key,label)).join(''))
   +details('Vento',slider('filWind'))+details('Crescita botanica',Object.entries(BOTANICAL_MOTION_GROUPS).map(([name,keys])=>details(name,keys.map(k=>trackPanel('motions.'+k,TRACK_META[k][0])).join(''))).join(''))+details('Filtri',trackPanel('motions.finishRgbMix','Mix della separazione RGB')+trackPanel('motions.finishPrintNegative','Alternanza positivo / negativo'))+details('Materiale e luce',['fiberPile','fiberLength','fiberGrowth','lightWrap','pSelfShadow','cellPearl','cellFilm','cellColorSpread'].map(key=>trackPanel('motions.'+key,TRACK_META[key][0])).join(''))+details('Rappresentazione',trackPanel('motions.sceneGrains','Superficie ↔ granelli')+trackPanel('motions.grainDispersal','Ampiezza del movimento'))+'<p class="control-intro">Scegli un movimento base o attiva una traccia. Premi Riproduci per vederlo; Velocità e Durata valgono per tutta la scena.</p><div class="motion-shortcuts"><button data-jump-tab="photo">Anima glitch e ASCII</button><button data-jump-tab="light">Configura luci</button></div>'+structurePanel(tab,s,h)+details('Curve toroidali e nodi',slider('loopPhase')+'<p class="help">Scorrimento sposta la variazione di spessore e la torsione lungo il percorso. Su un tubo uniforme non cambia la geometria.</p>'+Object.keys(STRUCTURE_TRACKS).filter(k=>k.startsWith('loop')).map(k=>trackPanel('motions.'+k,TRACK_META[k][0],false,k==='loopPhase')).join(''))+details('Filamenti su superficie','<p class="help">Aggiungi filamenti in Forma → Filamenti su superficie, poi regola qui scorrimento e vento. Per cambiare forma nel tempo attiva le singole tracce.</p>'+slider('filPhase')+'<button type="button" class="quiet" data-jump-tab="motion" data-jump-param="filWind">Oscillazione al vento</button>'+Object.keys(STRUCTURE_TRACKS).filter(k=>k.startsWith('fil')).map(k=>trackPanel('motions.'+k,TRACK_META[k][0],false,k==='filPhase')).join(''))+details('Reticolo di fibre',WEAVE_TRACKS.filter(k=>k!=='structWeaveReach').map(k=>trackPanel('motions.'+k,TRACK_META[k][0])).join(''))+details('Animazione',Object.keys(STRUCTURE_TRACKS).filter(k=>!k.startsWith('loop')&&!k.startsWith('fil')&&!WEAVE_TRACKS.includes(k)).map(k=>trackPanel('motions.'+k,TRACK_META[k][0],false,k==='structFlowPhase')).join(''))+section('Tempo',slider('speed')+slider('duration')+slider('motion')+check('perfectLoop','Loop continuo')+`<p class="help">Durata effettiva: <strong id="effective-duration">${(s.duration/s.speed).toFixed(1)} s</strong> (durata ÷ velocità).</p><p class="help">${s.perfectLoop!==false?'Ogni movimento completa un numero intero di cicli: l’ultimo istante torna al primo, senza salti.':'Le ripetizioni possono essere frazionarie. Alla ripartenza del ciclo forma, colori o luci possono cambiare bruscamente.'}</p>`)

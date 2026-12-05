@@ -1,5 +1,6 @@
-import {botanicalActive,botanicalMotion} from './botanical-model.js?v=ff3326321734';
-import {surfaceWebStrength} from './surface-web-model.js?v=ff3326321734';
+import {botanicalActive,botanicalMotion} from './botanical-model.js?v=255a92d35fba';
+import {flowWarpMoves} from './flow-warp-model.js?v=255a92d35fba';
+import {surfaceWebStrength} from './surface-web-model.js?v=255a92d35fba';
 
 // The timeline measures the video. Procedural motion can keep its own period,
 // and each parameter track can choose which of the two clocks to follow.
@@ -30,10 +31,11 @@ export function setDuration(s,value){
  s.duration=value;
  return previous/value;
 }
-function hasProceduralClock(s){
+function hasProceduralClock(s,turns){
  const grains=s.grainMotion!==false&&(s.sceneGrains??Number(s.engine==='particles'))>0;
  const grainMotion=grains&&(s.grainDispersal>0||s.engine==='particles')||s.pLiving>0;
- const structureMotion=s.veilAmount>0&&(s.pVeilFlow>0||s.pVeilBreath>0||s.pVeilRipple>0)||
+ const movingFlow=flowWarpMoves(s)&&(turns===undefined||!fullTurns(turns*Math.round(s.flowWarpCycles??1)));
+ const structureMotion=movingFlow||s.veilAmount>0&&(s.pVeilFlow>0||s.pVeilBreath>0||s.pVeilRipple>0)||
   (botanicalActive(s)||botanicalMotion(s))&&s.filWind>0||s.filLength>0&&s.filPulse>0||
   s.structWeaveFlex>0&&(s.structWeaveTension>0||surfaceWebStrength(s)>0)||
   s.growthAmount>0&&s.growthFlow>0||s.environmentRotate||s.filmFlow>0||s.filmSwirl>0;
@@ -51,7 +53,7 @@ export function loopStatus(s){
  const free=s.dynAmount>0;
  // A track may make integer revolutions even when the period of the scene
  // would stop midway. An unused clock must not shorten a valid export.
- const usesPeriod=!fullTurns(turns)&&(s.keepMotionSpeed!==false&&hasProceduralClock(s)||
+ const usesPeriod=!fullTurns(turns)&&(s.keepMotionSpeed!==false&&hasProceduralClock(s,turns)||
   fixedTrackMatches(s,t=>!fullTurns(turns*trackCycles(t,s))));
  const fractional=s.perfectLoop===false||usesPeriod;
  const temporal=s.finishEnabled!==false&&s.finishFeedback&&s.finishFeedbackMix>0&&(s.finishFeedbackMemory>0||s.finishFeedbackLumen>0);

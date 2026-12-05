@@ -1,13 +1,13 @@
-import {lightLabel} from './studio-model.js?v=ff3326321734';
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=ff3326321734';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=ff3326321734';
-import {controlCondition} from './control-help.js?v=ff3326321734';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=ff3326321734';
-import {META} from './model.js?v=ff3326321734';
-import {syncMaterialControl} from './studio-model.js?v=ff3326321734';
-import {italianNumber,parameterUnits} from './parameter-units.js?v=ff3326321734';
-import {pathMeta} from './path-meta.js?v=ff3326321734';
-import {icon} from './studio-icons.js?v=ff3326321734';
+import {lightLabel} from './studio-model.js?v=255a92d35fba';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=255a92d35fba';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=255a92d35fba';
+import {controlCondition} from './control-help.js?v=255a92d35fba';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=255a92d35fba';
+import {META} from './model.js?v=255a92d35fba';
+import {syncMaterialControl} from './studio-model.js?v=255a92d35fba';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=255a92d35fba';
+import {pathMeta} from './path-meta.js?v=255a92d35fba';
+import {icon} from './studio-icons.js?v=255a92d35fba';
 
 const groups={
  shape:['sceneGrains','deform','asymmetry','twist','bendX','bendY','taper','roundness','pinch','hole','cut','lobeAmount','waves','filLength','petalAmount','stemAmount','veilAmount','cellMorph','fractalAmount','loopAmount','structShell','structFibres','structWeft','structRadial','structSlices','structLayers','structWeaveCradle','structWeaveNodes','structWeaveMembrane',...BOTANICAL_GROWTH_KEYS,'pCloudCore','pCloudHalo','pCellAmount','pClumps','pNeural','pLiving','pLinks','pTrailCount'],
@@ -16,7 +16,7 @@ const groups={
  light:['lightWrap','pSelfShadow','environmentRotate'],
  background:['pCaustic','pShadow','focusBlur','exposure','brightness','vignette','grain'],
  photo:['finishFeedback','finishScan','finishWarp','finishGlass','finishGlitch','finishGlyph','finishEdge','finishMosaic','finishRgb','finishPalette'],
- motion:['dynAmount','filWind','grainDispersal','pOrganic','pWarp','pTentacle','pOuter','pTravel','pVortex','pCounterflow','pReentry','pLife','pBreath','pRandom','pJitter','pWander','pSpaceWarp']
+ motion:['flowWarpAmount','dynAmount','filWind','grainDispersal','pOrganic','pWarp','pTentacle','pOuter','pTravel','pVortex','pCounterflow','pReentry','pLife','pBreath','pRandom','pJitter','pWander','pSpaceWarp']
 };
 const labels={sceneGrains:'Granelli',pLiving:'Pelle',pLinks:'Connessioni',pTrailCount:'Scie',finishFeedback:'Persistenza',finishScan:'Linee modulate',finishWarp:'Distorsione ricorsiva',finishGlass:'Vetro ottico',finishGlitch:'Glitch',finishGlyph:'Segni e caratteri',finishEdge:'Contorni',finishMosaic:'Mosaico',finishRgb:'Separazione RGB',finishPalette:'Mappa tonale',environmentRotate:'Rotazione dei riflessi'};
 const tabLabels={shape:'Forma',material:'Materiale',color:'Colori',light:'Luci',background:'Scena',photo:'Filtri',motion:'Movimento',fields:'Campi',body:'Gesti',audio:'Audio'};

@@ -1,6 +1,6 @@
-import {veilPanel} from './veil-panel.js?v=ff3326321734';
-import {livingPanel,livingComposition,livingMotion} from './living-panel.js?v=ff3326321734';
-import {SPRITES,COLOR_MODES} from './particle-model.js?v=ff3326321734';
+import {veilPanel} from './veil-panel.js?v=255a92d35fba';
+import {livingPanel,livingComposition,livingMotion} from './living-panel.js?v=255a92d35fba';
+import {SPRITES,COLOR_MODES} from './particle-model.js?v=255a92d35fba';
 export function particlePanel(tab,s,h,shared,selectedLight){
  const veil=s.pLiving===4&&tab!=='color'?veilPanel(tab,s,{...h,baseShapePanel:()=>particlePanel('shape',{...s,pLiving:s.pVeilSourceKind===4?0:s.pVeilSourceKind,engine:'solid'},h,shared,selectedLight)},shared,selectedLight):null;if(veil!==null)return veil;
  const {slider,section,details,colorField,check}=h;
@@ -58,7 +58,7 @@ export function particlePanel(tab,s,h,shared,selectedLight){
   +details('Correnti organiche',sliders(['pOrganic','pFrequency','pDetail','pRough','pWarp'])+'<p class="help">Ampiezza del movimento dosa quanto le correnti spostano i granelli dalla forma.</p>')
   +details('Fasci esterni',sliders(['pOuter','pReach','pBranches'])+'<p class="help">Una parte dei granelli segue percorsi verso l’esterno. Regola la distanza con Portata e il numero di percorsi con Rami.</p>')
   +details('Tentacoli in movimento',sliders(['pTentacle','pTentacleCount','pTentacleLength','pTentacleTaper','pTentacleCurl','pTentacleWave','pTentacleCycles'])+'<p class="help">Aumenta l’ampiezza del movimento per far viaggiare le onde lungo i bracci.</p>')
-  +details('Distorsione',sliders(['pSpaceWarp','pWarpScale','pWarpCycles','pWarpTwist'])+'<p class="help">Attiva Distorsione per piegare il campo intero. Scala e torsione decidono dove e quanto si avvolge.</p>')
+  +details('Distorsione delle orbite',sliders(['pSpaceWarp','pWarpScale','pWarpCycles','pWarpTwist'])+'<p class="help">Piega le traiettorie dei granelli. Scala e torsione regolano l’ampiezza delle curve e il loro avvolgimento.</p>')
   +details('Scorrimento pellicola',sliders(['filmFlow','filmSwirl','filmCycles']))+details('Ritmo e cadenze',sliders(['pRhythm','pPause','pSpeedSpread']))
 
   +shared('particle-motion',s,h,selectedLight);

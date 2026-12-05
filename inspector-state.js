@@ -1,11 +1,11 @@
-import {sceneEffects,formatControl} from './inspector-shelf.js?v=ff3326321734';
-import {controlCondition,conditionActivation} from './control-help.js?v=ff3326321734';
-import {cloudBody,grainMix} from './body-layers.js?v=ff3326321734';
-import {syncMaterialControl} from './studio-model.js?v=ff3326321734';
-import {hasMotionPoints} from './motion-keyframes.js?v=ff3326321734';
-import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=ff3326321734';
+import {sceneEffects,formatControl} from './inspector-shelf.js?v=255a92d35fba';
+import {controlCondition,conditionActivation} from './control-help.js?v=255a92d35fba';
+import {cloudBody,grainMix} from './body-layers.js?v=255a92d35fba';
+import {syncMaterialControl} from './studio-model.js?v=255a92d35fba';
+import {hasMotionPoints} from './motion-keyframes.js?v=255a92d35fba';
+import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=255a92d35fba';
 // Inspector actions are explicit state edits, recorded by the app's undo history.
-export const SHAPE_ZERO=[...BOTANICAL_GROWTH_KEYS,'deform','asymmetry','twist','waves','hole','cut','roundness','taper','bendX','bendY','lobeAmount','pinch','rimRound','petalAmount','stemAmount','loopAmount','veilAmount','structWeaveCradle','structWeaveNodes','structWeaveMembrane','structShell','structFibres','structWeft','structSlices','structRadial','structLayers','structGrowth','structCurl','structFold','structBreath','structFlap','structScallop','structSpiral','structStagger','structRuffle','structTaper','filLength'];
+export const SHAPE_ZERO=['flowWarpAmount',...BOTANICAL_GROWTH_KEYS,'deform','asymmetry','twist','waves','hole','cut','roundness','taper','bendX','bendY','lobeAmount','pinch','rimRound','petalAmount','stemAmount','loopAmount','veilAmount','structWeaveCradle','structWeaveNodes','structWeaveMembrane','structShell','structFibres','structWeft','structSlices','structRadial','structLayers','structGrowth','structCurl','structFold','structBreath','structFlap','structScallop','structSpiral','structStagger','structRuffle','structTaper','filLength'];
 const PARTICLE_ZERO=['pOpening','pCloudCore','pCloudHalo','pCellAmount','pClumps','pLobeDepth','pOrganic','pWarp','pNeural','pTentacle','pOuter','pBundleAmount','pFoldDepth','pInflate','pContract','pPores','pSkinOpening'];
 export const MOTION_ZERO=['filWind','structWeaveFlex','pVeilFlow','pVeilBreath','dynAmount','growthFlow','filmFlow','filmSwirl','pTravel','pVortex','pReentry','pLife','pSignal','pBreath','pRandom','pJitter','pWander','pSpaceWarp','pOrbitPrecession','pOrbitDrift','pTentacleWave','pInflate','pContract','finishWarpMotion','finishGlassMotion','finishGlyphVariation'];
 export function simplifyShape(state,amount=0){
@@ -25,7 +25,7 @@ export function simplifyMotion(state,amount=0){
   else if(t.enabled&&Number.isFinite(t.amplitude)&&t.mode!=='cycle')t.amplitude*=amount;
  }
  for(const k of MOTION_ZERO)if(Number.isFinite(state[k]))state[k]*=amount;
- if(amount===0){state.environmentRotate=false;state.finishGlitchAnimate=false;state.finishScanAnimate=false;for(const k of ['animateRotation','animateShape','animateColor','animateLight'])state[k]=false;}
+ if(amount===0){if(state.flowWarpAmount)state.flowWarpCycles=0;state.environmentRotate=false;state.finishGlitchAnimate=false;state.finishScanAnimate=false;for(const k of ['animateRotation','animateShape','animateColor','animateLight'])state[k]=false;}
  return state;
 }
 const equal=(a,b)=>typeof a==='number'&&typeof b==='number'?Math.abs(a-b)<1e-7:a===b;

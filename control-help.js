@@ -1,19 +1,23 @@
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=ff3326321734';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=ff3326321734';
-import {AUDIO_HELP} from './audio-model.js?v=ff3326321734';
-import {EXTRA_HELP} from './control-help-extra.js?v=ff3326321734';
-import {FRACTAL_HELP} from './fractal-form.js?v=ff3326321734';
-import {CELLULAR_HELP} from './cellular-form.js?v=ff3326321734';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=ff3326321734';
-import {livingWeights} from './living-composition.js?v=ff3326321734';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=ff3326321734';
-import {trailLightCompensation} from './particle-model.js?v=ff3326321734';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=ff3326321734';
-import {META} from './model.js?v=ff3326321734';
-import {selectionSupport} from './control-help-context.js?v=ff3326321734';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=255a92d35fba';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=255a92d35fba';
+import {AUDIO_HELP} from './audio-model.js?v=255a92d35fba';
+import {EXTRA_HELP} from './control-help-extra.js?v=255a92d35fba';
+import {FRACTAL_HELP} from './fractal-form.js?v=255a92d35fba';
+import {CELLULAR_HELP} from './cellular-form.js?v=255a92d35fba';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=255a92d35fba';
+import {livingWeights} from './living-composition.js?v=255a92d35fba';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=255a92d35fba';
+import {trailLightCompensation} from './particle-model.js?v=255a92d35fba';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=255a92d35fba';
+import {META} from './model.js?v=255a92d35fba';
+import {selectionSupport} from './control-help-context.js?v=255a92d35fba';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  ...BOTANICAL_HELP,
+ flowWarpAmount:'Piega la geometria nello spazio della scena. Lo zero mantiene la posa originale. Il segno inverte il verso della deformazione.',
+ flowWarpScale:'Aumenta il valore per allargare le pieghe. Scendendo sotto 1× si raccolgono in zone più strette.',
+ flowWarpDetail:'Aggiunge pieghe più piccole sopra quelle principali. A zero rimane il solo movimento ampio.',
+ flowWarpCycles:'Quante volte torna la posa iniziale in un periodo del moto. Imposta zero per scolpire una posa ferma o uno per compiere un solo ciclo.',
  finishPalette:'Converte il chiaroscuro della scena in una palette ordinata da scuro a chiaro. La trasparenza resta invariata.',
  finishPaletteMap:'Miscela la mappa tonale con i colori originali. Zero conserva esattamente il risultato precedente.',
  finishPaletteScale:'Allarga o restringe il tratto di palette attraversato dal chiaroscuro. Zero usa il colore indicato da Spostamento.',
@@ -231,7 +235,7 @@ const HELP={
  pOrganic:'Intensità delle pieghe organiche del campo. A 0 conserva la base geometrica.',pFrequency:'Aumentando, le pieghe organiche diventano più fitte.',pDetail:'Numero di scale di dettaglio sovrapposte al campo organico.',pRough:'Quanto contano le scale più piccole del dettaglio.',pWarp:'Deforma il campo che genera le pieghe organiche.',pNeural:'Raggruppa i percorsi in fasci simili a connessioni neuronali.',pNodes:'Numero dei gruppi della rete; richiede Rete di percorsi sopra 0.',pConnect:'Avvolge e collega i fasci neuronali.',pSymmetry:'Ripete il campo in settori radiali. A 1 non impone simmetria.',
  pLife:'Intensità delle pulsazioni coordinate della materia.',pPulse:'Quante pulsazioni si completano nel loop.',pSignal:'Enfatizza segnali luminosi che attraversano i filamenti.',pPropagation:'Sfalsa l’arrivo delle pulsazioni tra le zone.',pCohesion:'Rende il campo organico più coordinato tra le particelle.',pRandom:'Irregolarità e sfasamento dei percorsi individuali.',pJitter:'Piccoli tremolii della materia.',pVortex:'Avvolge il nucleo in un vortice; il segno cambia il verso.',pReentry:'Da 0 a 1 richiama i granelli verso il nucleo. Tra 1 e 2 il flusso ripiega la superficie e ne arrotola il bordo. Usa Spessore e Apertura per modellare la cavità. Ampiezza del movimento regola quanto i granelli seguono il percorso.',pBreath:'Espande e contrae il nucleo insieme.',pTravel:'Ampiezza delle orbite lungo il percorso condiviso da superficie e granelli. A zero elimina la componente orbitale, lasciando le altre correnti e pulsazioni. Il controllo Movimento dei granelli ferma il moto locale nella posa attuale.',pMotionSoftness:'Riduce accelerazioni brusche, dettagli rapidi e microfluttuazioni.',pFollow:'Sfalsa la risposta delle fibre, come un ritardo elastico.',
  pOrbitOval:'Da orbite circolari a ellittiche.',pOrbitTilt:'Inclina i piani delle orbite.',pOrbitPrecession:'Fa oscillare i piani orbitali nel tempo.',pOrbitSpread:'Sfalsa le partenze delle orbite tra le particelle.',pOrbitDrift:'Sposta lentamente i centri delle orbite.',pWander:'Intensità delle correnti casuali periodiche.',pWanderScale:'Scala spaziale delle correnti casuali.',pWanderCycles:'Evoluzioni delle correnti in un loop.',pFlowBalance:'Allo 0% le zone si muovono insieme. Verso il 100% prevalgono traiettorie individuali.',pMotionSeed:'Sceglie una nuova coreografia deterministica, conservando la materia e i colori.',
- pTentacle:'Allunga la stessa materia in bracci; a 0 li disattiva.',pTentacleCount:'Numero dei bracci quando Tentacolarità è attiva.',pTentacleLength:'Quanto lontano si estendono i bracci.',pTentacleTaper:'Concentra la materia in bracci più stretti.',pTentacleCurl:'Avvolge i bracci; il segno inverte il verso.',pTentacleWave:'Ampiezza delle onde che scorrono lungo i bracci.',pTentacleCycles:'Numero delle onde dei tentacoli in un loop.',pSpaceWarp:'Piega l’intero spazio della materia.',pWarpScale:'Scala delle pieghe nello spazio.',pWarpCycles:'Ripetizioni del warp nel loop.',pWarpTwist:'Avvolge le pieghe dello spazio in una torsione.',
+ pTentacle:'Allunga la stessa materia in bracci; a 0 li disattiva.',pTentacleCount:'Numero dei bracci quando Tentacolarità è attiva.',pTentacleLength:'Quanto lontano si estendono i bracci.',pTentacleTaper:'Concentra la materia in bracci più stretti.',pTentacleCurl:'Avvolge i bracci; il segno inverte il verso.',pTentacleWave:'Ampiezza delle onde che scorrono lungo i bracci.',pTentacleCycles:'Numero delle onde dei tentacoli in un loop.',pSpaceWarp:'Piega nello spazio le traiettorie dei granelli. Aumenta l’intensità per allontanarle dall’orbita iniziale.',pWarpScale:'Scala delle pieghe nello spazio.',pWarpCycles:'Ripetizioni del warp nel loop.',pWarpTwist:'Avvolge le pieghe dello spazio in una torsione.',
  pAttract:'Forza con cui i poli richiamano la materia.',pRepel:'Forza con cui i poli allontanano la materia.',pMagnet:'Avvolge la materia attorno ai poli; il segno cambia verso.',pPoles:'Numero dei poli mobili del campo.',pRadius:'Distanza dei poli dal centro.',pField:'Ampiezza dell’area influenzata da ciascun polo.',pOuter:'Quantità di materia proiettata nei fasci esterni. A 0 li elimina.',pReach:'Estensione dei fasci esterni, quando attivi.',pBranches:'Numero dei fasci esterni, quando attivi.',
  pCycles:'Ripetizioni del moto del campo nel loop.',pDirection:'Inverte il verso del movimento del campo e delle scie.',pRhythm:'Alterna accelerazioni e rallentamenti. A 0 il ritmo è uniforme.',pPause:'Frazione del ciclo trascorsa in pausa.',pSpeedSpread:'Fa compiere a gruppi diversi un numero diverso di giri.',
  pTrailCount:'Numero di granelli che lasciano una scia. Per vedere le code, aumenta anche lunghezza e opacità delle scie.',pTrailLength:'Lunghezza temporale della scia. Il 25% conserva un quarto del percorso, il 100% un giro intero.',pTrailWidth:'Spessore a 1080p. Il cursore offre maggiore precisione sulle fibre più sottili.',pTrailOpacity:'Visibilità delle fibre, indipendente dai granelli.',pTrailFade:'Quanto rapidamente la coda si spegne verso la fine.',pTrailTaper:'Quanto la fibra si assottiglia verso la coda.',pTrailScatter:'Sfalsa il campionamento delle fibre rispetto ai granelli.',pTrailPersistence:'Mantiene luminosa anche la parte più vecchia della coda.',pTrailSoftness:'Sfuma i bordi delle fibre.',pTrailStraighten:'Stende gradualmente la traiettoria in un fascio lineare. Coda ne regola l’estensione; Rotazione orienta il fascio; i campi e gli impulsi rimangono attivi.',pTrailCoherence:'Avvicina i percorsi delle fibre per creare una trama coesa.',pTrailDensity:'Compensa l’accumulo di luce nelle trame dense. Con poche fibre corte non attenua nulla; aumenta il numero, la lunghezza o la persistenza delle scie per vedere la compensazione.',pTrailQuality:'Segmenti usati per ogni curva. Più segmenti rendono lisce le code lunghe; aumentano il costo del rendering.',
@@ -423,7 +427,7 @@ export function controlCondition(s,key,selection){
   if(!positive('pLighting'))return 'Aumenta Risposta alle luci per vedere il riflesso delle fibre.';
   if(key==='pFiberSpread'&&!positive('pFiberSheen'))return 'Aumenta Riflesso setoso.';
  }
- if(/^pWarp(Scale|Cycles|Twist)$/.test(key)&&!positive('pSpaceWarp'))return 'Aumenta Distorsione spaziale.';
+ if(/^pWarp(Scale|Cycles|Twist)$/.test(key)&&!positive('pSpaceWarp'))return 'Aumenta Distorsione orbitale.';
  if(/^pWander(Scale|Cycles)$/.test(key)&&!positive('pWander'))return 'Aumenta Deriva.';
  if(Object.hasOwn(FRACTAL_HELP,key)&&key!=='fractalAmount'&&!positive('fractalAmount'))return 'Aumenta Intensità del frattale in Forma.';
  if(key==='fractalPower'&&s.fractalKind!==0&&s.fractalKind!==3)return 'La potenza si applica alla formula Mandelbulb.';
@@ -509,7 +513,7 @@ const conditionValues={
   'Aumenta Onde di colore.':{colorWaveAmount:.61},'Scegli Fondale morbido.':{bgMode:'studio'},'Aumenta la grana.':{grain:.07},
   'Aumenta la caustica.':{pCaustic:.72},'Aumenta l’ombra sul piano o la caustica.':{pShadow:.78},
   'Aumenta Lucentezza per vedere il riflesso delle fibre.':{gloss:.65},'Aumenta Risposta alle luci per vedere il riflesso delle fibre.':{pLighting:1},
-  'Aumenta Avvolgimento a strati.':{pSheetRoll:.7},'Aumenta Distorsione spaziale.':{pSpaceWarp:.64},'Aumenta Deriva.':{pWander:.62},
+  'Aumenta Avvolgimento a strati.':{pSheetRoll:.7},'Aumenta Distorsione orbitale.':{pSpaceWarp:.64},'Aumenta Deriva.':{pWander:.62},
   'Aumenta il gambo.':{stemAmount:.67},
   'Aumenta Diffusione sotto la superficie.':{subsurface:.54},'Aumenta Trasparenza o Diffusione interna.':{transparency:.54},
   'Scegli Gradiente per ruotare il passaggio fra i colori.':{bgMode:'gradient'},

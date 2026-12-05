@@ -1,7 +1,7 @@
 // Deposit animated points into depth slices, then integrate extinction
 // from front to back. Density differences provide a local lighting normal.
-import {livingAttachmentGLSL} from './living-composition.js?v=ff3326321734';
-import {materialCavity} from './particle-shading.js?v=ff3326321734';
+import {livingAttachmentGLSL} from './living-composition.js?v=255a92d35fba';
+import {materialCavity} from './particle-shading.js?v=255a92d35fba';
 
 export const volumeResolveGLSL=`
 uniform highp sampler2D uViewDensity;

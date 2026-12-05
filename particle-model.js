@@ -1,4 +1,4 @@
-import {VEIL_DEFAULTS,VEIL_META,VEIL_GROUPS} from './veil-model.js?v=ff3326321734';
+import {VEIL_DEFAULTS,VEIL_META,VEIL_GROUPS} from './veil-model.js?v=255a92d35fba';
 // Continuous, periodic particle fields. Units for point and trail sizes are pixels at 1080p.
 export const PARTICLE_VERSION=14;
 // Normalize the light accumulated by long, persistent trails.
@@ -51,7 +51,7 @@ export const PARTICLE_META={...VEIL_META,
  pOrbitOval:['Ellitticità delle orbite',0,1,.01],pOrbitTilt:['Inclinazione orbite · °',-90,90,1],pOrbitPrecession:['Precessione delle orbite',0,1,.01],pOrbitSpread:['Sfasamento delle orbite',0,1,.01],pOrbitDrift:['Deriva orbitale',0,1,.01],
  pWander:['Esplorazione casuale',0,1,.01],pWanderScale:['Dimensione delle correnti',.2,5,.01],pWanderCycles:['Evoluzioni casuali nel loop',1,8,1],pFlowBalance:['Movimento corale / individuale',0,1,.01],pMotionSeed:['Seed del movimento',0,9999,1],
  pTentacle:['Tentacolarità',0,1,.01],pTentacleCount:['Numero di tentacoli',1,16,1],pTentacleLength:['Allungamento tentacoli',0,12,.01],pTentacleTaper:['Concentrazione dei tentacoli',.2,6,.01],pTentacleCurl:['Arricciamento tentacoli',-2,2,.01],pTentacleWave:['Ondulazione tentacoli',0,1,.01],pTentacleCycles:['Onde dei tentacoli nel loop',1,8,1],
- pSpaceWarp:['Warp dello spazio',0,1,.01],pWarpScale:['Scala del warp',.2,5,.01],pWarpCycles:['Cicli del warp',1,8,1],pWarpTwist:['Torsione del warp',-2,2,.01],
+ pSpaceWarp:['Distorsione orbitale',0,1,.01],pWarpScale:['Scala della distorsione orbitale',.2,5,.01],pWarpCycles:['Cicli della distorsione orbitale',1,8,1],pWarpTwist:['Torsione delle orbite',-2,2,.01],
  pAttract:['Attrazione',0,2,.01],pRepel:['Repulsione',0,2,.01],pMagnet:['Avvolgimento magnetico',-2,2,.01],pPoles:['Numero di poli',1,6,1],pRadius:['Raggio dei poli',.1,2.5,.01],pField:['Influenza dei poli',.1,3,.01],
  pOuter:['Fasci esterni',0,1,.01],pReach:['Estensione fasci',0,12,.01],pBranches:['Numero di fasci',1,12,1],
  pCycles:['Cicli nel loop',1,12,1],pDirection:['Direzione del moto',-1,1,2],pRhythm:['Accelerazioni e rallentamenti',0,1,.01],pPause:['Pausa nel ciclo',0,.45,.01],pSpeedSpread:['Diversità delle cadenze',0,1,.01],

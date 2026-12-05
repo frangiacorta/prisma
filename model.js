@@ -1,15 +1,16 @@
-import {DYNAMICS_DEFAULTS,DYNAMICS_META} from './dynamics.js?v=ff3326321734';
-import {GROWTH_DEFAULTS} from './growth-material.js?v=ff3326321734';
-import {FINISH_DEFAULTS} from './finishing.js?v=ff3326321734';
-import {hasGrainLayer} from './body-layers.js?v=ff3326321734';
-import {FIGURE_SCALE} from './base-forms.js?v=ff3326321734';
-import {BOTANICAL_META,PETAL_APPEARANCE} from './botanical-model.js?v=ff3326321734';
-import {STRUCTURE_GROUPS} from './structure-model.js?v=ff3326321734';
-import {FRACTAL_KEYS} from './fractal-form.js?v=ff3326321734';
-import {CELLULAR_SHAPE,CELLULAR_MATERIAL,CELLULAR_POSE} from './cellular-form.js?v=ff3326321734';
-import {REFERENCE_PALETTES} from './reference-palettes.js?v=ff3326321734';
-import {EXTRA_BASE,EXTRA_META,MORE_MOODS,legacyLights,newLight,MATERIAL_STYLES} from './studio-model.js?v=ff3326321734';
-import {PARTICLE_META,PARTICLE_DEFAULTS,PARTICLE_GROUPS} from './particle-model.js?v=ff3326321734';
+import {DYNAMICS_DEFAULTS,DYNAMICS_META} from './dynamics.js?v=255a92d35fba';
+import {FLOW_WARP_META} from './flow-warp-model.js?v=255a92d35fba';
+import {GROWTH_DEFAULTS} from './growth-material.js?v=255a92d35fba';
+import {FINISH_DEFAULTS} from './finishing.js?v=255a92d35fba';
+import {hasGrainLayer} from './body-layers.js?v=255a92d35fba';
+import {FIGURE_SCALE} from './base-forms.js?v=255a92d35fba';
+import {BOTANICAL_META,PETAL_APPEARANCE} from './botanical-model.js?v=255a92d35fba';
+import {STRUCTURE_GROUPS} from './structure-model.js?v=255a92d35fba';
+import {FRACTAL_KEYS} from './fractal-form.js?v=255a92d35fba';
+import {CELLULAR_SHAPE,CELLULAR_MATERIAL,CELLULAR_POSE} from './cellular-form.js?v=255a92d35fba';
+import {REFERENCE_PALETTES} from './reference-palettes.js?v=255a92d35fba';
+import {EXTRA_BASE,EXTRA_META,MORE_MOODS,legacyLights,newLight,MATERIAL_STYLES} from './studio-model.js?v=255a92d35fba';
+import {PARTICLE_META,PARTICLE_DEFAULTS,PARTICLE_GROUPS} from './particle-model.js?v=255a92d35fba';
 export const BASE = {
  ...DYNAMICS_DEFAULTS,...PARTICLE_DEFAULTS,engine:'solid',keepMotionSpeed:true,motionPeriod:0,parameterRoutes:[],
   volume:1, stretchX:1, stretchY:1, stretchZ:1, deform:.22, asymmetry:.08, twist:.3, waves:.12, waveScale:3.5,
@@ -129,6 +130,6 @@ GROUPS.light.push('lightWrap','structWeaveCupLight');
 // Contact lighting follows the surface when mixing it with grains.
 GROUPS.background=GROUPS.background.filter(key=>!['pSelfShadow','pSelfShadowSoftness','pSelfShadowBias','pShadowLight'].includes(key));
 for(const key of ['pSelfShadow','pSelfShadowSoftness','pSelfShadowBias','pShadowLight'])if(!GROUPS.light.includes(key))GROUPS.light.push(key);
-GROUPS.motion.push('keepMotionSpeed','motionPeriod');
+GROUPS.motion.push('keepMotionSpeed','motionPeriod',...Object.keys(FLOW_WARP_META));
 
 Object.assign(META,DYNAMICS_META);GROUPS.motion.push(...Object.keys(DYNAMICS_DEFAULTS));

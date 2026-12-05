@@ -1,8 +1,8 @@
-import {DYNAMICS_GLSL} from './dynamics.js?v=ff3326321734';
-import {livingOcclusionGLSL,livingAttachmentGLSL} from './living-composition.js?v=ff3326321734';
-import {buildLinks3D,makeLinkBuffers} from './vendor/particle-hero/links-3d.js?v=ff3326321734';
-import {guideGLSL} from './particle-path-field.js?v=ff3326321734';
-import {forceBarrierGLSL} from './particle-forces.js?v=ff3326321734';
+import {DYNAMICS_GLSL} from './dynamics.js?v=255a92d35fba';
+import {livingOcclusionGLSL,livingAttachmentGLSL} from './living-composition.js?v=255a92d35fba';
+import {buildLinks3D,makeLinkBuffers} from './vendor/particle-hero/links-3d.js?v=255a92d35fba';
+import {guideGLSL} from './particle-path-field.js?v=255a92d35fba';
+import {forceBarrierGLSL} from './particle-forces.js?v=255a92d35fba';
 
 // Stable topology in the nucleus rest configuration. Movement, fields and
 // materials are evaluated by the same GLSL as the visible particles each frame.
@@ -51,6 +51,7 @@ void main(){
   vec4 seed=k==0?ra:rb;
   if(k>=2){float q=clamp(t+(k==3?.001:k==4?-.001:0.),0.,1.);seed=mix(ra,rb,q);float dx=rb.x-ra.x;dx-=floor(dx+.5);seed.x=fract(ra.x+(dx+uLinkPath.y)*q);}
   endpoints[k]=attachedPosition(seed,uPhase);
+  if(uFlowWarp.x!=0.)endpoints[k]=flowWarpInverse(endpoints[k]);
  }
  vec3 a=endpoints[0],b=endpoints[1],delta=b-a;
  float len=length(delta),reference=max(.001,aPair.z*uFrame.x);
@@ -68,6 +69,12 @@ void main(){
    p=mix(p,endpoints[2],uLinkPath.x);
    tangent=mix(tangent,(endpoints[3]-endpoints[4])/(right-left),uLinkPath.x);
   }
+ }
+ if(uFlowWarp.x!=0.){
+  // Lay out the whole connection on the original support, then carry every
+  // segment and its direction through the field, including long surface arcs.
+  vec3 dummyNormal=vec3(0.,0.,1.);flowWarpFrame(p,dummyNormal,tangent);
+  p=flowWarpForward(p);
  }
  p=dynamicsContact(sceneBarriers(p,ra,uPhase));vPosition=p;vForceSeed=ra;
  vec4 clip=project(p);vec2 line=(clipNdc(project(p+tangent*.01))-clipNdc(project(p-tangent*.01)))*uResolution;

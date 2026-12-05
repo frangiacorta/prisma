@@ -1,10 +1,10 @@
-import {bodySampleGLSL} from './body-samples.js?v=ff3326321734';
-import {DYNAMICS_GLSL} from './dynamics.js?v=ff3326321734';
+import {bodySampleGLSL} from './body-samples.js?v=255a92d35fba';
+import {DYNAMICS_GLSL} from './dynamics.js?v=255a92d35fba';
 // Analytic periodic fields, not an accumulating particle simulation: any frame is seekable.
-import {guideGLSL} from './particle-path-field.js?v=ff3326321734';
-import {forceBarrierGLSL} from './particle-forces.js?v=ff3326321734';
-import {geometryOperatorsGLSL} from './geometry-operators.js?v=ff3326321734';
-import {grainSheetGLSL} from './grain-sheet.js?v=ff3326321734';
+import {guideGLSL} from './particle-path-field.js?v=255a92d35fba';
+import {forceBarrierGLSL} from './particle-forces.js?v=255a92d35fba';
+import {geometryOperatorsGLSL} from './geometry-operators.js?v=255a92d35fba';
+import {grainSheetGLSL} from './grain-sheet.js?v=255a92d35fba';
 export const grainSizingGLSL=`
 uniform vec2 uNodeStyle,uLargeGrains,uGrainDistribution;
 float grainDiameter(vec4 seed,int index){
@@ -432,6 +432,9 @@ vec3 positionUnconstrained(vec4 r,float phase){
 vec3 positionRaw(vec4 r,float phase){vec3 p=positionUnconstrained(r,phase);return p.z< -100.?p:sceneBarriers(p,r,phase);}
 vec3 constrainedDynamics(vec3 p,vec4 r,float phase){
  if(p.z< -100.)return p;
+#ifdef RETURN_FLOW_NORMAL
+ if(uFlowWarp.x!=0.&&(returnFlowWeight>0.||uGrainSheet.x>0.))flowWarpFrame(p,returnFlowNormal,grainSheetTangent);
+#endif
  p=dynamicsForward(p);
  // Reapply hard manual constraints after inertia: it must not carry a grain
  // back into a repulsive sphere or outside its containing path.

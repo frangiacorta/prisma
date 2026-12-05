@@ -1,13 +1,14 @@
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=ff3326321734';
-import {prismaPaletteGLSL} from './particle-shading.js?v=ff3326321734';
-import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=ff3326321734';
-import {hasMotionPoints} from './motion-keyframes.js?v=ff3326321734';
-import {grainDensityFieldGLSL} from './particle-surface.js?v=ff3326321734';
-import {cloudBody} from './body-layers.js?v=ff3326321734';
-import {LIGHT_RANGE_GLSL} from './surface-light.js?v=ff3326321734';
-import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=ff3326321734';
-import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=ff3326321734';
-import {volumeRollGLSL} from './volume-roll.js?v=ff3326321734';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=255a92d35fba';
+import {prismaPaletteGLSL} from './particle-shading.js?v=255a92d35fba';
+import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=255a92d35fba';
+import {hasMotionPoints} from './motion-keyframes.js?v=255a92d35fba';
+import {grainDensityFieldGLSL} from './particle-surface.js?v=255a92d35fba';
+import {cloudBody} from './body-layers.js?v=255a92d35fba';
+import {LIGHT_RANGE_GLSL} from './surface-light.js?v=255a92d35fba';
+import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=255a92d35fba';
+import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=255a92d35fba';
+import {volumeRollGLSL} from './volume-roll.js?v=255a92d35fba';
+import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=255a92d35fba';
 
 const header=`#version 300 es
 precision highp float;
@@ -33,7 +34,7 @@ vec2 closedFlow(vec3 p,float time,float contraction){
 
 // Bake the moving, three-dimensional density once per scene sample. View and
 // light rays then reuse the same density, so shadows follow the smoke detail.
-const bake=header+bounds+bodyFieldGLSL+grainDensityFieldGLSL(false)+simplex3DGLSL+ringField+`
+const bake=header+bounds+bodyFieldGLSL+grainDensityFieldGLSL(false)+simplex3DGLSL+ringField+FLOW_WARP_GLSL+`
 uniform vec4 uFogShape,uFogMotion,uFogPattern,uFogLight;
 uniform vec4 uSmokeMaterial,uGrainDomain;
 uniform float uGrainWeight,uSmokeAngle;
@@ -169,7 +170,7 @@ void main(){
   occupancy=1.-exp(-deposited*2.7);
   // The atlas stores world-space grains. Shape edits and field paths have
   // already been applied when calculating their positions.
-  p=(p-uGrainDomain.xyz)*uGrainDomain.w;
+  p=(flowWarpInverse(p)-uGrainDomain.xyz)*uGrainDomain.w;
   d=-.03-.35*occupancy;
  }else d=uHasBody>.5?distanceAt(p):cloudDistance(p);
  float turbulence=uFogPattern.x,web=uFogPattern.y,frequency=uFogPattern.z;
@@ -299,12 +300,22 @@ void main(){
  if(uFogPleat>0.)color=mix(color,pleated,uFogPleat);
 }`;
 
-const march=header+bounds+prismaPaletteGLSL+simplex3DGLSL+ringField+`
+const march=header+bounds+prismaPaletteGLSL+simplex3DGLSL+ringField+FLOW_WARP_GLSL+`
 in vec2 uv;
 uniform sampler2D uDensity,uSurfaceDepth;
 uniform int uSteps,uLightCount;
 uniform vec2 uOutputSize;
 uniform vec3 uObjectPosition,uObjectTurn,uObjectScale;
+uniform float uFogWarpExcursion;
+uniform bool uFogGrains;
+mat3 fogWorldToLocal,fogLocalToWorld;
+vec3 fogWarpPadding;
+vec3 fogMaterialPoint(vec3 p){
+ if(uFlowWarp.x==0.)return p;
+ if(uFogGrains)return flowWarpInverse(p);
+ vec3 world=uObjectPosition+fogLocalToWorld*p;
+ return fogWorldToLocal*(flowWarpInverse(world)-uObjectPosition);
+}
 uniform vec4 uFogMaterial,uFogOptics,uSmokeMaterial;
 uniform vec4 uPleatDetail;
 uniform vec4 uRollDomain;
@@ -340,6 +351,9 @@ float grainCoverage(vec3 p,vec2 fold,float segment){
  return mix(smoothstep(-.40,.43,grain),.5,smoothstep(1.7,3.8,footprint));
 }
 vec4 tileField(vec3 p){
+ // Grain density is deposited at already deformed positions. Other
+ // sources retain their original density atlas across animated frames.
+ if(!uFogGrains)p=fogMaterialPoint(p);
  vec3 outside=max(uFogMin-p,p-uFogMax);
  if(max(outside.x,max(outside.y,outside.z))>0.)return vec4(0.,.5,.5,0.);
  vec3 q=(p-uFogMin)/(uFogMax-uFogMin)*(uFogAtlas.x-1.);
@@ -387,7 +401,7 @@ vec4 densityInterface(vec3 p,vec3 voxel,float amount){
 }
 vec2 intersectBox(vec3 o,vec3 v){
  vec3 reciprocal=sign(v+vec3(1e-9))/max(abs(v),vec3(1e-7));
- vec3 a=(uFogMin-o)*reciprocal,b=(uFogMax-o)*reciprocal;
+ vec3 a=(uFogMin-fogWarpPadding-o)*reciprocal,b=(uFogMax+fogWarpPadding-o)*reciprocal;
  vec3 lo=min(a,b),hi=max(a,b);
  return vec2(max(lo.x,max(lo.y,lo.z)),min(hi.x,min(hi.y,hi.z)));
 }
@@ -422,6 +436,12 @@ void main(){
  vec2 screen=uv*2.-1.;
  vec3 worldOrigin,worldRay;
  volumeCameraRay(screen,uOutputSize,uOrthographic,uVolumeDolly,worldOrigin,worldRay);
+ fogWarpPadding=vec3(0.);
+ if(uFlowWarp.x!=0.&&!uFogGrains){
+  fogWorldToLocal=mat3(toLocal(vec3(1.,0.,0.)),toLocal(vec3(0.,1.,0.)),toLocal(vec3(0.,0.,1.)));
+  fogLocalToWorld=inverse(fogWorldToLocal);
+  fogWarpPadding=(abs(fogWorldToLocal[0])+abs(fogWorldToLocal[1])+abs(fogWorldToLocal[2]))*uFogWarpExcursion;
+ }
  vec3 origin=toLocal(worldOrigin-uObjectPosition),ray=toLocal(worldRay);
  vec2 span=intersectBox(origin,ray);span.x=max(0.,span.x);
  if(span.y<=span.x){color=vec4(0.);return;}
@@ -452,18 +472,19 @@ void main(){
    fold=average.gb*2.-1.;
    sheet=exp(-abs(fold.x)*7.)*uFogWeb;
    float filament=strandIntegral(previous.gb*2.-1.,next.gb*2.-1.)*average.a*uFogWeb*3.5;
-   float radius=length((p-uFogFlare.xyz)*vec3(1.,1.13,.88));
+   vec3 mediumPoint=fogMaterialPoint(p);
+   float radius=length((mediumPoint-uFogFlare.xyz)*vec3(1.,1.13,.88));
    float front=exp(-abs(radius-uFogWave.x)*14.);
    float illumination=.045+uFogFlare.w*mix(exp(-radius*9.),front,uFogWave.y*.82);
    density=vec3(average.r,filament,filament*illumination);
    if(uFogCoreLight.x>0.){
-    vec3 delta=(p-uFogFlare.xyz)*vec3(1.12,.92,1.3);
+    vec3 delta=(mediumPoint-uFogFlare.xyz)*vec3(1.12,.92,1.3);
     float size=uFogCoreLight.y;
     float distance=dot(delta,delta)/(size*size);
     float support=exp(-distance)*filament*(.38+.62*smoothstep(.01,.22,filament));
     coreEmission=support*uFogCoreLight.x*(1.-uFogClosure.x*.96);
     if(uFogClosure.x>0.){
-     vec3 local=p-uFogFlare.xyz;
+     vec3 local=mediumPoint-uFogFlare.xyz;
      vec2 ring=closedFlow(local,uFogClosure.y,uFogClosure.z);
      float square=dot(ring,ring),azimuth=atan(local.y,local.x+1.e-8);
      float arc=.44+.56*pow(.5+.5*cos(azimuth*2.+uFogClosure.y),2.);
@@ -474,14 +495,15 @@ void main(){
    previous=next;
   }else density=vec3(tileField(p).r,0.,0.);
   if(density.r<.001&&density.g<.001&&coreEmission+rimEmission+rimHalo<.001)continue;
+  vec3 restPoint=fogMaterialPoint(p);
   if(uSmokeMaterial.y>.001){
-   if(uPleatDetail.x<1.)grain=grainCoverage(p,fold,localStep);
+   if(uPleatDetail.x<1.)grain=grainCoverage(restPoint,fold,localStep);
    if(uPleatDetail.x>0.){
     // Narrow, directional striations in the same rotating material frame as
     // the density. A finite sample damps unresolved grooves during a dolly.
-    vec3 materialPoint=p;
+    vec3 materialPoint=restPoint;
     if(abs(uVolumeRoll)>.0001){
-     vec3 unit=(p-uRollDomain.xyz)*uRollDomain.w;
+     vec3 unit=(restPoint-uRollDomain.xyz)*uRollDomain.w;
      materialPoint=uRollDomain.xyz+rollVolumeDomain(unit,uVolumeRoll,uSmokeAngle,uSmokeMaterial.w,uPleatDetail.y)/uRollDomain.w;
     }
     vec3 detailSpace=(materialPoint-uSmokeDomain.xyz)*uSmokeDomain.w*uPleatDetail.w;
@@ -501,7 +523,7 @@ void main(){
   // both extinction and albedo, so details disappear with the incident light.
   float layers=uFogWeb*uSmokeMaterial.x;
   if(layers>0.){
-   vec3 q=(p-uSmokeDomain.xyz)*uSmokeDomain.w*(5.2*uSmokeMaterial.z);
+   vec3 q=(restPoint-uSmokeDomain.xyz)*uSmokeDomain.w*(5.2*uSmokeMaterial.z);
    float flow=fold.x*2.15+fold.y*.78;
    float sheetCoord=dot(q,vec3(.57,-1.23,.33))+flow;
    float folds=snoise(q*vec3(.52,.92,.41)+vec3(.48,-.31,.40)*flow);
@@ -515,7 +537,7 @@ void main(){
   if(visible<.001)continue;
   vec4 boundary=densityInterface(p,normalVoxel,max(uSmokeMaterial.x,uSmokeMaterial.y));
   float grazing=1.-clamp(abs(dot(boundary.xyz,ray)),0.,1.);
-  vec3 pigment=prismaKnotBands(world,prismaColorLayersAt(world,prismaPaletteBase(world,uPalette[0]),p,uOrthographic>.5));
+  vec3 pigment=prismaKnotBands(world,prismaColorLayersAt(world,prismaPaletteBase(world,uPalette[0]),restPoint,uOrthographic>.5));
   vec3 irradiance=vec3(.045*(1.-smoke)+.28*uFogMaterial.y);
   for(int light=0;light<uLightCount;light++){
    vec3 offset=uLights[light].xyz-world;
@@ -623,7 +645,11 @@ export class ParticleMedium{
   const smokeAngle=scenePhase*2*Math.PI*Math.max(1,speed)*(s.pDirection||1);
   const key=[resolution,field?.key,field?.inner,...low,...high,s.seed,...motion,...smoke,pleat,roll,smoke[3]?smokeAngle:0,s.pOpening,s.pFill,s.pClumps,s.pBreath,contraction,contraction>=0?s.pCounterflow:0,s.pVolumeTurbulence,s.pVolumeFilaments,frequency,s.pPulse,s.pSignal,s.pSpeedSpread,s.pRhythm,s.structCoreDark,s.structCoreRadius].join('|');
   g.disable(g.DEPTH_TEST);g.disable(g.BLEND);g.disable(g.SCISSOR_TEST);g.bindVertexArray(o.empty);
-  const common=p=>{o.u(p,'uFogAtlas',...atlas);o.u(p,'uFogMin',...low);o.u(p,'uFogMax',...high);};
+  const warp=flowWarpUniforms(s);
+  const common=p=>{
+   o.u(p,'uFogAtlas',...atlas);o.u(p,'uFogMin',...low);o.u(p,'uFogMax',...high);
+   o.u(p,'uFlowWarp',...warp);o.u(p,'uFlowWarpCenter',s.positionX||0,s.positionY||0,0);
+  };
   if(grainField||this.key!==key){
    const p=this.bake;o.bind(this.density);g.useProgram(p.program);common(p);
    bindBodyField(g,field,o.seedTexture,k=>o.loc(p,k));
@@ -669,10 +695,16 @@ export class ParticleMedium{
   o.u(p,'uOutputSize',w,h);
   o.u(p,'uObjectPosition',grainField?0:s.positionX,grainField?0:s.positionY,0);
   o.u(p,'uObjectTurn',...(grainField?[0,0,0]:[s.rotateX*degrees,s.rotateY*degrees,s.rotateZ*degrees]));
-  o.u(p,'uObjectScale',...(grainField?[1,1,1]:[s.scale*s.stretchX,s.scale*s.stretchY,s.scale*Math.max(.06,s.stretchZ*s.volume)]));
+  const objectScale=grainField?[1,1,1]:[s.scale*s.stretchX,s.scale*s.stretchY,s.scale*Math.max(.06,s.stretchZ*s.volume)];
+  o.u(p,'uObjectScale',...objectScale);
+  const excursion=grainField?0:flowWarpBound(s);
+  o.u(p,'uFogWarpExcursion',excursion);
+  g.uniform1i(o.loc(p,'uFogGrains'),+!!grainField);
   o.u(p,'uFogMaterial',(s.pVolumeDensity??1)*(.65+8*s.scattering+2*s.subsurface+1.7*s.translucency)*Math.sqrt(s.thickness??1),s.environmentPower,s.emission*.16,authoredFlash?.55+s.glow*1.45:.9+s.glow*1.85);
   o.u(p,'uFogOptics',s.absorption,s.pVolumeShadow,s.scatterDirection,9+s.emission*17);
-  g.uniform1i(o.loc(p,'uSteps'),fast?Math.round((48+48*web)*interactiveScale):options.preview?Math.round(72+56*web):Math.round(128+64*web));
+  const steps=fast?(48+48*web)*interactiveScale:options.preview?72+56*web:128+64*web;
+  const shortestSide=Math.max(.001,Math.min(...high.map((v,i)=>(v-low[i])*objectScale[i])));
+  g.uniform1i(o.loc(p,'uSteps'),Math.round(steps*(1+Math.min(fast?.35:1,2*excursion/shortestSide))));
   g.drawArrays(g.TRIANGLES,0,3);g.bindVertexArray(null);
   return this.image.texture;
  }

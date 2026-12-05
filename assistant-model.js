@@ -1,9 +1,9 @@
-import {META} from './model.js?v=ff3326321734';
-import {grainMix} from './body-layers.js?v=ff3326321734';
-import {PATH_META} from './particle-paths.js?v=ff3326321734';
-import {LIGHT_META} from './studio-model.js?v=ff3326321734';
-import {descriptionCatalog,applyDescriptionPlan} from './description.js?v=ff3326321734';
-import {BASE_FORMS} from './base-forms.js?v=ff3326321734';
+import {META} from './model.js?v=255a92d35fba';
+import {grainMix} from './body-layers.js?v=255a92d35fba';
+import {PATH_META} from './particle-paths.js?v=255a92d35fba';
+import {LIGHT_META} from './studio-model.js?v=255a92d35fba';
+import {descriptionCatalog,applyDescriptionPlan} from './description.js?v=255a92d35fba';
+import {BASE_FORMS} from './base-forms.js?v=255a92d35fba';
 
 // Shared by the local assistant and browser. Generated text can only propose these controls.
 export function assistantCatalog(s){
@@ -23,7 +23,7 @@ export function assistantCatalog(s){
    'pTentacle attiva i tentacoli; count/length/taper/curl danno forma, wave/cycles li animano. Allungamento oltre 1 può richiedere scala minore solo se richiesto.',
    'pWander attiva correnti casuali; pWanderScale/pWanderCycles regolano spazio/tempo. pFlowBalance 0=corale, 1=individuale. pMotionSeed cambia percorsi senza ricampionare particelle.',
    'pOrbitOval allunga orbite, pOrbitTilt inclina il piano, pOrbitPrecession lo fa oscillare, pOrbitSpread sfalsa orbite, pOrbitDrift aggiunge deriva. pTravel ne controlla il movimento base.',
-   'pSpaceWarp attiva il warp globale; pWarpScale/Cycles/Twist hanno effetto con pSpaceWarp>0. pWarp è invece distorsione del campo organico fine.',
+   'Il Campo di flusso della scena si regola con flowWarpAmount (zero = posa originale), flowWarpScale (dimensione delle pieghe), flowWarpDetail e flowWarpCycles (zero = posa ferma). pSpaceWarp piega le traiettorie dei granelli, con pWarpScale/Cycles/Twist. pWarp agisce sulla loro corrente organica fine.',
    'pNeural raggruppa fibre, pLife pulsa, pSignal illumina impulsi: metafore artistiche, non simulazioni biologiche.',
    'pSize e pTrailWidth sono pixel a 1080p: .08-.6 finissimi, 1 normale. Colore pColorMode=0 resta assegnato alla stessa particella. 3 è colore nello spazio.',
    'Filtri: finishScan attiva Linee modulate (contorni FM) sulla scena composta. finishScanSpacing, finishScanWidth, finishScanDepth, finishScanAngle, finishScanThreshold, finishScanWave e finishScanFrequency regolano la trama; finishScanAnimate e finishScanCycles ne animano lo scorrimento nel loop. finishScanOnly, finishScanSource, finishScanColor e finishScanMix gestiscono composizione e colore; finishRegionScan usa i riquadri e scan è un elemento di finishOrder.',

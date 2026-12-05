@@ -38,6 +38,19 @@ for(const [i,studyId] of studies.entries())for(const mood of ['calm','organic','
  assert(scaleFlowMotion(capture,1));assert.deepEqual(s.motions,copy);
 }
 assert(voices.size>=15&&clocks.size>=35);
+const {flowScene}=await load('playground-flow.js'),{normalizeFlow}=await load('flow-model.js');
+const foldedMedia=new Set();let unwarped=0;
+for(let step=0;step<64;step++){
+ const settings=normalizeFlow({seed:141,step,variety:.83,intensity:.86});
+ const {state,score}=flowScene(settings);
+ if(!state.motions.flowWarpAmount?.enabled){unwarped++;continue;}
+ foldedMedia.add(score.recipe.medium);
+ assert.deepEqual(flowScene(settings).state.motions.flowWarpAmount,state.motions.flowWarpAmount);
+ const values=[0,.18,.42,.71,1].map(t=>sampleFrame(state,t*2*Math.PI).flowWarpAmount);
+ assert.equal(values[0],values.at(-1));assert(Math.max(...values)-Math.min(...values)>.04);
+}
+assert.deepEqual([...foldedMedia].sort(),['body','botanical','cloud']);
+assert(unwarped>0);
 console.log('PASS 45 scene/mood combinations: per-study motion, loop closure, moving lights, intensity and preset round trip.');
 if(process.argv.includes('--model-only'))process.exit(0);
 

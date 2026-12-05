@@ -1,4 +1,4 @@
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=ff3326321734';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=255a92d35fba';
 
 // Public wording and search aliases share one source. State/preset keys stay stable.
 export const FIBER_TARGETS={all:'Tutta la superficie',nodes:'Solo noduli'};
@@ -176,6 +176,7 @@ export const ESSENTIALS={
   rgb:['finishRgbMix']
  },
  motion:{
+  flowWarp:['flowWarpAmount','flowWarpScale','flowWarpDetail','flowWarpCycles'],
   currents:['pOrganic','pWarp','pOuter','pReach','pTentacle','pTravel','pVortex','pReentry'],
   wind:['filWind'],
   time:['duration','speed','motion','pCycles'],

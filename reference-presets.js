@@ -1,5 +1,5 @@
-import {REFERENCE_ALIASES} from './reference-aliases.js?v=ff3326321734';
-import {PRESET_FAMILIES} from './preset-families.js?v=ff3326321734';
+import {REFERENCE_ALIASES} from './reference-aliases.js?v=255a92d35fba';
+import {PRESET_FAMILIES} from './preset-families.js?v=255a92d35fba';
 
 export const REFERENCE_FAMILIES=[
  ...PRESET_FAMILIES.map(([key,label])=>[key,key==='branches'?'Rami e fiori':label]),
@@ -10,6 +10,7 @@ export const REFERENCE_FAMILIES=[
 // The same catalog supplies the studio gallery and both release packages.
 const reconstructions={
  volume:[
+  ['campo-fluido-granelli','Pieghe di flusso · granelli','Campo di flusso 3D su una membrana granulare con la camera ferma','jpg',144],
   ['studio-film-01','Pieghe di fumo in controluce','zoon_works · veli di densità sovrapposti e illuminazione radente','webp',140],
   ['studio-film-02','Polvere in controluce','zoon_works · fronte di polvere arricciato, granulosità e luce diffusa','webp',140],
   ['primary-fear','Primary Fear','incrprl.dsgn · fumo poroso, materia granulare e lampi locali'],
@@ -36,6 +37,7 @@ const reconstructions={
   ['bolla-su-granelli','Bolla e anello','Pellicola ottica sulle particelle']
  ],
  fibres:[
+  ['campo-fluido-fibre','Pieghe di flusso · tessuto','Campo di flusso 3D su un guscio e le sue fibre','jpg',144],
   ['reticolo-luce-macro','Reticolo · luce radente','Noduli in controluce · studio in macro da Tessuto germinante di Forside','jpg',143],
   ['reticolo-luce-supporto','Ragnatela su cubo · luce radente','La stessa luce in orbita su un secondo supporto · fibre e trasparenze','jpg',143],
   ['reticolo-giunzioni','Reticolo di fibre · germinazione','Tessuto germinante · giunzioni'],

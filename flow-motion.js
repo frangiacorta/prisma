@@ -1,5 +1,5 @@
-import {META} from './model.js?v=ff3326321734';
-import {flowRandom} from './flow-model.js?v=ff3326321734';
+import {META} from './model.js?v=255a92d35fba';
+import {flowRandom} from './flow-model.js?v=255a92d35fba';
 
 // Each phrase is a single closed envelope. Equal neighbouring heights sustain
 // a pose; different time intervals determine acceleration and release.
@@ -158,6 +158,17 @@ export function applyFlowMotion(state,{studyId,family,recipe,seed=state.seed,moo
   if(![score.voice[0],score.answer[0]].includes(score.detailMotion[0]))
    play(score.detailMotion,random(35)<.55?'ripple':'drift',wrap(offset+delay+.12+.23*random(36)),
     1+Number(random(37)<.39+.29*variety),random(38)<.5,(random(39)-.5)*.56);
+  // Wide swells in gas, smaller folds on ribs and in networks. Score the
+  // displacement as a normal editable track so the live intensity scales it.
+  const folded=recipe.structure==='folds'||recipe.topology==='braid'||recipe.matter==='pleats';
+  if(energy>0&&random(71)<(folded?.57:.19)+.21*variety){
+   const fine=recipe.topology==='network'||recipe.structure==='ribs';
+   state.flowWarpScale=(fine?.62:1.04)+random(72)*(fine?.45:.92);
+   state.flowWarpDetail=limit((fine?.46:.12)+random(73)*.36+.13*variety,0,1);
+   state.flowWarpCycles=mood==='electric'&&random(74)<.5?2:1;
+   const amplitude=recipe.medium==='botanical' ? .27 : recipe.matter ? .38 : .62;
+   play(['flowWarpAmount',amplitude*energy],fine?'ripple':'sweep',wrap(offset+delay*.5),1,reverse,drift);
+  }
   if(recipe.medium==='cloud')scoreGuides(state,recipe,random,drive);
  }else{
   play(alternate?.[0]||score.voice);

@@ -1,6 +1,6 @@
-import {FINISH_FILTERS,TONE_NEUTRAL} from './finishing.js?v=ff3326321734';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=ff3326321734';
-import {META} from './model.js?v=ff3326321734';
+import {FINISH_FILTERS,TONE_NEUTRAL} from './finishing.js?v=255a92d35fba';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=255a92d35fba';
+import {META} from './model.js?v=255a92d35fba';
 
 const name=key=>CONTROL_NAMES[key]||META[key]?.[0]||key;
 const bodyPart={'hand-a':'Mano A','hand-b':'Mano B','arm-a':'Braccio A','arm-b':'Braccio B'};
@@ -34,6 +34,9 @@ function trackSupport(track,label,path,property){
 }
 
 export function selectionSupport(s,key,selection={}){
+ if(['flowWarpScale','flowWarpDetail','flowWarpCycles'].includes(key)&&!signal(s,'flowWarpAmount')){
+  return need('Per vedere le pieghe, sposta Intensità del flusso da zero.',{flowWarpAmount:.55});
+ }
  if(key.startsWith('lights.'))return lightSupport(s,key);
  if(key.startsWith('motions.')){
   const [,target,property]=key.split('.');

@@ -1,10 +1,11 @@
-import {DYNAMICS_GLSL,bindDynamics} from './dynamics.js?v=ff3326321734';
-import {scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=ff3326321734';
-import {samplePath} from './particle-paths.js?v=ff3326321734';
+import {flowWarpBound,flowWarpSlope} from './flow-warp.js?v=255a92d35fba';
+import {DYNAMICS_GLSL,bindDynamics} from './dynamics.js?v=255a92d35fba';
+import {scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=255a92d35fba';
+import {samplePath} from './particle-paths.js?v=255a92d35fba';
 // Manual sculpting fields live in scene space, independently of the object transform.
 // The inverse map keeps the original material, topology and animation composable.
-export const hasSolidForces=s=>(s.dynAmount||0)>0||(s.forcePoints||[]).some(p=>p.enabled&&(Math.abs(p.strength)>1e-6||Math.abs(p.swirl)>1e-6))||(s.bodyForces||[]).some(p=>p.enabled&&(Math.abs(p.strength)>1e-6||Math.abs(p.swirl)>1e-6))||(s.forcePaths||[]).some(p=>p.enabled&&p.mode!=='contain'&&p.strength>1e-6);
-export function solidForceSlope(s){return scenePointFields(s).reduce((n,p)=>n+Math.abs(p.strength)*.6+Math.abs(p.swirl||0)*.6,0)+(s.forcePaths||[]).filter(p=>p.enabled).reduce((n,p)=>n+p.strength*.6,0);}
+export const hasSolidForces=s=>!!s.flowWarpAmount||!!s.motions?.flowWarpAmount?.enabled||(s.dynAmount||0)>0||(s.forcePoints||[]).some(p=>p.enabled&&(Math.abs(p.strength)>1e-6||Math.abs(p.swirl)>1e-6))||(s.bodyForces||[]).some(p=>p.enabled&&(Math.abs(p.strength)>1e-6||Math.abs(p.swirl)>1e-6))||(s.forcePaths||[]).some(p=>p.enabled&&p.mode!=='contain'&&p.strength>1e-6);
+export function solidForceSlope(s){return flowWarpSlope(s)+scenePointFields(s).reduce((n,p)=>n+Math.abs(p.strength)*.6+Math.abs(p.swirl||0)*.6,0)+(s.forcePaths||[]).filter(p=>p.enabled).reduce((n,p)=>n+p.strength*.6,0);}
 const solidCurveCache=new WeakMap();
 function solidCurves(s){const paths=(s.forcePaths||[]).filter(p=>p.enabled&&p.mode!=='contain'&&p.strength>1e-6).slice(0,4);return paths.map(p=>{const key=JSON.stringify([p.points,p.closed]);let cached=solidCurveCache.get(p);if(cached?.key!==key){cached={key,points:samplePath(p,32)};solidCurveCache.set(p,cached);}return {path:p,points:cached.points};});}
 function solidClosest(points,closed,p,z){let best=Infinity,q;for(let i=0;i<(closed?points.length:points.length-1);i++){const a=points[i],b=points[(i+1)%points.length],dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((p[0]-a.x)*dx+(p[1]-a.y)*dy)/Math.max(1e-9,dx*dx+dy*dy))),v=[a.x+t*dx,a.y+t*dy,z],d=Math.hypot(...p.map((x,k)=>x-v[k]));if(d<best){best=d;q=v;}}return q;}
@@ -18,7 +19,7 @@ uniform int uSculptPointCount,uSculptPathCount,uSculptSamples,uSculptIterations;
 uniform vec4 uSculptPoints[${MAX_LIVE_FIELDS}];uniform vec2 uSculptPointOptions[${MAX_LIVE_FIELDS}];
 uniform vec4 uSculptPaths[4];uniform highp sampler2D uSculptCurves;
 uniform float uSculptBound;
-bool sculptActive(){return uSculptPointCount+uSculptPathCount>0||uDynAmount>0.;}
+bool sculptActive(){return uSculptPointCount+uSculptPathCount>0||uDynAmount>0.||uFlowWarp.x!=0.;}
 vec3 sculptClosest(vec3 p,int row,bool closed){
  vec3 closest=vec3(0.);float best=1e20;int n=uSculptSamples-(closed?0:1);
  for(int j=0;j<n;j++){vec2 a=texelFetch(uSculptCurves,ivec2(j,row),0).xy,b=texelFetch(uSculptCurves,ivec2((j+1)%32,row),0).xy,ab=b-a;float t=clamp(dot(p.xy-a,ab)/max(1e-9,dot(ab,ab)),0.,1.);vec3 q=vec3(a+t*ab,uSculptPaths[row].z);float d=dot(p-q,p-q);if(d<best){best=d;closest=q;}}
@@ -52,7 +53,7 @@ float field(vec3 world){float barrier;vec3 p=sculptMap(world,barrier);return max
 }
 export function uploadSolidForces(renderer,s){
  bindDynamics(renderer.gl,renderer.program,s);
- const g=renderer.gl,l=renderer.locations,points=scenePointFields(s).filter(p=>Math.abs(p.strength)>1e-6||Math.abs(p.swirl)>1e-6),curves=solidCurves(s),pos=new Float32Array(MAX_LIVE_FIELDS*4),opts=new Float32Array(MAX_LIVE_FIELDS*2),paths=new Float32Array(16);let bound=(s._dynamics?.max||0)*2;
+ const g=renderer.gl,l=renderer.locations,points=scenePointFields(s).filter(p=>Math.abs(p.strength)>1e-6||Math.abs(p.swirl)>1e-6),curves=solidCurves(s),pos=new Float32Array(MAX_LIVE_FIELDS*4),opts=new Float32Array(MAX_LIVE_FIELDS*2),paths=new Float32Array(16);let bound=(s._dynamics?.max||0)*2+flowWarpBound(s)*1.733;
  points.forEach((p,i)=>{pos.set([p.x,p.y,p.z,p.strength],i*4);opts.set([p.radius,p.swirl],i*2);bound+=p.radius*(Math.abs(p.strength)*.12+Math.abs(p.swirl)*.13);});
  const data=new Float32Array(32*4*4);curves.forEach(({path:p,points:q},i)=>{paths.set([p.strength*(p.mode==='avoid'?-1:1),p.radius,p.z,+p.closed],i*4);q.forEach((v,j)=>data.set([v.x,v.y,0,0],(i*32+j)*4));bound+=p.radius*p.strength*.12;});
  g.uniform1i(l.uSculptSamples,32);g.uniform1i(l.uSculptIterations,5);g.uniform1i(l.uSculptPointCount,points.length);g.uniform1i(l.uSculptPathCount,curves.length);g.uniform4fv(l.uSculptPoints,pos);g.uniform2fv(l.uSculptPointOptions,opts);g.uniform4fv(l.uSculptPaths,paths);g.uniform1f(l.uSculptBound,bound);

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Pieghe di flusso · Prisma Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0f14;color:#ece9e6;font:1rem/1.48 system-ui,sans-serif}
+main{width:min(1120px,100%);margin:0 auto;padding:clamp(20px,4.2vw,56px)}
+h1{font-size:clamp(2rem,4.5vw,3.8rem);line-height:1.04;letter-spacing:-.05em;margin:0 0 .45rem;font-weight:600}
+p{color:#c3c4c6;max-width:76ch;margin:.4rem 0 1.2rem}
+figure{margin:1.45rem 0}video{display:block;width:100%;height:auto;aspect-ratio:2;background:#090e13}
+figcaption{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #394047}
+figcaption a{padding:.75rem .4rem;color:#efe9df;text-underline-offset:.25em}
+figcaption a:nth-child(2){padding-left:.8rem}
+a:focus-visible{outline:2px solid #b5eef6;outline-offset:3px}
+strong{color:#dadfe3}
+</style>
+</head>
+<body>
+<main>
+ <h1>Pieghe di flusso</h1>
+ <p>Un guscio rivestito di fibre e una membrana di 92.000 granelli attraversano un ciclo di otto secondi. Camera e luci sono ferme.</p>
+ <figure>
+  <video controls loop playsinline muted preload="metadata" poster="campo-fluido.jpg" aria-label="Deformazione in movimento su un tessuto a sinistra e una membrana di granelli a destra">
+   <source src="campo-fluido.mp4" type="video/mp4">
+   <a href="campo-fluido.mp4">Scarica il video</a>
+  </video>
+  <figcaption>
+   <a href="../?preset=previews/campo-fluido-fibre.prisma.json">Modifica il tessuto</a>
+   <a href="../?preset=previews/campo-fluido-granelli.prisma.json">Modifica i granelli</a>
+  </figcaption>
+ </figure>
+ <p>In qualsiasi creazione, apri <strong>Movimento → Campo di flusso</strong>. Aumenta <strong>Intensità del flusso</strong> per piegare la forma e <strong>Dimensione delle pieghe</strong> per allargarle. A intensità zero ritrovi la geometria di partenza. Con <strong>Cicli del flusso</strong> a zero puoi modellare una piega ferma.</p>
+</main>
+</body>
+</html>

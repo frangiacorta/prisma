@@ -1,6 +1,6 @@
-import {BASE_FORMS} from './base-forms.js?v=ff3326321734';
-import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=ff3326321734';
-import {sliderTransfer} from './parameter-scales.js?v=ff3326321734';
+import {BASE_FORMS} from './base-forms.js?v=255a92d35fba';
+import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=255a92d35fba';
+import {sliderTransfer} from './parameter-scales.js?v=255a92d35fba';
 
 // Renderer units and display units are deliberately separate. For example a
 // point radius lives in scene coordinates, while a sprite diameter is measured
@@ -57,6 +57,9 @@ register('percent','%',100,`
  dynCoupling dynGust dynTurbulence dynPin dynBounce dynFriction
  path.adherence path.softness body.deadzone body.offsetX body.offsetY audio.threshold audio.rhythmSoftness
  motion.hold motion.pace light.softness light.pulse.amplitude playground.mix`);
+register('percent','%',100,'flowWarpAmount flowWarpDetail');
+register('multiplier','×',1,'flowWarpScale');
+register('cycles','cicli',1,'flowWarpCycles');
 register('percent','%',1,'finishFeather audio.rhythmWidth audio.clipSeam path.coverage path.release region.x region.y region.w region.h');
 register('angle','°',1,`orbit rotateX rotateY rotateZ gradientAngle textureAngle anisotropyAngle environmentAngle
  lightAngle light2Angle lightHeight light2Height bgAngle petalPhase pOrbitTilt focusTilt

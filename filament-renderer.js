@@ -1,16 +1,17 @@
-import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=ff3326321734';
-import {linearRgb as rgb} from './material-color.js?v=ff3326321734';
-import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=ff3326321734';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=ff3326321734';
-import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=ff3326321734';
-import {BASE_FORM_GLSL} from './base-forms.js?v=ff3326321734';
-import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=ff3326321734';
-import {FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=ff3326321734';
-import {FILAMENT_DEFAULTS} from './filament-model.js?v=ff3326321734';
-import {materialCavity} from './particle-shading.js?v=ff3326321734';
-import {focusSlope} from './finishing.js?v=ff3326321734';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=ff3326321734';
-import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=ff3326321734';
+import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=255a92d35fba';
+import {linearRgb as rgb} from './material-color.js?v=255a92d35fba';
+import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=255a92d35fba';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=255a92d35fba';
+import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=255a92d35fba';
+import {BASE_FORM_GLSL} from './base-forms.js?v=255a92d35fba';
+import {flowWarpBound} from './flow-warp.js?v=255a92d35fba';
+import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=255a92d35fba';
+import {FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=255a92d35fba';
+import {FILAMENT_DEFAULTS} from './filament-model.js?v=255a92d35fba';
+import {materialCavity} from './particle-shading.js?v=255a92d35fba';
+import {focusSlope} from './finishing.js?v=255a92d35fba';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=255a92d35fba';
+import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=255a92d35fba';
 
 // Instanced tapered strands attached to the existing implicit surface. Geometry,
 // depth, shadows and colour share the same pass for preview and export.
@@ -38,7 +39,7 @@ vec3 sculptMap(vec3 p,out float barrier){barrier=-1.;return p;}
 float dynamicsBarrier(vec3 p){return -1.;}
 #else
 ${SOLID_FORCES_GLSL}
-vec3 deformWorld(vec3 p){if(!sculptActive())return p;p=dynamicsForward(p);vec3 q=p;float barrier;for(int i=0;i<uSculptIterations;i++)q+=clamp(p-sculptMap(q,barrier),vec3(-.15),vec3(.15));
+vec3 deformWorld(vec3 p){if(!sculptActive())return p;p=dynamicsForward(p);if(uSculptPointCount+uSculptPathCount==0)return p;vec3 q=p;float barrier;for(int i=0;i<uSculptIterations;i++)q+=clamp(p-sculptMap(q,barrier),vec3(-.15),vec3(.15));
  for(int i=0;i<uSculptPointCount;i++){vec3 v=q-uSculptPoints[i].xyz;float d=length(v),r=uSculptPointOptions[i].x*smoothstep(1.2,3.,-uSculptPoints[i].w);if(d<r)q=uSculptPoints[i].xyz+v/max(.00001,d)*r;}
  for(int i=0;i<uSculptPathCount;i++){vec3 center=sculptClosest(q,i,uSculptPaths[i].w>.5),v=q-center;float d=length(v),r=uSculptPaths[i].y*smoothstep(1.2,3.,-uSculptPaths[i].x);if(d<r)q=center+v/max(.00001,d)*r;}
  return dynamicsContact(q);}
@@ -513,7 +514,7 @@ export class FilamentPass{
  if(!this.ellipsoid)solid.ensurePreviewField(s,options,s);
  this.resize(w,h);g.bindVertexArray(this.vao);g.disable(g.SCISSOR_TEST);g.disable(g.BLEND);g.disable(g.CULL_FACE);g.disable(g.DEPTH_TEST);g.depthMask(true);g.colorMask(true,true,true,true);
  const main={x:[1,0,0],y:[0,1,0],z:[0,0,1],ex:1.7*w/Math.min(w,h),ey:1.7*h/Math.min(w,h)};
- const light=s.lights.find(l=>l.enabled),z=norm(light?[light.x-s.positionX,light.y-s.positionY,light.z]:[-2,3,4]),x=norm(cross(Math.abs(z[1])>.95?[1,0,0]:[0,1,0],z)),y=cross(z,x),extent=Math.max(3,(this.ellipsoid?1:Math.max(...solid.fieldMax.map(Math.abs)))*(Math.max(s.stretchX,s.stretchY,s.volume*s.stretchZ)+s.filLength)*s.scale+Math.hypot(s.positionX,s.positionY)+(s._dynamics?.max||0)*2);this.lightCamera={x,y,z,ex:extent,ey:extent,shadow:true};
+ const light=s.lights.find(l=>l.enabled),z=norm(light?[light.x-s.positionX,light.y-s.positionY,light.z]:[-2,3,4]),x=norm(cross(Math.abs(z[1])>.95?[1,0,0]:[0,1,0],z)),y=cross(z,x),extent=Math.max(3,(this.ellipsoid?1:Math.max(...solid.fieldMax.map(Math.abs)))*(Math.max(s.stretchX,s.stretchY,s.volume*s.stretchZ)+s.filLength)*s.scale+Math.hypot(s.positionX,s.positionY)+(s._dynamics?.max||0)*2+flowWarpBound(s)*1.733);this.lightCamera={x,y,z,ex:extent,ey:extent,shadow:true};
  const key=JSON.stringify([this.ellipsoid?0:solid.cachedBasePrimitive?s.baseForm:solid.fieldKey,this.ellipsoid?null:solid.fieldWarp,s.filCount,s.seed,s.filClumps,s.filScatter]);if(key!==this.rootKey){g.bindFramebuffer(g.FRAMEBUFFER,this.roots.fbo);g.viewport(0,0,256,235);this.common(this.rootProgram,s,main,256,235);this.field(this.rootProgram,s,solid);this.u(this.rootProgram,'uCount',s.filCount);this.u(this.rootProgram,'uClumps',s.filClumps);g.drawArrays(g.TRIANGLES,0,3);this.rootKey=key;this.rootBuilds++;}
  // Capture only after the root pass; it never touches the default framebuffer.
  g.bindFramebuffer(g.FRAMEBUFFER,null);g.activeTexture(g.TEXTURE5);g.bindTexture(g.TEXTURE_2D,this.scene);g.copyTexSubImage2D(g.TEXTURE_2D,0,0,0,0,0,w,h);
