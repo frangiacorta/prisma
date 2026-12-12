@@ -1,5 +1,5 @@
-import {botanicalVertex,bindBotanicalPose} from './botanical-renderer.js?v=d24c39dae6ae';
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=d24c39dae6ae';
+import {botanicalVertex,bindBotanicalPose} from './botanical-renderer.js?v=ff38a7d9a7bf';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=ff38a7d9a7bf';
 
 const fragment=`#version 300 es
 precision mediump float;
@@ -73,7 +73,7 @@ export class BotanicalWebAnchors{
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
   this.key=key;
  }
- sample(state,phase,roots,{rest=false}={}){
+ sample(state,phase,roots,{rest=false,beforeRead}={}){
   const gl=this.gl,o=this.owner,p=this.program;
   let frame=state;
   if(rest){
@@ -94,6 +94,7 @@ export class BotanicalWebAnchors{
   gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,null);
   gl.bindVertexArray(null);
   if(rest){
+   beforeRead?.(gl,'botanical');
    const coords=new Float32Array(this.count*8);
    gl.bindBuffer(gl.ARRAY_BUFFER,this.output);
    gl.getBufferSubData(gl.ARRAY_BUFFER,0,coords);

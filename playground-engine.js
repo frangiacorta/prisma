@@ -1,17 +1,17 @@
-import {musicFrame,musicScene,musicClock,stopMusic,followMusicClock} from './pc-music.js?v=d24c39dae6ae';
-import {shareProgram} from './program-output.js?v=d24c39dae6ae';
-import {liveSignal,advanceMemory,liveClock} from './performance-state.js?v=d24c39dae6ae';
-import {Renderer} from './renderer.js?v=d24c39dae6ae';
-import {enableDeckPrecision} from './playground-deck-buffer.js?v=d24c39dae6ae';
-import {activateEditedTint} from './studio-model.js?v=d24c39dae6ae';
-import {FlowDirector,manualFlowScene} from './playground-flow.js?v=d24c39dae6ae';
-import {passageLens} from './flow-camera.js?v=d24c39dae6ae';
-import {PlaygroundMixer,bDesaturationAmount} from './playground-mixer.js?v=d24c39dae6ae';
-import {hasMotion,normalizeCreation} from './creative-model.js?v=d24c39dae6ae';
-import {PlaygroundStill} from './playground-still.js?v=d24c39dae6ae';
-import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=d24c39dae6ae';
-import {filterOverlay,mutationBetween} from './playground-performance.js?v=d24c39dae6ae';
-import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=d24c39dae6ae';
+import {musicFrame,musicScene,musicClock,stopMusic,followMusicClock} from './pc-music.js?v=ff38a7d9a7bf';
+import {shareProgram} from './program-output.js?v=ff38a7d9a7bf';
+import {liveSignal,advanceMemory,liveClock} from './performance-state.js?v=ff38a7d9a7bf';
+import {Renderer} from './renderer.js?v=ff38a7d9a7bf';
+import {enableDeckPrecision} from './playground-deck-buffer.js?v=ff38a7d9a7bf';
+import {activateEditedTint} from './studio-model.js?v=ff38a7d9a7bf';
+import {FlowDirector,manualFlowScene} from './playground-flow.js?v=ff38a7d9a7bf';
+import {passageLens} from './flow-camera.js?v=ff38a7d9a7bf';
+import {PlaygroundMixer,bDesaturationAmount} from './playground-mixer.js?v=ff38a7d9a7bf';
+import {hasMotion,normalizeCreation} from './creative-model.js?v=ff38a7d9a7bf';
+import {PlaygroundStill} from './playground-still.js?v=ff38a7d9a7bf';
+import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=ff38a7d9a7bf';
+import {filterOverlay,mutationBetween} from './playground-performance.js?v=ff38a7d9a7bf';
+import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=ff38a7d9a7bf';
 
 export class PlaygroundEngine{
  constructor(canvas,config,notify=()=>{}){
@@ -91,7 +91,7 @@ export class PlaygroundEngine{
  async startAudio(file,host){
   stopMusic();
   const token=this.audioRevision=(this.audioRevision||0)+1;
-  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=d24c39dae6ae');
+  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=ff38a7d9a7bf');
   if(this.closed||token!==this.audioRevision)return false;
   this.audio??=new OrbAudioInput();
   this.audio.attack=.055;this.audio.release=.2;
@@ -209,7 +209,35 @@ export class PlaygroundEngine{
    const firstView=initialDepth!=null?{...state,flowCameraDepth:initialDepth,flowCameraOrigin:definition.resumeCameraOrigin??state.pVolumeDolly}:state;
    if(!await r.prepareAsync(firstView,phase,options)||cancelled())return false;
    const ratio=definition.ratio||this.ratio,h=Math.min(540,Math.round(this.config.resolution*this.scale),Math.floor(960/Math.max(1,ratio))),w=Math.round(h*ratio);
-   if(!r.draw(firstView,phase,w,h,options)||!await r.waitForGpu(options)||cancelled())return false;
+   // The first density/anchor read can otherwise block the on-air deck while
+   // the GPU is still compiling. Only retry an unpublished, fixed-phase frame.
+   const warmed=new Set(),pending={},g=r.gl;
+   const beforeRead=(gl,kind)=>{
+    if(gl!==g||warmed.has(kind))return;
+    warmed.add(kind);
+    const fence=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);
+    if(!fence)return;
+    g.flush();pending.fence=fence;throw pending;
+   };
+   for(;;){
+    try{
+     if(!r.draw(firstView,phase,w,h,{...options,beforeRead}))return false;
+     break;
+    }catch(error){
+     if(error!==pending)throw error;
+     const start=performance.now();
+     try{
+      while(!cancelled()&&!g.isContextLost()){
+       const result=g.clientWaitSync(pending.fence,0,0);
+       if(result===g.WAIT_FAILED||performance.now()-start>60000)return false;
+       if(result!==g.TIMEOUT_EXPIRED)break;
+       await new Promise(resolve=>setTimeout(resolve,8));
+      }
+     }finally{g.deleteSync(pending.fence);}
+     if(cancelled()||g.isContextLost())return false;
+    }
+   }
+   if(!await r.waitForGpu(options)||cancelled())return false;
    prepared={state,phase,ratio,name:definition.name||'Scena',playing:definition.playing!==false,renderer:r,canvas,catalog:parameterCatalog(state),frames:1,dirty:false,submitted:false,lastTime:this.clock,revision:0,drawRevision:0,lastScene:firstView,lastPhase:phase};
    return prepared;
   }finally{if(!prepared)r?.dispose();}

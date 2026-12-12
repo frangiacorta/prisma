@@ -34,3 +34,20 @@ assert.equal(musicClock(transport,null,1,.02),transport);
 assert.equal(musicClock(transport,{bpm:121},1,.02,true),transport);
 assert(musicClock(transport,{bpm:121,phase:.83},1,.02).beats>1);
 console.log('PASS music onset, BPM, silence, anti-phase stereo, automation, deck mappings and external clock priority');
+
+// Live validation must never read a framebuffer mid-draw or publish an invalid frame.
+import {ParticleRenderer} from '../particle-renderer.js';
+{
+ let checks=0,ready=false,binding='saved',valid=true;
+ const gl={SIGNALED:1,FRAMEBUFFER_COMPLETE:1,isContextLost:()=>false,getSyncParameter:()=>Number(ready),
+  deleteSync(){},getParameter:()=>binding,isFramebuffer:()=>true,bindFramebuffer:(_,f)=>{binding=f;},
+  checkFramebufferStatus:()=>{checks++;return Number(valid);},createTexture:()=>({}),bindTexture(){},
+  texImage2D(){},texParameteri(){},createFramebuffer:()=>({}),framebufferTexture2D(){}};
+ const p=Object.assign(Object.create(ParticleRenderer.prototype),{gl,completionSync:{},completedFrames:0,deferTargetChecks:true});
+ p.target(64,64);binding='saved';assert.equal(p.pollCompletion(),false);assert.equal(checks,0);
+ ready=true;assert(p.pollCompletion());assert.equal(checks,1);assert.equal(binding,'saved');
+ p.target(64,64);binding='saved';p.completionSync={};valid=false;
+ assert.throws(()=>p.pollCompletion(),/Buffer grafico/);assert.equal(binding,'saved');assert.equal(p.completedFrames,1);
+ p.deferTargetChecks=false;assert.throws(()=>p.target(32,32),/Buffer grafico/);
+ console.log('PASS live framebuffer validation at completion and immediate export checks');
+}

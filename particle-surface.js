@@ -386,6 +386,7 @@ export class ParticleSurface{
     const output=this.reductions[i];o.bind(output);o.tex(reduce,'uSurfaceLow',input.textures[0],0);o.tex(reduce,'uSurfaceHigh',input.textures[i===0?0:1],1);
     g.uniform2i(o.loc(reduce,'uSurfaceInputSize'),input.w,input.h);g.uniform1i(o.loc(reduce,'uSurfaceFirst'),i===0?1:0);g.drawArrays(g.TRIANGLES,0,3);input=output;
    }
+   options?.beforeRead?.(g,'density');
    const low=new Float32Array(4),high=new Float32Array(4),readStart=performance.now();
    g.bindFramebuffer(g.READ_FRAMEBUFFER,input.fbo);g.readBuffer(g.COLOR_ATTACHMENT0);g.readPixels(0,0,1,1,g.RGBA,g.FLOAT,low);g.readBuffer(g.COLOR_ATTACHMENT1);g.readPixels(0,0,1,1,g.RGBA,g.FLOAT,high);
    const boundsReadbackMs=performance.now()-readStart;

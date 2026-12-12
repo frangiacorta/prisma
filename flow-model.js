@@ -1,5 +1,5 @@
-import {flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=d24c39dae6ae';
-import {mixSwatches as flowColorMix} from './material-color.js?v=d24c39dae6ae';
+import {flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=ff38a7d9a7bf';
+import {mixSwatches as flowColorMix} from './material-color.js?v=ff38a7d9a7bf';
 export {flowColorMix};
 
 export const FLOW_MOODS=[['calm','Calmo'],['organic','Organico'],['electric','Elettrico'],['atmosphere','Atmosferico']];

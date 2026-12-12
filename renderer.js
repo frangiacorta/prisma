@@ -1,29 +1,29 @@
-import {CooperativePreview} from './cooperative-preview.js?v=d24c39dae6ae';
-import {stillRasterSize,resolveStillRaster} from './still-antialias.js?v=d24c39dae6ae';
-import {deckCanvasIsFloat,enableDeckPrecision,readFloatCanvasBytes} from './playground-deck-buffer.js?v=d24c39dae6ae';
-import {applyParameterRoutes,sceneSignal} from './parameter-routing.js?v=d24c39dae6ae';
-import {sampleImageGraph} from './image-graph.js?v=d24c39dae6ae';
-import {ImageGraphGPU} from './image-graph-gpu.js?v=d24c39dae6ae';
-import {surfaceDecorationActive} from './surface-web-model.js?v=d24c39dae6ae';
-import {botanicalMotion} from './botanical-model.js?v=d24c39dae6ae';
-import {PaletteFinishPass} from './finish-palette.js?v=d24c39dae6ae';
-import {Dynamics,disposeDynamics} from './dynamics.js?v=d24c39dae6ae';
-import {motionPeriod} from './animation-clock.js?v=d24c39dae6ae';
-import {animationPhase} from './animation-clock.js?v=d24c39dae6ae';
-import {WARP_TRACK_KEYS} from './warp-map.js?v=d24c39dae6ae';
-import {ScanlinePass} from './finish-scanlines.js?v=d24c39dae6ae';
-import {FilamentPass} from './filament-renderer.js?v=d24c39dae6ae';
-import {VeilTransition} from './veil-transition.js?v=d24c39dae6ae';
-import {BodySamples} from './body-samples.js?v=d24c39dae6ae';
-import {BodyComposite} from './body-composite.js?v=d24c39dae6ae';
-import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=d24c39dae6ae';
-import {spatialDeformationVariant} from './spatial-deformation.js?v=d24c39dae6ae';
-import {hasSolidForces} from './solid-forces.js?v=d24c39dae6ae';
-import {lightRigProfile,analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=d24c39dae6ae';
-import {ParticleRenderer} from './particle-renderer.js?v=d24c39dae6ae';
-import {mediumAmount,mediumSource} from './particle-medium.js?v=d24c39dae6ae';
-import {FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=d24c39dae6ae';
-export {fieldAt,sampleFrame} from './solid-renderer.js?v=d24c39dae6ae';
+import {CooperativePreview} from './cooperative-preview.js?v=ff38a7d9a7bf';
+import {stillRasterSize,resolveStillRaster} from './still-antialias.js?v=ff38a7d9a7bf';
+import {deckCanvasIsFloat,enableDeckPrecision,readFloatCanvasBytes} from './playground-deck-buffer.js?v=ff38a7d9a7bf';
+import {applyParameterRoutes,sceneSignal} from './parameter-routing.js?v=ff38a7d9a7bf';
+import {sampleImageGraph} from './image-graph.js?v=ff38a7d9a7bf';
+import {ImageGraphGPU} from './image-graph-gpu.js?v=ff38a7d9a7bf';
+import {surfaceDecorationActive} from './surface-web-model.js?v=ff38a7d9a7bf';
+import {botanicalMotion} from './botanical-model.js?v=ff38a7d9a7bf';
+import {PaletteFinishPass} from './finish-palette.js?v=ff38a7d9a7bf';
+import {Dynamics,disposeDynamics} from './dynamics.js?v=ff38a7d9a7bf';
+import {motionPeriod} from './animation-clock.js?v=ff38a7d9a7bf';
+import {animationPhase} from './animation-clock.js?v=ff38a7d9a7bf';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=ff38a7d9a7bf';
+import {ScanlinePass} from './finish-scanlines.js?v=ff38a7d9a7bf';
+import {FilamentPass} from './filament-renderer.js?v=ff38a7d9a7bf';
+import {VeilTransition} from './veil-transition.js?v=ff38a7d9a7bf';
+import {BodySamples} from './body-samples.js?v=ff38a7d9a7bf';
+import {BodyComposite} from './body-composite.js?v=ff38a7d9a7bf';
+import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=ff38a7d9a7bf';
+import {spatialDeformationVariant} from './spatial-deformation.js?v=ff38a7d9a7bf';
+import {hasSolidForces} from './solid-forces.js?v=ff38a7d9a7bf';
+import {lightRigProfile,analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=ff38a7d9a7bf';
+import {ParticleRenderer} from './particle-renderer.js?v=ff38a7d9a7bf';
+import {mediumAmount,mediumSource} from './particle-medium.js?v=ff38a7d9a7bf';
+import {FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=ff38a7d9a7bf';
+export {fieldAt,sampleFrame} from './solid-renderer.js?v=ff38a7d9a7bf';
 function printPreviewOptions(s,o){
  return o.preview&&s.bgMode==='transparent'&&!finishingOff(s,o)&&s.finishFeedback&&s.finishFeedbackMix>0&&luminousPrintEnabled(s)?{...o,alphaPreview:true}:o;
 }
@@ -214,6 +214,8 @@ export class Renderer{
   return {surface,solid,layers,studioLayer:{color:layers.color,depth:layers.depth,...attachments,grainMix:plan.mix}};
  }
  drawGrains(plan,frame,p,w,h,o,async=false){
+  // Let the driver finish the first solid pipeline before any dependent FBO probes.
+  o.beforeRead?.(this.gl,'surface');
   const {surface,solid,studioLayer}=frame;
   if(depthEffectsEnabled(focusFrame(surface,p))){
    const g=this.gl;g.bindFramebuffer(g.READ_FRAMEBUFFER,frame.layers.framebuffer);g.readBuffer(g.COLOR_ATTACHMENT0);g.bindFramebuffer(g.DRAW_FRAMEBUFFER,null);g.blitFramebuffer(0,0,w,h,0,0,w,h,g.COLOR_BUFFER_BIT,g.NEAREST);g.bindFramebuffer(g.FRAMEBUFFER,null);
@@ -349,6 +351,7 @@ export class Renderer{
   this.filamentVariant(sampleFrame(s,p));
   return this.filamentPass[async?'drawAsync':'draw'](sampleFrame(finishingSource(s,o),p),p,w,h,this.impl,o);
  }
+ activeFilters(values){return {palette:values.finishPalette&&values.finishPaletteMap>0,feedback:values.finishFeedback&&values.finishFeedbackMix>0,scan:values.finishScan&&values.finishScanMix>0,warp:values.finishWarp&&values.finishWarpMix>0,glass:values.finishGlass&&values.finishGlassMix>0,mosaic:values.finishMosaic&&values.finishMosaicMix>0,rgb:values.finishRgb&&values.finishRgbMix>0,edge:values.finishEdge&&values.finishEdgeMix>0,glyph:values.finishGlyph&&values.finishGlyphMix>0,glitch:values.finishGlitch&&values.finishGlitchMix>0&&values.finishGlitchCoverage>0&&(values.finishGlitchAmount>0||values.finishGlitchSplit>0)};}
  prepareFilter(kind){
   const constructors={palette:['paletteFinishing',PaletteFinishPass],mosaic:['finishing',FinishingPass],rgb:['finishing',FinishingPass],warp:['opticalFinishing',OpticalPass],glass:['opticalFinishing',OpticalPass],feedback:['feedbackFinishing',FeedbackPass],scan:['scanFinishing',ScanlinePass],glyph:['glyphFinishing',GlyphPass],edge:['detailFinishing',DetailPass],glitch:['detailFinishing',DetailPass]};
   const descriptor=constructors[kind];
@@ -370,7 +373,7 @@ export class Renderer{
   if(!graph?.nodes.length)this.imageGraphPass?.release();
   const animatedFilters=[...WARP_TRACK_KEYS,'finishRgbMix','finishPrintNegative','finishPaletteMap','finishPaletteScale','finishPaletteOffset','finishPaletteBlur'].filter(key=>s.motions?.[key]?.enabled);
   if(animatedFilters.length){const at=sampleFrame(s,phase);for(const key of animatedFilters)values[key]=at[key];}
-  const active={palette:values.finishPalette&&values.finishPaletteMap>0,feedback:values.finishFeedback&&values.finishFeedbackMix>0,scan:values.finishScan&&values.finishScanMix>0,warp:values.finishWarp&&values.finishWarpMix>0,glass:values.finishGlass&&values.finishGlassMix>0,mosaic:values.finishMosaic&&values.finishMosaicMix>0,rgb:values.finishRgb&&values.finishRgbMix>0,edge:values.finishEdge&&values.finishEdgeMix>0,glyph:values.finishGlyph&&values.finishGlyphMix>0,glitch:values.finishGlitch&&values.finishGlitchMix>0&&values.finishGlitchCoverage>0&&(values.finishGlitchAmount>0||values.finishGlitchSplit>0)};
+  const active=this.activeFilters(values);
   if(!active.feedback)this.feedbackFinishing?.release();
   if(!active.palette)this.paletteFinishing?.release();
   let applied=false;
@@ -402,6 +405,12 @@ export class Renderer{
   s=routedScene(s,p);
   if(this.needsCooperative(s,p,o))return this.cooperative().submit(s,p,w,h,o);
   const timeline=p;p=animationPhase(s,p);s=this.physicalState(s,p*motionPeriod(s)/(Math.PI*2),o);if(!s)return false;s=this.veilFrame(s,p);
+  // Resolve filter programs before submitting the costly first geometry pass.
+  // Querying shader status afterwards may serialize all previous GPU work.
+  if(o.preview&&o.liveDynamics&&!finishingOff(s,o)){
+   const active=this.activeFilters({...FINISH_DEFAULTS,...s});
+   for(const kind of Object.keys(active))if(active[kind])this.prepareFilter(kind);
+  }
   // Measure the complete composed frame, including filters and transitions.
   // Inner timers must be disabled: WebGL forbids nested elapsed-time queries.
   this.pollGpuTime();const g=this.gl,q=o.preview&&o.trackTiming!==false&&this.frameTimer&&this.frameQueries.length<3?g.createQuery():null;

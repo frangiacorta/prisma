@@ -1,8 +1,8 @@
 // Fade / DirectionalWipe adapted from gl-transitions (gre), MIT.
 // Original shaders, license and pinned provenance: vendor/gl-transitions/.
-import {Renderer} from './renderer.js?v=d24c39dae6ae';
-import {FLOW_MIX_STYLES} from './flow-mix-style.js?v=d24c39dae6ae';
-import {deckCanvasIsFloat} from './playground-deck-buffer.js?v=d24c39dae6ae';
+import {Renderer} from './renderer.js?v=ff38a7d9a7bf';
+import {FLOW_MIX_STYLES} from './flow-mix-style.js?v=ff38a7d9a7bf';
+import {deckCanvasIsFloat} from './playground-deck-buffer.js?v=ff38a7d9a7bf';
 const flowKinds=Object.fromEntries(FLOW_MIX_STYLES.map(({id},index)=>[id,index+1]));
 flowKinds.passage=9;
 const passageMedia={cavity:0,smoke:1,fibres:2,canopy:3,grains:4};
@@ -222,18 +222,37 @@ void main(){
  else if(flowKind>0)frag=vec4(flowComposite(pixel),1.);
  else frag=standardMix(pixel);
 }`;
-function programFor(gl,fragmentSource){
+function programFor(gl,fragmentSource,parallel=false){
  const program=gl.createProgram();
  try{
   for(const [type,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragmentSource]]){
    const shader=gl.createShader(type);
    gl.shaderSource(shader,source);gl.compileShader(shader);gl.attachShader(program,shader);gl.deleteShader(shader);
-   if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+   if(!parallel&&!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
   }
   gl.linkProgram(program);
-  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+  if(!parallel&&!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
   return program;
  }catch(err){gl.deleteProgram(program);throw err;}
+}
+// Keep the editor running while the driver links the mixer on a fresh context.
+const preparedMixers=new WeakMap();
+export async function prepareMixer(canvas){
+ const g=canvas.getContext('webgl2',contextOptions);
+ const ext=g?.getExtension('KHR_parallel_shader_compile');
+ if(!ext)return;
+ const programs=[];
+ try{
+  for(const src of [fragment,presentationFragment])programs.push(programFor(g,src,true));
+  g.flush();
+  const start=performance.now();
+  while(programs.some(p=>!g.getProgramParameter(p,ext.COMPLETION_STATUS_KHR))){
+   if(g.isContextLost()||performance.now()-start>60000)throw Error('Preparazione del mixer interrotta. Riprova.');
+   await new Promise(resolve=>setTimeout(resolve,16));
+  }
+  for(const p of programs)if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p)||'Mixer non disponibile.');
+  preparedMixers.set(g,programs);
+ }catch(e){for(const p of programs)g.deleteProgram(p);throw e;}
 }
 const locations=(gl,program,names)=>Object.fromEntries(names.map(name=>[name,gl.getUniformLocation(program,name)]));
 function samplerTexture(gl){
@@ -294,7 +313,8 @@ export class PlaygroundMixer{
  constructor(canvas){
   this.canvas=canvas;const g=this.gl=canvas.getContext('webgl2',contextOptions);if(!g)throw Error('WebGL 2 non disponibile per il mix.');
   this.floating=!!g.getExtension('EXT_color_buffer_float');this.linearFloat=!!g.getExtension('OES_texture_float_linear');
-  this.vao=g.createVertexArray();this.program=programFor(g,fragment);this.present=programFor(g,presentationFragment);
+  const programs=preparedMixers.get(g);preparedMixers.delete(g);
+  this.vao=g.createVertexArray();this.program=programs?.[0]??programFor(g,fragment);this.present=programs?.[1]??programFor(g,presentationFragment);
   this.u=locations(g,this.program,['sceneA','sceneB','previousA','previousB','variants','progress','kind','direction','aspects','impact','bGray','manualFiltering','flowKind','flowReverse','flowMedium','flowStyle','flowCenters','screenAspect']);
   this.presentU=locations(g,this.present,['signal','master','invert','flash','keepAlpha','pulse']);
   this.inputs=Array.from({length:4},()=>samplerTexture(g));this.bankSources=[];

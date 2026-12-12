@@ -1,4 +1,4 @@
-import {subscribeMusic,musicStatus,startMusic,musicSettings,changeMusic} from './pc-music.js?v=d24c39dae6ae';
+import {subscribeMusic,musicStatus,startMusic,musicSettings,changeMusic} from './pc-music.js?v=ff38a7d9a7bf';
 export function mountMusic(editor=false){
  const wrap=document.createElement('div');wrap.className='pc-music';
  wrap.innerHTML='<button type="button" class="pc-listen" aria-pressed="false"><span class="pc-meter" aria-hidden="true"><i></i><i></i><i></i></span><span>Audio PC</span></button><button type="button" class="pc-options" aria-label="Regola risposta alla musica" title="Regola risposta alla musica">⌄</button>';

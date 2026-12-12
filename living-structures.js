@@ -1,7 +1,7 @@
-import {spatialDeformationActive} from './spatial-deformation.js?v=d24c39dae6ae';
-import {deformationActive} from './deformation-stack.js?v=d24c39dae6ae';
-import {makeLivingTopology,setLivingRest,relaxLiving,preserveLivingVolume,separateLivingContacts,separateLivingFaces,separateLivingSurfaceEdges} from './living-topology.js?v=d24c39dae6ae';
-import {excludeForcePositions,scenePointFields} from './particle-forces.js?v=d24c39dae6ae';
+import {spatialDeformationActive} from './spatial-deformation.js?v=ff38a7d9a7bf';
+import {deformationActive} from './deformation-stack.js?v=ff38a7d9a7bf';
+import {makeLivingTopology,setLivingRest,relaxLiving,preserveLivingVolume,separateLivingContacts,separateLivingFaces,separateLivingSurfaceEdges} from './living-topology.js?v=ff38a7d9a7bf';
+import {excludeForcePositions,scenePointFields} from './particle-forces.js?v=ff38a7d9a7bf';
 
 const controls=`uniform vec4 uLivingShape,uLivingFold;uniform float uLivingMode;
 uniform float uBundleAmount;uniform vec3 uLivingMotion,uSkinFit;uniform int uSkinSamples;`;
