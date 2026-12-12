@@ -51,7 +51,8 @@ try{
  for(const id of ['A','B']){
   const stages=initial.stages.filter(x=>x[0]===id);
   assert.ok(stages.length>=3);assert.ok(stages[0][1]>150&&stages[0][1]<360);
-  assert.deepEqual(stages.at(-1),[id,360,360,4]);
+  assert.ok(stages.some(x=>x[1]===360&&x[2]===360),'prima il fotogramma alla risoluzione di uscita');
+  assert.deepEqual(stages.at(-1),[id,540,540,4]);
  }
  // XY maintains its last position. Refine the effective pose and retain
  // temporary modulation when switching back to full-resolution rendering.

@@ -1,7 +1,7 @@
-import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=bbd86c1cf400';
+import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=8c3a22f76314';
 // A single live source for Studio, both decks and Flow. Capture is always opt-in.
-import {PulseMeter} from './music-meter.js?v=bbd86c1cf400';
-import {audioPreviewState} from './audio-model.js?v=bbd86c1cf400';
+import {PulseMeter} from './music-meter.js?v=8c3a22f76314';
+import {audioPreviewState} from './audio-model.js?v=8c3a22f76314';
 const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x));
 let capture=null,revision=0,pending=false,message='',source='',packet,stamp=0,queue=[],frame,previous=0;
 export const musicSettings={strength:75,zoom:65,light:55,motion:60,release:160,delay:0,tempo:true,custom:false,links:[],quick:true,followSections:false};
@@ -127,7 +127,7 @@ export async function startMusic(){
    c.input=c.ctx.createMediaStreamSource(new MediaStream([track]));
    if(c.ctx.audioWorklet){
     try{
-     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=bbd86c1cf400',import.meta.url));
+     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=8c3a22f76314',import.meta.url));
      c.node=new AudioWorkletNode(c.ctx,'prisma-pulse',{outputChannelCount:[1]});
      c.node.port.onmessage=e=>accept(e.data,token);
      c.node.onprocessorerror=()=>{if(token===revision)stopMusic('Analisi interrotta. Premi di nuovo Audio PC.');};
@@ -208,7 +208,8 @@ export function musicFrame(now=performance.now()){
  return frame;
 }
 export function musicClock(clock,p,beats,dt,external){
- if(!p?.bpm||external)return clock;
+ if(external||!(p?.bpm>0)||!Number.isFinite(p.bpm)||!Number.isFinite(p.phase))return clock;
+ if(!Number.isFinite(beats))beats=0;
  const delta=dt*p.bpm/60,offset=p.phase-(beats+delta);
  return {bpm:p.bpm,beats:beats+delta+clamp((offset-Math.round(offset))*dt*8,-delta*.45,delta*.45)};
 }

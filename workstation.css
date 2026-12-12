@@ -117,3 +117,19 @@
 
 #controls .param:has(.value-audition){position:relative}
 #controls .value-audition{position:absolute;bottom:24px;right:0;background:#c6efd9;color:#142820;font:600 13px/1.5 "Segoe UI",sans-serif;border-radius:3px;padding:4px 8px;pointer-events:none;z-index:4}
+
+.pg-flow-music{padding:10px 0;border-block:1px solid #343d41;margin:8px 0 12px}
+.pg-flow-music [hidden],.pc-music-panel [hidden]{display:none!important}
+.pg-flow-audio-line,.pg-flow-audio-line .pg-field{display:flex;align-items:center;gap:8px}
+.pg-flow-audio-line{flex-wrap:wrap}
+.pg-flow-audio-line .pg-field{margin:0;cursor:pointer;flex-direction:row-reverse}
+.pg-flow-audio-line .pg-field>span{font-size:13px;font-weight:600;color:#dce7e8}
+.pg-flow-audio-line input[type=checkbox]{accent-color:#b8ebd3;width:15px;height:15px;margin:0}
+.pg-flow-audio-line button:not(.pg-map),.pg-flow-tempo{margin-left:auto}
+.pg-flow-tempo{font:12px Consolas,monospace;color:#addbc5}
+.pg-flow-music .pg-help{margin:4px 0 0}
+.pg-flow-music details{border:0;padding:0;margin:6px 0 0}
+.pg-flow-music summary{font-size:12px;cursor:pointer;color:#afbdc4}
+.pg-flow-route{display:grid;grid-template-columns:1fr minmax(46px,20%);align-items:center;gap:10px;font-size:12px;color:#d2dcde;margin:5px 0}
+.pg-flow-route span{height:3px;background:linear-gradient(to right,#a7dfca var(--level,0%),#3e474c var(--level,0%))}
+.pc-flow-note{display:block;color:#b1ccbf;line-height:1.45;margin:6px 0}

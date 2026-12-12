@@ -1,8 +1,8 @@
-import {FAN_COMPONENT_GLSL} from './implicit-fan-geometry.js?v=bbd86c1cf400';
-import {FILAMENT_DEFAULTS,FILAMENT_META,FILAMENT_TRACKS,filamentPanel} from './filament-model.js?v=bbd86c1cf400';
-import {WEAVE_NETWORK_GLSL,weaveNetworkField} from './weave-network.js?v=bbd86c1cf400';
-import {junctionUniforms} from './weave-junction.js?v=bbd86c1cf400';
-import {hasMotionPoints} from './motion-keyframes.js?v=bbd86c1cf400';
+import {FAN_COMPONENT_GLSL} from './implicit-fan-geometry.js?v=8c3a22f76314';
+import {FILAMENT_DEFAULTS,FILAMENT_META,FILAMENT_TRACKS,filamentPanel} from './filament-model.js?v=8c3a22f76314';
+import {WEAVE_NETWORK_GLSL,weaveNetworkField} from './weave-network.js?v=8c3a22f76314';
+import {junctionUniforms} from './weave-junction.js?v=8c3a22f76314';
+import {hasMotionPoints} from './motion-keyframes.js?v=8c3a22f76314';
 // Composable properties of the existing implicit form. Zero amounts are identity.
 export const STRUCTURE_DEFAULTS={
  ...FILAMENT_DEFAULTS,
@@ -742,13 +742,15 @@ float structureField(float d,vec3 p){
 `;
 export function weavePanel({slider,details},cloud=false){
  const rows=keys=>keys.map(key=>slider(key)).join('');
+ const look=[['material','fiberPile','Peluria'],['material','pFiberSheen','Riflessi'],['light','structWeaveCupLight','Luce interna'],['light','pSelfShadow','Ombre']];
+ const related='<nav class="weave-related" aria-label="Aspetto del reticolo">'+look.map(([tab,key,name])=>'<button type="button" class="quiet" data-jump-tab="'+tab+'" data-jump-param="'+key+'">'+name+'</button>').join('')+'</nav>';
  const geometry=cloud?'':details('Tessitura della forma',rows(['structFibres','structWeft','structWeave']));
  return details('Reticolo di fibre',
-  rows(['structWeaveCradle','structWeaveNodes','structWeaveMembrane'])+
-  details('Fili e noduli',rows(['structDensity','structThreadWidth','structWeaveCupSize','structWeaveVariation','structWeaveFinesse','structWeaveAlignment']))+
+  rows(['structWeaveCradle','structWeaveNodes','structWeaveMembrane'])+related+
+  details('Fili e noduli',rows(['structDensity','structThreadWidth','structWeaveFinesse','structWeaveAlignment','structWeaveCupSize','structWeaveVariation']))+
   details('Rami e tensione',rows(['structWeaveBranching','structWeaveHierarchy','structWeaveTension','structWeaveFlex','structWeaveSlope','structWeaveArch','structWeavePitch','structWeaveRelease']))+
   details('Steli e coppe',rows(['structWeaveGrowth','structWeaveFront','structDelay','structWeaveSpread','structWeaveRootBend','structWeaveTipBend','structWeaveRearX','structWeaveRearY','structWeaveCup','structWeaveFlare'])+'<button type="button" class="quiet" data-jump-tab="shape" data-jump-param="structWeaveReach">Lunghezza degli steli</button>')+
-  geometry+'<p class="help">Aumenta Ragnatela, Noduli o Membrana per lavorare sulla forma corrente. Puoi combinarli in qualsiasi proporzione. La peluria si regola in Materiale e la luce in Luci.</p>');
+  geometry);
 }
 export function structurePanel(tab,s,{slider,details,section,colorField}){
  const sliders=keys=>keys.map(k=>slider(k)).join('');

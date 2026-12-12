@@ -1,6 +1,6 @@
-import {musicInputs,musicRoutes,subscribeMusic,musicStatus,startMusic,musicSettings,changeMusic} from './pc-music.js?v=bbd86c1cf400';
-import {mountLinks} from './music-links-view.js?v=bbd86c1cf400';
-export function mountMusic(editor=false,getStates=()=>[],enable){
+import {musicInputs,musicRoutes,subscribeMusic,musicStatus,startMusic,musicSettings,changeMusic} from './pc-music.js?v=8c3a22f76314';
+import {mountLinks} from './music-links-view.js?v=8c3a22f76314';
+export function mountMusic(editor=false,getStates=()=>[],enable,flowAuto=()=>false){
  const wrap=document.createElement('div');wrap.className='pc-music';
  wrap.innerHTML='<button type="button" class="pc-listen" aria-pressed="false"><span class="pc-meter" aria-hidden="true"><i></i><i></i><i></i></span><span>Audio PC</span></button><button type="button" class="pc-options" aria-label="Regola risposta alla musica" title="Regola risposta alla musica">⌄</button>';
  const main=wrap.firstChild,menu=wrap.lastChild,bars=[...main.querySelectorAll('i')];
@@ -42,9 +42,19 @@ export function mountMusic(editor=false,getStates=()=>[],enable){
  const general=params.querySelector('[data-pc="strength"]').parentElement;
  const quick=params.querySelector('[data-pc="quick"]').parentElement;
  for(const n of [...params.children])if(n!==general&&n!==quick)base.append(n);
- params.append(base,quick,routing,links.root);
+ const autoNote=document.createElement('small');autoNote.className='pc-flow-note';
+ autoNote.textContent='Flow sceglie i parametri a ogni scena. I tuoi collegamenti qui sotto hanno la precedenza.';
+ params.append(base,autoNote,quick,routing,links.root);
+ function syncMode(){
+  const auto=!!flowAuto();
+  autoNote.hidden=!auto;quick.hidden=auto;
+  for(const key of ['zoom','light','motion','followSections']){
+   base.querySelector('[data-pc="'+key+'"]').parentElement.hidden=auto;
+  }
+  routing.hidden=auto||editor&&musicSettings.custom||!musicSettings.quick;
+ }
  panel.addEventListener('keydown',e=>e.stopPropagation());
- panel.addEventListener('toggle',e=>{if(e.newState==='open')position();});
+ panel.addEventListener('toggle',e=>{if(e.newState==='open'){syncMode();position();}});
  function position(){
   const r=wrap.getBoundingClientRect();
   panel.style.left=Math.max(6,Math.min(innerWidth-panel.offsetWidth-8,r.right-panel.offsetWidth))+'px';
@@ -77,7 +87,7 @@ export function mountMusic(editor=false,getStates=()=>[],enable){
    go.textContent=pending?'Seleziona la sorgente nel browser':active?'Ferma audio PC':'Collega audio PC';go.disabled=pending;
    if(!active){for(const level of levels.querySelectorAll('span'))level.style.removeProperty('--energy');for(const bar of bars)bar.style.height='';levels.lastChild.textContent='— BPM';}
    hint.textContent=message||(active?source+' · in ascolto':'Assegna il suono ai parametri della scena.');
-   routing.hidden=editor&&musicSettings.custom||!musicSettings.quick;
+   syncMode();
    if(!active)links.meter(null);
    for(const {select,id,row} of routeRows){
     select.value=musicSettings[id+'Source'];row.classList.toggle('muted',!musicSettings[id]);

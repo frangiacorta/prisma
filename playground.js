@@ -1,31 +1,32 @@
-import {prepareMixer} from './playground-mixer.js?v=bbd86c1cf400';
-import {stopMusic} from './pc-music.js?v=bbd86c1cf400';
-import {mountMusic} from './music-panel.js?v=bbd86c1cf400';
-import {readPerformance,recallMemory} from './performance-state.js?v=bbd86c1cf400';
-import {FIBER_TARGETS} from './control-vocabulary.js?v=bbd86c1cf400';
-import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=bbd86c1cf400';
-import {openPCHandoff} from './assistant-handoff.js?v=bbd86c1cf400';
-import {PlaygroundDirector} from './playground-director.js?v=bbd86c1cf400';
-import {FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,FLOW_CAMERA_MODES,flowTiming,flowPalette} from './flow-model.js?v=bbd86c1cf400';
-import {familyName,presetFamily} from './preset-families.js?v=bbd86c1cf400';
-import {CREATION_GROUPS} from './reference-presets.js?v=bbd86c1cf400';
-import {bindDesktopMenu} from './desktop-menu.js?v=bbd86c1cf400';
-import {parameterEditor} from './playground-values.js?v=bbd86c1cf400';
-import {closeLivingSkin} from './living-panel.js?v=bbd86c1cf400';
-import {PlaygroundEngine} from './playground-engine.js?v=bbd86c1cf400';
-import {bindStillButton} from './still-preview.js?v=bbd86c1cf400';
-import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=bbd86c1cf400';
-import {PlaygroundInputs} from './playground-inputs.js?v=bbd86c1cf400';
-import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=bbd86c1cf400';
-import {drawMappingDialog} from './playground-mapping-view.js?v=bbd86c1cf400';
-import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=bbd86c1cf400';
-import {particleCreation} from './particle-model.js?v=bbd86c1cf400';
-import {readPreset} from './preset-files.js?v=bbd86c1cf400';
-import {controlHelp,controlCondition} from './control-help.js?v=bbd86c1cf400';
-import {MUTATIONS} from './playground-performance.js?v=bbd86c1cf400';
-import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=bbd86c1cf400';
-import {FINISH_ORDER} from './finishing.js?v=bbd86c1cf400';
-import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=bbd86c1cf400';
+import {prepareMixer} from './playground-mixer.js?v=8c3a22f76314';
+import {stopMusic,startMusic,musicStatus} from './pc-music.js?v=8c3a22f76314';
+import {musicRowLabel} from './flow-music.js?v=8c3a22f76314';
+import {mountMusic} from './music-panel.js?v=8c3a22f76314';
+import {readPerformance,recallMemory} from './performance-state.js?v=8c3a22f76314';
+import {FIBER_TARGETS} from './control-vocabulary.js?v=8c3a22f76314';
+import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=8c3a22f76314';
+import {openPCHandoff} from './assistant-handoff.js?v=8c3a22f76314';
+import {PlaygroundDirector} from './playground-director.js?v=8c3a22f76314';
+import {FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,FLOW_CAMERA_MODES,flowTiming,flowPalette} from './flow-model.js?v=8c3a22f76314';
+import {familyName,presetFamily} from './preset-families.js?v=8c3a22f76314';
+import {CREATION_GROUPS} from './reference-presets.js?v=8c3a22f76314';
+import {bindDesktopMenu} from './desktop-menu.js?v=8c3a22f76314';
+import {parameterEditor} from './playground-values.js?v=8c3a22f76314';
+import {closeLivingSkin} from './living-panel.js?v=8c3a22f76314';
+import {PlaygroundEngine} from './playground-engine.js?v=8c3a22f76314';
+import {bindStillButton} from './still-preview.js?v=8c3a22f76314';
+import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=8c3a22f76314';
+import {PlaygroundInputs} from './playground-inputs.js?v=8c3a22f76314';
+import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=8c3a22f76314';
+import {drawMappingDialog} from './playground-mapping-view.js?v=8c3a22f76314';
+import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=8c3a22f76314';
+import {particleCreation} from './particle-model.js?v=8c3a22f76314';
+import {readPreset} from './preset-files.js?v=8c3a22f76314';
+import {controlHelp,controlCondition} from './control-help.js?v=8c3a22f76314';
+import {MUTATIONS} from './playground-performance.js?v=8c3a22f76314';
+import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=8c3a22f76314';
+import {FINISH_ORDER} from './finishing.js?v=8c3a22f76314';
+import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=8c3a22f76314';
 
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const button=(text,fn,cls='outline')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b;};
@@ -48,7 +49,7 @@ function syncDirection(select,type,direction){
 export function mountPlayground(api){
  let fxBus='output',modView='lfo',renderedModConfig,outputWindow=null,directorView=false,flowReadout,flowPause;
  let tdInput='td1',showTransitionSettings=false,showCueSettings=false,expandCue=false,cueNodes,selectModView;
- let bColorReadout;
+ let bColorReadout,flowMusicReadout;
  const audioHost=el('div','pg-audio-player');
  let active=false,opening=false,config,engine,inputs,director,saveTimer,syncTimer,entry,activeMacro=0,targetKey='mix',focusedDeck='A';
  const controlNodes=new Map(),deckNodes={},sceneRequests={A:0,B:0};
@@ -123,7 +124,7 @@ export function mountPlayground(api){
  const modeSwitch=el('div','pg-mode-switch');modeSwitch.setAttribute('role','group');modeSwitch.setAttribute('aria-label','Modalità performance');modeSwitch.append(manualMode,flowMode,directorButton);
  const guideButton=button('Guida',()=>window.dispatchEvent(new CustomEvent('prisma-guide-open',{detail:{mode:config.flow.enabled?'flow':'playground'}})));
  guideButton.dataset.pgGuide='';guideButton.title='Guida pratica alla scena';
- header.append(studioButton,title,modeSwitch,mountMusic(false,()=>[engine?.decks.A?.state,engine?.decks.B?.state]),mappingButton,guideButton,more);
+ header.append(studioButton,title,modeSwitch,mountMusic(false,()=>[engine?.decks.A?.state,engine?.decks.B?.state],undefined,()=>engine?.flow.autoMusic),mappingButton,guideButton,more);
  window.addEventListener('prisma-music-start',()=>engine?.stopAudio());
  stage.append(canvas,button('Controlli',()=>{shell.classList.remove('pg-clean');screenMenu.querySelector('summary').focus();},'pg-reveal'));shell.append(header,stage,status,consolePanel,mapDialog,macroDialog,parameterDialog);consolePanel.append(mixPanel,macrosPanel,top,effectsPanel,modulationPanel,details);document.body.append(shell);
  const directorPanel=el('section','pg-director-panel');directorPanel.hidden=true;consolePanel.prepend(directorPanel);
@@ -196,6 +197,7 @@ export function mountPlayground(api){
   if(key.startsWith('flow.')){const k=key.slice(5),f=config.flow;
    if(k==='next')return {kind:'action',get:()=>0,set:v=>{if(v>.5)engine.flow.next();changed();}};
    if(k==='paused')return {kind:'value',get:()=>+f.paused,set:v=>{f.paused=v>=.5;changed();}};
+   if(k==='musicAuto')return {kind:'value',get:()=>+f.musicAuto,set:v=>{f.musicAuto=v>=.5;changed();}};
    // Earlier controller profiles mapped three engine choices. Preserve their
    // endpoint gestures as a representation preference on the shared scene.
    if(k==='engines')return {kind:'value',steps:3,get:()=>f.grainMix==null?0:f.grainMix<.5?.5:1,set:v=>{f.grainMix=v<.25?null:v<.75?0:1;changed();}};
@@ -295,6 +297,53 @@ export function mountPlayground(api){
    if(document.activeElement!==c&&c.value!==hex)c.value=hex;
   }
  }
+ let musicDetailsOpen=false;
+ function flowMusicControl(){
+  const box=el('section','pg-flow-music'),line=el('div','pg-flow-audio-line');
+  const auto=el('input');auto.type='checkbox';auto.dataset.flowMusic='';
+  auto.onchange=()=>touch('flow.musicAuto',+auto.checked);
+  const connect=button('Collega audio PC',()=>{if(!musicStatus().active)void startMusic();});
+  const meter=el('span','pg-flow-tempo');
+  line.append(field('Audio automatico',auto),learnButton('flow.musicAuto'),connect,meter);
+  const details=el('details'),summary=el('summary'),list=el('div','pg-flow-routes');
+  details.append(summary,list);details.open=musicDetailsOpen;
+  details.ontoggle=()=>{if(details.isConnected)musicDetailsOpen=details.open;};
+  const hint=el('p','pg-help','Flow sceglie le assegnazioni di ogni scena e sincronizza i cambi con la musica.');
+  box.append(line,hint,details);
+  let score;
+  flowMusicReadout=()=>{
+   const {pending,active}=musicStatus(),enabled=engine.flow.autoMusic;
+   auto.checked=enabled;
+   connect.hidden=active;connect.disabled=pending;
+   const caption=pending?'Seleziona la sorgente…':'Collega audio PC';
+   if(connect.textContent!==caption)connect.textContent=caption;
+   const tempo=engine.musicBpm?Math.round(engine.musicBpm)+' BPM':engine.audioLevels?.active?'In ascolto':'In attesa di suono';
+   meter.hidden=!active;
+   if(active&&meter.textContent!==tempo)meter.textContent=tempo;
+   const id=config.mix<.5?'A':'B';
+   const selected=active&&enabled?engine.flow.audioAssignments(engine.decks[id],id):null;
+   details.hidden=!selected;
+   hint.hidden=!!selected;
+   const text=enabled?'Flow sceglie le assegnazioni di ogni scena e sincronizza i cambi con la musica.':'Regola la risposta e le assegnazioni dal menu Audio PC.';
+   if(!hint.hidden&&hint.textContent!==text)hint.textContent=text;
+   if(!selected)return;
+   if(score!==selected){
+    score=selected;list.replaceChildren();
+    summary.textContent='Scena '+id+' · '+score.rows.length+' assegnazioni automatiche';
+    for(const row of score.rows){
+     const item=el('div','pg-flow-route',musicRowLabel(row));
+     item.title=row.amount<0?'Il valore diminuisce':'Il valore aumenta';
+     const bar=el('span');bar.setAttribute('aria-hidden','true');item.append(bar);
+     list.append(item);
+    }
+   }
+   if(!details.open)return;
+   for(let i=0;i<score.rows.length;i++){
+    list.children[i].lastChild.style.setProperty('--level',Math.round(100*(score.values[i]?.value||0))+'%');
+   }
+  };
+  return box;
+ }
  function renderFlow(){
   flowPanel.replaceChildren(el('h2','','Flow generativo'));const f=config.flow;
   const choices=el('div','pg-grid');
@@ -304,7 +353,11 @@ export function mountPlayground(api){
    s.dataset.control=control;controlNodes.set(control,{select:s});
    const box=el('div','pg-choice');box.append(field(name,s),learnButton(control));choices.append(box);
   }
-  flowPanel.append(choices);
+  const preflight=button('Prepara live',()=>{engine.flow.prepareLive();sync();});
+  preflight.dataset.flowPreflight='';
+  const prepLine=el('div','pg-preflight'),prepText=el('span');prepText.setAttribute('role','status');
+  prepLine.append(preflight,prepText);
+  flowPanel.append(choices,flowMusicControl(),prepLine);
   const variants=el('details','pg-variants'),seed=numeric(f.seed,0,4294967295,1,value=>{f.seed=value;f.step=0;changed();});variants.append(el('summary','','Varianti della sequenza'),field('Seme',seed),button('Nuova sequenza',()=>{f.seed=crypto.getRandomValues(new Uint32Array(1))[0];f.step=0;seed.value=f.seed;engine.flow.next();changed();}));
   const colors=el('div','pg-flow-colors');choices.lastElementChild.append(colors);syncFlowSwatches(colors);
   flowPanel.append(slider('Velocità del Flow','flow.speed',.25,3,.05,v=>.25+v*2.75,v=>(v-.25)/2.75),slider('Intensità','flow.intensity'),slider('Varietà','flow.variety'));
@@ -885,10 +938,18 @@ export function mountPlayground(api){
   for(const id of ['A','B']){const d=engine.decks[id],n=deckNodes[id];if(!n)continue;n.state.textContent=engine.pending[id]?'Preparo…':d?`${d.playing?'In riproduzione':'In pausa'}`:'In attesa';const b=n.card.querySelector('[data-play]');if(b)b.textContent=d?.playing?'Pausa':'Riproduci';drawPreview(id);}
   const deskMode=directorView||director?.running?'director':config.flow.enabled?'flow':'manual';desk.sync(engine,deskMode);if(deskMode==='manual')syncCue();
   shell.classList.toggle('pg-flow',config.flow.enabled);flowMode.setAttribute('aria-pressed',String(deskMode==='flow'));manualMode.setAttribute('aria-pressed',String(deskMode==='manual'));directorButton.setAttribute('aria-pressed',String(deskMode==='director'));
-  if(deskMode==='flow'&&desk.view()==='flow')flowScore.update(engine);
+  if(deskMode==='flow'&&desk.view()==='flow'){flowScore.update(engine);flowMusicReadout?.();}
   if(deskMode==='manual'&&desk.view()==='mix')mixerScore.update(engine);
   const f=config.flow,fs=engine.flow.status(),visibleDeck=engine.decks[config.mix<.5?'A':'B'];
   if(flowReadout){
+   const prep=flowPanel.querySelector('[data-flow-preflight]'),bank=engine.flow.bank;
+   if(prep){
+    const ready=bank.status==='ready',busy=bank.status==='building'||engine.flow.requested;
+    const label=ready?'Generazione libera':busy?'Annulla':'Prepara live';
+    const note=ready?'Live · nuove variazioni su '+bank.slots.length+' strutture già pronte':busy?'Preparazione '+bank.done+' / 4 · la scena corrente resta in onda':'Precarica la grafica prima della performance.';
+    if(prep.textContent!==label)prep.textContent=label;
+    if(prep.nextElementSibling.textContent!==note)prep.nextElementSibling.textContent=note;
+   }
    const upcoming=engine.decks[engine.flow.destination]?.name?.replace(/^Flow · /,'');
    const remaining=Math.ceil((1-fs.progress)*flowTiming(f).hold);
    const cue={settle:'avvio',loading:'preparo la prossima',ready:upcoming?upcoming+' fra '+remaining+' s':'prossimo mix fra '+remaining+' s',
@@ -983,7 +1044,7 @@ export function mountPlayground(api){
    ];
   });
  }
- function mappingCatalog(){const fixed=[['preview.B','Monitor B'],['bDesaturation','Desaturazione massima di B'],['bSignal','Segnale di modulazione di B'],['cue.generate','Prossima scena · genera'],['cue.load','Prossima scena · carica nel banco libero'],['cue.mood','Prossima scena · mood'],['cue.colors','Prossima scena · palette'],['cue.intensity','Prossima scena · intensità'],['cue.variety','Prossima scena · varietà'],['flow.enabled','Modalità Flow'],['flow.cameraMode','Flow · camera'],['flow.mood','Flow · mood'],['flow.colors','Flow · palette'],['flow.speed','Flow · velocità'],['flow.intensity','Flow · intensità'],['flow.variety','Flow · varietà'],['flow.grainMix','Flow · granelli nella prossima scena'],['flow.paused','Flow · mantieni scena'],['flow.next','Flow · prossima scena'],['mix','Mix A/B'],['take.A','Transizione verso A'],['take.B','Transizione verso B'],['cut.A','A subito'],['cut.B','B subito'],['transition','Tipo transizione'],['direction','Direzione tendina'],['curve','Andamento'],['duration','Durata'],['unit','Secondi / battiti'],['bpm','BPM'],['quantize','Partenza sul battito'],['master','Livello uscita'],['blackout','Nero'],['close.A','Chiudi pelle A'],['close.B','Chiudi pelle B'],['play:A','Riproduzione A'],['play:B','Riproduzione B'],...config.macros.map((m,i)=>['macro:'+i,'Macro · '+m.name]),['freeze','Fermo'],['invert','Inverti'],['flash','Lampo'],['rewind','Riavvolgi'],['strobe','Strobo'],['impact','Colpo'],['random','Casuale'],['sequence','Sequencer'],['sequence.division','Sequencer · divisione'],...[1,2].flatMap(n=>[['enabled','Attivo'],['rate','Frequenza'],['depth','Profondità']].map(([key,label])=>['lfo.'+n+'.'+key,'LFO '+n+' · '+label])),...sequenceMappingOptions(),...LIVE_BUSES.flatMap(([id,name])=>LIVE_FILTERS.map(([key,label])=>['fx.'+id+'.'+key,name+' · '+label])),...['A','B'].flatMap(id=>[['variant.'+id,'Inizio ↔ variante '+id],...MUTATIONS.map(([k,n])=>['mutate.'+id+'.'+k,'Varia '+id+' · '+n])])];for(const id of ['A','B'])for(const [p,n]of catalogOptions(id,false))fixed.push([`param:${id}:${p}`,id+' · '+n]);return fixed;}
+ function mappingCatalog(){const fixed=[['preview.B','Monitor B'],['bDesaturation','Desaturazione massima di B'],['bSignal','Segnale di modulazione di B'],['cue.generate','Prossima scena · genera'],['cue.load','Prossima scena · carica nel banco libero'],['cue.mood','Prossima scena · mood'],['cue.colors','Prossima scena · palette'],['cue.intensity','Prossima scena · intensità'],['cue.variety','Prossima scena · varietà'],['flow.enabled','Modalità Flow'],['flow.musicAuto','Flow · audio automatico'],['flow.cameraMode','Flow · camera'],['flow.mood','Flow · mood'],['flow.colors','Flow · palette'],['flow.speed','Flow · velocità'],['flow.intensity','Flow · intensità'],['flow.variety','Flow · varietà'],['flow.grainMix','Flow · granelli nella prossima scena'],['flow.paused','Flow · mantieni scena'],['flow.next','Flow · prossima scena'],['mix','Mix A/B'],['take.A','Transizione verso A'],['take.B','Transizione verso B'],['cut.A','A subito'],['cut.B','B subito'],['transition','Tipo transizione'],['direction','Direzione tendina'],['curve','Andamento'],['duration','Durata'],['unit','Secondi / battiti'],['bpm','BPM'],['quantize','Partenza sul battito'],['master','Livello uscita'],['blackout','Nero'],['close.A','Chiudi pelle A'],['close.B','Chiudi pelle B'],['play:A','Riproduzione A'],['play:B','Riproduzione B'],...config.macros.map((m,i)=>['macro:'+i,'Macro · '+m.name]),['freeze','Fermo'],['invert','Inverti'],['flash','Lampo'],['rewind','Riavvolgi'],['strobe','Strobo'],['impact','Colpo'],['random','Casuale'],['sequence','Sequencer'],['sequence.division','Sequencer · divisione'],...[1,2].flatMap(n=>[['enabled','Attivo'],['rate','Frequenza'],['depth','Profondità']].map(([key,label])=>['lfo.'+n+'.'+key,'LFO '+n+' · '+label])),...sequenceMappingOptions(),...LIVE_BUSES.flatMap(([id,name])=>LIVE_FILTERS.map(([key,label])=>['fx.'+id+'.'+key,name+' · '+label])),...['A','B'].flatMap(id=>[['variant.'+id,'Inizio ↔ variante '+id],...MUTATIONS.map(([k,n])=>['mutate.'+id+'.'+k,'Varia '+id+' · '+n])])];for(const id of ['A','B'])for(const [p,n]of catalogOptions(id,false))fixed.push([`param:${id}:${p}`,id+' · '+n]);return fixed;}
  function openMapping(key,notice=''){
   targetKey=key;inputs.learning=null;
   if(!mapDialog.open)inputs.release();

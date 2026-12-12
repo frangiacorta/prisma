@@ -1,10 +1,10 @@
-import {schemaFor,syncField} from './parameter-fields.js?v=bbd86c1cf400';
-import {sceneEffects,formatControl} from './inspector-shelf.js?v=bbd86c1cf400';
-import {controlCondition,conditionActivation} from './control-help.js?v=bbd86c1cf400';
-import {cloudBody,grainMix} from './body-layers.js?v=bbd86c1cf400';
-import {syncMaterialControl} from './studio-model.js?v=bbd86c1cf400';
-import {hasMotionPoints} from './motion-keyframes.js?v=bbd86c1cf400';
-import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=bbd86c1cf400';
+import {schemaFor,syncField} from './parameter-fields.js?v=8c3a22f76314';
+import {sceneEffects,formatControl} from './inspector-shelf.js?v=8c3a22f76314';
+import {controlCondition,conditionActivation} from './control-help.js?v=8c3a22f76314';
+import {cloudBody,grainMix} from './body-layers.js?v=8c3a22f76314';
+import {syncMaterialControl} from './studio-model.js?v=8c3a22f76314';
+import {hasMotionPoints} from './motion-keyframes.js?v=8c3a22f76314';
+import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=8c3a22f76314';
 // Inspector actions are explicit state edits, recorded by the app's undo history.
 export const SHAPE_ZERO=['flowWarpAmount',...BOTANICAL_GROWTH_KEYS,'deform','asymmetry','twist','waves','hole','cut','roundness','taper','bendX','bendY','lobeAmount','pinch','rimRound','petalAmount','stemAmount','loopAmount','veilAmount','structWeaveCradle','structWeaveNodes','structWeaveMembrane','structShell','structFibres','structWeft','structSlices','structRadial','structLayers','structGrowth','structCurl','structFold','structBreath','structFlap','structScallop','structSpiral','structStagger','structRuffle','structTaper','filLength'];
 const PARTICLE_ZERO=['pOpening','pCloudCore','pCloudHalo','pCellAmount','pClumps','pLobeDepth','pOrganic','pWarp','pNeural','pTentacle','pOuter','pBundleAmount','pFoldDepth','pInflate','pContract','pPores','pSkinOpening'];
@@ -36,7 +36,7 @@ function assign(s,path,value){const parts=path.split('.'),key=parts.pop(),parent
 function installAudition(range,host,state,key){
  const units=schemaFor(range);
  if(!units||units.choices||units.kind==='identifier')return;
- range.title=(range.title?range.title+' · ':'')+'Alt + trascina per provare senza salvare';
+ range.title=[range.title,units.format(units.fromFraction(0))+' … '+units.format(units.fromFraction(1)),'Maiusc + trascina per la regolazione fine','Alt + trascina per provare senza salvare'].filter(Boolean).join('\n');
  range.addEventListener('pointerdown',event=>{
   if(!event.altKey||event.button!==0||range.disabled)return;
   event.preventDefault();event.stopImmediatePropagation();
@@ -69,6 +69,88 @@ function installAudition(range,host,state,key){
   for(const name of ['pointerup','pointercancel','lostpointercapture','blur','keydown'])window.addEventListener(name,end,opts);
   show(event);
  },true);
+}
+// A direct link points at an existing control, never at a second copy of
+// the control. Missing and intentionally omitted controls get no link.
+const shortcuts=[
+ [['pSize','Granelli'],['pLinks','Connessioni'],['pTrailLength','Scie']],
+ [['twist','Torsione'],['waves','Onde'],['hole','Foro'],['cut','Ritaglio']],
+ [['loopAmount','Anelli'],['veilAmount','Veli'],['cellMorph','Cellule'],['fractalAmount','Frattali']],
+ [['structWeaveCradle','Reticolo'],['filLength','Filamenti'],['botGrowth','Botanica'],['petalAmount','Radici']],
+ [['textureDepth','Rilievo'],['growthAmount','Motivi organici']],
+ [['fiberPile','Peluria'],['pFiberSheen','Riflessi'],['pVeilOpacity','Veli']],
+ [['exposure','Esposizione'],['temperature','Bilanciamento'],['grain','Grana']],
+ [['filWind','Vento'],['petalFlow','Radici'],['cellBreath','Cellule'],['pVeilFlow','Veli']],
+ [['pTravel','Orbite'],['pReentry','Ricircolo'],['pBreath','Impulsi'],['pOrganic','Correnti']],
+ [['finishGlitchAmount','Glitch'],['finishGlassAmount','Vetro'],['finishWarpAmount','Distorsione'],['finishFeedbackMix','Eco']],
+ [['finishCellX','Mosaico'],['finishGlyphMix','Caratteri'],['finishScanMix','Linee'],['finishEdgeMix','Contorni']]
+];
+const divisions={
+ fieldX:'Centro e raggio',fieldShift:'Spostamento e rotazione',fieldGrainSize:'Effetto sulla materia',
+ structFan:'Ventaglio',structSlices:'Sezioni',structLayers:'Strati',
+ pVolumeTurbulence:'Turbolenza e fibre',pVolumeGrain:'Granulosità e fumo',
+ refraction:'Rifrazione e assorbimento',translucency:'Diffusione interna',
+ filmPattern:'Disegno del film',filmChroma:'Variazione di colore',pFilmVariation:'Variazione sui granelli',
+ rotateX:'Rotazione',stretchX:'Proporzioni',finishGlitchAngle:'Direzione',finishGlitchCoverage:'Copertura e colore',
+ structWeaveFinesse:'Microfibre',structWeaveCupSize:'Noduli e coppe',
+ structWeaveBranching:'Rami',structWeaveTension:'Tensione e flessione',structWeaveSlope:'Profilo dei rami',
+ structWeaveSpread:'Apertura e curvatura',structWeaveRearX:'Rami posteriori',structWeaveCup:'Coppe',
+ filTaper:'Profilo e distribuzione',pTrailOpacity:'Aspetto',botBranchDirection:'Direzione dei rami',
+ botFlowerDirection:'Orientamento dei fiori',botLeafDirection:'Orientamento delle foglie'
+};
+function organizeRows(root,entries){
+ // Small silhouettes explain the shape names without introducing previews
+ // or changing a form's input or hit area.
+ const glyphs=[
+  'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M12 2c-7 0-7 20 0 20M2 12c0 5 20 5 20 0',
+  'M2 11a10 4 0 1 0 20 0a10 4 0 1 0-20 0M2 11v3a10 4 0 1 0 20 0v-3',
+  'M12 2 21 7 21 17 12 22 3 17 3 7ZM3 7l9 5 9-5M12 12v10',
+  'M12 2 22 18 10 22 2 17ZM2 17l8 5 2-20',
+  'M12 2 22 10 12 22 2 10ZM2 10l10 4 10-4M12 2v20',
+  'M12 2 21 7 21 17 12 22 3 17 3 7ZM3 7h18L12 22 3 7 12 2 21 17H3L12 2',
+  'M12 2 18 4 22 10 20 17 15 21 9 21 4 17 2 10 6 4ZM12 6l6 5-2 6H8l-2-6ZM12 2v4M2 10l4 1M9 21l-1-4M15 21l1-4M22 10l-4 1'
+ ];
+ for(const button of root.querySelectorAll('button[data-base-form]')){
+  const path=glyphs[button.dataset.baseForm];
+  if(path)button.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"><path d="'+path+'"/></svg>');
+ }
+ const controls=new Map(),lengths=new Map();
+ for(const {key,el,host} of entries){
+  controls.set(key,el);
+  const section=host.closest('details');
+  if(section)lengths.set(section,(lengths.get(section)||0)+1);
+ }
+ for(const [key,title] of Object.entries(divisions)){
+  const el=controls.get(key),host=el?.closest('.param');
+  if(!host||lengths.get(host.closest('details'))<(key.startsWith('structWeave')?6:7))continue;
+  host.dataset.parameterCluster=title;
+ }
+ for(const group of shortcuts){
+  const buttons=document.createElement('span');buttons.className='section-shortcuts';
+  let summary;
+  for(const [key,label] of group){
+   const el=controls.get(key);if(!el)continue;
+   const section=el.closest('details');
+   if(!section||section.parentElement===root)continue;
+   let top=section;
+   while(top.parentElement.closest('details'))top=top.parentElement.closest('details');
+   const heading=top.querySelector(':scope > summary');
+   if(!heading||summary&&summary!==heading)continue;
+   summary=heading;
+   const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.sectionTarget=key;
+   b.title='Apri '+label;
+   b.onclick=e=>{
+    e.stopPropagation();e.preventDefault();
+    for(let d=section;d;d=d.parentElement.closest('details'))d.open=true;
+    const row=el.closest('.param');
+    row.classList.add('search-highlight');
+    requestAnimationFrame(()=>{el.focus({preventScroll:true});row.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});});
+    setTimeout(()=>row.classList.remove('search-highlight'),1600);
+   };
+   buttons.append(b);
+  }
+  if(summary&&buttons.childElementCount>1)summary.append(buttons);
+ }
 }
 export function decorateInspector({root,state,baseline,tab,edit}){
  const plantHeading=root.querySelector('#shape-botanical > summary');
@@ -103,14 +185,18 @@ export function decorateInspector({root,state,baseline,tab,edit}){
  const sections=[...root.querySelectorAll(':scope > details')];
  const jumpBar=document.createElement('nav');jumpBar.className='section-jumps';jumpBar.setAttribute('aria-label','Sezioni della scheda');
  const sectionRail=document.getElementById('inspector-section-rail');sectionRail.replaceChildren();
- const anchorTop=()=>jumpBar.offsetHeight?jumpBar.getBoundingClientRect().bottom:root.getBoundingClientRect().top;
+ const anchorTop=()=>jumpBar.offsetHeight?jumpBar.getBoundingClientRect().bottom:
+  getComputedStyle(toolbar).position==='sticky'?toolbar.getBoundingClientRect().bottom:root.getBoundingClientRect().top;
  const jumps=sections.map(section=>{
   const summary=section.querySelector(':scope > summary');
   if(!summary)return null;
   const jump=document.createElement('button');jump.type='button';
   jump.textContent=[...summary.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()||summary.textContent;
   const desktopJump=jump.cloneNode(true);
-  const go=()=>{section.open=true;root.scrollTo({top:root.scrollTop+summary.getBoundingClientRect().top-anchorTop()-5,behavior:'smooth'});};
+  const go=()=>{
+   section.open=true;
+   root.scrollTo({top:root.scrollTop+section.getBoundingClientRect().top-anchorTop()-5,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  };
   desktopJump.onclick=jump.onclick=go;jumpBar.append(jump);sectionRail.append(desktopJump);
   return {jump,desktopJump,section,summary};
  }).filter(Boolean);
@@ -132,8 +218,8 @@ export function decorateInspector({root,state,baseline,tab,edit}){
  else root.prepend(toolbar);
  const detailNodes=sections.flatMap(section=>[section,...section.querySelectorAll('details')]);
  const detailsByControl=new Map();
- for(const input of root.querySelectorAll('[data-param],[data-check],[data-particle-select],[data-path-check],[data-animate-path]')){
-  const key=input.dataset.param||input.dataset.check||input.dataset.particleSelect||input.dataset.pathCheck||input.dataset.animatePath;
+ for(const input of root.querySelectorAll('[data-param],[data-path],[data-check],[data-particle-select],[data-path-check],[data-animate-path]')){
+  const key=input.dataset.param||input.dataset.path||input.dataset.check||input.dataset.particleSelect||input.dataset.pathCheck||input.dataset.animatePath;
   const owners=detailsByControl.get(key)||[];
   for(let d=input.closest('details');d;d=d.parentElement.closest('details'))if(!owners.includes(d))owners.push(d);
   detailsByControl.set(key,owners);
@@ -152,37 +238,60 @@ export function decorateInspector({root,state,baseline,tab,edit}){
   const button=document.createElement('button');button.type='button';button.className='quiet section-defaults';button.textContent='Ripristina valori della sezione';button.onclick=()=>edit(s=>{for(const r of rows)assign(s,r.key,r.base);for(const r of checks)assign(s,r.key,at(baseline,r.key));},'Valori della sezione ripristinati · puoi annullare');d.append(button);sectionResets.push({d,button});
  }
  const empty=document.createElement('p');empty.className='help changed-empty';empty.textContent='Nessun parametro modificato rispetto ai valori iniziali.';root.append(empty);
+ const priorInfo=new Map(),badgeMap=new Map();
+ let lastToggle='';
  function refresh(){
   if(supportStatus)supportStatus.hidden=(state.botAttach??1)<1||botanicalSupportCount(state,!cloudBody(state))>0;
   const conditions=new Map();
   function required(key){if(!conditions.has(key))conditions.set(key,controlCondition(state,key));return conditions.get(key);}
   for(const info of infos){
    const condition=required(info.dataset.helpKey);
+   if(priorInfo.get(info)===condition&&priorInfo.has(info))continue;
+   priorInfo.set(info,condition);
    if((info.dataset.helpCondition||'')!==condition)info.dataset.helpCondition=condition;
    info.classList.toggle('condition-unmet',!!condition);
    const desc=document.getElementById(info.getAttribute('aria-describedby')),text=[info.dataset.helpText,condition].filter(Boolean).join(' ');
    if(desc&&desc.textContent!==text)desc.textContent=text;
   }
-  for(const {host,key,base,reset,note,details,enable} of rangeRows){
+  const changedSections=new Set();
+  let changedCount=0,previousRow;
+  for(const row of rangeRows){
+   const {host,key,base,reset,note,details,enable}=row;
    const changed=!equal(at(state,key),base),condition=required(key);
+   const sameRequirement=!!condition&&previousRow?.condition===condition&&host.previousElementSibling===previousRow.host&&!host.dataset.parameterCluster;
+   host.classList.toggle('shared-requirement',sameRequirement);
+   previousRow=row;
+   if(changed){changedCount++;for(const d of detailsByControl.get(key)||[])changedSections.add(d);}
+   if(row.changed===changed&&row.condition===condition&&!condition)continue;
+   row.changed=changed;row.condition=condition;
    host.classList.toggle('is-changed',changed);host.classList.toggle('condition-unmet',!!condition);
-   reset.disabled=!changed;reset.hidden=true;note.hidden=!condition;
+   if(reset.disabled===changed)reset.disabled=!changed;
+   if(!reset.hidden)reset.hidden=true;
+   if(note.hidden===!!condition)note.hidden=!condition;
    if(details.textContent!==condition)details.textContent=condition;
-   const patch=condition&&conditionActivation(state,key,condition);enable.hidden=!patch;
+   const patch=condition&&conditionActivation(state,key,condition);
+   if(enable.hidden===!!patch)enable.hidden=!patch;
    if(patch){
-    enable.textContent=key.startsWith('pTrail')?'Prepara scie':patch.fieldShift?'Attiva spostamento':'Attiva';
-    enable.title=Object.entries(patch).map(([k,v])=>formatControl(k,v)).join(' · ');
+    const names=Object.keys(patch).map(k=>helpNames.get(k)).filter(Boolean);
+    const label=key.startsWith('pTrail')?'Prepara scie':names.length===1?'Attiva '+names[0]:'Attiva requisiti';
+    const title=Object.entries(patch).map(([k,v])=>(helpNames.get(k)||k)+' '+formatControl(k,v)).join(' · ');
+    if(enable.textContent!==label)enable.textContent=label;
+    if(enable.title!==title)enable.title=title;
    }
-   if(patch&&!key.startsWith('pTrail')){const names=Object.keys(patch).map(k=>helpNames.get(k)).filter(Boolean);const label=names.length===1?'Attiva '+names[0]:'Attiva requisiti';if(enable.textContent!==label)enable.textContent=label;}
   }
-  for(const r of flags){const changed=!equal(at(state,r.key),at(baseline,r.key));r.reset.disabled=!changed;r.host.classList.toggle('is-changed',changed);}
+  for(const r of flags){
+   const changed=!equal(at(state,r.key),at(baseline,r.key));
+   if(changed){changedCount++;for(let d=r.host.closest('details');d;d=d.parentElement.closest('details'))changedSections.add(d);}
+   if(r.changed===changed)continue;r.changed=changed;
+   r.reset.disabled=!changed;r.host.classList.toggle('is-changed',changed);
+  }
   const effects=sceneEffects(state),counts=new Map();
   for(const effect of effects)for(const d of detailsByControl.get(effect.key)||[])counts.set(d,(counts.get(d)||0)+1);
-  const changedRows=root.querySelectorAll('.is-changed'),changedSections=new Set();
-  for(const row of changedRows)for(let d=row.closest('details');d;d=d.parentElement.closest('details'))changedSections.add(d);
   for(const d of detailNodes){
    d.classList.toggle('has-changes',changedSections.has(d));
    const on=counts.get(d)||0;
+   if(badgeMap.get(d)===on)continue;
+   badgeMap.set(d,on);
    let badge=d.querySelector(':scope > summary > .effect-status');
    if(!badge&&on){badge=document.createElement('span');badge.className='effect-status';d.querySelector(':scope > summary')?.append(badge);}
    if(badge){badge.hidden=!on;badge.dataset.on=String(on>0);const label=on===1?'1 attivo':on+' attivi';if(badge.textContent!==label)badge.textContent=label;}
@@ -195,13 +304,19 @@ export function decorateInspector({root,state,baseline,tab,edit}){
    const isOn=!!summary.querySelector('.effect-status[data-on=true]')||summary.querySelector('[data-layer-toggle]')?.checked;
    for(const button of [jump,desktopJump]){
     button.classList.toggle('section-on',!!isOn);
-    button.setAttribute('aria-label',button.textContent+(isOn?' · Attivo':''));
+    const name=button.textContent+(isOn?' · Attivo':'');
+    if(button.getAttribute('aria-label')!==name)button.setAttribute('aria-label',name);
    }
   }
-  const n=changedRows.length+omitted.length,filtered=root.classList.contains('only-changed');
-  toggle.textContent=filtered?'Mostra tutti i valori':'Solo valori modificati ('+n+')';toggle.title='Confronta i valori di questa sezione con la scena iniziale';
-  empty.hidden=n>0||!filtered;for(const r of sectionResets)r.button.disabled=!changedSections.has(r.d);
+  const n=changedCount+omitted.length,filtered=root.classList.contains('only-changed');
+  const toggleLabel=filtered?'Mostra tutti i valori':'Solo valori modificati ('+n+')';
+  if(toggleLabel!==lastToggle){
+   toggle.textContent=lastToggle=toggleLabel;toggle.title='Confronta i valori di questa sezione con la scena iniziale';
+  }
+  empty.hidden=n>0||!filtered;
+  for(const r of sectionResets)if(r.button.disabled===changedSections.has(r.d))r.button.disabled=!r.button.disabled;
   root.refreshParameterShelf?.(effects);
  }
+ organizeRows(root,rangeRows);
  refresh();if(jumps.length>2)currentSection();return {refresh};
 }

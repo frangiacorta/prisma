@@ -1,9 +1,9 @@
-import {controlCondition} from './control-help.js?v=bbd86c1cf400';
-import {controlValue,formatControl} from './inspector-shelf.js?v=bbd86c1cf400';
-import {PANEL_GUIDES} from './workspace-layout.js?v=bbd86c1cf400';
-import {referenceCards} from './preset-library.js?v=bbd86c1cf400';
-import {hasBotanicalGrowth} from './botanical-model.js?v=bbd86c1cf400';
-import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=bbd86c1cf400';
+import {controlCondition} from './control-help.js?v=8c3a22f76314';
+import {controlValue,formatControl} from './inspector-shelf.js?v=8c3a22f76314';
+import {PANEL_GUIDES} from './workspace-layout.js?v=8c3a22f76314';
+import {referenceCards} from './preset-library.js?v=8c3a22f76314';
+import {hasBotanicalGrowth} from './botanical-model.js?v=8c3a22f76314';
+import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=8c3a22f76314';
 // Navigation only: the creation and its renderer are never changed here.
 export const NAV_GROUPS=[
  {id:'shape',label:'Forma',tabs:[['shape','Forma','shape']]},
@@ -163,6 +163,16 @@ export function organizeSections(root,tab,state={}){
  }
 }
 const searchable='input:not(.number):not(.hex-input):not([type=file]):not([type=hidden]),select,button:not([data-help-text]):not(.audio-link):not([data-animate-open])';
+const everydayNames={
+ pVolumeDolly:'zoom macro entra nella scena camera attraversamento',
+ focusBlur:'tutto a fuoco messa a fuoco sfocatura sfocato profondita di campo nitidezza',
+ pCount:'numero quantita punti particelle granelli densita',pSize:'punti diametro particelle',
+ structWeaveCradle:'spider spiderweb tela ragno ragnatela rete',structWeaveCupSize:'diametro noduli palline',
+ structWeaveFinesse:'microfibre sottili ragnatela',structWeaveTension:'elasticita tela tensione',
+ pLinks:'link linee legami fili fra particelle',filLength:'fili capelli spine peli filamenti',
+ botFlowerGrowth:'crescita fiori botanica',pVolumeContinuity:'nuvola nube fumo volumetrico',
+ pVolumeDensity:'fumo densita nebbia vaporosa',grainDispersal:'particelle ferme movimento granelli'
+};
 function address(el){
  for(const a of el.attributes)if(a.name==='id')return '#'+CSS.escape(a.value);
  const attrs=[...el.attributes].filter(a=>a.name.startsWith('data-'));
@@ -175,10 +185,10 @@ function entryLabel(el){
 }
 export function mountControlSearch({assets=()=>[],getState=()=>null,getEngine,getMarkup,showTab,revealControl,prepare}){
  const input=document.getElementById('control-search'),results=document.getElementById('control-search-results'),status=document.getElementById('control-search-status');let entries=[],needsRefresh=true,loadingPanels=null;
- let group='',resources=[];
+ let group='',resources=[],limit=24;
  input.placeholder='Cerca comandi, preset e palette';
  const categories=[['','Tutto'],['parameter','Comandi'],['reference','Moodboard'],['saved','Salvati'],['palette','Palette']];
- function close(){results.hidden=true;status.textContent='';group='';}
+ function close(){results.hidden=true;status.textContent='';group='';limit=24;input.setAttribute('aria-expanded','false');}
  function drawTabs(){
   const tabs=document.createElement('div');tabs.className='search-facets';
   for(const [id,title] of categories){
@@ -202,12 +212,12 @@ export function mountControlSearch({assets=()=>[],getState=()=>null,getEngine,ge
     // Moving a slot and toggling a slot would otherwise fill effect searches.
     if(el.closest('[data-finish-row]'))continue;
     const selector=address(el),label=entryLabel(el);if(!selector||!label)continue;
-    const ancestors=[];let d=el.closest('details,section.control-section');while(d){ancestors.unshift(d.querySelector(':scope > summary,:scope > h2')?.textContent||'');d=d.parentElement?.closest('details,section.control-section');}
+    const ancestors=[],legacy=[];let d=el.closest('details,section.control-section');while(d){const h=d.querySelector(':scope > summary,:scope > h2');ancestors.unshift(h?.textContent||'');if(h?.dataset.searchAliases)legacy.push(h.dataset.searchAliases);d=d.parentElement?.closest('details,section.control-section');}
     const aliases={tone:'esposizione luminosita saturazione correzione colore fotografia',photo:'filtri effetti finitura post processing',motion:'moto animazione animare muovere movimento ritmo velocita',fields:'attrazione repulsione magneti poli interazione',body:'webcam tracking mani braccia'};
     const oldNames=PROCEDURES.filter(t=>ancestors.some(a=>a.includes(t.label)||a.includes(SECTION_NAMES[t.label]||t.label))).flatMap(t=>[t.label,...t.aliases]);
     const parameterAliases={...BOTANICAL_SEARCH_ALIASES,structWeaveReach:['altezza dei rami','lunghezza dei germogli'],cellPearl:['cellule madreperlacee','madreperla','riflessi perlacei'],cellFilm:['spessore madreperla'],pAttract:['attrazione','campo orbitale','poli'],pRepel:['repulsione','campo orbitale','poli'],veilAmount:['veli','aureola','ventaglio','lamine','sfera in veli'],fiberGrowth:['peluria durante la crescita','pelo dei germogli'],fiberPile:['pelo','pelosità','cotone','lana','velluto'],fiberLength:['lunghezza peluria','fibrille'],structWeaveCradle:['ragnatele','tela','rete','fili'],structWeaveNodes:['palline','nodulo','giunzioni'],structWeaveCupSize:['grandezza delle palline'],structWeaveCupLight:['controluce','coppe illuminate'],lightWrap:['luce morbida','ombra morbida'],pSelfShadow:['ombra di contatto','ombre reciproche'],hole:['buco','foro','buca','apertura'],rotateX:['gira','giro','ruota'],rotateY:['gira','giro','ruota'],rotateZ:['gira','giro','ruota'],transparency:['trasparente','vetro','opaco'],sceneGrains:['passaggio','morph','dissolvi','particelle','superficie'],pSize:['dimensione','grandezza','ingrandisci','spessore granelli'],pNodeRatio:['dimensione dei nodi'],structWeaveBranching:['ramificazione del reticolo','rami del reticolo'],pVeilTwist:['avvolgimento'],structDelay:['ritardo','sfasamento'],pReentry:['ricircolo','membrana particellare','ripiegamento','rivoltare','cavità'],growthFeed:['Nutrimento'],growthKill:['Consumo'],growthAge:['Sviluppo della trama'],growthDepth:['Incisione / rilievo'],filPhase:['Scorrimento'],filWind:['Oscillazione delle punte'],structBreath:['Dilatazione del respiro'],structFlap:['Apertura del battito'],glow:['Diffusione alone'],emission:['Luce propria']};
     const parameter=el.dataset.param||el.dataset.path||el.dataset.color;
-    oldNames.push(...(parameterAliases[parameter]||[]),...(FORM_SEARCH_ALIASES[parameter]||[]));
+    oldNames.push(...legacy,...(parameterAliases[parameter]||[]),...(FORM_SEARCH_ALIASES[parameter]||[]),everydayNames[parameter]||'');
     const haystack=clean([label,...ancestors,...oldNames,el.dataset.searchAliases||'',tab.label,({structure:'geometria forma',look:'materiale luce aspetto',post:'post processing filtri',interaction:'modulazione interazione'})[tab.group]||'',aliases[tab.id]||''].join(' '));
     const key=recipeKey(el);
     if(key&&recipes.has(key)){recipes.get(key).haystack+=' '+haystack;continue;}
@@ -216,10 +226,18 @@ export function mountControlSearch({assets=()=>[],getState=()=>null,getEngine,ge
    }
   }
  }
- function search(){
+ function search(more=false){
+  if(more!==true){limit=group?60:24;results.scrollTop=0;}
+  input.setAttribute('aria-expanded','true');
   const words=clean(input.value).split(' ').filter(Boolean);
   if(!words.length&&!group){
-   results.replaceChildren();results.hidden=false;drawTabs();status.textContent='';return;
+   results.replaceChildren();results.hidden=false;drawTabs();status.textContent='';
+   const list=document.createElement('div');list.className='search-examples';
+   for(const [label,query] of [['Diametro dei granelli','diametro dei granelli'],['Reticolo di fibre','ragnatela'],['Messa a fuoco','tutto a fuoco'],['Camera e zoom','zoom macro'],['Audio PC','audio pc']]){
+    const button=document.createElement('button');button.type='button';button.textContent=label;
+    button.onclick=()=>{input.value=query;input.focus({preventScroll:true});search();};list.append(button);
+   }
+   results.append(list);return;
   }
   if(needsRefresh){
    refresh();resources=assets().map(a=>({...a,haystack:clean([a.label,a.path,a.keywords||''].join(' '))}));needsRefresh=false;
@@ -244,17 +262,18 @@ export function mountControlSearch({assets=()=>[],getState=()=>null,getEngine,ge
   const actions=[['Audio PC','.pc-options','suono musica modula audio pc spotify ritardo tempo cassa'],['Esporta','#export-open','scarica video video mp4 immagine png'],['Playground','#playground-open','live performance consolle'],['Preset','#gallery-open','reference dalla moodboard i miei preset importa json apri salva'],['Annulla','#undo','indietro annulla undo'],['Variazione casuale','#randomize','varia casuale'],['Schermo intero','#fullscreen','grande fullscreen']].map(([label,selector,aliases])=>({label,selector,path:'Comando',haystack:clean(label+' '+aliases),action:true}));
   const found=[...entries.filter(e=>!e.selector.includes('data-recipe-file')&&!e.selector.includes('data-mood=')),...actions,...resources]
    .filter(e=>!group||group===(e.group||'parameter')).map(entry=>({entry,rank:score(entry)})).filter(x=>x.rank>0).sort((a,b)=>b.rank-a.rank).map(x=>x.entry);
-  results.replaceChildren();results.hidden=false;status.textContent=found.length?found.length+' risultati'+(found.length>24?' · precisa la ricerca':''):'Nessun risultato · prova «orbita», «spessore» o «luce»';
+  const top=results.scrollTop;
+  results.replaceChildren();results.hidden=false;status.textContent=found.length?found.length+(found.length===1?' risultato':' risultati'):'';
   drawTabs();
   if(!found.length){const empty=document.createElement('p');empty.className='search-empty';empty.textContent=group==='saved'&&!words.length?'Non hai ancora salvato preset.':'Nessun risultato. Cambia la ricerca o la categoria.';results.append(empty);}
-  for(const entry of found.slice(0,group?150:24)){
+  for(const entry of found.slice(0,limit)){
    const b=document.createElement('button');b.type='button';b.className='control-search-result';const title=document.createElement('strong'),path=document.createElement('small');title.textContent=entry.label;path.textContent=entry.path;b.append(title,path);
    if(entry.key&&snapshot){
     const value=controlValue(snapshot,entry.key);
     if(typeof value==='number'||typeof value==='boolean'){
      const condition=controlCondition(snapshot,entry.key);
      const readout=document.createElement('span');readout.textContent=formatControl(entry.key,value);readout.className='search-value';
-     title.append(readout);b.classList.add('search-parameter');
+     title.after(readout);b.classList.add('search-parameter');
      if(condition){
       const reason=document.createElement('small');reason.className='search-condition';reason.textContent=condition;b.append(reason);
      }
@@ -268,14 +287,21 @@ export function mountControlSearch({assets=()=>[],getState=()=>null,getEngine,ge
     for(const c of entry.colors){const swatch=document.createElement('i');swatch.style.background=c;strip.append(swatch);}
     b.append(strip);
    }
-   b.onclick=()=>{input.value='';close();if(entry.run){input.blur();entry.run();return;}if(entry.action){document.querySelector(entry.selector)?.click();return;}showTab(entry.tab);document.getElementById('controls').classList.remove('only-changed');const target=document.getElementById('controls').querySelector(entry.selector);if(!target){revealControl?.(entry);return;}
+   b.onclick=()=>{input.value='';close();if(entry.run){input.blur();entry.run();return;}if(entry.action){document.querySelector(entry.selector)?.click();return;}showTab(entry.tab);const panel=document.getElementById('controls');if(panel.classList.contains('only-changed'))panel.querySelector('#controls-changed')?.click();const target=panel.querySelector(entry.selector);if(!target){revealControl?.(entry);return;}
     if(target.hidden&&target.matches('[data-library-item]'))document.querySelector('#preset-browser .quiet')?.click();
     let d=target.closest('details');while(d){d.open=true;d=d.parentElement.closest('details');}const host=target.closest('.param,.field,.check,.color-field')||target;host.classList.add('search-highlight');requestAnimationFrame(()=>{document.getElementById('controls').classList.add('search-reveal');target.focus({preventScroll:true});target.scrollIntoView({block:'center',behavior:'smooth'});});setTimeout(()=>host.classList.remove('search-highlight'),2200);};results.append(b);
   }
+  if(found.length>limit){
+   const next=document.createElement('button');next.type='button';next.className='search-more';
+   const count=Math.min(48,found.length-limit);next.textContent='Mostra altri '+count;
+   next.onclick=()=>{const index=limit;limit+=count;search(true);results.querySelectorAll('.control-search-result')[index]?.focus({preventScroll:true});};
+   results.append(next);
+  }
+  if(more===true)results.scrollTop=top;
  }
- input.addEventListener('focus',()=>{needsRefresh=true;search();});input.addEventListener('input',search);
+ input.addEventListener('focus',e=>{if(results.contains(e.relatedTarget))return;needsRefresh=true;search();});input.addEventListener('input',search);
  document.getElementById('control-search-clear').onclick=()=>{input.value='';close();input.focus();};
- input.addEventListener('keydown',e=>{if(e.key==='Escape'){input.value='';close();}if(e.key==='ArrowDown'){e.preventDefault();results.querySelector('.control-search-result, .search-facets button')?.focus();}if(e.key==='Enter'){e.preventDefault();results.querySelector('.control-search-result')?.click();}});
+ input.addEventListener('keydown',e=>{if(e.key==='Escape'){input.value='';close();}if(e.key==='ArrowDown'){e.preventDefault();if(results.hidden)search();(results.querySelector('.control-search-result')||results.querySelector('.search-examples button,.search-facets button'))?.focus();}if(e.key==='Enter'){e.preventDefault();if(!results.hidden)results.querySelector('.control-search-result')?.click();}});
  results.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();const buttons=[...results.querySelectorAll('button')],i=buttons.indexOf(document.activeElement),next=e.key==='Home'?0:e.key==='End'?buttons.length-1:Math.max(0,Math.min(buttons.length-1,i+(e.key==='ArrowDown'?1:-1)));buttons[next]?.focus();}if(e.key==='Escape'){input.value='';input.focus();close();}});
  document.addEventListener('pointerdown',e=>{if(!e.target.closest('.inspector-search'))close();});
  return {close};

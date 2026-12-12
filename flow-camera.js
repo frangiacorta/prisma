@@ -1,11 +1,14 @@
-import {activeVolumeTravel} from './volume-camera.js?v=bbd86c1cf400';
+import {activeVolumeTravel} from './volume-camera.js?v=8c3a22f76314';
 
 // Distance is measured in scene intervals. Each new view joins the same
 // advancing clock when it goes on air, independently of its animation loop.
 export function passageLens(recipe){
  if(!recipe?.passage)return null;
  const u=(recipe.seed>>>0)/4294967296;
- const far={smoke:1.16,cavity:1.035,fibres:1.13,grains:1.16,canopy:1.11}[recipe.passage];
+ // A sheet has no far wall. Ease the lens into its folds while it still
+ // fills the frame, leaving the full crossing to volumes with a back layer.
+ const grains=recipe.topology==='sheet'?.89:1.16;
+ const far={smoke:1.16,cavity:1.035,fibres:1.13,grains,canopy:1.11}[recipe.passage];
  if(!far)return null;
  return {entry:.28+.12*u,limit:far,rate:1.96+.34*u};
 }

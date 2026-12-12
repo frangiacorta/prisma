@@ -1,4 +1,4 @@
-import {parameterUnits} from './parameter-units.js?v=bbd86c1cf400';
+import {parameterUnits} from './parameter-units.js?v=8c3a22f76314';
 
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 export {escape as escapeMarkup};
@@ -63,6 +63,50 @@ export function keyboardParameterValue(event,units,raw,number){
 }
 
 export function installScaleKeys(root){
+ // Shift-drag starts at the current value, even if the click is far from the
+ // handle. All values, including the end stops, use the actual slider schema.
+ root.addEventListener('pointerdown',e=>{
+  const el=e.target;
+  if(e.button!==0||e.altKey||e.ctrlKey||e.metaKey||!el.matches('input[type=range][data-param],input[type=range][data-path]')||el.disabled)return;
+  const units=schemaFor(el);if(!units||!Number.isFinite(el.valueAsNumber))return;
+  const box=el.getBoundingClientRect(),initial=fieldRaw(el),start=units.toFraction(initial);
+  const id=e.pointerId,precision=e.shiftKey,scope=new AbortController(),opts={signal:scope.signal,capture:true};
+  const tip=document.createElement('output');
+  tip.className='precision-strip';
+  const min=document.createElement('span'),value=document.createElement('strong'),max=document.createElement('span');
+  min.textContent=units.format(units.fromFraction(0));
+  max.textContent=units.format(units.fromFraction(1));
+  tip.append(min,value,max);document.body.append(tip);
+  tip.setAttribute('aria-hidden','true');
+  tip.style.width=Math.max(254,Math.min(box.width,430))+'px';
+  tip.style.left=Math.max(4,Math.min(box.left,innerWidth-tip.offsetWidth-5))+'px';
+  tip.style.top=(box.bottom+38>innerHeight?box.top-34:box.bottom+2)+'px';
+  const refresh=()=>{value.textContent=(precision?'Fine · ':'')+units.format(fieldRaw(el));};
+  refresh();
+  el.addEventListener('input',refresh,opts);
+  if(precision){
+   e.preventDefault();el.setPointerCapture(id);el.focus({preventScroll:true});
+   window.addEventListener('pointermove',ev=>{
+    if(ev.pointerId!==id||!el.isConnected)return;
+    const t=start+((ev.clientX-e.clientX)+(e.clientY-ev.clientY))/(Math.max(120,box.width-12)*10);
+    const raw=units.fromFraction(Math.max(0,Math.min(1,t)));
+    if(Math.abs(fieldRaw(el)-raw)<1e-12)return;
+    syncField(el,raw);el.dispatchEvent(new Event('input',{bubbles:true}));
+   },opts);
+  }
+  const end=ev=>{
+   if(ev.type==='blur'&&ev.target!==window&&ev.target!==el)return;
+   if(ev.pointerId!=null&&id!==ev.pointerId||ev.type==='keydown'&&ev.key!=='Escape')return;
+   scope.abort();tip.remove();
+   if(!precision)return;
+   if(el.hasPointerCapture(id))el.releasePointerCapture(id);
+   if(!el.isConnected||Math.abs(fieldRaw(el)-initial)<1e-12)return;
+   if(ev.key==='Escape'||ev.type==='pointercancel'){
+    syncField(el,initial);el.dispatchEvent(new Event('input',{bubbles:true}));
+   }else el.dispatchEvent(new Event('change',{bubbles:true}));
+  };
+  for(const name of ['pointerup','pointercancel','lostpointercapture','blur','keydown'])window.addEventListener(name,end,opts);
+ });
  // Drag on a value to scrub the actual slider path (including log scales).
  // A click without movement still places the caret for exact keyboard input.
  let drag=null;

@@ -1,14 +1,14 @@
-import {lightLabel} from './studio-model.js?v=bbd86c1cf400';
-import {DEFORM_KINDS,deformationOrder} from './deformation-stack.js?v=bbd86c1cf400';
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=bbd86c1cf400';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=bbd86c1cf400';
-import {controlCondition} from './control-help.js?v=bbd86c1cf400';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=bbd86c1cf400';
-import {META} from './model.js?v=bbd86c1cf400';
-import {syncMaterialControl} from './studio-model.js?v=bbd86c1cf400';
-import {italianNumber,parameterUnits} from './parameter-units.js?v=bbd86c1cf400';
-import {pathMeta} from './path-meta.js?v=bbd86c1cf400';
-import {icon} from './studio-icons.js?v=bbd86c1cf400';
+import {lightLabel} from './studio-model.js?v=8c3a22f76314';
+import {DEFORM_KINDS,deformationOrder} from './deformation-stack.js?v=8c3a22f76314';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=8c3a22f76314';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=8c3a22f76314';
+import {controlCondition} from './control-help.js?v=8c3a22f76314';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=8c3a22f76314';
+import {META} from './model.js?v=8c3a22f76314';
+import {syncMaterialControl} from './studio-model.js?v=8c3a22f76314';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=8c3a22f76314';
+import {pathMeta} from './path-meta.js?v=8c3a22f76314';
+import {icon} from './studio-icons.js?v=8c3a22f76314';
 
 const groups={
  shape:['sceneGrains','deform','asymmetry','twist','bendX','bendY','taper','roundness','pinch','hole','cut','lobeAmount','waves','filLength','petalAmount','stemAmount','veilAmount','cellMorph','fractalAmount','loopAmount','structShell','structFibres','structWeft','structRadial','structSlices','structLayers','structWeaveCradle','structWeaveNodes','structWeaveMembrane',...BOTANICAL_GROWTH_KEYS,'pCloudCore','pCloudHalo','pCellAmount','pClumps','pNeural','pLiving','pLinks','pTrailCount'],
@@ -95,7 +95,7 @@ export function describeControl(row,tab){
 }
 
 const modeNames={active:'Attivi',pinned:'Fissati',recent:'Recenti'};
-const emptyText={active:'Nessun effetto o animazione in uso.',pinned:'Scegli un parametro e usa «Fissa parametro» nel suo menu.',recent:'Qui trovi gli ultimi parametri che hai modificato.'};
+const emptyText={active:'Nessun effetto o animazione in uso.',pinned:'Clic destro su un cursore → Fissa parametro. Qui puoi regolarlo da qualsiasi scheda.',recent:'Qui trovi gli ultimi parametri che hai modificato.'};
 const makeButton=(label,action)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;return b;};
 export function createParameterShelf({root,getState,getTab,showTab,openTrack,revealControl,edit,setValue,getRange,get,put}){
  // Old shortcuts (stored as tab/key/title) are valid here as well.
@@ -128,8 +128,7 @@ export function createParameterShelf({root,getState,getTab,showTab,openTrack,rev
   const input=root.querySelector(selector);
   if(!input){refresh();revealControl({tab:entry.tab,selector,label:entry.title});return;}
   refresh();
-  root.classList.remove('only-changed');
-  root.querySelector('#controls-changed')?.setAttribute('aria-pressed','false');
+  if(root.classList.contains('only-changed'))root.querySelector('#controls-changed')?.click();
   for(let d=input.closest('details');d;d=d.parentElement.closest('details'))d.open=true;
   const row=input.closest('.param,.field,.check,.color-field')||input;
   row.classList.add('search-highlight');
@@ -147,8 +146,8 @@ export function createParameterShelf({root,getState,getTab,showTab,openTrack,rev
  }
  function off(entry){edit(s=>mute(entry,s),entry.title+' disattivato');}
  function auditionButton(entry){
-  const button=makeButton('Ascolta',()=>{});
-  button.textContent='Prova';button.className='shelf-test';
+  const button=makeButton('Prova',()=>{});
+  button.className='shelf-test';
   button.title='Tieni premuto per vedere la scena senza '+entry.title;
   button.setAttribute('aria-label',button.title);
   let held=false;
@@ -256,8 +255,60 @@ export function createParameterShelf({root,getState,getTab,showTab,openTrack,rev
     };
     field.onchange=e=>{e.stopPropagation();commit();};
     field.onblur=commit;
-    wrapper.append(field);if(units.unit){const suffix=document.createElement('span');suffix.textContent=units.unit;wrapper.append(suffix);}
+    wrapper.append(field);if(units.unit){const suffix=document.createElement('span');suffix.textContent=units.unit==='u'?'unità':units.unit;wrapper.append(suffix);}
     row.append(wrapper);
+    // Let pins work as a compact cross-panel console. While dragging, the
+    // preview receives an override. Release commits once via the usual editor.
+    const slider=document.createElement('input');
+    slider.type='range';slider.min=0;slider.max=1;slider.step='any';
+    slider.dataset.pinnedScrub=entry.key;slider.setAttribute('aria-label',entry.title);
+    slider.setAttribute('aria-valuemin',units.displayMin);slider.setAttribute('aria-valuemax',units.displayMax);
+    if(units.bipolar)slider.dataset.bipolar='';
+    const display=raw=>{
+     slider.value=units.toFraction(raw);
+     slider.style.setProperty(units.bipolar?'--signed-pos':'--meter',100*slider.value+'%');
+     slider.setAttribute('aria-valuenow',units.inputNumber(raw));
+     slider.setAttribute('aria-valuetext',units.format(raw));
+     field.value=units.inputNumber(raw);
+    };
+    const audition=detail=>window.dispatchEvent(new CustomEvent('prisma-audition',{detail}));
+    let active=false;
+    const release=()=>{
+     if(active)audition(null);
+     active=false;window.removeEventListener('blur',cancel);
+    };
+    const cancel=()=>{release();display(original);};
+    const save=()=>{
+     const focus=slider===document.activeElement;
+     release();commit();
+     if(focus&&!slider.isConnected)results.querySelector('[data-pinned-scrub="'+CSS.escape(entry.key)+'"]')?.focus({preventScroll:true});
+    };
+    display(original);
+    for(const type of ['pointerdown','focusin'])slider.addEventListener(type,e=>e.stopPropagation());
+    slider.oninput=e=>{
+     e.stopPropagation();
+     const raw=units.fromFraction(slider.valueAsNumber);
+     display(raw);active=true;window.addEventListener('blur',cancel);
+     audition(s=>{
+      const parts=entry.key.split('.'),key=parts.pop(),parent=parts.length?controlValue(s,parts.join('.')):s;
+      if(!parent)return;
+      parent[key]=raw;
+      if(parent===s){syncMaterialControl(s,key);if(s.motions?.[key])s.motions[key].enabled=false;}
+     });
+    };
+    slider.onchange=e=>{e.stopPropagation();save();};
+    slider.onpointercancel=cancel;
+    slider.onlostpointercapture=()=>{if(active)save();};
+    slider.onkeydown=e=>{
+     e.stopPropagation();
+     if(e.key==='Escape'){e.preventDefault();cancel();return;}
+     const dir={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageUp:1,PageDown:-1}[e.key];
+     if(!dir&&e.key!=='Home'&&e.key!=='End')return;
+     e.preventDefault();
+     display(dir?units.nudge(units.fromFraction(slider.valueAsNumber),dir,e.key.startsWith('Page')?.1:0):units.fromFraction(e.key==='Home'?0:1));
+     save();
+    };
+    row.classList.add('shelf-with-range');row.append(slider);
    }else link.append(value);
    if(mode!=='active'&&controlValue(getState(),entry.key)===undefined){value.textContent='Assente nella scena';link.disabled=true;}
    if(mode==='recent'){const hint=document.createElement('small');hint.textContent=tabLabels[entry.tab];title.append(hint);}

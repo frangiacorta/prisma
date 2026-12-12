@@ -1,5 +1,5 @@
-import {flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=bbd86c1cf400';
-import {mixSwatches as flowColorMix} from './material-color.js?v=bbd86c1cf400';
+import {flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=8c3a22f76314';
+import {mixSwatches as flowColorMix} from './material-color.js?v=8c3a22f76314';
 export {flowColorMix};
 
 export const FLOW_MOODS=[['calm','Calmo'],['organic','Organico'],['electric','Elettrico'],['atmosphere','Atmosferico']];
@@ -27,7 +27,7 @@ const n=(v,f,min,max)=>Number.isFinite(v)?Math.max(min,Math.min(max,v)):f;
 export function normalizeFlow(raw={}){
  raw=raw&&typeof raw==='object'?raw:{};
  const history=Array.isArray(raw.mixHistory)?raw.mixHistory.filter(id=>typeof id==='string'&&id.length<20).slice(-4):[];
- return {enabled:raw.enabled===true,paused:raw.paused===true,
+ return {enabled:raw.enabled===true,paused:raw.paused===true,musicAuto:raw.musicAuto!==false,
   cameraMode:raw.cameraMode==='forward'?'forward':'auto',
   mood:FLOW_MOODS.some(([k])=>k===raw.mood)?raw.mood:'organic',
   colors:FLOW_COLORS.some(([k])=>k===raw.colors)?raw.colors:'auto',engines:'both',

@@ -46,23 +46,23 @@ export function stillPlans(liveWidth,liveHeight,targetWidth,targetHeight,maxSamp
 export class LoopResolution{
  constructor(){this.reset();}
  reset(key=null,time=0){
-  this.key=key;this.since=time;this.gain=1;this.fast=this.slow=0;this.next=time+850;
+  this.key=key;this.since=time;this.gain=1;this.fast=this.slow=0;this.next=time+210;this.last=time;
  }
- update(key,time,cost,budget){
-  if(key==null||key!==this.key||time-this.last>500||time<this.last)this.reset(key,time);
+ update(key,time,cost,budget,allowRise=true){
+  if(key==null||key!==this.key||(allowRise&&time-this.last>500)||time<this.last)this.reset(key,time);
   this.last=time;
   if(key==null||!(cost>0)||!Number.isFinite(cost))return this.gain;
   if(cost>budget){
    this.fast=0;
-   if(++this.slow>=2||cost>budget*2.5){
-    this.gain=Math.max(1,this.gain-.25);this.next=time+2400;this.slow=0;
+   if(++this.slow>=3||cost>budget*4){
+    this.gain=Math.max(1,this.gain-.25);this.next=time+720;this.slow=0;
    }
   }else{
    this.slow=0;
-   if(cost<budget*.62)this.fast++;
+   if(allowRise&&cost<budget*.68)this.fast++;
    else this.fast=Math.max(0,this.fast-2);
-   if(this.fast>=16&&time>=this.next&&this.gain<1.5){
-    this.gain+=.25;this.fast=0;this.next=time+1150;
+   if(allowRise&&this.fast>=7&&time>=this.next&&this.gain<1.5){
+    this.gain+=.25;this.fast=0;this.next=time+260;
    }
   }
   return this.gain;
