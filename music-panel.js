@@ -1,5 +1,5 @@
-import {musicInputs,musicRoutes,subscribeMusic,musicStatus,startMusic,musicSettings,changeMusic} from './pc-music.js?v=8c3a22f76314';
-import {mountLinks} from './music-links-view.js?v=8c3a22f76314';
+import {musicInputs,musicRoutes,subscribeMusic,musicStatus,startMusic,changeMusicSource,musicSettings,changeMusic} from './pc-music.js?v=1f81210cfd04';
+import {mountLinks} from './music-links-view.js?v=1f81210cfd04';
 export function mountMusic(editor=false,getStates=()=>[],enable,flowAuto=()=>false){
  const wrap=document.createElement('div');wrap.className='pc-music';
  wrap.innerHTML='<button type="button" class="pc-listen" aria-pressed="false"><span class="pc-meter" aria-hidden="true"><i></i><i></i><i></i></span><span>Audio PC</span></button><button type="button" class="pc-options" aria-label="Regola risposta alla musica" title="Regola risposta alla musica">⌄</button>';
@@ -9,6 +9,10 @@ export function mountMusic(editor=false,getStates=()=>[],enable,flowAuto=()=>fal
  wrap.append(panel);
  const go=panel.querySelector('.pc-go'),params=panel.querySelector('.pc-params');
  panel.querySelector('header').insertBefore(go,panel.querySelector('header button'));
+ const swap=document.createElement('button');swap.type='button';swap.className='pc-source';
+ swap.textContent='Cambia sorgente';swap.onclick=()=>void changeMusicSource();
+ swap.title='Il suono attuale rimane collegato fino alla conferma della nuova sorgente.';
+ panel.querySelector('header').insertBefore(swap,go);
  for(const [key,name,max,unit,min] of [['strength','Intensità',150,'%'],['zoom','Pulsazione',100,'%'],['light','Luce',100,'%'],['motion','Movimento 3D',100,'%'],['release','Rilascio',450,' ms',40],['delay','Ritardo video',250,' ms'],['tempo','Segui i BPM in regia'],['followSections','Flow segue le riprese'],['quick','Risposta rapida'],...(editor?[['custom','Usa le assegnazioni di Audio']]:[])]){
   const label=document.createElement('label');
   label.innerHTML='<span>'+name+'</span><input data-pc="'+key+'" type="'+(max?'range':'checkbox')+'"><output></output>';
@@ -77,21 +81,29 @@ export function mountMusic(editor=false,getStates=()=>[],enable,flowAuto=()=>fal
  let last=0,connected=false;
  const levels=panel.querySelector('.pc-level');
  const hint=panel.querySelector('p');
+ function describe(status){
+  const {active,pending,message,source,label,state}=status;
+  const info=message||(active?source+' · '+label:state==='idle'?'Assegna il suono ai parametri della scena.':label);
+  if(hint.textContent!==info)hint.textContent=info;
+  const title=pending?'Annulla collegamento':active?source+' · '+label+'. Premi per scollegare.':'Sincronizza con la musica del computer, senza microfono';
+  if(main.title!==title)main.title=title;
+  if(main.dataset.state!==state)main.dataset.state=state;
+ }
  subscribeMusic({
   refresh(){
    links.refresh();
-   const {active,pending,message,source}=musicStatus();
+   const status=musicStatus(),{active,pending,signal}=status;
    if(active&&!connected&&panel.matches(':popover-open'))panel.hidePopover();connected=active;
    main.setAttribute('aria-pressed',String(active));main.lastChild.textContent=pending?'Attendo…':'Audio PC';
-   main.title=active?'Ferma la risposta alla musica':'Sincronizza con la musica del computer, senza microfono';
-   go.textContent=pending?'Seleziona la sorgente nel browser':active?'Ferma audio PC':'Collega audio PC';go.disabled=pending;
-   if(!active){for(const level of levels.querySelectorAll('span'))level.style.removeProperty('--energy');for(const bar of bars)bar.style.height='';levels.lastChild.textContent='— BPM';}
-   hint.textContent=message||(active?source+' · in ascolto':'Assegna il suono ai parametri della scena.');
+   swap.hidden=!active||pending;
+   go.textContent=pending?'Annulla':active?'Scollega':'Collega audio PC';go.disabled=false;
+   if(!signal){last=0;for(const level of levels.querySelectorAll('span'))level.style.setProperty('--energy','0%');for(const bar of bars)bar.style.height='2px';levels.lastChild.textContent='— BPM';}
+   describe(status);
    syncMode();
-   if(!active)links.meter(null);
+   if(!signal)links.meter(null);
    for(const {select,id,row} of routeRows){
     select.value=musicSettings[id+'Source'];row.classList.toggle('muted',!musicSettings[id]);
-    if(!active)row.style.removeProperty('--hit');
+    if(!signal)row.style.removeProperty('--hit');
    }
    for(const input of params.querySelectorAll('input')){
     const k=input.dataset.pc;if(!k)continue;
@@ -112,8 +124,7 @@ export function mountMusic(editor=false,getStates=()=>[],enable,flowAuto=()=>fal
    [p.low,p.mid,p.high].forEach((v,i)=>{bars[i].style.height=(3+13*v)+'px';levels.children[i].style.setProperty('--energy',v*100+'%');});
    const tempo=p.bpm?p.bpm+' BPM':'— BPM';
    if(levels.lastChild.textContent!==tempo)levels.lastChild.textContent=tempo;
-   const info=musicStatus().source+(p.active?' · in ascolto':' · nessun suono rilevato');
-   if(hint.textContent!==info)hint.textContent=info;
+   describe(musicStatus());
   }
  });
  return wrap;

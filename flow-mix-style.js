@@ -1,14 +1,14 @@
 // A pair of successive cues shares two candidates. The material of the first
 // incoming scene decides their order; the next cue takes the unused one.
 const scores=[
- {id:'focus',label:'Cambio di fuoco',mood:'calm',affinity:s=>Math.max(s.transparency||0,s.veilAmount||0)},
+ {id:'focus',label:'Fuoco elastico',mood:'calm',affinity:s=>Math.max(s.transparency||0,s.veilAmount||0)},
  {id:'ink',label:'Diffusione d’inchiostro',mood:'organic',affinity:s=>Math.max(s.roughness||0,s.colorLayers||0,s.growthAmount||0)},
- {id:'grain',label:'Deposizione dei granelli',mood:'organic',affinity:s=>Math.max(s.sceneGrains||0,s.pVolumeContinuity||0,s.pSheetFray||0)},
- {id:'ribs',label:'Scorrimento a lamelle',mood:'electric',affinity:s=>Math.max(s.structSlices||0,s.structLayers||0,s.loopFlat||0)},
- {id:'prism',label:'Rifrazione prismatica',mood:'electric',affinity:s=>Math.max(s.thinFilm||0,s.cellPearl||0,s.metal||0)},
+ {id:'grain',label:'Scie di particelle',mood:'organic',affinity:s=>Math.max(s.sceneGrains||0,s.pVolumeContinuity||0,s.pSheetFray||0)},
+ {id:'ribs',label:'Pieghe ottiche',mood:'electric',affinity:s=>Math.max(s.structSlices||0,s.structLayers||0,s.loopFlat||0)},
+ {id:'prism',label:'Dispersione cromatica',mood:'electric',affinity:s=>Math.max(s.thinFilm||0,s.cellPearl||0,s.metal||0)},
  {id:'thread',label:'Intreccio di fili',mood:'organic',affinity:s=>Math.max(s.structFibres||0,s.structWeft||0,s.filLength||0,s.pLinks||0)},
  {id:'contour',label:'Passaggio di luce',mood:'calm',affinity:s=>Math.max(s.coat||0,s.gloss||0,s.emission||0)},
- {id:'tide',label:'Marea radiale',mood:'calm',affinity:s=>Math.max(s.loopAmount||0,s.pVortex||0,s.structRadial||0,Math.abs(s.pVolumeRoll||0),s.pSheetRoll||0)}
+ {id:'tide',label:'Vortice',mood:'calm',affinity:s=>Math.max(s.loopAmount||0,s.pVortex||0,s.structRadial||0,Math.abs(s.pVolumeRoll||0),s.pSheetRoll||0)}
 ];
 export const FLOW_MIX_STYLES=scores.map(({id,label})=>({id,label}));
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));

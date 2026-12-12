@@ -1,5 +1,12 @@
 // One stroke grid for the Studio navigation and the tools around the canvas.
 const paths={
+ fresh:'M12 4v16M4 12h16',
+ open:'M3 18V5h7l2 2h8v3M3 19l3-9h16l-3 9Z',
+ save:'M4 3.5h12l4 4v13H4ZM8 4v6h8V4M8 20v-6h8v6',
+ compare:'M10 4H3v16h7m4-16h7v16h-7M12 2v20',
+ prompt:'M4 5h16v14H4ZM7 9l3 3-3 3m6 0h4',
+ time:'M4 6v12m4-10h3m-3 4h8m-8 4h11m-2-9V3m0 9v9',
+ rewind:'M7 5v14m11-14-9 7 9 7Z',
  shape:'m12 2.8 8.5 4.7v9L12 21.3l-8.5-4.8v-9Zm0 9.5 8.5-4.8M12 12.3 3.5 7.5M12 12v9',
  material:'M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0ZM6.3 6.7c5.4 1.4 5.2 10.1 11.6 10.5',
  palette:'M12 3.2a8.7 8.7 0 1 0 0 17.4c3 0 3.1-2.2 2-3.6-.9-1.6-.2-3 2-2.8 7.1.9 5.4-11-4-11ZM7.4 10h.3m3.3-3.3h.3m3.8 1.2h.3',

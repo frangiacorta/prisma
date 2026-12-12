@@ -1,9 +1,9 @@
-import {trackSampler} from './modulation-view.js?v=8c3a22f76314';
-import {lightLabel} from './studio-model.js?v=8c3a22f76314';
-import {timelineGraph} from './timeline-lane.js?v=8c3a22f76314';
-import {GROUPS} from './model.js?v=8c3a22f76314';
-import {mountWorkspaceNavigation} from './workspace-navigation.js?v=8c3a22f76314';
-import {bindDesktopMenu} from './desktop-menu.js?v=8c3a22f76314';
+import {trackSampler} from './modulation-view.js?v=1f81210cfd04';
+import {lightLabel} from './studio-model.js?v=1f81210cfd04';
+import {timelineGraph} from './timeline-lane.js?v=1f81210cfd04';
+import {GROUPS} from './model.js?v=1f81210cfd04';
+import {mountWorkspaceNavigation} from './workspace-navigation.js?v=1f81210cfd04';
+import {bindDesktopMenu} from './desktop-menu.js?v=1f81210cfd04';
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('prisma-desk-'+key))??fallback;}catch{return fallback;}};
@@ -90,10 +90,10 @@ export function mountDesk({getState,showTab,openTrack,removeTrack,seek,getPositi
   deskNavigation.update(subslot.querySelector('[aria-pressed=true]')?.dataset.tab||active?.dataset.tab||'shape');
  }
  tabs.addEventListener('keydown',e=>{
-  if(compact.matches||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  if(compact.matches||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
   const buttons=[...tabs.querySelectorAll('.nav-group'),tabs.querySelector('.library-entry')].filter(Boolean);
   const i=buttons.indexOf(e.target);if(i<0)return;
-  const index=e.key==='Home'?0:e.key==='End'?buttons.length-1:(i+(e.key==='ArrowLeft'?-1:1)+buttons.length)%buttons.length;
+  const index=e.key==='Home'?0:e.key==='End'?buttons.length-1:(i+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1)+buttons.length)%buttons.length;
   e.preventDefault();const id=buttons[index].dataset.tab;showTab(id);tabs.querySelector('[data-tab="'+id+'"]')?.focus({preventScroll:true});
  });
  tabs.addEventListener('click',()=>setPanel(true),true);
@@ -144,8 +144,8 @@ export function mountDesk({getState,showTab,openTrack,removeTrack,seek,getPositi
 
  function sizePanel(wanted={}){
   const minWidth=Math.min(compact.matches?230:278,workspace.clientWidth);
-  const maxWidth=Math.max(minWidth,compact.matches?workspace.clientWidth:Math.min(670,workspace.clientWidth-340));
-  const minHeight=235,maxHeight=Math.max(minHeight,compact.matches?innerHeight*.86:workspace.clientHeight-tabs.offsetHeight);
+  const maxWidth=Math.max(minWidth,compact.matches?workspace.clientWidth:Math.min(670,workspace.clientWidth-tabs.offsetWidth-380));
+  const minHeight=235,maxHeight=Math.max(minHeight,compact.matches?innerHeight*.86:workspace.clientHeight);
   if(wanted.width!==undefined)rememberSize('panel',{width:wanted.width===0?0:dimension(Math.max(1,wanted.width),minWidth,maxWidth)});
   if(wanted.height!==undefined)rememberSize('panel',{height:wanted.height===0?0:dimension(Math.max(1,wanted.height),minHeight,maxHeight)});
   const {width,height}=sizes.panel||{};
@@ -165,6 +165,15 @@ export function mountDesk({getState,showTab,openTrack,removeTrack,seek,getPositi
  const rack=document.createElement('section');rack.id='desk-timeline';rack.setAttribute('aria-label','Timeline delle animazioni');
  rack.innerHTML='<div class="desk-divider" tabindex="0" role="separator" aria-label="Altezza della timeline" aria-orientation="horizontal"></div><header class="rack-head"><button type="button" class="rack-toggle" aria-controls="rack-body"></button><span class="rack-count"></span><button type="button" class="rack-add">+ Traccia</button></header><div id="rack-body"><div class="rack-ruler"><span>Parametro</span><div class="rack-time" role="slider" tabindex="0" aria-label="Posizione sulla timeline" aria-valuemin="0"></div></div><div class="rack-lanes"></div></div>';
  const assistant=studio.querySelector('.description-bar');
+ const prompt=button('Assistente',()=>{
+  assistant.open=!assistant.open;
+  if(assistant.open)assistant.querySelector('textarea')?.focus({preventScroll:true});
+ });
+ prompt.className='rack-assistant';prompt.title='Mostra o nascondi l’assistente';
+ prompt.insertAdjacentHTML('afterbegin',icon('prompt'));
+ prompt.setAttribute('aria-controls',assistant.id);prompt.setAttribute('aria-expanded',String(assistant.open));
+ assistant.addEventListener('toggle',()=>prompt.setAttribute('aria-expanded',String(assistant.open)));
+ rack.querySelector('.rack-head').append(prompt);
  // Scene tools above the image, transport and automation below it.
  toolbar.after(actions.querySelector('.random-bar'));stage.after(monitorGrip,foot,actions,rack,assistant);
  const toggle=rack.querySelector('.rack-toggle'),count=rack.querySelector('.rack-count'),content=rack.querySelector('#rack-body');

@@ -1,9 +1,9 @@
-import {rng} from './particle-model.js?v=8c3a22f76314';
-import {livingOcclusionGLSL} from './living-composition.js?v=8c3a22f76314';
-import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=8c3a22f76314';
-import {botanicalAges} from './botanical-model.js?v=8c3a22f76314';
-import {linearRgb} from './material-color.js?v=8c3a22f76314';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=8c3a22f76314';
+import {rng} from './particle-model.js?v=1f81210cfd04';
+import {livingOcclusionGLSL} from './living-composition.js?v=1f81210cfd04';
+import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=1f81210cfd04';
+import {botanicalAges} from './botanical-model.js?v=1f81210cfd04';
+import {linearRgb} from './material-color.js?v=1f81210cfd04';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=1f81210cfd04';
 
 const TAU=Math.PI*2;
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -959,6 +959,10 @@ function petalBounds(s){
   .14*Math.abs(s.botPetalTip??0)+.12*Math.max(0,s.botPetalFoldVariation??0);
 }
 function liveBotanicalStride(o,s,shoots){
+ // Keep the budget fixed for a generated take. Zoom, sound and the output
+ // resolution must not continuously swap the graph as it crosses a threshold.
+ // The same ranked tips and their stems carry the integrated footprint.
+ if(o.liveBotany)return liveStride(shoots);
  if(!o.botanicalPreview||shoots<2)return 1;
  const extent=Math.max(s.stretchX??1,s.stretchY??1,s.stretchZ??1);
  const blossom=(s.botFlowerSize??1)*Math.max(1,s.botFlowerDepth??1)*(1.+.58*(s.botFlowerVariation??0))*petalBounds(s);
@@ -1021,6 +1025,15 @@ function bladeRecords(graph){
  return {records:new Float32Array(records),forks:new Float32Array(forks),counts};
 }
 
+const liveStride=shoots=>Math.min(32,4*shoots);
+// This data contains only typed arrays and scalar metadata, never a GL handle.
+export function prepareBotanicalGeometry({seed,shoots,order}){
+ const graph=botanicalGraph(seed),stride=liveStride(shoots);
+ const field=flowerDensity(graph.organs,graph.organForks,order);
+ field.columns=flowerColumns(field);
+ return {seed,graph,stride,order,field,leaves:bladeRecords(graph),reduced:liveBotanicalGraph(graph,stride)};
+}
+
 export class BotanicalPass{
  constructor(owner,common){
   this.owner=owner;this.gl=owner.gl;this.program=owner.program(botanicalVertex(common),fragment(common),null,true);
@@ -1033,7 +1046,10 @@ export class BotanicalPass{
    const vertices=[];
    for(let i=0;i<segments;i++){
     const a=i/segments,b=(i+1)/segments;
-    vertices.push(a,-1,b,-1,b,1,a,-1,b,1,a,1);
+    // A strip preserves the diagonal and winding of both triangles while
+    // evaluating the heavy flower vertex shader four times instead of six.
+    if(segments===1)vertices.push(b,-1,b,1,a,-1,a,1);
+    else vertices.push(a,-1,b,-1,b,1,a,-1,b,1,a,1);
    }
    const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
@@ -1072,8 +1088,14 @@ export class BotanicalPass{
   const gl=this.gl,changed=seed!==this.seed;
   if(!changed&&shoots===this.shoots&&stride===this.stride)return;
   if(changed){
-   this.graph=botanicalGraph(seed);this.leaves=bladeRecords(this.graph);this.reduced=new Map();
-   this.fields=new Map();this.field=null;this.columnsField=null;
+   const ready=this.owner.botanicalData;
+   this.reduced=new Map();this.fields=new Map();this.field=null;this.columnsField=null;
+   if(ready&&ready.seed===seed){
+    this.graph=ready.graph;this.leaves=ready.leaves;
+    this.fields.set(ready.order,ready.field);this.reduced.set(ready.stride,ready.reduced);
+   }else{
+    this.graph=botanicalGraph(seed);this.leaves=bladeRecords(this.graph);
+   }
   }
   if(stride>1&&!this.reduced.has(stride))this.reduced.set(stride,liveBotanicalGraph(this.graph,stride));
   const graph=stride===1?this.graph:this.reduced.get(stride);this.counts=[...graph.counts,this.leaves.counts];
@@ -1146,7 +1168,7 @@ export class BotanicalPass{
    const count=batchAges[i]>0?this.counts[i][ageBin(batchAges[i])]*shoots:0;
    if(count){
     gl.uniform1i(o.loc(p,'uLeafMesh'),i===2?1:0);
-    gl.bindVertexArray(this.vaos[i]);gl.drawArraysInstanced(gl.TRIANGLES,0,i===2?6*bladeSections:6,count);
+    gl.bindVertexArray(this.vaos[i]);gl.drawArraysInstanced(i===2?gl.TRIANGLES:gl.TRIANGLE_STRIP,0,i===2?6*bladeSections:4,count);
    }
   }
   if(!o.shadowPass){gl.disable(gl.DEPTH_TEST);gl.depthMask(false);}

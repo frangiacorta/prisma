@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import {FlowDirector,flowScene} from '../playground-flow.js?v=8c3a22f76314';
-import {normalizeFlow,FLOW_MOODS} from '../flow-model.js?v=8c3a22f76314';
-import {FlowMusic,scoreFlowMusic,musicRowLabel} from '../flow-music.js?v=8c3a22f76314';
-import {musicScene,musicSettings,normalizeMusic} from '../pc-music.js?v=8c3a22f76314';
-import {stepLinks,sources} from '../music-matrix.js?v=8c3a22f76314';
-import {routeTarget} from '../parameter-routing.js?v=8c3a22f76314';
-import {readPreset,presetDocument} from '../preset-files.js?v=8c3a22f76314';
-import {newCreation} from '../creative-model.js?v=8c3a22f76314';
+import {FlowDirector,flowScene} from '../playground-flow.js?v=1f81210cfd04';
+import {normalizeFlow,FLOW_MOODS} from '../flow-model.js?v=1f81210cfd04';
+import {FlowMusic,scoreFlowMusic,musicRowLabel} from '../flow-music.js?v=1f81210cfd04';
+import {musicScene,musicSettings,normalizeMusic} from '../pc-music.js?v=1f81210cfd04';
+import {stepLinks,sources} from '../music-matrix.js?v=1f81210cfd04';
+import {routeTarget} from '../parameter-routing.js?v=1f81210cfd04';
+import {readPreset,presetDocument} from '../preset-files.js?v=1f81210cfd04';
+import {newCreation} from '../creative-model.js?v=1f81210cfd04';
 
 const pole={active:true,bpm:120,links:[],motion:1,routes:{body:.48,orbit:.4,speedUp:.3}};
 for(const name of Object.keys(sources))pole[name]=.87;

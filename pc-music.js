@@ -1,9 +1,9 @@
-import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=8c3a22f76314';
+import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=1f81210cfd04';
 // A single live source for Studio, both decks and Flow. Capture is always opt-in.
-import {PulseMeter} from './music-meter.js?v=8c3a22f76314';
-import {audioPreviewState} from './audio-model.js?v=8c3a22f76314';
+import {PulseMeter} from './music-meter.js?v=1f81210cfd04';
+import {audioPreviewState} from './audio-model.js?v=1f81210cfd04';
 const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x));
-let capture=null,revision=0,pending=false,message='',source='',packet,stamp=0,queue=[],frame,previous=0;
+let capture=null,opening=null,epoch=0,offline='idle',message='',source='',packet,stamp=0,queue=[],frame,previous=null;
 export const musicSettings={strength:75,zoom:65,light:55,motion:60,release:160,delay:0,tempo:true,custom:false,links:[],quick:true,followSections:false};
 export const musicInputs=sources;
 export const musicRoutes={
@@ -34,6 +34,7 @@ export function musicSnapshot(){return normalizeMusic(settings);}
 export function restoreMusic(saved){
  if(!saved)return;
  Object.assign(settings,normalizeMusic(saved));
+ queue=[];packet=frame=null;previous=null;
  try{localStorage.setItem('prisma-pc-music',JSON.stringify(settings));}catch{}
  announce();
 }
@@ -43,34 +44,99 @@ const widgets=new Set(),clocks=new Set();
 // throttled rAF. Never run two animation loops or queue duplicate work.
 export function followMusicClock(wake){clocks.add(wake);return ()=>clocks.delete(wake);}
 export function subscribeMusic(w){widgets.add(w);w.refresh();}
-export function musicStatus(){return {pending,message,source,active:!!capture};}
+const labels={
+ idle:'Audio PC scollegato',pending:'Seleziona la sorgente',listening:'In ascolto',
+ silent:'In attesa di suono',muted:'Sorgente silenziata',stale:'Segnale interrotto',
+ ended:'Condivisione terminata',error:'Audio non disponibile'
+};
+const STALE_MS=450, HOLD_MS=110;
+function blocked(c){
+ if(c.track.readyState==='ended'||c.stream.active===false||c.ctx?.state==='closed')return 'ended';
+ if(c.track.muted||c.track.enabled===false)return 'muted';
+ if(c.ctx&&c.ctx.state!=='running')return 'stale';
+ return '';
+}
+export function musicStatus(){
+ const now=performance.now(),c=capture;
+ const state=c?blocked(c)||c.block||(
+  now-c.received>=STALE_MS?'stale':now-c.audible<HOLD_MS?'listening':'silent'
+ ):opening?'pending':offline;
+ const connected=!!c&&state!=='ended';
+ return {pending:!!opening,message,source:connected?source:'',active:connected,
+  connected,signal:state==='listening',state,label:labels[state],epoch};
+}
 export function changeMusic(k,v){
  settings[k]=k==='links'?cleanLinks(v):v;
- if(k==='delay')queue=[];
+ if(k==='delay'){queue=[];packet=frame=null;previous=null;}
  try{localStorage.setItem('prisma-pc-music',JSON.stringify(settings));}catch{}
- announce();
+ announce(message);
  if(typeof window!=='undefined')window.dispatchEvent(new Event('prisma-music-change'));
 }
 function announce(text=''){
  message=text;
  for(const w of widgets)w.refresh();
 }
+function dispatch(type){
+ if(typeof window!=='undefined')window.dispatchEvent(new Event('prisma-music-'+type));
+}
 function dispose(c){
+ if(!c)return;
+ clearInterval(c.timer);
+ for(const off of c.listeners.splice(0))off();
+ if(c.node?.port){c.node.port.onmessage=null;c.node.port.close?.();c.node.onprocessorerror=null;}
+ // A cancelled picker may still return a stream. Stop any late tracks too.
+ for(const track of c.stream?.getTracks()||[])if(track.readyState!=='ended')track.stop();
+ if(c.disposed)return;
+ c.disposed=true;
  c.reader?.cancel().catch(()=>{});
- c.stream?.getTracks().forEach(t=>t.stop());
  c.node?.disconnect();c.input?.disconnect();c.ctx?.close().catch(()=>{});
 }
-export function stopMusic(text=''){
- if(!capture&&!pending&&!text)return;
- revision++;pending=false;if(capture)dispose(capture);
- capture=null;packet=frame=null;queue=[];previous=0;stamp=0;source='';
- announce(text);
- if(typeof window!=='undefined')window.dispatchEvent(new Event('prisma-music-stop'));
+function clearSignal(c){
+ epoch++;packet=frame=null;queue=[];previous=null;stamp=0;
+ if(c){
+  c.audible=c.lastPacket=-Infinity;c.received=performance.now();
+  c.meter=null;c.generation++;
+  c.node?.port?.postMessage({reset:c.generation});
+ }
 }
-export function musicActive(){return !!capture;}
-function accept(p,token){
- if(token!==revision)return;
+function disconnect(text,state){
+ const old=capture;
+ capture=null;source='';offline=state;clearSignal();
+ dispose(old);announce(text);dispatch('stop');
+}
+export function stopMusic(text=''){
+ if(!opening&&!capture&&offline==='idle'&&!message&&!text)return;
+ const pending=opening;opening=null;dispose(pending);
+ disconnect(text,'idle');
+}
+function ended(c,reason='Condivisione terminata.'){
+ if(capture===c)disconnect(reason,'ended');
+}
+export function musicActive(){return !!capture&&blocked(capture)!=='ended';}
+function watch(c){
+ if(capture!==c)return;
+ const cause=blocked(c);
+ if(cause==='ended'){ended(c);return;}
+ const next=cause||((c.block==='stale'||performance.now()-c.received>=STALE_MS)?'stale':'');
+ if(next===c.block)return;
+ c.block=next;
+ clearSignal(c);announce();
+}
+function listen(c,target,event,handler){
+ if(!target?.addEventListener)return;
+ target.addEventListener(event,handler);
+ c.listeners.push(()=>target.removeEventListener(event,handler));
+}
+function accept(p,c){
+ if(capture!==c||!p||!Number.isFinite(p.t)||p.t<=c.lastPacket||!p.levels||p.levels.length<4)return;
+ if(blocked(c))return;
  const time=performance.now();
+ if(c.block){
+  if(c.block!=='stale')return;
+  c.block='';announce();
+ }
+ c.lastPacket=p.t;c.received=time;
+ if(p.levels[0]>.002)c.audible=time;
  if(settings.delay>0){queue.push([time,p]);if(queue.length>90)queue.shift();}
  else{packet=p;stamp=time;}
  if(!previous||time-previous>(p.hit&&!settings.delay?1:24)){
@@ -79,32 +145,46 @@ function accept(p,token){
 }
 // Chrome can deliver audio frames before the Web Audio playback buffer.
 // Bound the reader queue so a shader compilation cannot replay old beats.
-async function direct(c,token){
- let channels=[],meter;
+async function direct(c){
+ let channels=[];
  try{
-  while(token===revision){
+  while(capture===c){
+   const generation=c.generation;
    const {done,value}=await c.reader.read();
    if(done)break;
    try{
-    if(!meter||meter.rate!==value.sampleRate)meter=new PulseMeter(value.sampleRate);
+    if(capture!==c||c.generation!==generation||blocked(c))continue;
+    if(c.meter?.rate!==value.sampleRate)c.meter=new PulseMeter(value.sampleRate);
     const count=Math.min(value.numberOfChannels,2);
     if(channels.length!==count||channels[0]?.length!==value.numberOfFrames)
      channels=Array.from({length:count},()=>new Float32Array(value.numberOfFrames));
     for(let i=0;i<count;i++)value.copyTo(channels[i],{planeIndex:i,format:'f32-planar'});
-    const p=meter.block(channels);
-    if(p)accept({...p,levels:p.levels.slice()},token);
+    const p=c.meter.block(channels);
+    if(p)accept({...p,levels:p.levels.slice()},c);
    }finally{value.close();}
   }
-  if(token===revision)stopMusic('Condivisione terminata.');
+  ended(c);
  }catch{
-  if(token===revision)stopMusic('La traccia audio è stata interrotta. Ricollega Audio PC.');
+  ended(c,'La traccia audio è stata interrotta. Ricollega Audio PC.');
  }
 }
 export async function startMusic(){
- if(pending||capture){stopMusic();return;}
- if(!navigator.mediaDevices?.getDisplayMedia){announce('Apri Prisma in Chrome o Edge, in una finestra normale.');return;}
- const token=++revision;pending=true;announce('Seleziona Schermo intero e attiva Condividi audio di sistema. Per Spotify Web puoi scegliere la sua scheda.');
- const c={};
+ if(opening&&capture){
+  const pending=opening;opening=null;dispose(pending);announce();return;
+ }
+ if(capture&&blocked(capture)==='ended')ended(capture);
+ if(opening||capture){stopMusic();return;}
+ return changeMusicSource();
+}
+// Replace the running source only after the new input is ready. Cancelling
+// the picker during a performance must not interrupt the current track.
+export async function changeMusicSource(){
+ if(opening)return;
+ if(!globalThis.navigator?.mediaDevices?.getDisplayMedia){
+  offline='error';announce('Apri Prisma in Chrome o Edge, in una finestra normale.');return;
+ }
+ const c=opening={listeners:[],generation:0,block:'',lastPacket:-Infinity,audible:-Infinity};
+ announce('Seleziona Schermo intero e attiva Condividi audio di sistema. Per Spotify Web puoi scegliere la sua scheda.');
  try{
   // Both calls must originate in the click, before the first await.
   c.ctx=new AudioContext({latencyHint:'interactive'});
@@ -117,8 +197,8 @@ export async function startMusic(){
   const video=c.stream.getVideoTracks(),kind=video[0]?.getSettings?.().displaySurface;
   // Never attach, decode, display or keep a screen track.
   for(const t of video)t.stop();
-  if(token!==revision){dispose(c);return;}
-  const track=c.stream.getAudioTracks()[0];
+  if(opening!==c){dispose(c);return;}
+  const track=c.track=c.stream.getAudioTracks()[0];
   if(!track||track.readyState==='ended')throw Error('no-audio');
   if(typeof MediaStreamTrackProcessor==='function'&&typeof AudioData==='function'){
    try{c.reader=new MediaStreamTrackProcessor({track,maxBufferSize:6}).readable.getReader();}catch{}
@@ -127,72 +207,107 @@ export async function startMusic(){
    c.input=c.ctx.createMediaStreamSource(new MediaStream([track]));
    if(c.ctx.audioWorklet){
     try{
-     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=8c3a22f76314',import.meta.url));
+     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=1f81210cfd04',import.meta.url));
+     if(opening!==c){dispose(c);return;}
      c.node=new AudioWorkletNode(c.ctx,'prisma-pulse',{outputChannelCount:[1]});
-     c.node.port.onmessage=e=>accept(e.data,token);
-     c.node.onprocessorerror=()=>{if(token===revision)stopMusic('Analisi interrotta. Premi di nuovo Audio PC.');};
+     c.node.port.onmessage=e=>{
+      if((e.data?.generation??0)!==c.generation)return;
+      // Do not play back the queue of old beats after a long shader compile.
+      if(c.ctx.currentTime-e.data?.contextTime>.12)return;
+      accept(e.data,c);
+     };
+     c.node.onprocessorerror=()=>ended(c,'Analisi interrotta. Premi di nuovo Audio PC.');
      c.input.connect(c.node);c.node.connect(c.ctx.destination);
     }catch{c.node?.disconnect();c.node=null;}
    }
    if(!c.node){
     c.node=c.ctx.createAnalyser();c.node.fftSize=512;c.input.connect(c.node);
-    const data=new Float32Array(512),meter=new PulseMeter(c.ctx.sampleRate);
-    c.poll=()=>{c.node.getFloatTimeDomainData(data);const p=meter.block([data]);if(p)accept(p,token);};
+    const data=new Float32Array(512);
+    c.poll=()=>{
+     if(c.pollTime===c.ctx.currentTime)return;
+     c.pollTime=c.ctx.currentTime;
+     c.node.getFloatTimeDomainData(data);
+     c.meter??=new PulseMeter(c.ctx.sampleRate);
+     const p=c.meter.block([data]);
+     if(p)accept({...p,levels:p.levels.slice()},c);
+    };
    }
-   await resumed;
+   let timeout;
+   try{
+    await Promise.race([resumed,new Promise((_,reject)=>{
+     timeout=setTimeout(()=>reject(Error('suspended')),3000);
+    })]);
+   }finally{clearTimeout(timeout);}
   }else{
    c.ctx.close().catch(()=>{});c.ctx=null;
   }
-  if(token!==revision){dispose(c);return;}
+  if(opening!==c){dispose(c);return;}
   if(track.readyState!=='live')throw Error('no-audio');
   if(c.ctx&&c.ctx.state!=='running')throw Error('suspended');
-  track.addEventListener('ended',()=>{if(token===revision)stopMusic('Condivisione terminata.');},{once:true});
-  c.track=track;capture=c;pending=false;source=kind==='browser'?'Scheda':'Sistema';
-  if(c.reader)void direct(c,token);
-  window.dispatchEvent(new Event('prisma-music-start'));
-  announce();
+  listen(c,track,'ended',()=>ended(c));
+  listen(c,c.stream,'inactive',()=>ended(c));
+  listen(c,c.stream,'removetrack',e=>{if(e.track===track)ended(c);});
+  for(const event of ['mute','unmute'])listen(c,track,event,()=>watch(c));
+  listen(c,c.ctx,'statechange',()=>watch(c));
+  const old=capture;capture=c;opening=null;offline='idle';
+  clearSignal();dispose(old);
+  c.received=performance.now();c.block=blocked(c);
+  source=kind==='browser'?'Scheda':'Sistema';
+  c.timer=setInterval(()=>watch(c),150);
+  c.timer.unref?.();
+  if(c.reader)void direct(c);
+  dispatch('start');announce();
  }catch(e){
   dispose(c);
-  if(token!==revision)return;
-  stopMusic(e.message==='no-audio'?'Audio assente. Seleziona Schermo intero e spunta Condividi audio di sistema.':e.name==='NotAllowedError'||e.name==='AbortError'?'Condivisione annullata o non consentita. Riprova in Chrome su HTTPS.':'Audio non disponibile. Riprova con una scheda musicale in Chrome.');
+  if(opening!==c)return;
+  opening=null;
+  const cancelled=e.name==='NotAllowedError'||e.name==='AbortError';
+  offline=cancelled?'idle':'error';
+  const notice=e.message==='no-audio'?'Audio assente. Seleziona Schermo intero e spunta Condividi audio di sistema.':cancelled?'Condivisione annullata o non consentita.':'Audio non disponibile. Riprova con una scheda musicale in Chrome.';
+  announce(notice+(capture?' La sorgente precedente resta collegata.':''));
  }
 }
 export function musicFrame(now=performance.now()){
  if(!capture)return null;
- if(capture.track.readyState==='ended'){stopMusic('Condivisione terminata.');return null;}
- if(frame&&now-previous<1)return frame;
- const dt=previous?clamp(now-previous,0,500):16;previous=now;
- capture.poll?.();
+ watch(capture);if(!capture)return null;
+ if(frame&&now>=previous&&now-previous<1)return frame;
+ const dt=previous===null?16:clamp(now-previous,0,30000);previous=now;
+ if(!blocked(capture))capture.poll?.();
  while(queue.length&&queue[0][0]+settings.delay<=now){
   const [time,p]=queue.shift();stamp=time+settings.delay;packet=p;
  }
- const fresh=packet&&now-stamp<100&&!capture.track.muted;
- const age=fresh?(packet.t-packet.last)*1000+now-stamp:Infinity;
+ const fresh=!!packet&&now-stamp<HOLD_MS&&!capture.block;
+ const unit=v=>Number.isFinite(v)?clamp(v):0;
+ const age=k=>fresh&&packet[k]>=0?Math.max(0,(packet.t-packet[k])*1000+now-stamp):Infinity;
  const gain=clamp(settings.strength/75,0,2);
  const decay=Math.exp(-dt/Math.max(20,settings.release*.52));
- const out={};
+ const out={epoch,signal:fresh&&packet.levels[0]>.002};
  for(const [i,k] of ['all','low','mid','high'].entries()){
-  const raw=fresh?packet.levels[i]:0;
+  const raw=fresh?unit(packet.levels[i]):0;
   out[k]=Math.max(raw,(frame?.[k]||0)*decay);
+  if(out[k]<.0005)out[k]=0;
  }
- out.onset=age>settings.release*4?0:Math.exp(-age/Math.max(35,settings.release*.67));
+ out.onset=age('last')>settings.release*4?0:Math.exp(-age('last')/Math.max(35,settings.release*.67));
  out.beat=out.onset;out.peak=Math.max(out.all,out.onset);
  for(const id of ['kick','snare','hat']){
-  const ms=fresh?(packet.t-(packet[id]??-2))*1000+now-stamp:Infinity;
+  const ms=age(id);
   const span=settings.release*(id==='hat'?.32:id==='snare'?.52:.85);
   out[id]=ms>5*span?0:Math.exp(-ms/span);
  }
- out.brightness=fresh?(packet.tone||0)*out.all:0;out.texture=out.high*out.all;
- out.density=fresh?packet.density||0:0;out.accent=fresh?packet.accent||0:0;
- out.bpm=settings.tempo&&fresh&&packet.confidence>.53?packet.bpm:0;
- out.phase=out.bpm?((packet.t-packet.anchor+(now-stamp)/1000)*out.bpm/60)%1:0;
- out.space=fresh?(packet.space||0)*out.all:0;
- out.rise=fresh?packet.rise||0:0;
- out.drop=fresh?Math.exp(-Math.max(0,(packet.t-(packet.drop??-10))*1000+now-stamp)/250):0;
+ out.brightness=fresh?unit(packet.tone)*out.all:0;out.texture=out.high*out.all;
+ out.density=out.signal?unit(packet.density):0;out.accent=out.signal?unit(packet.accent):0;
+ // Leave short spaces between drum hits intact, but do not synthesize a
+ // beat indefinitely on silent buffers or when the stream is suspended.
+ const audible=fresh&&out.all>.002;
+ out.bpm=settings.tempo&&audible&&packet.confidence>.53&&Number.isFinite(packet.bpm)&&Number.isFinite(packet.anchor)?packet.bpm:0;
+ out.phase=out.bpm?((packet.t-packet.anchor+Math.max(0,now-stamp)/1000)*out.bpm/60%1+1)%1:0;
+ out.space=fresh?unit(packet.space)*out.all:0;
+ out.rise=out.signal?unit(packet.rise):0;
+ out.drop=audible&&age('drop')<1700?Math.exp(-age('drop')/250):0;
  out.swing=out.bpm?.5-.5*Math.cos(out.phase*2*Math.PI):0;
  out.offbeat=out.bpm?Math.exp(-((out.phase+.5)%1)*11):0;
  out.links=stepLinks(settings.links,out,dt,frame?.links,gain);
- out.hit=fresh?packet.last:-2;
+ out.hit=audible?packet.last:-2;
  out.zoom=gain*settings.zoom*.001*(out.low*.45+out.onset*.88);
  out.light=gain*settings.light*.01*(out.high*.23+out.onset*.42);
  out.motion=gain*settings.motion*.01;
@@ -202,7 +317,7 @@ export function musicFrame(now=performance.now()){
  out.hue=routes.tint*175;
  out.rate=clamp(1+routes.speedUp*2.7,.1,5);
  out.active=gain>0&&(out.peak>.002||out.high>.002||out.links.some(link=>Math.abs(link.depth)>.00001));
- if(!out.active){out.hue=out.light=out.zoom=0;out.rate=1;}
+ if(!out.active){out.hue=out.light=out.zoom=out.motion=0;out.rate=1;for(const k of Object.keys(routes))routes[k]=0;}
  frame=out;
  for(const w of widgets)w.meter(out,now);
  return frame;

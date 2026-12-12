@@ -1,10 +1,10 @@
-import {schemaFor,syncField} from './parameter-fields.js?v=8c3a22f76314';
-import {sceneEffects,formatControl} from './inspector-shelf.js?v=8c3a22f76314';
-import {controlCondition,conditionActivation} from './control-help.js?v=8c3a22f76314';
-import {cloudBody,grainMix} from './body-layers.js?v=8c3a22f76314';
-import {syncMaterialControl} from './studio-model.js?v=8c3a22f76314';
-import {hasMotionPoints} from './motion-keyframes.js?v=8c3a22f76314';
-import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=8c3a22f76314';
+import {schemaFor,syncField} from './parameter-fields.js?v=1f81210cfd04';
+import {sceneEffects,formatControl} from './inspector-shelf.js?v=1f81210cfd04';
+import {controlCondition,conditionActivation} from './control-help.js?v=1f81210cfd04';
+import {cloudBody,grainMix} from './body-layers.js?v=1f81210cfd04';
+import {syncMaterialControl} from './studio-model.js?v=1f81210cfd04';
+import {hasMotionPoints} from './motion-keyframes.js?v=1f81210cfd04';
+import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=1f81210cfd04';
 // Inspector actions are explicit state edits, recorded by the app's undo history.
 export const SHAPE_ZERO=['flowWarpAmount',...BOTANICAL_GROWTH_KEYS,'deform','asymmetry','twist','waves','hole','cut','roundness','taper','bendX','bendY','lobeAmount','pinch','rimRound','petalAmount','stemAmount','loopAmount','veilAmount','structWeaveCradle','structWeaveNodes','structWeaveMembrane','structShell','structFibres','structWeft','structSlices','structRadial','structLayers','structGrowth','structCurl','structFold','structBreath','structFlap','structScallop','structSpiral','structStagger','structRuffle','structTaper','filLength'];
 const PARTICLE_ZERO=['pOpening','pCloudCore','pCloudHalo','pCellAmount','pClumps','pLobeDepth','pOrganic','pWarp','pNeural','pTentacle','pOuter','pBundleAmount','pFoldDepth','pInflate','pContract','pPores','pSkinOpening'];
@@ -110,7 +110,21 @@ function organizeRows(root,entries){
   'M12 2 21 7 21 17 12 22 3 17 3 7ZM3 7h18L12 22 3 7 12 2 21 17H3L12 2',
   'M12 2 18 4 22 10 20 17 15 21 9 21 4 17 2 10 6 4ZM12 6l6 5-2 6H8l-2-6ZM12 2v4M2 10l4 1M9 21l-1-4M15 21l1-4M22 10l-4 1'
  ];
- for(const button of root.querySelectorAll('button[data-base-form]')){
+ const forms=[...root.querySelectorAll('button[data-base-form]')];
+ const caption=forms[0]?.closest('details')?.querySelector(':scope > summary');
+ if(caption){
+  const selected=()=>forms.find(b=>b.matches('.active,[aria-pressed=true]'))||forms[0];
+  const sync=(button=selected())=>caption.dataset.selectedForm=button.textContent.trim();
+  sync();
+  for(const button of forms){
+   button.title=button.textContent.trim();
+   button.addEventListener('pointerenter',()=>sync(button));
+   button.addEventListener('focus',()=>sync(button));
+   button.addEventListener('pointerleave',()=>sync());
+   button.addEventListener('blur',()=>sync());
+  }
+ }
+ for(const button of forms){
   const path=glyphs[button.dataset.baseForm];
   if(path)button.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"><path d="'+path+'"/></svg>');
  }

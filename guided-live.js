@@ -1,5 +1,5 @@
-import {FLOW_MOODS,FLOW_COLORS,FLOW_CAMERA_MODES} from './flow-model.js?v=8c3a22f76314';
-import {TRANSITIONS} from './playground-model.js?v=8c3a22f76314';
+import {FLOW_MOODS,FLOW_COLORS,FLOW_CAMERA_MODES} from './flow-model.js?v=1f81210cfd04';
+import {MIX_CHOICES} from './playground-model.js?v=1f81210cfd04';
 
 const ready=s=>!!s&&s.mode==='manual';
 const inFlow=s=>s?.mode==='flow';
@@ -37,7 +37,7 @@ export const GUIDED_LIVE_STEPS=[
  {id:'mix',section:'Playground',title:'Scegli quando cambiare',instruction:'A sinistra va in onda A, a destra B. Muovi il cursore per miscelare a mano, oppure scegli una durata e premi il banco di arrivo.',controls:[
   goManual,
   range('mix','Mix A → B',0,100,.1,'%',s=>(s?.mix??0)*100,'mix',ready),
-  select('transition','Transizione',TRANSITIONS.map((v,i)=>[v,['Dissolvenza','Tendina','Luminanza','Additiva','Iride','Vortice','Zoom'][i]]),s=>s?.transition?.type??'fade','transition',ready),
+  select('transition','Transizione',MIX_CHOICES,s=>s?.transition?.type??'fade','transition',ready),
   select('curve','Andamento',[['linear','Lineare'],['smooth','Morbido'],['in','Accelera'],['out','Rallenta']],s=>s?.transition?.curve??'smooth','curve',ready),
   select('unit','Unità di durata',[['seconds','Secondi'],['beats','Battiti']],s=>s?.transition?.unit??'seconds','unit',ready),
   range('duration','Durata',.05,64,.05,'',s=>s?.transition?.duration??2,'duration',ready),take('A'),take('B')

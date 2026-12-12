@@ -88,10 +88,19 @@ export class PulseMeter {
 }
 if(typeof AudioWorkletProcessor!=='undefined'){
  registerProcessor('prisma-pulse',class extends AudioWorkletProcessor{
-  constructor(){super();this.meter=new PulseMeter(sampleRate);}
+  constructor(){
+   super();this.meter=new PulseMeter(sampleRate);this.generation=0;
+   this.port.onmessage=e=>{
+    if(!Number.isInteger(e.data?.reset))return;
+    this.generation=e.data.reset;this.meter=new PulseMeter(sampleRate);
+   };
+  }
   process(inputs){
    const packet=this.meter.block(inputs[0]);
-   if(packet)this.port.postMessage(packet);
+   if(packet){
+    packet.generation=this.generation;packet.contextTime=currentTime;
+    this.port.postMessage(packet);
+   }
    return true; // Output remains silent. Never route captured audio back to speakers.
   }
  });

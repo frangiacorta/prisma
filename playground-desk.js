@@ -1,5 +1,5 @@
-import {clamp,ease} from './playground-model.js?v=8c3a22f76314';
-import {flowTiming,flowTransition} from './flow-model.js?v=8c3a22f76314';
+import {clamp,ease} from './playground-model.js?v=1f81210cfd04';
+import {flowTiming,flowTransition} from './flow-model.js?v=1f81210cfd04';
 
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const makeButton=(cls,text,click)=>{const b=make('button',cls,text);b.type='button';b.onclick=click;return b;};
@@ -25,7 +25,7 @@ const views={manual:['mix','scenes','macros','fx','mod','out'],flow:['flow','fx'
 function divider(shell){
  const grip=make('div','pg-monitor-grip');grip.tabIndex=0;grip.setAttribute('role','separator');
  grip.setAttribute('aria-label','Dimensione anteprima');const phone=matchMedia('(max-width:760px)');
- let desktop=56,mobile=28;
+ let desktop=65,mobile=28;
  try{const stored=Number(localStorage.getItem('prisma-playground-monitor-width'));if(stored>=33&&stored<=68)desktop=stored;}catch{}
  function save(){if(!phone.matches)try{localStorage.setItem('prisma-playground-monitor-width',String(desktop));}catch{}}
  function resize(value){
@@ -96,10 +96,24 @@ export function mountPerformanceDesk({shell,header,stage,status,consolePanel,pan
   tab.append(icon(key),make('span','',labels[key]));nav.append(tab);tabs[key]=tab;viewport.append(panel);
  }
  consolePanel.append(nav,viewport);header.after(monitor,divider(shell));
+ const sideRail=matchMedia('(min-width:1050px)');
+ const placeRail=()=>{
+  nav.setAttribute('aria-orientation',sideRail.matches?'vertical':'horizontal');
+  if(sideRail.matches)header.after(nav);else consolePanel.prepend(nav);
+ };
+ sideRail.addEventListener('change',placeRail);placeRail();
+ const timeline=make('div','vj-timeline');
+ timeline.hidden=true;
+ channels.A.card.after(timeline);
+ function mountScore(node){
+  if(sideRail.matches){timeline.replaceChildren(node);timeline.hidden=false;}
+  else{panels.flow.append(node);timeline.hidden=true;}
+ }
+ sideRail.addEventListener('change',()=>{const score=timeline.firstChild||panels.flow.querySelector('.pg-flow-score');if(score)mountScore(score);});
  nav.addEventListener('keydown',e=>{
   const index=views[mode].indexOf(e.target.dataset.pgView),count=views[mode].length;
   if(index<0)return;
-  const next={ArrowRight:(index+1)%count,ArrowLeft:(index-1+count)%count,Home:0,End:count-1}[e.key];
+  const next={ArrowDown:(index+1)%count,ArrowUp:(index-1+count)%count,ArrowRight:(index+1)%count,ArrowLeft:(index-1+count)%count,Home:0,End:count-1}[e.key];
   if(next===undefined)return;
   e.preventDefault();e.stopPropagation();
   const key=views[mode][next];choose(key);tabs[key].focus();
@@ -123,21 +137,23 @@ export function mountPerformanceDesk({shell,header,stage,status,consolePanel,pan
   const mix=Number.isFinite(engine.outputMix)?engine.outputMix:engine.config.mix;
   for(const [id,n] of Object.entries(channels)){
    const share=Math.round((id==='A'?1-mix:mix)*100);const name=engine.decks[id]?.name||engine.config.decks[id]?.name||'Scena '+id;
-   if(n.name.textContent!==name)n.name.textContent=name;
+   const caption=name.replace(/^Flow · /,'');if(n.name.textContent!==caption)n.name.textContent=caption;
    if(n.share.textContent!==share+'%'){n.share.textContent=share+'%';n.card.style.setProperty('--share',share+'%');}
    const state=engine.pending[id]?'Caricamento':!engine.decks[id]?'In attesa':engine.config.blackout||share===0?'Pronta':share===100?'In onda':'In mix';
    if(n.channelState.textContent!==state)n.channelState.textContent=state;
    n.card.classList.toggle('pg-on-air',!engine.config.blackout&&share>0);
    n.card.disabled=mode!=='manual';
   }
-  const c=engine.mixer.canvas;const dimensions=c.width+' × '+c.height,elapsed=mmss(engine.clock),bpm=Math.round(engine.liveBpm||engine.config.bpm)+' BPM'+(engine.musicBpm?' · PC':'');
+  const c=engine.mixer.canvas;const dimensions=c.width+' × '+c.height,elapsed=mmss(engine.clock),bpm=Math.round(engine.liveBpm||engine.config.bpm)+' BPM'+(engine.musicBpm?' · PC':engine.config.externalClock?' · EXT':' · INT');
+  const source=engine.musicBpm?'Audio del PC':engine.config.externalClock?'Tempo esterno':'Tempo interno del progetto';
+  if(transport.title!==source)transport.title=source;
   if(tempo.textContent!==bpm)tempo.textContent=bpm;
   const beat=Math.floor(engine.beats)%4;for(const [i,lamp]of beats.entries())lamp.classList.toggle('is-lit',i===beat);
   blackout.setAttribute('aria-pressed',String(engine.config.blackout));
   if(spec.textContent!==dimensions)spec.textContent=dimensions;if(clock.textContent!==elapsed)clock.textContent=elapsed;
  }
  function showGestures(labels){const line=labels.join('  ·  ');if(gestures.textContent!==line){gestures.textContent=line;gestures.hidden=!line;stage.title=line;}}
- return {sync,choose,channels,setMode,dock,live,showGestures,previewCanvas,view:()=>view};
+ return {sync,choose,channels,setMode,dock,live,mountScore,showGestures,previewCanvas,view:()=>view};
 }
 
 // Both monitors use the renderer's easing and transition length. Flow adds
@@ -151,11 +167,13 @@ export function createMixScore(manual=false){
  let last='',startDeck='A';
  function update(engine){
   const c=engine.config,f=c.flow,job=engine.job,live=engine.flow.status(),ramping=manual?!!job:live.phase==='transition';
-  const {hold,transition}=manual?{hold:0,transition:job?.seconds||c.duration*(c.unit==='beats'?60/c.bpm:1)}:flowTiming(f),total=hold+transition;
+  const {hold,transition:planned}=manual?{hold:0,transition:job?.seconds||c.duration*(c.unit==='beats'?60/c.bpm:1)}:flowTiming(f),transition=!manual&&job?job.seconds:planned,total=hold+transition;
   if(ramping&&job)startDeck=job.to>.5?'A':'B';
   else if(live.phase!=='transition')startDeck=engine.config.mix<.5?'A':'B';
   const curve=(ramping&&job?job.curve:manual?c.curve:flowTransition(f).curve)||'smooth';
   const start=ramping&&job?job.from:startDeck==='A'?0:1,end=ramping&&job?job.to:1-start;
+  const title=!manual&&job?c.flowMixStyle?.label:null;
+  if(heading.textContent!==(title||'Passaggio A / B'))heading.textContent=title||'Passaggio A / B';
   const mark=[hold,transition,start,end,curve].join('|');
   if(mark!==last){
    last=mark;const split=300*hold/total;

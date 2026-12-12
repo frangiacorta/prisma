@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import {LoopResolution} from '../still-preview.js?v=8c3a22f76314';
-import {PreviewQuality} from '../preview-quality.js?v=8c3a22f76314';
-import {FlowDirector} from '../playground-flow.js?v=8c3a22f76314';
-import {LiveBank,liveVariation} from '../flow-ready.js?v=8c3a22f76314';
-import {passageLens} from '../flow-camera.js?v=8c3a22f76314';
-import {musicClock} from '../pc-music.js?v=8c3a22f76314';
+import {LoopResolution} from '../still-preview.js?v=1f81210cfd04';
+import {PreviewQuality} from '../preview-quality.js?v=1f81210cfd04';
+import {FlowDirector} from '../playground-flow.js?v=1f81210cfd04';
+import {LiveBank,liveVariation} from '../flow-ready.js?v=1f81210cfd04';
+import {passageLens} from '../flow-camera.js?v=1f81210cfd04';
+import {musicClock} from '../pc-music.js?v=1f81210cfd04';
 
 assert.ok(passageLens({passage:'grains',topology:'sheet'}).limit<1);
 assert.ok(passageLens({passage:'grains',topology:'cloud'}).limit>1);

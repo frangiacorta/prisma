@@ -1,5 +1,5 @@
-import {flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=8c3a22f76314';
-import {mixSwatches as flowColorMix} from './material-color.js?v=8c3a22f76314';
+import {flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=1f81210cfd04';
+import {mixSwatches as flowColorMix} from './material-color.js?v=1f81210cfd04';
 export {flowColorMix};
 
 export const FLOW_MOODS=[['calm','Calmo'],['organic','Organico'],['electric','Elettrico'],['atmosphere','Atmosferico']];
@@ -32,6 +32,7 @@ export function normalizeFlow(raw={}){
   mood:FLOW_MOODS.some(([k])=>k===raw.mood)?raw.mood:'organic',
   colors:FLOW_COLORS.some(([k])=>k===raw.colors)?raw.colors:'auto',engines:'both',
   grainMix:Number.isFinite(raw.grainMix)?n(raw.grainMix,0,0,1):raw.engines==='solid'?0:raw.engines==='particles'?1:null,
+  mixLength:n(raw.mixLength,1,.25,2),mixForce:n(raw.mixForce,.65,0,1),
   speed:n(raw.speed,1,.25,3),intensity:n(raw.intensity,.55,0,1),variety:n(raw.variety,.65,0,1),
   seed:Math.floor(n(raw.seed,417,0,4294967295)),step:Math.floor(n(raw.step,0,0,1e9)),mixHistory:history,
   sourcePalette:colors(raw.sourcePalette),palette:colors(raw.palette)};
@@ -41,10 +42,10 @@ export function flowTiming(flow){
  const seed=sceneSeed(flow),v=flow.variety,holdBase={calm:16,organic:10.5,electric:6.8,atmosphere:12.5}[flow.mood];
  const arcs=[1.05,.82,1.22,.69,1.12],arc=arcs[(flow.step+flow.seed)%arcs.length];
  return {hold:holdBase*((1-v)+v*(arc*(.8+.41*flowRandom(seed,23))))/flow.speed,
-  transition:({calm:5.8,organic:3.9,electric:2.1,atmosphere:4.7}[flow.mood])*(.67+.78*flowRandom(seed,24))/flow.speed};
+  transition:({calm:5.8,organic:3.9,electric:2.1,atmosphere:4.7}[flow.mood])*(.67+.78*flowRandom(seed,24))*(flow.mixLength??1)/flow.speed};
 }
 export function flowTransition(f){
  const family=flowChoice(f).family,r=flowRandom(f.seed+f.step*113,78),styles=f.mood==='calm'?['fade','iris','zoom']:['fade','iris','swirl','zoom','luma','wipe','add'];
  const preferred=['ring','ribbon'].includes(family)?'swirl':['layers','shell','disc'].includes(family)?'iris':family==='polyhedron'?'wipe':null;
- return {transition:r<.6&&preferred?preferred:styles[Math.floor(flowRandom(f.seed+f.step*113,79)*styles.length)],direction:(Math.floor(f.step/4)+f.seed)%4,curve:f.mood==='calm'?'smooth':['smooth','in','out'][Math.floor(flowRandom(f.seed+f.step*113,80)*3)]};
+ return {transition:r<.6&&preferred?preferred:styles[Math.floor(flowRandom(f.seed+f.step*113,79)*styles.length)],direction:(Math.floor(f.step/4)+f.seed)%4,curve:'smooth'};
 }

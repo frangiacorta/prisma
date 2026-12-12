@@ -1,4 +1,4 @@
-import {icon} from './studio-icons.js?v=8c3a22f76314';
+import {icon} from './studio-icons.js?v=1f81210cfd04';
 // Index the sections that are actually editable in this scene and detail level.
 const normalized=text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('it');
 const sectionSelector='details[data-disclosure-key]';
@@ -28,9 +28,8 @@ function makeButton(label,className){
 }
 
 export function mountWorkspaceNavigation({workspace,tabs,head,controls,showTab,openPanel}){
- const desktop=matchMedia('(min-width:901px)'),wide=matchMedia('(min-width:1280px)');
+ const desktop=matchMedia('(min-width:901px)');
  const header=document.querySelector('.topbar'),headerActions=header.querySelector('.header-actions');
- const home=document.createComment('Navigazione delle schede');tabs.before(home);
  const panelName=head.querySelector('span');
  const back=makeButton('‹','desk-go-back'),trigger=makeButton('Sezioni','desk-section-index');
  back.setAttribute('aria-label','Torna alla vista precedente');back.title='Torna alla vista precedente';
@@ -191,23 +190,35 @@ export function mountWorkspaceNavigation({workspace,tabs,head,controls,showTab,o
  ratioObserver.observe(aspect,{childList:true});
  const studio=workspace.querySelector('.studio'),toolbar=studio.querySelector('.stage-toolbar'),actions=studio.querySelector('.random-bar');
  const foot=studio.querySelector('.stage-foot'),viewport=studio.querySelector('#viewport'),sceneTools=studio.querySelector('.canvas-tools');
+ const title=toolbar.querySelector('.art-title');
+ const project=document.createElement('div');project.className='project-desk';
+ project.setAttribute('role','group');project.setAttribute('aria-label','Progetto');
+ header.insertBefore(project,headerActions);
+ for(const [selector,name] of [['#reset','fresh'],['#gallery-open','open'],['#favorite','save'],['.workspace-action-menu:has(#randomize) summary','shuffle'],['.workspace-action-menu:has(#compare-open) summary','compare']]){
+  const command=actions.querySelector(selector);if(!command)continue;
+  if(!command.title)command.title=command.textContent;
+  command.insertAdjacentHTML('afterbegin',icon(name));
+ }
+ const full=toolbar.querySelector('#fullscreen');
+ if(full&&!full.querySelector('svg'))full.insertAdjacentHTML('afterbegin',icon('expand'));
  const sceneHome=document.createComment('Strumenti anteprima');sceneTools.before(sceneHome);
  sceneTools.setAttribute('role','group');sceneTools.setAttribute('aria-label','Strumenti della scena');
  const interactionSummary=sceneTools.querySelector('.scene-interactions > summary');
  interactionSummary.innerHTML=icon('fields')+'<span class="active-scene-tool">Interagisci</span>';
  function dockSceneTools(){
   const docked=desktop.matches&&document.fullscreenElement!==viewport;
-  if(docked&&sceneTools.parentElement!==foot)foot.prepend(sceneTools);
+  if(docked&&sceneTools.parentElement!==toolbar)toolbar.prepend(sceneTools);
   else if(!docked&&sceneTools.parentElement!==viewport)sceneHome.after(sceneTools);
   sceneTools.classList.toggle('scene-tools-docked',docked);
  }
  document.addEventListener('fullscreenchange',dockSceneTools);
  const actionsHome=document.createComment('Comandi del progetto');actions.before(actionsHome);
  function fitProjectToolbar(){
-  const inline=desktop.matches&&studio.clientWidth>=820;
-  if(inline&&actions.parentElement!==toolbar)toolbar.insertBefore(actions,options);
-  else if(!inline&&actions.parentElement===toolbar)actionsHome.after(actions);
-  toolbar.classList.toggle('desk-inline-actions',inline);
+  if(desktop.matches&&actions.parentElement!==project)project.append(title,actions);
+  else if(!desktop.matches&&actions.parentElement===project){toolbar.prepend(title);actionsHome.after(actions);}
+  project.hidden=!desktop.matches;
+  toolbar.classList.toggle('trim-tools',studio.clientWidth<745);
+  toolbar.classList.toggle('mini-tools',studio.clientWidth<560);
   foot.classList.toggle('compact-stage-tools',studio.clientWidth<760);
  }
  // mountDesk lays out the transport before the first observer delivery.
@@ -217,11 +228,8 @@ export function mountWorkspaceNavigation({workspace,tabs,head,controls,showTab,o
  function arrange(){
   dockSceneTools();
   interactionShortcuts();
-  const pageHeader=wide.matches;
-  if(pageHeader&&tabs.parentElement!==header)header.insertBefore(tabs,headerActions);
-  else if(!pageHeader&&tabs.parentElement!==workspace)home.after(tabs);
-  workspace.classList.toggle('desk-header-nav',pageHeader);
-  header.classList.toggle('desk-header-nav',pageHeader);
+  tabs.setAttribute('role','toolbar');
+  tabs.setAttribute('aria-orientation',desktop.matches?'vertical':'horizontal');
   if(desktop.matches){
    view.querySelector('.desk-view-aspect').append(ratio);view.querySelector('.desk-view-guide').append(guide);
   }else{
@@ -231,12 +239,13 @@ export function mountWorkspaceNavigation({workspace,tabs,head,controls,showTab,o
   }
   view.hidden=!desktop.matches;
  }
- arrange();wide.addEventListener('change',arrange);desktop.addEventListener('change',arrange);
+ arrange();desktop.addEventListener('change',()=>{arrange();fitProjectToolbar();});
  window.addEventListener('resize',()=>{if(picker.matches(':popover-open'))placePicker();});
  document.addEventListener('pointerdown',e=>{if(view.open&&!view.contains(e.target))view.open=false;});
  view.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();view.open=false;view.querySelector('summary').focus();}});
 
  const search=document.getElementById('control-search');
+ search.insertAdjacentHTML('beforebegin',icon('search'));
  const shortcut=document.createElement('kbd');shortcut.className='desk-search-key';shortcut.setAttribute('aria-hidden','true');
  shortcut.textContent=/Mac|iPhone|iPad/.test(navigator.platform)?'⌘ K':'Ctrl K';
  search.after(shortcut);
