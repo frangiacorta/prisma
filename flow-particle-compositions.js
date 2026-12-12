@@ -1,4 +1,4 @@
-import {newForcePath} from './particle-paths.js?v=f0a2c07ac687';
+import {newForcePath} from './particle-paths.js?v=1b0293013a77';
 
 // Each subject has a different way of occupying space. All distances, paths,
 // fields and material settings below remain ordinary, editable scene controls.

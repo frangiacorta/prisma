@@ -209,3 +209,29 @@ body.pg-open .desk-editor{visibility:hidden}
  .studio-desk .stage-toolbar h1{font-size:14px;white-space:normal;line-height:1.13}
  .studio-desk .stage-options .select-wrap select{width:auto;max-width:90px;padding-inline:3px}
 }
+
+/* The same small input strip stays visible on stage and in the editor. */
+.pc-music{display:inline-flex;align-items:center;flex:none;border:1px solid #474e57;border-radius:6px;overflow:hidden;height:32px;background:#1f2429}
+.pc-music>button,.pg-desk .pc-music>button{display:inline-flex;align-items:center;white-space:nowrap;gap:7px;min-height:0;height:100%;border:0;border-radius:0;padding:0 9px;background:transparent;color:#dae0e6;font:550 12px system-ui}
+.pc-music>button.pc-options,.pg-desk .pc-music>button.pc-options{padding:0 7px;border-left:1px solid #424852}
+.pc-music>button:hover,.pg-desk .pc-music>button:hover{background:#36404b}
+.pc-music>button.pc-listen[aria-pressed=true]{color:#ceefa7;background:#2e402b}
+.pc-meter{display:flex;width:13px;height:16px;align-items:flex-end;justify-content:space-between}
+.pc-meter i{width:3px;height:7px;background:currentColor;border-radius:1px}
+.pc-meter i:nth-child(2){height:14px}.pc-meter i:last-child{height:10px}
+.pc-music-panel{position:fixed;inset:auto;margin:0;padding:16px;width:min(344px,97vw);max-height:90vh;overflow:auto;background:#1b2026;border:1px solid #474f5a;color:#ecf0f3;border-radius:9px;box-shadow:0 14px 55px #0009;font:13px/1.45 system-ui;text-align:left;white-space:normal}
+.pc-music-panel header,.pc-music-panel label,.pc-level{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pc-music-panel header{font-size:16px}.pc-music-panel header button{border:0;background:transparent;color:#dfe3e9;font-size:19px}
+.pc-music-panel p{margin:8px 0 12px;color:#c2cedb;white-space:normal}
+.pc-level{color:#c4d2e0;font-size:11px;font-variant-numeric:tabular-nums;margin:12px 0 16px}
+.pc-level span{width:23%;background:linear-gradient(to right,#b5e08f var(--energy,0%),#3a424e var(--energy,0%)) 0 100%/100% 3px no-repeat;padding-bottom:5px}
+.pc-level b{color:#cdf0a6}
+.pc-music-panel label{margin:7px 0;min-height:24px;color:#e0e5e9;font-size:12px}
+.pc-music-panel label span{flex:1}
+.pc-music-panel input[type=range]{width:115px;min-width:0;margin:0;accent-color:#c9ee9a;appearance:auto}
+.pc-music-panel input[type=checkbox]{accent-color:#c9ee9a;margin:0}
+.pc-music-panel output{min-width:49px;text-align:right;font:12px Consolas,monospace}
+.pc-music-panel output:empty{display:none}
+.pc-music-panel small{display:block;color:#aab8c6;line-height:1.55;font-size:12px;margin:12px 0;white-space:normal}
+.pc-music-panel button.pc-go{background:#c9ee9a;color:#142015;width:100%;border:0;border-radius:5px;font:600 13px system-ui;padding:9px}
+@media(max-width:1210px){.stage-options #wallpaper-guide{display:none}.pg-desk .pg-header{gap:7px}.pg-desk .pg-header>strong{display:none}}

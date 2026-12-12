@@ -1,5 +1,5 @@
-import {clamp,ease} from './playground-model.js?v=f0a2c07ac687';
-import {flowTiming,flowTransition} from './flow-model.js?v=f0a2c07ac687';
+import {clamp,ease} from './playground-model.js?v=1b0293013a77';
+import {flowTiming,flowTransition} from './flow-model.js?v=1b0293013a77';
 
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const makeButton=(cls,text,click)=>{const b=make('button',cls,text);b.type='button';b.onclick=click;return b;};
@@ -130,7 +130,7 @@ export function mountPerformanceDesk({shell,header,stage,status,consolePanel,pan
    n.card.classList.toggle('pg-on-air',!engine.config.blackout&&share>0);
    n.card.disabled=mode!=='manual';
   }
-  const c=engine.mixer.canvas;const dimensions=c.width+' × '+c.height,elapsed=mmss(engine.clock),bpm=Math.round(engine.config.bpm)+' BPM';
+  const c=engine.mixer.canvas;const dimensions=c.width+' × '+c.height,elapsed=mmss(engine.clock),bpm=Math.round(engine.liveBpm||engine.config.bpm)+' BPM'+(engine.musicBpm?' · PC':'');
   if(tempo.textContent!==bpm)tempo.textContent=bpm;
   const beat=Math.floor(engine.beats)%4;for(const [i,lamp]of beats.entries())lamp.classList.toggle('is-lit',i===beat);
   blackout.setAttribute('aria-pressed',String(engine.config.blackout));

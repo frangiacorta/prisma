@@ -1,12 +1,13 @@
-import {parameterRow,fieldRaw,syncField} from './parameter-fields.js?v=f0a2c07ac687';
-import {parameterUnits} from './parameter-units.js?v=f0a2c07ac687';
-import {icon} from './studio-icons.js?v=f0a2c07ac687';
-import {SignalRecorder,sampleAudioClip,emptySignals} from './audio-recording.js?v=f0a2c07ac687';
-import {RhythmClock,TapTempo} from './audio-rhythm.js?v=f0a2c07ac687';
-import {OrbAudioInput,silentBands} from './vendor/orb/orb-audio.js?v=f0a2c07ac687';
-import {AUDIO_BANDS,AUDIO_META,normalizeAudio,audioPreset,audioTargets,audioTargetGroups,audioMappingHint,audioPreviewState} from './audio-model.js?v=f0a2c07ac687';
-import {META} from './model.js?v=f0a2c07ac687';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=f0a2c07ac687';
+import {stopMusic,musicActive,musicSettings,subscribeMusic} from './pc-music.js?v=1b0293013a77';
+import {parameterRow,fieldRaw,syncField} from './parameter-fields.js?v=1b0293013a77';
+import {parameterUnits} from './parameter-units.js?v=1b0293013a77';
+import {icon} from './studio-icons.js?v=1b0293013a77';
+import {SignalRecorder,sampleAudioClip,emptySignals} from './audio-recording.js?v=1b0293013a77';
+import {RhythmClock,TapTempo} from './audio-rhythm.js?v=1b0293013a77';
+import {OrbAudioInput,silentBands} from './vendor/orb/orb-audio.js?v=1b0293013a77';
+import {AUDIO_BANDS,AUDIO_META,normalizeAudio,audioPreset,audioTargets,audioTargetGroups,audioMappingHint,audioPreviewState} from './audio-model.js?v=1b0293013a77';
+import {META} from './model.js?v=1b0293013a77';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=1b0293013a77';
 const targetName=key=>CONTROL_NAMES[key]||META[key][0];
 const targetUnits=new Map();
 function audioTargetUnits(key){if(!targetUnits.has(key))targetUnits.set(key,parameterUnits(key,META[key]));return targetUnits.get(key);}
@@ -46,17 +47,20 @@ export function mountAudioReactive({getState,remember,mark,renderControls,showTa
     select.value=deviceId;if(select.selectedIndex<0){deviceId='';select.value='';}
   }
   function syncUi() {
-    const statusNode=document.getElementById('audio-status');if(statusNode)statusNode.textContent=calibration?'Resta in silenzio · misuro il rumore per 2 secondi…':status();
+    const pc=musicActive(),pcNote=controls.querySelector('#audio-pc-note');
+    if(pcNote)pcNote.textContent=pc?(musicSettings.custom?'Audio PC · assegnazioni di questa scena attive.':'Audio PC · risposta automatica. Per usare i collegamenti della scena scegli Audio PC → Usa le assegnazioni di Audio.'):'Per Spotify scegli Audio PC nella barra sopra la scena.';
+
+    const statusNode=document.getElementById('audio-status');if(statusNode)statusNode.textContent=pc?'Audio PC · in ascolto':calibration?'Resta in silenzio · misuro il rumore per 2 secondi…':status();
     const name=document.getElementById('audio-filename');if(name)name.textContent=fileName;
     for(const [band,value]of Object.entries(bands)){
       const meter=document.querySelector(`[data-audio-meter="${band}"]`),out=document.querySelector(`[data-audio-level="${band}"]`);
       if(meter)meter.value=value;if(out)out.textContent=Math.round(value*100)+'%';
     }
-    const start=controls.querySelector('[data-audio-action="start"]');if(start)start.disabled=pending;
-    const stopButton=controls.querySelector('[data-audio-action="stop"]');if(stopButton)stopButton.disabled=mode==='off'&&!pending&&!hasAudio();
+    const start=controls.querySelector('[data-audio-action="start"]');if(start)start.disabled=pending||pc;
+    const stopButton=controls.querySelector('[data-audio-action="stop"]');if(stopButton)stopButton.disabled=!pc&&mode==='off'&&!pending&&!hasAudio();
     const noise=controls.querySelector('[data-audio-action="noise"]');if(noise)noise.disabled=mode!=='microphone'||pending||!!calibration;
-    const freeze=controls.querySelector('[data-audio-action="freeze"]');if(freeze)freeze.disabled=!hasSignal();
-    const tool=document.getElementById('audio-tool');tool?.classList.toggle('listening',mode!=='off'||rhythm.running||!!replay);
+    const freeze=controls.querySelector('[data-audio-action="freeze"]');if(freeze)freeze.disabled=pc||!hasSignal();
+    const tool=document.getElementById('audio-tool');tool?.classList.toggle('listening',pc||mode!=='off'||rhythm.running||!!replay);
     const rhythmStatus=document.getElementById('audio-rhythm-status');if(rhythmStatus)rhythmStatus.textContent=rhythm.running?'Ritmo in corso · '+settings().bpm+' BPM':rhythm.value>0?'Ritmo fermato · ritorno alla base':'Ritmo spento · avvio manuale';
     const playRhythm=controls.querySelector('[data-audio-action="rhythm-start"]');if(playRhythm)playRhythm.disabled=rhythm.running;
     const stopRhythm=controls.querySelector('[data-audio-action="rhythm-stop"]');if(stopRhythm)stopRhythm.disabled=!rhythm.running&&rhythm.value===0;
@@ -64,7 +68,7 @@ export function mountAudioReactive({getState,remember,mark,renderControls,showTa
     if(clip!==displayedClip){displayedClip=clip;clipNotice='';}
     if(clipStatus)clipStatus.textContent=recorder?'Registro la reazione · '+Math.min(recorder.duration,recorder.time).toFixed(1)+' / '+recorder.duration+' s':replay?'Replay · '+(settings().clipLoop?replay.position%replay.clip.duration:replay.position).toFixed(1)+' / '+replay.clip.duration+' s':clipNotice||(clip?'Registrazione pronta · '+clip.duration+' s':'Nessuna registrazione');
     const progress=document.getElementById('audio-clip-progress');if(progress){progress.max=recorder?.duration||clip?.duration||1;progress.value=recorder?Math.min(recorder.duration,recorder.time):replay?(settings().clipLoop?replay.position%replay.clip.duration:replay.position):0;}
-    for(const [action,disabled] of Object.entries({'record':!!recorder||!!replay,'record-cancel':!recorder,'clip-play':!clip||!!recorder,'clip-stop':!replay&&!Object.values(replayTail).some(v=>v>0),'clip-delete':!clip||!!recorder})){
+    for(const [action,disabled] of Object.entries({'record':pc||!!recorder||!!replay,'record-cancel':!recorder,'clip-play':!clip||!!recorder,'clip-stop':!replay&&!Object.values(replayTail).some(v=>v>0),'clip-delete':!clip||!!recorder})){
       const el=controls.querySelector('[data-audio-action="'+action+'"]');if(el)el.disabled=disabled;
     }
     const view=audioPreviewState(getState(),bands);
@@ -83,6 +87,7 @@ export function mountAudioReactive({getState,remember,mark,renderControls,showTa
   }
 
   async function start(file) {
+    stopMusic();
     stopReplay(false);stop();notice='';pending=true;const token=++request;syncUi();
     try {
       const ok=file?await input.file(file,document.getElementById('audio-player')||parking):await input.microphone(()=>{mode='off';notice='Microfono scollegato · ritorno alla base';calibration=null;syncUi();},deviceId);
@@ -115,7 +120,7 @@ export function mountAudioReactive({getState,remember,mark,renderControls,showTa
   },true);
   function panel() {
     const c=settings();
-    return `<details id="audio-input-controls" class="control-details primary-section"><summary>Ascolto</summary>
+    return `<details id="audio-input-controls" class="control-details primary-section"><summary>Ascolto</summary><p id="audio-pc-note" class="help"></p>
       <label class="field">Sorgente<select data-audio data-audio-setting="source">${options({microphone:'Microfono · voce e ambiente',file:'File musicale sul dispositivo'},c.source)}</select></label>
       ${c.source==='microphone'?'<label class="field">Microfono<select data-audio id="audio-device" aria-label="Microfono"><option value="">Microfono predefinito</option></select></label>':''}
       <div class="force-actions"><button type="button" class="primary" data-audio-action="start">${c.source==='file'?'Scegli e riproduci file':'Avvia ascolto'}</button><button type="button" class="outline" data-audio-action="stop">Ferma ascolto</button></div>
@@ -200,6 +205,7 @@ export function mountAudioReactive({getState,remember,mark,renderControls,showTa
     }
     if(action==='record-cancel'){cancelRecording();clipNotice='Registrazione annullata · la precedente è conservata';syncUi();}
     if(action==='clip-play'){
+      stopMusic();
       const clip=getState().audioClip;if(!clip||recorder)return;
       stopReplay(false);rhythm.stop(false);stop(false);clipNotice='';
       replay={clip,start:performance.now(),position:0};if(settings().animate)setPlaying?.(true);invalidate();syncUi();
@@ -207,6 +213,7 @@ export function mountAudioReactive({getState,remember,mark,renderControls,showTa
     if(action==='clip-stop'){stopReplay();clipNotice='Replay fermato · ritorno alla base';syncUi();}
     if(action==='clip-delete'){if(recorder)return;remember();stopReplay(false);getState().audioClip=null;clipNotice='Registrazione eliminata · puoi annullare';mark();renderControls();}
     if(action==='rhythm-start'){
+      stopMusic();
       stopReplay(false);
       const c=settings();
       if(!c.mappings.some(r=>r.band==='beat'&&r.enabled)){
@@ -226,16 +233,27 @@ export function mountAudioReactive({getState,remember,mark,renderControls,showTa
       invalidate();syncUi();
     }
     if(action==='start'){if(settings().source==='file')document.getElementById('audio-file').click();else void start();}
-    if(action==='stop')stop();
+    if(action==='stop'){stopMusic();stop();}
     if(action==='add'){const c=settings();if(c.mappings.length>=24)return;remember();c.mappings.push({band:'all',target:'scale',amount:.35,reverse:false,enabled:true});saveSettings(c);renderControls();const rows=controls.querySelectorAll('.audio-mapping');rows[rows.length-1].open=true;rows[rows.length-1].scrollIntoView({block:'nearest'});}
     if(action==='noise'&&mode==='microphone'){calibration={start:performance.now(),samples:[]};syncUi();}
     if(action==='freeze'){
+      if(musicActive()){toast('Ferma Audio PC prima di congelare una risposta registrata.');return;}
       const base=getState(),view=audioPreviewState(base,bands);if(view===base){toast('Nessuna influenza audio da congelare in questo momento.');return;}
       remember();for(const key of audioTargets())if(view[key]!==base[key])base[key]=view[key];cancelRecording();stopReplay(false);rhythm.stop(false);stop(false);mark();renderControls();toast('Risposta congelata · inclusa nel preset e negli export.');
     }
   });
   const tool=document.getElementById('audio-tool')||document.createElement('button');tool.id='audio-tool';tool.className='tool';tool.innerHTML=icon('audio')+'<span class="tool-label">Audio</span>';tool.title='Voce e musica';tool.setAttribute('aria-label','Audio · voce e musica');if(!tool.isConnected)document.querySelector('.canvas-tools .tool-separator').before(tool);
   tool.onclick=()=>{showTab('audio');const section=document.getElementById('audio-input-controls');section.open=true;section.scrollIntoView({block:'nearest'});};
+  subscribeMusic({refresh(){if(controls.querySelector('#audio-status'))syncUi();},meter(signal,now){
+    if(now-lastUi<70||!controls.querySelector('#audio-status'))return;
+    lastUi=now;
+    for(const key of Object.keys(AUDIO_BANDS)){
+      const meter=controls.querySelector('[data-audio-meter="'+key+'"]'),out=controls.querySelector('[data-audio-level="'+key+'"]');
+      if(meter)meter.value=signal[key]||0;
+      if(out)out.textContent=Math.round(100*(signal[key]||0))+'%';
+    }
+  }});
+  addEventListener('prisma-music-start',()=>{cancelRecording();stopReplay(false);rhythm.stop(false);stop(false);});
   addEventListener('pagehide',()=>{cancelRecording();stopReplay(false);rhythm.stop(false);stop(false);});
   return {
     panel,beforeRender,afterRender,stop,get active(){return !!recorder||!!replay||rhythm.running||mode==='microphone'||(mode==='file'&&input.player&&!input.player.paused&&!input.player.ended)||pending||hasSignal();},preview:state=>hasSignal()?audioPreviewState(state,bands):state,

@@ -1,0 +1,77 @@
+// Runs in the audio thread. No samples leave the analyser.
+export class PulseMeter {
+ constructor(rate){
+  this.rate=rate; this.t=0; this.n=0; this.next=0;
+  this.k1=1-Math.exp(-2*Math.PI*165/rate);this.k2=1-Math.exp(-2*Math.PI*2450/rate);
+  this.l=[0,0];this.m=[0,0];this.sum=[0,0,0,0];
+  this.level=[0,0,0,0];this.env=[0,0,0,0];this.ref=[.004,.004,.004,.004];this.prev=[0,0,0,0];
+  this.last=-2;this.times=[];this.bpm=0;this.confidence=0;this.anchor=0;this.floor=.025;
+ }
+ block(input){
+  const count=Math.min(2,input.length);
+  if(!count)return;
+  const length=input[0].length;
+  for(let c=0;c<count;c++){
+   const data=input[c];let l=this.l[c],m=this.m[c];
+   for(let i=0;i<length;i++){
+    const v=data[i];l+=(v-l)*this.k1;m+=(v-m)*this.k2;
+    this.sum[0]+=v*v;this.sum[1]+=l*l;this.sum[2]+=(m-l)*(m-l);this.sum[3]+=(v-m)*(v-m);
+   }
+   this.l[c]=l;this.m[c]=m;
+  }
+  this.n+=length*count;this.t+=length/this.rate;
+  if(this.t<this.next)return;
+  this.next=this.t+.004;
+  const elapsed=this.n/count/this.rate;
+  let flux=0;
+  for(let j=0;j<4;j++){
+   const v=Math.sqrt(this.sum[j]/this.n);this.sum[j]=0;
+   const peak=this.ref[j]=Math.max(.003,v,this.ref[j]*Math.exp(-elapsed/2));
+   const env=this.env[j]=Math.max(v,this.env[j]*Math.exp(-elapsed/.035));
+   const dep=Math.max(0,env-this.prev[j])/peak;
+   flux+=dep*[.3,.32,.18,.2][j];
+   this.prev[j]=env;
+   this.level[j]=Math.min(1,Math.max(0,env-.00035)/peak);
+  }
+  this.n=0;
+  const hit=flux>Math.max(.095,this.floor*3.1)&&this.t-this.last>.155&&this.env[0]>.0008;
+  this.floor+=(flux-this.floor)*.045;
+  if(hit){
+   this.last=this.t;this.times.push(this.t);
+   if(this.times.length>22)this.times.shift();
+   if(this.times.length>=4)this.tempo();
+  }
+  if(this.t-this.last>1.8){this.bpm=this.confidence=0;this.times.length=0;}
+  return {levels:this.level,t:this.t,last:this.last,bpm:this.bpm,anchor:this.anchor,confidence:this.confidence,hit};
+ }
+ tempo(){
+  // Compare recent onset pairs on several grids. Prefer adjacent beats,
+  // but allow syncopation and missing kicks. Require a consistent phase.
+  const a=this.times;let best=0,bpm=0;
+  for(let b=70;b<=185;b++){
+   let score=0;
+   for(let i=a.length-1;i>0;i--)for(let j=i-1;j>=0&&i-j<5;j--){
+    const d=(a[i]-a[j])*b/60,periods=Math.round(d);
+    const err=Math.abs(d-periods);
+    if(periods&&err<.085)score+=(1-err/.085)*(periods===1?1:.45)*Math.exp((a[i]-this.t)*.32);
+   }
+   const weighted=score*(Math.abs(b-this.bpm)<3?1.07:1);
+   if(weighted>best){best=weighted;bpm=b;}
+  }
+  if(!bpm||best<1.6){this.confidence=0;return;}
+  const phase=(this.t-this.anchor)*bpm/60;
+  if(!this.bpm||Math.abs(this.bpm-bpm)>3)this.anchor=this.t;
+  else if(Math.abs(phase-Math.round(phase))<.14)this.anchor+=(phase-Math.round(phase))*60/bpm*.3;
+  this.bpm=bpm;this.confidence=Math.min(1,best/3.2);
+ }
+}
+if(typeof AudioWorkletProcessor!=='undefined'){
+ registerProcessor('prisma-pulse',class extends AudioWorkletProcessor{
+  constructor(){super();this.meter=new PulseMeter(sampleRate);}
+  process(inputs){
+   const packet=this.meter.block(inputs[0]);
+   if(packet)this.port.postMessage(packet);
+   return true; // Output remains silent. Never route captured audio back to speakers.
+  }
+ });
+}
