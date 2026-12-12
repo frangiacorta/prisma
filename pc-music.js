@@ -1,12 +1,12 @@
-import {rhythms,rhythmFrame} from './music-audition.js?v=33daee79588d';
-import {FlowMusic} from './flow-music.js?v=33daee79588d';
-import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=33daee79588d';
+import {rhythms,rhythmFrame} from './music-audition.js?v=e9e720e25454';
+import {FlowMusic} from './flow-music.js?v=e9e720e25454';
+import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=e9e720e25454';
 // A single live source for Studio, both decks and Flow. Capture is always opt-in.
-import {PulseMeter} from './music-meter.js?v=33daee79588d';
-import {audioPreviewState} from './audio-model.js?v=33daee79588d';
+import {PulseMeter} from './music-meter.js?v=e9e720e25454';
+import {audioPreviewState} from './audio-model.js?v=e9e720e25454';
 const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x));
 let capture=null,opening=null,epoch=0,offline='idle',message='',source='',packet,stamp=0,queue=[],frame,previous=null;
-export const musicSettings={strength:75,zoom:65,light:55,motion:60,release:160,delay:0,tempo:true,sceneScore:true,custom:false,links:[],quick:true,followSections:false};
+export const musicSettings={strength:75,evolution:100,zoom:65,light:55,motion:60,release:160,delay:0,tempo:true,sceneScore:true,custom:false,links:[],quick:true,followSections:false};
 export const musicInputs=sources;
 export const musicRoutes={
  body:['Espansione','kick',48],torsion:['Torsione','mid',38],ridges:['Ondulazioni','snare',42],
@@ -21,7 +21,7 @@ const defaults={...settings};
 export function normalizeMusic(saved){
  const settings={...defaults,links:cleanLinks(saved?.links)};
  if(!saved||typeof saved!=='object')return settings;
- for(const [k,max] of Object.entries({strength:150,zoom:100,light:100,motion:100,delay:250,release:450})){
+ for(const [k,max] of Object.entries({strength:150,evolution:150,zoom:100,light:100,motion:100,delay:250,release:450})){
   if(Number.isFinite(saved[k]))settings[k]=clamp(saved[k],k==='release'?40:0,max);
  }
  for(const id of Object.keys(musicRoutes)){
@@ -239,7 +239,7 @@ export async function changeMusicSource(){
    c.input=c.ctx.createMediaStreamSource(new MediaStream([track]));
    if(c.ctx.audioWorklet){
     try{
-     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=33daee79588d',import.meta.url));
+     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=e9e720e25454',import.meta.url));
      if(opening!==c){dispose(c);return;}
      c.node=new AudioWorkletNode(c.ctx,'prisma-pulse',{outputChannelCount:[1]});
      c.node.port.onmessage=e=>{
@@ -372,7 +372,10 @@ export function musicClock(clock,p,beats,dt,external){
 }
 export function musicScene(state,p,editor=false,deck){
  if(!p?.active)return state;
- return applyLinks(quickScene(state,p,editor),p.links,deck);
+ const morph=p.evolution;
+ if(!morph||deck&&morph.deck!==deck)return applyLinks(quickScene(state,p,editor),p.links,deck);
+ const next=applyLinks(quickScene(state,p,editor),morph.links.concat(p.links||[]),deck);
+ return morph.shell?{...next,_musicShell:morph.shell}:next;
 }
 function quickScene(state,p,editor){
  if(!p?.active)return state;

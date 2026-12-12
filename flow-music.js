@@ -1,8 +1,9 @@
-import {flowRandom} from './flow-model.js?v=33daee79588d';
-import {sources,stepLinks} from './music-matrix.js?v=33daee79588d';
-import {routeTarget} from './parameter-routing.js?v=33daee79588d';
-import {cloudBody,grainMix} from './body-layers.js?v=33daee79588d';
-import {mediumSource} from './particle-medium.js?v=33daee79588d';
+import {evolutionPlan,evolve} from './music-evolution.js?v=e9e720e25454';
+import {flowRandom} from './flow-model.js?v=e9e720e25454';
+import {sources,stepLinks} from './music-matrix.js?v=e9e720e25454';
+import {routeTarget} from './parameter-routing.js?v=e9e720e25454';
+import {cloudBody,grainMix} from './body-layers.js?v=e9e720e25454';
+import {mediumSource} from './particle-medium.js?v=e9e720e25454';
 
 const clamp=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
 const timing={
@@ -451,16 +452,17 @@ export class FlowMusic{
   let state=this.decks.get(d);
   // The first deck may have been prepared before there was any signal.
   // After listening, replace silent bands without changing its destinations.
-  const tune=state&&!state.profile&&this.elapsed>=1.5;
   if(state&&state.links!==settings.links){
    // A manual amount drag changes the link objects on every input event.
    // Only recompute the score if a destination enters or leaves this deck.
    const occupied=reserved(d.state,id,settings);
    if(occupied.size===state.occupied.size&&[...occupied].every(k=>state.occupied.has(k)))state.links=settings.links;
   }
-  if(!state||tune||state.scene!==d.state||state.id!==id||state.links!==settings.links||state.mood!==flow.mood||
+  const changed=!state||state.scene!==d.state||state.id!==id||state.links!==settings.links||state.mood!==flow.mood||
      state.colors!==flow.colors||state.cameraMode!==flow.cameraMode||state.locks!==d.state.controlLocks||
-     state.routes!==d.state.parameterRoutes||state.recipe!==recipe){
+     state.routes!==d.state.parameterRoutes||state.recipe!==recipe;
+  const tune=!changed&&!state.profile&&this.elapsed>=1.5;
+  if(changed||tune){
    const profile=state?.profile||(this.elapsed>.75?{...this.history}:undefined);
    const rows=scoreFlowMusic(d.state,flow,id,settings,recipe,profile);
    if(tune){
@@ -472,6 +474,7 @@ export class FlowMusic{
    const occupied=reserved(d.state,id,settings);
    state={rows,scene:d.state,links:settings.links,id,mood:flow.mood,colors:flow.colors,cameraMode:flow.cameraMode,
     locks:d.state.controlLocks,routes:d.state.parameterRoutes,recipe,values:tune?state.values:[],beatMs:0,profile,occupied,
+    evolution:tune?state.evolution:evolutionPlan(d.state,recipe,occupied,flow.seed),
     motif:flowRandom(d.state.seed??flow.seed,719),gains:tune?state.gains:{}};
    this.decks.set(d,state);
   }
@@ -503,9 +506,10 @@ export class FlowMusic{
   const values=state.values=stepLinks(state.rows,input,dt*1000,state.values,gain);
   const act=recipe?.act??d.score?.recipe?.act;
   articulate(state,values,this,p,dt,soft,electric,act);
-  const active=p.active||values.some(v=>Math.abs(v.depth)>.00001);
+  const evolution=evolve(state.evolution,p,dt,this.dynamics,flow,settings,act,id);
+  const active=p.active||!!evolution||values.some(v=>Math.abs(v.depth)>.00001);
   const drive=active?this.dynamics.drive*(.65+.55*level(act?.energy??.61)):0;
-  return {...p,routes:{},motion:0,active,links:values.concat(p.links||[]),
+  return {...p,routes:{},motion:0,active,evolution,links:values.concat(p.links||[]),
    rate:1+.83*Math.tanh(drive*gain*(electric?1.04:soft?.19:.61))};
  }
 }

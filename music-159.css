@@ -27,3 +27,10 @@
 .pc-music-panel .pc-try button{font-size:12px;padding:6px 9px;border-radius:3px;white-space:nowrap;cursor:pointer}
 .pc-music-panel .pc-try button[aria-pressed=true]{color:#111819;background:#74e0cf}
 .pc-music-panel .pc-try[hidden]{display:none}
+#playground .pg-header .pc-music-panel header button.pc-go{background:#74e0cf;color:#101916}
+#playground .pg-header .pc-music-panel header button.pc-go:hover{background:#a5ecdf}
+.pc-music-panel .pc-params>label input[type=range]{width:49%;accent-color:#74e0cf}
+.pc-music-panel .pc-params>label:has([data-pc=evolution]:focus){outline:1px solid #74e0cf;outline-offset:2px}
+.pc-music-panel .pc-params>.pc-flow-note{margin:0 0 8px;line-height:1.45}
+#playground .pg-flow-audio-line button.pg-flow-evolution{margin:0;padding:4px 0;border:none;background:none;font-size:12px;font-variant-numeric:tabular-nums;color:#74e0cf;cursor:pointer}
+#playground .pg-flow-audio-line button.pg-flow-evolution:hover{text-decoration:underline;text-underline-offset:3px}

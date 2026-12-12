@@ -1,27 +1,27 @@
-import {gpuDeadline} from './render-guard.js?v=33daee79588d';
-import {PHOTO_GAMMA_GLSL} from './material-color.js?v=33daee79588d';
-import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=33daee79588d';
-import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=33daee79588d';
-import {ImplicitRayStatus} from './implicit-ray-status.js?v=33daee79588d';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=33daee79588d';
-import {WARP_TRACK_KEYS} from './warp-map.js?v=33daee79588d';
-import {focusSlope} from './finishing.js?v=33daee79588d';
-import {pouchWeight} from './weave-pouch.js?v=33daee79588d';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=33daee79588d';
-import {INDEPENDENT_FAN_HIT_MAIN,INDEPENDENT_FAN_ACCUMULATE_MAIN,independentFanGeometry,independentFanMaterialPoint} from './implicit-fan-geometry.js?v=33daee79588d';
-import {GROWTH_GLSL,GROWTH_GEOMETRY_KEYS,growthGeometryEnabled,growthFieldAt,growthNormalOffset,prepareGrowth,prepareGrowthAsync,bindGrowth,disposeGrowth} from './growth-material.js?v=33daee79588d';
-import {IMPLICIT_SURFACE_UNIFORMS,IMPLICIT_SURFACE_MAIN,IMPLICIT_ACCUMULATE_MAIN} from './implicit-surface-pass.js?v=33daee79588d';
-import {ImplicitHitPass,IMPLICIT_HIT_MAIN,FRACTAL_HIT_MAIN} from './implicit-hit-pass.js?v=33daee79588d';
-import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=33daee79588d';
-import {hasSolidForces,solidForceSlope,solidForceMap,withSolidForces,uploadSolidForces} from './solid-forces.js?v=33daee79588d';
-import {flowWarpInversePoint} from './flow-warp.js?v=33daee79588d';
-import {baseFormField,baseFormUniforms,BASE_FORM_GLSL,FIGURE_SCALE,LAST_BASE_FORM,baseProgramKey,ROUND_BASE_FIELDS} from './base-forms.js?v=33daee79588d';
-import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META,STRUCTURE_GLSL,hasStructure,structureMayChange,structureBounds,structureUniforms,structureWarp,structureField,loopBlend} from './structure-model.js?v=33daee79588d';
-import {CELLULAR_FIELD_KEYS,CELLULAR_GLSL,CELLULAR_META,CELLULAR_PHASES,cellularBounds,cellularField,cellularMayChange,uploadCellular} from './cellular-form.js?v=33daee79588d';
-import {FRACTAL_GLSL,FRACTAL_KEYS,FRACTAL_META,fractalBounds,fractalField,uploadFractal} from './fractal-form.js?v=33daee79588d';
-import {META} from './model.js?v=33daee79588d';
-import {hasMotionPoints,isBotanicalAzimuth,isMotionAngle,LIGHT_PULSE_RANGE,motionPointOffset,motionPointValue,pointTurns} from './motion-keyframes.js?v=33daee79588d';
-import {loopStatus,motionPeriod,trackCycles} from './animation-clock.js?v=33daee79588d';
+import {gpuDeadline} from './render-guard.js?v=e9e720e25454';
+import {PHOTO_GAMMA_GLSL} from './material-color.js?v=e9e720e25454';
+import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=e9e720e25454';
+import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=e9e720e25454';
+import {ImplicitRayStatus} from './implicit-ray-status.js?v=e9e720e25454';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=e9e720e25454';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=e9e720e25454';
+import {focusSlope} from './finishing.js?v=e9e720e25454';
+import {pouchWeight} from './weave-pouch.js?v=e9e720e25454';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=e9e720e25454';
+import {INDEPENDENT_FAN_HIT_MAIN,INDEPENDENT_FAN_ACCUMULATE_MAIN,independentFanGeometry,independentFanMaterialPoint} from './implicit-fan-geometry.js?v=e9e720e25454';
+import {GROWTH_GLSL,GROWTH_GEOMETRY_KEYS,growthGeometryEnabled,growthFieldAt,growthNormalOffset,prepareGrowth,prepareGrowthAsync,bindGrowth,disposeGrowth} from './growth-material.js?v=e9e720e25454';
+import {IMPLICIT_SURFACE_UNIFORMS,IMPLICIT_SURFACE_MAIN,IMPLICIT_ACCUMULATE_MAIN} from './implicit-surface-pass.js?v=e9e720e25454';
+import {ImplicitHitPass,IMPLICIT_HIT_MAIN,FRACTAL_HIT_MAIN} from './implicit-hit-pass.js?v=e9e720e25454';
+import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=e9e720e25454';
+import {hasSolidForces,solidForceSlope,solidForceMap,withSolidForces,uploadSolidForces} from './solid-forces.js?v=e9e720e25454';
+import {flowWarpInversePoint} from './flow-warp.js?v=e9e720e25454';
+import {baseFormField,baseFormUniforms,BASE_FORM_GLSL,FIGURE_SCALE,LAST_BASE_FORM,baseProgramKey,ROUND_BASE_FIELDS} from './base-forms.js?v=e9e720e25454';
+import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META,STRUCTURE_GLSL,hasStructure,structureMayChange,structureBounds,structureUniforms,structureWarp,structureField,loopBlend} from './structure-model.js?v=e9e720e25454';
+import {CELLULAR_FIELD_KEYS,CELLULAR_GLSL,CELLULAR_META,CELLULAR_PHASES,cellularBounds,cellularField,cellularMayChange,uploadCellular} from './cellular-form.js?v=e9e720e25454';
+import {FRACTAL_GLSL,FRACTAL_KEYS,FRACTAL_META,fractalBounds,fractalField,uploadFractal} from './fractal-form.js?v=e9e720e25454';
+import {META} from './model.js?v=e9e720e25454';
+import {hasMotionPoints,isBotanicalAzimuth,isMotionAngle,LIGHT_PULSE_RANGE,motionPointOffset,motionPointValue,pointTurns} from './motion-keyframes.js?v=e9e720e25454';
+import {loopStatus,motionPeriod,trackCycles} from './animation-clock.js?v=e9e720e25454';
 // This module is intentionally self-contained: exported HTML wallpapers run offline.
 // Shared procedural coating; reuses Prisma's spectral thin-film reflection below.
 // Periodic 3D domain warp changes optical thickness, never screen-space pigment.
@@ -1627,11 +1627,54 @@ function specializeAnalytic(source,name,fast){
  let end=open+1,depth=1;while(depth){depth+=(source[end]==='{')-(source[end]==='}');end++;}
  return source.slice(0,open+1)+'\n#if ANALYTIC_SHAPE\n'+fast+'\n#else\n'+source.slice(open+1,end-1)+'\n#endif\n'+source.slice(end-1);
 }
-MODERN_FRAG=specializeAnalytic(MODERN_FRAG,'field',`return (length(transform(world)/vec3(uShape.y,uShape.z,max(.06,uShape.x*uShape.w)))-1.)*min(min(uShape.y,uShape.z),max(.06,uShape.x*uShape.w))*uFrame.x*.5;`);
+// The bare sphere normally intersects in closed form. Its live deformation
+// lives in this same program, even when a phrase crosses the resting pose.
+// Sweep the section outwards to open a cavity. A helical, fluted wall and
+// an out-of-plane bend affect both silhouettes and reflected light.
+MODERN_FRAG=MODERN_FRAG.replace('float field(vec3 world){',`
+#if ANALYTIC_SHAPE
+uniform vec4 uMusicShell;
+bool shellPlaying(){return dot(uMusicShell,uMusicShell)>.0000001;}
+float phraseShell(vec3 p){
+ float ring=.694*uMusicShell.x,flute=uMusicShell.y,roll=uMusicShell.z,bend=uMusicShell.w;
+ p.xy=rot(.86*roll*p.z+.34*bend)*p.xy;
+ float r=length(p.xy);
+ vec2 z=p.xy*inversesqrt(dot(p.xy,p.xy)+.045);
+ vec2 z2=vec2(z.x*z.x-z.y*z.y,2.*z.x*z.y),z3=vec2(dot(z2,vec2(z.x,-z.y)),dot(z2,z.yx));
+ float lobes=mix(dot(z2,vec2(z3.x,-z3.y)),dot(z3,vec2(z3.x,-z3.y)),.5+.47*bend);
+ float wall=1.-.94*ring+.247*flute*lobes+.068*roll*z3.y;
+ p.z-=.29*bend*z2.x+.116*flute*z3.y;
+ return length(vec2(r-ring,p.z))-max(.115,wall);
+}
+#endif
+float field(vec3 world){`);
+MODERN_FRAG=specializeAnalytic(MODERN_FRAG,'field',`
+ if(shellPlaying())return phraseShell(transform(world)/vec3(uShape.y,uShape.z,max(.06,uShape.x*uShape.w)))*min(min(uShape.y,uShape.z),max(.06,uShape.x*uShape.w))*uFrame.x*.5;
+ return (length(transform(world)/vec3(uShape.y,uShape.z,max(.06,uShape.x*uShape.w)))-1.)*min(min(uShape.y,uShape.z),max(.06,uShape.x*uShape.w))*uFrame.x*.5;`);
 MODERN_FRAG=specializeAnalytic(MODERN_FRAG,'surfaceGradient',`vec3 size=vec3(uShape.y,uShape.z,max(.06,uShape.x*uShape.w)),p=transform(world)/size,gradient=p/max(.000001,length(p))/size;
+ if(shellPlaying()){
+  const vec2 h=vec2(.001,0.);
+  gradient=vec3(phraseShell(p+h.xyy)-phraseShell(p-h.xyy),phraseShell(p+h.yxy)-phraseShell(p-h.yxy),
+   phraseShell(p+h.yyx)-phraseShell(p-h.yyx))/(.002*size);
+ }
  gradient.yz=rot(-uOther.y)*gradient.yz;gradient.xz=rot(-uOther.x)*gradient.xz;gradient.xy=rot(-uExtraShape3.z)*gradient.xy;
  return gradient*min(min(size.x,size.y),size.z)*.5;`);
-MODERN_FRAG=specializeAnalytic(MODERN_FRAG,'traceBoundary',`float t=firstRoot(ellipsoidRoots(origin,direction,1.));if(!outerOnly&&hasCavity())t=min(t,firstRoot(ellipsoidRoots(origin,direction,uInterior.x*(1.-uInterior.y))));travel=t;point=origin+direction*t;return t<maximum;`);
+MODERN_FRAG=specializeAnalytic(MODERN_FRAG,'traceBoundary',`
+ if(shellPlaying()){
+  vec3 o=transform(origin)/axes(),v=(transform(origin+direction)-transform(origin))/axes();
+  float speed=length(v);v/=speed;
+  float b=dot(o,v),q=b*b-dot(o,o)+3.24;
+  if(q<0.)return false;
+  float delta=sqrt(q),end=min(maximum*speed,delta-b),s=max(-b-delta,.001);
+  for(int j=0;j<96;j++){
+   if(s>end)break;
+   float gap=abs(phraseShell(o+s*v));
+   if(gap<.00075){travel=s/speed;point=origin+direction*travel;return true;}
+   s+=gap*.39;
+  }
+  return false;
+ }
+ float t=firstRoot(ellipsoidRoots(origin,direction,1.));if(!outerOnly&&hasCavity())t=min(t,firstRoot(ellipsoidRoots(origin,direction,uInterior.x*(1.-uInterior.y))));travel=t;point=origin+direction*t;return t<maximum;`);
 MODERN_FRAG=MODERN_FRAG.replace('if(uModern.x>.999||!hit){glass=straight;}else{', '#if THIN_SHELL_ENABLED\n glass=straight;\n#else\n if(uModern.x>.999||!hit){glass=straight;}else{');
 MODERN_FRAG=MODERN_FRAG.replace('glass=mix(glass,straight,clamp(uModern.x,0.,1.));\n  }','glass=mix(glass,straight,clamp(uModern.x,0.,1.));\n  }\n#endif');
 MODERN_FRAG=MODERN_FRAG.replace('vec3 base=palette(pos)*', 'vec3 base=loopSurfacePalette(local,surfacePalette(local,palette(pos),p))*');
@@ -3239,6 +3282,7 @@ export class Renderer{
  if(options.scissors){for(const rect of options.scissors){g.scissor(...rect);g.drawArrays(g.TRIANGLES,0,3);}}else g.drawArrays(g.TRIANGLES,0,3);
  this.endGpuTimer(timer);if(!options.deferCompletion){if(this.completionSync)g.deleteSync(this.completionSync);this.completionSync=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);g.flush();}return true;}
  bindFrame(source,s,phase,width,height,options,key,analytic=false){const g=this.gl;bindGrowth(g,this.program,s,phase);if(key&ATLAS_PREVIEW)this.bindPreviewField();if(s.renderVersion>=2&&hasSolidForces(s)){uploadSolidForces(this,s);if(hasSolidForces(s))analytic=false;}if(key&512)this.uploadGrowth(s);if(key&32768){this.uploadRoots(s);this.bindRootOccupancy(s,!options.preview&&options.conservativeAtlas!==false);}const u=(name,v)=>g['uniform'+v.length+'fv'](this.locations[name],v),f=(name,v)=>g.uniform1f(this.locations[name],v),rad=Math.PI/180;
+ if(this.locations.uMusicShell)u('uMusicShell',source._musicShell||[0,0,0,0]);
  u('uFiberPile',fiberMaterialUniform(s));
  if(s.renderVersion>=2){uploadCellular(s,g,this.locations,!!(key&CELLULAR_ENABLED));uploadFractal(s,u);u('uBudget',key&ATLAS_PREVIEW?(options.quality==='fast'?[hasSolidForces(s)?384:structureMayChange(source)?512:this.fieldResolution>=96?128:96,3,4,1]:[hasSolidForces(s)?512:structureMayChange(source)?768:128,4,8,2]):key&4096?(options.quality==='fast'?[88,6,4,1]:[128,8,8,2]):[224,32,16,4]);f('uGeometryRadius',geometryRadius(s,this.growthRadius));}
  if(this.locations.uWeaveFocus)u('uWeaveFocus',[s.focusBlur||0,s.focusDepth||0,focusSlope(s.focusTilt)]);
