@@ -1,5 +1,5 @@
-import {onlineDirector} from './director-connection.js?v=2954fa7a2130';
-import {DIRECTOR_BRIEF,validateDirectorPlan} from './director-model.js?v=2954fa7a2130';
+import {onlineDirector} from './director-connection.js?v=86a1368dcf44';
+import {DIRECTOR_BRIEF,validateDirectorPlan} from './director-model.js?v=86a1368dcf44';
 
 async function readReply(response){
  try{return await response.json();}

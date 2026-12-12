@@ -1,9 +1,9 @@
-import {rng} from './particle-model.js?v=2954fa7a2130';
-import {livingOcclusionGLSL} from './living-composition.js?v=2954fa7a2130';
-import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=2954fa7a2130';
-import {botanicalAges} from './botanical-model.js?v=2954fa7a2130';
-import {linearRgb} from './material-color.js?v=2954fa7a2130';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=2954fa7a2130';
+import {rng} from './particle-model.js?v=86a1368dcf44';
+import {livingOcclusionGLSL} from './living-composition.js?v=86a1368dcf44';
+import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=86a1368dcf44';
+import {botanicalAges} from './botanical-model.js?v=86a1368dcf44';
+import {linearRgb} from './material-color.js?v=86a1368dcf44';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=86a1368dcf44';
 
 const TAU=Math.PI*2;
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -1132,7 +1132,9 @@ export class BotanicalPass{
   o.u(p,'uContourSoftness',s.edge??0);
   gl.uniform1i(o.loc(p,'uGatherBloom'),gather?1:0);
   gl.activeTexture(gl.TEXTURE13);gl.bindTexture(gl.TEXTURE_3D,this.density);gl.uniform1i(o.loc(p,'uFlowerVolume'),13);
-  this.bindColumns(p,this.stride>1);
+  // Column shadows are independent of sprout density. Preserve close-up
+  // silhouettes even when the live budget calls for faster light integration.
+  this.bindColumns(p,this.stride>1||o.botanicalPreview&&o.geometryBudget<=.5);
   gl.uniform3fv(o.loc(p,'uFlowerOrigin'),this.origin);gl.uniform3fv(o.loc(p,'uFlowerInvSize'),this.inverseSize);
   gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);o.opticalDrawState();
   if(!o.shadowPass){

@@ -1,18 +1,18 @@
-import {musicFrame,musicScene,musicClock,stopMusic,followMusicClock} from './pc-music.js?v=2954fa7a2130';
-import {shareProgram} from './program-output.js?v=2954fa7a2130';
-import {liveSignal,advanceMemory,liveClock} from './performance-state.js?v=2954fa7a2130';
-import {Renderer} from './renderer.js?v=2954fa7a2130';
-import {enableDeckPrecision} from './playground-deck-buffer.js?v=2954fa7a2130';
-import {activateEditedTint} from './studio-model.js?v=2954fa7a2130';
-import {FlowDirector,manualFlowScene} from './playground-flow.js?v=2954fa7a2130';
-import {passageLens} from './flow-camera.js?v=2954fa7a2130';
-import {PlaygroundMixer,bDesaturationAmount} from './playground-mixer.js?v=2954fa7a2130';
-import {hasMotion,normalizeCreation} from './creative-model.js?v=2954fa7a2130';
-import {LoopResolution,stillRefinementEnabled} from './still-preview.js?v=2954fa7a2130';
-import {PlaygroundStill} from './playground-still.js?v=2954fa7a2130';
-import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=2954fa7a2130';
-import {filterOverlay,mutationBetween} from './playground-performance.js?v=2954fa7a2130';
-import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=2954fa7a2130';
+import {musicFrame,musicScene,musicClock,stopMusic,followMusicClock} from './pc-music.js?v=86a1368dcf44';
+import {shareProgram} from './program-output.js?v=86a1368dcf44';
+import {liveSignal,advanceMemory,liveClock} from './performance-state.js?v=86a1368dcf44';
+import {Renderer} from './renderer.js?v=86a1368dcf44';
+import {enableDeckPrecision} from './playground-deck-buffer.js?v=86a1368dcf44';
+import {activateEditedTint} from './studio-model.js?v=86a1368dcf44';
+import {FlowDirector,manualFlowScene} from './playground-flow.js?v=86a1368dcf44';
+import {passageLens} from './flow-camera.js?v=86a1368dcf44';
+import {PlaygroundMixer,bDesaturationAmount} from './playground-mixer.js?v=86a1368dcf44';
+import {hasMotion,normalizeCreation} from './creative-model.js?v=86a1368dcf44';
+import {LoopResolution,stillRefinementEnabled} from './still-preview.js?v=86a1368dcf44';
+import {PlaygroundStill} from './playground-still.js?v=86a1368dcf44';
+import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=86a1368dcf44';
+import {filterOverlay,mutationBetween} from './playground-performance.js?v=86a1368dcf44';
+import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=86a1368dcf44';
 
 export class PlaygroundEngine{
  constructor(canvas,config,notify=()=>{}){
@@ -92,7 +92,7 @@ export class PlaygroundEngine{
  async startAudio(file,host){
   stopMusic();
   const token=this.audioRevision=(this.audioRevision||0)+1;
-  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=2954fa7a2130');
+  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=86a1368dcf44');
   if(this.closed||token!==this.audioRevision)return false;
   this.audio??=new OrbAudioInput();
   this.audio.attack=.055;this.audio.release=.2;
@@ -213,6 +213,7 @@ export class PlaygroundEngine{
    // The first density/anchor read can otherwise block the on-air deck while
    // the GPU is still compiling. Only retry an unpublished, fixed-phase frame.
    const warmed=new Set(),pending={},g=r.gl;
+   let finishDeck;
    const beforeRead=(gl,kind)=>{
     if(gl!==g||warmed.has(kind))return;
     warmed.add(kind);
@@ -222,7 +223,7 @@ export class PlaygroundEngine{
    };
    for(;;){
     try{
-     if(!r.draw(firstView,phase,w,h,{...options,beforeRead}))return false;
+     if(!r.draw(firstView,phase,w,h,{...options,beforeRead,deferDeckFinish:fn=>{finishDeck=fn;}}))return false;
      break;
     }catch(error){
      if(error!==pending)throw error;
@@ -239,6 +240,10 @@ export class PlaygroundEngine{
     }
    }
    if(!await r.waitForGpu(options)||cancelled())return false;
+   if(finishDeck&&finishDeck()){
+    r.fence();
+    if(!await r.waitForGpu(options)||cancelled())return false;
+   }
    prepared={state,phase,ratio,name:definition.name||'Scena',playing:definition.playing!==false,renderer:r,canvas,catalog:parameterCatalog(state),frames:1,dirty:false,submitted:false,lastTime:this.clock,revision:0,drawRevision:0,lastScene:firstView,lastPhase:phase};
    return prepared;
   }finally{if(!prepared)r?.dispose();}
@@ -348,6 +353,22 @@ export class PlaygroundEngine{
   if(this.outputClosed)next.addEventListener('pagehide',this.outputClosed,{once:true,signal:this.listeners.signal});
   this.raf=next.requestAnimationFrame(this.frame);
  }
+ deckComplete(d){
+  const r=d.renderer;
+  if(!d.submitted||r.completionSync)return false;
+  const finish=d.finishDeck;
+  if(!finish)return true;
+  d.finishDeck=null;
+  try{
+   if(!finish())return true;
+   r.fence();
+   return false;
+  }catch(e){d.submitted=false;d.dirty=true;throw e;}
+ }
+ observePressure(frameCost,dt,deckMs,completed){
+  if(this.config.autoQuality&&(frameCost>65||dt>.08||deckMs>80))this.pressure=(this.pressure||0)+1;
+  else if(completed||!this.config.autoQuality)this.pressure=0;
+ }
  tick(time,fromAudio=false){
   if(this.closed)return;
   if(this.animationWindow.closed)this.animationWindow=window;
@@ -369,7 +390,7 @@ export class PlaygroundEngine{
   const outputFx=this.overlays('output',mods);
   const contributes=id=>id==='A'?mix<1:mix>0;
   const onAir=id=>!!this.job||contributes(id);
-  let completed=0;
+  let completed=0,deckMs=0;
   try{
    for(const id of ['A','B']){
     const d=this.decks[id];if(!d)continue;const r=d.renderer;
@@ -383,7 +404,12 @@ export class PlaygroundEngine{
      continue;
     }
     r.pollGpuTime();r.pollCompletion();
-    const completedDeck=d.submitted&&!r.completionSync;
+    // On costly material passes, keep the last complete frame on air while
+    // the GPU is busy. Never upload an intermediate image without its effects.
+    const completedDeck=this.deckComplete(d);
+    if(completedDeck&&onAir(id)&&d.drawBegan!=null){
+     deckMs=Math.max(deckMs,performance.now()-d.drawBegan);
+    }
     if(completedDeck){this.mixer.upload(id==='A'?0:1,d.canvas);d.submitted=false;d.frames++;completed++;this.notify('frame',id);}
     const job=d.mutation,index=id==='A'?0:1;
     if(job?.waiting?.length&&!r.completionSync){
@@ -455,12 +481,16 @@ export class PlaygroundEngine{
     if(!d.dirty&&d.canvas.width===w&&d.canvas.height===h)continue;
     const opts={preview:true,quality:'fast',alphaPreview:this.config.alphaOutput,liveDynamics:true,frameInterval:Math.min(deltaTime,.067),geometryBudget:this.workload};
     const renderState=musicScene({...modulated,...overlay},react?pulse:null);
+    if(renderState.imageGraph?.enabled&&renderState.imageGraph.output!=='scene'){
+     opts.deferDeckFinish=fn=>{d.finishDeck=fn;};
+    }
     if(cameraDepth!=null){
      renderState.flowCameraDepth=cameraDepth;
      renderState.flowCameraOrigin=this.flow.camera.routes.get(d)?.manualOrigin;
     }
     if(!r.prepare(renderState,d.phase,opts))continue;
-    if(r.draw(renderState,d.phase,w,h,opts)){d.lastScene=renderState;d.lastPhase=d.phase;d.lastDraw=this.clock;d.submitted=true;d.dirty=false;d.drawRevision=d.revision;d.drawCameraDepth=cameraDepth;}
+    const began=performance.now();
+    if(r.draw(renderState,d.phase,w,h,opts)){d.drawBegan=began;d.lastScene=renderState;d.lastPhase=d.phase;d.lastDraw=this.clock;d.submitted=true;d.dirty=false;d.drawRevision=d.revision;d.drawCameraDepth=cameraDepth;}
    }
    this.still.start();
    const h=Math.min(this.config.resolution,Math.floor(4096/this.ratio),Math.floor(Math.sqrt(8388608/this.ratio)));
@@ -471,8 +501,17 @@ export class PlaygroundEngine{
    this.bColor={dose:bDesaturation,signal:bSignal,amount:bDesaturationAmount(mixState)};
    this.mixer.draw(mixState,Math.round(h*this.ratio),h,outputFx,this.clock,dt);this.stats.frames++;this.mixer.canvas.dataset.frame=String(this.stats.frames);
    this.notify('monitor');
-   this.stats.ms=this.stats.ms*.95+(performance.now()-start)*.05;this.stats.fps=this.stats.fps*.95+(dt>0?Math.min(240,1/dt):60)*.05;
-   if(time-this.lastAdapt>1800){
+   const frameCost=performance.now()-start;
+   this.stats.ms=this.stats.ms*.95+frameCost*.05;this.stats.fps=this.stats.fps*.95+(dt>0?Math.min(240,1/dt):60)*.05;
+   // Do not wait several 1.8 s intervals when a live scene exceeds its
+   // budget by an order of magnitude. Discount isolated startup hiccups.
+   this.observePressure(frameCost,dt,deckMs,completed);
+   if(this.config.autoQuality&&this.pressure>=2&&time-this.lastAdapt>350){
+    this.workload=Math.min(this.workload,.5);
+    this.scale=Math.max(.38,this.scale*.68);
+    this.pressure=0;this.lastAdapt=time;
+    for(const d of Object.values(this.decks))if(d)d.dirty=true;
+   }else if(time-this.lastAdapt>1800){
     const times=Object.entries(this.decks).filter(([id,d])=>d&&onAir(id)&&this.clock-(d.lastDraw||0)<2).map(([,d])=>d.renderer.gpuMilliseconds||0),cost=Math.max(this.stats.ms,times.reduce((a,b)=>a+b,0));
     if(this.config.autoQuality&&cost>28){if(this.workload>.5)this.workload*=.75;else this.scale=Math.max(.38,this.scale*.84);for(const d of Object.values(this.decks))if(d)d.dirty=true;}
     else if(this.config.autoQuality&&cost<16&&(this.scale<1||this.workload<1)){this.scale=Math.min(1,this.scale*1.12);this.workload=Math.min(1,this.workload*1.1);for(const d of Object.values(this.decks))if(d)d.dirty=true;}

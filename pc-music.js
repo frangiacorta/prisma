@@ -1,6 +1,6 @@
 // A single live source for Studio, both decks and Flow. Capture is always opt-in.
-import {PulseMeter} from './music-meter.js?v=2954fa7a2130';
-import {audioPreviewState} from './audio-model.js?v=2954fa7a2130';
+import {PulseMeter} from './music-meter.js?v=86a1368dcf44';
+import {audioPreviewState} from './audio-model.js?v=86a1368dcf44';
 const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x));
 let capture=null,revision=0,pending=false,message='',source='',packet,stamp=0,queue=[],frame,previous=0;
 export const musicSettings={strength:75,zoom:65,light:55,motion:60,release:160,delay:0,tempo:true,custom:false};
@@ -114,7 +114,7 @@ export async function startMusic(){
    c.input=c.ctx.createMediaStreamSource(new MediaStream([track]));
    if(c.ctx.audioWorklet){
     try{
-     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=2954fa7a2130',import.meta.url));
+     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=86a1368dcf44',import.meta.url));
      c.node=new AudioWorkletNode(c.ctx,'prisma-pulse',{outputChannelCount:[1]});
      c.node.port.onmessage=e=>accept(e.data,token);
      c.node.onprocessorerror=()=>{if(token===revision)stopMusic('Analisi interrotta. Premi di nuovo Audio PC.');};
