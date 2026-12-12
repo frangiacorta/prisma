@@ -1,5 +1,5 @@
-import {musicInputs,musicRoutes,subscribeMusic,musicStatus,startMusic,musicSettings,changeMusic} from './pc-music.js?v=da10c4bb2a2d';
-import {mountLinks} from './music-links-view.js?v=da10c4bb2a2d';
+import {musicInputs,musicRoutes,subscribeMusic,musicStatus,startMusic,musicSettings,changeMusic} from './pc-music.js?v=bbd86c1cf400';
+import {mountLinks} from './music-links-view.js?v=bbd86c1cf400';
 export function mountMusic(editor=false,getStates=()=>[],enable){
  const wrap=document.createElement('div');wrap.className='pc-music';
  wrap.innerHTML='<button type="button" class="pc-listen" aria-pressed="false"><span class="pc-meter" aria-hidden="true"><i></i><i></i><i></i></span><span>Audio PC</span></button><button type="button" class="pc-options" aria-label="Regola risposta alla musica" title="Regola risposta alla musica">⌄</button>';

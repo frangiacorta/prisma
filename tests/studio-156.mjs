@@ -4,7 +4,7 @@ import {sources,patches,cleanLinks,stepLinks,applyLinks,linkShape,linkTargets} f
 import {PulseMeter} from '../music-meter.js';
 import {normalizeMusic} from '../pc-music.js';
 import {readPreset,presetDocument} from '../preset-files.js';
-import {planAutoScene} from '../playground-flow.js';
+import {planAutoScene,visualSignature} from '../playground-flow.js';
 import {normalizeFlow} from '../flow-model.js';
 import {META} from '../model.js';
 import {sliderTransfer} from '../parameter-scales.js';
@@ -65,6 +65,21 @@ for(let step=0;step<40;step++){
  assert.equal(planAutoScene(f,16/9,[],1,{accent:.6,density:.4}).name,x.name);
 }
 assert.ok(tops.size>=6);
+// History is part of the decision on stage. A time-saving fallback must
+// not collapse a long automatic session to one family of scenes.
+for(const seed of [417,12]){
+ let history=[],consecutive=0;
+ const families=new Set(),topologies=new Set();
+ for(let step=0;step<40;step++){
+  const scene=planAutoScene(normalizeFlow({seed,step}),16/9,history,0);
+  const a=visualSignature(scene.score,scene.state);
+  if(history[0]?.topology===a.topology)consecutive++;
+  families.add(a.medium);topologies.add(a.topology);
+  history=[a,...history.slice(0,3)];
+ }
+ console.log({seed,topologies:topologies.size,families:families.size,consecutive});
+ assert.equal(families.size,3);assert.ok(topologies.size>=9);assert.ok(consecutive<=4);
+}
 let count=0;
 for(const [k,m] of Object.entries(META)){
  const [,lo,hi,step]=m;

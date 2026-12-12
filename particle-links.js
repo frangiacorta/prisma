@@ -1,8 +1,8 @@
-import {DYNAMICS_GLSL} from './dynamics.js?v=da10c4bb2a2d';
-import {livingOcclusionGLSL,livingAttachmentGLSL} from './living-composition.js?v=da10c4bb2a2d';
-import {buildLinks3D,makeLinkBuffers} from './vendor/particle-hero/links-3d.js?v=da10c4bb2a2d';
-import {guideGLSL} from './particle-path-field.js?v=da10c4bb2a2d';
-import {forceBarrierGLSL} from './particle-forces.js?v=da10c4bb2a2d';
+import {DYNAMICS_GLSL} from './dynamics.js?v=bbd86c1cf400';
+import {livingOcclusionGLSL,livingAttachmentGLSL} from './living-composition.js?v=bbd86c1cf400';
+import {buildLinks3D,makeLinkBuffers} from './vendor/particle-hero/links-3d.js?v=bbd86c1cf400';
+import {guideGLSL} from './particle-path-field.js?v=bbd86c1cf400';
+import {forceBarrierGLSL} from './particle-forces.js?v=bbd86c1cf400';
 
 // Stable topology in the nucleus rest configuration. Movement, fields and
 // materials are evaluated by the same GLSL as the visible particles each frame.

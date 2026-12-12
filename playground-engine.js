@@ -1,18 +1,18 @@
-import {musicInputs,musicSettings,musicFrame,musicScene,musicClock,stopMusic,followMusicClock} from './pc-music.js?v=da10c4bb2a2d';
-import {shareProgram} from './program-output.js?v=da10c4bb2a2d';
-import {liveSignal,advanceMemory,liveClock} from './performance-state.js?v=da10c4bb2a2d';
-import {Renderer} from './renderer.js?v=da10c4bb2a2d';
-import {enableDeckPrecision} from './playground-deck-buffer.js?v=da10c4bb2a2d';
-import {activateEditedTint} from './studio-model.js?v=da10c4bb2a2d';
-import {FlowDirector,manualFlowScene} from './playground-flow.js?v=da10c4bb2a2d';
-import {passageLens} from './flow-camera.js?v=da10c4bb2a2d';
-import {PlaygroundMixer,bDesaturationAmount} from './playground-mixer.js?v=da10c4bb2a2d';
-import {hasMotion,normalizeCreation} from './creative-model.js?v=da10c4bb2a2d';
-import {LoopResolution,stillRefinementEnabled} from './still-preview.js?v=da10c4bb2a2d';
-import {PlaygroundStill} from './playground-still.js?v=da10c4bb2a2d';
-import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=da10c4bb2a2d';
-import {filterOverlay,mutationBetween} from './playground-performance.js?v=da10c4bb2a2d';
-import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=da10c4bb2a2d';
+import {musicInputs,musicSettings,musicFrame,musicScene,musicClock,stopMusic,followMusicClock} from './pc-music.js?v=bbd86c1cf400';
+import {shareProgram} from './program-output.js?v=bbd86c1cf400';
+import {liveSignal,advanceMemory,liveClock} from './performance-state.js?v=bbd86c1cf400';
+import {Renderer} from './renderer.js?v=bbd86c1cf400';
+import {enableDeckPrecision} from './playground-deck-buffer.js?v=bbd86c1cf400';
+import {activateEditedTint} from './studio-model.js?v=bbd86c1cf400';
+import {FlowDirector,manualFlowScene} from './playground-flow.js?v=bbd86c1cf400';
+import {passageLens} from './flow-camera.js?v=bbd86c1cf400';
+import {PlaygroundMixer,bDesaturationAmount} from './playground-mixer.js?v=bbd86c1cf400';
+import {hasMotion,normalizeCreation} from './creative-model.js?v=bbd86c1cf400';
+import {LoopResolution,stillRefinementEnabled} from './still-preview.js?v=bbd86c1cf400';
+import {PlaygroundStill} from './playground-still.js?v=bbd86c1cf400';
+import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=bbd86c1cf400';
+import {filterOverlay,mutationBetween} from './playground-performance.js?v=bbd86c1cf400';
+import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=bbd86c1cf400';
 
 export class PlaygroundEngine{
  constructor(canvas,config,notify=()=>{}){
@@ -92,7 +92,7 @@ export class PlaygroundEngine{
  async startAudio(file,host){
   stopMusic();
   const token=this.audioRevision=(this.audioRevision||0)+1;
-  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=da10c4bb2a2d');
+  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=bbd86c1cf400');
   if(this.closed||token!==this.audioRevision)return false;
   this.audio??=new OrbAudioInput();
   this.audio.attack=.055;this.audio.release=.2;

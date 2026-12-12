@@ -1,17 +1,17 @@
-import {newCreation} from './creative-model.js?v=da10c4bb2a2d';
-import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=da10c4bb2a2d';
-import {composeFlowGeometry} from './flow-geometry.js?v=da10c4bb2a2d';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=da10c4bb2a2d';
-import {composeFlowLook} from './flow-look.js?v=da10c4bb2a2d';
-import {flowLampColors} from './flow-lighting.js?v=da10c4bb2a2d';
-import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=da10c4bb2a2d';
-import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=da10c4bb2a2d';
-import {composeFlowImageGraph} from './flow-image-graph.js?v=da10c4bb2a2d';
-import {composeFlowSpatialField} from './flow-spatial-field.js?v=da10c4bb2a2d';
-import {planFlowMix} from './flow-mix-style.js?v=da10c4bb2a2d';
-import {FlowCamera,passageLens} from './flow-camera.js?v=da10c4bb2a2d';
-import {composeFlowPassage} from './flow-passages.js?v=da10c4bb2a2d';
-import {composeFlowMatter} from './flow-matter.js?v=da10c4bb2a2d';
+import {newCreation} from './creative-model.js?v=bbd86c1cf400';
+import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=bbd86c1cf400';
+import {composeFlowGeometry} from './flow-geometry.js?v=bbd86c1cf400';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=bbd86c1cf400';
+import {composeFlowLook} from './flow-look.js?v=bbd86c1cf400';
+import {flowLampColors} from './flow-lighting.js?v=bbd86c1cf400';
+import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=bbd86c1cf400';
+import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=bbd86c1cf400';
+import {composeFlowImageGraph} from './flow-image-graph.js?v=bbd86c1cf400';
+import {composeFlowSpatialField} from './flow-spatial-field.js?v=bbd86c1cf400';
+import {planFlowMix} from './flow-mix-style.js?v=bbd86c1cf400';
+import {FlowCamera,passageLens} from './flow-camera.js?v=bbd86c1cf400';
+import {composeFlowPassage} from './flow-passages.js?v=bbd86c1cf400';
+import {composeFlowMatter} from './flow-matter.js?v=bbd86c1cf400';
 
 // A uniform ink ground keeps the same horizon at both rendering endpoints.
 const grainGround=palette=>flowColorMix('#070a11',palette[0],.19);
@@ -147,7 +147,7 @@ function syncColors(d,model,flow,dt){
 // Only auto-cue searches alternatives. Imported/manual scenes stay untouched.
 // Compare the visible result of each recipe as well as its generator.
 // Retain one colour across cuts, but deliberately change scale and key light.
-function visualSignature(score,state){
+export function visualSignature(score,state){
  const rgb=(state.background||'#000000').slice(1).match(/../g).map(x=>parseInt(x,16));
  return {...score.recipe,keyTone:rgb[0]*.21+rgb[1]*.72+rgb[2]*.07,pigment:state.palette.at(-2),size:state.scale,
    art:score.effect?.key,azimuth:Math.sign(state.lights?.[0]?.x||0)};
@@ -160,6 +160,10 @@ export function planAutoScene(f,ratio,recent=[],pressure=0,energy=null,expensive
   let cost=expensive.has(a.topology)?5:0;
   // A guided cloud can require several copies of the entire path shader
   // (links, trails and density). Prefer one carrier per fresh live deck.
+  // Spatial deformation inside a ray-marched body compiles an inverse field
+  // at every distance lookup. Rank whole alternatives on a cold live deck.
+  // Particle fields, material fields and manual decks do not incur that cost.
+  if(pressure>=0&&a.medium==='body'&&(s.fieldTwist||s.fieldShift))cost+=pressure>=1?7:4;
   if(pressure>=0&&s.sceneGrains>0&&s.sceneGrains<1&&(s.filLength>0||s.cellMorph>0)){
    // Both renderers plus an anchored pass can compile three complete
    // shader families at once. Keep the mix but avoid stacking this cost.
