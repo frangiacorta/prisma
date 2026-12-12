@@ -1,17 +1,17 @@
-import {musicFrame,musicScene,musicClock,stopMusic,followMusicClock} from './pc-music.js?v=1b0293013a77';
-import {shareProgram} from './program-output.js?v=1b0293013a77';
-import {liveSignal,advanceMemory,liveClock} from './performance-state.js?v=1b0293013a77';
-import {Renderer} from './renderer.js?v=1b0293013a77';
-import {enableDeckPrecision} from './playground-deck-buffer.js?v=1b0293013a77';
-import {activateEditedTint} from './studio-model.js?v=1b0293013a77';
-import {FlowDirector,manualFlowScene} from './playground-flow.js?v=1b0293013a77';
-import {passageLens} from './flow-camera.js?v=1b0293013a77';
-import {PlaygroundMixer,bDesaturationAmount} from './playground-mixer.js?v=1b0293013a77';
-import {hasMotion,normalizeCreation} from './creative-model.js?v=1b0293013a77';
-import {PlaygroundStill} from './playground-still.js?v=1b0293013a77';
-import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=1b0293013a77';
-import {filterOverlay,mutationBetween} from './playground-performance.js?v=1b0293013a77';
-import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=1b0293013a77';
+import {musicFrame,musicScene,musicClock,stopMusic,followMusicClock} from './pc-music.js?v=d24c39dae6ae';
+import {shareProgram} from './program-output.js?v=d24c39dae6ae';
+import {liveSignal,advanceMemory,liveClock} from './performance-state.js?v=d24c39dae6ae';
+import {Renderer} from './renderer.js?v=d24c39dae6ae';
+import {enableDeckPrecision} from './playground-deck-buffer.js?v=d24c39dae6ae';
+import {activateEditedTint} from './studio-model.js?v=d24c39dae6ae';
+import {FlowDirector,manualFlowScene} from './playground-flow.js?v=d24c39dae6ae';
+import {passageLens} from './flow-camera.js?v=d24c39dae6ae';
+import {PlaygroundMixer,bDesaturationAmount} from './playground-mixer.js?v=d24c39dae6ae';
+import {hasMotion,normalizeCreation} from './creative-model.js?v=d24c39dae6ae';
+import {PlaygroundStill} from './playground-still.js?v=d24c39dae6ae';
+import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=d24c39dae6ae';
+import {filterOverlay,mutationBetween} from './playground-performance.js?v=d24c39dae6ae';
+import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=d24c39dae6ae';
 
 export class PlaygroundEngine{
  constructor(canvas,config,notify=()=>{}){
@@ -91,7 +91,7 @@ export class PlaygroundEngine{
  async startAudio(file,host){
   stopMusic();
   const token=this.audioRevision=(this.audioRevision||0)+1;
-  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=1b0293013a77');
+  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=d24c39dae6ae');
   if(this.closed||token!==this.audioRevision)return false;
   this.audio??=new OrbAudioInput();
   this.audio.attack=.055;this.audio.release=.2;

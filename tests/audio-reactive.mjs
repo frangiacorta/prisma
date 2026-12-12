@@ -188,7 +188,7 @@ if(process.argv.includes('--shared-scene')){
       await page.goto(url+'?engine='+engine);
       await page.waitForFunction(()=>window.prismaReady&&document.querySelector('#audio-response-controls'));
       await page.evaluate(async()=>{
-        const entry=new URL(document.querySelector('script[type="module"][src*="app.js"]').src);
+        const entry=new URL(performance.getEntriesByType('resource').find(r=>new URL(r.name).pathname.endsWith('/renderer.js'))?.name||'./renderer.js',location.href);
         const {Renderer}=await import(new URL('renderer.js'+entry.search,entry)),draw=Renderer.prototype.draw;
         Renderer.prototype.draw=function(scene,...args){
           if(this.canvas.id==='art'&&scene.petalCurl>.05&&Math.abs(scene.pSize-scene.petalCurl)<.00001)window.heardBeat=true;
@@ -239,7 +239,7 @@ try {
   },state);
   await page.goto(url+'?engine=particles');await page.waitForFunction(()=>window.prismaReady&&document.querySelector('#audio-tool'));
   await page.evaluate(async()=>{
-    const entry=new URL(document.querySelector('script[type="module"][src*="app.js"]').src);
+    const entry=new URL(performance.getEntriesByType('resource').find(r=>new URL(r.name).pathname.endsWith('/renderer.js'))?.name||'./renderer.js',location.href);
     const {Renderer}=await import(new URL('renderer.js'+entry.search,entry)),draw=Renderer.prototype.draw;
     Renderer.prototype.draw=function(s,...args){if(this.canvas.id==='art')window.lastAudioPreview={scale:s.scale,pLife:s.pLife,pFiberSheen:s.pFiberSheen,pWander:s.pWander,pOrbitDrift:s.pOrbitDrift,pSpaceWarp:s.pSpaceWarp,speed:s.speed,phase:args[0]};return draw.call(this,s,...args);};
   });
@@ -275,8 +275,9 @@ try {
   await row.locator(':scope > summary').click();
   assert(await row.evaluate(el=>el.open));report.checks.push('The selected orbital mapping opens in the shared Audio panel');
   await row.locator('select[data-audio-map$=".mode"]').selectOption('range');
-  await page.locator('input[type="number"][data-audio-map="1.from"]').fill('0.1');
-  await page.locator('input[type="number"][data-audio-map="1.to"]').fill('0.7');
+  await page.locator('input[type="number"][data-audio-map="1.from"]').fill('10');
+  await page.locator('input[type="number"][data-audio-map="1.to"]').fill('70');
+  await page.locator('input[type="number"][data-audio-map="1.to"]').blur();
   await page.waitForFunction(()=>{const r=JSON.parse(localStorage.getItem('prisma-current-v2')).state.audioReactive.mappings[1];return r.mode==='range'&&r.from===.1&&r.to===.7;});
   await page.screenshot({path:'reports/audio-reuse/audio-motion-mapping.png'});report.checks.push('Range endpoints editable in UI and persisted in the preset');
   await page.locator('[data-audio-preset="timbro"]').click();

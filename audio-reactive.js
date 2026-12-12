@@ -1,13 +1,13 @@
-import {stopMusic,musicActive,musicSettings,subscribeMusic} from './pc-music.js?v=1b0293013a77';
-import {parameterRow,fieldRaw,syncField} from './parameter-fields.js?v=1b0293013a77';
-import {parameterUnits} from './parameter-units.js?v=1b0293013a77';
-import {icon} from './studio-icons.js?v=1b0293013a77';
-import {SignalRecorder,sampleAudioClip,emptySignals} from './audio-recording.js?v=1b0293013a77';
-import {RhythmClock,TapTempo} from './audio-rhythm.js?v=1b0293013a77';
-import {OrbAudioInput,silentBands} from './vendor/orb/orb-audio.js?v=1b0293013a77';
-import {AUDIO_BANDS,AUDIO_META,normalizeAudio,audioPreset,audioTargets,audioTargetGroups,audioMappingHint,audioPreviewState} from './audio-model.js?v=1b0293013a77';
-import {META} from './model.js?v=1b0293013a77';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=1b0293013a77';
+import {stopMusic,musicActive,musicSettings,subscribeMusic} from './pc-music.js?v=d24c39dae6ae';
+import {parameterRow,fieldRaw,syncField} from './parameter-fields.js?v=d24c39dae6ae';
+import {parameterUnits} from './parameter-units.js?v=d24c39dae6ae';
+import {icon} from './studio-icons.js?v=d24c39dae6ae';
+import {SignalRecorder,sampleAudioClip,emptySignals} from './audio-recording.js?v=d24c39dae6ae';
+import {RhythmClock,TapTempo} from './audio-rhythm.js?v=d24c39dae6ae';
+import {OrbAudioInput,silentBands} from './vendor/orb/orb-audio.js?v=d24c39dae6ae';
+import {AUDIO_BANDS,AUDIO_META,normalizeAudio,audioPreset,audioTargets,audioTargetGroups,audioMappingHint,audioPreviewState} from './audio-model.js?v=d24c39dae6ae';
+import {META} from './model.js?v=d24c39dae6ae';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=d24c39dae6ae';
 const targetName=key=>CONTROL_NAMES[key]||META[key][0];
 const targetUnits=new Map();
 function audioTargetUnits(key){if(!targetUnits.has(key))targetUnits.set(key,parameterUnits(key,META[key]));return targetUnits.get(key);}
@@ -178,7 +178,7 @@ export function mountAudioReactive({getState,remember,mark,renderControls,showTa
     if(el.type==='number'&&(el.value===''||!Number.isFinite(el.valueAsNumber)))return;
     if(!el.dataset.audioEditing){remember();el.dataset.audioEditing='1';}
     const c=settings();
-    if(key)c[key]=el.type==='checkbox'?el.checked:key==='source'?el.value:fieldRaw(el);
+    if(key)c[key]=el.type==='checkbox'?el.checked:key==='source'?el.value:key==='rhythmEvery'?Number(el.value):fieldRaw(el);
     else {const row=c.mappings[+path[0]];if(!row)return;const k=path[1];row[k]=k==='enabled'?el.checked:k==='reverse'?el.value==='true':k==='amount'?fieldRaw(el)/100:['from','to','curve'].includes(k)?fieldRaw(el):el.value;if(k==='target'){row.from=META[row.target][1];row.to=META[row.target][2];}}
     saveSettings(c);syncSliders(settings());
   });

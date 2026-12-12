@@ -1,8 +1,8 @@
-import {FILAMENT_TRACKS} from './filament-model.js?v=1b0293013a77';
-import {WEAVE_TRACKS} from './structure-model.js?v=1b0293013a77';
-import {GROUPS,META} from './model.js?v=1b0293013a77';
-import {TRACK_META} from './studio-model.js?v=1b0293013a77';
-import {BOTANICAL_META} from './botanical-model.js?v=1b0293013a77';
+import {FILAMENT_TRACKS} from './filament-model.js?v=d24c39dae6ae';
+import {WEAVE_TRACKS} from './structure-model.js?v=d24c39dae6ae';
+import {GROUPS,META} from './model.js?v=d24c39dae6ae';
+import {TRACK_META} from './studio-model.js?v=d24c39dae6ae';
+import {BOTANICAL_META} from './botanical-model.js?v=d24c39dae6ae';
 
 export const AUDIO_BANDS = {all:'Volume',low:'Bassi',mid:'Medi',high:'Alti',peak:'Picchi',onset:'Impulsi',brightness:'Brillantezza',texture:'Rumorosità',beat:'Ritmo'};
 export const AUDIO_META = {
@@ -44,6 +44,8 @@ function addTargets(group,keys) {
 for(const [group,keys] of Object.entries(groups))addTargets(group,keys);
 const categoryNames={shape:'Geometria',material:'Materia',color:'Colore',light:'Luce',background:'Scena e fuoco',photo:'Filtri',motion:'Movimento',tone:'Tono'};
 for(const [category,label] of Object.entries(categoryNames))addTargets(label,GROUPS[category].filter(key=>Object.hasOwn(TRACK_META,key)));
+// Camera travel lives on the stage toolbar, outside the inspector groups.
+addTargets('Scena e fuoco',['pVolumeDolly']);
 const targetKeys=Object.freeze([...allowed]);
 export const audioTargetGroups=()=>targetGroups;
 export const audioTargets=()=>targetKeys;
