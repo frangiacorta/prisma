@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import {PulseMeter} from '../music-meter.js?v=f68a925f3a0f';
-import {musicScene,musicRoutes,musicInputs} from '../pc-music.js?v=f68a925f3a0f';
-import {newCreation} from '../creative-model.js?v=f68a925f3a0f';
-import {sampleFrame} from '../solid-renderer.js?v=f68a925f3a0f';
-import {animationPhase,seamFrame,trackSeconds} from '../animation-clock.js?v=f68a925f3a0f';
-import {MOD_SOURCES} from '../playground-model.js?v=f68a925f3a0f';
+import {PulseMeter} from '../music-meter.js?v=33daee79588d';
+import {musicScene,musicRoutes,musicInputs} from '../pc-music.js?v=33daee79588d';
+import {newCreation} from '../creative-model.js?v=33daee79588d';
+import {sampleFrame} from '../solid-renderer.js?v=33daee79588d';
+import {animationPhase,seamFrame,trackSeconds} from '../animation-clock.js?v=33daee79588d';
+import {MOD_SOURCES} from '../playground-model.js?v=33daee79588d';
 for(const rate of [44100,48000])for(const [i,hz] of [90,1000,8000].entries()){
  const meter=new PulseMeter(rate),wave=Float32Array.from({length:rate/100},(_,j)=>.08*Math.sin(2*Math.PI*hz*j/rate));
  const p=meter.block([wave]);
@@ -38,9 +38,9 @@ for(const duration of [12,24,48]){
 console.log('PASS 153 · 3 bands, 11 music sources, independent modulation, rotation and loop cadence');
 
 
-import {ParticleRenderer} from '../particle-renderer.js?v=f68a925f3a0f';
-import {Renderer} from '../renderer.js?v=f68a925f3a0f';
-import {conditionActivation,controlCondition} from '../control-help.js?v=f68a925f3a0f';
+import {ParticleRenderer} from '../particle-renderer.js?v=33daee79588d';
+import {Renderer} from '../renderer.js?v=33daee79588d';
+import {conditionActivation,controlCondition} from '../control-help.js?v=33daee79588d';
 {
  const s={...newCreation(),structWeave:.48,structShell:.69,structFan:.6,structLayers:.55,structWeaveNodes:.74};
  delete s.grainSource;

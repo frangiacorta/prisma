@@ -1,5 +1,5 @@
-import {rng} from './particle-model.js?v=f68a925f3a0f';
-import {newForcePath} from './particle-paths.js?v=f68a925f3a0f';
+import {rng} from './particle-model.js?v=33daee79588d';
+import {newForcePath} from './particle-paths.js?v=33daee79588d';
 
 const tau=Math.PI*2;
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -91,7 +91,17 @@ function makeGuides(s,recipe,k){
  // On a membrane these are the two hems; its face consists of free grains.
  // A plume only strands the outer wisps. A braid needs its guided fibres.
  const partial={sheet:.27,plume:.22,network:.64,orbit:.83,braid:.94}[topology];
- const cohort=partial/count,phase=k.r(.04,.77);
+ const {direction=k.side,energy=.55,motif=.5,progress=0}=recipe.act||{};
+ const phase=k.r(.04,.77),wave=2+Math.floor(motif*3);
+ // One heavier strand carries the gesture and the other lanes describe its
+ // edges. On a return passage that weight migrates to the opposite bank.
+ const axis=direction*(progress*2-1);
+ const weights=Array.from({length:count},(_,i)=>{
+  const d=2*i/(count-1)-1-axis;
+  return .37+Math.exp(-2.2*d*d);
+ });
+ const weightSum=weights.reduce((a,b)=>a+b,0);
+ let remaining=1;
  for(let i=0;i<count;i++){
   const lane=2*i/(count-1)-1,points=[];
   const steps=closed?32:29;
@@ -103,18 +113,31 @@ function makeGuides(s,recipe,k){
    const section=structure==='branches'?lane*(.05+.95*opening):lane;
    const v=centreLine(k,topology,t,section);
    displace(v,k,structure,t,lane,closed);
+   // Phase-locked secondary torsion. Preserve periodic seams on rings,
+   // common endpoints on open strands and the single stem at a fork.
+   const envelope=closed?1:Math.sin(Math.PI*t)**2;
+   const theta=tau*(wave*t+motif+.21*section)+k.phase;
+   const arc=direction*envelope*(.17+.38*energy)*Math.sin(theta);
+   const y0=v[1],z0=v[2],cos=Math.cos(arc),sin=Math.sin(arc);
+   v[1]=y0*cos-z0*sin;
+   v[2]=y0*sin+z0*cos;
+   const lobe=section*envelope*(.13+.2*energy)*Math.cos(theta);
+   if(closed){v[0]+=lobe*Math.cos(t*tau);v[1]+=lobe*Math.sin(t*tau);}
+   else v[1]+=lobe;
    const x=k.side*v[0],y=v[1]*k.cp-v[2]*k.sp;
    zSum+=v[1]*k.sp+v[2]*k.cp;
    points.push({x:x*k.ca-y*k.sa,y:x*k.sa+y*k.ca});
   }
   const guide=newForcePath(s,points,'follow',closed);
   // Independent coverage is sampled in priority order by the renderer.
-  // Give each lane an equal share of the total assigned particles.
-  const coverage=Math.round(100*cohort/(1-i*cohort));
+  // Correct each conditional probability for the grains already claimed.
+  const cohort=partial*weights[i]/weightSum;
+  const coverage=Math.round(100*cohort/remaining);
+  remaining*=1-coverage/100;
   const tight=detail==='etch'||detail==='spines';
-  Object.assign(guide,{strength:3,coverage,radius:2.6,adherence:tight?.94:.72,
+  Object.assign(guide,{strength:3,coverage,radius:2.6,adherence:tight?.94:.66+.16*weights[i],
    orbitRadius:topology==='sheet'?k.r(.15,.43):k.r(.07,.22),orbitTurns:1+i,
-   phase:(phase+i*.123)%1,z:zSum/steps+lane*.26,direction:closed&&i%2?-1:1});
+   phase:(phase+i*.123)%1,z:zSum/steps+lane*(.22+.25*motif),direction:closed&&i%2?-1:1});
   s.forcePaths.push(guide);
  }
 }
@@ -220,6 +243,23 @@ export function composeFlowCloud(state,recipe){
   state.pLinkNodes=Math.min(state.pLinkNodes,recipe.topology==='plume'?230:380);
   state.pLinkWidth*=.69;state.pLinkReach*=.63;
  }
+ const {direction=k.side,energy=.55,motif=.5}=recipe.act||{};
+ // Stretch the timing and brightness of individual grains, without buying a
+ // larger particle, trail or link budget. Echo the same ratio in the trails.
+ state.pSpeedSpread=.12+.48*energy;
+ state.pLumaVar=.21+.38*motif;
+ state.pSizeSpread*=k.r(.73,1.58);
+ if(state.pTrailCount){
+  state.pTrailFade=.86+1.54*motif;
+  state.pTrailTaper=recipe.detail==='spines'?.94:.48+.35*energy;
+  state.pTrailWidth*=k.r(.79,1.21);
+ }
+ if(state.pLinks>0){
+  state.pPropagation=.29+.58*motif;
+  state.pLinkCurve*=k.r(.69,1.42);
+ }
+ if(recipe.topology==='sheet'||recipe.topology==='orbit')
+  state.pCounterflow=-direction*k.r(.17,.61)*(.4+.6*energy);
  makeGuides(state,recipe,k);
  return state;
 }

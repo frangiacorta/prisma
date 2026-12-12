@@ -1,6 +1,6 @@
-import {mixSwatches} from './material-color.js?v=f68a925f3a0f';
-import {rng} from './particle-model.js?v=f68a925f3a0f';
-import {lightFlowStudy} from './flow-lighting.js?v=f68a925f3a0f';
+import {mixSwatches} from './material-color.js?v=33daee79588d';
+import {rng} from './particle-model.js?v=33daee79588d';
+import {lightFlowStudy} from './flow-lighting.js?v=33daee79588d';
 
 // Keep the physical lobe and the particle response together. A satin jet
 // needs directional fibre sheen even when it has no solid surface.
@@ -34,15 +34,20 @@ export function composeFlowLook(s,recipe,palette){
  if(medium==='botanical'){
   // Sparse corollas only cover a fraction of a pixel in the wide shots.
   // Give that coverage enough light to keep the fine tips readable.
-  s.exposure+=.40;s.emission=Math.max(.24,s.emission);s.pLighting=.96;
+  s.exposure+=.14;s.emission=Math.max(.11,s.emission);s.pLighting=.89;
+  s.botPetalTintColor=mixSwatches(middle,palette.at(-2)||bright,.53);
   s.botPetalTintAmount=Math.max(.36,s.botPetalTintAmount||0);
  }
  if(distance==='wide'){
-  const width=medium==='botanical'?r(.72,.93):grains?r(.74,.97):r(.87,1.14);
+  const width=medium==='botanical'?r(1.37,1.66):grains?r(.74,.97):r(.87,1.14);
   s.scale=Math.min(s.scale,width);
   s.positionX*=.42;s.positionY*=.64;
  }else if(distance==='medium')s.scale*=r(.79,.91);
  else s.scale=Math.min(3.2,s.scale*r(1.06,1.27));
+ if(medium==='botanical'){
+  s.scale=Math.max(1.32,s.scale);
+  s.positionY=Math.max(-.74,Math.min(.62,s.scale*s.stretchY*(1.38-1.82*s.botStemLength)));
+ }
  lightFlowStudy(s,null,{lighting,r,mood});
  s.lights[2].power*=.89+.30*intensity;
 }

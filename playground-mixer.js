@@ -1,9 +1,9 @@
 // Fade / DirectionalWipe adapted from gl-transitions (gre), MIT.
 // Original shaders, license and pinned provenance: vendor/gl-transitions/.
-import {transportFragment,transportComposite} from './flow-transport.js?v=f68a925f3a0f';
-import {Renderer} from './renderer.js?v=f68a925f3a0f';
-import {FLOW_MIX_STYLES} from './flow-mix-style.js?v=f68a925f3a0f';
-import {deckCanvasIsFloat} from './playground-deck-buffer.js?v=f68a925f3a0f';
+import {transportFragment,transportComposite} from './flow-transport.js?v=33daee79588d';
+import {Renderer} from './renderer.js?v=33daee79588d';
+import {FLOW_MIX_STYLES,FLOW_GESTURES} from './flow-mix-style.js?v=33daee79588d';
+import {deckCanvasIsFloat} from './playground-deck-buffer.js?v=33daee79588d';
 const flowKinds=Object.fromEntries(FLOW_MIX_STYLES.map(({id},index)=>[id,index+1]));
 flowKinds.passage=9;
 const passageMedia={cavity:0,smoke:1,fibres:2,canopy:3,grains:4};
@@ -194,7 +194,7 @@ export class PlaygroundMixer{
   this.vao=g.createVertexArray();this.program=programs?.[0]??programFor(g,fragment);this.present=programs?.[1]??programFor(g,presentationFragment);
   this.transport=programs?.[2]??programFor(g,transportFragment);
   this.registrationU=locations(g,this.transport,['first','second','aspects','aspect']);
-  this.u=locations(g,this.program,['sceneA','sceneB','previousA','previousB','variants','progress','kind','direction','aspects','impact','bGray','manualFiltering','flowKind','flowReverse','flowMedium','flowStyle','flowCenters','screenAspect','registration','liveSound']);
+  this.u=locations(g,this.program,['sceneA','sceneB','previousA','previousB','variants','progress','kind','direction','aspects','impact','bGray','manualFiltering','flowKind','flowReverse','flowMedium','flowStyle','flowCenters','flowPhrase','screenAspect','registration','liveSound']);
   this.presentU=locations(g,this.present,['signal','master','invert','flash','keepAlpha','pulse','pulseHue']);
   this.inputs=Array.from({length:4},()=>samplerTexture(g));this.bankSources=[];
   this.frames=0;this.aspects=[1,1];this.variantMix=[1,1];this.bGray=0;
@@ -218,12 +218,15 @@ export class PlaygroundMixer{
    if(monitor)uploadSource(monitor.gl,1,monitor.previous,source,monitor.linearFloat);
   }
  }
- align(w,h){
+ align(w,h,reverse=false){
   const g=this.gl,u=this.registrationU,scale=Math.min(1,256/Math.max(w,h));
   const map=this.field=signalTarget(g,this.field,Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),false);
   g.bindFramebuffer(g.FRAMEBUFFER,map.framebuffer);g.viewport(0,0,map.width,map.height);
-  g.useProgram(this.transport);g.uniform1i(u.first,0);g.uniform1i(u.second,1);
-  g.uniform2fv(u.aspects,this.aspects);g.uniform1f(u.aspect,w/h);
+  // Register from outgoing to incoming *before* rounding the field to RGBA8.
+  // Negating it after quantization biases the reversed route by one code.
+  const first=reverse?1:0,second=1-first;
+  g.useProgram(this.transport);g.uniform1i(u.first,first);g.uniform1i(u.second,second);
+  g.uniform2f(u.aspects,this.aspects[first],this.aspects[second]);g.uniform1f(u.aspect,w/h);
   g.drawArrays(g.TRIANGLES,0,3);
   g.bindFramebuffer(g.FRAMEBUFFER,this.programOutput.framebuffer);g.viewport(0,0,w,h);g.useProgram(this.program);
   g.bindTexture(g.TEXTURE_2D,map.texture);
@@ -251,11 +254,13 @@ export class PlaygroundMixer{
   // Keep the sampler complete even on a manual-only mixer.
   g.bindTexture(g.TEXTURE_2D,this.inputs[0].texture);
   if(playing){
-   this.align(w,h);
+   this.align(w,h,style.reverse);
    const p=c.flowSignal;
    const band=(...keys)=>Math.min(1,Math.max(0,...keys.map(k=>Number.isFinite(p?.[k])?p[k]:0)));
    g.uniform3f(this.u.liveSound,band('low','kick'),band('high','hat'),band('accent','onset','drop'));
    g.uniform1i(this.u.flowReverse,style.reverse?1:0);
+   const gesture=c.flow?.enabled?FLOW_GESTURES.indexOf(style.gesture)+1:0;
+   g.uniform4f(this.u.flowPhrase,gesture*(style.direction===-1?-1:1),style.level??0,style.motif??0,style.accent??0);
    if(style.id==='passage')g.uniform1i(this.u.flowMedium,passageMedia[style.medium]??0);
    g.uniform4f(this.u.flowStyle,style.angle,Math.min(1.2,style.amount*(c.flow?.enabled?(c.flow.mixForce??.65)/.55:1)),style.pitch,style.seed);
    g.uniform4f(this.u.flowCenters,style.source[0],style.source[1],style.target[0],style.target[1]);

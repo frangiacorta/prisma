@@ -1,8 +1,8 @@
-import {musicInputs,musicSettings,musicFrame,musicScene,musicClock,stopMusic,followMusicClock} from './pc-music.js?v=f68a925f3a0f';
-import {shareProgram} from './program-output.js?v=f68a925f3a0f';
-import {liveSignal,advanceMemory,liveClock} from './performance-state.js?v=f68a925f3a0f';
-import {Renderer} from './renderer.js?v=f68a925f3a0f';
-import {hasBotanicalGrowth} from './botanical-model.js?v=f68a925f3a0f';
+import {musicInputs,musicSettings,musicFrame,musicScene,musicClock,stopMusic,followMusicClock} from './pc-music.js?v=33daee79588d';
+import {shareProgram} from './program-output.js?v=33daee79588d';
+import {liveSignal,advanceMemory,liveClock} from './performance-state.js?v=33daee79588d';
+import {Renderer} from './renderer.js?v=33daee79588d';
+import {hasBotanicalGrowth} from './botanical-model.js?v=33daee79588d';
 
 // Stage a new seed without blocking the mix in the compositor's thread.
 // A blocked module worker (local file, CSP) falls back to the same builder.
@@ -12,7 +12,7 @@ function prepareLivePlant(state,cancelled){
   let worker,timer;
   const done=result=>{clearInterval(timer);worker?.terminate();resolve(result);};
   try{
-   worker=new Worker(new URL('./botanical-worker.js?v=f68a925f3a0f',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./botanical-worker.js?v=33daee79588d',import.meta.url),{type:'module'});
    const start=performance.now();
    timer=setInterval(()=>{if(cancelled()||performance.now()-start>6000)done(null);},80);
    worker.onmessage=e=>done(e.data);
@@ -22,17 +22,17 @@ function prepareLivePlant(state,cancelled){
   }catch{done(null);}
  });
 }
-import {enableDeckPrecision} from './playground-deck-buffer.js?v=f68a925f3a0f';
-import {activateEditedTint} from './studio-model.js?v=f68a925f3a0f';
-import {FlowDirector,manualFlowScene} from './playground-flow.js?v=f68a925f3a0f';
-import {passageLens} from './flow-camera.js?v=f68a925f3a0f';
-import {PlaygroundMixer,bDesaturationAmount} from './playground-mixer.js?v=f68a925f3a0f';
-import {hasMotion,normalizeCreation} from './creative-model.js?v=f68a925f3a0f';
-import {LoopResolution,stillRefinementEnabled} from './still-preview.js?v=f68a925f3a0f';
-import {PlaygroundStill} from './playground-still.js?v=f68a925f3a0f';
-import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=f68a925f3a0f';
-import {filterOverlay,mutationBetween} from './playground-performance.js?v=f68a925f3a0f';
-import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=f68a925f3a0f';
+import {enableDeckPrecision} from './playground-deck-buffer.js?v=33daee79588d';
+import {activateEditedTint} from './studio-model.js?v=33daee79588d';
+import {FlowDirector,manualFlowScene} from './playground-flow.js?v=33daee79588d';
+import {passageLens} from './flow-camera.js?v=33daee79588d';
+import {PlaygroundMixer,bDesaturationAmount} from './playground-mixer.js?v=33daee79588d';
+import {hasMotion,normalizeCreation} from './creative-model.js?v=33daee79588d';
+import {LoopResolution,stillRefinementEnabled} from './still-preview.js?v=33daee79588d';
+import {PlaygroundStill} from './playground-still.js?v=33daee79588d';
+import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=33daee79588d';
+import {filterOverlay,mutationBetween} from './playground-performance.js?v=33daee79588d';
+import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=33daee79588d';
 
 export class PlaygroundEngine{
  constructor(canvas,config,notify=()=>{}){
@@ -112,7 +112,7 @@ export class PlaygroundEngine{
  async startAudio(file,host){
   stopMusic();
   const token=this.audioRevision=(this.audioRevision||0)+1;
-  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=f68a925f3a0f');
+  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=33daee79588d');
   if(this.closed||token!==this.audioRevision)return false;
   this.audio??=new OrbAudioInput();
   this.audio.attack=.055;this.audio.release=.2;

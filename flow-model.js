@@ -1,5 +1,5 @@
-import {flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=f68a925f3a0f';
-import {mixSwatches as flowColorMix} from './material-color.js?v=f68a925f3a0f';
+import {actAt,flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=33daee79588d';
+import {mixSwatches as flowColorMix} from './material-color.js?v=33daee79588d';
 export {flowColorMix};
 
 export const FLOW_MOODS=[['calm','Calmo'],['organic','Organico'],['electric','Elettrico'],['atmosphere','Atmosferico']];
@@ -40,9 +40,9 @@ export function normalizeFlow(raw={}){
 export const flowChoice=flowRecipe;
 export function flowTiming(flow){
  const seed=sceneSeed(flow),v=flow.variety,holdBase={calm:16,organic:10.5,electric:6.8,atmosphere:12.5}[flow.mood];
- const arcs=[1.05,.82,1.22,.69,1.12],arc=arcs[(flow.step+flow.seed)%arcs.length];
+ const a=flow.act||actAt(flow),arc=1.37-.77*a.energy;
  return {hold:holdBase*((1-v)+v*(arc*(.8+.41*flowRandom(seed,23))))/flow.speed,
-  transition:({calm:5.8,organic:3.9,electric:2.1,atmosphere:4.7}[flow.mood])*(.67+.78*flowRandom(seed,24))*(flow.mixLength??1)/flow.speed};
+  transition:({calm:5.8,organic:3.9,electric:2.1,atmosphere:4.7}[flow.mood])*(.78+.49*flowRandom(seed,24))*(1+v*(.42-.87*a.energy))*(flow.mixLength??1)/flow.speed};
 }
 export function flowTransition(f){
  const family=flowChoice(f).family,r=flowRandom(f.seed+f.step*113,78),styles=f.mood==='calm'?['fade','iris','zoom']:['fade','iris','swirl','zoom','luma','wipe','add'];

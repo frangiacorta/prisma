@@ -1,5 +1,5 @@
-import {META} from './model.js?v=f68a925f3a0f';
-import {flowRandom} from './flow-model.js?v=f68a925f3a0f';
+import {META} from './model.js?v=33daee79588d';
+import {flowRandom} from './flow-model.js?v=33daee79588d';
 
 // Each phrase is a single closed envelope. Equal neighbouring heights sustain
 // a pose; different time intervals determine acceleration and release.
@@ -112,7 +112,7 @@ function motionForGeometry(s,recipe){
 function scoreGuides(state,recipe,random,drive){
  const guides=state.forcePaths;
  if(!guides?.length)return;
- const sign=random(42)<.5?-1:1;
+ const sign=recipe.act?.direction??(random(42)<.5?-1:1);
  guides.forEach((g,i)=>{
   const lane=guides.length<2?0:i/(guides.length-1);
   const counter=recipe.topology==='braid'||recipe.topology==='orbit'||recipe.topology==='network';
@@ -158,6 +158,25 @@ export function applyFlowMotion(state,{studyId,family,recipe,seed=state.seed,moo
   if(![score.voice[0],score.answer[0]].includes(score.detailMotion[0]))
    play(score.detailMotion,random(35)<.55?'ripple':'drift',wrap(offset+delay+.12+.23*random(36)),
     1+Number(random(37)<.39+.29*variety),random(38)<.5,(random(39)-.5)*.56);
+  // Hold a second scale of deformation in opposition to the main mass.
+  // Choose only continuous controls of the current geometry, never counts.
+  const articulation={
+   disc:['structSpiral',.33],loop:['loopFlat',.23],fractal:['twist',.31],
+   lobed:['pinch',.28],polyhedron:['taper',.28],shell:['lobeAmount',.1],
+   spray:['botFlowerAzimuth',36],fan:['botFlowerSize',.61],spire:['botLeafDirection',.36],
+   braid:['pThickness',.21],sheet:['pOpening',.18],plume:['pTravel',.21],
+   network:['pSignal',.32],orbit:['pOpening',.14]
+  }[recipe.topology];
+  if(articulation)play(articulation,'unfold',offset+.36);
+  // A fold travels through the section even as the host takes a breath.
+  // Integral turns keep the seam closed without reversing the flow.
+  const phaseKey=state.loopAmount>0?'loopPhase':
+   recipe.medium==='body'&&(state.structFold>0||state.structRuffle>0)?'structFlowPhase':null;
+  if(phaseKey&&state.motions[phaseKey])Object.assign(state.motions[phaseKey],{
+   mode:'cycle',enabled:true,clock:'loop',cycles:1,phase:0,hold:0,
+   direction:recipe.act?.direction??(reverse?-1:1),pace:.14+.39*energy,
+   pacePhase:Math.round(360*(recipe.act?.motif??random(58)))
+  });
   // Wide swells in gas, smaller folds on ribs and in networks. Score the
   // displacement as a normal editable track so the live intensity scales it.
   const folded=recipe.structure==='folds'||recipe.topology==='braid'||recipe.matter==='pleats';
@@ -204,6 +223,69 @@ export function applyFlowMotion(state,{studyId,family,recipe,seed=state.seed,moo
   fill.orbit={...pointTrack(fill.orbit,'drift',rig.reply*drive,rig.reply*drive,lag,reverse,drift),axis:rig.axis==='y'?'x':'y'};
   const amp=fill.power*(rig.power+.1)*drive;
   fill.pulse=pointTrack(fill.pulse,echo,amp,amp,.5+lag,reverse,drift);
+ }
+ return recipe?rescoreLiveScene(state,recipe):state;
+}
+
+// A chapter shares the placement of its accents. The smaller gestures trail
+// the weight of the body and the rim light foreshadows it. Uneven windows
+// let an accent answer a longer gesture without repeating the same envelope.
+// Write regular loop points, so playback, manual editing and export agree.
+export function rescoreLiveScene(state,recipe,act=recipe?.act){
+ if(!recipe||!act||!state?.motions)return state;
+ const {role,energy=.55,motif=.5,direction=1,progress=0}=act;
+ const r=i=>flowRandom(recipe.seed,817+i);
+ const score=motionForGeometry(state,recipe);
+ const split=.51+motif*.22;
+ const windows=role==='crest'?[0,.25+.08*motif,.68+.05*motif,1]:
+  role==='echo'?[0,.39+.1*motif,.74+.04*motif,1]:
+  role==='grow'?[0,split-.14,1]:role==='release'?[0,split,1]:[0,1];
+ const heights={crest:[.72,1,.54],echo:[1,.59,.29],grow:[.57,1],release:[1,.38],open:[1]}[role]||[1];
+ const lead=PHRASES[recipe.movement]?recipe.movement:'unfold';
+ const answer=role==='echo'?'ripple':role==='grow'?'pull':role==='crest'?'surge':'sweep';
+ const downbeat=wrap(flowRandom(recipe.seed,19)+.13*progress+.08*motif);
+ const delay=.046+.06*motif,drive=.71+.46*energy;
+ function write(track,layer,lag,sign,positive,negative){
+  if(!track?.enabled||track.mode!=='points'||!(track.points?.length))return;
+  const points=[],shift=downbeat+lag*delay;
+  const skew=(r(20+layer)-.5)*.62;
+  for(let i=0;i<windows.length-1;i++){
+   const start=windows[i],span=windows[i+1]-start;
+   const pattern=layer===3||layer>4?'drift':layer===4?'breath':
+    layer===1?(i%2?'unfold':answer):layer===2?(role==='crest'?'pull':'ripple'):i%2?answer:lead;
+   for(const [t,h] of PHRASES[pattern]){
+    const beat=t+skew*Math.sin(t*2*Math.PI)/(2*Math.PI);
+    const at=wrap(shift+start+span*beat);
+    const offset=h*sign*heights[i]*(h*sign<0?negative:positive);
+    points.push({at:Math.round(at*1e6)%1000000/1e6,offset:offset||0});
+   }
+  }
+  track.points=points.sort((a,b)=>a.at-b.at);
+  track.amplitude=Math.max(positive,negative);
+ }
+ for(const [key,m] of Object.entries(state.motions)){
+  if(!m?.enabled||m.mode!=='points'||!META[key]||!Number.isFinite(state[key])||state.controlLocks?.includes(key))continue;
+  const camera=/^(rotate[XYZ]|position[XY]|scale)$/.test(key);
+  if(camera&&recipe.passage&&/^(position|scale)/.test(key))continue;
+  const layer=camera?3:key===score.voice[0]?0:key===score.answer[0]?1:
+   key===score.surface[0]?4:key===score.detailMotion[0]||key==='flowWarpAmount'?2:1;
+  if(!camera&&!m.points?.length)continue;
+  if(/^(finish|sceneGrains|field|deform|pVolumeDolly|focus)/.test(key))continue;
+  const lag=camera?(key.startsWith('rotate')?-.68:.45):
+   layer===1&&key!==score.answer[0]?-.83:key==='flowWarpAmount'?2.21:[0,1,1.67,-.36,.63][layer];
+  const sign=camera?(key==='positionY'&&recipe.camera==='fall'?-1:key==='positionX'||key==='rotateY'?direction:1):
+   layer===1?-direction:layer===2?direction:1;
+  const amp=m.amplitude*drive;
+  if(!Number.isFinite(amp))continue;
+  const [,low,high]=META[key];
+  const angular=key.startsWith('rotate')||key.endsWith('Azimuth');
+  write(m,layer,lag,sign,angular?amp:limit(high-state[key],0,amp),angular?amp:limit(state[key]-low,0,amp));
+ }
+ for(const [i,lamp] of (state.lights||[]).entries()){
+  if(!lamp.enabled)continue;
+  const sweep=lamp.orbit?.amplitude*drive,power=lamp.pulse?.amplitude*drive;
+  if(Number.isFinite(sweep))write(lamp.orbit,5+i,i?1.26:-1.04,i?-direction:direction,sweep,sweep);
+  if(Number.isFinite(power))write(lamp.pulse,4,i?.54:-.35,i?-1:1,Math.min(power,Math.max(0,6-lamp.power)),Math.min(power,lamp.power));
  }
  return state;
 }

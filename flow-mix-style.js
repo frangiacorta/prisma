@@ -24,7 +24,24 @@ function generator(value){
 function center(s){
  return [clamp(.5+(s.positionX||0)*.20,.20,.80),clamp(.5+(s.positionY||0)*.23,.20,.80)];
 }
-export function planFlowMix(flow,{from={},to={},history=[],reverse=false}={}){
+// Pair the material cue with an independent movement phrase. Six gestures
+// against eight material cues break the short repeat even in forward mode,
+// where the camera replaces every material cue with the same passage lens.
+export const FLOW_GESTURES=['refraction','roots','twin','silk','wake','fold'];
+function gestureAt(seed,step){
+ const length=FLOW_GESTURES.length,chapter=Math.floor(step/length),slot=step%length;
+ const permutation=n=>{
+  const r=generator(seed^Math.imul(n+1,0x697a349b)),list=FLOW_GESTURES.slice();
+  for(let i=length-1;i>0;i--){
+   const j=Math.floor(r()*(i+1));[list[i],list[j]]=[list[j],list[i]];
+  }
+  return list;
+ };
+ const list=permutation(chapter);
+ if(slot<2&&chapter&&list[0]===permutation(chapter-1).at(-1))[list[0],list[1]]=[list[1],list[0]];
+ return list[slot];
+}
+export function planFlowMix(flow,{from={},to={},history=[],reverse=false,act}={}){
  const energy=clamp(flow.intensity??.55,0,1),variety=clamp(flow.variety??.65,0,1);
  const atmosphere=flow.mood==='atmosphere',quiet=flow.mood==='calm'||atmosphere,step=Math.max(0,Math.floor(flow.step||0));
  const deck=atmosphere?scores.filter(s=>['focus','grain','tide',...(variety>.35?['ink','contour','thread']:[])].includes(s.id)):
@@ -49,9 +66,17 @@ export function planFlowMix(flow,{from={},to={},history=[],reverse=false}={}){
  }else if(!step&&pair.length===2&&affinity(pair[1])>affinity(pair[0])+.15)cue=pair[1];
  const src=center(from),dst=center(to);
  const rotation=Number.isFinite(to.rotateZ)?to.rotateZ/180*Math.PI:0;
+ // A recurring axis carries the same phrase across the cut. In the crest
+ // the incoming detail emerges sooner; a release leaves the source longer.
+ const level=clamp(act?.energy??energy,0,1),motif=clamp(act?.motif??random(),0,1);
+ const direction=act?.direction===-1?-1:act?.direction===1?1:random()<.5?-1:1;
+ const phase=clamp(act?.progress??.5,0,1);
+ const accent=({open:-.42,grow:.22,crest:.94,release:-.74,echo:-.22})[act?.role]??0;
+ const gesture=gestureAt(flow.seed||0,step);
  return {id:cue.id,label:cue.label,reverse:!!reverse,
-  angle:rotation+(random()-.5)*Math.PI*2,
-  amount:(quiet?.29:flow.mood==='electric'?.66:.51)*(.42+.8*energy)*(.73+.34*variety),
-  pitch:.22+random()*.66,seed:random()*61,
+  gesture,direction,motif,level:level*(quiet?.66:1)*(.5+.5*variety),accent,
+  angle:rotation+Math.PI*(2*motif+direction*(phase-.5)*.8+(random()-.5)*variety),
+  amount:(quiet?.29:flow.mood==='electric'?.66:.51)*(.42+.8*energy)*(.73+.34*variety)*(.78+.46*level),
+  pitch:.16+random()*.54+.24*phase,seed:random()*61,
   source:src,target:dst};
 }

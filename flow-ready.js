@@ -1,18 +1,136 @@
-import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=f68a925f3a0f';
-import {pointTrack} from './flow-motion.js?v=f68a925f3a0f';
-import {flowLampColors} from './flow-lighting.js?v=f68a925f3a0f';
+import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=33daee79588d';
+import {actAt} from './flow-recipe.js?v=33daee79588d';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=33daee79588d';
+import {composeFlowGeometry} from './flow-geometry.js?v=33daee79588d';
+import {mixSwatches} from './material-color.js?v=33daee79588d';
+import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=33daee79588d';
+import {flowLampColors} from './flow-lighting.js?v=33daee79588d';
 
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+// Rebuild the parts of a carrier that are data, not shader switches.
+// Never accumulate warps over successive returns or change texture budgets.
+function stageVariation(s,recipe,act,r,reach){
+ const pick=(list,i)=>list[Math.floor(r(i)*list.length)];
+ const put=(key,value)=>{if(!s.controlLocks?.includes(key))s[key]=value;};
+ const {energy:e,direction}=act;
+ const close=!!recipe.passage||recipe.distance==='close';
+ if(recipe.medium==='cloud'&&s.forcePaths?.some(p=>p.mode==='follow')){
+  // The actual attachment splines must change too. Jittering the particles
+  // alone leaves an unmistakable copy of the same bundle after every cut.
+  const contour=recipe.passage||recipe.matter?recipe.topology:pick(['braid','sheet','orbit','network','plume'],301);
+  const structure=pick(['lamellae','ribs','branches','cells','folds'],302);
+  const shape=composeFlowCloud({},{...recipe,topology:contour,structure});
+  const candidates=shape.forcePaths;
+  let index=0;
+  s.forcePaths=s.forcePaths.map(path=>{
+   if(path.mode!=='follow'||!candidates.length)return path;
+   const lane=candidates[index++%candidates.length],extra=index>candidates.length;
+   const points=lane.points.map(({x,y})=>({x:x*(extra?-.84:1),y:y+(extra?.26:0)}));
+   return {...path,points,closed:lane.closed,orbitRadius:lane.orbitRadius,orbitTurns:lane.orbitTurns,
+    phase:(lane.phase+index*.081)%1,z:lane.z+(extra?.31:0),direction:lane.direction};
+  });
+  recipe.contour=contour;
+  put('pOrbitTilt',Math.round((r(303)-.5)*125*reach));
+  put('pOrbitOval',r(304)*.74*reach);
+  put('pCounterflow',direction*r(305)*.6*reach);
+  if(s.pLinks>0)put('pLinkCurve',.03+.74*r(306));
+  if(s.pTrailCount>0)put('pTrailStraighten',.04+.76*r(307));
+ }else if(recipe.medium==='botanical'){
+  const topology=pick(['fan','spray','spire'],310);
+  const shape=composeFlowGeometry({},{...recipe,topology});
+  for(const [key,val] of Object.entries(shape)){
+   if(!key.startsWith('bot')||!Number.isFinite(val))continue;
+   if(/BranchDepth$|Attach|Growth/.test(key))continue;
+   put(key,key==='botShoots'?Math.min(3,val):val);
+  }
+  recipe.contour=topology;
+  put('botBranchLength',Math.max(.78,s.botBranchLength));
+  put('botSpread',Math.min(1,.46+.46*r(309)+.10*e));
+  put('botPetalTintColor',s.palette.at(-2)||s.palette[0]);
+  put('botPetalTintAmount',.47+.41*r(308));
+  if(!close){
+   put('scale',clamp(s.scale*(.97+.39*e),1.35,2.4));
+   put('rotateX',shape.rotateX);put('rotateZ',shape.rotateZ);
+   put('stretchY',shape.stretchY);put('stretchX',shape.stretchX);
+   put('positionY',clamp(s.scale*s.stretchY*(1.38-1.82*s.botStemLength),-.6,.6));
+  }
+ }else if(recipe.medium==='body'){
+  const n=(lo,hi,i)=>Math.floor(lo+(hi-lo+1)*r(i));
+  if(s.loopAmount>0){
+   put('loopTurns',2*n(1,4,311)+1);put('loopTwist',direction*(.28+1.6*r(312)));
+   put('loopFlat',.12+.79*r(313));put('loopPhase',r(314));
+  }
+  if(s.fractalAmount>0)put('fractalPower',3.24+7.13*r(315));
+  if(s.lobeAmount>0){put('lobes',n(3,11,316));put('pinch',.05+.6*r(317));}
+  if(s.structFibres>0)put('structDensity',n(7,29,318));
+  if(s.structFold>0)put('structFoldCount',n(3,12,319));
+  if(s.structSlices>0)put('structSliceCount',n(4,12,320));
+  if(s.structRadial>0)put('structPetalCount',n(4,16,321));
+  if(s.cellMorph>0){put('cellSeed',n(1,9999,322));put('cellStretch',r(323)*.58);}
+  if(s.hole>0){put('holeAspect',.46+1.23*r(324));put('holeX',direction*r(325)*.41);}
+  if(s.cut>0){put('cutAspect',.6+1.15*r(326));put('cutY',r(327)-.5);}
+  if(s.filLength>0){put('filCurl',r(328)*.61);put('filComb',r(329)*.82);}
+  // Carry an off-axis silhouette into a later frontal view.
+  put('bendX',direction*(.04+r(330)*.32)*reach);
+  put('taper',(r(331)-.5)*.8*reach);
+  // Negative space, relief and the silhouette speak at different points
+  // of a phrase. Stay within the same distance-field pass on returns.
+  if(!close&&reach>.46&&!s.fractalAmount&&!s.loopAmount&&!s.cellMorph){
+   const profile=act.role==='echo'?0:act.role==='crest'?2:n(0,3,354);
+   if(profile===1||profile===2){
+    put('hole',clamp(.17+.37*r(355)+.08*e,.12,.58));
+    put('holeX',direction*.22*r(356));put('holeAspect',.56+.88*r(357));
+   }
+   if(profile===2||profile===3){
+    put('lobes',n(3,9,358));put('lobeAmount',(.10+.22*r(359))*reach);
+    put('bendY',direction*(.16+.31*r(363))*reach);
+    put('waves',(.012+.086*r(364))*reach);put('waveScale',3.2+r(365)*5.8);
+   }
+  }
+ }
+ if(s.pVolumeContinuity>.01){
+  if(s.pVolumePleat)put('pVolumePleat',.05+.81*r(332));
+  if(s.pVolumeRoll)put('pVolumeRoll',direction*(.09+.76*r(333)));
+  put('pVolumeTurbulence',.29+.58*r(334));
+ }
+ if(!close&&recipe.medium!=='botanical'){
+  put('positionX',direction*(.06+r(341)*.46)*(1-.55*e));
+  put('positionY',(r(342)-.5)*.39);
+ }
+ put('gradientAngle',Math.round((r(343)-.5)*340));
+ put('colorWaveSwirl',direction*r(344)*.86);
+ put('colorWaveBands',.52+r(345)*3.25);
+ put('environmentAngle',Math.round((r(346)-.5)*345));
+ if(s.thinFilm>0)put('filmThickness',286+r(347)*423);
+ if(!recipe.matter&&recipe.medium==='body')put('metal',clamp(s.metal+(r(348)-.46)*.84*reach,.02,.95));
+}
 // Keep the compiled passes, not the image. Every return changes geometry,
 // motion, light and pigment within the same GPU feature set.
 export function liveVariation(source,flow,energy){
  const take=structuredClone(source),s=take.state,recipe=take.score.recipe;
  const seed=sceneSeed(flow),r=i=>flowRandom(seed,i),reach=.18+.82*flow.variety;
  const drive=clamp(energy?.density??.5,0,1);
- s.seed=recipe.seed=seed;take.phase=r(3)*Math.PI*2;
+ const act=flow.act||actAt(flow);
+ if(flow.cameraMode!=='forward'&&recipe.passage&&act.role!=='crest'&&r(360)<.68){
+  recipe.passage=null;
+  recipe.distance=act.energy<.38?'wide':'medium';
+ }
+ recipe.act=act;recipe.mood=flow.mood;recipe.intensity=flow.intensity;recipe.variety=flow.variety;
+ s.seed=recipe.seed=seed;take.phase=r(19)*Math.PI*2;
  const palette=flowPalette(flow);
  if(palette.length){
-  s.palette=palette.slice();take.score.autoPalette=palette.slice();
+  s.palette=palette.slice();take.score.autoPalette=flowPalette({...flow,colors:'auto'});
+  const mid=palette[Math.floor(palette.length/2)],tip=palette.at(-1);
+  s.internalColor=mid;s.filTintColor=mid;s.sssColor=tip;s.botPetalTintColor=tip;s.finishEdgeColor=tip;
+  if(!take.score.fixedGround){
+   // Re-light the cyclorama with the new pigment. Carrying the old
+   // horizon forward makes very different objects feel like recolours.
+   const body=recipe.medium==='body',key=body&&act.role!=='echo'&&r(3410)<.17+.28*act.energy;
+   const rear=palette[Math.min(1,palette.length-1)];
+   s.background=mixSwatches(key?'#d9d4cd':'#05060c',palette[0],key?.19:.16);
+   s.background2=mixSwatches(key?'#76757d':'#090b11',rear,key?.31:body?.19+.22*act.energy:.064+.09*act.energy);
+   s.bgAngle=Math.round(act.direction*(18+r(3411)*146));
+  }
   const colors=flowLampColors(palette);
   s.lights?.forEach((lamp,i)=>{
    const a=(r(6+i)-.5)*3*reach,x=lamp.x,z=lamp.z;
@@ -23,10 +141,10 @@ export function liveVariation(source,flow,energy){
  }
  let i=110;
  for(const [key,lo,hi,amount] of [
-  ['scale',.35,3.8,.34],['stretchX',.4,2.1,.42],['stretchY',.4,2.1,.42],['stretchZ',.4,2.1,.35],
+  ['scale',.35,3.8,.34],['stretchX',.45,1.7,.42],['stretchY',.45,1.7,.42],['stretchZ',.45,1.7,.35],
   ['pSize',.04,48,.65],['pTrailLength',.02,3,.44],['pRadius',.2,3,.34],['pLobeDepth',.01,1,.6],
   ['twist',-2.5,2.5,.75],['deform',.01,.75,.72],['loopTube',.03,.68,.55],['loopKnot',.05,1,.82],
-  ['lobeAmount',.05,.72,.72],['pVortex',-2,2,.56],['pOrganic',.1,2.5,.62],['filLength',.01,2,.52],
+  ['lobeAmount',.05,.4,.72],['pVortex',-2,2,.56],['pOrganic',.1,2.5,.62],['filLength',.01,2,.52],
   ['cellSize',.08,1.3,.46],['structPetalWidth',.08,1,.4],['roughness',.02,1,.56],
   ['botStemLength',.27,1.65,.42],['botStemWidth',.3,1.7,.54],['botBranchLength',.28,1.7,.44],
   ['botStemDirection',-.72,.84,.83],['botBranchDirection',-.82,.92,.78],['botSpread',.16,1,.62],
@@ -61,6 +179,8 @@ export function liveVariation(source,flow,energy){
   if(r(i++)>.55)m.direction=-(m.direction||1);
   if(m.mode==='wave'&&Number.isFinite(m.amplitude))m.amplitude*=.62+.72*r(i++);
  }
+ stageVariation(s,recipe,act,r,reach);
+ rescoreLiveScene(s,recipe,act);
  return take;
 }
 
@@ -127,13 +247,20 @@ export class LiveBank{
   let best,cost=Infinity;
   for(const [i,slot] of available.entries()){
    const r=slot.source.score.recipe;
-   const rank=(slot.uses?3:0)+flowRandom(seed,184+i)+(recent[0]?.medium===r.medium?.65:0)+
+   const age=flow.step-slot.stamp;
+   const act=flow.act||actAt(flow);
+   const fit=(r.distance==='close'?.86:r.distance==='wide'?.22:.54);
+   const rank=(slot.uses?3:0)+flowRandom(seed,184+i)+.77*Math.abs(fit-act.energy)-Math.min(2,Math.max(0,age-4)*.42)+(recent[0]?.medium===r.medium?.65:0)+
     (recent[0]?.topology===r.topology?2:0)+(energy?.accent>.5&&r.movement==='drift'?.5:0)+
-    (slot.stamp===flow.step-2?1:0);
+    (slot.stamp===flow.step-2?1:0)+(recent[2]?.topology===r.topology?.49:0)+
+    (recent[3]?.topology===r.topology?.32:0);
    if(rank<cost){best=slot;cost=rank;}
   }
   if(!best)return null;
-  const scene=best.uses?liveVariation(best.source,flow,energy):structuredClone(best.source);
+  const origin=best.source.score.recipe;
+  const scene=best.uses||origin.act?.index!==(flow.act||actAt(flow)).index||flow.mood!==origin.mood?
+   liveVariation(best.source,flow,energy):structuredClone(best.source);
+  scene.score.recipe.act=flow.act||actAt(flow);
   best.stamp=flow.step;best.uses++;
   return {...scene,slot:best};
  }

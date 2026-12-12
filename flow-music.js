@@ -1,13 +1,13 @@
-import {flowRandom} from './flow-model.js?v=f68a925f3a0f';
-import {sources,stepLinks} from './music-matrix.js?v=f68a925f3a0f';
-import {routeTarget} from './parameter-routing.js?v=f68a925f3a0f';
-import {cloudBody,grainMix} from './body-layers.js?v=f68a925f3a0f';
-import {mediumSource} from './particle-medium.js?v=f68a925f3a0f';
+import {flowRandom} from './flow-model.js?v=33daee79588d';
+import {sources,stepLinks} from './music-matrix.js?v=33daee79588d';
+import {routeTarget} from './parameter-routing.js?v=33daee79588d';
+import {cloudBody,grainMix} from './body-layers.js?v=33daee79588d';
+import {mediumSource} from './particle-medium.js?v=33daee79588d';
 
 const clamp=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
 const timing={
  // Attack and release in beats. A punch stays prompt even at a slow tempo.
- hit:[0,.18],spark:[0,.12],swell:[.23,.9],drift:[.62,1.4],wave:[.035,.25],return:[.01,.71]
+ hit:[.029,.37],spark:[.012,.21],swell:[.27,1.1],drift:[.72,1.7],wave:[.11,.48],return:[.041,.89]
 };
 const labels={scale:'Dimensione',rotateZ:'Rotazione Z',rotateX:'Rotazione X',rotateY:'Rotazione Y',
  gradientOffset:'Posizione colori',pLinkWidth:'Spessore dei fili',pSize:'Diametro',pTrailWidth:'Spessore scie'};
@@ -275,7 +275,9 @@ export function scoreFlowMusic(s,flow,id,settings,recipe={},profile){
    const label=group?group+' '+(s[info.collection].findIndex(x=>x.id===info.id)+1)+' · '+info.name:
     labels[key]||info.name;
    // Label chosen motions, while keeping the route data valid for stepLinks.
-   rows.push({source,target:key,mode,role,label,deck:id,enabled:true,
+   const reverseRoom=reversible?clamp((sign>0?v-min:max-v)/reach):0;
+   const lag=flowRandom(seed,503+rows.length),turns=Math.floor(4*flowRandom(seed,619+rows.length));
+   rows.push({source,target:key,mode,role,label,deck:id,enabled:true,lag,turns,reverseRoom,
     min,max,reversible,amount:sign*100*reach/span,threshold:short?(electric?7:13):0,
     curve:short?'smooth':'linear'});
    blocked.add(key);return;
@@ -307,49 +309,100 @@ export function scoreFlowMusic(s,flow,id,settings,recipe={},profile){
  return rows;
 }
 
-// The accents and responses are shared by both decks, the envelope and
-// musical role of each destination belong only to that scene.
-const roles={
- // [bar to foreground, beats per gesture, beat offset, short subdivisions]
- matter:[0,2,0,1],motion:[1,4,.5,1],detail:[1,1,.25,2],field:[1,4,0,1],
- surface:[2,8,1,1],color:[2,4,1.5,1],light:[2,2,.5,2],fx:[3,2,1,2],
- texture:[3,2,.25,3],return:[3,8,2,1]
+// Shape, trajectories, material, glints and the return have independent
+// envelopes. One or two voices come into focus, leaving the others room.
+const groups={matter:0,motion:1,field:1,surface:2,color:2,light:3,detail:3,texture:4,fx:4,return:5};
+const emphasis={
+ open:   [.72,.54,1.34,.41,.13,.21],
+ grow:   [1.12,1.17,.77,.71,.52,.65],
+ crest:  [1.18,1.04,.92,1.24,1.25,1.20],
+ release:[.48,.93,1.17,.54,.24,.68],
+ echo:   [.54,.68,.78,1.09,.49,1.16],
+ normal: [1,1,1,1,1,1]
 };
 const TAU=2*Math.PI;
-function articulate(state,values,measure,p,dt,soft,electric){
- const phase=p.bpm>0&&Number.isFinite(p.phase)?p.phase:
-  Number.isFinite(p.hit)&&p.hit>=0?1-clamp(p.onset||0):null;
- const tempo=p.signal!==false&&p.active&&phase!==null;
- const clock=measure.beat+phase;
+const ease=x=>x*x*(3-2*x);
+const follow=(from,to,dt,seconds)=>from+(to-from)*(1-Math.exp(-dt/seconds));
+const level=v=>Number.isFinite(v)?clamp(v):0;
+function dynamics(){
+ return {bed:0,reference:0,edge:0,impact:0,reentry:0,hold:0,drive:0,silence:0,free:0};
+}
+// Only the measured signal advances the gesture. An isolated onset can
+// leave an afterimage while repeated attacks on a constant bed recede.
+function listen(m,p,dt){
+ const sounding=p?.active&&p.signal!==false;
+ const energy=sounding?Math.max(level(p.all),level(p.density)*.84,
+  level(p.low)*.92,level(p.mid)*.94,level(p.high)*.74):0;
+ const transient=sounding?Math.max(level(p.accent),level(p.kick),level(p.snare)*.81,level(p.onset)*.84,level(p.hat)*.42):0;
+ const space=m.silence;
+ m.silence=energy<.022?space+dt:0;
+ const jump=Math.max(0,energy-m.bed);
+ m.edge=follow(m.edge,transient,dt,.78);
+ const accent=clamp(1.13*transient-.77*m.edge+1.12*jump);
+ m.impact=Math.max(accent,m.impact*Math.exp(-dt/.126));
+ const opening=sounding&&space>.34?clamp(1.9*energy):0;
+ m.reentry=Math.max(opening,sounding?level(p.drop):0,m.reentry*Math.exp(-dt/.63));
+ m.bed=follow(m.bed,energy,dt,energy>m.bed?.24:.42);
+ m.reference=follow(m.reference,energy,dt,3.8);
+ m.hold=follow(m.hold,Math.max(0,energy-.46*transient),dt,.66);
+ const surge=clamp((m.bed-m.reference)*1.8);
+ const drive=Math.max(.43*m.bed+.25*surge+.19*m.impact,.61*m.reentry);
+ m.drive=follow(m.drive,drive,dt,drive>m.drive?.145:.65);
+ // The movement of the spectrum provides phrasing on unmetered music.
+ // A still level without accents comes to rest instead of starting an LFO.
+ if(sounding){
+  if(p.bpm>0&&Number.isFinite(p.phase))m.free=level(p.phase);
+  else m.free+=Math.min(.2,dt)*(2.2*Math.abs(energy-m.bed)+.48*m.impact);
+ }
+}
+function phrase(seed,index){
+ const lead=(Math.floor(index*1.75487766+seed*3.1)%5+5)%5;
+ return {lead,reply:(lead+1+Math.floor(flowRandom(seed,index+178)*4))%5,
+  air:flowRandom(seed,index+49),origin:flowRandom(seed,index+91)};
+}
+// A changing accent shape spans several bars. Interpolate through adjacent
+// phrases to avoid a visible cut on the first beat of the next phrase.
+function articulate(state,values,measure,p,dt,soft,electric,act){
+ const m=measure.dynamics,sounding=p.signal!==false&&p.active;
+ const clock=measure.position;
+ const motif=level(act?.motif??state.motif),progress=level(act?.progress??.5);
+ const energy=level(act?.energy??.61),direction=act?.direction===-1?-1:1;
+ const role=Object.hasOwn(emphasis,act?.role)?emphasis[act.role]:emphasis.normal;
+ const span=soft?16:electric?8:12;
+ const at=clock/span+.56*motif+.25*progress,index=Math.floor(at),mix=ease(at-index);
+ const seed=state.motif+motif;
+ if(state.index!==index||state.seed!==seed){
+  state.index=index;state.seed=seed;
+  state.from=phrase(seed,index);state.to=phrase(seed,index+1);
+ }
+ const a=state.from,b=state.to;
+ const air=a.air+(b.air-a.air)*mix;
+ const intensity=(.69+.55*energy)*(.34+.63*Math.sqrt(m.bed)+.32*m.impact+.24*m.reentry);
  for(const v of values){
-  const row=v.row,[section,period,offset,subdivision]=roles[row.role];
-  let target=1;
-  if(tempo){
-   // A slow sweep and a short response inside each beat. At a phrase
-   // boundary the two overlap rather than switching either one on/off.
-   const run=(clock-offset)/period;
-   const arc=Math.cos(TAU*run);
-   const phrase=.5+.5*Math.cos(TAU*((clock-2)/16-section/4));
-   const reply=.5+.5*Math.cos(TAU*(clock-offset)*subdivision);
-   const intensity=soft?.56:electric?1:.82;
-   const accent=.69+.74*phrase;
-   const detail=row.mode==='spark'||row.role==='fx'||row.role==='texture';
-   const cycle=detail?.44+.86*reply:.89+.37*arc;
-   let gesture=accent*cycle;
-   if(row.reversible){
-    // Position, curvature and pigment can cross their natural rest point.
-    // Send the two halves of the phrase in different directions.
-    gesture=accent*(.27+1.24*arc);
-   }
-   target=1+(gesture-1)*intensity;
-  }
-  const tau=soft?.16:row.mode==='spark'?.025:.063;
-  const previous=state.gains[row.role]??1;
-  const gain=state.gains[row.role]=target+(previous-target)*Math.exp(-dt/tau);
-  // A soft knee keeps loud sections from pinning every parameter at a limit.
-  const unit=Math.abs(v.depth*gain/row.amount)*100;
-  const knee=unit<.74?unit:.74+.56*Math.tanh((unit-.74)/.56);
-  v.depth=Math.sign(v.depth*gain)*Math.abs(row.amount)*.01*knee;
+  const row=v.row,k=row.role,g=groups[k],gesture=state.gains;
+  const foreground=(a.lead===g?1.31:a.reply===g?.86:.33)*(1-mix)+(b.lead===g?1.31:b.reply===g?.86:.33)*mix;
+  const voice=g===5?.33+.95*m.reentry+.41*level(p.rise):foreground;
+  // Irregular long bows for the body, counter-motion through the fibres,
+  // and a short response on the brightest contours. Always phase-locked.
+  const offset=a.origin+(b.origin-a.origin)*mix;
+  const period=(g===2?18:g===1?10:7)+(row.turns||0);
+  const turn=Math.cos(TAU*(clock/period+row.lag+offset*.32));
+  const sweep=row.reversible?direction*(.28+1.03*turn):.93+.26*turn;
+  const glint=k==='fx'||k==='light'||k==='detail';
+  const space=glint?(.21+.83*m.impact+.62*m.reentry+.34*level(p.rise))*(1-.41*air):
+   g===2?.95+.47*m.hold:.87+.32*m.hold+.29*m.impact;
+  const weight=role[g]*(.31+.85*voice)*space*intensity;
+  const target=sounding?weight*sweep:0;
+  const old=gesture[k]??0;
+  const tau=glint?(electric?.024:.047):g===2?.31:k==='matter'?.065:.138;
+  const next=follow(old,target,dt,tau*(soft?1.59:1));
+  gesture[k]=next;
+  // Limit travel *before* clamping the destination so even loud passages
+  // retain detail. A reversible move cannot cross the safe shader range.
+  const signed=v.depth*next*100/row.amount;
+  const bound=signed<0?row.reverseRoom:1;
+  const depth=bound*Math.tanh(signed/Math.max(.001,bound));
+  v.depth=depth*row.amount*.01;
  }
 }
 
@@ -359,19 +412,23 @@ export class FlowMusic{
  constructor(){this.clear();}
  clear(){
   this.decks=new WeakMap();this.history={};this.envelopes={};this.elapsed=0;this.last=null;
-  this.beat=0;this.previousPhase=null;this.sinceBeat=0;
+  this.beat=0;this.beats=0;this.dynamics=dynamics();this.previousPhase=null;this.sinceBeat=0;
+  this.position=0;this.beatOffset=0;
   this.lastHit=-1;
  }
  observe(p,dt){
   if(this.last===p)return;
   if(this.last&&this.last.epoch!==p?.epoch)this.clear();
   this.last=p;
+  listen(this.dynamics,p,dt);
   this.sinceBeat+=dt;
   if(!p?.active||p.signal===false)return;
   this.elapsed+=dt;
   const attack=Number.isFinite(p.hit)&&p.hit>=0&&p.hit!==this.lastHit;
   let step=false;
   if(p.bpm&&Number.isFinite(p.phase)){
+   // Keep the gesture continuous when the analyser acquires or loses tempo.
+   if(this.previousPhase===null)this.beatOffset=this.position-this.beats-p.phase;
    step=this.previousPhase!==null&&this.previousPhase-p.phase>.46&&this.sinceBeat>30/p.bpm;
    this.previousPhase=p.phase;
   }else{
@@ -380,7 +437,8 @@ export class FlowMusic{
    this.previousPhase=null;
   }
   if(attack)this.lastHit=p.hit;
-  if(step){this.beat=(this.beat+1)%16;this.sinceBeat=0;}
+  if(step){this.beats++;this.beat=this.beats%16;this.sinceBeat=0;}
+  this.position=this.beatOffset+this.beats+this.dynamics.free;
   const decay=Math.exp(-dt/1.6),response=1-Math.exp(-dt/.48);
   for(const key of Object.keys(sources)){
    const value=clamp(p[key]||0),mean=this.envelopes[key]??value;
@@ -414,7 +472,7 @@ export class FlowMusic{
    const occupied=reserved(d.state,id,settings);
    state={rows,scene:d.state,links:settings.links,id,mood:flow.mood,colors:flow.colors,cameraMode:flow.cameraMode,
     locks:d.state.controlLocks,routes:d.state.parameterRoutes,recipe,values:tune?state.values:[],beatMs:0,profile,occupied,
-    gains:tune?state.gains:{}};
+    motif:flowRandom(d.state.seed??flow.seed,719),gains:tune?state.gains:{}};
    this.decks.set(d,state);
   }
   return state;
@@ -429,7 +487,8 @@ export class FlowMusic{
    state.beatMs=beatMs;
    for(const row of state.rows){
     const [attack,release]=timing[row.mode];
-    row.attack=Math.round(beatMs*attack);row.release=Math.round(beatMs*release);
+    row.attack=Math.round(beatMs*attack*(.85+.43*row.lag));
+    row.release=Math.round(beatMs*release*(.81+.56*row.lag));
    }
   }
   const electric=flow.mood==='electric',soft=flow.mood==='calm'||flow.mood==='atmosphere';
@@ -437,13 +496,17 @@ export class FlowMusic{
   const quiet=!p.active||p.signal===false;
   // If tempo detection is inconclusive, use the actual dynamics rather than
   // inventing a metronome. Silence lets existing tails expire naturally.
-  const input=quiet?{}:p.bpm?p:{...p,swing:p.mid,offbeat:p.accent,phase:p.rise};
+  let input=quiet?{}:p.bpm?p:{...p,swing:p.mid,offbeat:p.accent,phase:p.rise};
+  // An audible rest can split two tracks even before tempo stabilises.
+  // Only the generated score receives the return, never the manual links.
+  if(!quiet&&this.dynamics.reentry>(p.drop||0))input={...input,drop:this.dynamics.reentry};
   const values=state.values=stepLinks(state.rows,input,dt*1000,state.values,gain);
-  articulate(state,values,this,p,dt,soft,electric);
+  const act=recipe?.act??d.score?.recipe?.act;
+  articulate(state,values,this,p,dt,soft,electric,act);
   const active=p.active||values.some(v=>Math.abs(v.depth)>.00001);
-  const drive=quiet?0:clamp(.49*(p.accent||0)+.24*(p.low||0)+.35*(p.kick||0)+.65*(p.drop||0));
+  const drive=active?this.dynamics.drive*(.65+.55*level(act?.energy??.61)):0;
   return {...p,routes:{},motion:0,active,links:values.concat(p.links||[]),
-   rate:1+drive*gain*(electric?1.04:soft?.18:.58)};
+   rate:1+.83*Math.tanh(drive*gain*(electric?1.04:soft?.19:.61))};
  }
 }
 export function musicRowLabel(row){

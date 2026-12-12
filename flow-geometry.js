@@ -1,5 +1,5 @@
-import {rng} from './particle-model.js?v=f68a925f3a0f';
-import {LAST_BASE_FORM} from './base-forms.js?v=f68a925f3a0f';
+import {rng} from './particle-model.js?v=33daee79588d';
+import {LAST_BASE_FORM} from './base-forms.js?v=33daee79588d';
 
 // Each operation has its own random stream. Changing the surface treatment of
 // a seed preserves the underlying anatomy, even if it needs more random draws.
@@ -188,11 +188,85 @@ function detail(s,recipe,{r,n,side,energy}){
  }
 }
 
+// The chapter repeats a handedness and a ratio, not a model. Echo them in
+// the void, the fold spacing and the direction in which the tips lean. Only
+// shape features already present in the construction are articulated here.
+function contour(s,recipe,{r,n,side}){
+ const {direction=side,energy=.55,motif=.5,progress=.5}=recipe.act||{};
+ const rhythm=3+Math.floor(5*motif),tension=.47+.53*energy;
+ if(recipe.medium==='botanical'){
+  // Offset the corollas and leaf planes around the branch, like two whorls.
+  const heading=direction*(32+102*motif);
+  Object.assign(s,{botFlowerDirection:recipe.topology==='spire'?r(.29,.69):r(-.38,.35),
+   botFlowerAzimuth:heading,botLeafAzimuth:-heading*.8,botBranchAzimuth:heading*.48,
+   botPetalTip:direction*r(.32,.84),botPetalSizeVariation:r(.3,.9)*tension,
+   botLeafVariation:r(.14,.46),botPetalOpacity:r(.64,.96)});
+ }else switch(recipe.topology){
+  case 'loop':
+   // Keep air between adjacent windings as the turn count rises.
+   s.loopTurns=2*n(1,2+Math.round(3*energy))+1;
+   s.loopTube=Math.min(s.loopTube,.38-.018*s.loopTurns);
+   s.loopTwist=direction*r(.53,1.52);
+   s.loopWave=r(.095,.29)*tension;
+   s.loopPhase=(motif+.28*progress)%1;
+   s.loopFlat=1-.78*tension;
+   break;
+  case 'shell':
+   s.holeAspect=.56+1.12*motif;s.holeShape=r(.09,.58);
+   s.holeY=direction*r(.11,.29);s.lobes=rhythm;
+   s.twist=direction*r(.46,1.08)*tension;
+   s.structThickness=r(.043,.124);
+   break;
+  case 'disc':
+   s.holeAspect=.52+.84*motif;
+   s.structSpiral=direction*r(.21,.76)*tension;
+   s.structStagger=r(.18,.49);
+   s.structScallop=r(.44,.91);
+   s.structPetalCount=s.structRadial>0?rhythm*2:rhythm;
+   break;
+  case 'polyhedron':
+   s.cutAspect=motif>.5?r(1.37,2.1):r(.43,.75);
+   s.cutY=-direction*r(.12,.38);
+   s.rimRound=r(.006,.061);
+   s.twist=direction*r(.32,.83)*tension;
+   break;
+  case 'lobed':
+   s.lobes=rhythm;
+   s.twist=direction*r(.71,1.96)*tension;
+   s.bendY=direction*r(.1,.36);
+   s.pinch=.15+.36*motif;
+   break;
+  case 'fractal':
+   // Lean against the direction of twist without increasing iteration depth.
+   s.bendY=-direction*r(.04,.21);
+   s.twist=direction*r(.07,.53)*tension;
+   break;
+ }
+ if(s.structFold>0){
+  s.structFoldCount=rhythm+(recipe.topology==='lobed'?1:0);
+  s.structFlowPhase=(motif+.36*progress)%1;
+  s.structFlap=direction*r(.09,.29)*tension;
+  s.structBreath=r(.045,.126);
+ }
+ if(s.structFibres>0){
+  s.structDensity=rhythm*n(2,4);
+  s.structSpiral=direction*r(.23,.63);
+  s.structWeaveVariation=r(.15,.43);
+ }
+ if(s.filLength>0){
+  const down=recipe.detail==='fibres';
+  Object.assign(s,{filWrap:-direction*(down?r(.3,1.16):r(.06,.32)),filCurlTurns:r(.55,2.54),
+   filClumps:rhythm*n(6,19),filFrizz:down?r(.08,.27):r(.018,.087),
+   filBaseCurve:r(.36,.88),filWind:r(.08,.32)*tension});
+ }
+}
+
 export function composeFlowGeometry(state,recipe){
  if(recipe.medium==='cloud')return state;
  const plantMedium=recipe.medium==='botanical';
  (plantMedium?plant:body)(state,recipe.topology,samples(recipe,0x82aa7057));
  structure(state,recipe,samples(recipe,0x123023b9));
  detail(state,recipe,samples(recipe,0x4ab718ed));
+ contour(state,recipe,samples(recipe,0x793f5d01));
  return state;
 }

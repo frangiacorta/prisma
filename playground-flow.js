@@ -1,27 +1,29 @@
-import {LiveBank} from './flow-ready.js?v=f68a925f3a0f';
-import {newCreation} from './creative-model.js?v=f68a925f3a0f';
-import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=f68a925f3a0f';
-import {composeFlowGeometry} from './flow-geometry.js?v=f68a925f3a0f';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=f68a925f3a0f';
-import {composeFlowLook} from './flow-look.js?v=f68a925f3a0f';
-import {flowLampColors} from './flow-lighting.js?v=f68a925f3a0f';
-import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=f68a925f3a0f';
-import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=f68a925f3a0f';
-import {composeFlowImageGraph} from './flow-image-graph.js?v=f68a925f3a0f';
-import {composeFlowSpatialField} from './flow-spatial-field.js?v=f68a925f3a0f';
-import {planFlowMix} from './flow-mix-style.js?v=f68a925f3a0f';
-import {FlowCamera,passageLens} from './flow-camera.js?v=f68a925f3a0f';
-import {composeFlowPassage} from './flow-passages.js?v=f68a925f3a0f';
-import {composeFlowMatter} from './flow-matter.js?v=f68a925f3a0f';
-import {FlowMusic} from './flow-music.js?v=f68a925f3a0f';
-import {musicSettings} from './pc-music.js?v=f68a925f3a0f';
+import {SetPhrasing} from './flow-set.js?v=33daee79588d';
+import {actAt} from './flow-recipe.js?v=33daee79588d';
+import {LiveBank} from './flow-ready.js?v=33daee79588d';
+import {newCreation} from './creative-model.js?v=33daee79588d';
+import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=33daee79588d';
+import {composeFlowGeometry} from './flow-geometry.js?v=33daee79588d';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=33daee79588d';
+import {composeFlowLook} from './flow-look.js?v=33daee79588d';
+import {flowLampColors} from './flow-lighting.js?v=33daee79588d';
+import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=33daee79588d';
+import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=33daee79588d';
+import {composeFlowImageGraph} from './flow-image-graph.js?v=33daee79588d';
+import {composeFlowSpatialField} from './flow-spatial-field.js?v=33daee79588d';
+import {planFlowMix} from './flow-mix-style.js?v=33daee79588d';
+import {FlowCamera,passageLens} from './flow-camera.js?v=33daee79588d';
+import {composeFlowPassage} from './flow-passages.js?v=33daee79588d';
+import {composeFlowMatter} from './flow-matter.js?v=33daee79588d';
+import {FlowMusic} from './flow-music.js?v=33daee79588d';
+import {musicSettings} from './pc-music.js?v=33daee79588d';
 
 // A uniform ink ground keeps the same horizon at both rendering endpoints.
 const grainGround=palette=>flowColorMix('#070a11',palette[0],.19);
 
 export function flowScene(flow,ratio=16/9){
  const study=flowChoice(flow),seed=study.seed,random=offset=>flowRandom(seed,offset);
- const autoPalette=flowPalette({...flow,colors:'auto'}),chosen=flowPalette(flow);
+ const autoPalette=flow.automaticPalette||flowPalette({...flow,colors:'auto'}),chosen=flow.colors==='auto'?autoPalette:flowPalette(flow);
  const palette=chosen.length?chosen:autoPalette;
  const s=newCreation();
  const cloud=study.medium!=='body';
@@ -156,16 +158,31 @@ export function visualSignature(score,state){
    art:score.effect?.key,azimuth:Math.sign(state.lights?.[0]?.x||0)};
 }
 export function planAutoScene(f,ratio,recent=[],pressure=0,energy=null,expensive=new Set(),medium=null){
+ const act=f.act||actAt(f);
+ const automaticPalette=flowPalette({...f,colors:'auto'});
  let best,score=Infinity;
  for(let i=0;i<(medium?32:pressure>=3?14:recent.length?7:12);i++){
-  const candidate=flowScene(i?{...f,seed:(f.seed+Math.imul(i,0x9e3779b9))>>>0}:f,ratio);
+  const candidate=flowScene({...f,act,automaticPalette,seed:(f.seed+Math.imul(i,0x9e3779b9))>>>0},ratio);
   const s=candidate.state,a=visualSignature(candidate.score,s);
   let cost=expensive.has(a.topology)?5:0;
   if(medium){
-   if(medium!=='any'&&a.medium!==medium)cost+=25;
+   if(medium==='contrast'){
+    // A fourth fast, independent carrier breaks ABCABC after preflight.
+    // Avoid a second botanical crown or a second macro lens.
+    if(a.medium==='botanical')cost+=14;
+    if(a.passage)cost+=4;
+    if(a.medium==='body'&&(s.fractalAmount||s.cellMorph||s.filLength||s.structWeaveCradle))cost+=6;
+   }else if(medium!=='any'&&a.medium!==medium)cost+=25;
    if(recent.some(x=>x.topology===a.topology))cost+=9;
    if(recent.some(x=>x.material===a.material))cost+=2;
    if(s.pVolumeContinuity>.01&&a.medium==='body')cost+=2;
+   if(pressure>=1&&s.forcePaths?.length){
+    // Multi-pass fields/volumes are excellent offline but easily exhaust
+    // the preparation deadline during a concurrent GPU link.
+    if(s.pLinks>0&&s.pTrailCount&&s.pTrailOpacity>0)cost+=8;
+    if(s.pSheetRoll||s.fieldTwist||s.fieldShift)cost+=6;
+    if(s.pVolumeContinuity>0)cost+=4;
+   }
   }
   // A guided cloud can require several copies of the entire path shader
   // (links, trails and density). Prefer one carrier per fresh live deck.
@@ -204,6 +221,12 @@ export function planAutoScene(f,ratio,recent=[],pressure=0,energy=null,expensive
    if(s.imageGraph?.enabled&&s.imageGraph.output!=='scene')cost+=.75;
    if(a.medium==='botanical'&&s.botFlowers>0)cost+=1;
   }
+  if(act.role==='crest'&&a.distance==='wide')cost+=1.3*f.variety;
+  if(act.role==='open'&&a.distance==='close')cost+=1.2*f.variety;
+  if(act.role==='echo'&&recent.length>2){
+   const motif=recent[Math.min(recent.length-1,act.index-1)];
+   if(motif.structure===a.structure||motif.detail===a.detail)cost-=1.1*f.variety;
+  }
   if(energy){
    const drive=energy.density*.7+energy.accent*.3;
    if(drive>.52&&['drift','breath'].includes(a.movement))cost+=1;
@@ -235,6 +258,7 @@ export function planAutoScene(f,ratio,recent=[],pressure=0,energy=null,expensive
  return best;
 }
 export class FlowDirector{
+ phrasing=new SetPhrasing();
  music=new FlowMusic();
  bank=new LiveBank();
  // A long driver stall can outlast the entire transition. Keep the hot
@@ -264,8 +288,8 @@ export class FlowDirector{
    await new Promise(resolve=>setTimeout(resolve,0));
    if(epoch!==this.bank.epoch||e.closed)return;
    const first=['botanical','cloud','body'];
-   const family=f.cameraMode==='forward'?'any':first[(i+f.seed%3)%3];
-   const definition=planAutoScene({...f,step:f.step+i},e.ratio,previous,1,e.phrasePulse,this.expensive,i<3?family:'any');
+   const family=f.cameraMode==='forward'?'any':i<3?first[(i+f.seed%3)%3]:'contrast';
+   const definition=planAutoScene({...f,step:f.step+i},e.ratio,previous,1,e.phrasePulse,this.expensive,family);
    defs.push(definition);
    previous.unshift(visualSignature(definition.score,definition.state));
   }
@@ -297,13 +321,14 @@ export class FlowDirector{
   if(this.camera.routes.has(previous))this.camera.routes.set(replacement,this.camera.routes.get(previous));
  }
  start(){if(this.phase!=='idle'||this.engine.restoring)return;this.hitches=0;this.lastHitch=-Infinity;this.unrestricted=false;this.engine.captureManual?.();delete this.engine.config.flowMixStyle;this.settings.enabled=true;this.engine.suspendCue?.();this.phase='settle';this.retries=0;this.error='';this.progress=0;this.opening=true;const d=this.engine.decks[this.engine.config.mix<.5?'A':'B'];if(!this.settings.sourcePalette.length&&d){this.settings.sourcePalette=[...d.state.palette];if(!this.settings.palette.length)this.settings.palette=[...d.state.palette];}}
- stop(){this.bank.close();this.requested=false;this.settings.enabled=false;delete this.engine.config.flowMixStyle;this.token++;if(this.loading){this.engine.generation[this.loading]++;this.engine.pending[this.loading]=false;}this.loading=null;this.phase='idle';this.engine.job=null;this.nextRequested=false;this.camera=new FlowCamera();this.engine.restoreManual?.();}
+ stop(){this.phrasing.clear();this.music.clear();this.bank.close();this.requested=false;this.settings.enabled=false;delete this.engine.config.flowMixStyle;this.token++;if(this.loading){this.engine.generation[this.loading]++;this.engine.pending[this.loading]=false;}this.loading=null;this.phase='idle';this.engine.job=null;this.nextRequested=false;this.camera=new FlowCamera();this.engine.restoreManual?.();}
  next(){this.bank.skip();this.requested=false;this.settings.paused=false;this.nextRequested=true;this.error='';if(this.phase==='error')this.phase='hold';}
  async prepare(id){
   const e=this.engine,token=++this.token;this.loading=id;this.phase='loading';this.destination=id;
   this.plan=scenePlan(this.settings);let ok=false;
   try{
-   const settings=this.retries?{...this.settings,seed:(this.settings.seed^0x55941b)>>>0}:this.settings;
+   const settings={...this.settings,act:this.phrasing.act(this.settings)};
+   if(this.retries)settings.seed=(settings.seed^0x55941b)>>>0;
    const remember=recipe=>{
     this.expensive.add(recipe.topology);
     if(this.expensive.size>4)this.expensive.delete(this.expensive.values().next().value);
@@ -409,6 +434,7 @@ export class FlowDirector{
   }
   this.modulate(dt);
   if(f.paused||e.config.freeze&&(f.cameraMode==='forward'||e.config.flowMixStyle?.id==='passage')){if(e.job)e.job.start+=dt;return;}
+  this.phrasing.listen(e.phrasePulse,dt);
   const timing=flowTiming(f);
   if(f.cameraMode==='forward'){
    // The scene already on screen also participates when switching modes.
@@ -438,7 +464,7 @@ export class FlowDirector{
    this.phase='hold';this.progress=this.opening?1:0;this.opening=false;
    if(this.requested)return;
   }
-  if(['hold','loading','ready'].includes(this.phase))this.progress+=dt/timing.hold;
+  if(['hold','loading','ready'].includes(this.phase))this.progress+=dt*this.phrasing.pace(f)/timing.hold;
   if(this.phase==='hold'){
    if(this.settleTime>0){
     const key=scenePlan(f);
@@ -449,14 +475,13 @@ export class FlowDirector{
   }
   // A musical return can take a fully prepared scene early. On a
   // sustained passage wait briefly for a strong accent, then keep moving.
-  const music=e.phrasePulse,downbeat=music&&music.drop>.42;
-  const accent=music&&(music.accent>.46||music.kick>.68);
-  const due=this.progress>=1&&(!music||accent||this.progress>=1.20)||downbeat&&this.progress>=.48;
+  const {due,drop:downbeat}=this.phrasing.cue(this.progress,e.phrasePulse,f);
   if(this.phase==='ready'&&(due||this.nextRequested)){
    Object.assign(e.config,flowTransition(f));e.config.unit='seconds';e.config.duration=timing.transition;e.config.quantize=false;e.config.curve='smooth';
    const destination=this.destination,source=destination==='A'?'B':'A';
-   const style=planFlowMix(f,{from:e.decks[source]?.state,to:e.decks[destination]?.state,history:f.step?f.mixHistory:[],reverse:destination==='A'});
    const incoming=e.decks[destination],recipe=this.scores.get(incoming)?.recipe;
+   const act=this.phrasing.act(f);
+   const style=planFlowMix(f,{from:e.decks[source]?.state,to:incoming?.state,history:f.step?f.mixHistory:[],reverse:destination==='A',act});
    const passage=f.cameraMode==='forward'||!!recipe?.passage;
    if(passage){
     style.id='passage';style.label='Traversata';
@@ -465,10 +490,9 @@ export class FlowDirector{
    if(e.take(destination==='B'?1:0)){
     if(e.job)e.job.curve='smooth';
     if(e.job&&(downbeat||this.nextRequested))e.job.immediate=true;
-    if(e.musicBpm&&e.job&&!this.nextRequested){
-     const beat=60/e.musicBpm;
-     e.job.start=downbeat?e.clock:e.nextBeat();
-     e.job.seconds=Math.max(1,Math.round(timing.transition/beat*(downbeat?.5:1)))*beat;
+    if(e.job&&!this.nextRequested){
+     if(e.musicBpm)e.job.start=downbeat?e.clock:e.nextBeat();
+     e.job.seconds=this.phrasing.length(timing.transition,e.musicBpm,downbeat,f);
     }
     if(passage)this.camera.enter(incoming,recipe);
     e.config.flowMixStyle=style;
@@ -480,7 +504,7 @@ export class FlowDirector{
     const recipe=this.scores.get(e.decks[this.destination])?.recipe;
     if(recipe){
      const d=e.decks[this.destination];
-     this.recent=[visualSignature(this.scores.get(d),d.state),...this.recent.slice(0,3)];
+     this.recent=[visualSignature(this.scores.get(d),d.state),...this.recent.slice(0,9)];
     }
     f.mixHistory=[...(f.step?f.mixHistory.slice(-3):[]),e.config.flowMixStyle.id];f.step++;
    }

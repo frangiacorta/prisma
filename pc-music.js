@@ -1,9 +1,9 @@
-import {rhythms,rhythmFrame} from './music-audition.js?v=f68a925f3a0f';
-import {FlowMusic} from './flow-music.js?v=f68a925f3a0f';
-import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=f68a925f3a0f';
+import {rhythms,rhythmFrame} from './music-audition.js?v=33daee79588d';
+import {FlowMusic} from './flow-music.js?v=33daee79588d';
+import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=33daee79588d';
 // A single live source for Studio, both decks and Flow. Capture is always opt-in.
-import {PulseMeter} from './music-meter.js?v=f68a925f3a0f';
-import {audioPreviewState} from './audio-model.js?v=f68a925f3a0f';
+import {PulseMeter} from './music-meter.js?v=33daee79588d';
+import {audioPreviewState} from './audio-model.js?v=33daee79588d';
 const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x));
 let capture=null,opening=null,epoch=0,offline='idle',message='',source='',packet,stamp=0,queue=[],frame,previous=null;
 export const musicSettings={strength:75,zoom:65,light:55,motion:60,release:160,delay:0,tempo:true,sceneScore:true,custom:false,links:[],quick:true,followSections:false};
@@ -239,7 +239,7 @@ export async function changeMusicSource(){
    c.input=c.ctx.createMediaStreamSource(new MediaStream([track]));
    if(c.ctx.audioWorklet){
     try{
-     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=f68a925f3a0f',import.meta.url));
+     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=33daee79588d',import.meta.url));
      if(opening!==c){dispose(c);return;}
      c.node=new AudioWorkletNode(c.ctx,'prisma-pulse',{outputChannelCount:[1]});
      c.node.port.onmessage=e=>{

@@ -1,12 +1,18 @@
-import {rng} from './particle-model.js?v=f68a925f3a0f';
-import {mixSwatches} from './material-color.js?v=f68a925f3a0f';
+import {rng} from './particle-model.js?v=33daee79588d';
+import {mixSwatches} from './material-color.js?v=33daee79588d';
 
 // Keep the procedural subject and its material. Stage its existing operators
 // in depth, so the lens can pass through features at several distances.
 export function composeFlowPassage(s,recipe,palette=s.palette){
  const passage=recipe.passage;
  if(!passage)return s;
- const random=rng(recipe.seed^0x6136dabc),r=(lo,hi)=>lo+(hi-lo)*random(),side=random()<.5?-1:1;
+ const random=rng(recipe.seed^0x6136dabc),r=(lo,hi)=>lo+(hi-lo)*random();
+ const act=recipe.act,coin=random();
+ // Carry the key-light side and the approach angle through a sequence.
+ // The answer comes from the opposite side, even for the same medium.
+ const side=act?(act.direction===-1?-1:1)*(act.role==='echo'?-1:1):(coin<.5?-1:1);
+ const intensity=Math.max(0,Math.min(1,act?.energy??.5));
+ const bearing=(act?.motif??.5)*Math.PI*2+side*(act?.progress??.5)*1.8;
  s.scale=Math.min(1.64,Math.max(1.18,s.scale));
  s.positionX*=.22;
  if(passage!=='canopy')s.positionY*=.28;
@@ -80,6 +86,33 @@ export function composeFlowPassage(s,recipe,palette=s.palette){
    s.pTrailTaper=Math.max(.64,s.pTrailTaper);
   }
   s.pDepthFade=Math.min(s.pDepthFade,.36);
+ }
+ if(act){
+  // Stage depth on ordinary scene controls. Existing lamp tracks and the
+  // camera clock remain independent; do not fight the forward velocity.
+  const [key,fill,rim]=s.lights,arc=Math.cos(bearing),rise=Math.sin(bearing);
+  key.x+=side*.18*arc;key.y+=.16*rise;
+  fill.x-=side*.14*arc;fill.y-=.13*rise;
+  rim.power*=.84+.32*intensity;
+  if(passage==='smoke'){
+   rim.x+=.12*arc;rim.y+=.11*rise;
+   rim.z-=.21*(1.-intensity);
+   s.pVolumePorosity=Math.min(.99,s.pVolumePorosity+.12*(.5-intensity));
+   s.pVolumeDensity*=.89+.23*intensity;
+  }else if(passage==='cavity'){
+   // The bore opens on release. The lens continues to aim through it.
+   s.hole=Math.max(.25,Math.min(.55,s.hole+.105*(.5-intensity)));
+   s.holeX+=.043*arc;s.holeY+=.042*rise;
+   s.rotateY+=3.7*arc;s.rotateX+=4.5*rise;
+  }else if(passage==='canopy'){
+   s.botBranchAzimuth+=22*arc;
+   s.botSpread=Math.min(1,s.botSpread*(1.105-.19*intensity));
+  }else{
+   // Each orbit has its own near and far crossing, in the same handedness
+   // as the next optical handover.
+   for(const [i,g] of s.forcePaths.entries())g.z+=.24*Math.sin(bearing+i*2.4)*intensity;
+   s.rotateX+=rise*6.5;s.rotateY+=arc*5.5;
+  }
  }
  return s;
 }

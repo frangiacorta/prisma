@@ -35,6 +35,9 @@ void main(){
 export const transportComposite=`
 uniform sampler2D registration;
 uniform vec3 liveSound;
+// Signed gesture number, intensity, recurring motif, timing bias.
+// Manual and legacy transitions always receive zero for the first channel.
+uniform vec4 flowPhrase;
 vec2 turn(vec2 p,float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c)*p;}
 vec2 curl(vec2 p,float k){
  return vec2(sin(p.y+k+sin(p.x*.62)),cos(p.x-k+cos(p.y*.82)));
@@ -48,6 +51,8 @@ vec4 readFlow(vec2 p){
 }
 vec4 flowComposite(vec2 p){
  float t=flowReverse==1?1.-progress:progress;
+ bool scored=flowPhrase.x!=0.&&flowStyle.y>0.;
+ if(scored)t+=t*(1.-t)*flowPhrase.w*.42*min(1.,flowStyle.y*2.);
  float angle=flowStyle.x,pitch=flowStyle.z,seed=flowStyle.w;
  vec2 metric=vec2(screenAspect,1.),axis=vec2(cos(angle),sin(angle)),side=vec2(-axis.y,axis.x);
  float gate=4.*t*(1.-t),dose=flowStyle.y,drive=gate*dose;
@@ -58,8 +63,8 @@ vec4 flowComposite(vec2 p){
  float r=length(q);
  vec2 normal=q/max(.002,r),swirl=vec2(-q.y,q.x);
  vec4 f=readFlow(p);
- vec2 light=flowReverse==1?f.ab:f.ba;
- vec2 pull=(f.rg*2.-1.)*(flowReverse==1?-1.:1.);
+ vec2 light=f.ba;
+ vec2 pull=f.rg*2.-1.;
  float energy=clamp(light.x+light.y,0.,1.);
  float delta=light.y-light.x;
  vec2 adv=curl(q*(4.+4.*pitch)+seed,t*2.7+.3*low);
@@ -113,6 +118,67 @@ vec4 flowComposite(vec2 p){
   if(flowMedium==4)push+=normal*dot(adv,axis)*.084;
   spread=.077;radiance=.47;
  }
+ // The second movement follows the registration field rather than a mask.
+ // All six branches reuse the same texture samples, including the echoes.
+ float front=0.,detail=0.,afterglow=0.;
+ if(scored){
+  int gesture=int(abs(flowPhrase.x));
+  float hand=sign(flowPhrase.x),power=flowPhrase.y,motif=flowPhrase.z;
+  float strength=(.43+.64*power)*(flowKind==9?.64:1.);
+  float stage=hand*(t*2.-1.),phase=motif*6.2831853+stage*1.7;
+  vec2 relay=vec2(dot(pull,axis),dot(pull,side));
+  float depth=dot(adv,side)*.052+relay.y*.11+delta*.069;
+  float x=v.x+.09*relay.x,y=v.y+depth;
+  float edge=clamp(length(pull)*1.7+abs(delta),0.,1.);
+  detail=.3+.65*power;
+  if(gesture==1){
+   // Travelling refractive ridges. Light clusters bend and tighten the folds.
+   float line=sin(15.*y+2.4*sin(6.*x+phase)+phase*1.3);
+   float caustic=line*line;caustic*=caustic;
+   front=line*.62+caustic*.46;
+   push+=strength*(side*line*(.056+.108*edge)+axis*.062*caustic+pull*.29);
+   colour=max(colour,.24+.35*power);
+   spread+=.032*strength;afterglow=caustic*.52;
+  }else if(gesture==2){
+   // A trunk splits into finer currents as the incoming surface emerges.
+   float branch=abs(y+.12*sin(x*4.2+phase))-.12-.094*sin(phase+x*3.1);
+   float fork=abs(branch)-.053-.03*drift.x;
+   float roots=exp(-abs(fork)*(25.+31.*t));
+   front=roots*1.32-.42+drift.x*.24;
+   push+=strength*(axis*hand*(.23*front+.088*adv.y)+side*(.21*branch*adv.x+.058*drift.y));
+   spin+=strength*.19*front;afterglow=roots*.71;
+  }else if(gesture==3){
+   // Counter-rotating lenses orbit the two sides of the subject.
+   vec2 pivot=turn(axis,stage*.52)*(.14+.19*motif);
+   vec2 u=q-pivot+pull*.045,vv=q+pivot-pull*.045;
+   vec2 lobes=exp(-vec2(dot(u,u),dot(vv,vv))*(6.+5.*pitch));
+   vec2 swirlPair=vec2(-u.y,u.x)*lobes.x-vec2(-vv.y,vv.x)*lobes.y;
+   push+=strength*(hand*swirlPair*1.63+pull*.091);
+   spin+=strength*hand*(lobes.x-lobes.y)*.49;
+   front=lobes.x-lobes.y+.3*dot(adv,normal);zoom+=strength*.18;
+  }else if(gesture==4){
+   // A pleated sheet picks up fine light from the departing bank.
+   float thread=y*31.+4.*sin(4.5*x+phase)+drift.y*1.42;
+   float ribbon=sin(thread+1.3*sin(thread*.52+phase));
+   front=ribbon*.66+adv.x*.3;
+   push+=strength*(axis*(.13*front+.069*drift.y)+side*(.087*sin(thread*.47)+.08*relay.y));
+   colour=max(colour,.21);afterglow=.34*ribbon*ribbon;
+  }else if(gesture==5){
+   // Stretch bright trails through a receding, off-centre wake.
+   float arc=length(vec2(x,y*1.34)-vec2(.13*stage,.035*adv.y));
+   front=sin(arc*(13.+9.*motif)-t*6.+dot(adv,side))*.78;
+   push+=strength*(normal*(front*.08+edge*.075)+swirl*.38*hand/(1.+r*r*5.));
+   spread+=strength*.095;zoom+=strength*.27;afterglow=.65*edge;
+  }else{
+   // Fold along the contrast saddle; preserve the creases in both images.
+   float crease=y+.19*sin(4.1*x-phase)+.061*drift.x;
+   float falloff=exp(-10.*abs(crease));
+   front=clamp(crease*7.,-1.,1.)*(.44+.56*energy);
+   spin+=strength*hand*.44*front;
+   push+=strength*(side*crease*falloff*2.7+axis*hand*.15*falloff+pull*.21);
+   afterglow=falloff*.53;
+  }
+ }
  float amp=drive*(1.+.29*low+.17*hit);
  vec2 travel=clamp(dose*1.7,0.,1.)*(flowCenters.zw-flowCenters.xy)*metric;
  vec2 w=turn(q,-spin*amp);
@@ -136,12 +202,27 @@ vec4 flowComposite(vec2 p){
  }
  float local=luma(B)-luma(A);
  float bias=delta*.34+local*.39+fine;
+ // Resolve high-frequency structure before the low-frequency light bed.
+ // Transfer positive detail (filaments, glints) earlier, without a dark cut
+ // between two subjects occupying different areas of the frame.
+ if(scored){
+  float structure=clamp(local-delta,-1.,1.);
+  bias+=detail*(.245*front+.19*structure);
+ }
  float m=clamp(t+drive*bias,0.,1.);
+ if(scored)m=mix(m,t,.31+.19*(1.-flowPhrase.y));
  float bridge=4.*m*(1.-m);
  vec3 sum=sqrt(max(vec3(0.),mix(A*A,B*B,m)));
  // Additive spectral tails keep energy in moving point clouds.
  float haze=drive*bridge*radiance*(.72+.35*high+.5*hit);
- sum+=haze*(ghost*.43+min(A,B)*.63+abs(ghost-sum)*.35);
+ vec3 tails=haze*(ghost*.43+min(A,B)*.63+abs(ghost-sum)*.35);
+ if(scored){
+  // Conserve saturated colours at the crest. Only real light can seed a
+  // streak, so black stays black even at maximum force.
+  tails+=drive*bridge*afterglow*detail*(ghost*.53+sum*.27);
+  tails*=clamp(1.-sum*.92,vec3(.08),vec3(1.));
+ }
+ sum+=tails;
  float alpha=mix(a.a,b.a,m);
  return vec4(sum/max(alpha,.001),alpha);
 }`;
