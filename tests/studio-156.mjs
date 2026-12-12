@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict';
+import {newCreation} from '../creative-model.js';
+import {sources,patches,cleanLinks,stepLinks,applyLinks,linkShape,linkTargets} from '../music-matrix.js';
+import {PulseMeter} from '../music-meter.js';
+import {normalizeMusic} from '../pc-music.js';
+import {readPreset,presetDocument} from '../preset-files.js';
+import {planAutoScene} from '../playground-flow.js';
+import {normalizeFlow} from '../flow-model.js';
+import {META} from '../model.js';
+import {sliderTransfer} from '../parameter-scales.js';
+import {parameterUnits} from '../parameter-units.js';
+
+const s=newCreation(),source=JSON.stringify(s),catalog=linkTargets([s]);
+assert.equal(Object.keys(sources).length,17);
+assert.ok(catalog.length>620);
+const read=(state,t)=>t.collection?state[t.collection].find(x=>x.id===t.id)[t.key]:state[t.path];
+for(const t of catalog){
+ const results=[-100,100].map(amount=>{
+  const rows=cleanLinks([{target:t.path,source:'low',amount,deck:'B'}]);
+  assert.equal(rows.length,1,t.path);
+  const links=stepLinks(rows,{low:1},17);
+  assert.equal(applyLinks(s,links,'A'),s);
+  const out=applyLinks(s,links,'B');
+  if(/^finish.*Mix$/.test(t.path)&&out[t.path.slice(0,-3)]===false)return 0;
+  return t.path==='sceneGrains'?(out.sceneGrains??0):read(out,t);
+ });
+ assert.ok(results[0]<results[1],t.path+' '+results.join(' '));
+}
+assert.equal(JSON.stringify(s),source);
+for(const rows of Object.values(patches)){
+ assert.equal(cleanLinks(rows).length,rows.length);
+ for(const row of cleanLinks(rows)){
+  assert.equal(linkShape(row,0),0);assert.equal(linkShape(row,1),1);
+  const pulse=stepLinks([row],{[row.source]:1},50);
+  assert.ok(pulse[0].value>0);
+  assert.ok(stepLinks([row],{},40,pulse)[0].value<pulse[0].value);
+ }
+}
+const echo=cleanLinks(patches['Eco cromatica']);
+assert.equal(applyLinks(s,stepLinks(echo,{rise:.7},40),'A').finishFeedback,false);
+assert.equal(applyLinks(s,stepLinks(echo,{low:.7},40),'A').finishFeedback,true);
+assert.deepEqual(cleanLinks([{target:'__proto__',source:'kick'},{target:'volume',source:'constructor'},null]),[]);
+const pcMusic=normalizeMusic({strength:145,quick:false,followSections:true,links:Array(42).fill({target:'volume',source:'kick',amount:-30,threshold:20})});
+assert.equal(pcMusic.links.length,32);
+const doc=readPreset(JSON.stringify(presetDocument({name:'Audio',state:s,pcMusic,openIn:'playground'})));
+assert.deepEqual(doc.pcMusic,pcMusic);assert.equal(doc.openIn,'playground');
+const meter=new PulseMeter(48000);
+function sound(blocks,ratio){
+ let result;
+ for(let b=0;b<blocks;b++){
+  const left=Float32Array.from({length:128},(_,i)=>ratio===0?0:Math.sin(.032*(128*b+i))*.38);
+  result=meter.block([left,left.map(x=>ratio*x)])||result;
+ }
+ return result;
+}
+assert.ok(sound(250,1).space===0);
+sound(240,0);
+const surge=sound(155,-1);
+assert.ok(surge.space>.96&&surge.drop>1&&surge.rise>0);
+const tops=new Set();
+for(let step=0;step<40;step++){
+ const f=normalizeFlow({step,seed:709});
+ const x=planAutoScene(f,16/9,[],1,{accent:.6,density:.4});
+ tops.add(x.score.recipe.topology);
+ assert.equal(planAutoScene(f,16/9,[],1,{accent:.6,density:.4}).name,x.name);
+}
+assert.ok(tops.size>=6);
+let count=0;
+for(const [k,m] of Object.entries(META)){
+ const [,lo,hi,step]=m;
+ if(!(hi>lo&&step>0))continue;
+ const transfer=sliderTransfer(k,lo,hi,step,parameterUnits(k,m).kind);
+ let previous=-Infinity;
+ for(let i=0;i<=200;i++){
+  const v=transfer.fromFraction(i/200);
+  assert.ok(v>=previous&&Number.isFinite(v),k);previous=v;
+ }
+ if(transfer.bipolar)assert.ok(Math.abs(transfer.toFraction(0)-.5)<1e-6,k);
+ count++;
+}
+console.log({catalog:catalog.length,signals:Object.keys(sources).length,scales:count,topologies:tops.size});

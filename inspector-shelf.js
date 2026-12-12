@@ -1,14 +1,14 @@
-import {lightLabel} from './studio-model.js?v=86a1368dcf44';
-import {DEFORM_KINDS,deformationOrder} from './deformation-stack.js?v=86a1368dcf44';
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=86a1368dcf44';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=86a1368dcf44';
-import {controlCondition} from './control-help.js?v=86a1368dcf44';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=86a1368dcf44';
-import {META} from './model.js?v=86a1368dcf44';
-import {syncMaterialControl} from './studio-model.js?v=86a1368dcf44';
-import {italianNumber,parameterUnits} from './parameter-units.js?v=86a1368dcf44';
-import {pathMeta} from './path-meta.js?v=86a1368dcf44';
-import {icon} from './studio-icons.js?v=86a1368dcf44';
+import {lightLabel} from './studio-model.js?v=da10c4bb2a2d';
+import {DEFORM_KINDS,deformationOrder} from './deformation-stack.js?v=da10c4bb2a2d';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=da10c4bb2a2d';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=da10c4bb2a2d';
+import {controlCondition} from './control-help.js?v=da10c4bb2a2d';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=da10c4bb2a2d';
+import {META} from './model.js?v=da10c4bb2a2d';
+import {syncMaterialControl} from './studio-model.js?v=da10c4bb2a2d';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=da10c4bb2a2d';
+import {pathMeta} from './path-meta.js?v=da10c4bb2a2d';
+import {icon} from './studio-icons.js?v=da10c4bb2a2d';
 
 const groups={
  shape:['sceneGrains','deform','asymmetry','twist','bendX','bendY','taper','roundness','pinch','hole','cut','lobeAmount','waves','filLength','petalAmount','stemAmount','veilAmount','cellMorph','fractalAmount','loopAmount','structShell','structFibres','structWeft','structRadial','structSlices','structLayers','structWeaveCradle','structWeaveNodes','structWeaveMembrane',...BOTANICAL_GROWTH_KEYS,'pCloudCore','pCloudHalo','pCellAmount','pClumps','pNeural','pLiving','pLinks','pTrailCount'],
@@ -55,7 +55,7 @@ export function sceneEffects(s){
    if(key==='pCellAmount'&&!cloudBody(s)&&!grains)continue;
    if(['pLinks','pLiving','pTrailCount'].includes(key)&&!grains)continue;
    if(key==='pTrailCount'&&!(s.pTrailOpacity>0&&s.pTrailLength>0))continue;
-   if(tab==='photo'&&(s[key+'Mix']===0||key==='finishPalette'&&s.finishPaletteMap===0))continue;
+   if(tab==='photo'&&(s.finishEnabled===false||s.finishCompare||s[key+'Mix']===0||key==='finishPalette'&&s.finishPaletteMap===0))continue;
    const entry={key,tab,title:nameFor(key),value:formatControl(key,value)};
    if(key==='pLiving')entry.selector='[data-living-enabled],[data-layer-toggle="skin"],[data-particle-select="pLiving"]';
    result.push(entry);
@@ -136,8 +136,7 @@ export function createParameterShelf({root,getState,getTab,showTab,openTrack,rev
   requestAnimationFrame(()=>{input.focus({preventScroll:true});row.scrollIntoView({block:'center',behavior:'smooth'});});
   setTimeout(()=>row.classList.remove('search-highlight'),1600);
  }
- function off(entry){
-  edit(s=>{
+ function mute(entry,s){
    const parts=entry.key.split('.'),key=parts.pop(),parent=parts.length?controlValue(s,parts.join('.')):s;
    if(!parent)return;
    if(entry.track)parent[key].enabled=false;
@@ -145,7 +144,27 @@ export function createParameterShelf({root,getState,getTab,showTab,openTrack,rev
     parent[key]=typeof parent[key]==='boolean'?false:0;
     if(parent===s){if(key==='thinFilm')s.pFilm=0;syncMaterialControl(s,key);if(s.motions?.[key])s.motions[key].enabled=false;}
    }
-  },entry.title+' disattivato');
+ }
+ function off(entry){edit(s=>mute(entry,s),entry.title+' disattivato');}
+ function auditionButton(entry){
+  const button=makeButton('Ascolta',()=>{});
+  button.textContent='Prova';button.className='shelf-test';
+  button.title='Tieni premuto per vedere la scena senza '+entry.title;
+  button.setAttribute('aria-label',button.title);
+  let held=false;
+  const emit=detail=>window.dispatchEvent(new CustomEvent('prisma-audition',{detail}));
+  function end(){
+   if(!held)return;held=false;emit(null);window.removeEventListener('blur',end);
+   window.removeEventListener('pointerup',end);window.removeEventListener('pointercancel',end);
+  }
+  function start(){
+   if(held)return;held=true;emit(s=>mute(entry,s));
+   window.addEventListener('blur',end);window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
+  }
+  button.onpointerdown=e=>{if(e.button===0){button.setPointerCapture(e.pointerId);start();}};
+  button.onlostpointercapture=button.onblur=button.onkeyup=end;
+  button.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();start();}};
+  return button;
  }
  function attach(node){
   host=node;mode=mode&&modeNames[mode]?mode:null;
@@ -174,7 +193,7 @@ export function createParameterShelf({root,getState,getTab,showTab,openTrack,rev
   }
   results.hidden=!mode;if(!mode){signature='';return;}
   const entries=collections[mode],view=entries.map(e=>({...e,value:e.value??formatControl(e.key,controlValue(getState(),e.key))}));
-  const next=JSON.stringify([mode,scope,view]);if(signature===next)return;signature=next;
+  const next=JSON.stringify([mode,scope,view,mode==='recent'?pinned.map(x=>x.key):null]);if(signature===next)return;signature=next;
   const focus=results.contains(document.activeElement)?[document.activeElement.dataset.shelfKey,document.activeElement.dataset.shelfAction]:null;
   const fragment=document.createDocumentFragment(),sections=new Map();
   if(mode==='active'&&view.length){
@@ -185,6 +204,10 @@ export function createParameterShelf({root,getState,getTab,showTab,openTrack,rev
     filter.add(new Option('Tutta la scena',''));for(const id of categories)filter.add(new Option(id==='automation'?'Automazioni':tabLabels[id],id));
     filter.value=scope;filter.onchange=()=>{scope=filter.value;refresh();results.querySelector('.shelf-scope')?.focus({preventScroll:true});};fragment.append(filter);
    }
+  }
+  if(view.length&&mode==='recent'){
+   const utils=document.createElement('div');utils.className='shelf-utils';
+   utils.append(makeButton('Cancella recenti',()=>{recent.length=0;persist();refresh();}));fragment.append(utils);
   }
   for(const entry of view){
    if(mode==='active'&&scope&&scope!==(entry.track?'automation':entry.tab))continue;
@@ -238,6 +261,8 @@ export function createParameterShelf({root,getState,getTab,showTab,openTrack,rev
    }else link.append(value);
    if(mode!=='active'&&controlValue(getState(),entry.key)===undefined){value.textContent='Assente nella scena';link.disabled=true;}
    if(mode==='recent'){const hint=document.createElement('small');hint.textContent=tabLabels[entry.tab];title.append(hint);}
+   if(mode==='active')row.append(auditionButton(entry));
+   if(mode==='recent')row.append(makeButton(pinned.some(e=>e.key===entry.key)?'Rimuovi':'Fissa',()=>pin(entry)));
    if(mode!=='recent'){
     const action=mode==='active'?'Spegni':'Rimuovi',kind=mode;
     const button=makeButton(action,()=>kind==='active'?off(entry):pin(entry));button.className='shelf-secondary';button.dataset.shelfKey=entry.key;button.dataset.shelfAction='remove';button.setAttribute('aria-label',action+' '+entry.title);row.append(button);

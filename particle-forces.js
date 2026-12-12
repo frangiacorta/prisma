@@ -1,5 +1,5 @@
-import {parameterRow} from './parameter-fields.js?v=86a1368dcf44';
-import {nextSceneItemId} from './path-meta.js?v=86a1368dcf44';
+import {parameterRow} from './parameter-fields.js?v=da10c4bb2a2d';
+import {nextSceneItemId} from './path-meta.js?v=da10c4bb2a2d';
 // Scene-space artistic fields. Coordinates match the particle camera at every aspect ratio.
 export const MAX_FORCE_POINTS=8;
 export const MAX_LIVE_FIELDS=MAX_FORCE_POINTS+4;

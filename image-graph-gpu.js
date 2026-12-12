@@ -1,4 +1,4 @@
-import {canvasColorFormat} from './playground-deck-buffer.js?v=86a1368dcf44';
+import {canvasColorFormat} from './playground-deck-buffer.js?v=da10c4bb2a2d';
 // All intermediate images contain premultiplied color. This also makes GPU
 // linear filtering correct across transparent edges. Prisma's canvas is straight RGBA.
 const vertex=`#version 300 es
@@ -251,7 +251,7 @@ export class ImageGraphGPU{
   g.uniform1i(u.op,op);g.uniform1i(u.mode,mode);g.uniform4fv(u.param,params);
   g.drawArrays(g.TRIANGLES,0,3);this.stats.drawCalls++;
  }
- draw(graph,w,h,{phase=0}={}){
+ draw(graph,w,h,{phase=0,scenePass=false}={}){
   this.ready(true);
   this.stats={drawCalls:0,sceneCopies:0,noiseCooks:0,noiseHits:0,cacheHits:0,savedCalls:0,cacheBytes:0,targets:0,bytes:0,nodes:[]};
   if(!graph||w<1||h<1)return false;
@@ -260,7 +260,9 @@ export class ImageGraphGPU{
   if(graph.output==='scene'&&!draw)return false;
   const read=g.getParameter(g.READ_FRAMEBUFFER_BINDING),viewport=g.getParameter(g.VIEWPORT);
   const active=g.getParameter(g.ACTIVE_TEXTURE),program=g.getParameter(g.CURRENT_PROGRAM),vao=g.getParameter(g.VERTEX_ARRAY_BINDING);
-  const mask=g.getParameter(g.COLOR_WRITEMASK),units=[];
+  // All Prisma scene and finishing passes restore RGBA writes. Reading the
+  // mask back here can synchronously wait for a shader on the other deck.
+  const mask=scenePass?[true,true,true,true]:g.getParameter(g.COLOR_WRITEMASK),units=[];
   const flags=[g.BLEND,g.DEPTH_TEST,g.CULL_FACE,g.SCISSOR_TEST,g.STENCIL_TEST,g.DITHER,g.RASTERIZER_DISCARD];
   const enabled=flags.map(flag=>g.isEnabled(flag));
   for(const unit of [0,1]){

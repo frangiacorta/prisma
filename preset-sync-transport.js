@@ -78,6 +78,7 @@ export function createPresetTransport(onConnection) {
   });
   return {
     supported,localSite,
+    get connecting() {return !!peer&&!connected&&!peer.closed;},
     get connected() {return connected && (localSite || peer && !peer.closed);},
     connect(interactive) {
       if (localSite) {onConnection(true);return;}
@@ -87,7 +88,7 @@ export function createPresetTransport(onConnection) {
       if (interactive) {
         peer = window.open(bridgeUrl,'prisma_private_library','popup,width=460,height=420');
         if (!peer) throw Error('Consenti la finestra del Site per collegare la libreria.');
-        timer = setTimeout(()=>{if(!connected) onConnection(false);},90000);
+        timer = setTimeout(()=>{if(!connected){reset();onConnection(false);}},90000);
       } else {
         frame = document.createElement('iframe');frame.hidden = true;frame.title = 'Libreria privata Prisma';
         frame.src = bridgeUrl;document.body.append(frame);peer = frame.contentWindow;
@@ -99,7 +100,7 @@ export function createPresetTransport(onConnection) {
       if (!this.connected) return Promise.reject(Error('Collega la libreria al Site privato.'));
       const id = crypto.randomUUID();
       return new Promise((resolve,reject) => {
-        const timer = setTimeout(()=>{requests.delete(id);reject(Error('Il Site non risponde. Ricollega la libreria.'));},35000);
+        const timer = setTimeout(()=>{requests.delete(id);reset();onConnection(false);reject(Error('Il Site non risponde. Ricollega la libreria.'));},35000);
         requests.set(id,{resolve,reject,timer});
         peer.postMessage({channel:CHANNEL,type:'request',id,command},SITE_ORIGIN);
       });

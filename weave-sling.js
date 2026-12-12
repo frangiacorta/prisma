@@ -258,7 +258,7 @@ const vec3 tissueSeamPlies[${SLING_COUNT}]=vec3[${SLING_COUNT}](${plyWeights});
 // spacing vary independently. Distant pieces retain their integrated mass.
 float tissueBatt(vec2 uv,float footprint){
  float first=floor(uv.x),mass=0.;
- for(int k=-1;k<=1;k++){
+ for(int k=-1;k<=int(uTissueCounts.z);k++){
   float id=first+float(k);
   vec2 seed=fract(sin(id*vec2(12.49,29.36)+vec2(3.11,7.3))*vec2(1513.71,3098.93));
   float crimp=(.12+.21*seed.y)*sin((1.+.81*seed.x)*uv.y+id*3.42)+.09*cos(2.58*uv.y+id*2.11);

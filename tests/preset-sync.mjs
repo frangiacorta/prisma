@@ -34,18 +34,24 @@ async function device(mobile=false) {
  });
  return context;
 }
+async function gallery(page){
+ await page.waitForFunction(()=>!!document.querySelector('#gallery-open')?.onclick&&!document.querySelector('#gallery-open').disabled);
+ await page.locator('#gallery-open').evaluate(button=>button.click());
+ await page.locator('#gallery-dialog').waitFor();
+ await page.locator('#gallery-tab-saved').evaluate(button=>button.click());
+}
 try {
  const deviceA=await device(), deviceB=await device(true);
  const a=await deviceA.newPage(), b=await deviceB.newPage();
  const pagesUrl=PAGES+'/prisma/index.html',siteUrl=SITE+'/studio/index.html';
  await a.addInitScript(record=>{if(location.origin==='https://frangiacorta.github.io'&&!localStorage.getItem('prisma-favorites-v2'))localStorage.setItem('prisma-favorites-v2',JSON.stringify([record]));},example);
- await a.goto(pagesUrl);await a.locator('#gallery-open').evaluate(button=>button.click());
+ await a.goto(pagesUrl);await gallery(a);
  await a.locator('[data-favorite-id="'+example.id+'"]').waitFor();
  const opened=a.waitForEvent('popup');await a.locator('#preset-sync-connect').click();const popup=await opened;
  await popup.locator('#connect').click();
  await a.waitForFunction(()=>document.querySelector('#preset-sync-status').textContent.startsWith('Sincronizzata alle'));
  // A fresh device with no local presets discovers the scene from the account.
- await b.goto(siteUrl);await b.locator('#gallery-open').evaluate(button=>button.click());
+ await b.goto(siteUrl);await gallery(b);
  const nameB=b.locator('[data-favorite-name="'+example.id+'"]');
  await nameB.waitFor();assert.equal(await nameB.inputValue(),example.name);
  await nameB.fill('Rinominata dal telefono');await nameB.press('Enter');
@@ -58,7 +64,7 @@ try {
  await b.locator('[data-remove-favorite="'+example.id+'"]').click();
  await b.waitForFunction(()=>!document.querySelector('[data-favorite-name]'));
  await b.waitForFunction(()=>document.querySelector('#preset-sync-status').textContent.startsWith('Sincronizzata alle'));
- await a.reload();await a.locator('#gallery-open').evaluate(button=>button.click());
+ await a.reload();await gallery(a);
  // The previous explicit grant is reused by an invisible Site frame when permitted.
  await a.waitForFunction(()=>document.querySelector('.favorite-name')?.value.includes('copia locale') || document.querySelector('#preset-sync-status').textContent.includes('Ricollega'));
  if((await a.locator('#preset-sync-status').textContent()).includes('Ricollega'))await a.locator('#preset-sync-connect').click();
@@ -66,12 +72,12 @@ try {
  await a.waitForFunction(()=>document.querySelector('#preset-sync-status').textContent.startsWith('Sincronizzata alle'));
  await b.locator('#preset-sync-connect').click();
  await b.waitForFunction(()=>document.querySelector('.favorite-name')?.value==='Edit offline del PC · copia locale');
- const imported={prismaProject:2,name:'Verifica importazione',ratio:1,phase:1.75,state:{volume:.73,seed:1234,sceneGrains:.37,palette:['#912fff']}};
+ const imported={prismaProject:2,name:'Verifica importazione',pcMusic:{strength:92,links:[{source:'kick',target:'twist',amount:18}]},ratio:1,phase:1.75,state:{volume:.73,seed:1234,sceneGrains:.37,palette:['#912fff']}};
  await b.locator('#project-file').setInputFiles({name:'prova.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(imported))});
  await b.waitForFunction(()=>!document.querySelector('#gallery-dialog').open);
  await b.locator('#favorite').evaluate(button=>button.click());
  await b.waitForFunction(()=>!document.querySelector('#favorite').disabled,{},{timeout:90000});
- await b.locator('#gallery-open').evaluate(button=>button.click());
+ await gallery(b);
  await b.waitForFunction(()=>[...document.querySelectorAll('.favorite-name')].some(input=>input.value.startsWith('Verifica importazione')));
  await b.waitForFunction(()=>document.querySelector('#preset-sync-status').textContent.startsWith('Sincronizzata alle'));
  await a.locator('#preset-sync-connect').click();
@@ -80,7 +86,16 @@ try {
  await a.locator('[aria-label^="Esporta preset Verifica importazione"]').click();
  const chunks=[];for await(const chunk of await (await exported).createReadStream())chunks.push(chunk);
  const projectCopy=JSON.parse(Buffer.concat(chunks).toString());
- assert.equal(projectCopy.state.seed,1234);assert.equal(projectCopy.state.sceneGrains,.37);assert.equal(projectCopy.ratio,1);
+ assert.equal(projectCopy.pcMusic.strength,92);assert.equal(projectCopy.pcMusic.links[0].target,'twist');assert.equal(projectCopy.state.seed,1234);assert.equal(projectCopy.state.sceneGrains,.37);assert.equal(projectCopy.ratio,1);
+ const id=await a.locator('[aria-label^="Esporta preset Verifica importazione"]').getAttribute('data-export-favorite');
+ await a.locator('[data-favorite-id="'+id+'"]').click();
+ await gallery(a);
+ await a.locator('#project-name').fill('Revisione del PC');
+ await a.locator('#project-update').click();
+ await a.waitForFunction(id=>document.querySelector('[data-favorite-name="'+id+'"]')?.value==='Revisione del PC',id,{timeout:90000});
+ await a.waitForFunction(()=>document.querySelector('#preset-sync-status').textContent.startsWith('Sincronizzata alle'));
+ await b.locator('#preset-sync-connect').click();
+ await b.waitForFunction(id=>document.querySelector('[data-favorite-name="'+id+'"]')?.value==='Revisione del PC',id);
  assert.deepEqual(errors,[]);
  console.log('Verified on real Chrome, two browser contexts (desktop/mobile), two distinct origins: explicit grant, legacy migration, sync, rename, delete, offline conflict, reload, reconnect, imported scene saved on mobile and exported from Pages.');
 } finally {await browser.close();sqlite.close();}

@@ -1,10 +1,11 @@
+import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=da10c4bb2a2d';
 // A single live source for Studio, both decks and Flow. Capture is always opt-in.
-import {PulseMeter} from './music-meter.js?v=86a1368dcf44';
-import {audioPreviewState} from './audio-model.js?v=86a1368dcf44';
+import {PulseMeter} from './music-meter.js?v=da10c4bb2a2d';
+import {audioPreviewState} from './audio-model.js?v=da10c4bb2a2d';
 const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x));
 let capture=null,revision=0,pending=false,message='',source='',packet,stamp=0,queue=[],frame,previous=0;
-export const musicSettings={strength:75,zoom:65,light:55,motion:60,release:160,delay:0,tempo:true,custom:false};
-export const musicInputs={kick:'Cassa',snare:'Rullante',hat:'Hi-hat',onset:'Attacchi',accent:'Accenti',low:'Bassi',mid:'Medi',high:'Alti',brightness:'Brillantezza',density:'Densità',all:'Volume'};
+export const musicSettings={strength:75,zoom:65,light:55,motion:60,release:160,delay:0,tempo:true,custom:false,links:[],quick:true,followSections:false};
+export const musicInputs=sources;
 export const musicRoutes={
  body:['Espansione','kick',48],torsion:['Torsione','mid',38],ridges:['Ondulazioni','snare',42],
  orbit:['Rotazione','accent',40],tint:['Tonalità','brightness',44],split:['Separazione RGB','hat',23],
@@ -14,8 +15,10 @@ const settings=musicSettings;
 for(const [id,[,source,amount]] of Object.entries(musicRoutes)){
  settings[id]=amount;settings[id+'Source']=source;
 }
-try{
- const saved=JSON.parse(localStorage.getItem('prisma-pc-music')||'{}');
+const defaults={...settings};
+export function normalizeMusic(saved){
+ const settings={...defaults,links:cleanLinks(saved?.links)};
+ if(!saved||typeof saved!=='object')return settings;
  for(const [k,max] of Object.entries({strength:150,zoom:100,light:100,motion:100,delay:250,release:450})){
   if(Number.isFinite(saved[k]))settings[k]=clamp(saved[k],k==='release'?40:0,max);
  }
@@ -24,8 +27,17 @@ try{
   if(Object.hasOwn(musicInputs,saved[src]))settings[src]=saved[src];
   if(Number.isFinite(saved[id]))settings[id]=clamp(saved[id],-100,100);
  }
- for(const k of ['tempo','custom'])if(typeof saved[k]==='boolean')settings[k]=saved[k];
-}catch{}
+ for(const k of ['tempo','custom','quick','followSections'])if(typeof saved[k]==='boolean')settings[k]=saved[k];
+ return settings;
+}
+export function musicSnapshot(){return normalizeMusic(settings);}
+export function restoreMusic(saved){
+ if(!saved)return;
+ Object.assign(settings,normalizeMusic(saved));
+ try{localStorage.setItem('prisma-pc-music',JSON.stringify(settings));}catch{}
+ announce();
+}
+try{Object.assign(settings,normalizeMusic(JSON.parse(localStorage.getItem('prisma-pc-music')||'{}')));}catch{}
 const widgets=new Set(),clocks=new Set();
 // Use capture cadence to wake a visible output if the compositor has
 // throttled rAF. Never run two animation loops or queue duplicate work.
@@ -33,10 +45,11 @@ export function followMusicClock(wake){clocks.add(wake);return ()=>clocks.delete
 export function subscribeMusic(w){widgets.add(w);w.refresh();}
 export function musicStatus(){return {pending,message,source,active:!!capture};}
 export function changeMusic(k,v){
- settings[k]=v;
+ settings[k]=k==='links'?cleanLinks(v):v;
  if(k==='delay')queue=[];
  try{localStorage.setItem('prisma-pc-music',JSON.stringify(settings));}catch{}
  announce();
+ if(typeof window!=='undefined')window.dispatchEvent(new Event('prisma-music-change'));
 }
 function announce(text=''){
  message=text;
@@ -114,7 +127,7 @@ export async function startMusic(){
    c.input=c.ctx.createMediaStreamSource(new MediaStream([track]));
    if(c.ctx.audioWorklet){
     try{
-     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=86a1368dcf44',import.meta.url));
+     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=da10c4bb2a2d',import.meta.url));
      c.node=new AudioWorkletNode(c.ctx,'prisma-pulse',{outputChannelCount:[1]});
      c.node.port.onmessage=e=>accept(e.data,token);
      c.node.onprocessorerror=()=>{if(token===revision)stopMusic('Analisi interrotta. Premi di nuovo Audio PC.');};
@@ -173,15 +186,22 @@ export function musicFrame(now=performance.now()){
  out.density=fresh?packet.density||0:0;out.accent=fresh?packet.accent||0:0;
  out.bpm=settings.tempo&&fresh&&packet.confidence>.53?packet.bpm:0;
  out.phase=out.bpm?((packet.t-packet.anchor+(now-stamp)/1000)*out.bpm/60)%1:0;
+ out.space=fresh?(packet.space||0)*out.all:0;
+ out.rise=fresh?packet.rise||0:0;
+ out.drop=fresh?Math.exp(-Math.max(0,(packet.t-(packet.drop??-10))*1000+now-stamp)/250):0;
+ out.swing=out.bpm?.5-.5*Math.cos(out.phase*2*Math.PI):0;
+ out.offbeat=out.bpm?Math.exp(-((out.phase+.5)%1)*11):0;
+ out.links=stepLinks(settings.links,out,dt,frame?.links,gain);
  out.hit=fresh?packet.last:-2;
  out.zoom=gain*settings.zoom*.001*(out.low*.45+out.onset*.88);
  out.light=gain*settings.light*.01*(out.high*.23+out.onset*.42);
  out.motion=gain*settings.motion*.01;
  const routes=out.routes={};
  for(const id of Object.keys(musicRoutes))routes[id]=gain*settings[id]*.01*(out[settings[id+'Source']]||0);
+ if(!settings.quick){out.motion=out.zoom=out.light=0;for(const k of Object.keys(routes))routes[k]=0;}
  out.hue=routes.tint*175;
  out.rate=clamp(1+routes.speedUp*2.7,.1,5);
- out.active=gain>0&&(out.peak>.002||out.high>.002);
+ out.active=gain>0&&(out.peak>.002||out.high>.002||out.links.some(link=>Math.abs(link.depth)>.00001));
  if(!out.active){out.hue=out.light=out.zoom=0;out.rate=1;}
  frame=out;
  for(const w of widgets)w.meter(out,now);
@@ -192,7 +212,11 @@ export function musicClock(clock,p,beats,dt,external){
  const delta=dt*p.bpm/60,offset=p.phase-(beats+delta);
  return {bpm:p.bpm,beats:beats+delta+clamp((offset-Math.round(offset))*dt*8,-delta*.45,delta*.45)};
 }
-export function musicScene(state,p,editor=false){
+export function musicScene(state,p,editor=false,deck){
+ if(!p?.active)return state;
+ return applyLinks(quickScene(state,p,editor),p.links,deck);
+}
+function quickScene(state,p,editor){
  if(!p?.active)return state;
  if(editor&&settings.custom)return audioPreviewState({...state,audioReactive:{...state.audioReactive,mix:clamp((state.audioReactive?.mix??1)*settings.strength/75)}},p);
  const r=p.routes;

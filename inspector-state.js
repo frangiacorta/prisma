@@ -1,9 +1,10 @@
-import {sceneEffects,formatControl} from './inspector-shelf.js?v=86a1368dcf44';
-import {controlCondition,conditionActivation} from './control-help.js?v=86a1368dcf44';
-import {cloudBody,grainMix} from './body-layers.js?v=86a1368dcf44';
-import {syncMaterialControl} from './studio-model.js?v=86a1368dcf44';
-import {hasMotionPoints} from './motion-keyframes.js?v=86a1368dcf44';
-import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=86a1368dcf44';
+import {schemaFor,syncField} from './parameter-fields.js?v=da10c4bb2a2d';
+import {sceneEffects,formatControl} from './inspector-shelf.js?v=da10c4bb2a2d';
+import {controlCondition,conditionActivation} from './control-help.js?v=da10c4bb2a2d';
+import {cloudBody,grainMix} from './body-layers.js?v=da10c4bb2a2d';
+import {syncMaterialControl} from './studio-model.js?v=da10c4bb2a2d';
+import {hasMotionPoints} from './motion-keyframes.js?v=da10c4bb2a2d';
+import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=da10c4bb2a2d';
 // Inspector actions are explicit state edits, recorded by the app's undo history.
 export const SHAPE_ZERO=['flowWarpAmount',...BOTANICAL_GROWTH_KEYS,'deform','asymmetry','twist','waves','hole','cut','roundness','taper','bendX','bendY','lobeAmount','pinch','rimRound','petalAmount','stemAmount','loopAmount','veilAmount','structWeaveCradle','structWeaveNodes','structWeaveMembrane','structShell','structFibres','structWeft','structSlices','structRadial','structLayers','structGrowth','structCurl','structFold','structBreath','structFlap','structScallop','structSpiral','structStagger','structRuffle','structTaper','filLength'];
 const PARTICLE_ZERO=['pOpening','pCloudCore','pCloudHalo','pCellAmount','pClumps','pLobeDepth','pOrganic','pWarp','pNeural','pTentacle','pOuter','pBundleAmount','pFoldDepth','pInflate','pContract','pPores','pSkinOpening'];
@@ -32,6 +33,43 @@ export function simplifyMotion(state,amount=0){
 const equal=(a,b)=>typeof a==='number'&&typeof b==='number'?Math.abs(a-b)<1e-7:a===b;
 function at(s,path){if(path==='sceneGrains')return grainMix(s);let v=s;for(const part of path.split('.'))v=Array.isArray(v)?v.find(x=>String(x.id)===part):v?.[part];return v;}
 function assign(s,path,value){const parts=path.split('.'),key=parts.pop(),parent=parts.length?at(s,parts.join('.')):s;if(parent){parent[key]=value;if(parent===s)syncMaterialControl(s,key);}}
+function installAudition(range,host,state,key){
+ const units=schemaFor(range);
+ if(!units||units.choices||units.kind==='identifier')return;
+ range.title=(range.title?range.title+' · ':'')+'Alt + trascina per provare senza salvare';
+ range.addEventListener('pointerdown',event=>{
+  if(!event.altKey||event.button!==0||range.disabled)return;
+  event.preventDefault();event.stopImmediatePropagation();
+  const id=event.pointerId,box=range.getBoundingClientRect(),initial=range.value;
+  const note=document.createElement('output'),stop=new AbortController(),opts={signal:stop.signal,capture:true};
+  const patch=conditionActivation(state,key);
+  const emit=detail=>window.dispatchEvent(new CustomEvent('prisma-audition',{detail}));
+  let prev;
+  const show=e=>{
+   if(id!==e.pointerId)return;
+   const val=units.fromFraction(Math.min(1,Math.max(0,(e.clientX-box.left-6)/Math.max(1,box.width-12))));
+   if(val===prev)return;
+   prev=val;syncField(range,val);
+   note.textContent='Prova · '+units.format(val)+(patch?' · requisiti temporanei':'');
+   emit(s=>{
+    for(const [k,v] of Object.entries(patch||{}))assign(s,k,v);
+    if(s.motions?.[key])s.motions[key].enabled=false;
+    assign(s,key,val);
+   });
+  };
+  const end=e=>{
+   if(e.pointerId!=null&&id!==e.pointerId||e.type==='keydown'&&e.key!=='Escape')return;
+   stop.abort();note.remove();range.value=initial;
+   syncField(range,range.dataset.log?units.fromFraction(+initial):+initial);
+   emit(null);
+  };
+  note.className='value-audition';host.append(note);
+  range.setPointerCapture(id);
+  window.addEventListener('pointermove',show,opts);
+  for(const name of ['pointerup','pointercancel','lostpointercapture','blur','keydown'])window.addEventListener(name,end,opts);
+  show(event);
+ },true);
+}
 export function decorateInspector({root,state,baseline,tab,edit}){
  const plantHeading=root.querySelector('#shape-botanical > summary');
  const supportStatus=plantHeading&&document.createElement('p');
@@ -50,6 +88,7 @@ export function decorateInspector({root,state,baseline,tab,edit}){
   enable.type='button';enable.className='condition-action';enable.textContent='Attiva requisito';enable.hidden=true;
   const details=document.createElement('span');note.append(details,enable);host.append(note);
   enable.onclick=()=>{const patch=conditionActivation(state,key);if(patch)edit(s=>{for(const [k,v] of Object.entries(patch))assign(s,k,v);},'Requisito attivato');};
+  if(el.type==='range')installAudition(el,host,state,key);
   rangeRows.push({host,el,key,base,reset,note,details,enable});
  }
  const flags=[...root.querySelectorAll('[data-color],[data-check],[data-path-check],[data-particle-select],[data-path-select],[data-finish-select]')].map(el=>({el,key:el.dataset.color||el.dataset.check||el.dataset.pathCheck||el.dataset.particleSelect||el.dataset.pathSelect||el.dataset.finishSelect,host:el.closest('.check,.field,.color-field')})).filter(r=>r.host&&at(baseline,r.key)!==undefined);

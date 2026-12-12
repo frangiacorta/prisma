@@ -1,17 +1,17 @@
-import {BOTANICAL_META,BOTANICAL_TRACKS,BOTANICAL_DEFAULTS} from './botanical-model.js?v=86a1368dcf44';
-import {DEFORM_DEFAULTS,DEFORM_META,DEFORM_TRACKS} from './deformation-stack.js?v=86a1368dcf44';
-import {SPATIAL_DEFAULTS,SPATIAL_META} from './spatial-field.js?v=86a1368dcf44';
-import {FLOW_WARP_DEFAULTS,FLOW_WARP_META,FLOW_WARP_TRACKS} from './flow-warp-model.js?v=86a1368dcf44';
-import {VEIL_META,VEIL_TRACK_KEYS} from './veil-model.js?v=86a1368dcf44';
-import {WARP_TRACK_KEYS} from './warp-map.js?v=86a1368dcf44';
-import {PALETTE_TRACKS} from './finish-palette.js?v=86a1368dcf44';
-import {GROWTH_DEFAULTS,GROWTH_META,GROWTH_TRACKS} from './growth-material.js?v=86a1368dcf44';
-import {STRUCTURE_DEFAULTS,STRUCTURE_META,STRUCTURE_TRACKS} from './structure-model.js?v=86a1368dcf44';
-import {FRACTAL_DEFAULTS,FRACTAL_META,FRACTAL_TRACKS} from './fractal-form.js?v=86a1368dcf44';
-import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META,CELLULAR_TRACKS} from './cellular-form.js?v=86a1368dcf44';
-import {FINISH_DEFAULTS,FINISH_META} from './finishing.js?v=86a1368dcf44';
-import {PARTICLE_CELL_TRACKS,PARTICLE_META,PARTICLE_VOLUME_TRACKS,PARTICLE_SHEET_TRACKS,PARTICLE_TRAIL_TRACKS} from './particle-model.js?v=86a1368dcf44';
-import {BODY_LAYER_META,GRAIN_MOTION_DEFAULTS} from './body-layers.js?v=86a1368dcf44';
+import {BOTANICAL_META,BOTANICAL_TRACKS,BOTANICAL_DEFAULTS} from './botanical-model.js?v=da10c4bb2a2d';
+import {DEFORM_DEFAULTS,DEFORM_META,DEFORM_TRACKS} from './deformation-stack.js?v=da10c4bb2a2d';
+import {SPATIAL_DEFAULTS,SPATIAL_META} from './spatial-field.js?v=da10c4bb2a2d';
+import {FLOW_WARP_DEFAULTS,FLOW_WARP_META,FLOW_WARP_TRACKS} from './flow-warp-model.js?v=da10c4bb2a2d';
+import {VEIL_META,VEIL_TRACK_KEYS} from './veil-model.js?v=da10c4bb2a2d';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=da10c4bb2a2d';
+import {PALETTE_TRACKS} from './finish-palette.js?v=da10c4bb2a2d';
+import {GROWTH_DEFAULTS,GROWTH_META,GROWTH_TRACKS} from './growth-material.js?v=da10c4bb2a2d';
+import {STRUCTURE_DEFAULTS,STRUCTURE_META,STRUCTURE_TRACKS} from './structure-model.js?v=da10c4bb2a2d';
+import {FRACTAL_DEFAULTS,FRACTAL_META,FRACTAL_TRACKS} from './fractal-form.js?v=da10c4bb2a2d';
+import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META,CELLULAR_TRACKS} from './cellular-form.js?v=da10c4bb2a2d';
+import {FINISH_DEFAULTS,FINISH_META} from './finishing.js?v=da10c4bb2a2d';
+import {PARTICLE_CELL_TRACKS,PARTICLE_META,PARTICLE_VOLUME_TRACKS,PARTICLE_SHEET_TRACKS,PARTICLE_TRAIL_TRACKS} from './particle-model.js?v=da10c4bb2a2d';
+import {BODY_LAYER_META,GRAIN_MOTION_DEFAULTS} from './body-layers.js?v=da10c4bb2a2d';
 export const MAX_COLORS=12,MAX_LIGHTS=8;
 export const LIGHT_TYPES=[['circle','Circolare'],['bar','Barra'],['spot','Faro'],['diffuser','Diffusore'],['grid','Griglia'],['ring','Anello luminoso'],['orb','Sfera omnidirezionale']];
 export const LIGHT_META={x:['X · destra / sinistra',-5,5,.01],y:['Y · alto / basso',-5,5,.01],z:['Z · davanti / dietro',-5,5,.01],power:['Intensità',0,6,.01],range:['Raggio di illuminazione',0,8,.01],size:['Larghezza sorgente',.05,3,.01],length:['Altezza sorgente',.05,3,.01],roll:['Rotazione sorgente',-180,180,1],softness:['Diffusione',.01,1,.01],cone:['Apertura faro',5,85,1],grid:['Divisioni griglia',2,12,1]};
@@ -32,7 +32,11 @@ export const TRACK_META={
  ...FLOW_WARP_TRACKS,...DEFORM_TRACKS,
  ...BOTANICAL_TRACKS,stemRadius:['Spessore degli steli',0,.185,.005],
  ...FIBRE_LIGHT_META,pSelfShadow:PARTICLE_META.pSelfShadow,glow:['Diffusione luminosa',0,1,.01],
- ...Object.fromEntries(WARP_TRACK_KEYS.map(key=>[key,FINISH_META[key]])),
+ // Amplitude is a magnitude. Direction is stored separately from gain.
+ ...Object.fromEntries(WARP_TRACK_KEYS.map(key=>{
+  const [label,lo,hi,step]=FINISH_META[key];
+  return [key,[label,0,Math.max(Math.abs(lo),hi),step]];
+ })),
  ...PALETTE_TRACKS,finishRgbMix:FINISH_META.finishRgbMix,pSoftness:PARTICLE_META.pSoftness,dispersion:['Dispersione cromatica',0,1,.01],
  pOpening:['Apertura del campo orbitale',0,1,.01],pThickness:['Spessore del campo orbitale',0,1,.01],pLobeDepth:['Profondità dei lobi del campo',0,1,.01],lobeAmount:['Profondità dei lobi della forma',0,.4,.01],
  finishPrintNegative:['Negativo delle impronte',0,1,.01],

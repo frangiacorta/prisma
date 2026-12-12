@@ -5,7 +5,7 @@ export class PulseMeter {
   this.k1=1-Math.exp(-2*Math.PI*165/rate);this.k2=1-Math.exp(-2*Math.PI*2450/rate);
   this.l=[0,0];this.m=[0,0];this.sum=[0,0,0,0];
   this.level=[0,0,0,0];this.env=[0,0,0,0];this.ref=[.004,.004,.004,.004];this.prev=[0,0,0,0];
-  this.last=-2;this.times=[];this.bpm=0;this.confidence=0;this.anchor=0;this.floor=.025;this.events=[-2,-2,-2];this.slow=0;this.fast=0;this.tone=0;this.width=0;
+  this.last=-2;this.times=[];this.bpm=0;this.confidence=0;this.anchor=0;this.floor=.025;this.events=[-2,-2,-2];this.slow=0;this.fast=0;this.tone=0;this.width=0;this.side=0;this.background=0;this.quiet=0;this.drop=-10;
  }
  block(input){
   const count=Math.min(2,input.length);
@@ -19,10 +19,13 @@ export class PulseMeter {
    }
    this.l[c]=l;this.m[c]=m;
   }
+  if(count===2)for(let i=0;i<length;i++){const side=input[0][i]-input[1][i];this.side+=side*side;}
   this.n+=length*count;this.t+=length/this.rate;
   if(this.t<this.next)return;
   this.next=this.t+.004;
   const elapsed=this.n/count/this.rate;
+  const width=Math.sqrt(Math.min(1,this.side/Math.max(.0000001,2*this.sum[0])));
+  this.side=0;
   let flux=0,attackLow=0,attackMid=0,attackHigh=0;
   for(let j=0;j<4;j++){
    const v=Math.sqrt(this.sum[j]/this.n);this.sum[j]=0;
@@ -42,6 +45,12 @@ export class PulseMeter {
   this.tone=smooth(this.tone,(mid*.46+hi)/total,.045);
   this.fast=smooth(this.fast,this.level[0],.035);
   this.slow=smooth(this.slow,this.level[0],.62);
+  this.width=smooth(this.width,width,.065);
+  this.background=smooth(this.background,this.level[0],3.2);
+  if(this.fast<Math.max(.06,this.background*.58))this.quiet+=elapsed;
+  else if(this.quiet>.24&&this.fast>Math.max(.22,this.background*1.35)&&this.t-this.drop>1.5){
+   this.drop=this.t;this.quiet=0;
+  }else this.quiet=Math.max(0,this.quiet-3*elapsed);
   const event=(i,on,gap)=>{if(on&&this.env[0]>.0008&&this.t-this.events[i]>gap)this.events[i]=this.t;};
   event(0,attackLow>.13&&lo/total>.38,.15);
   event(1,attackMid>.15&&mid/total>.42&&lo/total<.32,.115);
@@ -54,7 +63,7 @@ export class PulseMeter {
    if(this.times.length>=4)this.tempo();
   }
   if(this.t-this.last>1.8){this.bpm=this.confidence=0;this.times.length=0;}
-  return {levels:this.level,kick:this.events[0],snare:this.events[1],hat:this.events[2],tone:this.tone,density:this.slow,accent:Math.min(1,Math.max(0,this.fast-this.slow)*1.8),t:this.t,last:this.last,bpm:this.bpm,anchor:this.anchor,confidence:this.confidence,hit};
+  return {space:this.width,rise:Math.max(0,Math.min(1,(this.slow-this.background)*3)),drop:this.drop,levels:this.level,kick:this.events[0],snare:this.events[1],hat:this.events[2],tone:this.tone,density:this.slow,accent:Math.min(1,Math.max(0,this.fast-this.slow)*1.8),t:this.t,last:this.last,bpm:this.bpm,anchor:this.anchor,confidence:this.confidence,hit};
  }
  tempo(){
   // Compare recent onset pairs on several grids. Prefer adjacent beats,

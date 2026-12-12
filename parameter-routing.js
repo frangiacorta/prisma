@@ -1,11 +1,11 @@
-import {GROUPS,META} from './model.js?v=86a1368dcf44';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=86a1368dcf44';
-import {LIGHT_META,lightLabel,syncMaterialControl} from './studio-model.js?v=86a1368dcf44';
-import {FORCE_META} from './particle-forces.js?v=86a1368dcf44';
-import {PATH_META} from './particle-paths.js?v=86a1368dcf44';
-import {cloudBody,grainMix} from './body-layers.js?v=86a1368dcf44';
-import {parameterUnits} from './parameter-units.js?v=86a1368dcf44';
-import {smoothUnit} from './animation-clock.js?v=86a1368dcf44';
+import {GROUPS,META} from './model.js?v=da10c4bb2a2d';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=da10c4bb2a2d';
+import {LIGHT_META,lightLabel,syncMaterialControl} from './studio-model.js?v=da10c4bb2a2d';
+import {FORCE_META} from './particle-forces.js?v=da10c4bb2a2d';
+import {PATH_META} from './particle-paths.js?v=da10c4bb2a2d';
+import {cloudBody,grainMix} from './body-layers.js?v=da10c4bb2a2d';
+import {parameterUnits} from './parameter-units.js?v=da10c4bb2a2d';
+import {smoothUnit} from './animation-clock.js?v=da10c4bb2a2d';
 
 export const MAX_ROUTES=64;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
@@ -58,7 +58,7 @@ for(const [key,meta] of Object.entries(META)){
  parameters.set(key,{path:key,name:CONTROL_NAMES[key]||meta[0],min:meta[1],max:meta[2],step:meta[3],group});
 }
 
-function descriptor(path){
+export function routeTarget(path){
  if(typeof path!=='string')return;
  if(parameters.has(path))return parameters.get(path);
  const parts=componentPath.exec(path);
@@ -69,6 +69,7 @@ function descriptor(path){
  return {path,name,min,max,step,collection,id:Number(id),key,group:collection==='lights'?'light':'interaction'};
 }
 
+const descriptor=routeTarget;
 export function routeCatalog(state){
  const result=[...parameters.values()].filter(entry=>entry.path==='sceneGrains'||Number.isFinite(state[entry.path]));
  for(const [collection,meta] of Object.entries(collections)){

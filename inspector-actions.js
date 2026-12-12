@@ -1,6 +1,6 @@
-import {showDesktopMenu,bindDesktopMenu} from './desktop-menu.js?v=86a1368dcf44';
-import {schemaFor,fieldRaw} from './parameter-fields.js?v=86a1368dcf44';
-import {describeControl,primaryControl} from './inspector-shelf.js?v=86a1368dcf44';
+import {showDesktopMenu,bindDesktopMenu} from './desktop-menu.js?v=da10c4bb2a2d';
+import {schemaFor,fieldRaw} from './parameter-fields.js?v=da10c4bb2a2d';
+import {describeControl,primaryControl} from './inspector-shelf.js?v=da10c4bb2a2d';
 
 const rowSelector='.param,.color-field,.check,.field';
 const actionHost=row=>row?.closest('.control-with-help')||row;
@@ -34,6 +34,7 @@ export function installParameterActions({root,getTab,getState,shelf,remember,mar
   if(reset)item('Ripristina valore iniziale',()=>reset.click(),{disabled:reset.disabled,hint:reset.dataset.initialDisplay});
   const animation=row.querySelector('[data-animate-path]');
   if(animation)item(animation.getAttribute('aria-pressed')==='true'?'Modifica animazione…':'Anima parametro…',()=>animation.click(),{separatorBefore:true,icon:'motion'});
+  if(routeAvailable?.(key))item('Modula con Audio PC…',()=>window.dispatchEvent(new CustomEvent('prisma-music-target',{detail:key})));
   if(routeAvailable?.(key))item('Collega a un parametro…',()=>connectParameter(key));
   item(shelf.isPinned(key)?'Rimuovi dai fissati':'Fissa parametro',()=>shelf.pin(entry),{separatorBefore:!animation,icon:'pin'});
   if(input.hasAttribute('data-param')){

@@ -1,5 +1,5 @@
-import {createPresetTransport} from './preset-sync-transport.js?v=86a1368dcf44';
-import {favoriteName} from './preset-files.js?v=86a1368dcf44';
+import {createPresetTransport} from './preset-sync-transport.js?v=da10c4bb2a2d';
+import {favoriteName} from './preset-files.js?v=da10c4bb2a2d';
 
 const LEGACY = 'prisma-favorites-v2';
 const ENABLED = 'prisma-preset-sync-enabled';
@@ -176,16 +176,35 @@ export function mountPresetSync({panel,button,status,onChange}) {
   };
   if (typeof BroadcastChannel !== 'undefined') {
     channel = new BroadcastChannel('prisma-preset-library');
-    channel.onmessage=async()=>{await ready;await reload();onChange();renderStatus();};
+    channel.onmessage=async()=>{await ready;await reload();onChange();renderStatus();if(pendingCount())schedule();};
   }
-  window.addEventListener('online',schedule);
-  window.addEventListener('focus',schedule);
-  document.addEventListener('visibilitychange',()=>{if (!document.hidden) schedule();});
+  function resume(){
+    if(enabled&&transport.supported&&!transport.connected&&!transport.connecting&&store){
+      try{transport.connect(false);}catch{requiresLink=true;renderStatus();}
+    }else schedule();
+  }
+  window.addEventListener('online',resume);
+  window.addEventListener('focus',resume);
+  document.addEventListener('visibilitychange',()=>{if (!document.hidden) resume();});
   setInterval(()=>{if (!document.hidden && panel.closest('dialog')?.open) {schedule();renderStatus();}},45000);
   renderStatus();
   return {
     list:()=>[...items.values()].map(row=>row.item).filter(Boolean),
-    put:item=>localEdit(item.id,()=>item),remove:id=>localEdit(id,()=>null),
+    put:item=>localEdit(item.id,()=>item),
+    async replaceOpened(original,item){
+      // Check the old value *inside* the IndexedDB transaction. Another tab or
+      // device may have replaced or removed it since the project was opened.
+      const copy={...item,id:newChange(),name:favoriteName(item).slice(0,68)+' · copia locale'};
+      const matches=value=>!!value&&JSON.stringify(value)===JSON.stringify(original);
+      await ready;
+      if(!store){
+        const next=matches(items.get(original.id)?.item)?item:copy;
+        await localEdit(next.id,()=>next);return next;
+      }
+      const [row]=await apply(original.id,current=>matches(current?.item)?
+        [pending(item,original.id,current.revision||0)]:[pending(copy,copy.id)]);
+      renderStatus();schedule();return row.item;
+    },remove:id=>localEdit(id,()=>null),
     rename:(id,name)=>localEdit(id,item=>item ? {...item,name} : null),
     opened(){renderStatus();schedule();}
   };

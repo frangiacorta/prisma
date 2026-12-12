@@ -1,7 +1,9 @@
-import {PANEL_GUIDES} from './workspace-layout.js?v=86a1368dcf44';
-import {referenceCards} from './preset-library.js?v=86a1368dcf44';
-import {hasBotanicalGrowth} from './botanical-model.js?v=86a1368dcf44';
-import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=86a1368dcf44';
+import {controlCondition} from './control-help.js?v=da10c4bb2a2d';
+import {controlValue,formatControl} from './inspector-shelf.js?v=da10c4bb2a2d';
+import {PANEL_GUIDES} from './workspace-layout.js?v=da10c4bb2a2d';
+import {referenceCards} from './preset-library.js?v=da10c4bb2a2d';
+import {hasBotanicalGrowth} from './botanical-model.js?v=da10c4bb2a2d';
+import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=da10c4bb2a2d';
 // Navigation only: the creation and its renderer are never changed here.
 export const NAV_GROUPS=[
  {id:'shape',label:'Forma',tabs:[['shape','Forma','shape']]},
@@ -168,10 +170,10 @@ function address(el){
 }
 function entryLabel(el){
  const host=el.closest('.param,.field,.check,.color-field');
- if(host){const clone=host.cloneNode(true);clone.querySelectorAll('input,select,output,button,.range-ends').forEach(n=>n.remove());return clone.textContent.trim();}
+ if(host){const clone=host.cloneNode(true);clone.querySelectorAll('input,select,output,button,.range-ends,.parameter-unit,.condition-note').forEach(n=>n.remove());return clone.textContent.trim();}
  return el.getAttribute('aria-label')||el.textContent.trim();
 }
-export function mountControlSearch({assets=()=>[],getEngine,getMarkup,showTab,revealControl,prepare}){
+export function mountControlSearch({assets=()=>[],getState=()=>null,getEngine,getMarkup,showTab,revealControl,prepare}){
  const input=document.getElementById('control-search'),results=document.getElementById('control-search-results'),status=document.getElementById('control-search-status');let entries=[],needsRefresh=true,loadingPanels=null;
  let group='',resources=[];
  input.placeholder='Cerca comandi, preset e palette';
@@ -204,12 +206,12 @@ export function mountControlSearch({assets=()=>[],getEngine,getMarkup,showTab,re
     const aliases={tone:'esposizione luminosita saturazione correzione colore fotografia',photo:'filtri effetti finitura post processing',motion:'moto animazione animare muovere movimento ritmo velocita',fields:'attrazione repulsione magneti poli interazione',body:'webcam tracking mani braccia'};
     const oldNames=PROCEDURES.filter(t=>ancestors.some(a=>a.includes(t.label)||a.includes(SECTION_NAMES[t.label]||t.label))).flatMap(t=>[t.label,...t.aliases]);
     const parameterAliases={...BOTANICAL_SEARCH_ALIASES,structWeaveReach:['altezza dei rami','lunghezza dei germogli'],cellPearl:['cellule madreperlacee','madreperla','riflessi perlacei'],cellFilm:['spessore madreperla'],pAttract:['attrazione','campo orbitale','poli'],pRepel:['repulsione','campo orbitale','poli'],veilAmount:['veli','aureola','ventaglio','lamine','sfera in veli'],fiberGrowth:['peluria durante la crescita','pelo dei germogli'],fiberPile:['pelo','pelosità','cotone','lana','velluto'],fiberLength:['lunghezza peluria','fibrille'],structWeaveCradle:['ragnatele','tela','rete','fili'],structWeaveNodes:['palline','nodulo','giunzioni'],structWeaveCupSize:['grandezza delle palline'],structWeaveCupLight:['controluce','coppe illuminate'],lightWrap:['luce morbida','ombra morbida'],pSelfShadow:['ombra di contatto','ombre reciproche'],hole:['buco','foro','buca','apertura'],rotateX:['gira','giro','ruota'],rotateY:['gira','giro','ruota'],rotateZ:['gira','giro','ruota'],transparency:['trasparente','vetro','opaco'],sceneGrains:['passaggio','morph','dissolvi','particelle','superficie'],pSize:['dimensione','grandezza','ingrandisci','spessore granelli'],pNodeRatio:['dimensione dei nodi'],structWeaveBranching:['ramificazione del reticolo','rami del reticolo'],pVeilTwist:['avvolgimento'],structDelay:['ritardo','sfasamento'],pReentry:['ricircolo','membrana particellare','ripiegamento','rivoltare','cavità'],growthFeed:['Nutrimento'],growthKill:['Consumo'],growthAge:['Sviluppo della trama'],growthDepth:['Incisione / rilievo'],filPhase:['Scorrimento'],filWind:['Oscillazione delle punte'],structBreath:['Dilatazione del respiro'],structFlap:['Apertura del battito'],glow:['Diffusione alone'],emission:['Luce propria']};
-    const parameter=el.dataset.param||el.dataset.color;
+    const parameter=el.dataset.param||el.dataset.path||el.dataset.color;
     oldNames.push(...(parameterAliases[parameter]||[]),...(FORM_SEARCH_ALIASES[parameter]||[]));
     const haystack=clean([label,...ancestors,...oldNames,el.dataset.searchAliases||'',tab.label,({structure:'geometria forma',look:'materiale luce aspetto',post:'post processing filtri',interaction:'modulazione interazione'})[tab.group]||'',aliases[tab.id]||''].join(' '));
     const key=recipeKey(el);
     if(key&&recipes.has(key)){recipes.get(key).haystack+=' '+haystack;continue;}
-    const entry={tab:tab.id,label,parameter:el.matches('input,select'),path:[...(tab.groupLabel===tab.label?[tab.label]:[tab.groupLabel,tab.label]),...ancestors].join(' › '),selector,haystack};
+    const entry={tab:tab.id,label,key:parameter,parameter:el.matches('input,select'),path:[...(tab.groupLabel===tab.label?[tab.label]:[tab.groupLabel,tab.label]),...ancestors].join(' › '),selector,haystack};
     entries.push(entry);if(key)recipes.set(key,entry);
    }
   }
@@ -228,6 +230,7 @@ export function mountControlSearch({assets=()=>[],getEngine,getMarkup,showTab,re
     if(document.activeElement===input&&input.value.trim())search();
    }).catch(()=>{loadingPanels=null;});
   }
+  const snapshot=getState();
   const full=words.join(' '),score=entry=>{
    const label=clean(entry.label),tokens=entry.haystack.split(' ');
    if(!full)return 1;
@@ -238,7 +241,7 @@ export function mountControlSearch({assets=()=>[],getEngine,getMarkup,showTab,re
    if(words.every(w=>tokens.some(t=>t.startsWith(w))))return 30;
    return 0;
   };
-  const actions=[['Esporta','#export-open','scarica video video mp4 immagine png'],['Playground','#playground-open','live performance consolle'],['Preset','#gallery-open','reference dalla moodboard i miei preset importa json apri salva'],['Annulla','#undo','indietro annulla undo'],['Variazione casuale','#randomize','varia casuale'],['Schermo intero','#fullscreen','grande fullscreen']].map(([label,selector,aliases])=>({label,selector,path:'Comando',haystack:clean(label+' '+aliases),action:true}));
+  const actions=[['Audio PC','.pc-options','suono musica modula audio pc spotify ritardo tempo cassa'],['Esporta','#export-open','scarica video video mp4 immagine png'],['Playground','#playground-open','live performance consolle'],['Preset','#gallery-open','reference dalla moodboard i miei preset importa json apri salva'],['Annulla','#undo','indietro annulla undo'],['Variazione casuale','#randomize','varia casuale'],['Schermo intero','#fullscreen','grande fullscreen']].map(([label,selector,aliases])=>({label,selector,path:'Comando',haystack:clean(label+' '+aliases),action:true}));
   const found=[...entries.filter(e=>!e.selector.includes('data-recipe-file')&&!e.selector.includes('data-mood=')),...actions,...resources]
    .filter(e=>!group||group===(e.group||'parameter')).map(entry=>({entry,rank:score(entry)})).filter(x=>x.rank>0).sort((a,b)=>b.rank-a.rank).map(x=>x.entry);
   results.replaceChildren();results.hidden=false;status.textContent=found.length?found.length+' risultati'+(found.length>24?' · precisa la ricerca':''):'Nessun risultato · prova «orbita», «spessore» o «luce»';
@@ -246,6 +249,17 @@ export function mountControlSearch({assets=()=>[],getEngine,getMarkup,showTab,re
   if(!found.length){const empty=document.createElement('p');empty.className='search-empty';empty.textContent=group==='saved'&&!words.length?'Non hai ancora salvato preset.':'Nessun risultato. Cambia la ricerca o la categoria.';results.append(empty);}
   for(const entry of found.slice(0,group?150:24)){
    const b=document.createElement('button');b.type='button';b.className='control-search-result';const title=document.createElement('strong'),path=document.createElement('small');title.textContent=entry.label;path.textContent=entry.path;b.append(title,path);
+   if(entry.key&&snapshot){
+    const value=controlValue(snapshot,entry.key);
+    if(typeof value==='number'||typeof value==='boolean'){
+     const condition=controlCondition(snapshot,entry.key);
+     const readout=document.createElement('span');readout.textContent=formatControl(entry.key,value);readout.className='search-value';
+     title.append(readout);b.classList.add('search-parameter');
+     if(condition){
+      const reason=document.createElement('small');reason.className='search-condition';reason.textContent=condition;b.append(reason);
+     }
+    }
+   }
    if(entry.image){
     const img=document.createElement('img');img.src=entry.image;img.alt='';img.loading='lazy';b.classList.add('with-thumb');b.prepend(img);
    }

@@ -1,8 +1,8 @@
-import {slingPose,slingDistance,SLING_BASE_COUNT,SLING_COUNT,SLING_GLSL,FACING_GLSL,FACING_COUNT} from './weave-sling.js?v=86a1368dcf44';
-import whorlAnatomy from './weave-whorl.js?v=86a1368dcf44';
-import {strainPoint,strainPose,STRAIN_GLSL} from './weave-strain.js?v=86a1368dcf44';
-import {pouchBuds,pouchWeight,pouchPosition} from './weave-pouch.js?v=86a1368dcf44';
-import {fiberMaterialUniform} from './fiber-material.js?v=86a1368dcf44';
+import {slingPose,slingDistance,SLING_BASE_COUNT,SLING_COUNT,SLING_GLSL,FACING_GLSL,FACING_COUNT} from './weave-sling.js?v=da10c4bb2a2d';
+import whorlAnatomy from './weave-whorl.js?v=da10c4bb2a2d';
+import {strainPoint,strainPose,STRAIN_GLSL} from './weave-strain.js?v=da10c4bb2a2d';
+import {pouchBuds,pouchWeight,pouchPosition} from './weave-pouch.js?v=da10c4bb2a2d';
+import {fiberMaterialUniform} from './fiber-material.js?v=da10c4bb2a2d';
 
 // Attachment coordinates on one repeat of the tissue. Each bud keeps its identity
 // as the transverse bridges withdraw and the same bud becomes a hollow calyx.
@@ -615,6 +615,7 @@ export function junctionField(s,field,p,wall){
 }
 
 export const JUNCTION_GLSL=`
+uniform vec4 uTissueCounts;
 uniform float uWeaveTension,uTissueStretch,uTissueFlare,uTissueLateral;
 uniform vec2 uTissueCurve,uTissueRear,uTissueYoung,uTissueFork;
 ${STRAIN_GLSL}
@@ -671,28 +672,40 @@ float tissueBridgeDistance(vec2 uv,float startY,float endY,float sag){
  vec2 span=vec2(1.22+tissueSpine(endY)-startX,h),pitch=vec2(1.22,1.65);
  vec2 q=uv-vec2(startX,startY);q-=pitch*floor((q-span*.5)/pitch+.5);
  vec2 adjacent=q+pitch*(1.-2.*step(span*.5,q));
- float best=tissueArc(q,span,sag);
+ float best=1.e6;
  float gapX=max(-adjacent.x,adjacent.x-span.x);
  float gapY=max(min(0.,h)-adjacent.y,adjacent.y-max(0.,h))-abs(sag);
- if(gapX<best)best=min(best,tissueArc(vec2(adjacent.x,q.y),span,sag));
- if(gapY<best)best=min(best,tissueArc(vec2(q.x,adjacent.y),span,sag));
- if(max(gapX,gapY)<best)best=min(best,tissueArc(adjacent,span,sag));
+ // One Newton solve per surviving neighbour. Keep the driver's loop dynamic.
+ for(int i=0;i<3+int(uTissueCounts.z);i++){
+  if(i>0&&(i==1?gapX:i==2?gapY:max(gapX,gapY))>=best)continue;
+  vec2 sampleUV=vec2((i&1)==0?q.x:adjacent.x,i<2?q.y:adjacent.y);
+  best=min(best,tissueArc(sampleUV,span,sag));
+ }
  return best;
 }
-float tissueTransverse(vec2 uv,float load){
+float tissueCrossings(vec2 uv,float load,float back){
  float rank=uWeaveDetail.x,upper=.37+.18*rank;
  float travel=fract((uv.x-tissueSpine(.09*rank))/1.22);
  float withdraw=.18*load*smoothstep(.018,.19,travel)*(1.-smoothstep(.56,.89,travel));
- float d=min(tissueBridgeDistance(uv,.09*rank,-.10*rank,-.07)+withdraw,tissueBridgeDistance(uv,1.07,upper,.105));
- if(uTissueLateral>.001)d=min(d,tissueBridgeDistance(uv,upper-.20,1.65+upper,-.16)/(.28+.72*uTissueLateral)+.14*(1.-uTissueLateral));
+ float d=10000.;
+ for(int i=0;i<3+int(uTissueCounts.z);i++){
+  if((i==2&&uTissueLateral<=.001)||(i==3&&back<=.01))continue;
+  vec3 spec=i==0?vec3(.09*rank,-.10*rank,-.07):i==1?vec3(1.07,upper,.105):i==2?vec3(upper-.20,1.65+upper,-.16):vec3(1.07,-.10*rank,.07);
+  float dist=tissueBridgeDistance(uv,spec.x,spec.y,spec.z);
+  if(i==0)dist+=withdraw;
+  if(i==2)dist=dist/(.28+.72*uTissueLateral)+.14*(1.-uTissueLateral);
+  if(i==3)dist=dist/(.48+.44*back)+.24*(1.-back);
+  d=min(d,dist);
+ }
  return d;
 }
+float tissueTransverse(vec2 uv,float load){return tissueCrossings(uv,load,0.);}
 // Distance to a boundary between two jittered fibre bundles. Cell identity
 // lives on the tissue, so subpixel threads do not change seed when it moves.
 float tissueLace(vec2 uv,float footprint){
  vec2 id=floor(uv),local=fract(uv);
  float first=8.,second=8.;
- for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+ for(int y=-1;y<=int(uTissueCounts.z);y++)for(int x=-1;x<=int(uTissueCounts.z);x++){
   vec2 n=vec2(x,y),j=id+n;
   vec2 random=fract(sin(vec2(dot(j,vec2(37.15,19.27)),dot(j,vec2(13.71,41.23))))*19751.39);
   vec2 offset=n+.08+.84*random-local;
@@ -703,7 +716,7 @@ float tissueLace(vec2 uv,float footprint){
 #ifdef WEAVE_DETAIL
 ${SLING_GLSL}
 uniform float uTissueCottonWeight;
-uniform vec4 uTissueCounts;
+
 #ifdef WEAVE_HIT_TAG
 // The tagged optical pass intersects the outside of the pile. The solid
 // used for particle attachment and the opening of the calyx stay at the core.
@@ -900,8 +913,7 @@ float tissueField(float field,vec3 p,float wall,out vec3 tag){
  float bend=(.030+.012*rank)*wave+.023*uStructureH.y*sin(6.*uv.x)+.081*(1.-cos(angle))*(.55-.45*wave)*rank;
  float crossing=mod(uv.y-bend+.5*pitch,pitch)-.5*pitch;
  float pocketLoad=uTissueYoung.x*web*smoothstep(.075,.18,release)*(1.-smoothstep(.24,.48,release))*smoothstep(-.32,.24,p.z);
- float trans=bridges>0.?tissueTransverse(uv,pocketLoad):10000.;
- if(back>.01&&bridges>0.)trans=min(trans,tissueBridgeDistance(uv,1.07,-.10*rank,.07)/(.48+.44*back)+.24*(1.-back));
+ float trans=bridges>0.?tissueCrossings(uv,pocketLoad,back):10000.;
  float warp=uStructureB.z*.45*cos(3.14159265*uv.x/width)*cos(3.14159265*uv.y/pitch);
  float cradle=uTissueYoung.x*web*bridges,weld=bridges*web;
  float belly=sin(3.14159265*(y+.48)/stride);belly*=belly;

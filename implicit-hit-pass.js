@@ -245,6 +245,7 @@ export class ImplicitHitPass{
   }
  }
  releaseTargets(){
+  this.networkSignature=null;
   const g=this.gl;for(const bank of this.banks){for(const texture of bank.textures)g.deleteTexture(texture);if(bank.framebuffer)g.deleteFramebuffer(bank.framebuffer);bank.textures=[];bank.framebuffer=null;bank.width=0;bank.height=0;}
   if(this.emptyTexture)g.deleteTexture(this.emptyTexture);this.emptyTexture=null;this.framebuffer=null;this.textures=[];this.width=0;this.height=0;
  }

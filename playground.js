@@ -1,31 +1,31 @@
-import {prepareMixer} from './playground-mixer.js?v=86a1368dcf44';
-import {stopMusic} from './pc-music.js?v=86a1368dcf44';
-import {mountMusic} from './music-panel.js?v=86a1368dcf44';
-import {readPerformance,recallMemory} from './performance-state.js?v=86a1368dcf44';
-import {FIBER_TARGETS} from './control-vocabulary.js?v=86a1368dcf44';
-import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=86a1368dcf44';
-import {openPCHandoff} from './assistant-handoff.js?v=86a1368dcf44';
-import {PlaygroundDirector} from './playground-director.js?v=86a1368dcf44';
-import {FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,FLOW_CAMERA_MODES,flowTiming,flowPalette} from './flow-model.js?v=86a1368dcf44';
-import {familyName,presetFamily} from './preset-families.js?v=86a1368dcf44';
-import {CREATION_GROUPS} from './reference-presets.js?v=86a1368dcf44';
-import {bindDesktopMenu} from './desktop-menu.js?v=86a1368dcf44';
-import {parameterEditor} from './playground-values.js?v=86a1368dcf44';
-import {closeLivingSkin} from './living-panel.js?v=86a1368dcf44';
-import {PlaygroundEngine} from './playground-engine.js?v=86a1368dcf44';
-import {bindStillButton} from './still-preview.js?v=86a1368dcf44';
-import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=86a1368dcf44';
-import {PlaygroundInputs} from './playground-inputs.js?v=86a1368dcf44';
-import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=86a1368dcf44';
-import {drawMappingDialog} from './playground-mapping-view.js?v=86a1368dcf44';
-import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=86a1368dcf44';
-import {particleCreation} from './particle-model.js?v=86a1368dcf44';
-import {readPreset} from './preset-files.js?v=86a1368dcf44';
-import {controlHelp,controlCondition} from './control-help.js?v=86a1368dcf44';
-import {MUTATIONS} from './playground-performance.js?v=86a1368dcf44';
-import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=86a1368dcf44';
-import {FINISH_ORDER} from './finishing.js?v=86a1368dcf44';
-import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=86a1368dcf44';
+import {prepareMixer} from './playground-mixer.js?v=da10c4bb2a2d';
+import {stopMusic} from './pc-music.js?v=da10c4bb2a2d';
+import {mountMusic} from './music-panel.js?v=da10c4bb2a2d';
+import {readPerformance,recallMemory} from './performance-state.js?v=da10c4bb2a2d';
+import {FIBER_TARGETS} from './control-vocabulary.js?v=da10c4bb2a2d';
+import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=da10c4bb2a2d';
+import {openPCHandoff} from './assistant-handoff.js?v=da10c4bb2a2d';
+import {PlaygroundDirector} from './playground-director.js?v=da10c4bb2a2d';
+import {FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,FLOW_CAMERA_MODES,flowTiming,flowPalette} from './flow-model.js?v=da10c4bb2a2d';
+import {familyName,presetFamily} from './preset-families.js?v=da10c4bb2a2d';
+import {CREATION_GROUPS} from './reference-presets.js?v=da10c4bb2a2d';
+import {bindDesktopMenu} from './desktop-menu.js?v=da10c4bb2a2d';
+import {parameterEditor} from './playground-values.js?v=da10c4bb2a2d';
+import {closeLivingSkin} from './living-panel.js?v=da10c4bb2a2d';
+import {PlaygroundEngine} from './playground-engine.js?v=da10c4bb2a2d';
+import {bindStillButton} from './still-preview.js?v=da10c4bb2a2d';
+import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=da10c4bb2a2d';
+import {PlaygroundInputs} from './playground-inputs.js?v=da10c4bb2a2d';
+import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=da10c4bb2a2d';
+import {drawMappingDialog} from './playground-mapping-view.js?v=da10c4bb2a2d';
+import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=da10c4bb2a2d';
+import {particleCreation} from './particle-model.js?v=da10c4bb2a2d';
+import {readPreset} from './preset-files.js?v=da10c4bb2a2d';
+import {controlHelp,controlCondition} from './control-help.js?v=da10c4bb2a2d';
+import {MUTATIONS} from './playground-performance.js?v=da10c4bb2a2d';
+import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=da10c4bb2a2d';
+import {FINISH_ORDER} from './finishing.js?v=da10c4bb2a2d';
+import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=da10c4bb2a2d';
 
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const button=(text,fn,cls='outline')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b;};
@@ -91,11 +91,25 @@ export function mountPlayground(api){
   catch(error){message(error.message||'Salvataggio non riuscito.');}
   finally{librarySave.disabled=false;}
  });
+ const updateLive=button('Aggiorna progetto',async()=>{
+  if(updateLive.disabled||!engine||!api.liveProject?.())return;
+  updateLive.disabled=librarySave.disabled=true;
+  try{
+   persist();const name=await api.savePerformance(performanceSnapshot(),canvas,true);
+   message('Salvato · '+name);api.toast('Salvato · '+name);
+  }catch(error){message(error.message||'Aggiornamento non riuscito.');}
+  finally{updateLive.disabled=librarySave.disabled=false;}
+ });
+ more.addEventListener('toggle',()=>{
+  if(!more.open)return;
+  const title=api.liveProject?.();updateLive.hidden=!title;
+  updateLive.title=title||'';librarySave.textContent=title?'Salva una copia':'Salva nella libreria';
+ });
  const mappingButton=button('Mappature',()=>openMapping(config.flow.enabled?'flow.speed':'mix'),'pg-header-mapping');
  const studioButton=button('Studio',()=>close(),'pg-studio-return');
  morePanel.append(button('TouchDesigner',()=>api.openTouchDesigner?.()));
  studioButton.setAttribute('aria-label','Torna allo Studio');
- morePanel.append(librarySave,button('Esporta progetto JSON',()=>{persist();api.exportProject();}),button('Torna all’editor',()=>close(),'pg-return-menu'));
+ morePanel.append(updateLive,librarySave,button('Esporta progetto JSON',()=>{persist();api.exportProject();}),button('Torna all’editor',()=>close(),'pg-return-menu'));
  function monitorButton(){
   const b=button('Monitor B',()=>touch('preview.B',config.previewB?0:1));b.dataset.bMonitor='';
   b.title='Affianca il banco B al programma in uscita';return b;
@@ -109,7 +123,7 @@ export function mountPlayground(api){
  const modeSwitch=el('div','pg-mode-switch');modeSwitch.setAttribute('role','group');modeSwitch.setAttribute('aria-label','Modalità performance');modeSwitch.append(manualMode,flowMode,directorButton);
  const guideButton=button('Guida',()=>window.dispatchEvent(new CustomEvent('prisma-guide-open',{detail:{mode:config.flow.enabled?'flow':'playground'}})));
  guideButton.dataset.pgGuide='';guideButton.title='Guida pratica alla scena';
- header.append(studioButton,title,modeSwitch,mountMusic(),mappingButton,guideButton,more);
+ header.append(studioButton,title,modeSwitch,mountMusic(false,()=>[engine?.decks.A?.state,engine?.decks.B?.state]),mappingButton,guideButton,more);
  window.addEventListener('prisma-music-start',()=>engine?.stopAudio());
  stage.append(canvas,button('Controlli',()=>{shell.classList.remove('pg-clean');screenMenu.querySelector('summary').focus();},'pg-reveal'));shell.append(header,stage,status,consolePanel,mapDialog,macroDialog,parameterDialog);consolePanel.append(mixPanel,macrosPanel,top,effectsPanel,modulationPanel,details);document.body.append(shell);
  const directorPanel=el('section','pg-director-panel');directorPanel.hidden=true;consolePanel.prepend(directorPanel);

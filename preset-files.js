@@ -1,7 +1,8 @@
-import {migratePathfinder} from './particle-model.js?v=86a1368dcf44';
-import {newCreation} from './creative-model.js?v=86a1368dcf44';
-import {normalizeCreation} from './creative-model.js?v=86a1368dcf44';
-import {readAssistantHistory} from './assistant-history.js?v=86a1368dcf44';
+import {normalizeMusic} from './pc-music.js?v=da10c4bb2a2d';
+import {migratePathfinder} from './particle-model.js?v=da10c4bb2a2d';
+import {newCreation} from './creative-model.js?v=da10c4bb2a2d';
+import {normalizeCreation} from './creative-model.js?v=da10c4bb2a2d';
+import {readAssistantHistory} from './assistant-history.js?v=da10c4bb2a2d';
 
 export const MAX_PRESET_BYTES=16*1024*1024;
 let downloadSerial=0;
@@ -26,6 +27,8 @@ export function uniqueDownloadName(stem,extension,date=new Date()){
 }
 export function presetDocument(snapshot,now=new Date()){
  return {prismaProject:2,name:cleanPresetName(snapshot.name),createdAt:snapshot.date||now.toISOString(),exportedAt:now.toISOString(),state:{...structuredClone(snapshot.state),finishCompare:false},ratio:Number.isFinite(snapshot.ratio)?snapshot.ratio:1,phase:Number.isFinite(snapshot.phase)?snapshot.phase:0,
+  ...(snapshot.pcMusic?{pcMusic:normalizeMusic(snapshot.pcMusic)}:{}),
+  ...(snapshot.openIn==='playground'?{openIn:'playground'}:{}),
   ...(snapshot.assistantHistory?.length?{assistantHistory:readAssistantHistory(snapshot.assistantHistory)}:{})};
 }
 export function readPreset(text,fallbackName='Preset importato'){
@@ -36,6 +39,7 @@ export function readPreset(text,fallbackName='Preset importato'){
  const state=normalizeCreation(raw),ratio=Number.isFinite(document.ratio)&&document.ratio>=.1&&document.ratio<=10?document.ratio:1;
  const phase=Number.isFinite(document.phase)?document.phase>=0&&document.phase<Math.PI*2?document.phase:((document.phase%(Math.PI*2))+(Math.PI*2))%(Math.PI*2):0;
  const preset={state,ratio,phase,name:cleanPresetName(document.name,fallbackName)};
+ if(document.pcMusic)preset.pcMusic=normalizeMusic(document.pcMusic);
  if(Array.isArray(document.assistantHistory))preset.assistantHistory=readAssistantHistory(document.assistantHistory);
  if(typeof document.assistantPrompt==='string')preset.assistantPrompt=document.assistantPrompt.slice(0,4000);
  if(document.openIn==='playground')preset.openIn='playground';

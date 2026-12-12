@@ -381,7 +381,16 @@ export class ParticleSurface{
   if(!(amount>0)||!count)return false;
   if(options.cancelled?.())return false;
   const o=this.owner,g=this.gl;
-  const previous={draw:g.getParameter(g.DRAW_FRAMEBUFFER_BINDING),read:g.getParameter(g.READ_FRAMEBUFFER_BINDING),readBuffer:g.getParameter(g.READ_BUFFER),viewport:g.getParameter(g.VIEWPORT),vao:g.getParameter(g.VERTEX_ARRAY_BINDING),program:g.getParameter(g.CURRENT_PROGRAM),depth:g.isEnabled(g.DEPTH_TEST),depthFunc:g.getParameter(g.DEPTH_FUNC),depthMask:g.getParameter(g.DEPTH_WRITEMASK),blend:g.isEnabled(g.BLEND),srcRGB:g.getParameter(g.BLEND_SRC_RGB),dstRGB:g.getParameter(g.BLEND_DST_RGB),srcAlpha:g.getParameter(g.BLEND_SRC_ALPHA),dstAlpha:g.getParameter(g.BLEND_DST_ALPHA),equationRGB:g.getParameter(g.BLEND_EQUATION_RGB),equationAlpha:g.getParameter(g.BLEND_EQUATION_ALPHA),cull:g.isEnabled(g.CULL_FACE),scissor:g.isEnabled(g.SCISSOR_TEST),mask:g.getParameter(g.COLOR_WRITEMASK),activeTexture:g.getParameter(g.ACTIVE_TEXTURE)};
+  // The live volume pass follows the completed geometry. Its caller rebinds
+  // all blend/depth state for the next pass. Skip driver round trips while
+  // the other deck is compiling. Standalone surface calls preserve all state.
+  const previous=densityOnly&&options.liveDynamics?{
+   draw:g.getParameter(g.DRAW_FRAMEBUFFER_BINDING),read:g.getParameter(g.READ_FRAMEBUFFER_BINDING),
+   readBuffer:g.getParameter(g.READ_BUFFER),viewport:g.getParameter(g.VIEWPORT),vao:g.getParameter(g.VERTEX_ARRAY_BINDING),
+   program:g.getParameter(g.CURRENT_PROGRAM),activeTexture:g.getParameter(g.ACTIVE_TEXTURE),
+   depth:false,depthFunc:g.LESS,depthMask:true,blend:false,srcRGB:g.ONE,dstRGB:g.ZERO,srcAlpha:g.ONE,dstAlpha:g.ZERO,
+   equationRGB:g.FUNC_ADD,equationAlpha:g.FUNC_ADD,cull:false,scissor:false,mask:[true,true,true,true]
+  }:{draw:g.getParameter(g.DRAW_FRAMEBUFFER_BINDING),read:g.getParameter(g.READ_FRAMEBUFFER_BINDING),readBuffer:g.getParameter(g.READ_BUFFER),viewport:g.getParameter(g.VIEWPORT),vao:g.getParameter(g.VERTEX_ARRAY_BINDING),program:g.getParameter(g.CURRENT_PROGRAM),depth:g.isEnabled(g.DEPTH_TEST),depthFunc:g.getParameter(g.DEPTH_FUNC),depthMask:g.getParameter(g.DEPTH_WRITEMASK),blend:g.isEnabled(g.BLEND),srcRGB:g.getParameter(g.BLEND_SRC_RGB),dstRGB:g.getParameter(g.BLEND_DST_RGB),srcAlpha:g.getParameter(g.BLEND_SRC_ALPHA),dstAlpha:g.getParameter(g.BLEND_DST_ALPHA),equationRGB:g.getParameter(g.BLEND_EQUATION_RGB),equationAlpha:g.getParameter(g.BLEND_EQUATION_ALPHA),cull:g.isEnabled(g.CULL_FACE),scissor:g.isEnabled(g.SCISSOR_TEST),mask:g.getParameter(g.COLOR_WRITEMASK),activeTexture:g.getParameter(g.ACTIVE_TEXTURE)};
   const toggle=(cap,on)=>on?g.enable(cap):g.disable(cap);
   try{
    this.allocate(count);g.bindVertexArray(o.empty);g.disable(g.DEPTH_TEST);g.depthMask(false);g.disable(g.BLEND);g.disable(g.CULL_FACE);g.disable(g.SCISSOR_TEST);g.colorMask(true,true,true,true);

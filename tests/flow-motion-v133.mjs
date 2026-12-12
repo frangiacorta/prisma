@@ -125,7 +125,8 @@ try{
   return {samples:active,maskIoU:intersection/union,meanActiveDifference:error/(3*active),variants:[normal.ellipsoid,direct.ellipsoid,deformed.ellipsoid],
    errors:[normal.error,direct.error,deformed.error]};
  });
- assert.deepEqual(filamentParity.variants,[false,true,false]);
+ // A sphere now uses its exact surface in both applications.
+ assert.deepEqual(filamentParity.variants,[true,true,false]);
  assert.deepEqual(filamentParity.errors,[0,0,0]);
  assert(filamentParity.samples>1500&&filamentParity.maskIoU>.94&&filamentParity.meanActiveDifference<5,JSON.stringify(filamentParity));
  console.log('Spine, contorno e materiale a fase identica:',JSON.stringify(filamentParity));

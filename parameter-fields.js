@@ -1,4 +1,4 @@
-import {parameterUnits} from './parameter-units.js?v=86a1368dcf44';
+import {parameterUnits} from './parameter-units.js?v=da10c4bb2a2d';
 
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 export {escape as escapeMarkup};
@@ -11,6 +11,7 @@ export function updateRangeReadout(el,units,value){
  el.setAttribute('aria-valuemax',units.displayMax);
  el.setAttribute('aria-valuenow',units.inputNumber(value));
  el.setAttribute('aria-valuetext',units.format(value));
+ el.style.setProperty('--meter',position(units,value));
  if(units.bipolar){
   el.dataset.bipolar='';
   el.style.setProperty('--signed-pos',position(units,value));
@@ -30,7 +31,7 @@ export function parameterRow({key,meta,value,id,rangeAttr,numberAttr,label=meta[
  return '<div class="param" data-scale-schema="'+escape(schema)+'"><div class="param-line"><label for="'+escape(id)+'">'+escape(title)+'</label>'+extra+named+
   '<input class="number" type="number" '+inputAttr+' '+numberAttr+' aria-label="'+escape(units.field(title))+'" min="'+units.displayMin+'" max="'+units.displayMax+'" step="'+units.numberStep+'" value="'+units.inputNumber(value)+'">'+suffix+'</div>'+
   '<input type="range" id="'+escape(id)+'" '+inputAttr+' '+rangeAttr+' '+range+' value="'+(nonlinear?units.toFraction(value):value)+'" '+
-  (units.bipolar?'data-bipolar style="--signed-pos:'+position(units,value)+'" ':'')+'aria-valuemin="'+units.displayMin+'" aria-valuemax="'+units.displayMax+'" aria-valuenow="'+units.inputNumber(value)+'" aria-valuetext="'+escape(units.format(value))+'">'+captions+'</div>';
+  (units.bipolar?'data-bipolar style="--signed-pos:'+position(units,value)+'" ':'style="--meter:'+position(units,value)+'" ')+'aria-valuemin="'+units.displayMin+'" aria-valuemax="'+units.displayMax+'" aria-valuenow="'+units.inputNumber(value)+'" aria-valuetext="'+escape(units.format(value))+'">'+captions+'</div>';
 }
 
 export function fieldRaw(el){
