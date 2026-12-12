@@ -194,25 +194,17 @@ export class ImplicitHitPass{
  async prepare(options={}){
   while(!this.ready()){if(options.cancelled?.())return false;if(this.gl.isContextLost())throw new Error('La grafica è temporaneamente sospesa.');await new Promise(resolve=>setTimeout(resolve,16));}return true;
  }
- draw(width,height,{upload,budget=1600,safety=.42,epsilon=.00004,normalOffset=.00024,featureSize=Infinity,jitter=[0,0],startTexture=null,maxLayers=4}={}){
-  if(!this.ready())return false;
-  // Normal differences and the confirming interior probe must fit inside
-  // the smallest sheet. Otherwise a compressed membrane is sampled only
-  // on its two outside faces and a valid entry is discarded.
-  if(Number.isFinite(featureSize)&&featureSize>0){epsilon=Math.min(epsilon,Math.max(.0000006,featureSize*.04));normalOffset=Math.min(normalOffset,Math.max(.0000012,featureSize*.35));}
-  const g=this.gl,previous={framebuffer:g.getParameter(g.DRAW_FRAMEBUFFER_BINDING),program:g.getParameter(g.CURRENT_PROGRAM),vao:g.getParameter(g.VERTEX_ARRAY_BINDING),viewport:g.getParameter(g.VIEWPORT),active:g.getParameter(g.ACTIVE_TEXTURE),blend:g.isEnabled(g.BLEND),scissor:g.isEnabled(g.SCISSOR_TEST),dither:g.isEnabled(g.DITHER)};
-  const bank=this.banks[startTexture&&this.banks[0].textures.includes(startTexture)?1:0];
+ allocate(bank,width,height){
+  const g=this.gl;
   if(!bank.framebuffer)bank.framebuffer=g.createFramebuffer();
-  this.framebuffer=bank.framebuffer;this.textures=bank.textures;
-  try{
-   g.bindFramebuffer(g.DRAW_FRAMEBUFFER,this.framebuffer);g.activeTexture(g.TEXTURE0);
+  g.bindFramebuffer(g.DRAW_FRAMEBUFFER,bank.framebuffer);g.activeTexture(g.TEXTURE0);
    if(width!==bank.width||height!==bank.height||!bank.textures.length){
     for(const texture of bank.textures)g.deleteTexture(texture);
-    this.textures=bank.textures=[];bank.width=0;bank.height=0;
+    bank.textures=[];bank.width=0;bank.height=0;
     for(let layer=0;layer<4;layer++){
      const texture=g.createTexture();g.bindTexture(g.TEXTURE_2D,texture);g.texStorage2D(g.TEXTURE_2D,1,g.RGBA32F,width,height);
      g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.NEAREST);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);
-     g.framebufferTexture2D(g.DRAW_FRAMEBUFFER,g.COLOR_ATTACHMENT0+layer,g.TEXTURE_2D,texture,0);this.textures.push(texture);
+     g.framebufferTexture2D(g.DRAW_FRAMEBUFFER,g.COLOR_ATTACHMENT0+layer,g.TEXTURE_2D,texture,0);bank.textures.push(texture);
     }
     // Draw buffer routing is stored on the framebuffer. Only a change to
     // these attachments requires revalidating it with a synchronous GL query.
@@ -220,6 +212,24 @@ export class ImplicitHitPass{
     if(g.checkFramebufferStatus(g.DRAW_FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)throw new Error('Impossibile preparare gli strati della superficie.');
     bank.width=width;bank.height=height;
    }
+ }
+ draw(width,height,{upload,budget=1600,safety=.42,epsilon=.00004,normalOffset=.00024,featureSize=Infinity,jitter=[0,0],startTexture=null,maxLayers=4,preallocatePair=false}={}){
+  if(!this.ready())return false;
+  // Normal differences and the confirming interior probe must fit inside
+  // the smallest sheet. Otherwise a compressed membrane is sampled only
+  // on its two outside faces and a valid entry is discarded.
+  if(Number.isFinite(featureSize)&&featureSize>0){epsilon=Math.min(epsilon,Math.max(.0000006,featureSize*.04));normalOffset=Math.min(normalOffset,Math.max(.0000012,featureSize*.35));}
+  const g=this.gl,previous={framebuffer:g.getParameter(g.DRAW_FRAMEBUFFER_BINDING),program:g.getParameter(g.CURRENT_PROGRAM),vao:g.getParameter(g.VERTEX_ARRAY_BINDING),viewport:g.getParameter(g.VIEWPORT),active:g.getParameter(g.ACTIVE_TEXTURE),blend:g.isEnabled(g.BLEND),scissor:g.isEnabled(g.SCISSOR_TEST),dither:g.isEnabled(g.DITHER)};
+  const bank=this.banks[startTexture&&this.banks[0].textures.includes(startTexture)?1:0];
+  try{
+   // Validate all required MRT attachments before any costly geometry runs.
+   // Checking bank 2 after issuing bank 1 blocks JS on the driver on D3D11.
+   if(preallocatePair&&!startTexture){
+    const other=this.banks[1];
+    if(width!==other.width||height!==other.height||!other.textures.length)this.allocate(other,width,height);
+   }
+   this.allocate(bank,width,height);
+   this.framebuffer=bank.framebuffer;this.textures=bank.textures;
    this.width=width;this.height=height;
    g.viewport(0,0,width,height);g.disable(g.SCISSOR_TEST);g.disable(g.BLEND);g.disable(g.DITHER);g.bindVertexArray(this.vao);g.useProgram(this.program);
    upload?.(g,this.locations,this.program);

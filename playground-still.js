@@ -1,6 +1,6 @@
-import {Renderer} from './renderer.js?v=57404bb515e8';
-import {enableDeckPrecision} from './playground-deck-buffer.js?v=57404bb515e8';
-import {stillPlans,stillRefinementEnabled} from './still-preview.js?v=57404bb515e8';
+import {Renderer} from './renderer.js?v=2954fa7a2130';
+import {enableDeckPrecision} from './playground-deck-buffer.js?v=2954fa7a2130';
+import {refinedPlans,stillRefinementEnabled} from './still-preview.js?v=2954fa7a2130';
 
 // Keep the interactive surfaces alive. Only a completed pass may replace a
 // mixer's input texture, so an input event never has to wait for an export.
@@ -20,7 +20,7 @@ export class PlaygroundStill{
   if(d.stillTicket?.key===key)return;
   this.reset(id);
   const h=e.config.resolution,w=Math.round(h*d.ratio);
-  d.stillTicket={key,revision:d.revision,at:e.clock,plans:stillPlans(width,height,w,h),next:0};
+  d.stillTicket={key,revision:d.revision,at:e.clock,plans:refinedPlans(width,height,w,h),next:0};
  }
  start(){
   const e=this.engine;if(this.work||e.closed||e.restoring||e.mixMoving||e.pending.A||e.pending.B)return;

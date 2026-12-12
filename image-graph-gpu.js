@@ -1,4 +1,4 @@
-import {canvasColorFormat} from './playground-deck-buffer.js?v=57404bb515e8';
+import {canvasColorFormat} from './playground-deck-buffer.js?v=2954fa7a2130';
 // All intermediate images contain premultiplied color. This also makes GPU
 // linear filtering correct across transparent edges. Prisma's canvas is straight RGBA.
 const vertex=`#version 300 es
@@ -177,20 +177,54 @@ function makeProgram(gl){
    gl.attachShader(program,shader);gl.deleteShader(shader);
   }
   gl.linkProgram(program);
-  if(!gl.getProgramParameter(program,gl.LINK_STATUS)){
-   const shaders=gl.getAttachedShaders(program)||[];
-   throw Error(shaders.map(s=>gl.getShaderInfoLog(s)).filter(Boolean).join('\n')||gl.getProgramInfoLog(program));
-  }
   return program;
  }catch(error){gl.deleteProgram(program);throw error;}
 }
 
 export class ImageGraphGPU{
- constructor(gl,{cacheBytes=48*1024*1024}={}){
+ constructor(gl,{cacheBytes=48*1024*1024,defer=false}={}){
   this.gl=gl;this.program=makeProgram(gl);this.vao=gl.createVertexArray();this.pool=[];this.still=new Map();
   this.cacheBytes=cacheBytes;this.signatures=new Map();this.serial=0;
   this.format=gl.getExtension('EXT_color_buffer_float')?gl.RGBA16F:gl.RGBA8;
+  this.parallel=gl.getExtension('KHR_parallel_shader_compile');
+  if(!defer)this.ready(true);
+ }
+ ready(block=false){
+  if(this.u)return true;
+  const gl=this.gl,program=this.program;
+  if(!block&&this.parallel&&!gl.getProgramParameter(program,this.parallel.COMPLETION_STATUS_KHR))return false;
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS)){
+   const shaders=gl.getAttachedShaders(program)||[];
+   throw Error(shaders.map(s=>gl.getShaderInfoLog(s)).filter(Boolean).join('\n')||gl.getProgramInfoLog(program));
+  }
   this.u=Object.fromEntries(['imageA','imageB','size','op','mode','param'].map(key=>[key,gl.getUniformLocation(this.program,key)]));
+  return true;
+ }
+ // Size the first scratch pool before submitting the scene. Creating an
+ // attachment and querying its status afterwards can stall the entire live
+ // mixer until all preceding draws, including the driver's first JIT, finish.
+ reserve(graph,w,h){
+  if(!graph?.nodes.length||!w||!h||this.width===w&&this.height===h)return;
+  this.ready(true);
+  this.release();this.width=w;this.height=h;
+  const g=this.gl,draw=g.getParameter(g.DRAW_FRAMEBUFFER_BINDING),tex=g.getParameter(g.TEXTURE_BINDING_2D);
+  const bytes=w*h*(this.format===g.RGBA16F?8:4);
+  const plan=planBranchCache(graph.nodes,graph.output,Math.min(4,Math.floor(this.cacheBytes/bytes)),this);
+  const {remaining,entries,wanted}=plan;
+  let live=+remaining.has('scene'),peak=live;
+  for(const [id,entry] of entries){
+   if(!remaining.has(id))continue;
+   peak=Math.max(peak,live+entry.cost);live++;
+   for(const input of entry.inputs){
+    const left=remaining.get(input)-1;remaining.set(input,left);
+    if(!left&&!wanted.has(entries.get(input)?.stamp))live--;
+   }
+  }
+  try{for(let i=0;i<peak;i++)this.acquire();}
+  finally{
+   for(const item of this.pool)item.refs=0;
+   g.bindFramebuffer(g.DRAW_FRAMEBUFFER,draw);g.bindTexture(g.TEXTURE_2D,tex);
+  }
  }
  texture(format,w=this.width,h=this.height){
   const g=this.gl,t=g.createTexture();
@@ -218,6 +252,7 @@ export class ImageGraphGPU{
   g.drawArrays(g.TRIANGLES,0,3);this.stats.drawCalls++;
  }
  draw(graph,w,h,{phase=0}={}){
+  this.ready(true);
   this.stats={drawCalls:0,sceneCopies:0,noiseCooks:0,noiseHits:0,cacheHits:0,savedCalls:0,cacheBytes:0,targets:0,bytes:0,nodes:[]};
   if(!graph||w<1||h<1)return false;
   const g=this.gl,nodes=graph.nodes||[];

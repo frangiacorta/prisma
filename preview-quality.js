@@ -10,7 +10,12 @@ export class PreviewQuality{
  constructor(mode='auto'){this.setMode(mode);}
  setMode(mode){this.mode=Object.hasOwn(PREVIEW_MODES,mode)?mode:'auto';this.profile=PREVIEW_MODES[this.mode];this.limit=this.profile.initial;this.workload=1;this.resetMeasurements();}
  resetMeasurements(){this.slow=0;this.fast=0;this.severe=0;this.lastCost=0;this.lastCpuCost=0;this.lastGpuCost=0;this.gpuKnown=false;this.gpuWarmed=false;this.lastChange=0;}
- size(width,height,dpr=1,interactive=false){return fit(width,height,dpr,Math.min(this.limit,interactive?this.profile.moving:this.profile.max));}
+ size(width,height,dpr=1,interactive=false,gain=1){
+  const [w,h]=fit(width,height,dpr,Math.min(this.limit,interactive?this.profile.moving:this.profile.max));
+  if(gain<=1||this.mode==='fluid'||this.workload<1||Math.max(w,h)<Math.max(width,height)*Math.min(2,dpr)-1)return [w,h];
+  const k=Math.max(1,Math.min(gain,4096/Math.max(w,h),Math.sqrt(8388608/(w*h))));
+  return [Math.floor(w*k),Math.floor(h*k)];
+ }
  idlePlan(width,height,dpr=1){const [w,h]=fit(width,height,dpr,this.profile.still);return {width:w,height:h,samples:this.profile.samples,quality:'balanced',forceTiled:false,tileSize:128,trackTiming:false};}
  observe(ms,time=0,{gpu=false,interactive=true,settled=false,warmup=false,preparing=false,refining=false}={}){
   // Shader compilation, an initial field bake and idle tiles are not recurring

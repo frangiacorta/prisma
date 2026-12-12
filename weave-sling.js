@@ -355,6 +355,7 @@ float tissueSling(vec3 q,int i,float fine,float web,out float silkMaterial){
 
 // The web has loose surface fibres above the stronger yarn. They contribute
 // optical depth at nearby surfaces, independently of their solid intersection.
+export const FACING_COUNT=frontGores.length;
 export const FACING_GLSL=`
 #ifdef WEAVE_HIT_TAG
 const ivec3 facingTips[${frontGores.length}]=ivec3[${frontGores.length}](${frontGores.map(ids=>'ivec3('+ids.join(',')+')').join(',')});
@@ -365,7 +366,7 @@ vec3 silkShoulder(int id){
 }
 float tissueFacing(vec3 q){
  float coverage=0.;
- for(int i=0;i<${frontGores.length};i++){
+ for(int i=0;i<int(uTissueCounts.w);i++){
   ivec3 ids=facingTips[i];vec3 a=silkShoulder(ids.x),b=silkShoulder(ids.y),c=silkShoulder(ids.z);
   vec2 outside=max(min(a.xy,min(b.xy,c.xy))-q.xy,q.xy-max(a.xy,max(b.xy,c.xy)));
   if(max(outside.x,outside.y)>.045)continue;

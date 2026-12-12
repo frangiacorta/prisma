@@ -1,8 +1,8 @@
-import {slingPose,slingDistance,SLING_BASE_COUNT,SLING_COUNT,SLING_GLSL,FACING_GLSL} from './weave-sling.js?v=57404bb515e8';
-import whorlAnatomy from './weave-whorl.js?v=57404bb515e8';
-import {strainPoint,strainPose,STRAIN_GLSL} from './weave-strain.js?v=57404bb515e8';
-import {pouchBuds,pouchWeight,pouchPosition} from './weave-pouch.js?v=57404bb515e8';
-import {fiberMaterialUniform} from './fiber-material.js?v=57404bb515e8';
+import {slingPose,slingDistance,SLING_BASE_COUNT,SLING_COUNT,SLING_GLSL,FACING_GLSL,FACING_COUNT} from './weave-sling.js?v=2954fa7a2130';
+import whorlAnatomy from './weave-whorl.js?v=2954fa7a2130';
+import {strainPoint,strainPose,STRAIN_GLSL} from './weave-strain.js?v=2954fa7a2130';
+import {pouchBuds,pouchWeight,pouchPosition} from './weave-pouch.js?v=2954fa7a2130';
+import {fiberMaterialUniform} from './fiber-material.js?v=2954fa7a2130';
 
 // Attachment coordinates on one repeat of the tissue. Each bud keeps its identity
 // as the transverse bridges withdraw and the same bud becomes a hollow calyx.
@@ -290,6 +290,9 @@ export function junctionPose(s){
 export function junctionUniforms(s,u,upload){
  if(!s.structWeaveTension)return;
  const pose=junctionPose(s);
+ // Dynamic counters keep ANGLE from inlining every shoot for all nine cells.
+ // Counts and traversal order are identical to the CPU field.
+ u('uTissueCounts',[young.length,SLING_COUNT,1,FACING_COUNT]);
  u('uTissueExtent',pose.extent);
  u('uTissueStretch',[fibreStretch(s)]);
  u('uTissueFlare',[s.structWeaveFlare??1]);
@@ -700,6 +703,7 @@ float tissueLace(vec2 uv,float footprint){
 #ifdef WEAVE_DETAIL
 ${SLING_GLSL}
 uniform float uTissueCottonWeight;
+uniform vec4 uTissueCounts;
 #ifdef WEAVE_HIT_TAG
 // The tagged optical pass intersects the outside of the pile. The solid
 // used for particle attachment and the opening of the calyx stay at the core.
@@ -712,7 +716,7 @@ float weaveBudImpact=-1.;
 float tissueNap(vec3 q,float radius){
  float depth=0.;
  float reach=max(.012,2.15*radius);
- for(int i=0;i<${SLING_COUNT};i++){
+ for(int i=0;i<int(uTissueCounts.y);i++){
   vec3 a=uTissueSling[3*i].xyz,b=uTissueSling[3*i+1].xyz,c=uTissueSling[3*i+2].xyz;
   vec3 gap=max(min(a,min(b,c))-q,q-max(a,max(b,c)));
   if(max(gap.x,max(gap.y,gap.z))>reach)continue;
@@ -738,7 +742,7 @@ ${FACING_GLSL}
 // metric rounds the fruit in tissueShoot, including on inclined surfaces.
 float tissueContactShade(vec3 q,mat2 metric,vec3 radialSlope){
  float occlusion=0.;
- for(int i=0;i<${young.length};i++){
+ for(int i=0;i<int(uTissueCounts.x);i++){
   vec4 tip=uTissueEnd[i];float radius=tip.w;
   if(radius<.0001)continue;
   vec2 xy=metric*(tip.xy-q.xy);
@@ -982,18 +986,18 @@ float tissueField(float field,vec3 p,float wall,out vec3 tag){
  #ifdef WEAVE_HIT_TAG
  vec3 socketPoint=vec3(0.);float socketRadius=0.;int socketIndex=-1;
  #endif
- if(uStructureH.z>0.||growth>0.)for(int row=-1;row<=1;row++)for(int col=-1;col<=1;col++){
+ if(uStructureH.z>0.||growth>0.)for(int row=-1;row<=int(uTissueCounts.z);row++)for(int col=-1;col<=int(uTissueCounts.z);col++){
   vec3 q=vec3(x+float(col)*strideX,y+float(row)*stride,z);
   vec2 boxDistance=max(uTissueExtent.xy-q.xy,q.xy-uTissueExtent.zw);
   float boundary=max(boxDistance.x,boxDistance.y)-padding;
   if(boundary>0.){emptyBound=min(emptyBound,boundary+.012);continue;}
-  if(cradle>0.)for(int i=0;i<${SLING_COUNT};i++){
+  if(cradle>0.)for(int i=0;i<int(uTissueCounts.y);i++){
    if(i>=${SLING_BASE_COUNT}&&uTissueSlingLoad<=0.)break;
    float silkMaterial;
    float lace=tissueSling(q,i,uWeaveNetwork.y,web,silkMaterial)+.0035*(1.-cradle)+.09*back;
    if(lace<d){d=lace;tag=vec3(1.,.96,silkMaterial);}
   }
-  for(int i=0;i<${young.length};i++){
+  for(int i=0;i<int(uTissueCounts.x);i++){
    vec3 A=uTissueRoot[i].xyz,B=uTissueBend[i].xyz,C=uTissueEnd[i].xyz;
    float cap=uTissueEnd[i].w;
    if(cap<.0001)continue;

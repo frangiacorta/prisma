@@ -13,8 +13,8 @@ export function bindStillButton(button){
  button.type='button';
  button.classList.add('still-switch');
  button.textContent='Rifinisci';
- button.setAttribute('aria-label','Rifinisci la scena ferma');
- button.title='Aumenta risoluzione e dettaglio mentre l’immagine è ferma';
+ button.setAttribute('aria-label','Rifinisci immagini ferme e loop');
+ button.title='Aumenta il dettaglio nelle pause e nei loop stabili. Riduce la risoluzione se la GPU rallenta.';
  const sync=()=>button.setAttribute('aria-pressed',String(enabled));
  button.addEventListener('click',()=>{
   apply(!enabled);
@@ -38,5 +38,46 @@ export function stillPlans(liveWidth,liveHeight,targetWidth,targetHeight,maxSamp
  }
  if(samples>1&&scale<.97)plans.push({width,height,samples:1,quality:'balanced'});
  plans.push({width,height,samples,quality:'final'});
+ return plans;
+}
+
+// Count completed frames, not animation callbacks. A static image has its own
+// accumulation path. No frame history is ever blended into a moving loop.
+export class LoopResolution{
+ constructor(){this.reset();}
+ reset(key=null,time=0){
+  this.key=key;this.since=time;this.gain=1;this.fast=this.slow=0;this.next=time+850;
+ }
+ update(key,time,cost,budget){
+  if(key==null||key!==this.key||time-this.last>500||time<this.last)this.reset(key,time);
+  this.last=time;
+  if(key==null||!(cost>0)||!Number.isFinite(cost))return this.gain;
+  if(cost>budget){
+   this.fast=0;
+   if(++this.slow>=2||cost>budget*2.5){
+    this.gain=Math.max(1,this.gain-.25);this.next=time+2400;this.slow=0;
+   }
+  }else{
+   this.slow=0;
+   if(cost<budget*.62)this.fast++;
+   else this.fast=Math.max(0,this.fast-2);
+   if(this.fast>=16&&time>=this.next&&this.gain<1.5){
+    this.gain+=.25;this.fast=0;this.next=time+1150;
+   }
+  }
+  return this.gain;
+ }
+}
+// Subpixel supersampling above display density is useful on fine wires and
+// particles. Keep the final render and configured output size independent.
+export function refinedPlans(liveWidth,liveHeight,width,height,samples=4,scale=1.5){
+ const plans=stillPlans(liveWidth,liveHeight,width,height,samples);
+ if(!plans.length||scale<=1)return plans;
+ const last=plans.at(-1),factor=Math.min(scale,4096/Math.max(last.width,last.height),Math.sqrt(8388608/(last.width*last.height)));
+ if(factor<=1.05)return plans;
+ const w=Math.floor(last.width*factor),h=Math.floor(last.height*factor);
+ // Give the user a full-resolution image first, including on a slow GPU.
+ if(plans.length===1)plans.unshift({...last,samples:1,quality:'balanced'});
+ plans[plans.length-1]={...last,width:w,height:h};
  return plans;
 }
