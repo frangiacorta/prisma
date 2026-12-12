@@ -491,3 +491,9 @@ body.pg-open>.workspace,body.pg-open>.topbar{display:none!important}
 }
 
 .light-chip{max-width:100%}.light-chip [data-light-label]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.light-chip i{flex:none}
+
+:root{--pr-accent:#d0ea9e;--pr-panel:#202329;--pr-border:#41464e;--pr-muted:#bbc4cd;--pr-small:12px;--pr-radius:4px;--pr-gap:8px}
+:is(#controls,.pg-route-matrix,.pg-live-rack) input:focus-visible{outline:2px solid var(--pr-accent);outline-offset:1px}
+#controls input.number[data-number]{cursor:ew-resize}
+#controls input.number[data-number]:focus{cursor:text}
+#controls .parameter-unit{font-size:var(--pr-small);color:var(--pr-muted)}

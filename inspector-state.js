@@ -1,9 +1,9 @@
-import {sceneEffects,formatControl} from './inspector-shelf.js?v=0775e5fed81b';
-import {controlCondition,conditionActivation} from './control-help.js?v=0775e5fed81b';
-import {cloudBody,grainMix} from './body-layers.js?v=0775e5fed81b';
-import {syncMaterialControl} from './studio-model.js?v=0775e5fed81b';
-import {hasMotionPoints} from './motion-keyframes.js?v=0775e5fed81b';
-import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=0775e5fed81b';
+import {sceneEffects,formatControl} from './inspector-shelf.js?v=f0a2c07ac687';
+import {controlCondition,conditionActivation} from './control-help.js?v=f0a2c07ac687';
+import {cloudBody,grainMix} from './body-layers.js?v=f0a2c07ac687';
+import {syncMaterialControl} from './studio-model.js?v=f0a2c07ac687';
+import {hasMotionPoints} from './motion-keyframes.js?v=f0a2c07ac687';
+import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=f0a2c07ac687';
 // Inspector actions are explicit state edits, recorded by the app's undo history.
 export const SHAPE_ZERO=['flowWarpAmount',...BOTANICAL_GROWTH_KEYS,'deform','asymmetry','twist','waves','hole','cut','roundness','taper','bendX','bendY','lobeAmount','pinch','rimRound','petalAmount','stemAmount','loopAmount','veilAmount','structWeaveCradle','structWeaveNodes','structWeaveMembrane','structShell','structFibres','structWeft','structSlices','structRadial','structLayers','structGrowth','structCurl','structFold','structBreath','structFlap','structScallop','structSpiral','structStagger','structRuffle','structTaper','filLength'];
 const PARTICLE_ZERO=['pOpening','pCloudCore','pCloudHalo','pCellAmount','pClumps','pLobeDepth','pOrganic','pWarp','pNeural','pTentacle','pOuter','pBundleAmount','pFoldDepth','pInflate','pContract','pPores','pSkinOpening'];
@@ -130,7 +130,11 @@ export function decorateInspector({root,state,baseline,tab,edit}){
    reset.disabled=!changed;reset.hidden=true;note.hidden=!condition;
    if(details.textContent!==condition)details.textContent=condition;
    const patch=condition&&conditionActivation(state,key,condition);enable.hidden=!patch;
-   if(patch){const names=Object.keys(patch).map(k=>helpNames.get(k)).filter(Boolean);const label=names.length===1?'Attiva '+names[0]:'Attiva requisiti';if(enable.textContent!==label)enable.textContent=label;}
+   if(patch){
+    enable.textContent=key.startsWith('pTrail')?'Prepara scie':patch.fieldShift?'Attiva spostamento':'Attiva';
+    enable.title=Object.entries(patch).map(([k,v])=>formatControl(k,v)).join(' · ');
+   }
+   if(patch&&!key.startsWith('pTrail')){const names=Object.keys(patch).map(k=>helpNames.get(k)).filter(Boolean);const label=names.length===1?'Attiva '+names[0]:'Attiva requisiti';if(enable.textContent!==label)enable.textContent=label;}
   }
   for(const r of flags){const changed=!equal(at(state,r.key),at(baseline,r.key));r.reset.disabled=!changed;r.host.classList.toggle('is-changed',changed);}
   const effects=sceneEffects(state),counts=new Map();

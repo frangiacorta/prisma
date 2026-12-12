@@ -1,7 +1,7 @@
-import {spatialDeformationActive} from './spatial-deformation.js?v=0775e5fed81b';
-import {deformationActive} from './deformation-stack.js?v=0775e5fed81b';
-import {makeLivingTopology,setLivingRest,relaxLiving,preserveLivingVolume,separateLivingContacts,separateLivingFaces,separateLivingSurfaceEdges} from './living-topology.js?v=0775e5fed81b';
-import {excludeForcePositions,scenePointFields} from './particle-forces.js?v=0775e5fed81b';
+import {spatialDeformationActive} from './spatial-deformation.js?v=f0a2c07ac687';
+import {deformationActive} from './deformation-stack.js?v=f0a2c07ac687';
+import {makeLivingTopology,setLivingRest,relaxLiving,preserveLivingVolume,separateLivingContacts,separateLivingFaces,separateLivingSurfaceEdges} from './living-topology.js?v=f0a2c07ac687';
+import {excludeForcePositions,scenePointFields} from './particle-forces.js?v=f0a2c07ac687';
 
 const controls=`uniform vec4 uLivingShape,uLivingFold;uniform float uLivingMode;
 uniform float uBundleAmount;uniform vec3 uLivingMotion,uSkinFit;uniform int uSkinSamples;`;
@@ -79,7 +79,9 @@ void main(){
  if(coverage<.05)discard;
  vec3 n=normalize(vNormal);if(!gl_FrontFacing)n=-n;
  vec3 base=particleColor(vec4(vUV,.5,.5),vPosition);
- float a=uLivingSurface.x*coverage*uFinish.z;
+ vec2 grid=vUV*vec2(212.,138.);
+ float grain=length(fract(grid)-.5);
+ float a=uLivingSurface.x*coverage*uFinish.z*(1.-uLivingSurface.w*smoothstep(.35,.65,grain));
  vec3 lit=shadeParticle(base,vPosition,n);
  color=vec4(lit*a,a);
 }`,null,true);
@@ -182,7 +184,7 @@ void main(){vec3 barrierPoint=guidePixelPosition(gl_FragCoord.xy,vPosition);if(d
   const setup=p=>{o.settings(p,s,phase);o.tex(p,'uLivingPositions',this.texture,6);gl.uniform2i(o.loc(p,'uLivingSize'),t.columns,t.rows);};
   if(o.shadowPass)gl.disable(gl.DEPTH_TEST);else gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   if(s.pSkin>0){
-   setup(this.skin);o.u(this.skin,'uLivingSurface',s.pSkin,s.pPores,s.pPoreCount,0);o.u(this.skin,'uSkinThickness',s.pSkinThickness||0);gl.bindVertexArray(this.vao);const layers=s.pSkinThickness>0?2:1;
+   setup(this.skin);o.u(this.skin,'uLivingSurface',s.pSkin,s.pPores,s.pPoreCount,s.pLiving===3?(s.sceneGrains??1):0);o.u(this.skin,'uSkinThickness',s.pSkinThickness||0);gl.bindVertexArray(this.vao);const layers=s.pSkinThickness>0?2:1;
    // Nearest-surface prepass avoids accumulating the back of translucent folds.
    if(!o.shadowPass){gl.depthMask(true);gl.colorMask(false,false,false,false);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);gl.drawElementsInstanced(gl.TRIANGLES,t.triangles.length,gl.UNSIGNED_INT,0,layers);gl.disable(gl.POLYGON_OFFSET_FILL);gl.colorMask(true,true,true,true);}gl.depthMask(false);o.opticalDrawState?.();gl.drawElementsInstanced(gl.TRIANGLES,t.triangles.length,gl.UNSIGNED_INT,0,layers);
   }

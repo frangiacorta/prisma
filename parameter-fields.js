@@ -1,4 +1,4 @@
-import {parameterUnits} from './parameter-units.js?v=0775e5fed81b';
+import {parameterUnits} from './parameter-units.js?v=f0a2c07ac687';
 
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 export {escape as escapeMarkup};
@@ -24,7 +24,7 @@ export function parameterRow({key,meta,value,id,rangeAttr,numberAttr,label=meta[
  const nonlinear=units.curve!=='linear';
  const range=nonlinear?'data-log="true" min="0" max="1" step="any"':'min="'+meta[1]+'" max="'+meta[2]+'" step="'+meta[3]+'"';
  const title=String(label).replace(/\s*·\s*(%|°|px|nm|s|ms|EV|×|Hz|BPM|secondi)\s*$/i,(match,unit)=>unit===units.unit||unit==='secondi'&&units.unit==='s'?'':match);
- const suffix=units.unit?'<span class="parameter-unit" aria-hidden="true" title="'+escape(units.unitName)+'">'+escape(units.unit)+'</span>':'';
+ const suffix=units.unit?'<span class="parameter-unit" aria-hidden="true" title="'+escape(units.unitName)+'">'+escape(units.unit==='u'?'unità':units.unit==='cicli'?'×/loop':units.unit)+'</span>':'';
  const named=units.choices?'<output class="parameter-choice">'+escape(units.format(value))+'</output>':'';
  const captions=ends?'<div class="range-ends"><span>'+escape(ends[0])+'</span><span>'+escape(ends[1])+'</span></div>':'';
  return '<div class="param" data-scale-schema="'+escape(schema)+'"><div class="param-line"><label for="'+escape(id)+'">'+escape(title)+'</label>'+extra+named+
@@ -62,6 +62,33 @@ export function keyboardParameterValue(event,units,raw,number){
 }
 
 export function installScaleKeys(root){
+ // Drag on a value to scrub the actual slider path (including log scales).
+ // A click without movement still places the caret for exact keyboard input.
+ let drag=null;
+ root.addEventListener('pointerdown',e=>{
+  const el=e.target;
+  if(e.button!==0||!el.matches('input.number[data-number]')||el.disabled||el.readOnly||e.pointerType==='touch')return;
+  const units=schemaFor(el);if(!units||!Number.isFinite(el.valueAsNumber))return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,el,units,t:units.toFraction(fieldRaw(el))};
+ });
+ root.addEventListener('pointermove',e=>{
+  const d=drag;if(!d||e.pointerId!==d.id||!e.buttons)return;
+  const dx=e.clientX-d.x,dy=d.y-e.clientY;
+  if(!d.active&&Math.hypot(dx,dy)<4)return;
+  if(!d.active){d.active=true;d.el.setPointerCapture(d.id);d.el.focus({preventScroll:true});}
+  d.x=e.clientX;d.y=e.clientY;
+  d.t=Math.max(0,Math.min(1,d.t+(dx+dy)/(e.shiftKey?2400:240)));
+  const value=d.units.inputNumber(d.units.fromFraction(d.t));
+  if(+value===d.el.valueAsNumber)return;
+  d.el.value=value;d.el.dispatchEvent(new Event('input',{bubbles:true}));d.dirty=true;
+ });
+ const end=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const d=drag;drag=null;
+  if(d.dirty)d.el.dispatchEvent(new Event('change',{bubbles:true}));
+ };
+ root.addEventListener('pointerup',end);root.addEventListener('pointercancel',end);root.addEventListener('lostpointercapture',end);
+
  root.addEventListener('input',event=>{
   const el=event.target;
   if(el.type!=='range')return;

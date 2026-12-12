@@ -1,31 +1,31 @@
-import {PARTICLE_VOLUME_TRACKS} from './particle-model.js?v=0775e5fed81b';
-import {parameterRow,escapeMarkup} from './parameter-fields.js?v=0775e5fed81b';
-import {botanicalPanel,petalColorPanel,BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth,sceneSeedButton} from './botanical-model.js?v=0775e5fed81b';
-import {sharedVeilControls} from './veil-panel.js?v=0775e5fed81b';
-import {FIBER_TARGETS} from './control-vocabulary.js?v=0775e5fed81b';
-import {paletteTonePanel} from './finish-palette-panel.js?v=0775e5fed81b';
-import {dynamicsPanel} from './dynamics-panel.js?v=0775e5fed81b';
-import {deformationPanel} from './deformation-panel.js?v=0775e5fed81b';
-import {spatialFieldPanel} from './spatial-field-panel.js?v=0775e5fed81b';
-import {SPATIAL_TRACKS} from './studio-model.js?v=0775e5fed81b';
-import {FLOW_WARP_META,FLOW_WARP_TRACKS} from './flow-warp-model.js?v=0775e5fed81b';
-import {trackSeconds} from './animation-clock.js?v=0775e5fed81b';
-import {pathValue,pathMeta} from './path-meta.js?v=0775e5fed81b';
+import {PARTICLE_VOLUME_TRACKS} from './particle-model.js?v=f0a2c07ac687';
+import {parameterRow,escapeMarkup} from './parameter-fields.js?v=f0a2c07ac687';
+import {botanicalPanel,petalColorPanel,BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth,sceneSeedButton} from './botanical-model.js?v=f0a2c07ac687';
+import {sharedVeilControls} from './veil-panel.js?v=f0a2c07ac687';
+import {FIBER_TARGETS} from './control-vocabulary.js?v=f0a2c07ac687';
+import {paletteTonePanel} from './finish-palette-panel.js?v=f0a2c07ac687';
+import {dynamicsPanel} from './dynamics-panel.js?v=f0a2c07ac687';
+import {deformationPanel} from './deformation-panel.js?v=f0a2c07ac687';
+import {spatialFieldPanel} from './spatial-field-panel.js?v=f0a2c07ac687';
+import {SPATIAL_TRACKS} from './studio-model.js?v=f0a2c07ac687';
+import {FLOW_WARP_META,FLOW_WARP_TRACKS} from './flow-warp-model.js?v=f0a2c07ac687';
+import {trackSeconds} from './animation-clock.js?v=f0a2c07ac687';
+import {pathValue,pathMeta} from './path-meta.js?v=f0a2c07ac687';
 export {pathValue,pathMeta};
-import {GROWTH_STUDIES} from './growth-material.js?v=0775e5fed81b';
-import {GLYPH_FONTS} from './finishing.js?v=0775e5fed81b';
-import {WARP_CHANNELS} from './warp-map.js?v=0775e5fed81b';
-import {BASE_FORMS} from './base-forms.js?v=0775e5fed81b';
-import {structurePanel,weavePanel,STRUCTURE_TRACKS,WEAVE_TRACKS} from './structure-model.js?v=0775e5fed81b';
-import {FRACTAL_FORMULAS,FRACTAL_TRACKS} from './fractal-form.js?v=0775e5fed81b';
-import {CELLULAR_TRACKS,CELLULAR_PHASES} from './cellular-form.js?v=0775e5fed81b';
-import {finishingOrderPanel} from './finishing-order.js?v=0775e5fed81b';
-import {rootMotionSuspended} from './solid-renderer.js?v=0775e5fed81b';
-import {MAX_LIGHTS,lightLabel,LIGHT_TYPES,TRACK_META,MATERIAL_STYLES,LEGACY_MATERIAL_STYLES,ENVIRONMENTS,BACKDROPS,LIGHT_SOURCES,LIGHT_RIGS,TEXTURE_STYLES} from './studio-model.js?v=0775e5fed81b';
-import {META} from './model.js?v=0775e5fed81b';
-import {paletteWorkbench} from './palette-workbench.js?v=0775e5fed81b';
-import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=0775e5fed81b';
-import {MOTION_PRESETS,SCULPT_EXAMPLES} from './creative-model.js?v=0775e5fed81b';
+import {GROWTH_STUDIES} from './growth-material.js?v=f0a2c07ac687';
+import {GLYPH_FONTS} from './finishing.js?v=f0a2c07ac687';
+import {WARP_CHANNELS} from './warp-map.js?v=f0a2c07ac687';
+import {BASE_FORMS} from './base-forms.js?v=f0a2c07ac687';
+import {structurePanel,weavePanel,STRUCTURE_TRACKS,WEAVE_TRACKS} from './structure-model.js?v=f0a2c07ac687';
+import {FRACTAL_FORMULAS,FRACTAL_TRACKS} from './fractal-form.js?v=f0a2c07ac687';
+import {CELLULAR_TRACKS,CELLULAR_PHASES} from './cellular-form.js?v=f0a2c07ac687';
+import {finishingOrderPanel} from './finishing-order.js?v=f0a2c07ac687';
+import {rootMotionSuspended} from './solid-renderer.js?v=f0a2c07ac687';
+import {MAX_LIGHTS,lightLabel,LIGHT_TYPES,TRACK_META,MATERIAL_STYLES,LEGACY_MATERIAL_STYLES,ENVIRONMENTS,BACKDROPS,LIGHT_SOURCES,LIGHT_RIGS,TEXTURE_STYLES} from './studio-model.js?v=f0a2c07ac687';
+import {META} from './model.js?v=f0a2c07ac687';
+import {paletteWorkbench} from './palette-workbench.js?v=f0a2c07ac687';
+import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=f0a2c07ac687';
+import {MOTION_PRESETS,SCULPT_EXAMPLES} from './creative-model.js?v=f0a2c07ac687';
 export function writePath(s,path,value){
  const parts=path.split('.');let object=s;
  for(let i=0;i<parts.length-1;i++){
@@ -37,8 +37,8 @@ export function writePath(s,path,value){
  if(key==='enabled'&&(parts[0]==='motions'||parts[0]==='lights'&&parts.length===4)&&object.enabled!==value)object.inTimeline=true;
  object[key]=value;
 }
-import {livingChooser} from './living-panel.js?v=0775e5fed81b';
-import {particlePanel} from './particle-panel.js?v=0775e5fed81b';
+import {livingChooser} from './living-panel.js?v=f0a2c07ac687';
+import {particlePanel} from './particle-panel.js?v=f0a2c07ac687';
 function uniqueControls(primary,extra){
  const main=document.createElement('div'),addition=document.createElement('div');
  main.innerHTML=primary;addition.innerHTML=extra;
@@ -58,7 +58,7 @@ function uniqueControls(primary,extra){
  for(const p of addition.querySelectorAll(':scope > p.help,:scope > p.control-intro'))p.remove();
  return main.innerHTML+addition.innerHTML;
 }
-import {cloudBody,grainMix} from './body-layers.js?v=0775e5fed81b';
+import {cloudBody,grainMix} from './body-layers.js?v=f0a2c07ac687';
 export function buildPanel(tab,s,h,selectedLight){
  const cloud=cloudBody(s),base=(id=tab)=>sharedPanel(id,s,h,selectedLight),particles=(id=tab)=>particlePanel(id,s,{...h,cloud,grainMix:grainMix(s)},sharedPanel,selectedLight);
  if(tab==='shape'){
@@ -139,7 +139,7 @@ export function sharedPanel(tab,s,h,selectedLight){
   +details('Petali e radici',slider('petalAmount',['Forma di base','Appendici'])+`<p class="help">I controlli di questo gruppo richiedono Appendici sopra zero.</p>`+details('Distribuzione',`<button id="roots-all-sphere" class="outline">Distribuisci radici su tutta la sfera</button>`+slider('petalCoverage',['Corona','Tutta la sfera'])+slider('petalRows')+slider('petalCount')+slider('petalDirectionSpread',['Direzione comune','Direzioni indipendenti'])+slider('petalPhase'))+details('Profilo',slider('petalLength')+slider('petalWidth')+slider('petalSharp',['Arrotondati','Aghi'])+slider('petalOpen',['Raccolti','Aperti'])+slider('petalInflate'))+details('Percorso',slider('petalCoil',['Avvolgi a sinistra','Avvolgi a destra'])+slider('petalReentry',['Verso l’esterno','Entrano ed escono'])+slider('petalWeave')+slider('petalWeaveTurns')+slider('petalWander',['Diritti','Sinuosi'])+slider('petalCurl')+'<p class="help">Direzioni indipendenti distribuisce gli avvolgimenti. Intreccio alterna tratti sopra e sotto la superficie; attiva Collisioni fisiche per separare i fili agli incroci. Lo scorrimento si attiva in Movimento → Radici.</p>')+details('Collisioni fisiche',`<button id="roots-contacts-on" class="outline">Attiva contatti fra fili e sfera</button>`+['petalCollision','petalSphereCollision','petalContactGap','petalContactStiffness','petalContactPasses'].map(k=>slider(k)).join('')+'<p class="help">Fili separati, innesti conservati. Con contatti fra radici attivi funzionano scorrimento della materia e rotazione; i percorsi animati sono sospesi e riprendono a zero. Nessuna inerzia libera. Troppi fili spessi possono ancora intersecarsi: riduci spessore o aumenta Precisione.</p>')+details('Raccordo',slider('petalGrowth',['Sotto la superficie','Emersi'])+slider('petalBlend',['Innesto netto','Pelle continua'])+slider('petalRoot',['Radici sottili','Radici ampie'])+`<button id="organic-spines" class="outline" ${s.petalAmount<=0||s.petalCoverage<=0?'disabled':''}>Rendi organico l’innesto</button>`)+details('Nodi e irregolarità',slider('petalKnots')+slider('petalRidges')+slider('petalDisorder')+slider('petalRandom'))+details('Esempi di appendici',`<div class="mood-grid">${SCULPT_EXAMPLES.map((q,i)=>`<button class="mood" data-sculpt="${i}">${q.name}</button>`).join('')}</div><button class="quiet" id="load-bloom-example">Bloom · forma e animazione</button>`))
   +details('Gambo',slider('stemAmount')+'<button type="button" class="quiet" data-jump-tab="shape" data-jump-param="stemRadius">Spessore e curvatura del gambo</button>');
  }
- if(tab==='material')return section('Materia',slider('transparency',['Opaca','Trasparente'])+check('thinShellMode','Lamine trasparenti · senza rifrazione')+slider('fullness',['Pellicola','Pieno'])+slider('gloss')+slider('roughness')+slider('metal')+colorField('internalColor','Colore interno')+details('Esempi di materia',`<label class="field">Applica una materia<select id="material-picker" aria-label="Materiale iniziale"><option value="">Scegli una materia</option>${MATERIAL_STYLES.map((m,i)=>`<option value="${i}">${m.name}</option>`).join('')}</select></label><p class="help">Modifica le proprietà della materia. Geometria, luci e movimento restano quelli della tua creazione.</p>`)+details('Materiali precedenti',`<div class="mood-grid">${LEGACY_MATERIAL_STYLES.map((m,i)=>`<button class="mood" data-legacy-material="${i}">${m.name}</button>`).join('')}</div>`))
+ if(tab==='material')return section('Materia',slider('transparency',['Opaca','Trasparente'])+check('thinShellMode','Lamine trasparenti · senza rifrazione')+slider('fullness',['Pellicola','Pieno'])+slider('gloss')+slider('roughness')+slider('metal')+colorField('internalColor','Colore interno')+details('Esempi di materia',`<label class="field">Applica una materia<select id="material-picker" aria-label="Materiale iniziale"><option value="">Scegli una materia</option>${MATERIAL_STYLES.map((m,i)=>`<option value="${i}">${m.name}</option>`).join('')}</select></label><p class="help">Modifica le proprietà della materia. Geometria, luci e movimento restano quelli della tua creazione.</p>`)+details('Compatibilità · vecchi materiali',`<div class="mood-grid">${LEGACY_MATERIAL_STYLES.map((m,i)=>`<button class="mood" data-legacy-material="${i}">${m.name}</button>`).join('')}</div>`))
  +details('Madreperla',['cellPearl','cellFilm','cellColorSpread'].map(k=>slider(k)).join('')+'<p class="help">Funziona sulla superficie e sui granelli. Lo spessore cambia la tinta dei riflessi.</p>'+details('Trasmissione nelle cellule',slider('cellClarity')))
  +details('Peluria',slider('fiberPile',['Liscia','Fitta'])+slider('fiberLength',['Corto','Lungo'])+
   `<label class="field">Applica a<select id="fiber-target" data-path-select="fiberTarget">

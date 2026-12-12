@@ -1,7 +1,8 @@
-import {grainMix} from './body-layers.js?v=0775e5fed81b';
-import {varyCreation} from './creative-model.js?v=0775e5fed81b';
-import {LIVE_FILTERS} from './playground-model.js?v=0775e5fed81b';
-import {FINISH_FILTERS} from './finishing.js?v=0775e5fed81b';
+import {META,GROUPS} from './model.js?v=f0a2c07ac687';
+import {grainMix} from './body-layers.js?v=f0a2c07ac687';
+import {varyCreation} from './creative-model.js?v=f0a2c07ac687';
+import {LIVE_FILTERS} from './playground-model.js?v=f0a2c07ac687';
+import {FINISH_FILTERS} from './finishing.js?v=f0a2c07ac687';
 export const MUTATIONS=[['shape','Forma'],['grains','Superficie ↔ granelli'],['color','Colore'],['material','Materia'],['motion','Moto'],['all','Tutto']];
 const clamp=x=>Math.min(1,Math.max(0,x));
 export function filterOverlay(levels,held={}){
@@ -17,15 +18,18 @@ export function filterOverlay(levels,held={}){
  if(Object.keys(changes).length)Object.assign(changes,{finishEnabled:true,finishCompare:false});
  return changes;
 }
-const shapeKeys=['volume','deform','twist','waves','taper','lobeAmount','loopTube','petalCurl','cellSpineBend','pOrganic','pLobeDepth'];
-const colorKeys=['gradientOffset','gradientAngle','colorSoftness'];
-const materialKeys=['metal','roughness','gloss','iridescence','filmThickness','pFilmVariation'];
-const motionKeys=['speed','filmFlow','pVortex','pTravel','grainDispersal'];
-export function mutationBetween(state,seed,kind){
+export function mutationBetween(state,seed,kind,amount=.27){
  if(kind==='grains')return {numbers:[['sceneGrains',grainMix(state),grainMix(state)>.52?0:1]],palette:null};
- const variant=varyCreation(state,seed,.27,kind),keys=({shape:shapeKeys,color:colorKeys,material:materialKeys,motion:motionKeys,all:[...shapeKeys,...colorKeys,...materialKeys,...motionKeys]})[kind]||[];
+ const variant=varyCreation(state,seed,amount,kind);
+ // Interpolate continuous controls from the same groups that Studio uses.
+ // Counts, menu indices, clocks and random seeds must never be fractional.
+ const families=kind==='all'?['shape','color','material','motion']:[kind];
+ const keys=[...new Set(families.flatMap(k=>GROUPS[k]||[]))].filter(k=>{
+  const meta=META[k];
+  return meta&&meta[3]<1&&!/seed|cycles|count|duration|sceneGrains/i.test(k)&&!state.controlLocks?.includes(k);
+ });
  const numbers=keys.filter(k=>Number.isFinite(state[k])&&Number.isFinite(variant[k])&&state[k]!==variant[k]).map(k=>[k,state[k],variant[k]]);
  // When no routes are active a change of speed alone wouldn't be visible.
- if(kind==='motion'&&!Object.values(state.motions||{}).some(t=>t.enabled))numbers.push(['rotateY',state.rotateY,(state.rotateY+60)%360]);
+ if(kind==='motion'&&!state.controlLocks?.includes('rotateY')&&!Object.values(state.motions||{}).some(t=>t.enabled))numbers.push(['rotateY',state.rotateY,state.rotateY+Math.min(180,220*amount)]);
  return {numbers,palette:['color','all'].includes(kind)?[state.palette.slice(),variant.palette.slice()]:null};
 }

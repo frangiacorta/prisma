@@ -1,10 +1,10 @@
-import {FILM_PATTERN_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,FRACTAL_PARTICLE_PALETTE_GLSL} from './solid-renderer.js?v=0775e5fed81b';
-import {LOOP_PALETTE_GLSL} from './structure-model.js?v=0775e5fed81b';
-import {opticalGLSL} from './particle-optics.js?v=0775e5fed81b';
-import {FIBER_MATERIAL_GLSL} from './fiber-material.js?v=0775e5fed81b';
-import {NACRE_GLSL} from './cellular-form.js?v=0775e5fed81b';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=0775e5fed81b';
-import {volumeCameraGLSL} from './volume-camera.js?v=0775e5fed81b';
+import {FILM_PATTERN_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,FRACTAL_PARTICLE_PALETTE_GLSL} from './solid-renderer.js?v=f0a2c07ac687';
+import {LOOP_PALETTE_GLSL} from './structure-model.js?v=f0a2c07ac687';
+import {opticalGLSL} from './particle-optics.js?v=f0a2c07ac687';
+import {FIBER_MATERIAL_GLSL} from './fiber-material.js?v=f0a2c07ac687';
+import {NACRE_GLSL} from './cellular-form.js?v=f0a2c07ac687';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=f0a2c07ac687';
+import {volumeCameraGLSL} from './volume-camera.js?v=f0a2c07ac687';
 export const materialCavity=s=>Math.max(0,Math.min(1,(s.hollow||0)*(1-(s.wallThickness??.08))));
 
 // Directional transmission through a folded sheet, evaluated once per grain.
@@ -176,7 +176,8 @@ ${volumeCameraGLSL}
 ${FILM_PATTERN_GLSL}
 ${opticalGLSL}
 ${FIBER_MATERIAL_GLSL}
-uniform vec4 uMaterial,uFinish,uEnvironment;
+uniform vec4 uMaterial,uFinish,uEnvironment,uGrainCoat,uGrainMicrotexture;
+uniform vec3 uGrainSatin;
 uniform vec4 uParticleOptical;
 uniform vec2 uGrainAbsorption;
 float particleWallCoverage(float radius){
@@ -282,6 +283,16 @@ vec3 coatedParticleFresnel(vec3 base,vec3 film,float amount){
 }
 vec3 shadeFiberMaterial(vec3 base,vec3 p,vec3 n,vec3 tangent,float silk,float fiberSample,float fleece,vec3 diffuseTransmittance,out vec3 firstSurface){
  float metal=uMaterial.x,rough=max(.04,uMaterial.y),gloss=uMaterial.z,irid=uMaterial.w;
+ // Use one relief frame on neighbouring grains. Integrate the unresolved
+ // high frequencies into the roughness, instead of flickering point noise.
+ if(dot(uGrainMicrotexture,vec4(1.))>0.){
+  vec3 local=fiberGrainLocal((p-vec3(uFilmObject.yz,0.))/max(.001,uFilmObject.x));
+  vec3 weave=sin(local.yzx*69.+sin(local.zxy*12.));
+  float wave=sin(length(local.xy)*41.+local.z*5.);
+  float wear=smoothstep(.15,.95,weave.x*weave.z)*uGrainMicrotexture.y;
+  n=normalize(n+weave*(.12*uGrainMicrotexture.x+.19*wear)+vec3(wave,-wave,0.)*.17*uGrainMicrotexture.z);
+  rough=mix(rough,.96,clamp(wear+uGrainMicrotexture.x*.1,0.,1.));
+ }
  vec3 view=uVolumeDolly>0.?volumeViewDirection(p,vec2(1.),uVolumeCameraProjection,uVolumeDolly):normalize(vec3(0.,0.,7.5)-p);
  if(dot(n,view)<0.)n=-n;
  float facing=clamp(dot(n,view),.001,1.);
@@ -289,7 +300,16 @@ vec3 shadeFiberMaterial(vec3 base,vec3 p,vec3 n,vec3 tangent,float silk,float fi
  vec3 spectrum=max(vec3(1.001),vec3(uParticleOptical.x)+uParticleOptical.z*vec3(-.095,0.,.14));
  vec3 dielectric=pow((max(vec3(1.),spectrum)-1.)/(spectrum+1.),vec3(2.));
  vec3 f0=mix(mix(vec3(.04),dielectric,crystal),clamp(base,0.,1.),metal);
- vec3 reflection=reflectedEnvironment(reflect(-view,n),rough);
+ vec3 axis=vec3(uGrainSatin.yz,0.);
+ vec3 brushed=axis-n*dot(axis,n);
+ brushed*=inversesqrt(max(.0001,dot(brushed,brushed)));
+ vec3 r=reflect(-view,n);
+ vec3 reflection=reflectedEnvironment(r,rough);
+ if(uGrainSatin.x>0.){
+   vec3 width=brushed*(.14+.62*rough)*uGrainSatin.x;
+   vec3 blur=.5*(reflectedEnvironment(normalize(r+width),rough)+reflectedEnvironment(normalize(r-width),rough));
+   reflection=mix(reflection,blur,uGrainSatin.x);
+ }
  vec3 fresnel=pearlFresnel(f0,facing,irid,rough);
  vec3 film=vec3(0.);float coating=uFilmLayer.x;
  if(coating>0.)film=livingFilm(p,facing,rough);
@@ -308,7 +328,15 @@ vec3 shadeFiberMaterial(vec3 base,vec3 p,vec3 n,vec3 tangent,float silk,float fi
  }
  vec3 pigment=base*mix(vec3(1.),exp(-max(0.,uParticleOptical.y-1.)*(1.-clamp(base,0.,1.))),crystal*.8);
  firstSurface=reflection*fresnel*gloss;
+ float grazing=pow(1.-facing,3.);
+ firstSurface*=max(0.,1.+(uGrainCoat.z-1.)*grazing);
+ if(uGrainCoat.x>0.){
+  vec3 varnish=reflectedEnvironment(reflect(-view,n),max(.04,uGrainCoat.y));
+  firstSurface+=varnish*uGrainCoat.x*(.08+.57*grazing);
+ }
  vec3 lit=pigment*diffuseTransmittance*(uFinish.x+(1.-metal)*uEnvironment.z*.22)*uFinish.z+firstSurface;
+ // Integrate the environment over the diffuse hemisphere of a grain.
+ lit+=pigment*diffuseTransmittance*(reflectedEnvironment(n,1.)-.5*uEnvironment.z)*.26*(1.-metal)*uFinish.z;
  vec3 fiberLight=vec3(0.);
  if(fleece>0.)fiberLight=reflectedEnvironment(n,1.)*.42;
  // Sample transmitted light along the separate refraction angles. The green
@@ -332,7 +360,12 @@ vec3 shadeFiberMaterial(vec3 base,vec3 p,vec3 n,vec3 tangent,float silk,float fi
    float diffuse=clamp((dot(n,l)+spread)/(1.+spread),0.,1.);
    diffuse=emitterDiffuse(n,p,uLights[i],uLightProps[i],uLightExtra[i],diffuse);
    vec3 halfVector=normalize(l+view);
-   float spec=pow(max(0.,dot(n,halfVector)),max(2.,shininess/(1.+spread*4.)));
+   float exponentBase=max(2.,shininess/(1.+spread*4.));
+   float alongBrush=dot(halfVector,brushed);
+   float spec=pow(min(1.,max(0.,dot(n,halfVector))+.44*uGrainSatin.x*alongBrush*alongBrush),exponentBase);
+   // Preserve the integrated specular lobe when a highlight narrows.
+   spec*=min(6.,.74+.083*exponentBase)*max(0.,1.+(uGrainCoat.z-1.)*grazing);
+   diffuse*=1.-.32*rough*rough/(rough*rough+.33);
    if(silk>0.){
      float along=clamp(dot(tangent,halfVector),-1.,1.);
      float exponent=exp2(mix(8.,1.5,uFiberLight.y))*(1.-rough*rough*.85);
@@ -374,6 +407,10 @@ vec3 shadeFiberMaterial(vec3 base,vec3 p,vec3 n,vec3 tangent,float silk,float fi
   lit=mix(lit,nacre,nacreMix);
   firstSurface=mix(firstSurface,nacreReflection,nacreMix);
  }
+ // Preserve the broad highlight even when each point is below a pixel.
+ float footprint=uFinish.w*uFinish.z;
+ lit+=footprint*reflection*(.045+.22*gloss)*(1.-rough);
+ if(irid>0.&&footprint>0.)lit+=footprint*irid*.32*pearlFresnel(vec3(.4),facing,irid,rough);
  vec3 result=mix(base*uFinish.z,lit,uFinish.y);
  if(fleece>0.){
   vec3 illuminated=mix(vec3(1.),fiberLight+uFinish.x,uFinish.y)*uFinish.z;

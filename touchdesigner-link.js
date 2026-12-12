@@ -1,4 +1,5 @@
-import {parameterCatalog, readParameter, writeParameter} from './playground-model.js?v=0775e5fed81b';
+import {resetSignals,updateSignals} from './performance-state.js?v=f0a2c07ac687';
+import {parameterCatalog, readParameter, writeParameter} from './playground-model.js?v=f0a2c07ac687';
 
 const protocol = 'prisma-td/1';
 const rgb = ['r', 'g', 'b'];
@@ -71,7 +72,7 @@ export function mountTouchDesigner(host) {
  }
  function detach(message) {
   const old = socket;
-  socket = null; ready = false; target = null; pending.clear();
+  resetSignals();socket = null; ready = false; target = null; pending.clear();
   clearInterval(timer); clearTimeout(handshake); cancelAnimationFrame(frame); frame = 0;
   if (old) { old.onclose = old.onerror = old.onmessage = old.onopen = null; old.close(); }
   connect.textContent = savedLabel; key.disabled = false;
@@ -135,6 +136,7 @@ export function mountTouchDesigner(host) {
   }
   const v = view();
   if (!v || v.state !== target || message.context !== String(context) || layoutOf(v.state) !== topology) return;
+  if(message.type==='inputs'){updateSignals(message.values);return;}
   if (message.type === 'transport' && Number.isFinite(message.phase) && typeof message.playing === 'boolean') {
    host.transport(bank.value, Math.max(0, Math.min(1,message.phase)), message.playing);
   } else if (message.type === 'set' && message.values && typeof message.values === 'object' && !Array.isArray(message.values)) {

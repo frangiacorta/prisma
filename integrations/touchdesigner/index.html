@@ -29,7 +29,7 @@
 <p>In <b>Colore ed esposizione</b>, attiva <b>Gamma sulla luminanza</b> per schiarire i mezzitoni insieme, conservando i rapporti tra i canali finché i valori rimangono nella gamma visualizzabile. Il controllo si applica anche a granelli e filamenti.</p>
 <h2>Collegamento al programma desktop</h2>
 <p>Porta l’immagine di Prisma in un network TouchDesigner e scambia i parametri della scena durante il lavoro. Apri Prisma nello stesso PC dove gira TouchDesigner.</p>
-<p><a class="download" href="./Prisma.tox?v=0775e5fed81b" download>Scarica il componente .tox</a> <a href="./prisma_touchdesigner.py?v=0775e5fed81b" download>Scarica il sorgente Python</a></p>
+<p><a class="download" href="./Prisma.tox?v=f0a2c07ac687" download>Scarica il componente .tox</a> <a href="./prisma_touchdesigner.py?v=f0a2c07ac687" download>Scarica il sorgente Python</a></p>
 <h2>Primo collegamento</h2>
 <ol>
   <li>Trascina <b>Prisma.tox</b> nel network della tua composizione. Seleziona il componente, apri la pagina <b>Prisma</b> dei suoi parametri, lascia <b>Attivo</b> acceso e premi <b>Copia codice</b>.</li>
@@ -39,14 +39,14 @@
 <h2 id="luce-radente">Muovere una lampada con la scena ferma</h2>
 <p>Apri lo <a href="../../previews/reticolo-luce.html">studio di luce sul reticolo e sul cubo</a> e scegli un progetto modificabile. Per posizionare manualmente la seconda lampada disattiva la sua orbita nel pannello Luci di Prisma.</p>
 <ol>
- <li>Collega <b>Prisma.tox</b> come descritto sopra. Trascina <a href="./Luce-radente.tox?v=0775e5fed81b" download>Luce-radente.tox</a> nello stesso network. Nel campo <b>Componente Prisma</b> del nuovo componente seleziona il ponte collegato.</li>
+ <li>Collega <b>Prisma.tox</b> come descritto sopra. Trascina <a href="./Luce-radente.tox?v=f0a2c07ac687" download>Luce-radente.tox</a> nello stesso network. Nel campo <b>Componente Prisma</b> del nuovo componente seleziona il ponte collegato.</li>
  <li>Alla voce <b>ID luce</b> inserisci <b>2</b> per questi due progetti. Negli altri progetti trovi gli ID nella tabella <code>values</code> del ponte, alle righe <code>lights.0.id</code>, <code>lights.1.id</code> e successive.</li>
  <li>Attiva <b>Invia variazioni</b> e trascina <b>Azimut</b>. Puoi fermare la timeline e mettere la sorgente di taglio per osservare la peluria. <b>Raggio orbita</b> e <b>Altezza</b> ne regolano distanza orizzontale e quota.</li>
 </ol>
-<p><a href="./luce-radente.py?v=0775e5fed81b" download>Scarica il sorgente del componente luce</a></p>
+<p><a href="./luce-radente.py?v=f0a2c07ac687" download>Scarica il sorgente del componente luce</a></p>
 <h2>Immagine e trasporto</h2>
 <figure>
-  <a href="./confronto-edge.jpg?v=0775e5fed81b" aria-label="Ingrandisci il confronto Edge TOP"><img src="./confronto-edge.jpg?v=0775e5fed81b" alt="Il fumo di Primary Fear e i riflessi della Membrana in ricircolo, ciascuno accanto ai contorni azzurri estratti in TouchDesigner." width="1260" height="545" loading="lazy"></a>
+  <a href="./confronto-edge.jpg?v=f0a2c07ac687" aria-label="Ingrandisci il confronto Edge TOP"><img src="./confronto-edge.jpg?v=f0a2c07ac687" alt="Il fumo di Primary Fear e i riflessi della Membrana in ricircolo, ciascuno accanto ai contorni azzurri estratti in TouchDesigner." width="1260" height="545" loading="lazy"></a>
   <figcaption>Lo stesso Edge TOP riceve prima Primary Fear e poi Membrana in ricircolo. In ciascuna coppia trovi il fotogramma di Prisma a sinistra e i contorni elaborati a destra.</figcaption>
 </figure>
 <p>Attiva l’invio dell’anteprima nel browser. Collega l’uscita del componente a un TOP, per esempio Level o Composite. Dentro il componente la trovi come <code>OUT_PRISMA</code>. L’anteprima RGB viaggia in JPEG, fino a 960 pixel sul lato lungo e 10 fotogrammi al secondo. Per la consegna alla risoluzione di progetto usa l’export di Prisma.</p>
@@ -59,6 +59,11 @@ angolo = float(prisma.op('values')['rotateY', 'value'])
 prisma.op('bridge').module.send_values({'rotateY': 45, 'roughness': 0.3})
 prisma.op('bridge').module.send_transport(0.5, False)</code></pre>
 <p>Il codice di abbinamento resta in memoria nel componente. Premendo di nuovo <b>Copia codice</b> interrompi la sessione precedente e ottieni un nuovo codice. Disattiva <b>Attivo</b> per spegnere il server. Se due network lo avviano sullo stesso PC, lascia attivo un solo componente sulla porta 9988.</p>
+<h2>Programma e segnali dal vivo</h2>
+<p>In Playground → Uscita apri il programma senza controlli. La seconda finestra condivide il fotogramma del mixer. Per acquisirla in TouchDesigner seleziona la finestra Prisma · Programma con la cattura della finestra. Il monitor JPEG del ponte resta separato. La cattura dello schermo non conserva la trasparenza.</p>
+<p>Con il componente Prisma.tox della versione 151 o il sorgente aggiornato, dopo aver associato il ponte, in Modulazione → TouchDesigner scegli uno dei 16 ingressi e assegnagli una destinazione. Ad esempio, per inviare due valori, il tempo e la posizione nel battito usa</p>
+<pre><code>op('prisma_bridge/bridge').module.send_inputs([0.60, 0.15], 120, 0.25)</code></pre>
+<p>Gli ingressi e la fase vanno da 0 a 1. I BPM da 30 a 300. Per seguire il tempo esterno attiva la casella del sequencer. Puoi inviare anche battito, bassi, medi e alti con gli argomenti facoltativi <code>beat, low, mid, high</code>. Dopo 600 ms senza dati la modulazione cessa, salvo se hai scelto di mantenere il valore.</p>
 </main>
 </body>
 </html>

@@ -1,21 +1,22 @@
-import {organizeWorkspace} from './workspace-layout.js?v=0775e5fed81b';
-import {mountPresetLibrary} from './preset-library.js?v=0775e5fed81b';
-import {newCreation,material} from './creative-model.js?v=0775e5fed81b';
-import {addHelp} from './inspector-ui.js?v=0775e5fed81b';
-import {META} from './model.js?v=0775e5fed81b';
-import {EXTRA_BASE,newLight} from './studio-model.js?v=0775e5fed81b';
-import {bindDesktopMenu} from './desktop-menu.js?v=0775e5fed81b';
-import {automationEditor} from './automation-editor.js?v=0775e5fed81b';
-import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=0775e5fed81b';
-import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=0775e5fed81b';
-import {pathValue} from './panels.js?v=0775e5fed81b';
-import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=0775e5fed81b';
-import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=0775e5fed81b';
-import {createParameterShelf} from './inspector-shelf.js?v=0775e5fed81b';
-import {installParameterActions} from './inspector-actions.js?v=0775e5fed81b';
-import {mountParameterRoutes,canRouteParameter} from './parameter-route-editor.js?v=0775e5fed81b';
-import {mountImageGraphEditor} from './image-graph-editor.js?v=0775e5fed81b';
-import {mountSpatialSlice} from './spatial-field-panel.js?v=0775e5fed81b';
+import {trackSeconds} from './animation-clock.js?v=f0a2c07ac687';
+import {organizeWorkspace} from './workspace-layout.js?v=f0a2c07ac687';
+import {mountPresetLibrary} from './preset-library.js?v=f0a2c07ac687';
+import {newCreation,material} from './creative-model.js?v=f0a2c07ac687';
+import {addHelp} from './inspector-ui.js?v=f0a2c07ac687';
+import {META} from './model.js?v=f0a2c07ac687';
+import {EXTRA_BASE,newLight} from './studio-model.js?v=f0a2c07ac687';
+import {bindDesktopMenu} from './desktop-menu.js?v=f0a2c07ac687';
+import {automationEditor} from './automation-editor.js?v=f0a2c07ac687';
+import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=f0a2c07ac687';
+import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=f0a2c07ac687';
+import {pathValue} from './panels.js?v=f0a2c07ac687';
+import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=f0a2c07ac687';
+import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=f0a2c07ac687';
+import {createParameterShelf} from './inspector-shelf.js?v=f0a2c07ac687';
+import {installParameterActions} from './inspector-actions.js?v=f0a2c07ac687';
+import {mountParameterRoutes,canRouteParameter} from './parameter-route-editor.js?v=f0a2c07ac687';
+import {mountImageGraphEditor} from './image-graph-editor.js?v=f0a2c07ac687';
+import {mountSpatialSlice} from './spatial-field-panel.js?v=f0a2c07ac687';
 const get=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 const put=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
 export function mountWorkflowTools(api){
@@ -121,6 +122,16 @@ export function mountWorkflowTools(api){
     if(path.endsWith('.clock')){
      e.removeAttribute('data-path-select');
      e.disabled=Boolean(stepsActive);
+     const summary=document.createElement('p');summary.className='help clock-summary';summary.setAttribute('aria-live','polite');
+     const describe=()=>{
+      const s=getState(),seconds=trackSeconds(s,pointTrack),length=s.duration/(s.speed||1),count=length/seconds;
+      const fmt=n=>n.toLocaleString('it-IT',{maximumFractionDigits:2});
+      const turns=pointTrack.mode==='cycle'&&isMotionAngle(key);
+      const n=turns?count*pointTrack.amplitude/360:count;
+      summary.textContent=fmt(n)+(turns?(n===1?' giro':' giri'):(n===1?' ciclo':' cicli'))+' in '+fmt(length)+' s'+(turns?' · '+fmt(n*360*pointTrack.direction)+'°':'')+' · '+fmt(seconds)+' s per ciclo';
+      for(const option of e.options)option.textContent=option.value==='motion'?'Mantieni la velocità':'Distribuisci sul video';
+     };
+     row.after(summary);describe();body.addEventListener('input',()=>queueMicrotask(describe));
      e.title=stepsActive?'La sequenza si distribuisce sull’intero loop.':'Sul loop mantiene il numero di ripetizioni. A velocità costante mantiene la durata del movimento.';
      e.onchange=()=>{
       remember(undefined,'Riferimento temporale');
@@ -178,8 +189,32 @@ export function mountWorkflowTools(api){
   openEditor({path,label:b.dataset.animationLabel});
   activateEditor(path,b.dataset.animationLabel||b.textContent);
  }if(b.dataset.animationGroup!==undefined)openEditor({group:Number(b.dataset.animationGroup)});if(b.dataset.revealOmitted){const item=(root.omittedControls||[]).find(r=>r.key===b.dataset.revealOmitted);if(item)openEditor({key:item.key,expert:item.expert,label:item.label,markup:item.html});}if(b.dataset.openLibrary){closeEditor();showTab('library');root.querySelector(`[data-library-category="${b.dataset.openLibrary}"]`)?.setAttribute('open','');}if(b.id==='library-saved')api.showGallery(true,'saved');});
+ // Panels are serialized and rebuilt, so bind only to the live controls.
+ root.addEventListener('input',event=>{
+  const search=event.target;
+  if(!search.matches('.track-filter')||search.oninput)return;
+  const add=search.parentElement.querySelector('#add-animation');if(!add)return;
+ const options=[...add.options].slice(1),fold=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const pool=[...add.childNodes].map(n=>n.cloneNode(true));
+ search.oninput=()=>{
+  const query=fold(search.value.trim());
+  if(!query){add.replaceChildren(...pool.map(n=>n.cloneNode(true)));return;}
+  const rank=o=>fold(o.label)===query?0:fold(o.label).startsWith(query)?1:2;
+  const found=options.filter(o=>query.split(/ +/).every(t=>fold(o.label+' '+o.value+' '+(o.parentElement?.label||'')).includes(t))).sort((a,b)=>rank(a)-rank(b)||a.label.length-b.label.length);
+  add.replaceChildren(new Option(found.length?found.length+' risultati':'Nessun parametro',''),...found.map(o=>o.cloneNode(true)));
+
+ };
+ search.onkeydown=e=>{
+  if(e.key==='Enter'||e.key==='ArrowDown'){
+   e.preventDefault();e.stopPropagation();
+   if(e.key==='Enter'&&search.value.trim()&&add.options.length>1){add.selectedIndex=1;add.dispatchEvent(new Event('change',{bubbles:true}));}
+   else add.focus();
+  }
+ };
+  search.oninput();
+ });
  root.addEventListener('change',e=>{
-  if(e.target.id==='add-animation'&&e.target.value){
+  if(e.target.id==='add-animation' &&e.target.value){
    const path=e.target.value;openEditor({path});activateEditor(path,'Nuova animazione');
   }
   if(e.target.dataset.layerToggle){const key={links:'pLinks',trails:'pTrailCount',skin:'pLiving'}[e.target.dataset.layerToggle],s=getState();remember(undefined,'Attiva o disattiva '+e.target.dataset.layerToggle);s.layerMemory??={};if(!e.target.checked){s.layerMemory[key]=s[key];s[key]=0;}else{s[key]=s.layerMemory[key]||{pLinks:.5,pTrailCount:700,pLiving:3}[key];if(key==='pLiving'&&!s.pSkin)s.pSkin=1;}const kind=e.target.dataset.layerToggle,on=e.target.checked;mark();renderControls();const layer=root.querySelector('#layer-'+kind);if(layer)layer.open=on;}

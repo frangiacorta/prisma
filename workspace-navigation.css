@@ -13,7 +13,7 @@
  .topbar:has(+.studio-desk) #export-open,.topbar:has(+.studio-desk) #playground-open{font-size:12px;min-height:33px;padding:6px 12px;border-radius:4px}
  .topbar:has(+.studio-desk) #export-open .desktop-only{display:none}
  .unified-library .workspace.studio-desk,.unified-library .workspace.studio-desk:has(>#inspector-section-rail:not([hidden])){
-  grid-template-columns:minmax(0,1fr) var(--inspector-width,clamp(360px,30vw,490px));height:calc(100dvh - 52px);min-height:0;
+  grid-template-columns:minmax(0,1fr) var(--inspector-width,clamp(320px,20vw,415px));height:calc(100dvh - 52px);min-height:0;
   --desk-base:#151919;--desk-panel:#1d2121;--desk-line:var(--desk-rule)
  }
  .unified-library .workspace.studio-desk.desk-panel-closed,.unified-library .workspace.studio-desk.desk-panel-closed:has(>#inspector-section-rail:not([hidden])){grid-template-columns:minmax(0,1fr)}

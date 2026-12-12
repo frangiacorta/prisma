@@ -225,6 +225,20 @@ def send_values(values):
         send(parent().op('server'), peer, {'type': 'set', 'context': context, 'values': filtered})
 
 
+def send_inputs(channels, bpm=None, phase=None, beat=None, low=None, mid=None, high=None):
+    if peer is None or context is None:
+        return
+    values = {'td' + str(i+1): float(v) for i, v in enumerate(list(channels)[:16]) if finite(v)}
+    for key, value in [('tdBeat',beat),('tdLow',low),('tdMid',mid),('tdHigh',high)]:
+        if finite(value):
+            values[key] = value
+    if finite(bpm):
+        values['tdTempo'] = bpm
+    if finite(phase):
+        values['tdPhase'] = phase
+    send(parent().op('server'), peer, {'type': 'inputs', 'context': context, 'values': values})
+
+
 def send_transport(phase, playing):
     """Fase del loop 0–1, stato play/pausa."""
     if peer is not None and context is not None and finite(phase) and 0 <= phase <= 1 and isinstance(playing, bool):

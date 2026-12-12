@@ -238,7 +238,9 @@ void main(){
 
 // Pure planning helper: no camera-origin guess and no omission of distant jets.
 export function particleSurfaceGrid(low,high,maxRadius,state={}){
- const radiusScale=Math.max(.01,Number(state.pSkinScale??1));
+ // Cover the luminous footprint of broad, soft sprites as well as their core.
+ const footprint=Math.min(1,Math.max(0,((state.pSize??1)-8)/72));
+ const radiusScale=Math.max(.01,Number(state.pSkinScale??1))*(1+footprint*.4);
  const thickness=Math.max(0,Number(state.pSkinThickness)||0)*Math.abs(Number(state.scale)||1);
  const extent=high.map((v,i)=>Math.max(1.e-7,v-low[i])),span=Math.max(1.e-5,...extent);
  const count=Math.max(1,Math.round(state.pCount||1)),fill=Math.max(0,Math.min(1,state.pFill??1));
@@ -250,7 +252,7 @@ export function particleSurfaceGrid(low,high,maxRadius,state={}){
  // Reconstruction bandwidth follows the actual sample spacing. A compact
  // polynomial kernel needs twice its bandwidth as support radius. Limit only
  // this automatic cohesion, never the authored size/thickness or grain count.
- const cohesion=Math.min(10*initialVoxel,2*.8*spacing*radiusScale);
+ const cohesion=Math.min(10*initialVoxel,(1.6-.82*footprint)*spacing*radiusScale);
  const physical=Math.max(Math.max(0,maxRadius)*radiusScale,cohesion)+thickness;
  // Leave room for both compact filters without clipping their supports.
  const voxel=Math.max((span+2*physical)/(RESOLUTION-29),1.e-6);
@@ -421,7 +423,10 @@ export class ParticleSurface{
    o.tex(march,'uSurfaceDensity',surface.texture,3);
    o.u(march,'uSurfaceMin',...grid.minimum);o.u(march,'uSurfaceMax',...grid.maximum);
    o.u(march,'uSurfaceVoxel',grid.voxel);o.u(march,'uSurfaceAmount',amount);
-   o.u(march,'uSurfaceIso',.22+fill*.27);
+   // Sparse large grains need the outer level set of each kernel.
+   // The high fill threshold belongs to dense clouds with overlapping deposits.
+   const sparse=Math.min(1,Math.max(0,(grid.spacing/grid.voxel-2)/4));
+   o.u(march,'uSurfaceIso',Math.min(.85,(.22+fill*.27)*(1-.86*sparse)+.45*Math.max(0,Math.min(1,(count-180000)/550000))));
    o.u(march,'uSurfaceViewport',...previous.viewport);
    o.u(march,'uSurfacePass',o.shadowPass?(o.shadowPass.mode||1):0);o.u(march,'uSurfaceShadowHeight',s.pShadowHeight??-1.6);const light=o.shadowPass?.light;o.u(march,'uSurfaceShadowLight',light?.x||0,light?.y||0,light?.z||0);
    o.tex(march,'uGrainImage',this.grainImage?.texture||this.density.texture,0);

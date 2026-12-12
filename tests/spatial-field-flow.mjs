@@ -43,7 +43,10 @@ try{
     async function frame(state,time){
      if(!await renderer.prepareAsync(state,time,options)||!renderer.draw(state,time,size,size,options)||
       !await renderer.waitForGpu(options)||gl.getError()!==gl.NO_ERROR)throw Error('Frame incompleto '+scene.name);
-     const pixels=new Uint8Array(size*size*4);gl.readPixels(0,0,size,size,gl.RGBA,gl.UNSIGNED_BYTE,pixels);return pixels;
+     // Live decks use RGBA16F when available. Read the actual format before comparing bytes.
+     const pixels=renderer.pixels();
+     if(gl.getError()!==gl.NO_ERROR)throw Error('Lettura del programma '+scene.name);
+     return pixels;
     }
     const base=scene.phase,quarter=base+turn/4,active=await frame(s,base),neutral=await frame(off,base);
     const second=await frame(s,quarter),neutral2=await frame(off,quarter);

@@ -1,9 +1,9 @@
-import {rng} from './particle-model.js?v=0775e5fed81b';
-import {livingOcclusionGLSL} from './living-composition.js?v=0775e5fed81b';
-import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=0775e5fed81b';
-import {botanicalAges} from './botanical-model.js?v=0775e5fed81b';
-import {linearRgb} from './material-color.js?v=0775e5fed81b';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=0775e5fed81b';
+import {rng} from './particle-model.js?v=f0a2c07ac687';
+import {livingOcclusionGLSL} from './living-composition.js?v=f0a2c07ac687';
+import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=f0a2c07ac687';
+import {botanicalAges} from './botanical-model.js?v=f0a2c07ac687';
+import {linearRgb} from './material-color.js?v=f0a2c07ac687';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=f0a2c07ac687';
 
 const TAU=Math.PI*2;
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -759,7 +759,7 @@ void main(){
   vUV=vec2(2.*uv.x-1.,uv.y)*(vKind>1.5?1.:uPetalShape.w);
   vAlpha=strength*min(1.,visible*115.)*area;
  }
- vSectionPoint=uGeometryEnabled.y>0.||uGeometrySkin.x>0.||uSpatialAmounts.w!=0.?plantLocal(vPosition+vec3(sectionOffset,0.)):vec3(0.);
+ vSectionPoint=plantLocal(vPosition+vec3(sectionOffset,0.));
  vDye=prismaKnotBands(vPosition,prismaColorLayers(vPosition,dye));gl_Position=clip;
 }`;
 const fragment=common=>`#version 300 es
@@ -780,7 +780,7 @@ in vec2 vUV;in float vKind,vAlpha,vOpen,vFilter,vDepthWeight;
 // This stable per-flower seed must not pick up fragment interpolation error.
 flat in float vTilt;
 uniform bool uGatherBloom;
-uniform float uBotCore,uContourSoftness;
+uniform float uBotCore,uContourSoftness;uniform vec3 uBotSeeds;
 uniform vec3 uBotOrganShape,uBotBend;
 layout(location=0) out vec4 color;
 layout(location=1) out float flowerExtinction;
@@ -866,6 +866,12 @@ void main(){
   dye=spatialFieldColor(dye,spatialFieldValue(local));
  }
  vec3 lit=shadeParticle(dye,vPosition,normalize(n))*mix(vec3(1),vPetalLight,clamp(uFinish.y,0.,1.));
+ if(uBotSeeds.x>0.){
+  vec3 q=vSectionPoint*uBotSeeds.y;
+  vec3 cell=fract(q)-.5;
+  float d=length(cell);
+  coverage*=mix(1.,1.-smoothstep(uBotSeeds.z-.12,uBotSeeds.z+.12,d),uBotSeeds.x);
+ }
  coverage=clamp(coverage,0.,1.);
  flowerExtinction=0.;color=vec4(lit*coverage,coverage);
  if(uGatherBloom){
@@ -1109,6 +1115,7 @@ export class BotanicalPass{
   const layer=!o.shadowPass&&o.surfaceWeb?.layer,gather=!!(this.resolve&&layer&&this.beginGather(layer));
   const development=bindBotanicalPose(o,p,s,phase,texture);
   o.u(p,'uBotCore',core);
+  o.u(p,'uBotSeeds',s.sceneGrains??1,Math.max(14,Math.sqrt(s.pCount||2400)*1.6)/Math.max(.05,s.scale||1),Math.min(.88,.49*Math.pow((s.pSize||1.1)/1.1,.3)));
   o.u(p,'uContourSoftness',s.edge??0);
   gl.uniform1i(o.loc(p,'uGatherBloom'),gather?1:0);
   gl.activeTexture(gl.TEXTURE13);gl.bindTexture(gl.TEXTURE_3D,this.density);gl.uniform1i(o.loc(p,'uFlowerVolume'),13);

@@ -1,24 +1,25 @@
+import {tdSources,cleanMemory} from './performance-state.js?v=f0a2c07ac687';
 // Project-only data: never retain devices, canvases or a nested performance.
-import {META,GROUPS} from './model.js?v=0775e5fed81b';
-import {cloudBody,grainMix} from './body-layers.js?v=0775e5fed81b';
-import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=0775e5fed81b';
-import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=0775e5fed81b';
-import {migrateFiberMaterial} from './fiber-material.js?v=0775e5fed81b';
-import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=0775e5fed81b';
-import {pathMeta} from './path-meta.js?v=0775e5fed81b';
-import {IMAGE_OPERATORS} from './image-graph.js?v=0775e5fed81b';
-import {FORCE_META} from './particle-forces.js?v=0775e5fed81b';
-import {PATH_META} from './particle-paths.js?v=0775e5fed81b';
-import {normalizeFlow} from './flow-model.js?v=0775e5fed81b';
-import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=0775e5fed81b';
-import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=0775e5fed81b';
-export {normalizeBinding,bindingName} from './playground-mapping.js?v=0775e5fed81b';
+import {META,GROUPS} from './model.js?v=f0a2c07ac687';
+import {cloudBody,grainMix} from './body-layers.js?v=f0a2c07ac687';
+import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=f0a2c07ac687';
+import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=f0a2c07ac687';
+import {migrateFiberMaterial} from './fiber-material.js?v=f0a2c07ac687';
+import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=f0a2c07ac687';
+import {pathMeta} from './path-meta.js?v=f0a2c07ac687';
+import {IMAGE_OPERATORS} from './image-graph.js?v=f0a2c07ac687';
+import {FORCE_META} from './particle-forces.js?v=f0a2c07ac687';
+import {PATH_META} from './particle-paths.js?v=f0a2c07ac687';
+import {normalizeFlow} from './flow-model.js?v=f0a2c07ac687';
+import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=f0a2c07ac687';
+import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=f0a2c07ac687';
+export {normalizeBinding,bindingName} from './playground-mapping.js?v=f0a2c07ac687';
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const number=(x,f,a,b)=>Number.isFinite(x)?clamp(x,a,b):f;
 const label=(x,f='',n=80)=>typeof x==='string'?x.replace(/[\x00-\x1f<>]/g,'').slice(0,n):f;
 const forbidden=new Set(['__proto__','prototype','constructor','playground']);
 const legacyLight=/^light(?:2)?(?:Angle|Height|Power|Size|Color)?$/;
-export const MOD_SOURCES=[['sine','LFO 1'],['triangle','LFO 2'],['beat','Battito'],['low','Bassi'],['high','Alti'],['x','Pad X'],['y','Pad Y']];
+export const MOD_SOURCES=[['sine','LFO 1'],['triangle','LFO 2'],['beat','Battito'],['low','Bassi'],['high','Alti'],['x','Pad X'],['y','Pad Y'],...tdSources];
 export const modTarget=key=>typeof key==='string'&&/^(?:macro:[0-7]|mix|master|bDesaturation|bSignal|variant\.[AB]|fx\.(?:A|B|output)\.(?:mosaic|rgb|glitch|glyph|edge|warp|glass|feedback|scan|palette))$/.test(key);
 export const TRANSITIONS=['fade','wipe','luma','add','iris','swirl','zoom'];
 export const LIVE_FILTERS=[
@@ -58,9 +59,14 @@ export function normalizePlayground(raw){
   const thumbnail=typeof source.thumbnail==='string'&&source.thumbnail.length<35900&&/^data:image\/(?:webp|png);base64,[a-zA-Z0-9+/=]+$/.test(source.thumbnail)?source.thumbnail:'';
   return {...deck(source),thumbnail};
  })]));
+ c.alphaOutput=!!raw.alphaOutput;c.externalClock=!!raw.externalClock;
+ c.variationAmount=number(raw.variationAmount,.27,.1,1);
+ c.memories=Array.from({length:8},(_,i)=>cleanMemory(raw.memories?.[i],c));
+ c.memoryBeats=number(raw.memoryBeats,2,0,32);
+ c.memoryLocks=Array.from({length:9},(_,i)=>!!raw.memoryLocks?.[i]);
  c.modulations=(Array.isArray(raw.modulations)?raw.modulations:[]).slice(0,252)
   .filter(m=>MOD_SOURCES.some(([source])=>m?.source===source)&&modTarget(m.target))
-  .map(m=>({source:m.source,target:m.target,depth:number(m.depth,.35,0,1),rate:number(m.rate,.25,.03,4)}));
+  .map(m=>({source:m.source,target:m.target,depth:number(m.depth,.35,-1,1),...(m.source.startsWith('td')?{low:number(m.low,0,0,1),high:number(m.high,1,0,1),smooth:!!m.smooth,hold:!!m.hold}:{}),rate:number(m.rate,.25,.03,4)}));
  c.lfos=normalizeLfos(raw.lfos,c.modulations);
  c.sequence=normalizeSequence(raw.sequence,modTarget);
  c.director={brief:typeof raw.director?.brief==='string'?raw.director.brief.slice(0,4000):'',memory:typeof raw.director?.memory==='string'?raw.director.memory.slice(0,3000):'',history:Array.isArray(raw.director?.history)?raw.director.history.slice(-8).map(h=>({at:label(h.at,'',40),observation:label(h.observation,'',1000),intent:label(h.intent,'',1000),name:label(h.name),source:label(h.source,'',20)})):[]};

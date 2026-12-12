@@ -1,17 +1,17 @@
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=0775e5fed81b';
-import {prismaPaletteGLSL} from './particle-shading.js?v=0775e5fed81b';
-import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=0775e5fed81b';
-import {hasMotionPoints} from './motion-keyframes.js?v=0775e5fed81b';
-import {grainDensityFieldGLSL} from './particle-surface.js?v=0775e5fed81b';
-import {cloudBody} from './body-layers.js?v=0775e5fed81b';
-import {LIGHT_RANGE_GLSL} from './surface-light.js?v=0775e5fed81b';
-import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=0775e5fed81b';
-import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=0775e5fed81b';
-import {volumeRollGLSL} from './volume-roll.js?v=0775e5fed81b';
-import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=0775e5fed81b';
-import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=0775e5fed81b';
-import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=0775e5fed81b';
-import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=0775e5fed81b';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=f0a2c07ac687';
+import {prismaPaletteGLSL} from './particle-shading.js?v=f0a2c07ac687';
+import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=f0a2c07ac687';
+import {hasMotionPoints} from './motion-keyframes.js?v=f0a2c07ac687';
+import {grainDensityFieldGLSL} from './particle-surface.js?v=f0a2c07ac687';
+import {cloudBody} from './body-layers.js?v=f0a2c07ac687';
+import {LIGHT_RANGE_GLSL} from './surface-light.js?v=f0a2c07ac687';
+import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=f0a2c07ac687';
+import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=f0a2c07ac687';
+import {volumeRollGLSL} from './volume-roll.js?v=f0a2c07ac687';
+import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=f0a2c07ac687';
+import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=f0a2c07ac687';
+import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=f0a2c07ac687';
+import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=f0a2c07ac687';
 
 const header=`#version 300 es
 precision highp float;
@@ -338,7 +338,7 @@ ${pleatCoordinatesGLSL}
 ${volumeRollGLSL}
 uniform vec4 uLights[8];uniform vec3 uLightColors[8];uniform float uLightSizes[8];
 ${LIGHT_RANGE_GLSL}
-uniform float uOrthographic,uSurface,uPerspectiveCloud,uFogWeb,uFogSourceDensity;
+uniform float uOrthographic,uSurface,uPerspectiveCloud,uFogWeb,uFogSourceDensity,uDensityContinuity;
 uniform float uVolumeDolly;
 ${volumeCameraGLSL}
 uniform vec4 uFogFlare;uniform vec2 uFogWave,uFogCoreLight;
@@ -378,6 +378,9 @@ vec4 tileField(vec3 p){
  vec2 b=vec2(mod(next,uFogAtlas.y),floor(next/uFogAtlas.y));
  vec4 bank=mix(texture(uDensity,(a*(uFogAtlas.x+2.)+offset)/uFogAtlas.zw),
   texture(uDensity,(b*(uFogAtlas.x+2.)+offset)/uFogAtlas.zw),fract(q.z));
+ // Merge density across the weak outskirts of the same volume at the
+ // surface end. Preserve zero and keep strand distance channels untouched.
+ bank.r=mix(bank.r,bank.r*(1.9-.9*bank.r),uDensityContinuity);
  // Camera, shadow and normal probes see the same extinction. Green and blue
  // store signed distances to strand centres and must keep their zero crossings.
  if(uSpatialAmounts.z!=0.)bank.ra*=spatialFieldScale(mediumFieldMask(fieldPoint),uSpatialAmounts.z);
@@ -655,43 +658,78 @@ export function mediumSource(s){
  return (s.volumeSourceVersion===1||s.pVolumePorosity||s.pVolumeGrain||s.pVolumeSmoke||s.pVolumePleat||s.pVolumeRoll||(s.pVolumeScale??1)!==1||(s.pVolumeDensity??1)!==1)?'grains':'legacy';
 }
 
+// One inverse transport per cell instead of one per ray, normal and shadow tap.
+// The exact integrator remains in the full-quality and export programs.
+const warpAtlasWrite=header+FLOW_WARP_GLSL+`
+uniform vec4 uFieldCube;
+void main(){
+ vec2 tile=floor(gl_FragCoord.xy/64.);
+ vec3 cell=vec3(mod(gl_FragCoord.xy,64.)-.5,tile.x+tile.y*8.);
+ vec3 w=uFieldCube.xyz+(cell/63.-.5)*uFieldCube.w;
+ color=vec4(flowWarpInverse(w)-w,1.);
+}`;
+const warpAtlasRead=`
+uniform sampler2D uInverseAtlas;
+uniform vec4 uFieldCube;
+bool spatialWarpActive(){return true;}
+vec3 warpSlice(vec2 xy,float z){
+ vec2 at=vec2(mod(z,8.),floor(z/8.))*64.+xy+.5;
+ return texture(uInverseAtlas,at/512.).xyz;
+}
+vec3 flowWarpInverse(vec3 w){
+ vec3 q=clamp(((w-uFieldCube.xyz)/uFieldCube.w+.5)*63.,vec3(0.),vec3(63.));
+ float z=floor(q.z);
+ return w+mix(warpSlice(q.xy,z),warpSlice(q.xy,min(z+1.,63.)),fract(q.z));
+}`;
 export class ParticleMedium{
  constructor(owner){this.owner=owner;this.variants=new Map();}
- prepare(s){
+ prepare(s,options={}){
   // Shadow rays and gradient probes repeatedly evaluate the inverse warp.
   // Leave the entire chain out of an untouched scene's driver compilation.
   // An authored or routed warp can take over without losing the density atlas.
   this.spatialRequested=spatialDeformationVariant(s);
-  this.warpRequested||=!!(s.flowWarpAmount||s.motions?.flowWarpAmount?.enabled||deformationActive(s)||this.spatialRequested);
+  this.warpRequested=!!(s.flowWarpAmount||s.motions?.flowWarpAmount?.enabled||deformationActive(s)||this.spatialRequested);
+  const cachedWarp=!!(this.spatialRequested&&this.owner.float&&options.preview&&options.quality==='fast');
   const warpBake=this.warpRequested&&mediumSource(s)==='grains';
   const mayUse=key=>!!(s[key]||s.motions?.[key]?.enabled);
   const pleats=mayUse('pVolumePleat'),roll=mayUse('pVolumeRoll'),web=mayUse('pVolumeFilaments');
   const dense=s.pVolumePorosity>=.55&&!s.motions?.pVolumePorosity?.enabled;
   const variant=(name,source,warped)=>{
    const spatial=warped?this.spatialRequested:0;
-   const key=[name,!!warped,spatial,pleats,roll,web,name==='bake'&&dense].join('/');
+   const stackOnly=warped&&!spatial&&!s.flowWarpAmount&&!s.motions?.flowWarpAmount?.enabled;
+   const rows=stackOnly?deformationRows(s):[];
+   const key=[name,!!warped,spatial,stackOnly,cachedWarp,rows.map(r=>r[0]).join(''),pleats,roll,web,name==='bake'&&dense].join('/');
    if(!this.variants.has(key)){
-    if(!warped)source=source.replace(FLOW_WARP_GLSL,unwarpedDomain);
+    if(name==='march'&&cachedWarp)source=source.replace(FLOW_WARP_GLSL,warpAtlasRead);
+    else if(!warped)source=source.replace(FLOW_WARP_GLSL,unwarpedDomain);
+    else if(stackOnly){
+     // Axis and type are discrete, while gain, width and centre stay live.
+     // Avoid expanding all possible inverses inside every shadow sample.
+     const calls=rows.map(([code],i)=>'p=deformStage(p,vec4('+code+'.0,uDeformRows['+i+'].yzw),true);').reverse().join('\n');
+     source=source.replace(FLOW_WARP_GLSL,FLOW_WARP_GLSL.split('vec3 deformStack(')[0]+
+      'uniform vec3 uFlowWarpCenter;bool spatialWarpActive(){return uDeformCount>0;}vec3 flowWarpInverse(vec3 w){vec3 p=w-uFlowWarpCenter;'+calls+'return p+uFlowWarpCenter;}');
+    }
     if(!roll)source=source.replace('uniform float uFogPleat,uVolumeRoll;','uniform float uFogPleat;const float uVolumeRoll=0.;')
      .replace('uniform float uVolumeRoll;','const float uVolumeRoll=0.;');
     if(!web)source=source.replace('uFogPattern.y,frequency=', '0.,frequency=')
-     .replace('uniform float uOrthographic,uSurface,uPerspectiveCloud,uFogWeb,uFogSourceDensity;',
-      'uniform float uOrthographic,uSurface,uPerspectiveCloud,uFogSourceDensity;const float uFogWeb=0.;');
+     .replace('uniform float uOrthographic,uSurface,uPerspectiveCloud,uFogWeb,uFogSourceDensity,uDensityContinuity;',
+      'uniform float uOrthographic,uSurface,uPerspectiveCloud,uFogSourceDensity,uDensityContinuity;const float uFogWeb=0.;');
     const defines='\n'+spatialDeformationDefines(spatial)+
      (pleats?'\n#define PRISMA_MEDIUM_PLEATS':'')+(dense?'\n#define PRISMA_MEDIUM_DENSE':'');
     this.variants.set(key,this.owner.program(vertex,source.replace('#version 300 es','#version 300 es'+defines)));
     if(this.variants.size>12){
-     const [old,program]=[...this.variants].find(([id,p])=>id!==key&&p!==this.bake&&p!==this.march);
+     const [old,program]=[...this.variants].find(([id,p])=>id!==key&&p!==this.bake&&p!==this.march&&p!==this.inverse);
      this.variants.delete(old);this.owner.pendingPrograms.delete(program);this.owner.gl.deleteProgram(program.program);
     }
    }
    return this.variants.get(key);
   };
   this.bake=variant('bake',bake,warpBake);
+  this.inverse=cachedWarp?variant('inverse',warpAtlasWrite,true):null;
   this.march=variant('march',march,this.warpRequested);
   return this.programs;
  }
- get programs(){return [this.bake,this.march];}
+ get programs(){return [this.bake,this.march,this.inverse].filter(Boolean);}
  prepareTargets(s,w,h,options){
   const fast=options.preview&&options.quality==='fast';
   const interactiveScale=fast?Math.max(.7,Math.cbrt(Math.min(1,options.geometryBudget??1))):1;
@@ -708,7 +746,7 @@ export class ParticleMedium{
   return {atlas,interactiveScale,width,height};
  }
  draw(s,phase,w,h,options,layer,grainField,scenePhase=phase){
-  this.prepare(s);
+  this.prepare(s,options);
   const o=this.owner,g=o.gl,field=grainField?null:layer?.field,fast=options.preview&&options.quality==='fast';
   const {atlas,interactiveScale,width,height}=this.prepareTargets(s,w,h,options),resolution=atlas[0];
   const web=s.pVolumeFilaments||0,granularity=s.pVolumeGrain||0,pleat=s.pVolumePleat||0,roll=s.pVolumeRoll||0;
@@ -754,7 +792,16 @@ export class ParticleMedium{
    o.u(p,'uFogLight',Math.max(1,Math.round(s.pPulse||1)),s.pSignal||0,s.pSpeedSpread||0,s.pRhythm||0);
    g.drawArrays(g.TRIANGLES,0,3);this.key=key;this.sourceTexture=sourceTexture;
   }
+  let cube;
+  if(this.inverse){
+   const radius=Math.max(...high.map((x,i)=>Math.max(Math.abs(x),Math.abs(low[i]))));
+   cube=[s.positionX||0,s.positionY||0,0,2.1*(flowWarpBound(s)+radius*(grainField?1:Math.max(s.stretchX,s.stretchY,s.stretchZ*s.volume,1)*s.scale))];
+   this.updateTarget('inverseAtlas',512,512);
+   const v=this.inverse;o.bind(this.inverseAtlas);g.useProgram(v.program);common(v);
+   o.u(v,'uFieldCube',...cube);g.drawArrays(g.TRIANGLES,0,3);
+  }
   const p=this.march;o.bind(this.image);g.useProgram(p.program);common(p);
+  if(this.inverse){o.tex(p,'uInverseAtlas',this.inverseAtlas.texture,7);o.u(p,'uFieldCube',...cube);}
   setSpatialFieldUniforms(g,p.program,s);
   if(s.fieldDensity||s.fieldTint){
    o.u(p,'uMediumFieldFrame',Math.max(.0001,s.scale),s.positionX,s.positionY,layer?.attachment?.kind?0:1);
@@ -770,6 +817,7 @@ export class ParticleMedium{
   o.tex(p,'uDensity',this.density.texture,0);o.tex(p,'uSurfaceDepth',layer?.depth||o.seedTexture,1);
   o.u(p,'uSurface',+!!layer?.depth);o.u(p,'uOrthographic',+(!!field||!!layer?.attachment||!!layer?.ortho));o.u(p,'uPerspectiveCloud',+!field);
   o.u(p,'uFogWeb',web);
+  o.u(p,'uDensityContinuity',!s.pCount&&s.sceneGrains!=null?1-s.sceneGrains:0);
   o.u(p,'uVolumeDolly',activeVolumeTravel(s));
   o.u(p,'uFogSourceDensity',s.pVolumeDensity??1);
   const rhythm=angle*Math.max(1,Math.round(s.pPulse||1))-1.7+Math.sin(angle-.5)*(s.pSpeedSpread||0)*2.3;
@@ -808,7 +856,7 @@ export class ParticleMedium{
   const t=this[name];if(!t)return;
   const g=this.owner.gl;g.deleteTexture(t.texture);g.deleteFramebuffer(t.fbo);this[name]=null;
  }
- release(){this.dropTarget('image');this.dropTarget('density');this.key='';this.sourceTexture=null;}
+ release(){this.dropTarget('inverseAtlas');this.dropTarget('image');this.dropTarget('density');this.key='';this.sourceTexture=null;}
  dispose(){
   this.release();
   for(const p of this.variants.values()){this.owner.pendingPrograms.delete(p);this.owner.gl.deleteProgram(p.program);}

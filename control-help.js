@@ -1,17 +1,17 @@
-import {DEFORM_HELP} from './deformation-stack.js?v=0775e5fed81b';
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=0775e5fed81b';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=0775e5fed81b';
-import {AUDIO_HELP} from './audio-model.js?v=0775e5fed81b';
-import {EXTRA_HELP} from './control-help-extra.js?v=0775e5fed81b';
-import {FRACTAL_HELP} from './fractal-form.js?v=0775e5fed81b';
-import {CELLULAR_HELP} from './cellular-form.js?v=0775e5fed81b';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=0775e5fed81b';
-import {livingWeights} from './living-composition.js?v=0775e5fed81b';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=0775e5fed81b';
-import {trailLightCompensation} from './particle-model.js?v=0775e5fed81b';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=0775e5fed81b';
-import {META} from './model.js?v=0775e5fed81b';
-import {selectionSupport} from './control-help-context.js?v=0775e5fed81b';
+import {DEFORM_HELP} from './deformation-stack.js?v=f0a2c07ac687';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=f0a2c07ac687';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=f0a2c07ac687';
+import {AUDIO_HELP} from './audio-model.js?v=f0a2c07ac687';
+import {EXTRA_HELP} from './control-help-extra.js?v=f0a2c07ac687';
+import {FRACTAL_HELP} from './fractal-form.js?v=f0a2c07ac687';
+import {CELLULAR_HELP} from './cellular-form.js?v=f0a2c07ac687';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=f0a2c07ac687';
+import {livingWeights} from './living-composition.js?v=f0a2c07ac687';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=f0a2c07ac687';
+import {trailLightCompensation} from './particle-model.js?v=f0a2c07ac687';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=f0a2c07ac687';
+import {META} from './model.js?v=f0a2c07ac687';
+import {selectionSupport} from './control-help-context.js?v=f0a2c07ac687';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  ...DEFORM_HELP,
@@ -218,7 +218,7 @@ const HELP={
  metal:'Aumentando il metallo, la luce diffusa lascia spazio ai riflessi. I riflessi prendono il colore della superficie.',roughness:'Allarga il riflesso sulla superficie. A zero la luce disegna un bordo nitido, al 100% si distribuisce in una macchia più morbida.',gloss:'Regola l’intensità dei riflessi delle luci e dell’ambiente.',iridescence:'Aggiunge variazioni cromatiche ai riflessi secondo l’angolo di luce e vista. La palette resta il colore di base.',
  emission:'Luce prodotta dalla materia stessa. Se alta, rende meno visibili le ombre delle luci.',transparency:'Lascia passare la luce attraverso la materia. Per attenuare anche i singoli granelli, regola Opacità dei granelli.',
  refraction:'Indice ottico: cambia quanto la materia trasparente devia la luce.',thickness:'Aumenta il percorso ottico dentro la materia.',fullness:'Regola quanto materiale resta intorno alla cavità, da parete sottile a pieno.',hollow:'Svuota l’interno di superficie, granelli e scie. I granelli trasparenti mantengono un bordo più denso.',wallThickness:'Regola quanto materiale resta attorno alla cavità.',thinShellMode:'Usa il passaggio diretto della luce attraverso la superficie, con poca distorsione dello sfondo.',
- filmDuo:'Orienta i riflessi verso blu cobalto, ciano e oro. A zero usa i colori spettrali originali; non cambia la palette della materia.',filmIslands:'Distribuisce lo spessore ottico fra venature collegate e isole. È continuo e si combina con Densità, Distorsione e Dettaglio; non modifica la forma. A zero conserva esattamente le venature precedenti. Serve Venature di interferenza sopra zero.',filmPattern:'Mescola il disegno organico nello spessore della pellicola: a zero conserva la distribuzione precedente.',filmPatternScale:'Densità delle venature sulla forma 3D: basso per macchie ampie, alto per bande fitte.',filmPatternWarp:'Piega e intreccia le bande di colore senza deformare la geometria.',filmPatternDetail:'Aggiunge increspature più piccole alle venature grandi.',filmChroma:'Separa e intensifica i colori riflessi dalla pellicola. È un accento artistico, non una nuova palette.',thinFilm:'Intensità della pellicola che produce riflessi iridescenti.',filmThickness:'Spessore ottico in nanometri: cambia i colori di interferenza della pellicola.',iridShift:'Sposta le tinte del riflesso iridescente senza cambiare la palette.',iridScale:'Cambia la variazione cromatica dell’iridescenza sulla superficie.',
+ filmDuo:'Orienta i riflessi verso blu cobalto, ciano e oro. A zero usa lo spettro originale. La palette della materia resta invariata.',filmIslands:'Distribuisce lo spessore ottico fra venature collegate e isole. È continuo e si combina con Densità, Distorsione e Dettaglio; non modifica la forma. A zero conserva esattamente le venature precedenti. Serve Venature di interferenza sopra zero.',filmPattern:'Mescola il disegno organico nello spessore della pellicola: a zero conserva la distribuzione precedente.',filmPatternScale:'Densità delle venature sulla forma 3D: basso per macchie ampie, alto per bande fitte.',filmPatternWarp:'Piega e intreccia le bande di colore senza deformare la geometria.',filmPatternDetail:'Aggiunge increspature più piccole alle venature grandi.',filmChroma:'Separa e intensifica i colori riflessi dalla pellicola. È un accento artistico, non una nuova palette.',thinFilm:'Intensità della pellicola che produce riflessi iridescenti.',filmThickness:'Spessore ottico in nanometri: cambia i colori di interferenza della pellicola.',iridShift:'Sposta le tinte del riflesso iridescente senza cambiare la palette.',iridScale:'Cambia la variazione cromatica dell’iridescenza sulla superficie.',
  coat:'Aggiunge uno strato di vernice trasparente sopra la materia.',coatRoughness:'Sfoca i riflessi dello strato di vernice.',fresnel:'Aumenta i riflessi visti di taglio, lungo i bordi.',dispersion:'Separa i colori della luce che attraversa la materia. Nelle pieghe trasparenti una luce laterale o da dietro rende visibili le frange lungo il bordo.',absorption:'Attenua la luce che attraversa la materia. Nei lembi ripiegati aumenta la profondità delle ombre colorate sotto il riflesso bianco.',tintStrength:'Intensità del colore interno nelle parti trasparenti.',internalColor:'Tinta della luce che attraversa la materia.',
  translucency:'Lascia filtrare la luce dal lato opposto della superficie.',scattering:'Diffonde la luce dentro la materia. Su un guscio di granelli in ricircolo distribuisce anche la luce rifratta vicino alla piega.',scatterDirection:'Orienta la diffusione interna in avanti o all’indietro.',subsurface:'Aumenta la luce diffusa sotto la superficie.',sssRadius:'Distanza percorsa dalla luce sotto la superficie.',sssColor:'Colore della diffusione sotto la superficie.',anisotropy:'Allunga i riflessi. Nei risvolti di granelli con Morbidezza oltre 1 orienta la luce diffusa lungo le fibre.',anisotropyAngle:'Ruota la direzione dei riflessi allungati.',surfaceTexture:'Regola la grana fine della superficie.',
  textureDepth:'Intensità del rilievo. A 0 la superficie è liscia.',textureScale:'Aumentando, la texture diventa più fitta e fine.',textureOrganic:'Rende meno regolare la distribuzione della texture.',textureAngle:'Ruota la direzione della texture.',textureWrinkles:'Quantità di grinze sottili.',textureFolds:'Quantità di pieghe ampie.',textureWear:'Quantità di abrasioni irregolari.',textureRipples:'Quantità di increspature ripetute.',
@@ -377,7 +377,26 @@ function shapeSupport(s,key){
 
 // Conditions are explanatory: controls remain editable so a disabled effect can
 // be prepared without altering the user's composition or enabling it silently.
+function missingTrailSetup(s,key){
+ if(!/^pTrail[A-Z]/.test(key))return;
+ const patch={};
+ if(!hasGrainLayer(s))patch.sceneGrains=.65;
+ if(!cloudBody(s)&&!parameterHasSignal(s,'grainDispersal'))patch.grainDispersal=.35;
+ if(key!=='pTrailCount'&&!s.pTrailCount)patch.pTrailCount=1600;
+ if(key!=='pTrailLength'&&!s.pTrailLength)patch.pTrailLength=.15;
+ if(key!=='pTrailOpacity'&&!s.pTrailOpacity)patch.pTrailOpacity=.58;
+ if(Object.keys(patch).length)return patch;
+}
 export function controlCondition(s,key,selection){
+ const trails=missingTrailSetup(s,key);
+ if(trails){
+  const names={sceneGrains:'granelli',grainDispersal:'ampiezza del movimento',pTrailCount:'quantità',pTrailLength:'lunghezza',pTrailOpacity:'opacità'};
+  return 'Per le scie aumenta '+Object.keys(trails).map(k=>names[k]).join(', ')+'.';
+ }
+ if(['fieldX','fieldY','fieldZ','fieldRadius','fieldSoftness','fieldAngle','fieldTilt','fieldSeed'].includes(key)&&
+  !['fieldShift','fieldTwist','fieldTint','fieldDensity','fieldFiberLength','fieldGrainSize'].some(k=>parameterHasSignal(s,k)))return 'Scegli cosa modifica il campo. Prova lo spostamento locale.';
+ if(['filmDuo','filmChroma'].includes(key)&&!parameterHasSignal(s,'thinFilm')&&!parameterHasSignal(s,'pFilm'))return 'Attiva la pellicola o aumenta l’iridescenza.';
+
  const context=selectionSupport(s,key,selection);
  if(context)return context.message;
  const support=structureSupport(s,key)||shapeSupport(s,key);
@@ -395,6 +414,8 @@ export function controlCondition(s,key,selection){
  if(key==='dynObstacleAspect'&&s.dynObstacle===1)return 'L’altezza relativa agisce con scatola e capsula.';
  if(['dynBounce','dynFriction','dynMargin'].includes(key)&&!positive('dynFloor')&&!positive('dynObstacle'))return 'Attiva un piano o un ostacolo per vedere il contatto.';
  if(key==='dynFields'&&![...s.forcePoints||[],...s.forcePaths||[]].some(f=>f.enabled&&Math.abs(f.strength||0)>1e-6))return 'Posiziona un campo attivo in Interazione → Campi.';
+ if(key==='thickness'&&!particles&&!['transparency','translucency','scattering','subsurface','iridescence'].some(positive))return 'Aumenta la trasparenza per vedere lo spessore ottico.';
+ if(key==='botLeafGrowth'&&!positive('botLeaves'))return 'Aumenta la quantità di foglie.';
  if(key==='wallThickness'&&!positive('hollow'))return 'Apri una cavità nella materia.';
  if(key==='coatRoughness'&&!positive('coat'))return 'Aumenta la vernice.';
  if(key==='anisotropyAngle'&&!positive('anisotropy'))return 'Aumenta i riflessi allungati.';
@@ -413,6 +434,25 @@ export function controlCondition(s,key,selection){
  if(['filmIslands','filmThickness','iridShift','iridScale','filmPattern','pFilmScale','pFilmVariation'].includes(key)&&!positive('thinFilm')&&!positive('pFilm')&&!positive('iridescence'))return 'Attiva la pellicola o aumenta l’iridescenza.';
  if(key==='pLighting'&&!particles&&!positive('structWeaveNodes')&&!positive('veilAmount')&&!positive('structWeaveMembrane')&&!positive('structWeaveCradle'))return 'Porta Superficie ↔ granelli sopra zero in Forma.';
  const cloudSurface=cloudBody(s)&&!s.pLiving&&surface;
+ const movingGrains=['pCycles','pMotionSoftness','pFollow','pCohesion','pPulse','pSignal','pPropagation','pMotionSeed','pRhythm','pPause','pSpeedSpread','pAttract','pRepel','pMagnet','pPoles','pRadius','pField'].includes(key);
+ if(!particles&&!cloudSurface&&(movingGrains||['pCloudCore','pSizeVar','pSizeSpread','pLargeCount','pSoftness','pGrainSpacing','pGroupSpacing','pCellAmount','grainDispersal'].includes(key))&&!s.pVolumeContinuity)return 'Porta Superficie ↔ granelli sopra zero in Forma.';
+ if(movingGrains&&!positive('grainDispersal')&&!s.pVolumeContinuity&&!s.pLiving)return 'Aumenta Ampiezza del movimento in Movimento.';
+ if(key==='edge'&&!surface)return 'Il bordo sfumato segue la superficie. Riduci la quota di granelli.';
+ if(key==='structDelay'&&!['structFlap','structBreath','structGrowth','structCurl'].some(positive))return 'Attiva un movimento delle lamine per vedere il ritardo.';
+ if(['structSpiral','structFlowPhase'].includes(key)&&!['structRadial','structSlices','structFold','structLayers','structFibres','structWeft','structGrowth','structScallop','structRuffle'].some(positive))return 'Aggiungi divisioni o pieghe per vedere il percorso sulla superficie.';
+ if(key==='structShell'&&!['hole','cut','transparency','structSlices','structRadial','structFibres','structWeft'].some(positive))return 'Apri una sezione per vedere l’interno del guscio.';
+ if(['rotateX','rotateY','rotateZ','twist','fieldTwist'].includes(key)&&!particles&&!s.baseForm&&s.stretchX===s.stretchY&&s.stretchY===s.stretchZ&&
+  !['pLiving','pVolumeContinuity','deform','waves','filLength','hole','cut','bendX','bendY','asymmetry','loopAmount','cellMorph','petalAmount','lobeAmount','structSlices','structRadial','structLayers','structFold','structFibres','structWeave','structWeft','fractalAmount','veilAmount','growthAmount','botGrowth','botBranchGrowth','botFlowerGrowth','botLeafGrowth','fieldShift','surfaceTexture','textureWear','textureFolds','textureWrinkles'].some(positive)&&s.palette?.length===1&&!s.forcePoints?.length&&!s.forcePaths?.length)return 'Una sfera uniforme appare identica quando ruota. Prova una deformazione.';
+ if(key==='groundCaustic'&&!positive('transparency'))return 'Rendi la materia trasparente per far passare la luce.';
+ if(key==='thickness'&&!['transparency','pVolumeContinuity','translucency','scattering'].some(positive))return 'Lo spessore ottico si vede quando la luce attraversa la materia.';
+ if(key==='pColorScatter'&&s.palette?.length<2)return 'Aggiungi un secondo colore nella palette.';
+ if(key==='pFollow'&&!positive('pLiving')&&!positive('pTrailLength'))return 'Attiva una rete di fibre o una scia.';
+ if(key==='pMotionSeed'&&!['pWander','pSpaceWarp','pVortex','pRandom','pJitter','pVolumeContinuity'].some(positive))return 'Aumenta la deriva per vedere una traiettoria diversa.';
+ if(key==='finishFeather'&&(!s.finishRegionsEnabled||!s.finishRegions?.length))return 'Attiva Aree e disegna almeno un riquadro.';
+ if(['thinFilm','filmFlow','filmSwirl','filmCycles'].includes(key)&&!positive('iridescence')&&!positive('pFilm')&&!positive('cellPearl'))return 'Aumenta Iridescenza per vedere i colori della pellicola.';
+ if(key==='filmCycles'&&!positive('filmFlow')&&!positive('filmSwirl'))return 'Aumenta lo scorrimento della pellicola.';
+ if(key==='speed'&&!Object.values(s.motions||{}).some(m=>m.enabled)&&!s.environmentRotate&&!s.dynAmount&&!particles&&!s.filmFlow&&!s.filmSwirl&&!s.lights?.some(l=>l.pulse?.enabled||l.orbit?.enabled))return 'La velocità regola la riproduzione. Anima un parametro per vederla.';
+
  if(['pColorMode','pColorScatter','pLumaVar','pDepthFade','pLinks','pTrailCount','pOpacity','pCount','pSize'].includes(key)&&!particles&&!(cloudSurface&&['pCount','pOpacity'].includes(key)))return 'Porta Superficie ↔ granelli sopra zero in Forma.';
  if(['pCount','pSize'].includes(key)&&!positive('pOpacity')&&!s.motions?.pOpacity?.enabled)return 'Aumenta Opacità dei granelli per vederli.';
  if(key==='pSize'&&!positive('pCount'))return 'Imposta un numero di granelli maggiore di zero.';
@@ -458,7 +498,7 @@ export function controlCondition(s,key,selection){
  if(/^pShadow(Height|Softness|Light|Bias|Center|Span)/.test(key)&&!(key==='pShadowLight'&&positive('pSelfShadow'))&&!positive('pShadow')&&!positive('pCaustic'))return 'Aumenta l’ombra sul piano o la caustica.';
  if(key==='pFiberSheen'||key==='pFiberSpread'){
   const [web,nodes,membrane]=surfaceWebWeights(s),weights=livingWeights(s);
-  const strokes=positive('pLinks')||['pTrailCount','pTrailLength','pTrailOpacity'].every(positive);
+  const strokes=positive('pLinks')||positive('grainDispersal')&&['pTrailCount','pTrailLength','pTrailOpacity'].every(positive);
   const threads=particles&&(weights.core>0&&strokes||weights.structure>0&&s.pLiving!==4&&positive('pThreadOpacity'));
   if(!threads&&!web&&!membrane&&!(nodes&&positive('structWeaveGrowth')))return 'Attiva una ragnatela, una scia o i fili della pelle per vedere il riflesso.';
   if(!positive('gloss'))return 'Aumenta Lucentezza per vedere il riflesso delle fibre.';
@@ -508,7 +548,18 @@ export function controlCondition(s,key,selection){
 // Changes suggested inline are opt-in edits. The same values are useful for
 // exercising a dependent control with the procedural renderer.
 const conditionValues={
+ 'Il bordo sfumato segue la superficie. Riduci la quota di granelli.':{sceneGrains:.5},
+ 'Attiva un movimento delle lamine per vedere il ritardo.':{structFlap:.35,structRadial:.6},
+ 'Aggiungi divisioni o pieghe per vedere il percorso sulla superficie.':{structRadial:.65},
+ 'Apri una sezione per vedere l’interno del guscio.':{cut:.5},
+ 'Una sfera uniforme appare identica quando ruota. Prova una deformazione.':{deform:.25},
+ 'Rendi la materia trasparente per far passare la luce.':{transparency:.65},
+ 'Lo spessore ottico si vede quando la luce attraversa la materia.':{transparency:.5},
+ 'Aumenta Iridescenza per vedere i colori della pellicola.':{iridescence:.75},
+ 'Aumenta lo scorrimento della pellicola.':{filmFlow:.5},
   'Aumenta la lunghezza di base in Forma → Fibre e ramificazioni → Filamenti su superficie.':{filLength:.26},
+  'Aumenta la trasparenza per vedere lo spessore ottico.':{transparency:.58},
+  'Aumenta la quantità di foglie.':{botLeaves:.6},
   'Aumenta Ombre di contatto in Luci.':{pSelfShadow:.7},
   'Aumenta la trasparenza.':{transparency:.42},'Aumenta Trasparenza per vedere la rifrazione.':{transparency:.42},
   'Aumenta la diffusione interna.':{scattering:.55},'Scegli un fondale più chiaro per vedere l’ombra.':{background:'#363942'},
@@ -569,6 +620,8 @@ const conditionValues={
 };
 export function conditionActivation(s,key,condition=controlCondition(s,key),selection){
  if(!condition)return null;
+ if(condition.startsWith('Per le scie aumenta'))return missingTrailSetup(s,key);
+ if(condition.startsWith('Scegli cosa modifica il campo'))return {fieldShift:.38};
  const context=selectionSupport(s,key,selection);
  if(context?.message===condition)return context.patch;
  const support=structureSupport(s,key)||shapeSupport(s,key);

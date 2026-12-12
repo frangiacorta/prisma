@@ -1,6 +1,6 @@
-import {mixSwatches} from './material-color.js?v=0775e5fed81b';
-import {rng} from './particle-model.js?v=0775e5fed81b';
-import {lightFlowStudy} from './flow-lighting.js?v=0775e5fed81b';
+import {mixSwatches} from './material-color.js?v=f0a2c07ac687';
+import {rng} from './particle-model.js?v=f0a2c07ac687';
+import {lightFlowStudy} from './flow-lighting.js?v=f0a2c07ac687';
 
 // Keep the physical lobe and the particle response together. A satin jet
 // needs directional fibre sheen even when it has no solid surface.
@@ -28,8 +28,9 @@ export function composeFlowLook(s,recipe,palette){
  // Set value independently from hue, maintaining a legible silhouette even
  // with a one-colour palette. Scattering clouds need a darker rear plane.
  const pale=!grains && medium!=='botanical' && ['metal','chalk','lacquer'].includes(material) && random()<.58;
- s.background=mixSwatches(pale?'#d8cfc0':'#070910',dark,pale?.26:.22);
- s.background2=mixSwatches(pale?'#939698':'#090b13',middle,pale?.45:r(.05,.20));
+ const vivid=mood==='atmosphere'&&(seed>>>0)%4===0;
+ s.background=vivid?mixSwatches('#394576',middle,.74):mixSwatches(pale?'#d8cfc0':'#070910',dark,pale?.26:.22);
+ s.background2=vivid?mixSwatches('#efeaf8',bright,.32):mixSwatches(pale?'#939698':'#090b13',middle,pale?.45:r(.05,.20));
  if(medium==='botanical'){
   // Sparse corollas only cover a fraction of a pixel in the wide shots.
   // Give that coverage enough light to keep the fine tips readable.

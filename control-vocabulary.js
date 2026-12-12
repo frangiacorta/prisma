@@ -1,4 +1,4 @@
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=0775e5fed81b';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=f0a2c07ac687';
 
 // Public wording and search aliases share one source. State/preset keys stay stable.
 export const FIBER_TARGETS={all:'Tutta la superficie',nodes:'Solo noduli'};
@@ -81,6 +81,7 @@ export const CONTROL_NAMES={
  structWeaveCupLight:'Luce interna di noduli e coppe',pSelfShadow:'Ombre di contatto',
  grainDispersal:'Ampiezza del movimento',
  hollow:'Svuotamento degli elementi',wallThickness:'Spessore della parete',scattering:'Diffusione interna',translucency:'Luce in controluce',thinFilm:'Intensità della pellicola',coat:'Vernice trasparente',coatRoughness:'Rugosità della vernice',
+ pSizeVar:'Variazione del diametro',filVariation:'Variazione della lunghezza',botStemVariation:'Variazione degli steli',botBranchVariation:'Variazione dei rami',botFlowerVariation:'Variazione dei fiori',botLeafVariation:'Variazione delle foglie',cellSizeVariation:'Variazione delle dimensioni',cellSpineVariation:'Variazione delle spine',
  volume:'Profondità della forma',deform:'Irregolarità della forma',scale:'Dimensione della figura',positionX:'Posizione orizzontale',positionY:'Posizione verticale',
  structShell:'Svuotamento',structThickness:'Spessore del guscio',structWeave:'Intreccio della trama',petalWeave:'Intreccio delle appendici',filLength:'Lunghezza dei filamenti',petalLength:'Lunghezza delle appendici',
  pFilm:'Intensità della pellicola',pTrailLength:'Lunghezza della scia',pBundles:'Fasci di fibre',pBranches:'Rami esterni',filmThickness:'Colore dell’iridescenza',pCellDensity:'Suddivisione delle cellule',
@@ -92,7 +93,40 @@ export const CONTROL_NAMES={
 };
 export const SECTION_NAMES={'Ombra e caustica':'Ombre e caustiche','Materia':'Superficie','Materia e riflessi':'Superficie','Pellicola':'Iridescenza','Interferenza di pellicola':'Iridescenza','Bump procedurale':'Rilievo di superficie','Ritmo':'Andamento','Composizione':'Inquadratura','Distorsione ricorsiva 2D':'Distorsione ricorsiva','Rifrazione 2D':'Vetro ottico','ASCII e segni':'Segni e caratteri','Separazione RGB':'Separazione dei colori','Campi sferici 3d':'Campi sferici 3D','Struttura':'Costruzione','Petali e radici':'Appendici: petali e radici','Trasparenza e diffusione':'Trasparenza e luce interna','Proprietà':'Composizione della struttura','Reazione-diffusione':'Motivi organici'};
 export const FILTER_NAMES={scan:'Linee modulate',warp:'Distorsione ricorsiva',glass:'Vetro ottico',glyph:'Segni e caratteri',rgb:'Separazione dei colori',edge:'Contorni',mosaic:'Mosaico',glitch:'Glitch'};
+// Keep original identifiers and local labels for saved projects and search.
+const familyOrder=[
+ ['pLinks','pLinkNodes','pLinkNeighbors','pLinkMinReach','pLinkReach','pLinkWidth','pLinkCurve','pLinkTurns'],
+ ['pTrailCount','pTrailLength','pTrailWidth','pTrailTaper','pTrailScatter','pTrailOpacity'],
+ ['filCount','filLength','filWidth','filTaper','filVariation','filScatter','filBend'],
+ ['botShoots','botStemLength','botStemWidth','botStemVariation','botStemDirection','botStemAzimuth'],
+ ['botBranching','botBranchDepth','botBranchLength','botBranchWidth','botBranchVariation','botBranchBend'],
+ ['botLeaves','botLeafSize','botLeafWidth','botLeafVariation','botLeafBend'],
+ ['botBloom','botFlowerSize','botFlowerDepth','botFlowerVariation','botFlowerBend'],
+ ['cellCount','cellSize','cellSizeVariation','cellSpread','cellExposure','cellStretch','cellJoin'],
+ ['cellSpineCount','cellSpineLength','cellSpineWidth','cellSpineTaper','cellSpineVariation','cellSpineBend'],
+ ['petalCount','petalLength','petalWidth','petalRandom','petalOpen','petalCurl'],
+ ['pTentacleCount','pTentacleLength','pTentacleTaper','pTentacleCurl','pTentacleWave','pTentacleCycles']
+];
+function orderFamilies(root){
+ const rows=new Map([...root.querySelectorAll('.param [data-param]')].map(e=>[e.dataset.param,e.closest('.param')]));
+ for(const keys of familyOrder){
+  const groups=new Map();
+  for(const key of keys){
+   const row=rows.get(key);if(!row)continue;
+   if(!groups.has(row.parentNode))groups.set(row.parentNode,[]);
+   groups.get(row.parentNode).push(row);
+  }
+  for(const [parent,ordered] of groups){
+   if(ordered.length<2)continue;
+   const places=[...parent.children].filter(row=>ordered.includes(row)).map(row=>{
+    const slot=document.createComment('');row.replaceWith(slot);return slot;
+   });
+   places.forEach((slot,i)=>slot.replaceWith(ordered[i]));
+  }
+ }
+}
 export function nameControls(root){
+ orderFamilies(root);
  for(const el of root.querySelectorAll('[data-param]')){const name=CONTROL_NAMES[el.dataset.param];if(!name)continue;const row=el.closest('.param'),label=row?.querySelector('label');if(label){el.dataset.searchAliases=label.textContent;label.textContent=name;row.querySelector('.number')?.setAttribute('aria-label',name+': valore');}}
  for(const el of root.querySelectorAll('[data-path$=".softness"]')){const label=el.closest('.param')?.querySelector('label');if(label)label.textContent='Morbidezza della luce';}
  for(const el of root.querySelectorAll('summary,h2')){const name=SECTION_NAMES[el.textContent.trim()];if(name){el.dataset.searchAliases=el.textContent;el.textContent=name;}}

@@ -101,7 +101,7 @@ vec3 deformStage(vec3 point,vec4 row,bool inverseMap){
  return axis==0?p.zxy:axis==1?p.yzx:p;
 }
 vec3 deformStack(vec3 p,bool inverseMap){
- for(int i=0;i<3;i++){if(i>=uDeformCount)break;p=deformStage(p,uDeformRows[inverseMap?uDeformCount-1-i:i],inverseMap);}
+ for(int i=0;i<uDeformCount;i++){p=deformStage(p,uDeformRows[inverseMap?uDeformCount-1-i:i],inverseMap);}
  return p;
 }
 `;

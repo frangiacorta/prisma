@@ -1,8 +1,8 @@
 // Fade / DirectionalWipe adapted from gl-transitions (gre), MIT.
 // Original shaders, license and pinned provenance: vendor/gl-transitions/.
-import {Renderer} from './renderer.js?v=0775e5fed81b';
-import {FLOW_MIX_STYLES} from './flow-mix-style.js?v=0775e5fed81b';
-import {deckCanvasIsFloat} from './playground-deck-buffer.js?v=0775e5fed81b';
+import {Renderer} from './renderer.js?v=f0a2c07ac687';
+import {FLOW_MIX_STYLES} from './flow-mix-style.js?v=f0a2c07ac687';
+import {deckCanvasIsFloat} from './playground-deck-buffer.js?v=f0a2c07ac687';
 const flowKinds=Object.fromEntries(FLOW_MIX_STYLES.map(({id},index)=>[id,index+1]));
 flowKinds.passage=9;
 const passageMedia={cavity:0,smoke:1,fibres:2,canopy:3,grains:4};
@@ -43,11 +43,11 @@ ${bankSampling}
 void main(){vec4 b=monochromeB(deckColor(sceneB,previousB,fit(uv,aspect),variant));frag=monitor?vec4(b.rgb*b.a,1.):b;}`;
 const presentationFragment=`#version 300 es
 precision highp float;precision highp sampler2D;out vec4 frag;
-uniform sampler2D signal;uniform float invert,flash,master;
+uniform sampler2D signal;uniform float invert,flash,master;uniform bool keepAlpha;
 void main(){
  vec4 pixel=texelFetch(signal,ivec2(gl_FragCoord.xy),0);
- vec3 c=pixel.rgb*pixel.a;
- frag=vec4(mix(mix(c,1.-c,invert),vec3(1.),flash)*master,1.);
+ vec3 c=pixel.rgb*(keepAlpha?1.:pixel.a);
+ frag=vec4(mix(mix(c,1.-c,invert),vec3(1.),flash)*master,keepAlpha?mix(pixel.a,1.,flash):1.);
 }`;
 const fragment=`#version 300 es
 precision highp float;precision highp sampler2D;in vec2 uv;out vec4 frag;
@@ -294,7 +294,7 @@ export class PlaygroundMixer{
   this.floating=!!g.getExtension('EXT_color_buffer_float');this.linearFloat=!!g.getExtension('OES_texture_float_linear');
   this.vao=g.createVertexArray();this.program=programFor(g,fragment);this.present=programFor(g,presentationFragment);
   this.u=locations(g,this.program,['sceneA','sceneB','previousA','previousB','variants','progress','kind','direction','aspects','impact','bGray','manualFiltering','flowKind','flowReverse','flowMedium','flowStyle','flowCenters','screenAspect']);
-  this.presentU=locations(g,this.present,['signal','master','invert','flash']);
+  this.presentU=locations(g,this.present,['signal','master','invert','flash','keepAlpha']);
   this.inputs=Array.from({length:4},()=>samplerTexture(g));this.bankSources=[];
   this.frames=0;this.aspects=[1,1];this.variantMix=[1,1];this.bGray=0;
   this.onLoss=()=>{this.bankSources=[];this.releaseMonitor();};
@@ -343,7 +343,7 @@ export class PlaygroundMixer{
   g.drawArrays(g.TRIANGLES,0,3);
   g.bindFramebuffer(g.FRAMEBUFFER,null);g.useProgram(this.present);
   g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,this.programOutput.texture);
-  g.uniform1i(this.presentU.signal,0);g.uniform1f(this.presentU.master,c.blackout?0:c.master??1);
+  g.uniform1i(this.presentU.signal,0);g.uniform1i(this.presentU.keepAlpha,+!!c.alphaOutput);g.uniform1f(this.presentU.master,c.blackout?0:c.master??1);
   g.uniform1f(this.presentU.invert,c.invert?1:0);g.uniform1f(this.presentU.flash,c.flash||0);
   g.drawArrays(g.TRIANGLES,0,3);
   if(!c.blackout&&Object.keys(filters).length){

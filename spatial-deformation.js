@@ -1,7 +1,7 @@
 // Coordinates are in the same stretched, object-local space as material fields.
 // Integrate a piecewise-linear velocity exactly on each interval. Reversing
 // time traverses the same intervals without folding a hard-edged mask.
-import {spatialFieldGLSL,spatialFieldValue,setSpatialFieldUniforms} from './spatial-field.js?v=0775e5fed81b';
+import {spatialFieldGLSL,spatialFieldValue,setSpatialFieldUniforms} from './spatial-field.js?v=f0a2c07ac687';
 
 const rad=Math.PI/180,TAU=2*Math.PI;
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -105,6 +105,7 @@ export const SPATIAL_DEFORM_GLSL=`
 #ifdef PRISMA_FIELD_DEFORMATION
 ${spatialFieldGLSL}
 uniform vec2 uSpatialMotion;
+uniform highp int uSpatialSteps;
 uniform vec4 uSpatialObjectPose;
 uniform mat3 uSpatialObjectBasis;
 bool spatialMotionActive(){return any(notEqual(uSpatialMotion,vec2(0.)));}
@@ -126,7 +127,7 @@ float spatialAdvance(vec3 q,float start,float time,float spacing,vec2 bounds,flo
  if(time==0.||start<=bounds.x||start>=bounds.y)return start;
  float direction=sign(time),remaining=abs(time),x=start;
  float cell=direction>0.?floor(x/spacing):ceil(x/spacing)-1.;
- for(int i=0;i<7;i++){
+ for(int i=0;i<uSpatialSteps;i++){
   float left=max(bounds.x,cell*spacing),right=min(bounds.y,(cell+1.)*spacing);
   if(right<=left)break;
   float lo=min(spatialVelocity(q,left,rho,angular),4.*min(left-bounds.x,bounds.y-left));
@@ -190,12 +191,12 @@ const uniforms=new WeakMap();
 export function bindSpatialDeformation(gl,program,s,cloud=defaultCloudPose(s)){
  let u=uniforms.get(program);
  if(!u){
-  u={motion:gl.getUniformLocation(program,'uSpatialMotion'),pose:gl.getUniformLocation(program,'uSpatialObjectPose'),basis:gl.getUniformLocation(program,'uSpatialObjectBasis')};
+  u={steps:gl.getUniformLocation(program,'uSpatialSteps'),motion:gl.getUniformLocation(program,'uSpatialMotion'),pose:gl.getUniformLocation(program,'uSpatialObjectPose'),basis:gl.getUniformLocation(program,'uSpatialObjectBasis')};
   uniforms.set(program,u);
  }
  if(u.motion===null)return;
  const shift=s._undeformedSource?0:s.fieldShift||0,twist=s._undeformedSource?0:s.fieldTwist||0;
- gl.uniform2f(u.motion,shift,twist*rad);
+ gl.uniform1i(u.steps,7);gl.uniform2f(u.motion,shift,twist*rad);
  if(!(shift||twist))return;
  setSpatialFieldUniforms(gl,program,s);
  gl.uniform4f(u.pose,s.positionX||0,s.positionY||0,0,Math.max(.0001,s.scale??1));

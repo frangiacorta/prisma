@@ -22,13 +22,13 @@ export class PreviewQuality{
   const target=this.profile.budget,previous=this.limit,previousWorkload=this.workload;
   // One isolated driver/JIT/OS stall is not evidence that all later frames are
   // expensive. Repeated slow frames still reduce the next submitted workload.
-  if(ms>target*3){if(++this.severe<2)return false;this.severe=0;this.lastCost=ms;if(this.limit<=this.profile.min*2)this.workload=Math.max(1/16,this.workload*.6);this.limit=Math.max(this.profile.min,this.limit*Math.max(.4,Math.min(.75,Math.sqrt(target/ms))));this.slow=0;this.fast=0;this.lastChange=time;return this.limit!==previous||this.workload!==previousWorkload;}
+  if(ms>target*3){if(++this.severe<2)return false;this.severe=0;this.lastCost=ms;if(this.workload>.5){this.workload*=.6;this.lastChange=time;return true;}this.workload=Math.max(1/16,this.workload*.75);this.limit=Math.max(this.profile.min,this.limit*Math.max(.4,Math.min(.75,Math.sqrt(target/ms))));this.slow=0;this.fast=0;this.lastChange=time;return this.limit!==previous||this.workload!==previousWorkload;}
   this.severe=0;
   if(this.lastCost>target*3&&ms<this.lastCost*.25)this.lastCost=ms;
   this.lastCost=this.lastCost?this.lastCost*.65+ms*.35:ms;
   if(this.lastCost>target*1.2){this.slow++;this.fast=0;}else if(this.lastCost<target*.75){this.fast++;this.slow=0;}else{this.slow=0;this.fast=0;}
   if(time-this.lastChange<180)return false;
-  if(this.slow>=3){if(this.limit<=this.profile.min*1.4)this.workload=Math.max(1/16,this.workload*.75);this.limit=Math.max(this.profile.min,this.limit*Math.max(.68,Math.min(.92,Math.sqrt(target/this.lastCost))));this.slow=0;this.lastChange=time;}
+  if(this.slow>=3){if(this.workload>.55){this.workload*=.75;this.slow=0;this.lastChange=time;return true;}if(this.limit<=this.profile.min*2)this.workload=Math.max(1/16,this.workload*.8);this.limit=Math.max(this.profile.min,this.limit*Math.max(.68,Math.min(.92,Math.sqrt(target/this.lastCost))));this.slow=0;this.lastChange=time;}
   else if(this.fast>=14){if(this.workload<1)this.workload=Math.min(1,this.workload*1.08);else this.limit=Math.min(this.profile.max,4096,this.limit*1.11);this.fast=0;this.lastChange=time;}
   return this.limit!==previous||this.workload!==previousWorkload;
  }

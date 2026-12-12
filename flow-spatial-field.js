@@ -1,4 +1,4 @@
-import {hasGrainLayer} from './body-layers.js?v=0775e5fed81b';
+import {hasGrainLayer} from './body-layers.js?v=f0a2c07ac687';
 
 // Shape the local contrast of a material while its overall colour and pose
 // remain under the live deck's controls. Each destination is independent.
@@ -28,7 +28,8 @@ export function composeFlowSpatialField(s,study,flow,random){
   s.parameterRoutes=[...(s.parameterRoutes||[]),{source:axis,target:'fieldRadius',enabled:true,
    depth:.08+.08*strength,delayMs:Math.round((.11+.42*random(728))*1000),curve:'smooth'}];
  }
- if(flow.intensity<=0)return;
+ // Keep tint, density and fibre modulation on participating volumes.
+ if(flow.intensity<=0||s.pVolumeContinuity>0&&s.filLength>0)return;
  // Smoke drifts across the body. Stems bend near their tips, while braids,
  // shells and ribs expose a local turn without rotating the whole scene.
  const wisps=study.topology==='plume'||study.matter==='billow';

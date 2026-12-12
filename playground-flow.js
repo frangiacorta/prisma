@@ -1,17 +1,17 @@
-import {newCreation} from './creative-model.js?v=0775e5fed81b';
-import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=0775e5fed81b';
-import {composeFlowGeometry} from './flow-geometry.js?v=0775e5fed81b';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=0775e5fed81b';
-import {composeFlowLook} from './flow-look.js?v=0775e5fed81b';
-import {flowLampColors} from './flow-lighting.js?v=0775e5fed81b';
-import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=0775e5fed81b';
-import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=0775e5fed81b';
-import {composeFlowImageGraph} from './flow-image-graph.js?v=0775e5fed81b';
-import {composeFlowSpatialField} from './flow-spatial-field.js?v=0775e5fed81b';
-import {planFlowMix} from './flow-mix-style.js?v=0775e5fed81b';
-import {FlowCamera,passageLens} from './flow-camera.js?v=0775e5fed81b';
-import {composeFlowPassage} from './flow-passages.js?v=0775e5fed81b';
-import {composeFlowMatter} from './flow-matter.js?v=0775e5fed81b';
+import {newCreation} from './creative-model.js?v=f0a2c07ac687';
+import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=f0a2c07ac687';
+import {composeFlowGeometry} from './flow-geometry.js?v=f0a2c07ac687';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=f0a2c07ac687';
+import {composeFlowLook} from './flow-look.js?v=f0a2c07ac687';
+import {flowLampColors} from './flow-lighting.js?v=f0a2c07ac687';
+import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=f0a2c07ac687';
+import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=f0a2c07ac687';
+import {composeFlowImageGraph} from './flow-image-graph.js?v=f0a2c07ac687';
+import {composeFlowSpatialField} from './flow-spatial-field.js?v=f0a2c07ac687';
+import {planFlowMix} from './flow-mix-style.js?v=f0a2c07ac687';
+import {FlowCamera,passageLens} from './flow-camera.js?v=f0a2c07ac687';
+import {composeFlowPassage} from './flow-passages.js?v=f0a2c07ac687';
+import {composeFlowMatter} from './flow-matter.js?v=f0a2c07ac687';
 
 // A uniform ink ground keeps the same horizon at both rendering endpoints.
 const grainGround=palette=>flowColorMix('#070a11',palette[0],.19);
@@ -55,7 +55,8 @@ export function flowScene(flow,ratio=16/9){
  if(locked&&s.motions.sceneGrains)s.motions.sceneGrains.enabled=false;
  composeFlowPassage(s,study,palette);
  composeFlowMatter(s,study,palette,{fixedGround});
- if(flow.variety>.4&&random(521)<.65*flow.variety){
+ // A volume already warps its field. Avoid a second inverse stack per sample.
+ if(!s.pVolumeContinuity&&flow.variety>.4&&random(521)<.65*flow.variety){
   const first=1+Math.floor(random(522)*3),axis=Math.floor(random(523)*3);
   const direction=random(524)<.5?-1:1;
   s.deform1Kind=first;s.deform1Axis=axis;s.deform1Gain=direction*(.25+.4*flow.intensity);
@@ -143,8 +144,27 @@ function syncColors(d,model,flow,dt){
  return true;
 }
 
+// Only auto-cue searches alternatives. Imported/manual scenes stay untouched.
+export function planAutoScene(f,ratio,recent){
+ let best,score=Infinity;
+ for(let i=0;i<5;i++){
+  const candidate=flowScene(i?{...f,seed:(f.seed+Math.imul(i,0x9e3779b9))>>>0}:f,ratio);
+  const a=candidate.score.recipe,s=candidate.state;
+  let cost=0;
+  if(s.pVolumeContinuity>0&&s.filLength>0)cost+=4;
+  if(s.fractalAmount>0&&s.transparency>0)cost+=3;
+  for(const [j,b] of recent.entries()){
+   const weight=f.variety/(1+j);
+   cost+=weight*((a.topology===b.topology?4:0)+(a.movement===b.movement?1:0)+
+    (a.material===b.material?1:0)+(a.lighting===b.lighting?1:0)+(a.camera===b.camera?1:0));
+  }
+  if(cost<score){score=cost;best=candidate;}
+  if(score<.8)break;
+ }
+ return best;
+}
 export class FlowDirector{
- constructor(engine){this.engine=engine;engine.config.flow=normalizeFlow(engine.config.flow);this.phase='idle';this.token=0;this.nextRequested=false;this.models=new WeakMap();this.scores=new WeakMap();this.camera=new FlowCamera();this.progress=0;this.cycles=0;this.error='';}
+ constructor(engine){this.recent=[];this.engine=engine;engine.config.flow=normalizeFlow(engine.config.flow);this.phase='idle';this.token=0;this.nextRequested=false;this.models=new WeakMap();this.scores=new WeakMap();this.camera=new FlowCamera();this.progress=0;this.cycles=0;this.error='';}
  get settings(){return this.engine.config.flow;}
  cameraDepth(deck){return this.settings.enabled?this.camera.depth(deck):null;}
  recover(previous,replacement){
@@ -158,7 +178,7 @@ export class FlowDirector{
   const e=this.engine,token=++this.token;this.loading=id;this.phase='loading';this.destination=id;
   this.plan=scenePlan(this.settings);let ok=false;
   try{
-   const definition=flowScene(this.settings,e.ratio);
+   const definition=planAutoScene(this.settings,e.ratio,this.recent);
    const routes=e.decks[id]?.state?.parameterRoutes;
    if(routes?.length)definition.state.parameterRoutes=structuredClone(routes);
    ok=await e.load(id,definition);
@@ -251,6 +271,8 @@ export class FlowDirector{
    }
   }else if(this.phase==='transition'&&!e.job){
    if(f.seed===this.takeSeed&&f.step===this.takeStep){
+    const recipe=this.scores.get(e.decks[this.destination])?.recipe;
+    if(recipe)this.recent=[recipe,...this.recent.slice(0,3)];
     f.mixHistory=[...(f.step?f.mixHistory.slice(-3):[]),e.config.flowMixStyle.id];f.step++;
    }
    this.cycles++;this.progress=0;this.phase='hold';e.notify('flow');

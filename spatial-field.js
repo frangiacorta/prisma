@@ -1,4 +1,4 @@
-import {linearRgb} from './material-color.js?v=0775e5fed81b';
+import {linearRgb} from './material-color.js?v=f0a2c07ac687';
 
 // Coordinates are object-relative distances after stretching, before the final
 // rotation, translation and uniform scene scale. The same point receives the
@@ -9,7 +9,7 @@ export const SPATIAL_DEFAULTS={
 };
 export const SPATIAL_META={
  fieldPattern:['Profilo del campo',0,2,1],fieldX:['Centro X del campo',-6,6,.01],fieldY:['Centro Y del campo',-6,6,.01],
- fieldZ:['Centro Z del campo',-6,6,.01],fieldRadius:['Scala del campo',.02,8,.01],fieldSoftness:['Sfumatura del campo',0,1,.01],
+ fieldZ:['Centro Z del campo',-6,6,.01],fieldRadius:['Estensione del campo 3D',.02,8,.01],fieldSoftness:['Sfumatura del campo',0,1,.01],
  fieldAngle:['Azimut del campo',-180,180,.1],fieldTilt:['Elevazione del campo',-90,90,.1],fieldSeed:['Seme del campo',0,9999,1],
  fieldGrainSize:['Diametro locale dei granelli',-1,1,.01],fieldFiberLength:['Lunghezza locale dei filamenti',-1,1,.01],
  fieldDensity:['Densità locale del volume',-1,1,.01],fieldTint:['Tinta locale dalla palette',-1,1,.01],

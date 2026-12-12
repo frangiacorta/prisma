@@ -66,12 +66,26 @@ function render(){
  const invalidRange=!!(from&&to&&from>to);
  $('#date-error').hidden=!invalidRange;
  $('#date-to').setAttribute('aria-invalid',String(invalidRange));
+ const rank=new Map(), terms=words(q);
+ function match(r){
+  const title=words([r.name,...(r.aliases||[]),r.where].join(' '));
+  const body=words([r.summary,r.author,...r.sources,r.collection,r.addedOn,dateLabel(r.addedOn),r.capturedOn,dateLabel(r.capturedOn),...r.topics.map(id=>topic(id)?.name),...(r.related||[]).map(id=>byId.get(id)?.name),pref(r.id).note].join(' '));
+  const details=words((r.sections||[]).flatMap(s=>[s.title,...(s.fields||[]).map(v=>v.value)]).join(' '));
+  let score=0;
+  for(const term of terms){
+   const points=[title,body,details].findIndex(tokens=>tokens.some(token=>token.startsWith(term)));
+   if(points<0)return false;
+   score+=[12,3,1][points];
+  }
+  rank.set(r.id,score);return true;
+ }
  const items=data.items.filter(r=>q||((view==='board'?r.kind!=='project':r.kind==='project'&&(view!=='prisma'||['implemented','partial'].includes(r.state)))))
  .filter(r=>f==='all'||r.topics.some(id=>topic(id)?.category===f)).filter(r=>effect==='all'||r.topics.includes(effect))
- .filter(r=>q||t==='all'||(view==='board'?r.kind:r.state)===t).filter(r=>!onlySaved||pref(r.id).saved)
+ .filter(r=>t==='all'||(view==='board'?r.kind:r.state)===t).filter(r=>!onlySaved||pref(r.id).saved)
  .filter(r=>!invalidRange&&((!from&&!to)||(r.addedOn&&(!from||r.addedOn>=from)&&(!to||r.addedOn<=to))))
- .filter(r=>!q||words(q).every(word=>words([r.name,...(r.aliases||[]),r.summary,r.author,...r.sources,r.where,r.collection,r.addedOn,dateLabel(r.addedOn),r.capturedOn,dateLabel(r.capturedOn),...r.topics.map(id=>topic(id)?.name),...(r.related||[]).map(id=>byId.get(id)?.name),pref(r.id).note||''].join(' ')).some(token=>token.startsWith(word))));
+ .filter(r=>!q||match(r));
  items.sort((a,b)=>{
+  if(q&&order==='default'&&rank.get(a.id)!==rank.get(b.id))return rank.get(b.id)-rank.get(a.id);
   if(order!=='default'){
    if(!!a.addedOn!==!!b.addedOn)return a.addedOn?-1:1;
    if(a.addedOn&&b.addedOn){
@@ -82,7 +96,7 @@ function render(){
   }
   return a.name.localeCompare(b.name,'it');
  });
- if(view==='roadmap'&&order==='default')items.sort((a,b)=>Number(b.priority)-Number(a.priority)||({partial:0,proposed:1,implemented:2}[a.state]-{partial:0,proposed:1,implemented:2}[b.state]));
+ if(!q&&view==='roadmap'&&order==='default')items.sort((a,b)=>Number(b.priority)-Number(a.priority)||({partial:0,proposed:1,implemented:2}[a.state]-{partial:0,proposed:1,implemented:2}[b.state]));
  const headings={board:['RIFERIMENTI','Esplora per effetto'],roadmap:['PROGETTI','Sviluppo e verifiche'],prisma:['DISPONIBILI','Controlli e risultati']};
  $('#view-kicker').textContent=headings[view][0];$('#view-title').textContent=q?'Ricerca in tutta la moodboard':effect==='all'?headings[view][1]:topic(effect).name;
  $('#count').textContent=items.length+' schede';$('#empty').hidden=!!items.length;
@@ -169,7 +183,7 @@ $('#import').onchange=async e=>{try{const file=e.target.files[0];if(!file)return
 window.addEventListener('popstate',()=>{const id=decodeURIComponent(location.hash.slice(1));if(byId?.has(id))openDetail(id,false);else if($('#detail').open){stopVideos();$('#detail').close();document.body.classList.remove('modal-open');current=null;}});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)&&!$('#detail').open){e.preventDefault();$('#search').focus();}});
 try{
- const response=await fetch('data.json?v=0775e5fed81b');if(!response.ok)throw Error('Archivio non disponibile');data=await response.json();
+ const response=await fetch('data.json?v=f0a2c07ac687');if(!response.ok)throw Error('Archivio non disponibile');data=await response.json();
  for(const item of data.items)if(item.kind==='project'||item.comparisonClip){
   item.resultImage=projectMedia(item.resultImage);
   item.resultVideo=projectMedia(item.resultVideo);

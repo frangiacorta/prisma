@@ -1,10 +1,10 @@
-import {paletteCollectionMarkup} from './palette-workbench.js?v=0775e5fed81b';
-import {organizeSections} from './inspector-navigation.js?v=0775e5fed81b';
-import {BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth} from './botanical-model.js?v=0775e5fed81b';
-import {VEIL_GROUPS} from './veil-model.js?v=0775e5fed81b';
-import {clockStatus} from './animation-clock.js?v=0775e5fed81b';
-import {hasMotionPoints} from './motion-keyframes.js?v=0775e5fed81b';
-import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=0775e5fed81b';
+import {paletteCollectionMarkup} from './palette-workbench.js?v=f0a2c07ac687';
+import {organizeSections} from './inspector-navigation.js?v=f0a2c07ac687';
+import {BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth} from './botanical-model.js?v=f0a2c07ac687';
+import {VEIL_GROUPS} from './veil-model.js?v=f0a2c07ac687';
+import {clockStatus} from './animation-clock.js?v=f0a2c07ac687';
+import {hasMotionPoints} from './motion-keyframes.js?v=f0a2c07ac687';
+import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=f0a2c07ac687';
 export const WORK_TABS=[['shape','Forma'],['material','Materiale'],['color','Colori'],['light','Luci'],['background','Scena'],['photo','Filtri'],['motion','Movimento'],['library','Preset']];
 const html=s=>{const d=document.createElement('div');d.innerHTML=s;return d;};
 const section=(title,id)=>{const d=document.createElement('details');d.className='control-details';if(id)d.id=id;const h=document.createElement('summary');h.textContent=title;d.append(h);return d;};
@@ -48,7 +48,11 @@ function listMotionTracks(list,tracks,state){
   }else list.append(button);
  }
  if(plant)add.append(botany,spatial,common);else add.append(common,spatial,botany);
- list.append(add);
+ const search=document.createElement('input');
+ search.type='search';search.placeholder='Cerca un parametro da animare';search.className='track-filter';
+ search.setAttribute('aria-label',search.placeholder);
+ search.setAttribute('aria-controls',add.id);
+ list.prepend(search,add);
 }
 function moveRows(source,target,keys){for(const k of keys){const el=source.querySelector(`[data-param="${k}"]`);if(el&&!target.querySelector(`[data-param="${k}"]`))target.append(rowFor(el));}}
 function motionOrigin(key){
