@@ -1,9 +1,9 @@
-import {rng} from './particle-model.js?v=ff38a7d9a7bf';
-import {livingOcclusionGLSL} from './living-composition.js?v=ff38a7d9a7bf';
-import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=ff38a7d9a7bf';
-import {botanicalAges} from './botanical-model.js?v=ff38a7d9a7bf';
-import {linearRgb} from './material-color.js?v=ff38a7d9a7bf';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=ff38a7d9a7bf';
+import {rng} from './particle-model.js?v=57404bb515e8';
+import {livingOcclusionGLSL} from './living-composition.js?v=57404bb515e8';
+import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=57404bb515e8';
+import {botanicalAges} from './botanical-model.js?v=57404bb515e8';
+import {linearRgb} from './material-color.js?v=57404bb515e8';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=57404bb515e8';
 
 const TAU=Math.PI*2;
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -511,6 +511,7 @@ vec3 plantPose(vec3 local,float jitter,float nativeHeight,vec3 stemSettings){
  local.y+=uBotMotion.x*flex*.065*sin(time+height*2.8+shootLag)*clamp(length(lateral),0.,1.);
  return local;
 }
+uniform vec3 uBotSeeds;
 void main(){
 #ifdef BOTANICAL_ANCHORS
  point=vec4(0.);pigment=vec4(0.);
@@ -707,6 +708,9 @@ void main(){
   sectionOffset=normal*uv.y*worldRadius;
   float px=.5*abs(clipNdc(plantProject(vPosition+vec3(worldRadius,0,0))).x-clipNdc(clip).x)*uResolution.x;
   float coc=.5*particleDefocus(vPosition);
+  // Keep a bead readable even when its supporting branch is subpixel.
+  float beadRadius=uBotSeeds.x*uBotSeeds.z*exp(-px*1.6);
+  px+=beadRadius*.85;
   float halfWidth=sqrt((px+.37)*(px+.37)+coc*coc+.25);clip.xy+=normal*uv.y*halfWidth*2.*clip.w/uResolution;
   vUV=vec2(t,uv.y);vAlpha=strength*clamp(1.34*px/halfWidth,.0,1.);
   vViewNormal=vec3(normal*.7,0.7);
@@ -870,7 +874,16 @@ void main(){
   vec3 q=vSectionPoint*uBotSeeds.y;
   vec3 cell=fract(q)-.5;
   float d=length(cell);
-  coverage*=mix(1.,1.-smoothstep(uBotSeeds.z-.12,uBotSeeds.z+.12,d),uBotSeeds.x);
+  // Project a soft rim onto the same stem, leaf or petal. Fade the
+  // microrelief continuously when several cells fit inside one pixel.
+  float footprint=max(length(dFdx(q)),length(dFdy(q)));
+  float detail=1.-smoothstep(.38,1.3,footprint);
+  float aa=clamp(.42*footprint,.075,.22);
+  float grain=1.-smoothstep(uBotSeeds.z-aa,uBotSeeds.z+aa,d);
+  float radius=clamp(d/max(.01,uBotSeeds.z),0.,1.);
+  float relief=.56+.6*sqrt(max(0.,1.-radius*radius))+.15*dot(cell,vec3(-1.,1.,.35));
+  lit*=mix(1.,relief,uBotSeeds.x*detail);
+  coverage*=mix(1.,grain,uBotSeeds.x);
  }
  coverage=clamp(coverage,0.,1.);
  flowerExtinction=0.;color=vec4(lit*coverage,coverage);

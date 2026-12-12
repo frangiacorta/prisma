@@ -1,7 +1,7 @@
-import {WARP_CHANNELS} from './warp-map.js?v=ff38a7d9a7bf';
-import {BASE_FORMS} from './base-forms.js?v=ff38a7d9a7bf';
-import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=ff38a7d9a7bf';
-import {sliderTransfer} from './parameter-scales.js?v=ff38a7d9a7bf';
+import {WARP_CHANNELS} from './warp-map.js?v=57404bb515e8';
+import {BASE_FORMS} from './base-forms.js?v=57404bb515e8';
+import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=57404bb515e8';
+import {sliderTransfer} from './parameter-scales.js?v=57404bb515e8';
 
 // Renderer units and display units are deliberately separate. For example a
 // point radius lives in scene coordinates, while a sprite diameter is measured

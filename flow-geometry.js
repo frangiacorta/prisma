@@ -1,4 +1,4 @@
-import {rng} from './particle-model.js?v=ff38a7d9a7bf';
+import {rng} from './particle-model.js?v=57404bb515e8';
 
 // Each operation has its own random stream. Changing the surface treatment of
 // a seed preserves the underlying anatomy, even if it needs more random draws.

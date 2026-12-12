@@ -5,7 +5,7 @@ export class PulseMeter {
   this.k1=1-Math.exp(-2*Math.PI*165/rate);this.k2=1-Math.exp(-2*Math.PI*2450/rate);
   this.l=[0,0];this.m=[0,0];this.sum=[0,0,0,0];
   this.level=[0,0,0,0];this.env=[0,0,0,0];this.ref=[.004,.004,.004,.004];this.prev=[0,0,0,0];
-  this.last=-2;this.times=[];this.bpm=0;this.confidence=0;this.anchor=0;this.floor=.025;
+  this.last=-2;this.times=[];this.bpm=0;this.confidence=0;this.anchor=0;this.floor=.025;this.events=[-2,-2,-2];this.slow=0;this.fast=0;this.tone=0;this.width=0;
  }
  block(input){
   const count=Math.min(2,input.length);
@@ -23,17 +23,29 @@ export class PulseMeter {
   if(this.t<this.next)return;
   this.next=this.t+.004;
   const elapsed=this.n/count/this.rate;
-  let flux=0;
+  let flux=0,attackLow=0,attackMid=0,attackHigh=0;
   for(let j=0;j<4;j++){
    const v=Math.sqrt(this.sum[j]/this.n);this.sum[j]=0;
    const peak=this.ref[j]=Math.max(.003,v,this.ref[j]*Math.exp(-elapsed/2));
    const env=this.env[j]=Math.max(v,this.env[j]*Math.exp(-elapsed/.035));
    const dep=Math.max(0,env-this.prev[j])/peak;
+   if(j===1)attackLow=dep;if(j===2)attackMid=dep;if(j===3)attackHigh=dep;
    flux+=dep*[.3,.32,.18,.2][j];
    this.prev[j]=env;
    this.level[j]=Math.min(1,Math.max(0,env-.00035)/peak);
   }
   this.n=0;
+  // Compare absolute spectral shares as well as each band's relative rise.
+  // Normalizing every band alone would turn a single sine into three hits.
+  const [,lo,mid,hi]=this.env,total=lo+mid+hi+.0003;
+  const smooth=(value,target,tau)=>value+(target-value)*(1-Math.exp(-elapsed/tau));
+  this.tone=smooth(this.tone,(mid*.46+hi)/total,.045);
+  this.fast=smooth(this.fast,this.level[0],.035);
+  this.slow=smooth(this.slow,this.level[0],.62);
+  const event=(i,on,gap)=>{if(on&&this.env[0]>.0008&&this.t-this.events[i]>gap)this.events[i]=this.t;};
+  event(0,attackLow>.13&&lo/total>.38,.15);
+  event(1,attackMid>.15&&mid/total>.42&&lo/total<.32,.115);
+  event(2,attackHigh>.14&&hi/total>.47,.065);
   const hit=flux>Math.max(.095,this.floor*3.1)&&this.t-this.last>.155&&this.env[0]>.0008;
   this.floor+=(flux-this.floor)*.045;
   if(hit){
@@ -42,7 +54,7 @@ export class PulseMeter {
    if(this.times.length>=4)this.tempo();
   }
   if(this.t-this.last>1.8){this.bpm=this.confidence=0;this.times.length=0;}
-  return {levels:this.level,t:this.t,last:this.last,bpm:this.bpm,anchor:this.anchor,confidence:this.confidence,hit};
+  return {levels:this.level,kick:this.events[0],snare:this.events[1],hat:this.events[2],tone:this.tone,density:this.slow,accent:Math.min(1,Math.max(0,this.fast-this.slow)*1.8),t:this.t,last:this.last,bpm:this.bpm,anchor:this.anchor,confidence:this.confidence,hit};
  }
  tempo(){
   // Compare recent onset pairs on several grids. Prefer adjacent beats,

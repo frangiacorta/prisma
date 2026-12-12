@@ -1,7 +1,7 @@
-import {botanicalActive,botanicalMotion} from './botanical-model.js?v=ff38a7d9a7bf';
-import {proceduralWarpMoves} from './warp-map.js?v=ff38a7d9a7bf';
-import {flowWarpMoves} from './flow-warp-model.js?v=ff38a7d9a7bf';
-import {surfaceWebStrength} from './surface-web-model.js?v=ff38a7d9a7bf';
+import {botanicalActive,botanicalMotion} from './botanical-model.js?v=57404bb515e8';
+import {proceduralWarpMoves} from './warp-map.js?v=57404bb515e8';
+import {flowWarpMoves} from './flow-warp-model.js?v=57404bb515e8';
+import {surfaceWebStrength} from './surface-web-model.js?v=57404bb515e8';
 
 // The timeline measures the video. Procedural motion can keep its own period,
 // and each parameter track can choose which of the two clocks to follow.
@@ -75,6 +75,13 @@ export function loopSeamAmount(index,total,fps){
  if(span<2||index<total-span)return 0;
  const t=(index-(total-span))/(span-1);
  return smoothUnit(t);
+}
+// The last sample belongs one frame BEFORE the first. A stationary
+// crossfade target would repeat frame zero and brake the whole movement.
+export function seamFrame(index,total,fps,status){
+ const amount=loopSeamAmount(index,total,fps);
+ const moving=!(status.temporal||status.free);
+ return {amount,moving,phase:moving?(index-total)*Math.PI*2/total:0};
 }
 export function clockStatus(s){
  const {period,closed,free,fractional,temporal}=loopStatus(s);

@@ -1,14 +1,28 @@
 // A single live source for Studio, both decks and Flow. Capture is always opt-in.
-import {PulseMeter} from './music-meter.js?v=ff38a7d9a7bf';
-import {audioPreviewState} from './audio-model.js?v=ff38a7d9a7bf';
+import {PulseMeter} from './music-meter.js?v=57404bb515e8';
+import {audioPreviewState} from './audio-model.js?v=57404bb515e8';
 const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x));
 let capture=null,revision=0,pending=false,message='',source='',packet,stamp=0,queue=[],frame,previous=0;
 export const musicSettings={strength:75,zoom:65,light:55,motion:60,release:160,delay:0,tempo:true,custom:false};
+export const musicInputs={kick:'Cassa',snare:'Rullante',hat:'Hi-hat',onset:'Attacchi',accent:'Accenti',low:'Bassi',mid:'Medi',high:'Alti',brightness:'Brillantezza',density:'Densità',all:'Volume'};
+export const musicRoutes={
+ body:['Espansione','kick',48],torsion:['Torsione','mid',38],ridges:['Ondulazioni','snare',42],
+ orbit:['Rotazione','accent',40],tint:['Tonalità','brightness',44],split:['Separazione RGB','hat',23],
+ keyLight:['Luci 3D','kick',53],speedUp:['Velocità','low',48]
+};
 const settings=musicSettings;
+for(const [id,[,source,amount]] of Object.entries(musicRoutes)){
+ settings[id]=amount;settings[id+'Source']=source;
+}
 try{
  const saved=JSON.parse(localStorage.getItem('prisma-pc-music')||'{}');
  for(const [k,max] of Object.entries({strength:150,zoom:100,light:100,motion:100,delay:250,release:450})){
   if(Number.isFinite(saved[k]))settings[k]=clamp(saved[k],k==='release'?40:0,max);
+ }
+ for(const id of Object.keys(musicRoutes)){
+  const src=id+'Source';
+  if(Object.hasOwn(musicInputs,saved[src]))settings[src]=saved[src];
+  if(Number.isFinite(saved[id]))settings[id]=clamp(saved[id],-100,100);
  }
  for(const k of ['tempo','custom'])if(typeof saved[k]==='boolean')settings[k]=saved[k];
 }catch{}
@@ -100,7 +114,7 @@ export async function startMusic(){
    c.input=c.ctx.createMediaStreamSource(new MediaStream([track]));
    if(c.ctx.audioWorklet){
     try{
-     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=ff38a7d9a7bf',import.meta.url));
+     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=57404bb515e8',import.meta.url));
      c.node=new AudioWorkletNode(c.ctx,'prisma-pulse',{outputChannelCount:[1]});
      c.node.port.onmessage=e=>accept(e.data,token);
      c.node.onprocessorerror=()=>{if(token===revision)stopMusic('Analisi interrotta. Premi di nuovo Audio PC.');};
@@ -150,16 +164,25 @@ export function musicFrame(now=performance.now()){
  }
  out.onset=age>settings.release*4?0:Math.exp(-age/Math.max(35,settings.release*.67));
  out.beat=out.onset;out.peak=Math.max(out.all,out.onset);
- out.brightness=out.high;out.texture=out.high*out.all;
+ for(const id of ['kick','snare','hat']){
+  const ms=fresh?(packet.t-(packet[id]??-2))*1000+now-stamp:Infinity;
+  const span=settings.release*(id==='hat'?.32:id==='snare'?.52:.85);
+  out[id]=ms>5*span?0:Math.exp(-ms/span);
+ }
+ out.brightness=fresh?(packet.tone||0)*out.all:0;out.texture=out.high*out.all;
+ out.density=fresh?packet.density||0:0;out.accent=fresh?packet.accent||0:0;
  out.bpm=settings.tempo&&fresh&&packet.confidence>.53?packet.bpm:0;
  out.phase=out.bpm?((packet.t-packet.anchor+(now-stamp)/1000)*out.bpm/60)%1:0;
  out.hit=fresh?packet.last:-2;
  out.zoom=gain*settings.zoom*.001*(out.low*.45+out.onset*.88);
  out.light=gain*settings.light*.01*(out.high*.23+out.onset*.42);
  out.motion=gain*settings.motion*.01;
- out.rate=1+out.motion*(out.low*.45+out.onset*.9);
- out.active=out.peak>.002||out.high>.002;
- if(!out.active){out.light=out.zoom=0;out.rate=1;}
+ const routes=out.routes={};
+ for(const id of Object.keys(musicRoutes))routes[id]=gain*settings[id]*.01*(out[settings[id+'Source']]||0);
+ out.hue=routes.tint*175;
+ out.rate=clamp(1+routes.speedUp*2.7,.1,5);
+ out.active=gain>0&&(out.peak>.002||out.high>.002);
+ if(!out.active){out.hue=out.light=out.zoom=0;out.rate=1;}
  frame=out;
  for(const w of widgets)w.meter(out,now);
  return frame;
@@ -172,6 +195,29 @@ export function musicClock(clock,p,beats,dt,external){
 export function musicScene(state,p,editor=false){
  if(!p?.active)return state;
  if(editor&&settings.custom)return audioPreviewState({...state,audioReactive:{...state.audioReactive,mix:clamp((state.audioReactive?.mix??1)*settings.strength/75)}},p);
+ const r=p.routes;
+ if(r){
+  const a=p.motion,spin=r.orbit*58;
+  if(!a&&!Object.values(r).some(Boolean))return state;
+  const color=clamp((state.gradientOffset||0)+.58*r.tint,-1,1);
+  const result={...state,
+   rotateY:(state.rotateY||0)+spin+a*(p.mid*15+p.onset*7),
+   rotateZ:(state.rotateZ||0)+a*14*(p.mid-p.low),
+   scale:r.body?clamp((state.scale??1)*Math.exp(.49*r.body),.04,9):state.scale,
+   gradientOffset:color,
+   lightPower:(state.lightPower??1)*Math.exp(r.keyLight*1.35)
+  };
+  if(r.keyLight&&state.lights)result.lights=state.lights.map((l,i)=>l.enabled===false?l:{...l,power:clamp(l.power*Math.exp(r.keyLight*(i%2?-.62:1.55)),0,20)});
+  if(r.torsion)result.twist=clamp((state.twist||0)+r.torsion*2.2,-4,4);
+  if(r.ridges)result.waves=clamp((state.waves||0)+r.ridges*.38,0,1);
+  if(r.split&&Math.abs(r.split)>.004&&state.finishEnabled!==false){
+   const shift=r.split*72;
+   result.finishRgb=true;result.finishRgbMix=state.finishRgb?state.finishRgbMix:clamp(Math.abs(r.split)*6);
+   result.finishRgbR=clamp((state.finishRgb?state.finishRgbR:0)+shift,-120,120);
+   result.finishRgbB=clamp((state.finishRgb?state.finishRgbB:0)-shift,-120,120);
+  }
+  return result;
+ }
  if(!p.motion)return state;
  // Evaluate against the original state each frame. No accumulation in saved projects.
  const a=p.motion;
@@ -182,6 +228,6 @@ export function musicScene(state,p,editor=false){
 }
 export function musicStyle(canvas,p){
  canvas.style.scale=p?.zoom?String(1+p.zoom):'';
- canvas.style.filter=p?.light?'brightness('+(1+p.light)+') saturate('+(1+p.light*.58)+')':'';
+ canvas.style.filter=(p?.light?'brightness('+(1+p.light)+') saturate('+(1+p.light*.58)+')':'')+(p?.hue&&!settings.custom?' hue-rotate('+p.hue+'deg)':'');
 }
 if(typeof window!=='undefined')window.addEventListener('pagehide',()=>stopMusic());

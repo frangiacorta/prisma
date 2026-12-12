@@ -1,4 +1,4 @@
-import {subscribeMusic,musicStatus,startMusic,musicSettings,changeMusic} from './pc-music.js?v=ff38a7d9a7bf';
+import {musicInputs,musicRoutes,subscribeMusic,musicStatus,startMusic,musicSettings,changeMusic} from './pc-music.js?v=57404bb515e8';
 export function mountMusic(editor=false){
  const wrap=document.createElement('div');wrap.className='pc-music';
  wrap.innerHTML='<button type="button" class="pc-listen" aria-pressed="false"><span class="pc-meter" aria-hidden="true"><i></i><i></i><i></i></span><span>Audio PC</span></button><button type="button" class="pc-options" aria-label="Regola risposta alla musica" title="Regola risposta alla musica">⌄</button>';
@@ -15,6 +15,24 @@ export function mountMusic(editor=false){
   input.addEventListener('keydown',e=>e.stopPropagation());
   params.append(label);
  }
+ const routing=document.createElement('details');routing.className='pc-routing';routing.open=true;
+ routing.innerHTML='<summary>Risposta alla musica</summary><div class="pc-routing-head"><span>Destinazione</span><span>Segnale</span><span>Quantità</span></div>';
+ const routeRows=[];
+ for(const [id,[name]] of Object.entries(musicRoutes)){
+  const row=document.createElement('div');row.className='pc-routing-row';
+  row.innerHTML='<span>'+name+'</span><select aria-label="Segnale per '+name+'">'+Object.entries(musicInputs).map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('')+'</select><input aria-label="'+name+'" type="range" min="-100" step="1" max="100" data-pc="'+id+'" data-unit="%"><output></output>';
+  const select=row.querySelector('select'),input=row.querySelector('input');
+  select.onchange=()=>changeMusic(id+'Source',select.value);
+  input.oninput=()=>changeMusic(id,+input.value);
+  input.ondblclick=()=>changeMusic(id,0);
+  row.onkeydown=e=>e.stopPropagation();
+  routeRows.push({id,row,select,input});routing.append(row);
+ }
+ const reset=document.createElement('button');reset.type='button';reset.textContent='Ripristina assegnazioni';reset.onclick=()=>{
+  for(const [id,[,src,v]] of Object.entries(musicRoutes)){musicSettings[id+'Source']=src;musicSettings[id]=v;}
+  changeMusic('body',musicSettings.body);
+ };
+ routing.append(reset);params.append(routing);
  function open(){
   if(!panel.matches(':popover-open'))panel.showPopover();
   const r=wrap.getBoundingClientRect();
@@ -40,16 +58,27 @@ export function mountMusic(editor=false){
    main.title=active?'Ferma la risposta alla musica':'Sincronizza con la musica del computer, senza microfono';
    go.textContent=pending?'Seleziona la sorgente nel browser':active?'Ferma audio PC':'Collega audio PC';go.disabled=pending;
    if(!active){for(const level of levels.querySelectorAll('span'))level.style.removeProperty('--energy');for(const bar of bars)bar.style.height='';levels.lastChild.textContent='— BPM';}
-   hint.textContent=message||(active?source+' · in ascolto':'Il suono pilota luce, movimento e pulsazione. Puoi cambiare scena senza ricollegarlo.');
+   hint.textContent=message||(active?source+' · in ascolto':'Scegli un segnale per ogni riga. Doppio clic sul cursore per azzerarlo.');
+   routing.hidden=editor&&musicSettings.custom;
+   for(const {select,id,row} of routeRows){
+    select.value=musicSettings[id+'Source'];row.classList.toggle('muted',!musicSettings[id]);
+    if(!active)row.style.removeProperty('--hit');
+   }
    for(const input of params.querySelectorAll('input')){
     const k=input.dataset.pc;
-    if(input.type==='range'){input.value=musicSettings[k];input.nextSibling.textContent=input.value+input.dataset.unit;input.disabled=editor&&k==='motion'&&musicSettings.custom;}
+    if(input.type==='range'){input.value=musicSettings[k];
+     const percent=50+Number(input.value)/2;
+     if(input.min==='-100'){
+      input.style.setProperty('--from',Math.min(percent,50)+'%');input.style.setProperty('--to',Math.max(percent,50)+'%');
+     }
+     input.nextSibling.textContent=(input.min==='-100'&&+input.value>0?'+':'')+input.value+input.dataset.unit;input.disabled=editor&&k==='motion'&&musicSettings.custom;}
     else input.checked=musicSettings[k];
    }
   },
   meter(p,t){
    if(t-last<32||!wrap.offsetWidth)return;
    last=t;
+   if(panel.matches(':popover-open'))for(const {row,id} of routeRows)row.style.setProperty('--hit',Math.min(1,Math.abs(p.routes?.[id]||0))*100+'%');
    [p.low,p.mid,p.high].forEach((v,i)=>{bars[i].style.height=(3+13*v)+'px';levels.children[i].style.setProperty('--energy',v*100+'%');});
    const tempo=p.bpm?p.bpm+' BPM':'— BPM';
    if(levels.lastChild.textContent!==tempo)levels.lastChild.textContent=tempo;

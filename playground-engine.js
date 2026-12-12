@@ -1,17 +1,17 @@
-import {musicFrame,musicScene,musicClock,stopMusic,followMusicClock} from './pc-music.js?v=ff38a7d9a7bf';
-import {shareProgram} from './program-output.js?v=ff38a7d9a7bf';
-import {liveSignal,advanceMemory,liveClock} from './performance-state.js?v=ff38a7d9a7bf';
-import {Renderer} from './renderer.js?v=ff38a7d9a7bf';
-import {enableDeckPrecision} from './playground-deck-buffer.js?v=ff38a7d9a7bf';
-import {activateEditedTint} from './studio-model.js?v=ff38a7d9a7bf';
-import {FlowDirector,manualFlowScene} from './playground-flow.js?v=ff38a7d9a7bf';
-import {passageLens} from './flow-camera.js?v=ff38a7d9a7bf';
-import {PlaygroundMixer,bDesaturationAmount} from './playground-mixer.js?v=ff38a7d9a7bf';
-import {hasMotion,normalizeCreation} from './creative-model.js?v=ff38a7d9a7bf';
-import {PlaygroundStill} from './playground-still.js?v=ff38a7d9a7bf';
-import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=ff38a7d9a7bf';
-import {filterOverlay,mutationBetween} from './playground-performance.js?v=ff38a7d9a7bf';
-import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=ff38a7d9a7bf';
+import {musicFrame,musicScene,musicClock,stopMusic,followMusicClock} from './pc-music.js?v=57404bb515e8';
+import {shareProgram} from './program-output.js?v=57404bb515e8';
+import {liveSignal,advanceMemory,liveClock} from './performance-state.js?v=57404bb515e8';
+import {Renderer} from './renderer.js?v=57404bb515e8';
+import {enableDeckPrecision} from './playground-deck-buffer.js?v=57404bb515e8';
+import {activateEditedTint} from './studio-model.js?v=57404bb515e8';
+import {FlowDirector,manualFlowScene} from './playground-flow.js?v=57404bb515e8';
+import {passageLens} from './flow-camera.js?v=57404bb515e8';
+import {PlaygroundMixer,bDesaturationAmount} from './playground-mixer.js?v=57404bb515e8';
+import {hasMotion,normalizeCreation} from './creative-model.js?v=57404bb515e8';
+import {PlaygroundStill} from './playground-still.js?v=57404bb515e8';
+import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=57404bb515e8';
+import {filterOverlay,mutationBetween} from './playground-performance.js?v=57404bb515e8';
+import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=57404bb515e8';
 
 export class PlaygroundEngine{
  constructor(canvas,config,notify=()=>{}){
@@ -91,7 +91,7 @@ export class PlaygroundEngine{
  async startAudio(file,host){
   stopMusic();
   const token=this.audioRevision=(this.audioRevision||0)+1;
-  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=ff38a7d9a7bf');
+  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=57404bb515e8');
   if(this.closed||token!==this.audioRevision)return false;
   this.audio??=new OrbAudioInput();
   this.audio.attack=.055;this.audio.release=.2;
@@ -121,7 +121,7 @@ export class PlaygroundEngine{
     if(amount)values[m.target]=(values[m.target]||0)+amount;
     continue;
    }
-   const audio=['all','low','mid','high','onset'].includes(m.source);
+   const audio=['all','low','mid','high','onset','kick','snare','hat','accent','density','brightness'].includes(m.source);
    let wave;
    if(audio)wave=this.audioLevels?.[m.source]||0;
    else if(m.source==='beat')wave=Math.exp(-(this.beats%1)*10);
@@ -406,7 +406,7 @@ export class PlaygroundEngine{
      if(x>=1){job.start=Infinity;job.fallback=false;this.mixer.variantMix[index]=1;}
     }
     const observed={},modulated=this.modulatedDeck(id,d,mods,observed);
-    const react=!!(pulse?.active&&pulse.motion&&!this.config.freeze);
+    const react=!!(pulse?.active&&(pulse.motion||pulse.routes)&&!this.config.freeze);
     if(react||d.musicMoving)d.dirty=true;
     d.musicMoving=react;
     const delta=this.clock-d.lastTime;d.lastTime=this.clock;
@@ -457,7 +457,7 @@ export class PlaygroundEngine{
    this.outputMix=mix;
    const bDesaturation=clamp(this.config.bDesaturation+(mods.bDesaturation||0));
    const bSignal=clamp(this.config.bSignal+2*(mods.bSignal||0),-1,1);
-   const mixState={...this.config,musicZoom:pulse?.zoom||0,musicLight:pulse?.light||0,mix,master,bDesaturation,bSignal,blackout:this.config.blackout||this.config.strobe&&this.clock%.5>=.25,impact:Math.max(0,(this.impactUntil-this.clock||0)*3)*.29,flash:Math.max(0,(this.flashUntil-this.clock||0)*3)*.65};
+   const mixState={...this.config,musicZoom:pulse?.zoom||0,musicLight:pulse?.light||0,musicHue:pulse?.hue||0,mix,master,bDesaturation,bSignal,blackout:this.config.blackout||this.config.strobe&&this.clock%.5>=.25,impact:Math.max(0,(this.impactUntil-this.clock||0)*3)*.29,flash:Math.max(0,(this.flashUntil-this.clock||0)*3)*.65};
    this.bColor={dose:bDesaturation,signal:bSignal,amount:bDesaturationAmount(mixState)};
    this.mixer.draw(mixState,Math.round(h*this.ratio),h,outputFx,this.clock,dt);this.stats.frames++;this.mixer.canvas.dataset.frame=String(this.stats.frames);
    this.notify('monitor');

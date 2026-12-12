@@ -150,7 +150,7 @@ ${grainGLSL}
 ${grainDensityFieldGLSL(linear)}
 uniform sampler2D uGrainImage;
 uniform vec3 uSurfaceMax;
-uniform float uSurfaceAmount,uSurfaceIso,uGrainImageGain;
+uniform float uSurfaceAmount,uSurfaceIso,uGrainImageGain,uOpticalSheet;
 uniform vec4 uSurfaceViewport;
 uniform float uSurfacePass,uSurfaceShadowHeight;
 uniform vec3 uSurfaceShadowLight;
@@ -197,9 +197,21 @@ bool primaryHit(vec2 ndc,out vec3 hit){
 void main(){
  vec2 ndc=(gl_FragCoord.xy-uSurfaceViewport.xy)/uSurfaceViewport.zw*2.-1.;vec3 hit;bool found=false;
  vec4 grains=vec4(0.);
- if(uSurfacePass<.5&&uGrainImageGain>0.){
+ vec4 radiance=vec4(0.);
+ if(uSurfacePass<.5&&(uGrainImageGain>0.||uOpticalSheet>0.)){
   ivec2 pixel=ivec2(gl_FragCoord.xy-uSurfaceViewport.xy);
-  grains=texelFetch(uGrainImage,pixel,0)*uGrainImageGain;
+  vec4 source=texelFetch(uGrainImage,pixel,0);
+  grains=source*uGrainImageGain;
+  if(uOpticalSheet>0.){
+   // A screen footprint keeps sub-voxel folds and rejects isolated fringe grains.
+   // Normals and depth still come from the 3D density, including at a grazing angle.
+   ivec2 last=textureSize(uGrainImage,0)-1;
+   int spread=max(1,int(round(uSurfaceViewport.w/540.)));
+   for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){
+    vec4 tap=texelFetch(uGrainImage,clamp(pixel+ivec2(x,y)*spread,ivec2(0),last),0);
+    radiance+=tap*(float((3-abs(y))*(3-abs(x)))/81.);
+   }
+  }
  }
  if(uSurfacePass>1.5){
   vec3 origin=uOpticalOrigin+(uOpticalRight*ndc.x+uOpticalUp*ndc.y)*uOpticalView.x;
@@ -213,6 +225,7 @@ void main(){
   if(found&&(hit.y<=uSurfaceShadowHeight||distance(hit,uSurfaceShadowLight)>=distance(receiver,uSurfaceShadowLight)))found=false;
  }else found=primaryHit(ndc,hit);
  if(!found){
+  if(uSurfacePass<.5)grains+=radiance*(1.-uGrainImageGain)*uOpticalSheet;
   if(grains.a<=0.)discard;
   color=grains;gl_FragDepth=1.;return;
  }
@@ -233,7 +246,15 @@ void main(){
  float nearby=surfaceField(hit+normal*uSurfaceVoxel*3.).a;
  float contact=smoothstep(uSurfaceIso*.44,uSurfaceIso,nearby);
  shaded*=1.-.20*uFinish.y*uFinish.z*contact;
- color=grains+vec4(shaded*alpha,alpha);
+ vec4 surface=vec4(shaded*alpha,alpha);
+ if(uOpticalSheet>0.){
+  float mass=max(0.,radiance.a);
+  vec3 skin=mix(radiance.rgb,shaded*mass,.38);
+  vec4 film=vec4(skin/(1.+.04*mass),mass)*(1.-uGrainImageGain);
+  surface=mix(surface,film,uOpticalSheet);
+  if(surface.a+grains.a<.00001)discard;
+ }
+ color=grains+surface;
 }`;
 
 // Pure planning helper: no camera-origin guess and no omission of distant jets.
@@ -396,7 +417,12 @@ export class ParticleSurface{
    const grid=particleSurfaceGrid(Array.from(low.slice(0,3)),Array.from(high.slice(0,3)),high[3],s);this.samples.bounds={lo:grid.minimum,hi:grid.maximum,centersLo:Array.from(low.slice(0,3)),centersHi:Array.from(high.slice(0,3))};
    const depositScale=this.floatBlend?1:1/Math.max(1,count);
    const grainImageGain=drawGrains&&s._cloudGrainOpacity>0?1-s._cloudSurfaceMix:0;
-   if(grainImageGain>0)this.drawGrainImage(previous.viewport[2],previous.viewport[3],s._cloudGrainOpacity,drawGrains);
+   // Optical integration for dense, soft layers only. Hard sprites and
+   // sparse clouds retain the compact volume reconstruction.
+   const ramp=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+   const opticalSheet=drawGrains&&s._cloudGrainOpacity>0&&!o.shadowPass?
+    ramp((count-180000)/370000)*ramp(((s.pSoftness??1)-1)/.7)*ramp((.55-(s.pFill??1))/.30):0;
+   if(grainImageGain>0||opticalSheet>0)this.drawGrainImage(previous.viewport[2],previous.viewport[3],s._cloudGrainOpacity,drawGrains);
    this.stats={count,gridResolution:RESOLUTION,slicesPerGrain:grid.sliceCount,boundsReadbackMs,allocatedBytes:this.targets.reduce((sum,t)=>sum+t.bytes,0),voxelSize:grid.voxel,minimumKernelVoxels:grid.minimumKernelVoxels,estimatedSpacing:grid.spacing,cohesion:grid.cohesion,densityFormat:this.floatBlend?'RGBA32F':'RGBA16F',depositScale,decimated:false};
    if(options.cancelled?.())return false;
    const fill=Math.max(0,Math.min(1,s.pFill??1));
@@ -431,7 +457,7 @@ export class ParticleSurface{
    o.u(march,'uSurfaceViewport',...previous.viewport);
    o.u(march,'uSurfacePass',o.shadowPass?(o.shadowPass.mode||1):0);o.u(march,'uSurfaceShadowHeight',s.pShadowHeight??-1.6);const light=o.shadowPass?.light;o.u(march,'uSurfaceShadowLight',light?.x||0,light?.y||0,light?.z||0);
    o.tex(march,'uGrainImage',this.grainImage?.texture||this.density.texture,0);
-   o.u(march,'uGrainImageGain',grainImageGain);
+   o.u(march,'uGrainImageGain',grainImageGain);o.u(march,'uOpticalSheet',opticalSheet);
    g.drawArrays(g.TRIANGLES,0,3);return true;
   }finally{
    g.bindFramebuffer(g.DRAW_FRAMEBUFFER,previous.draw);g.bindFramebuffer(g.READ_FRAMEBUFFER,previous.read);g.readBuffer(previous.readBuffer);g.viewport(...previous.viewport);g.bindVertexArray(previous.vao);g.useProgram(previous.program);toggle(g.DEPTH_TEST,previous.depth);g.depthFunc(previous.depthFunc);g.depthMask(previous.depthMask);toggle(g.BLEND,previous.blend);g.blendFuncSeparate(previous.srcRGB,previous.dstRGB,previous.srcAlpha,previous.dstAlpha);g.blendEquationSeparate(previous.equationRGB,previous.equationAlpha);toggle(g.CULL_FACE,previous.cull);toggle(g.SCISSOR_TEST,previous.scissor);g.colorMask(...previous.mask);g.activeTexture(previous.activeTexture);

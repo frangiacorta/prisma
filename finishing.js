@@ -1,6 +1,6 @@
-import {allocateCanvasColor,canvasColorFormat} from './playground-deck-buffer.js?v=ff38a7d9a7bf';
-import {shadowLight} from './particle-shadow.js?v=ff38a7d9a7bf';
-import {PALETTE_DEFAULTS,PALETTE_META} from './finish-palette.js?v=ff38a7d9a7bf';
+import {allocateCanvasColor,canvasColorFormat} from './playground-deck-buffer.js?v=57404bb515e8';
+import {shadowLight} from './particle-shadow.js?v=57404bb515e8';
+import {PALETTE_DEFAULTS,PALETTE_META} from './finish-palette.js?v=57404bb515e8';
 // One final image pass, after the complete frame (including tiled/accumulated exports).
 export const FINISH_DEFAULTS={finishEnabled:true,finishTone:true,finishRgb:false,finishMosaic:false,finishCompare:false,finishRgbR:8,finishRgbG:0,finishRgbB:-8,finishRgbAngle:0,finishRgbMix:1,finishCellX:12,finishCellY:12,finishMosaicMix:1};
 export const FINISH_META={finishRgbR:['Spostamento rosso',-60,60,.1],finishRgbG:['Spostamento verde',-60,60,.1],finishRgbB:['Spostamento blu',-60,60,.1],finishRgbAngle:['Direzione RGB',-180,180,1],finishRgbMix:['Intensità RGB',0,1,.01],finishCellX:['Larghezza celle',1,160,1],finishCellY:['Altezza celle',1,160,1],finishMosaicMix:['Intensità mosaico',0,1,.01]};
@@ -108,8 +108,65 @@ void main(){vec2 uv=gl_FragCoord.xy/uSize;vec4 base=mosaic(uv);
 vec4 r=mosaic(uv-uAxis*uOffsets.r/uSize),g=mosaic(uv-uAxis*uOffsets.g/uSize),b=mosaic(uv-uAxis*uOffsets.b/uSize);
 vec4 split=vec4(r.r,g.g,b.b,max(r.a,max(g.a,b.a)));vec4 c=mix(base,split,uRgb*mix(1.,regionMask(uv),uMaskEffects.y));
 color=vec4(c.a>0.000001?c.rgb/c.a:vec3(0.),c.a);}`;
+// Queue the active shader variants together. As in Three.js compileAsync,
+// poll KHR_parallel_shader_compile before querying uniforms or link status.
+// Programs belong to a single GL context and are consumed by the first pass.
+const filterPrograms=new WeakMap();
+function linkFilter(gl,fragment){
+ const program=gl.createProgram();
+ try{
+  for(const [type,src] of [[gl.VERTEX_SHADER,FINISH_VERTEX],[gl.FRAGMENT_SHADER,fragment]]){
+   const shader=gl.createShader(type);
+   gl.shaderSource(shader,src);gl.compileShader(shader);gl.attachShader(program,shader);gl.deleteShader(shader);
+  }
+  gl.linkProgram(program);return program;
+ }catch(e){gl.deleteProgram(program);throw e;}
+}
+export async function prepareFinishPrograms(renderer,active,cancelled){
+ const gl=renderer.gl,ext=gl.getExtension('KHR_parallel_shader_compile');
+ if(!ext)return true;
+ const bank=filterPrograms.get(gl)||new Map();filterPrograms.set(gl,bank);
+ const required=new Set();
+ if((active.rgb||active.mosaic)&&!renderer.finishing)required.add(FINISH_FRAGMENT);
+ if((active.glass||active.warp)&&!renderer.opticalFinishing)required.add(OPTICAL_FRAGMENT);
+ if((active.edge||active.glitch)&&!renderer.detailFinishing)required.add(DETAIL_FRAGMENT);
+ if(active.feedback&&!renderer.feedbackFinishing)required.add(FEEDBACK_FRAGMENT);
+ if(!required.size)return true;
+ for(const source of required)if(!bank.has(source))bank.set(source,linkFilter(gl,source));
+ gl.flush();
+ const start=performance.now();
+ while(!gl.isContextLost()&&!cancelled?.()){
+  let ready=true;
+  for(const source of required){
+   const p=bank.get(source);if(!p)continue;
+   if(!gl.getProgramParameter(p,ext.COMPLETION_STATUS_KHR)){ready=false;continue;}
+   if(!gl.getProgramParameter(p,gl.LINK_STATUS)){
+    const info=gl.getProgramInfoLog(p);bank.delete(source);gl.deleteProgram(p);throw Error(info||'Filtro non disponibile.');
+   }
+  }
+  if(ready)return true;
+  if(performance.now()-start>60000)throw Error('Preparazione filtri interrotta.');
+  await new Promise(resolve=>setTimeout(resolve,8));
+ }
+ return false;
+}
+export function disposeFinishPrograms(gl){
+ const bank=filterPrograms.get(gl);if(!bank)return;
+ for(const p of bank.values())gl.deleteProgram(p);
+ bank.clear();filterPrograms.delete(gl);
+}
 export class FinishingPass{
- constructor(gl,fragment=FINISH_FRAGMENT,names=null){this.gl=gl;const shaders=[];try{this.program=gl.createProgram();for(const [type,source]of [[gl.VERTEX_SHADER,FINISH_VERTEX],[gl.FRAGMENT_SHADER,fragment]]){const sh=gl.createShader(type);shaders.push(sh);gl.shaderSource(sh,source);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));gl.attachShader(this.program,sh);}gl.linkProgram(this.program);if(!gl.getProgramParameter(this.program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(this.program));this.vao=gl.createVertexArray();this.uniforms=Object.fromEntries((names||['uImage','uSize','uCell','uOffsets','uAxis','uMosaic','uRgb','uRects[0]','uRectCount','uMaskEffects','uFeather','uInvert']).map(n=>[n,gl.getUniformLocation(this.program,n)]));}catch(e){this.dispose();throw e;}finally{shaders.forEach(s=>gl.deleteShader(s));}}
+ constructor(gl,fragment=FINISH_FRAGMENT,names=null){
+  this.gl=gl;
+  const bank=filterPrograms.get(gl);
+  this.program=bank?.get(fragment)||linkFilter(gl,fragment);
+  bank?.delete(fragment);
+  try{
+   if(!gl.getProgramParameter(this.program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(this.program)||'Filtro non disponibile.');
+   this.vao=gl.createVertexArray();
+   this.uniforms=Object.fromEntries((names||['uImage','uSize','uCell','uOffsets','uAxis','uMosaic','uRgb','uRects[0]','uRectCount','uMaskEffects','uFeather','uInvert']).map(n=>[n,gl.getUniformLocation(this.program,n)]));
+  }catch(e){this.dispose();throw e;}
+ }
  draw(s,w,h){const gl=this.gl,u=this.uniforms,scale=Math.min(w,h)/1080;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE0);
   if(!this.texture){this.texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);}else gl.bindTexture(gl.TEXTURE_2D,this.texture);
   if(this.width!==w||this.height!==h){allocateCanvasColor(gl,w,h);this.width=w;this.height=h;}
