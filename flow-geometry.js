@@ -1,4 +1,5 @@
-import {rng} from './particle-model.js?v=1f81210cfd04';
+import {rng} from './particle-model.js?v=f68a925f3a0f';
+import {LAST_BASE_FORM} from './base-forms.js?v=f68a925f3a0f';
 
 // Each operation has its own random stream. Changing the surface treatment of
 // a seed preserves the underlying anatomy, even if it needs more random draws.
@@ -23,7 +24,7 @@ function body(s,kind,{r,n,side,energy}){
    loopTwist:side*r(.38,1.71),loopWave:r(.056,.23),loopPhase:r(0,1)});
   break;
  case 'polyhedron':
-  Object.assign(s,{baseForm:n(2,6),roundness:r(.02,.23),taper:r(-.49,.47),
+  Object.assign(s,{baseForm:n(2,LAST_BASE_FORM),roundness:r(.02,.23),taper:r(-.49,.47),
    twist:side*r(.09,.52),cut:r(.18,.50),cutX:side*r(.27,.65),cutY:r(-.42,.51),cutAspect:r(.73,1.61)});
   break;
  case 'fractal':

@@ -1,6 +1,6 @@
-import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=1f81210cfd04';
-import {pointTrack} from './flow-motion.js?v=1f81210cfd04';
-import {flowLampColors} from './flow-lighting.js?v=1f81210cfd04';
+import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=f68a925f3a0f';
+import {pointTrack} from './flow-motion.js?v=f68a925f3a0f';
+import {flowLampColors} from './flow-lighting.js?v=f68a925f3a0f';
 
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 // Keep the compiled passes, not the image. Every return changes geometry,

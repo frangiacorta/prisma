@@ -16,7 +16,8 @@ assert.equal(zero._spatialMotionRoute,true);assert.equal(authored._spatialMotion
 assert.equal(spatialDeformationVariant({...authored,fieldShift:0}),3);
 assert.equal(spatialDeformationVariant({...authored,fieldShift:0,parameterRoutes:[]}),0);
 const distant={renderVersion:2,fieldRadius:1.5,fieldX:6,fieldShift:.6,fieldTwist:95,fieldTint:.5,stretchX:1.28};
-for(let baseForm=0;baseForm<=6;baseForm++){
+const {BASE_FORMS}=await import(new URL('base-forms.js',studio));
+for(let baseForm=0;baseForm<BASE_FORMS.length;baseForm++){
  const source={...distant,baseForm};
  assert.deepEqual(solidSpatialSource(source),{...source,fieldShift:0,fieldTwist:0});
 }
@@ -36,7 +37,7 @@ for(const fieldPattern of [0,1,2]){
  }
 }
 
-const origin='http://localhost:8413/',browser=await chromium.launch({channel:'chrome',headless:true});
+const origin='http://localhost:8413/',browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']});
 try{
  const page=await browser.newPage({serviceWorkers:'block'});
  await page.route(origin+'**',route=>{

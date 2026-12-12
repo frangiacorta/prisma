@@ -1,18 +1,18 @@
-import {DYNAMICS_DEFAULTS,DYNAMICS_META} from './dynamics.js?v=1f81210cfd04';
-import {DEFORM_META} from './deformation-stack.js?v=1f81210cfd04';
-import {SPATIAL_META} from './spatial-field.js?v=1f81210cfd04';
-import {FLOW_WARP_META} from './flow-warp-model.js?v=1f81210cfd04';
-import {GROWTH_DEFAULTS} from './growth-material.js?v=1f81210cfd04';
-import {FINISH_DEFAULTS} from './finishing.js?v=1f81210cfd04';
-import {hasGrainLayer} from './body-layers.js?v=1f81210cfd04';
-import {FIGURE_SCALE} from './base-forms.js?v=1f81210cfd04';
-import {BOTANICAL_META,PETAL_APPEARANCE} from './botanical-model.js?v=1f81210cfd04';
-import {STRUCTURE_GROUPS} from './structure-model.js?v=1f81210cfd04';
-import {FRACTAL_KEYS} from './fractal-form.js?v=1f81210cfd04';
-import {CELLULAR_SHAPE,CELLULAR_MATERIAL,CELLULAR_POSE} from './cellular-form.js?v=1f81210cfd04';
-import {REFERENCE_PALETTES} from './reference-palettes.js?v=1f81210cfd04';
-import {EXTRA_BASE,EXTRA_META,MORE_MOODS,legacyLights,newLight,MATERIAL_STYLES} from './studio-model.js?v=1f81210cfd04';
-import {PARTICLE_META,PARTICLE_DEFAULTS,PARTICLE_GROUPS} from './particle-model.js?v=1f81210cfd04';
+import {DYNAMICS_DEFAULTS,DYNAMICS_META} from './dynamics.js?v=f68a925f3a0f';
+import {DEFORM_META} from './deformation-stack.js?v=f68a925f3a0f';
+import {SPATIAL_META} from './spatial-field.js?v=f68a925f3a0f';
+import {FLOW_WARP_META} from './flow-warp-model.js?v=f68a925f3a0f';
+import {GROWTH_DEFAULTS} from './growth-material.js?v=f68a925f3a0f';
+import {FINISH_DEFAULTS} from './finishing.js?v=f68a925f3a0f';
+import {hasGrainLayer} from './body-layers.js?v=f68a925f3a0f';
+import {FIGURE_SCALE} from './base-forms.js?v=f68a925f3a0f';
+import {BOTANICAL_META,PETAL_APPEARANCE} from './botanical-model.js?v=f68a925f3a0f';
+import {STRUCTURE_GROUPS} from './structure-model.js?v=f68a925f3a0f';
+import {FRACTAL_KEYS} from './fractal-form.js?v=f68a925f3a0f';
+import {CELLULAR_SHAPE,CELLULAR_MATERIAL,CELLULAR_POSE} from './cellular-form.js?v=f68a925f3a0f';
+import {REFERENCE_PALETTES} from './reference-palettes.js?v=f68a925f3a0f';
+import {EXTRA_BASE,EXTRA_META,MORE_MOODS,legacyLights,newLight,MATERIAL_STYLES} from './studio-model.js?v=f68a925f3a0f';
+import {PARTICLE_META,PARTICLE_DEFAULTS,PARTICLE_GROUPS} from './particle-model.js?v=f68a925f3a0f';
 export const BASE = {
  ...DYNAMICS_DEFAULTS,...PARTICLE_DEFAULTS,engine:'solid',keepMotionSpeed:true,motionPeriod:0,parameterRoutes:[],
   volume:1, stretchX:1, stretchY:1, stretchZ:1, deform:.22, asymmetry:.08, twist:.3, waves:.12, waveScale:3.5,

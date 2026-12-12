@@ -1,27 +1,27 @@
-import {gpuDeadline} from './render-guard.js?v=1f81210cfd04';
-import {PHOTO_GAMMA_GLSL} from './material-color.js?v=1f81210cfd04';
-import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=1f81210cfd04';
-import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=1f81210cfd04';
-import {ImplicitRayStatus} from './implicit-ray-status.js?v=1f81210cfd04';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=1f81210cfd04';
-import {WARP_TRACK_KEYS} from './warp-map.js?v=1f81210cfd04';
-import {focusSlope} from './finishing.js?v=1f81210cfd04';
-import {pouchWeight} from './weave-pouch.js?v=1f81210cfd04';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=1f81210cfd04';
-import {INDEPENDENT_FAN_HIT_MAIN,INDEPENDENT_FAN_ACCUMULATE_MAIN,independentFanGeometry,independentFanMaterialPoint} from './implicit-fan-geometry.js?v=1f81210cfd04';
-import {GROWTH_GLSL,GROWTH_GEOMETRY_KEYS,growthGeometryEnabled,growthFieldAt,growthNormalOffset,prepareGrowth,prepareGrowthAsync,bindGrowth,disposeGrowth} from './growth-material.js?v=1f81210cfd04';
-import {IMPLICIT_SURFACE_UNIFORMS,IMPLICIT_SURFACE_MAIN,IMPLICIT_ACCUMULATE_MAIN} from './implicit-surface-pass.js?v=1f81210cfd04';
-import {ImplicitHitPass,IMPLICIT_HIT_MAIN,FRACTAL_HIT_MAIN} from './implicit-hit-pass.js?v=1f81210cfd04';
-import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=1f81210cfd04';
-import {hasSolidForces,solidForceSlope,solidForceMap,withSolidForces,uploadSolidForces} from './solid-forces.js?v=1f81210cfd04';
-import {flowWarpInversePoint} from './flow-warp.js?v=1f81210cfd04';
-import {baseFormField,baseFormUniforms,BASE_FORM_GLSL,FIGURE_SCALE} from './base-forms.js?v=1f81210cfd04';
-import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META,STRUCTURE_GLSL,hasStructure,structureMayChange,structureBounds,structureUniforms,structureWarp,structureField,loopBlend} from './structure-model.js?v=1f81210cfd04';
-import {CELLULAR_FIELD_KEYS,CELLULAR_GLSL,CELLULAR_META,CELLULAR_PHASES,cellularBounds,cellularField,cellularMayChange,uploadCellular} from './cellular-form.js?v=1f81210cfd04';
-import {FRACTAL_GLSL,FRACTAL_KEYS,FRACTAL_META,fractalBounds,fractalField,uploadFractal} from './fractal-form.js?v=1f81210cfd04';
-import {META} from './model.js?v=1f81210cfd04';
-import {hasMotionPoints,isBotanicalAzimuth,isMotionAngle,LIGHT_PULSE_RANGE,motionPointOffset,motionPointValue,pointTurns} from './motion-keyframes.js?v=1f81210cfd04';
-import {loopStatus,motionPeriod,trackCycles} from './animation-clock.js?v=1f81210cfd04';
+import {gpuDeadline} from './render-guard.js?v=f68a925f3a0f';
+import {PHOTO_GAMMA_GLSL} from './material-color.js?v=f68a925f3a0f';
+import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=f68a925f3a0f';
+import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=f68a925f3a0f';
+import {ImplicitRayStatus} from './implicit-ray-status.js?v=f68a925f3a0f';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=f68a925f3a0f';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=f68a925f3a0f';
+import {focusSlope} from './finishing.js?v=f68a925f3a0f';
+import {pouchWeight} from './weave-pouch.js?v=f68a925f3a0f';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=f68a925f3a0f';
+import {INDEPENDENT_FAN_HIT_MAIN,INDEPENDENT_FAN_ACCUMULATE_MAIN,independentFanGeometry,independentFanMaterialPoint} from './implicit-fan-geometry.js?v=f68a925f3a0f';
+import {GROWTH_GLSL,GROWTH_GEOMETRY_KEYS,growthGeometryEnabled,growthFieldAt,growthNormalOffset,prepareGrowth,prepareGrowthAsync,bindGrowth,disposeGrowth} from './growth-material.js?v=f68a925f3a0f';
+import {IMPLICIT_SURFACE_UNIFORMS,IMPLICIT_SURFACE_MAIN,IMPLICIT_ACCUMULATE_MAIN} from './implicit-surface-pass.js?v=f68a925f3a0f';
+import {ImplicitHitPass,IMPLICIT_HIT_MAIN,FRACTAL_HIT_MAIN} from './implicit-hit-pass.js?v=f68a925f3a0f';
+import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=f68a925f3a0f';
+import {hasSolidForces,solidForceSlope,solidForceMap,withSolidForces,uploadSolidForces} from './solid-forces.js?v=f68a925f3a0f';
+import {flowWarpInversePoint} from './flow-warp.js?v=f68a925f3a0f';
+import {baseFormField,baseFormUniforms,BASE_FORM_GLSL,FIGURE_SCALE,LAST_BASE_FORM,baseProgramKey,ROUND_BASE_FIELDS} from './base-forms.js?v=f68a925f3a0f';
+import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META,STRUCTURE_GLSL,hasStructure,structureMayChange,structureBounds,structureUniforms,structureWarp,structureField,loopBlend} from './structure-model.js?v=f68a925f3a0f';
+import {CELLULAR_FIELD_KEYS,CELLULAR_GLSL,CELLULAR_META,CELLULAR_PHASES,cellularBounds,cellularField,cellularMayChange,uploadCellular} from './cellular-form.js?v=f68a925f3a0f';
+import {FRACTAL_GLSL,FRACTAL_KEYS,FRACTAL_META,fractalBounds,fractalField,uploadFractal} from './fractal-form.js?v=f68a925f3a0f';
+import {META} from './model.js?v=f68a925f3a0f';
+import {hasMotionPoints,isBotanicalAzimuth,isMotionAngle,LIGHT_PULSE_RANGE,motionPointOffset,motionPointValue,pointTurns} from './motion-keyframes.js?v=f68a925f3a0f';
+import {loopStatus,motionPeriod,trackCycles} from './animation-clock.js?v=f68a925f3a0f';
 // This module is intentionally self-contained: exported HTML wallpapers run offline.
 // Shared procedural coating; reuses Prisma's spectral thin-film reflection below.
 // Periodic 3D domain warp changes optical thickness, never screen-space pigment.
@@ -1849,7 +1849,7 @@ uniform vec3 uFieldMin,uFieldMax;`);
 // at every secondary ray sample. The export still specializes each solid.
 PREVIEW_FRAG=shaderFunction(PREVIEW_FRAG,'baseFormField',`float baseFormField(vec3 p){
  if(uBaseForm<.5)return length(p)-1.;
- if(uBaseForm<1.5)return max(length(p.xy)-1.,abs(p.z)-.12);
+ ${ROUND_BASE_FIELDS}
  float d=-10000.;for(int i=0;i<uPrimitivePlaneCount;i++)d=max(d,dot(p,uPrimitivePlanes[i].xyz)-uPrimitivePlanes[i].w);return d;
 }`);
 PREVIEW_FRAG=shaderFunction(PREVIEW_FRAG,'offsetBoundary',`vec3 offsetBoundary(vec3 p,vec3 direction,bool inside){return p+direction*rayEpsilon()*8.;}`);
@@ -2055,7 +2055,7 @@ const SCULPT_FRAG=withSolidForces(MODERN_FRAG);
 const SCULPT_PREVIEW_FRAG=withSolidForces(PREVIEW_FRAG);
 const FIELD_KEYS=['baseForm',...STRUCTURE_FIELD_KEYS,...CELLULAR_FIELD_KEYS,...FRACTAL_KEYS,'deform','asymmetry','twist','waves','waveScale','hole','holeX','holeY','holeShape','holeAspect','cut','cutX','cutY','cutAspect','roundness','taper','bendX','bendY','lobeAmount','lobes','pinch','rimRound','petalAmount','petalCoverage','stemAmount','stemRadius','stemBend'];
 export function analyticShape(s){return !growthGeometryEnabled(s)&&!(s.baseForm>0)&&!(s.cellMorph>0)&&!(s.fractalAmount>0)&&!hasStructure(s)&&!['deform','asymmetry','twist','waves','hole','cut','roundness','taper','bendX','bendY','lobeAmount','pinch','petalAmount','stemAmount'].some(k=>Math.abs(s[k]||0)>.000001);}
-// All seven bare primitives fit inside [-1,1]^3 before axes(). A spherical
+// All bare primitives fit inside [-1,1]^3 before axes(). A spherical
 // spatial flow is the identity outside its support and cannot cross its own
 // boundary. A disjoint box therefore proves the entire surface is unchanged.
 // Evaluate this only for the solid pass: attached grains and free strand tips
@@ -2064,7 +2064,7 @@ export function solidSpatialSource(s){
  const motion=s.motions?.fieldShift?.enabled||s.motions?.fieldTwist?.enabled;
  if(!(s.fieldShift||s.fieldTwist||motion)||s.fieldPattern||s.grainSource==='cloud'||s.renderVersion<2)return s;
  const form=s.baseForm??0;
- if(!Number.isInteger(form)||form<0||form>6)return s;
+ if(!Number.isInteger(form)||form<0||form>LAST_BASE_FORM)return s;
  const extent=[Math.abs(s.stretchX??1),Math.abs(s.stretchY??1),Math.max(.06,(s.stretchZ??1)*(s.volume??1))];
  const centre=[s.fieldX||0,s.fieldY||0,s.fieldZ||0];
  const distance=Math.hypot(...centre.map((v,i)=>Math.max(0,Math.abs(v)-extent[i])));
@@ -2524,7 +2524,7 @@ function rendererVariant(s,options={},source=s){
  }
  const originalPetals=petals&&rootWeight(s)<.999999;
  return (modern?8+loopVariant(source):0)+(exactFan?SIMPLE_LOOP_FIELD:0)+(modern&&s.thinShell>=.999?16:0)+(modern&&analytic?32:0)+(crown?64:0)+ +volume+((s.subsurface||0)>.0001&&(!modern?transmission<.999:true)?2:0)+((s.dispersion||0)>.005?4:0)
-  +(originalPetals&&spread<=.9999?128:0)+(originalPetals&&spread>=.0001&&amount<.999999?256:0)+(originalPetals&&spread>=.0001&&amount>.000001?512:0)+(crown&&(s.stemAmount||0)>.000001?1024:0)+(modern&&transmission>.0001?2048:0)+(modern&&options.preview&&options.quality!=='full'?4096:0)+(petals&&rootWeight(s)>.000001?32768:0)+(modern&&(structureMayChange(source)||growthGeometryEnabled(source))?65536:0)+(modern?Math.round(s.baseForm||0)*131072:0)+(modern&&hasSolidForces(s)?SCULPT_ENABLED:0)+(cellular?CELLULAR_ENABLED:0)+(fractal?FRACTAL_ENABLED:0);
+  +(originalPetals&&spread<=.9999?128:0)+(originalPetals&&spread>=.0001&&amount<.999999?256:0)+(originalPetals&&spread>=.0001&&amount>.000001?512:0)+(crown&&(s.stemAmount||0)>.000001?1024:0)+(modern&&transmission>.0001?2048:0)+(modern&&options.preview&&options.quality!=='full'?4096:0)+(petals&&rootWeight(s)>.000001?32768:0)+(modern&&(structureMayChange(source)||growthGeometryEnabled(source))?65536:0)+(modern?baseProgramKey(s.baseForm):0)+(modern&&hasSolidForces(s)?SCULPT_ENABLED:0)+(cellular?CELLULAR_ENABLED:0)+(fractal?FRACTAL_ENABLED:0);
 }
 const STRUCTURE_CUTS=['structFibres','structSlices','structRadial','structLayers','structFan'];
 function renderKey(s,o,source){
@@ -2616,11 +2616,14 @@ function withFractalMaterialDomain(source,sculpt){
  }
  return shaderFunction(source,'fractalMaterialPoint','vec3 fractalMaterialPoint(vec3 world){'+mapping+FRACTAL_MATERIAL_DOMAIN+'return p;}');
 }
-function variantSource(key,floatAtlas=false,weave='mixed'){
+// The numeric program flags are full. Carry the precise family separately:
+// dynamic plane loops in the optical shader exhaust the D3D11 compiler.
+const extraBase=s=>s.baseForm>=7?s.baseForm:0;
+function variantSource(key,floatAtlas=false,weave='mixed',extended=0){
  const fields=(key&FAN_FIELD?'\n#define FAN_FIELD 1':'')+(key&GROWTH_GEOMETRY?'\n#define GROWTH_GEOMETRY 1':'')+(key&WEAVE_DETAIL?'\n#define WEAVE_DETAIL 1':'')+
   (weave==='network'?'\n#define WEAVE_NETWORK_ONLY 1':weave==='bands'?'\n#define WEAVE_BANDS_ONLY 1':'');
  const flags={ANALYTIC_SHAPE:32,THIN_SHELL_ENABLED:16,CROWN_ENABLED:64,FLOWER_ENABLED:128,LEGACY_HEDGE_ENABLED:256,ORGANIC_ENABLED:512,STEM_ENABLED:1024,TRANSMISSION_ENABLED:2048,PREVIEW_ENABLED:4096,VOLUME_ENABLED:1,SSS_ENABLED:2,DISPERSION_ENABLED:4,ROOTS_ENABLED:32768,STRUCTURE_ENABLED:65536};
- let defines='#define FLOAT_ATLAS '+ +floatAtlas+'\n#define FRACTAL_ENABLED '+ +!!(key&FRACTAL_ENABLED)+'\n#define CELLULAR_GEOMETRY '+ +(!!(key&CELLULAR_ENABLED))+'\n#define BASE_FORM_KIND '+(key&(ATLAS_PREVIEW|ATLAS_BAKE)?-1:(Math.floor(key/131072)&7))+'\n'+Object.entries(flags).map(([name,bit])=>'#define '+name+' '+ +!!(key&bit)).join('\n');
+ let defines='#define FLOAT_ATLAS '+ +floatAtlas+'\n#define FRACTAL_ENABLED '+ +!!(key&FRACTAL_ENABLED)+'\n#define CELLULAR_GEOMETRY '+ +(!!(key&CELLULAR_ENABLED))+'\n#define BASE_FORM_KIND '+(key&(ATLAS_PREVIEW|ATLAS_BAKE)?-1:extended||(Math.floor(key/131072)&7))+'\n'+Object.entries(flags).map(([name,bit])=>'#define '+name+' '+ +!!(key&bit)).join('\n');
  if(key&ATLAS_BAKE)return BAKE_FRAG.replace('#version 300 es','#version 300 es\n'+defines+fields);
  if(key&8)defines+='\n#define TRACE_STEPS '+(key&ATLAS_PREVIEW?128:key&4096?128:224)+'\n#define INTERFACE_STEPS '+(key&ATLAS_PREVIEW?4:key&4096?8:32)+'\n#define LENGTH_SAMPLES '+(key&4096?8:16)+'\n#define SCATTER_SAMPLES '+(key&4096?2:4)+'\n#define SPECTRAL_SAMPLES '+(key&4096?3:5);
  let source=key&ATLAS_PREVIEW?(key&SCULPT_ENABLED?SCULPT_PREVIEW_FRAG:PREVIEW_FRAG):key&8?(key&SCULPT_ENABLED?SCULPT_FRAG:MODERN_FRAG):FRAG;
@@ -2678,7 +2681,7 @@ uniform float uStudioOpacity;`)
 // Geometry and transport can compile separately while sharing the exact field
 // and the same frame uniforms. No cached distance volume is used by this pass.
 export function implicitGeometryKey(source){
- let key=(bakeVariant(source)&~ATLAS_BAKE)|8|65536|loopVariant(source)|Math.round(source.baseForm||0)*131072;
+ let key=(bakeVariant(source)&~ATLAS_BAKE)|8|65536|loopVariant(source)|baseProgramKey(source.baseForm);
  // Keep every petal family reachable by its motion interval, but avoid
  // compiling hundreds of inactive primitive evaluations for opaque plants.
  const coverage=motionInterval(source,'petalCoverage');
@@ -2720,7 +2723,7 @@ function specializeTissue(shader,source){
 const fieldMotionShader=(shader,source)=>shader.replace('#version 300 es','#version 300 es\n'+spatialDeformationDefines(spatialDeformationVariant(source)));
 const addWeaveHitTag=(shader)=>shader.replace('#version 300 es','#version 300 es\n#define WEAVE_HIT_TAG 1');
 export function implicitGeometrySource(source,{main,floatAtlas=true,independentFan=false}={}){
- let shader=specializeTissue(variantSource(implicitGeometryKey(source),floatAtlas,weaveKernel(source)),source);
+ let shader=specializeTissue(variantSource(implicitGeometryKey(source),floatAtlas,weaveKernel(source),extraBase(source)),source);
  shader=fieldMotionShader(shader,source);
  if(main===IMPLICIT_HIT_MAIN&&weaveHitTag(source,independentFan))shader=addWeaveHitTag(shader);
  if(independentFan)shader=independentFanGeometry(shader,independentFanCompact(source));
@@ -2795,7 +2798,7 @@ export function implicitSurfaceSource(source,{accumulate=false,independentFan=fa
  const opaqueFractal=opaqueFractalMaterial(source);
  let materialGeometry=implicitGeometryKey(source);
  if(opaqueFractal)materialGeometry&=~65536;
- let shader=specializeTissue(variantSource(materialGeometry|16|(fractalMayChange(source)&&!transmitting?0:2048),false,weaveKernel(source)),source);
+ let shader=specializeTissue(variantSource(materialGeometry|16|(fractalMayChange(source)&&!transmitting?0:2048),false,weaveKernel(source),extraBase(source)),source);
  shader=fieldMotionShader(shader,source);
  shader=specializeLightRig(shader,implicitLighting(source));
  if(accumulate&&weaveHitTag(source,independentFan))shader=addWeaveHitTag(shader);
@@ -2877,13 +2880,14 @@ export class Renderer{
   const stackOnly=!!(key&SCULPT_ENABLED)&&!source.flowWarpAmount&&!source.motions?.flowWarpAmount?.enabled&&
    !source.dynAmount&&!source.motions?.dynAmount?.enabled&&!source.forcePoints?.length&&!source.forcePaths?.length&&!source.bodyForces?.length;
   const field=spatialDeformationVariant(source);
-  if(!simpleMaterial&&!stackOnly&&!field)return this.variant(key);
+  const extended=key&(ATLAS_PREVIEW|ATLAS_BAKE)?0:extraBase(source);
+  if(!extended&&!simpleMaterial&&!stackOnly&&!field)return this.variant(key);
   // Keep the dynamic light kernels in the iterative field-motion solver.
   // Folding them into that solver miscompiles the background on ANGLE D3D11.
   const lighting=field?0:lightRigProfile(source);
-  const cacheKey=(field?'field-motion-'+field+':':'')+(simpleMaterial?'opaque-base:':'surface:')+(stackOnly?'deform:':'')+key+':'+lighting;
+  const cacheKey=(field?'field-motion-'+field+':':'')+(simpleMaterial?'opaque-base:':'surface:')+(stackOnly?'deform:':'')+key+':'+lighting+':'+extended;
   if(this.programs.has(cacheKey))return this.variant(cacheKey);
-  let shader=variantSource(key,!!this.gl.getExtension('EXT_color_buffer_float'));
+  let shader=variantSource(key,!!this.gl.getExtension('EXT_color_buffer_float'),'mixed',extended);
   shader=fieldMotionShader(shader,source);
   if(stackOnly){
    shader=shaderFunction(shader,'sculptActive',field?'bool sculptActive(){return spatialWarpActive();}':'bool sculptActive(){return uDeformCount>0;}');
@@ -2951,13 +2955,13 @@ export class Renderer{
  }
  prepareImplicit(source,phase,options){
   const key=implicitGeometryKey(source),g=this.gl,independentFan=independentFanMode(source);
-  const family=spatialDeformationVariant(source)+':'+key+':'+(independentFan?(independentFanCompact(source)?'fan-compact':'fan-complete'):'union')+':'+weaveKernel(source)+':'+tissueKernel(source);
+  const family=spatialDeformationVariant(source)+':'+key+':'+extraBase(source)+':'+(independentFan?(independentFanCompact(source)?'fan-compact':'fan-complete'):'union')+':'+weaveKernel(source)+':'+tissueKernel(source);
   if(this.implicitFamily!==family){
    this.implicitHit?.dispose();this.implicitHit=new ImplicitHitPass(g,implicitGeometrySource(source,{main:independentFan?INDEPENDENT_FAN_HIT_MAIN:fractalMayChange(source)?FRACTAL_HIT_MAIN:IMPLICIT_HIT_MAIN,independentFan}));
    this.implicitKey=key;this.implicitFamily=family;
   }
   const layerProfile=this.implicitLayerProfile=weaveLayerProfile(source,options);
-  const materialKey=this.implicitMaterialKey=implicitMaterialKey(source)+':'+layerProfile;
+  const materialKey=this.implicitMaterialKey=implicitMaterialKey(source)+':'+extraBase(source)+':'+layerProfile;
   const variants=[['implicit-accum:',true],['implicit-resolve:',false]].map(([prefix,accumulate])=>this.programs.get(prefix+materialKey)||this.variant(prefix+materialKey,implicitSurfaceSource(source,{accumulate,independentFan,layerProfile})));
   if(independentFan||fractalMayChange(source))this.implicitRayStatus??=new ImplicitRayStatus(g);
   let ready=this.implicitHit.ready()&&prepareGrowth(source)&&(!(independentFan||fractalMayChange(source))||this.implicitRayStatus.prepare());

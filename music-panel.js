@@ -1,5 +1,6 @@
-import {musicInputs,musicRoutes,subscribeMusic,musicStatus,startMusic,changeMusicSource,musicSettings,changeMusic} from './pc-music.js?v=1f81210cfd04';
-import {mountLinks} from './music-links-view.js?v=1f81210cfd04';
+import {rhythms} from './music-audition.js?v=f68a925f3a0f';
+import {rehearse,musicInputs,musicRoutes,subscribeMusic,musicStatus,startMusic,changeMusicSource,musicSettings,changeMusic} from './pc-music.js?v=f68a925f3a0f';
+import {mountLinks} from './music-links-view.js?v=f68a925f3a0f';
 export function mountMusic(editor=false,getStates=()=>[],enable,flowAuto=()=>false){
  const wrap=document.createElement('div');wrap.className='pc-music';
  wrap.innerHTML='<button type="button" class="pc-listen" aria-pressed="false"><span class="pc-meter" aria-hidden="true"><i></i><i></i><i></i></span><span>Audio PC</span></button><button type="button" class="pc-options" aria-label="Regola risposta alla musica" title="Regola risposta alla musica">⌄</button>';
@@ -9,11 +10,18 @@ export function mountMusic(editor=false,getStates=()=>[],enable,flowAuto=()=>fal
  wrap.append(panel);
  const go=panel.querySelector('.pc-go'),params=panel.querySelector('.pc-params');
  panel.querySelector('header').insertBefore(go,panel.querySelector('header button'));
+ const test=document.createElement('div');test.className='pc-try';test.textContent='Prova muta';
+ test.title='Simula il ritmo senza usare l’audio del computer. Premi di nuovo per fermare.';
+ rhythms.forEach(([name,bpm],i)=>{
+  const button=document.createElement('button');button.type='button';button.textContent=name;button.title=name+' · '+bpm+' BPM';
+  button.onclick=()=>rehearse(i);test.append(button);
+ });
+ panel.insertBefore(test,params);
  const swap=document.createElement('button');swap.type='button';swap.className='pc-source';
  swap.textContent='Cambia sorgente';swap.onclick=()=>void changeMusicSource();
  swap.title='Il suono attuale rimane collegato fino alla conferma della nuova sorgente.';
  panel.querySelector('header').insertBefore(swap,go);
- for(const [key,name,max,unit,min] of [['strength','Intensità',150,'%'],['zoom','Pulsazione',100,'%'],['light','Luce',100,'%'],['motion','Movimento 3D',100,'%'],['release','Rilascio',450,' ms',40],['delay','Ritardo video',250,' ms'],['tempo','Segui i BPM in regia'],['followSections','Flow segue le riprese'],['quick','Risposta rapida'],...(editor?[['custom','Usa le assegnazioni di Audio']]:[])]){
+ for(const [key,name,max,unit,min] of [['strength','Intensità',150,'%'],['zoom','Pulsazione',100,'%'],['light','Luce',100,'%'],['motion','Movimento 3D',100,'%'],['release','Rilascio',450,' ms',40],['delay','Ritardo video',250,' ms'],['tempo','Segui i BPM in regia'],['followSections','Flow segue le riprese'],...(editor?[['sceneScore','Risposta di Flow']]:[]),['quick','Risposta rapida'],...(editor?[['custom','Usa le assegnazioni di Audio']]:[])]){
   const label=document.createElement('label');
   label.innerHTML='<span>'+name+'</span><input data-pc="'+key+'" type="'+(max?'range':'checkbox')+'"><output></output>';
   const input=label.querySelector('input');if(max){input.min=min||0;input.max=max;input.dataset.unit=unit;}
@@ -48,9 +56,12 @@ export function mountMusic(editor=false,getStates=()=>[],enable,flowAuto=()=>fal
  for(const n of [...params.children])if(n!==general&&n!==quick)base.append(n);
  const autoNote=document.createElement('small');autoNote.className='pc-flow-note';
  autoNote.textContent='Flow sceglie i parametri a ogni scena. I tuoi collegamenti qui sotto hanno la precedenza.';
+ const score=editor?base.querySelector('[data-pc=sceneScore]').parentElement:null;
+ if(score)params.append(score);
  params.append(base,autoNote,quick,routing,links.root);
  function syncMode(){
-  const auto=!!flowAuto();
+  const auto=!!flowAuto()||editor&&musicSettings.sceneScore&&!musicSettings.custom;
+  if(score)score.hidden=musicSettings.custom;
   autoNote.hidden=!auto;quick.hidden=auto;
   for(const key of ['zoom','light','motion','followSections']){
    base.querySelector('[data-pc="'+key+'"]').parentElement.hidden=auto;
@@ -85,7 +96,7 @@ export function mountMusic(editor=false,getStates=()=>[],enable,flowAuto=()=>fal
   const {active,pending,message,source,label,state}=status;
   const info=message||(active?source+' · '+label:state==='idle'?'Assegna il suono ai parametri della scena.':label);
   if(hint.textContent!==info)hint.textContent=info;
-  const title=pending?'Annulla collegamento':active?source+' · '+label+'. Premi per scollegare.':'Sincronizza con la musica del computer, senza microfono';
+  const title=state==='test'?'Ferma la prova muta':pending?'Annulla collegamento':active?source+' · '+label+'. Premi per scollegare.':'Sincronizza con la musica del computer, senza microfono';
   if(main.title!==title)main.title=title;
   if(main.dataset.state!==state)main.dataset.state=state;
  }
@@ -93,10 +104,12 @@ export function mountMusic(editor=false,getStates=()=>[],enable,flowAuto=()=>fal
   refresh(){
    links.refresh();
    const status=musicStatus(),{active,pending,signal}=status;
-   if(active&&!connected&&panel.matches(':popover-open'))panel.hidePopover();connected=active;
-   main.setAttribute('aria-pressed',String(active));main.lastChild.textContent=pending?'Attendo…':'Audio PC';
-   swap.hidden=!active||pending;
-   go.textContent=pending?'Annulla':active?'Scollega':'Collega audio PC';go.disabled=false;
+   if(active&&status.state!=='test'&&!connected&&panel.matches(':popover-open'))panel.hidePopover();connected=active;
+   main.setAttribute('aria-pressed',String(active));main.lastChild.textContent=status.state==='test'?'Prova muta':pending?'Attendo…':'Audio PC';
+   test.hidden=!!(status.connected||pending);
+   [...test.children].forEach((button,i)=>button.setAttribute('aria-pressed',String(i===status.index)));
+   swap.hidden=!active||pending||status.state==='test';
+   go.textContent=status.state==='test'?'Ferma prova':pending?'Annulla':active?'Scollega':'Collega audio PC';go.disabled=false;
    if(!signal){last=0;for(const level of levels.querySelectorAll('span'))level.style.setProperty('--energy','0%');for(const bar of bars)bar.style.height='2px';levels.lastChild.textContent='— BPM';}
    describe(status);
    syncMode();

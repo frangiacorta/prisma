@@ -1,10 +1,12 @@
-import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=1f81210cfd04';
+import {rhythms,rhythmFrame} from './music-audition.js?v=f68a925f3a0f';
+import {FlowMusic} from './flow-music.js?v=f68a925f3a0f';
+import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=f68a925f3a0f';
 // A single live source for Studio, both decks and Flow. Capture is always opt-in.
-import {PulseMeter} from './music-meter.js?v=1f81210cfd04';
-import {audioPreviewState} from './audio-model.js?v=1f81210cfd04';
+import {PulseMeter} from './music-meter.js?v=f68a925f3a0f';
+import {audioPreviewState} from './audio-model.js?v=f68a925f3a0f';
 const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x));
 let capture=null,opening=null,epoch=0,offline='idle',message='',source='',packet,stamp=0,queue=[],frame,previous=null;
-export const musicSettings={strength:75,zoom:65,light:55,motion:60,release:160,delay:0,tempo:true,custom:false,links:[],quick:true,followSections:false};
+export const musicSettings={strength:75,zoom:65,light:55,motion:60,release:160,delay:0,tempo:true,sceneScore:true,custom:false,links:[],quick:true,followSections:false};
 export const musicInputs=sources;
 export const musicRoutes={
  body:['Espansione','kick',48],torsion:['Torsione','mid',38],ridges:['Ondulazioni','snare',42],
@@ -27,7 +29,11 @@ export function normalizeMusic(saved){
   if(Object.hasOwn(musicInputs,saved[src]))settings[src]=saved[src];
   if(Number.isFinite(saved[id]))settings[id]=clamp(saved[id],-100,100);
  }
- for(const k of ['tempo','custom','quick','followSections'])if(typeof saved[k]==='boolean')settings[k]=saved[k];
+ // Retain hand-written responses and the old 'manual links only' setting.
+ if(saved.sceneScore==null&&(saved.quick===false||saved.custom||settings.links.length||
+  Object.keys(musicRoutes).some(k=>settings[k]!==defaults[k]||settings[k+'Source']!==defaults[k+'Source'])||
+  ['zoom','motion','light'].some(k=>settings[k]!==defaults[k])))settings.sceneScore=false;
+ for(const k of ['tempo','custom','quick','followSections','sceneScore'])if(typeof saved[k]==='boolean')settings[k]=saved[k];
  return settings;
 }
 export function musicSnapshot(){return normalizeMusic(settings);}
@@ -44,6 +50,27 @@ const widgets=new Set(),clocks=new Set();
 // throttled rAF. Never run two animation loops or queue duplicate work.
 export function followMusicClock(wake){clocks.add(wake);return ()=>clocks.delete(wake);}
 export function subscribeMusic(w){widgets.add(w);w.refresh();}
+let rehearsal=null;
+const player=new FlowMusic();
+let instrument=null,scoreTime=0;
+export function scoreEditorPulse(state,p,now,revision){
+ if(!p||settings.custom||!settings.sceneScore){
+  if(instrument){player.clear();instrument=null;}
+  return p;
+ }
+ if(!instrument||instrument.state!==state||instrument.revision!==revision)instrument={state,revision};
+ const dt=Math.max(.001,Math.min(.1,(now-scoreTime)/1000));scoreTime=now;
+ const sample=player.sample(instrument,'A',p,dt,{seed:state.seed,mood:'organic',colors:'auto',cameraMode:'auto',intensity:.65},settings);
+ return {...sample,zoom:0,hue:0,light:0};
+}
+// An isolated, silent metronome for previewing the mapping. Never request
+// a device and never displace a pending or active user capture.
+export function rehearse(index){
+ if(capture||opening||!rhythms[index])return;
+ if(rehearsal?.index===index){stopMusic();return;}
+ clearSignal();rehearsal={index,start:performance.now()};offline='idle';
+ announce();dispatch('start');
+}
 const labels={
  idle:'Audio PC scollegato',pending:'Seleziona la sorgente',listening:'In ascolto',
  silent:'In attesa di suono',muted:'Sorgente silenziata',stale:'Segnale interrotto',
@@ -57,6 +84,8 @@ function blocked(c){
  return '';
 }
 export function musicStatus(){
+ if(rehearsal)return {connected:false,pending:false,active:true,signal:true,state:'test',epoch,
+  index:rehearsal.index,label:'Prova muta',source:rhythms[rehearsal.index][0],message:''};
  const now=performance.now(),c=capture;
  const state=c?blocked(c)||c.block||(
   now-c.received>=STALE_MS?'stale':now-c.audible<HOLD_MS?'listening':'silent'
@@ -92,6 +121,7 @@ function dispose(c){
  c.node?.disconnect();c.input?.disconnect();c.ctx?.close().catch(()=>{});
 }
 function clearSignal(c){
+ player.clear();instrument=null;scoreTime=0;
  epoch++;packet=frame=null;queue=[];previous=null;stamp=0;
  if(c){
   c.audible=c.lastPacket=-Infinity;c.received=performance.now();
@@ -105,6 +135,7 @@ function disconnect(text,state){
  dispose(old);announce(text);dispatch('stop');
 }
 export function stopMusic(text=''){
+ if(rehearsal){rehearsal=null;disconnect('','idle');return;}
  if(!opening&&!capture&&offline==='idle'&&!message&&!text)return;
  const pending=opening;opening=null;dispose(pending);
  disconnect(text,'idle');
@@ -112,7 +143,7 @@ export function stopMusic(text=''){
 function ended(c,reason='Condivisione terminata.'){
  if(capture===c)disconnect(reason,'ended');
 }
-export function musicActive(){return !!capture&&blocked(capture)!=='ended';}
+export function musicActive(){return !!rehearsal||!!capture&&blocked(capture)!=='ended';}
 function watch(c){
  if(capture!==c)return;
  const cause=blocked(c);
@@ -169,6 +200,7 @@ async function direct(c){
  }
 }
 export async function startMusic(){
+ if(rehearsal){stopMusic();return;}
  if(opening&&capture){
   const pending=opening;opening=null;dispose(pending);announce();return;
  }
@@ -179,7 +211,7 @@ export async function startMusic(){
 // Replace the running source only after the new input is ready. Cancelling
 // the picker during a performance must not interrupt the current track.
 export async function changeMusicSource(){
- if(opening)return;
+ if(opening||rehearsal)return;
  if(!globalThis.navigator?.mediaDevices?.getDisplayMedia){
   offline='error';announce('Apri Prisma in Chrome o Edge, in una finestra normale.');return;
  }
@@ -207,7 +239,7 @@ export async function changeMusicSource(){
    c.input=c.ctx.createMediaStreamSource(new MediaStream([track]));
    if(c.ctx.audioWorklet){
     try{
-     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=1f81210cfd04',import.meta.url));
+     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=f68a925f3a0f',import.meta.url));
      if(opening!==c){dispose(c);return;}
      c.node=new AudioWorkletNode(c.ctx,'prisma-pulse',{outputChannelCount:[1]});
      c.node.port.onmessage=e=>{
@@ -268,6 +300,12 @@ export async function changeMusicSource(){
  }
 }
 export function musicFrame(now=performance.now()){
+ if(rehearsal){
+  const seconds=Math.max(0,(now-rehearsal.start)/1000);
+  const out=rhythmFrame(rehearsal.index,seconds);out.epoch=epoch;out.test=true;
+  const dt=previous===null?16:Math.max(0,now-previous);previous=now;
+  return mapPulse(out,dt,now);
+ }
  if(!capture)return null;
  watch(capture);if(!capture)return null;
  if(frame&&now>=previous&&now-previous<1)return frame;
@@ -306,8 +344,12 @@ export function musicFrame(now=performance.now()){
  out.drop=audible&&age('drop')<1700?Math.exp(-age('drop')/250):0;
  out.swing=out.bpm?.5-.5*Math.cos(out.phase*2*Math.PI):0;
  out.offbeat=out.bpm?Math.exp(-((out.phase+.5)%1)*11):0;
- out.links=stepLinks(settings.links,out,dt,frame?.links,gain);
  out.hit=audible?packet.last:-2;
+ return mapPulse(out,dt,now);
+}
+function mapPulse(out,dt,now){
+ const gain=clamp(settings.strength/75,0,2);
+ out.links=stepLinks(settings.links,out,dt,frame?.links,gain);
  out.zoom=gain*settings.zoom*.001*(out.low*.45+out.onset*.88);
  out.light=gain*settings.light*.01*(out.high*.23+out.onset*.42);
  out.motion=gain*settings.motion*.01;

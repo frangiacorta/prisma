@@ -1,5 +1,5 @@
-import {clamp,ease} from './playground-model.js?v=1f81210cfd04';
-import {flowTiming,flowTransition} from './flow-model.js?v=1f81210cfd04';
+import {clamp,ease} from './playground-model.js?v=f68a925f3a0f';
+import {flowTiming,flowTransition} from './flow-model.js?v=f68a925f3a0f';
 
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const makeButton=(cls,text,click)=>{const b=make('button',cls,text);b.type='button';b.onclick=click;return b;};
@@ -144,8 +144,8 @@ export function mountPerformanceDesk({shell,header,stage,status,consolePanel,pan
    n.card.classList.toggle('pg-on-air',!engine.config.blackout&&share>0);
    n.card.disabled=mode!=='manual';
   }
-  const c=engine.mixer.canvas;const dimensions=c.width+' × '+c.height,elapsed=mmss(engine.clock),bpm=Math.round(engine.liveBpm||engine.config.bpm)+' BPM'+(engine.musicBpm?' · PC':engine.config.externalClock?' · EXT':' · INT');
-  const source=engine.musicBpm?'Audio del PC':engine.config.externalClock?'Tempo esterno':'Tempo interno del progetto';
+  const c=engine.mixer.canvas;const dimensions=c.width+' × '+c.height,elapsed=mmss(engine.clock),bpm=Math.round(engine.liveBpm||engine.config.bpm)+' BPM'+(engine.audioLevels?.test?' · TEST':engine.musicBpm?' · PC':engine.config.externalClock?' · EXT':' · INT');
+  const source=engine.audioLevels?.test?'Prova muta':engine.musicBpm?'Audio del PC':engine.config.externalClock?'Tempo esterno':'Tempo interno del progetto';
   if(transport.title!==source)transport.title=source;
   if(tempo.textContent!==bpm)tempo.textContent=bpm;
   const beat=Math.floor(engine.beats)%4;for(const [i,lamp]of beats.entries())lamp.classList.toggle('is-lit',i===beat);

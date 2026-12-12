@@ -1,31 +1,31 @@
-import {PARTICLE_VOLUME_TRACKS} from './particle-model.js?v=1f81210cfd04';
-import {parameterRow,escapeMarkup} from './parameter-fields.js?v=1f81210cfd04';
-import {botanicalPanel,petalColorPanel,BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth,sceneSeedButton} from './botanical-model.js?v=1f81210cfd04';
-import {sharedVeilControls} from './veil-panel.js?v=1f81210cfd04';
-import {FIBER_TARGETS} from './control-vocabulary.js?v=1f81210cfd04';
-import {paletteTonePanel} from './finish-palette-panel.js?v=1f81210cfd04';
-import {dynamicsPanel} from './dynamics-panel.js?v=1f81210cfd04';
-import {deformationPanel} from './deformation-panel.js?v=1f81210cfd04';
-import {spatialFieldPanel} from './spatial-field-panel.js?v=1f81210cfd04';
-import {SPATIAL_TRACKS} from './studio-model.js?v=1f81210cfd04';
-import {FLOW_WARP_META,FLOW_WARP_TRACKS} from './flow-warp-model.js?v=1f81210cfd04';
-import {trackSeconds} from './animation-clock.js?v=1f81210cfd04';
-import {pathValue,pathMeta} from './path-meta.js?v=1f81210cfd04';
+import {PARTICLE_VOLUME_TRACKS} from './particle-model.js?v=f68a925f3a0f';
+import {parameterRow,escapeMarkup} from './parameter-fields.js?v=f68a925f3a0f';
+import {botanicalPanel,petalColorPanel,BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth,sceneSeedButton} from './botanical-model.js?v=f68a925f3a0f';
+import {sharedVeilControls} from './veil-panel.js?v=f68a925f3a0f';
+import {FIBER_TARGETS} from './control-vocabulary.js?v=f68a925f3a0f';
+import {paletteTonePanel} from './finish-palette-panel.js?v=f68a925f3a0f';
+import {dynamicsPanel} from './dynamics-panel.js?v=f68a925f3a0f';
+import {deformationPanel} from './deformation-panel.js?v=f68a925f3a0f';
+import {spatialFieldPanel} from './spatial-field-panel.js?v=f68a925f3a0f';
+import {SPATIAL_TRACKS} from './studio-model.js?v=f68a925f3a0f';
+import {FLOW_WARP_META,FLOW_WARP_TRACKS} from './flow-warp-model.js?v=f68a925f3a0f';
+import {trackSeconds} from './animation-clock.js?v=f68a925f3a0f';
+import {pathValue,pathMeta} from './path-meta.js?v=f68a925f3a0f';
 export {pathValue,pathMeta};
-import {GROWTH_STUDIES} from './growth-material.js?v=1f81210cfd04';
-import {GLYPH_FONTS} from './finishing.js?v=1f81210cfd04';
-import {WARP_CHANNELS} from './warp-map.js?v=1f81210cfd04';
-import {BASE_FORMS} from './base-forms.js?v=1f81210cfd04';
-import {structurePanel,weavePanel,STRUCTURE_TRACKS,WEAVE_TRACKS} from './structure-model.js?v=1f81210cfd04';
-import {FRACTAL_FORMULAS,FRACTAL_TRACKS} from './fractal-form.js?v=1f81210cfd04';
-import {CELLULAR_TRACKS,CELLULAR_PHASES} from './cellular-form.js?v=1f81210cfd04';
-import {finishingOrderPanel} from './finishing-order.js?v=1f81210cfd04';
-import {rootMotionSuspended} from './solid-renderer.js?v=1f81210cfd04';
-import {MAX_LIGHTS,lightLabel,LIGHT_TYPES,TRACK_META,MATERIAL_STYLES,LEGACY_MATERIAL_STYLES,ENVIRONMENTS,BACKDROPS,LIGHT_SOURCES,LIGHT_RIGS,TEXTURE_STYLES} from './studio-model.js?v=1f81210cfd04';
-import {META} from './model.js?v=1f81210cfd04';
-import {paletteWorkbench} from './palette-workbench.js?v=1f81210cfd04';
-import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=1f81210cfd04';
-import {MOTION_PRESETS,SCULPT_EXAMPLES} from './creative-model.js?v=1f81210cfd04';
+import {GROWTH_STUDIES} from './growth-material.js?v=f68a925f3a0f';
+import {GLYPH_FONTS} from './finishing.js?v=f68a925f3a0f';
+import {WARP_CHANNELS} from './warp-map.js?v=f68a925f3a0f';
+import {BASE_FORMS} from './base-forms.js?v=f68a925f3a0f';
+import {structurePanel,weavePanel,STRUCTURE_TRACKS,WEAVE_TRACKS} from './structure-model.js?v=f68a925f3a0f';
+import {FRACTAL_FORMULAS,FRACTAL_TRACKS} from './fractal-form.js?v=f68a925f3a0f';
+import {CELLULAR_TRACKS,CELLULAR_PHASES} from './cellular-form.js?v=f68a925f3a0f';
+import {finishingOrderPanel} from './finishing-order.js?v=f68a925f3a0f';
+import {rootMotionSuspended} from './solid-renderer.js?v=f68a925f3a0f';
+import {MAX_LIGHTS,lightLabel,LIGHT_TYPES,TRACK_META,MATERIAL_STYLES,LEGACY_MATERIAL_STYLES,ENVIRONMENTS,BACKDROPS,LIGHT_SOURCES,LIGHT_RIGS,TEXTURE_STYLES} from './studio-model.js?v=f68a925f3a0f';
+import {META} from './model.js?v=f68a925f3a0f';
+import {paletteWorkbench} from './palette-workbench.js?v=f68a925f3a0f';
+import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=f68a925f3a0f';
+import {MOTION_PRESETS,SCULPT_EXAMPLES} from './creative-model.js?v=f68a925f3a0f';
 export function writePath(s,path,value){
  const parts=path.split('.');let object=s;
  for(let i=0;i<parts.length-1;i++){
@@ -37,8 +37,8 @@ export function writePath(s,path,value){
  if(key==='enabled'&&(parts[0]==='motions'||parts[0]==='lights'&&parts.length===4)&&object.enabled!==value)object.inTimeline=true;
  object[key]=value;
 }
-import {livingChooser} from './living-panel.js?v=1f81210cfd04';
-import {particlePanel} from './particle-panel.js?v=1f81210cfd04';
+import {livingChooser} from './living-panel.js?v=f68a925f3a0f';
+import {particlePanel} from './particle-panel.js?v=f68a925f3a0f';
 function uniqueControls(primary,extra){
  const main=document.createElement('div'),addition=document.createElement('div');
  main.innerHTML=primary;addition.innerHTML=extra;
@@ -58,7 +58,7 @@ function uniqueControls(primary,extra){
  for(const p of addition.querySelectorAll(':scope > p.help,:scope > p.control-intro'))p.remove();
  return main.innerHTML+addition.innerHTML;
 }
-import {cloudBody,grainMix} from './body-layers.js?v=1f81210cfd04';
+import {cloudBody,grainMix} from './body-layers.js?v=f68a925f3a0f';
 export function buildPanel(tab,s,h,selectedLight){
  const cloud=cloudBody(s),base=(id=tab)=>sharedPanel(id,s,h,selectedLight),particles=(id=tab)=>particlePanel(id,s,{...h,cloud,grainMix:grainMix(s)},sharedPanel,selectedLight);
  if(tab==='shape'){
@@ -119,8 +119,8 @@ export function sharedPanel(tab,s,h,selectedLight){
 
  if(tab==='shape'){
   const plant=hasBotanicalGrowth(s);
-  const help=plant?'Con Ancoraggio dei germogli a zero, la pianta cresce dal centro. Aumentalo per distribuire le radici sulla superficie o sui granelli del supporto.':'Scegli la geometria di partenza. Le deformazioni si applicano alla forma scelta.';
-  const forms=BASE_FORMS.map((name,i)=>`<button class="outline" ${i===0?'id="perfect-sphere"':''} data-base-form="${i}" aria-pressed="${i===s.baseForm}">${name}</button>`).join('');
+  const help=plant?'Con Ancoraggio dei germogli a zero, la pianta cresce dal centro. Aumentalo per distribuire le radici sulla superficie o sui granelli del supporto.':'Cambia la geometria mantenendo deformazioni, materiale, luci e animazioni. Per vedere il volume tieni premuto Vista ¾. Usa le frecce per esplorare e Invio per scegliere.';
+  const forms=BASE_FORMS.map((name,i)=>`<button type="button" class="outline" ${i===0?'id="perfect-sphere"':''} data-base-form="${i}" aria-label="${name}" aria-pressed="${i===s.baseForm}">${name}</button>`).join('');
   const shapeControls=slider('volume',['Piatta','Volumetrica'])+slider('deform',['Regolare','Organica']);
   const edgeControl=slider('edge',['Netto','Sfumato']);
   return section('Forma di base',`<p class="help" ${plant?'role="note"':''}>${help}</p><div class="base-form-grid" role="group" aria-label="${plant?'Forma di supporto':'Forma di base'}">${forms}</div>`+(plant?'':shapeControls)+slider('scale')+(plant?'':edgeControl))

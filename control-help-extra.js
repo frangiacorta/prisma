@@ -80,7 +80,7 @@ export const EXTRA_HELP={
  pVeilCycles:'Ripetizioni del movimento degli strati nel ciclo.',
  pVeilRhythm:'Alterna accelerazioni e rallentamenti del movimento degli strati. Zero mantiene un andamento uniforme.',
  pBundleAmount:'Raggruppa le fibre in fasci; zero mantiene le fibre indipendenti.',
- baseForm:'Sceglie la geometria di partenza a cui vengono applicate le deformazioni. Nella crescita botanica può fare da supporto ai germogli.',
+ baseForm:'Cambia la geometria di partenza e conserva le modifiche della scena. Tieni premuto Vista ¾ per controllare la profondità. Nelle piante, alza Ancoraggio dei germogli per distribuire le radici sul supporto.',
  finishGlassShape:'Profilo della trama rifrangente: cambia la disposizione di scanalature o lenti sul risultato finale.',
  finishGlyphFont:'Famiglia tipografica dei caratteri. Variazione font può mescolare più famiglie nella stessa immagine.',
  finishGlyphSet:'Insieme dei caratteri fra cui il filtro sceglie in base alla luminosità e alla variazione casuale.',

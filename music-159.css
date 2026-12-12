@@ -1,0 +1,29 @@
+#music-proof {
+ width:min(940px,94vw);padding:0;background:#17191d;color:#eef0f3;
+ border:1px solid #474c54;border-radius:8px;max-height:88vh;overflow:hidden;
+}
+#music-proof[open]{display:flex;flex-direction:column}
+#music-proof::backdrop{background:#05070ae0}
+#music-proof header{display:flex;align-items:center;gap:12px;padding:12px 18px;font-size:13px}
+#music-proof strong{font-size:17px}
+#music-proof output,#music-proof article span{margin-left:auto;font:12px Consolas,monospace;color:#adb6c2}
+#music-proof p{padding:0 18px 14px;font-size:13px;color:#bcc4ce;line-height:1.55;margin:0}
+#music-proof>div{display:grid;grid-template-columns:repeat(4,1fr);margin:0 18px;text-align:center;background:#262a30;padding:9px 0;font:13px Consolas,monospace}
+#music-proof section{min-height:110px;overflow:auto;scrollbar-gutter:stable;padding:0 10px 15px 18px}
+#music-proof article{border-bottom:1px solid #3a4049;padding-bottom:10px}
+#music-proof article header{padding:11px 0}
+#music-proof article img{display:block;width:100%;height:auto}
+#music-proof article[data-state=ok] span{color:#74e0cf}
+#music-proof article:is([data-state=weak],[data-state=error]) span{color:#ff9976}
+#music-proof button,#preset-proof{border:1px solid #444a50;color:#ecedef;background:#24272b;border-radius:4px;padding:8px 13px;font-size:13px;cursor:pointer}
+#music-proof button:hover,#preset-proof:hover{border-color:#7edacb}
+#gallery-saved #preset-proof{margin:8px 0 15px}
+#gallery-saved #preset-proof[hidden]{display:none}
+#playground .pg-flow-routes{max-height:none;overflow:visible}
+#playground .pg-flow-music .pg-flow-route{grid-template-columns:minmax(0,1fr) clamp(44px,17%,95px);align-items:center;line-height:1.4;padding-block:2px;white-space:normal}
+#playground .pg-flow-music .pg-flow-route span{position:relative;background:#3a4248}
+#playground .pg-flow-music .pg-flow-route span:before{content:"";position:absolute;inset-block:0;left:var(--left,0%);width:var(--level);background:var(--bar,#6bdbce)}
+.pc-music-panel .pc-try{display:grid;grid-template-columns:1fr repeat(3,auto);align-items:center;gap:5px;padding:9px 0;border-top:1px solid #383e45;font-size:12px}
+.pc-music-panel .pc-try button{font-size:12px;padding:6px 9px;border-radius:3px;white-space:nowrap;cursor:pointer}
+.pc-music-panel .pc-try button[aria-pressed=true]{color:#111819;background:#74e0cf}
+.pc-music-panel .pc-try[hidden]{display:none}

@@ -1,17 +1,18 @@
-import {BOTANICAL_META,BOTANICAL_TRACKS,BOTANICAL_DEFAULTS} from './botanical-model.js?v=1f81210cfd04';
-import {DEFORM_DEFAULTS,DEFORM_META,DEFORM_TRACKS} from './deformation-stack.js?v=1f81210cfd04';
-import {SPATIAL_DEFAULTS,SPATIAL_META} from './spatial-field.js?v=1f81210cfd04';
-import {FLOW_WARP_DEFAULTS,FLOW_WARP_META,FLOW_WARP_TRACKS} from './flow-warp-model.js?v=1f81210cfd04';
-import {VEIL_META,VEIL_TRACK_KEYS} from './veil-model.js?v=1f81210cfd04';
-import {WARP_TRACK_KEYS} from './warp-map.js?v=1f81210cfd04';
-import {PALETTE_TRACKS} from './finish-palette.js?v=1f81210cfd04';
-import {GROWTH_DEFAULTS,GROWTH_META,GROWTH_TRACKS} from './growth-material.js?v=1f81210cfd04';
-import {STRUCTURE_DEFAULTS,STRUCTURE_META,STRUCTURE_TRACKS} from './structure-model.js?v=1f81210cfd04';
-import {FRACTAL_DEFAULTS,FRACTAL_META,FRACTAL_TRACKS} from './fractal-form.js?v=1f81210cfd04';
-import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META,CELLULAR_TRACKS} from './cellular-form.js?v=1f81210cfd04';
-import {FINISH_DEFAULTS,FINISH_META} from './finishing.js?v=1f81210cfd04';
-import {PARTICLE_CELL_TRACKS,PARTICLE_META,PARTICLE_VOLUME_TRACKS,PARTICLE_SHEET_TRACKS,PARTICLE_TRAIL_TRACKS} from './particle-model.js?v=1f81210cfd04';
-import {BODY_LAYER_META,GRAIN_MOTION_DEFAULTS} from './body-layers.js?v=1f81210cfd04';
+import {LAST_BASE_FORM} from './base-forms.js?v=f68a925f3a0f';
+import {BOTANICAL_META,BOTANICAL_TRACKS,BOTANICAL_DEFAULTS} from './botanical-model.js?v=f68a925f3a0f';
+import {DEFORM_DEFAULTS,DEFORM_META,DEFORM_TRACKS} from './deformation-stack.js?v=f68a925f3a0f';
+import {SPATIAL_DEFAULTS,SPATIAL_META} from './spatial-field.js?v=f68a925f3a0f';
+import {FLOW_WARP_DEFAULTS,FLOW_WARP_META,FLOW_WARP_TRACKS} from './flow-warp-model.js?v=f68a925f3a0f';
+import {VEIL_META,VEIL_TRACK_KEYS} from './veil-model.js?v=f68a925f3a0f';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=f68a925f3a0f';
+import {PALETTE_TRACKS} from './finish-palette.js?v=f68a925f3a0f';
+import {GROWTH_DEFAULTS,GROWTH_META,GROWTH_TRACKS} from './growth-material.js?v=f68a925f3a0f';
+import {STRUCTURE_DEFAULTS,STRUCTURE_META,STRUCTURE_TRACKS} from './structure-model.js?v=f68a925f3a0f';
+import {FRACTAL_DEFAULTS,FRACTAL_META,FRACTAL_TRACKS} from './fractal-form.js?v=f68a925f3a0f';
+import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META,CELLULAR_TRACKS} from './cellular-form.js?v=f68a925f3a0f';
+import {FINISH_DEFAULTS,FINISH_META} from './finishing.js?v=f68a925f3a0f';
+import {PARTICLE_CELL_TRACKS,PARTICLE_META,PARTICLE_VOLUME_TRACKS,PARTICLE_SHEET_TRACKS,PARTICLE_TRAIL_TRACKS} from './particle-model.js?v=f68a925f3a0f';
+import {BODY_LAYER_META,GRAIN_MOTION_DEFAULTS} from './body-layers.js?v=f68a925f3a0f';
 export const MAX_COLORS=12,MAX_LIGHTS=8;
 export const LIGHT_TYPES=[['circle','Circolare'],['bar','Barra'],['spot','Faro'],['diffuser','Diffusore'],['grid','Griglia'],['ring','Anello luminoso'],['orb','Sfera omnidirezionale']];
 export const LIGHT_META={x:['X · destra / sinistra',-5,5,.01],y:['Y · alto / basso',-5,5,.01],z:['Z · davanti / dietro',-5,5,.01],power:['Intensità',0,6,.01],range:['Raggio di illuminazione',0,8,.01],size:['Larghezza sorgente',.05,3,.01],length:['Altezza sorgente',.05,3,.01],roll:['Rotazione sorgente',-180,180,1],softness:['Diffusione',.01,1,.01],cone:['Apertura faro',5,85,1],grid:['Divisioni griglia',2,12,1]};
@@ -111,7 +112,7 @@ export const EXTRA_META={
  ...BOTANICAL_META,
  ...FIBRE_LIGHT_META,
  ...BODY_LAYER_META,
- baseForm:['Forma di base',0,6,1],
+ baseForm:['Forma di base',0,LAST_BASE_FORM,1],
  ...STRUCTURE_META,
  ...CELLULAR_META,
  ...FRACTAL_META,

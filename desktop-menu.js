@@ -1,6 +1,6 @@
 // One contextual menu across the desk. A native popover stays above dialogs
 // and is dismissed by the browser when the user clicks somewhere else.
-import {icon} from './studio-icons.js?v=1f81210cfd04';
+import {icon} from './studio-icons.js?v=f68a925f3a0f';
 let current;
 
 // Each surface supplies actions for the item under the pointer or keyboard focus.

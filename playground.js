@@ -1,33 +1,33 @@
-import {prepareMixer} from './playground-mixer.js?v=1f81210cfd04';
-import {stopMusic,startMusic,musicStatus} from './pc-music.js?v=1f81210cfd04';
-import {musicRowLabel} from './flow-music.js?v=1f81210cfd04';
-import {mountMusic} from './music-panel.js?v=1f81210cfd04';
-import {readPerformance,recallMemory} from './performance-state.js?v=1f81210cfd04';
-import {FIBER_TARGETS} from './control-vocabulary.js?v=1f81210cfd04';
-import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=1f81210cfd04';
-import {openPCHandoff} from './assistant-handoff.js?v=1f81210cfd04';
-import {PlaygroundDirector} from './playground-director.js?v=1f81210cfd04';
-import {FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,FLOW_CAMERA_MODES,flowTiming,flowPalette} from './flow-model.js?v=1f81210cfd04';
-import {familyName,presetFamily} from './preset-families.js?v=1f81210cfd04';
-import {CREATION_GROUPS} from './reference-presets.js?v=1f81210cfd04';
-import {bindDesktopMenu} from './desktop-menu.js?v=1f81210cfd04';
-import {parameterEditor} from './playground-values.js?v=1f81210cfd04';
-import {closeLivingSkin} from './living-panel.js?v=1f81210cfd04';
-import {PlaygroundEngine} from './playground-engine.js?v=1f81210cfd04';
-import {bindStillButton} from './still-preview.js?v=1f81210cfd04';
-import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=1f81210cfd04';
-import {PlaygroundInputs} from './playground-inputs.js?v=1f81210cfd04';
-import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=1f81210cfd04';
-import {drawMappingDialog} from './playground-mapping-view.js?v=1f81210cfd04';
-import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=1f81210cfd04';
-import {particleCreation} from './particle-model.js?v=1f81210cfd04';
-import {readPreset} from './preset-files.js?v=1f81210cfd04';
-import {controlHelp,controlCondition} from './control-help.js?v=1f81210cfd04';
-import {MUTATIONS} from './playground-performance.js?v=1f81210cfd04';
-import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=1f81210cfd04';
-import {FINISH_ORDER} from './finishing.js?v=1f81210cfd04';
-import {mixPads} from './mix-pads.js?v=1f81210cfd04';
-import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,MIX_CHOICES,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=1f81210cfd04';
+import {prepareMixer} from './playground-mixer.js?v=f68a925f3a0f';
+import {stopMusic,startMusic,musicStatus} from './pc-music.js?v=f68a925f3a0f';
+import {musicRowLabel} from './flow-music.js?v=f68a925f3a0f';
+import {mountMusic} from './music-panel.js?v=f68a925f3a0f';
+import {readPerformance,recallMemory} from './performance-state.js?v=f68a925f3a0f';
+import {FIBER_TARGETS} from './control-vocabulary.js?v=f68a925f3a0f';
+import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=f68a925f3a0f';
+import {openPCHandoff} from './assistant-handoff.js?v=f68a925f3a0f';
+import {PlaygroundDirector} from './playground-director.js?v=f68a925f3a0f';
+import {FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,FLOW_CAMERA_MODES,flowTiming,flowPalette} from './flow-model.js?v=f68a925f3a0f';
+import {familyName,presetFamily} from './preset-families.js?v=f68a925f3a0f';
+import {CREATION_GROUPS} from './reference-presets.js?v=f68a925f3a0f';
+import {bindDesktopMenu} from './desktop-menu.js?v=f68a925f3a0f';
+import {parameterEditor} from './playground-values.js?v=f68a925f3a0f';
+import {closeLivingSkin} from './living-panel.js?v=f68a925f3a0f';
+import {PlaygroundEngine} from './playground-engine.js?v=f68a925f3a0f';
+import {bindStillButton} from './still-preview.js?v=f68a925f3a0f';
+import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=f68a925f3a0f';
+import {PlaygroundInputs} from './playground-inputs.js?v=f68a925f3a0f';
+import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=f68a925f3a0f';
+import {drawMappingDialog} from './playground-mapping-view.js?v=f68a925f3a0f';
+import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=f68a925f3a0f';
+import {particleCreation} from './particle-model.js?v=f68a925f3a0f';
+import {readPreset} from './preset-files.js?v=f68a925f3a0f';
+import {controlHelp,controlCondition} from './control-help.js?v=f68a925f3a0f';
+import {MUTATIONS} from './playground-performance.js?v=f68a925f3a0f';
+import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=f68a925f3a0f';
+import {FINISH_ORDER} from './finishing.js?v=f68a925f3a0f';
+import {mixPads} from './mix-pads.js?v=f68a925f3a0f';
+import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,MIX_CHOICES,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=f68a925f3a0f';
 
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const button=(text,fn,cls='outline')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b;};
@@ -329,7 +329,7 @@ export function mountPlayground(api){
    levels.hidden=!active;
    auto.checked=enabled;
    connect.disabled=false;
-   const caption=pending?'Annulla':active?'Scollega':'Collega audio PC';
+   const caption=status.state==='test'?'Ferma prova':pending?'Annulla':active?'Scollega':'Collega audio PC';
    if(connect.textContent!==caption)connect.textContent=caption;
    const tempo=sounding&&engine.musicBpm?Math.round(engine.musicBpm)+' BPM':status.state==='idle'?'Scollegato':status.label||(active?'In ascolto':'Scollegato');
    meter.title=status.label||tempo;meter.dataset.signal=String(sounding);
@@ -346,14 +346,19 @@ export function mountPlayground(api){
     summary.textContent='Scena '+id+' · '+score.rows.length+' assegnazioni automatiche';
     for(const row of score.rows){
      const item=el('div','pg-flow-route',musicRowLabel(row));
-     item.title=row.amount<0?'Il valore diminuisce':'Il valore aumenta';
+     item.title=row.reversible?'Si muove nei due sensi seguendo la frase musicale':row.amount<0?'Il valore diminuisce':'Il valore aumenta';
      const bar=el('span');bar.setAttribute('aria-hidden','true');item.append(bar);
      list.append(item);
     }
    }
    if(!details.open)return;
    for(let i=0;i<score.rows.length;i++){
-    list.children[i].lastChild.style.setProperty('--level',Math.round(100*(score.values[i]?.value||0))+'%');
+    const v=score.values[i],signed=v?.depth||0,amount=Math.abs(score.rows[i].amount)||1;
+    const bar=list.children[i].lastChild.style;
+    const reach=Math.min(100,Math.round(10000*Math.abs(signed)/amount));
+    bar.setProperty('--bar',signed<0?'#ff8b67':'#6bdbce');
+    bar.setProperty('--left',signed<0?(100-reach)+'%':'0%');
+    bar.setProperty('--level',reach+'%');
    }
   };
   return box;

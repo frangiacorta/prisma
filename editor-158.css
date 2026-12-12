@@ -2,6 +2,8 @@
    and inspector. Its content can be resized independently of the project bar. */
 .project-desk[hidden],.rack-assistant,.editor-clock[hidden],.editor-seek[hidden]{display:none}
 .editor-clock{display:block;color:inherit;background:transparent;padding:0;border:0;font:inherit}
+.base-preview-line{display:flex;align-items:center;justify-content:space-between;font-size:12px;gap:6px;margin-bottom:8px}
+.base-preview-line #base-inspect{touch-action:none;user-select:none;white-space:nowrap}
 .project-desk svg,.studio-desk .rack-assistant svg{width:16px;height:16px;flex-shrink:0}
 @media(max-width:900px){
  .random-bar .studio-icon{display:none}
@@ -218,20 +220,29 @@
  .workspace.studio-desk #controls details.control-details>summary:after{order:-2;margin:0 5px 0 1px;color:#b5bcc6;opacity:.95}
  .workspace.studio-desk #controls details.control-details[open]>summary:after{color:var(--ed-on)}
  .workspace.studio-desk #controls details.control-details>summary .effect-status{margin-left:auto;font:12px var(--ed-font);color:var(--ed-on)}
+ .workspace.studio-desk #controls>details.control-details>summary[data-selected-form]{flex-wrap:nowrap;white-space:nowrap}
  .workspace.studio-desk #controls>details.control-details>summary[data-selected-form]:before{
-  content:attr(data-selected-form);order:3;margin-left:auto;font:13px var(--ed-font);color:var(--ed-on)
+  content:attr(data-selected-form);order:3;margin-left:auto;font:13px var(--ed-font);color:var(--ed-on);min-width:0;overflow:hidden;text-overflow:ellipsis
  }
+ .workspace.studio-desk #controls>details.control-details[open]>summary[data-selected-form]:has(.effect-status:not([hidden])):before{display:none}
  .workspace.studio-desk #controls details.control-details details.control-details{padding:0 0 0 11px;border-color:var(--ed-line)}
  .workspace.studio-desk #controls details.control-details details.control-details[open]{border-color:#46615f}
  .workspace.studio-desk #controls details.control-details details.control-details[open]>summary{color:#cfeee9}
- .workspace.studio-desk #controls .base-form-grid:has([data-base-form]){display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:0 0 10px}
+ .workspace.studio-desk #controls .base-form-grid:has([data-base-form]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 4px;margin:0 0 5px}
  .workspace.studio-desk #controls button[data-base-form]:nth-child(n){
-  grid-column:span 1;flex-direction:row;gap:0;align-items:center;min-height:40px;padding:3px 0;
-  background:#24262b;border:1px solid #303338;border-radius:2px;font-size:0;color:#b9c0c9
+  grid-column:span 1;flex-direction:row;gap:7px;align-items:center;justify-content:flex-start;min-height:32px;height:auto;padding:3px 6px;
+  background:#222428;border:1px solid #303338;border-radius:2px;font:12px/1.2 var(--ed-font);color:#d5d9de;white-space:normal;text-align:left
  }
- .workspace.studio-desk #controls button[data-base-form] svg{width:23px;height:23px}
- .workspace.studio-desk #controls button[data-base-form]:is(.active,[aria-pressed=true]){background:#243736;border-color:#487e77;color:var(--ed-on)}
+ .workspace.studio-desk #controls button[data-base-form] svg{width:23px;height:23px;flex-shrink:0;opacity:.85}
+ .workspace.studio-desk #controls button[data-base-form]:is(.active,[aria-pressed=true]){background:#213835;border-color:#487e77;color:var(--ed-on);box-shadow:inset 2px 0 var(--ed-on)}
  .workspace.studio-desk #controls button[data-base-form]:hover{border-color:#686f78;color:white}
+ .workspace.studio-desk #controls .base-preview-line{color:var(--ed-dim);margin-bottom:5px}
+ .workspace.studio-desk #controls #base-inspect{color:var(--ed-soft);padding:4px 6px;font:12px var(--ed-font);border:1px solid #363a40;border-radius:2px;min-height:26px}
+ .workspace.studio-desk #controls #base-inspect:hover{border-color:#686f78;color:white}
+ .workspace.studio-desk #controls #base-inspect[aria-pressed=true]{color:var(--ed-on);border-color:#487e77;background:#213835}
+ .workspace.studio-desk #controls :is(button[data-base-form],#base-inspect):focus-visible{outline:2px solid var(--ed-warm);outline-offset:-1px}
+ .workspace.studio-desk #controls.only-changed .base-form-grid:has([data-base-form]):not(.is-changed),
+ .workspace.studio-desk #controls.only-changed .base-form-grid:not(.is-changed)+.base-preview-line{display:none}
  .workspace.studio-desk #controls .section-shortcuts{padding-left:19px}
  .workspace.studio-desk #controls .section-shortcuts button{color:#a7afb9;font:12px var(--ed-font)}
  .workspace.studio-desk #controls .section-shortcuts button:hover{color:var(--ed-on)}

@@ -1,7 +1,7 @@
-import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalActive,botanicalAges,botanicalMotion} from './botanical-model.js?v=1f81210cfd04';
-import {MAX_COLORS} from './studio-model.js?v=1f81210cfd04';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=1f81210cfd04';
-import {usesBotanicalWeb} from './surface-web-model.js?v=1f81210cfd04';
+import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalActive,botanicalAges,botanicalMotion} from './botanical-model.js?v=f68a925f3a0f';
+import {MAX_COLORS} from './studio-model.js?v=f68a925f3a0f';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=f68a925f3a0f';
+import {usesBotanicalWeb} from './surface-web-model.js?v=f68a925f3a0f';
 
 // Return only missing inputs, so applying a suggestion preserves an artist's
 // existing strengths, lights and colour choices.

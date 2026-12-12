@@ -1,9 +1,9 @@
-import {FIGURE_SCALE} from './base-forms.js?v=1f81210cfd04';
-import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META} from './structure-model.js?v=1f81210cfd04';
-import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META} from './cellular-form.js?v=1f81210cfd04';
-import {FRACTAL_DEFAULTS,FRACTAL_META} from './fractal-form.js?v=1f81210cfd04';
-import {PARTICLE_DEFAULTS,PARTICLE_META} from './particle-model.js?v=1f81210cfd04';
-import {hasMotionPoints,normalizeMotionPoints} from './motion-keyframes.js?v=1f81210cfd04';
+import {FIGURE_SCALE,LAST_BASE_FORM} from './base-forms.js?v=f68a925f3a0f';
+import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META} from './structure-model.js?v=f68a925f3a0f';
+import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META} from './cellular-form.js?v=f68a925f3a0f';
+import {FRACTAL_DEFAULTS,FRACTAL_META} from './fractal-form.js?v=f68a925f3a0f';
+import {PARTICLE_DEFAULTS,PARTICLE_META} from './particle-model.js?v=f68a925f3a0f';
+import {hasMotionPoints,normalizeMotionPoints} from './motion-keyframes.js?v=f68a925f3a0f';
 
 export const BODY_LAYER_META = {
  sceneGrains:['Superficie ↔ granelli',0,1,.001],
@@ -87,7 +87,7 @@ export function grainFrame(source,phaseRadians,sampleFrame){
  return common;
 }
 const sourceKeys=[...new Set([...Object.keys(bodyDefaults),...cloudKeys,'scale'])];
-const limits={...STRUCTURE_META,...CELLULAR_META,...FRACTAL_META,...PARTICLE_META,scale:['',...FIGURE_SCALE,.01],lobeAmount:['',0,.4,.01],lobes:['',2,12,1],baseForm:['',0,6,1]};
+const limits={...STRUCTURE_META,...CELLULAR_META,...FRACTAL_META,...PARTICLE_META,scale:['',...FIGURE_SCALE,.01],lobeAmount:['',0,.4,.01],lobes:['',2,12,1],baseForm:['',0,LAST_BASE_FORM,1]};
 function safeNumber(k,v){if(!Number.isFinite(v))return undefined;const m=limits[k];return m?clamp(v,m[1],m[2]):clamp(v,-10000,10000);}
 function safeTrack(t,key){
  if(!t||typeof t!=='object'||Array.isArray(t))return null;

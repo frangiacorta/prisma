@@ -1,6 +1,6 @@
-import {routeResponse,routeTarget,routeCatalog} from './parameter-routing.js?v=1f81210cfd04';
-import {syncMaterialControl} from './studio-model.js?v=1f81210cfd04';
-import {cloudBody,grainMix} from './body-layers.js?v=1f81210cfd04';
+import {routeResponse,routeTarget,routeCatalog} from './parameter-routing.js?v=f68a925f3a0f';
+import {syncMaterialControl} from './studio-model.js?v=f68a925f3a0f';
+import {cloudBody,grainMix} from './body-layers.js?v=f68a925f3a0f';
 
 // Times and envelopes belong to the transport. The editor and both decks
 // sample one signal per route, independent of how often the scene renders.
@@ -37,11 +37,12 @@ export function stepLinks(rows,levels,dt,previous=[],gain=1){
 const fx=/^finish(Rgb|Mosaic|Glitch|Feedback|Glass|Warp|Glyph|Palette|Scan|Edge)/;
 export function applyLinks(scene,links,deck){
  if(!links?.length)return scene;
- const sums=new Map(),mixes=new Set();
+ const sums=new Map(),mixes=new Set(),bounds=new Map();
  for(const {row} of links)if(row.enabled&&(!deck||row.deck==='both'||row.deck===deck)&&row.target.endsWith('Mix'))mixes.add(row.target);
  for(const {row,depth} of links){
   if(!row.enabled||!depth||deck&&row.deck!=='both'&&row.deck!==deck)continue;
   sums.set(row.target,(sums.get(row.target)||0)+depth);
+  if(row.role&&Number.isFinite(row.min)&&Number.isFinite(row.max))bounds.set(row.target,row);
  }
  let out=scene;
  for(const [key,depth] of sums){
@@ -50,11 +51,16 @@ export function applyLinks(scene,links,deck){
   const group=t.collection,member=group?scene[group]?.find(x=>x.id===t.id):scene;
   if(!member)continue;
   const prop=t.key||key,filter=fx.exec(key)?.[0];
+  if(bounds.has(key)&&filter&&!scene[filter])continue;
   const base=key==='sceneGrains'?grainMix(scene):key==='thinFilm'&&cloudBody(scene)&&grainMix(scene)>=1?scene.pFilm:
     filter&&!scene[filter]&&key.endsWith('Mix')?0:member[prop];
   if(!Number.isFinite(base))continue;
   let next=limit(base+depth*(t.max-t.min),t.min,t.max);
   if(t.step>=1)next=limit(t.min+Math.round((next-t.min)/t.step)*t.step,t.min,t.max);
+  // Flow keeps currently active materials/geometry above the feature switch
+  // even with a loud track at double gain. Manual links have the full range.
+  const guard=bounds.get(key);
+  if(guard)next=limit(next,Math.min(base,guard.min),Math.max(base,guard.max));
   if(next===base)continue;
   if(out===scene)out={...scene};
   if(group){

@@ -1,4 +1,5 @@
 import {chromium} from 'playwright';
+import {BASE_FORMS} from '../base-forms.js';
 import assert from 'node:assert/strict';
 import {startRegiaServer} from '../pc/server.mjs';
 const startCreativeServer=(port,options)=>startRegiaServer(port,options?.studioRoot);
@@ -6,8 +7,8 @@ import fs from 'node:fs/promises';
 
 const external=process.env.PRISMA_URL;
 const server=external?null:await startCreativeServer(0);
-const b=await chromium.launch({channel:'chrome',headless:true});
-const p=await b.newPage({viewport:{width:1512,height:960}});
+const b=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']});
+const p=await b.newPage({viewport:{width:1512,height:960},permissions:[]});
 p.setDefaultTimeout(7500);
 const errors=[];
 p.on('pageerror',e=>{errors.push(e.message);console.error(e.message,e.stack?.slice(0,250));});
@@ -26,7 +27,7 @@ try{
  const links=await p.locator('[data-section-target]').allTextContents();
  console.log('Collegamenti',links.join(' · '));
  assert(links.includes('Reticolo')&&links.includes('Filamenti')&&links.includes('Granelli'));
- assert.equal(await p.locator('button[data-base-form] svg').count(),7);
+ assert.equal(await p.locator('button[data-base-form] svg').count(),BASE_FORMS.length);
  const shortcut=$('[data-section-target=structWeaveCradle]');
  await shortcut.evaluate(el=>el.closest('details').open=false);
  await shortcut.click();
