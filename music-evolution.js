@@ -1,7 +1,7 @@
-import {sculptTargets,isPlainBody} from './music-sculpt.js?v=4ed434c8fbe4';
-import {routeTarget} from './parameter-routing.js?v=4ed434c8fbe4';
-import {grainMix} from './body-layers.js?v=4ed434c8fbe4';
-import {flowRandom} from './flow-model.js?v=4ed434c8fbe4';
+import {sculptTargets,isPlainBody} from './music-sculpt.js?v=d37efd845e7f';
+import {routeTarget} from './parameter-routing.js?v=d37efd845e7f';
+import {grainMix} from './body-layers.js?v=d37efd845e7f';
+import {flowRandom} from './flow-model.js?v=d37efd845e7f';
 
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const unit=v=>Number.isFinite(v)?clamp(v):0;
@@ -49,6 +49,31 @@ export function evolutionPlan(s,recipe,occupied,seed){
  return {tracks,seed,shell,plant:s.botGrowth>0,dir:recipe?.act?.direction??(seed%2?-1:1),travel:flowRandom(seed,141)*7,
   axes:axes.map(()=>0),presence:0,low:0,body:0,air:0,excitation:0};
 }
+// Audio-driven gesture in the same six coordinates used by the scene rig.
+// Use subphrases of the beat clock, so a change of BPM cannot restart a gesture.
+// No synthetic kick if there is no signal, nor any screen-wide flash.
+export function clubGesture(id,p,beats,transient){
+ const a=unit(p.kick),b=unit(p.snare),h=unit(p.hat),x=unit(p.low),y=unit(p.mid),z=unit(p.high);
+ const q=beats*Math.PI/2,shuttle=Math.sin(q),turn=Math.cos(q*.5);
+ const off=unit(p.offbeat),ring=unit(p.swing),surge=unit(p.rise);
+ const coil=Math.sin(q+2.7*y+1.6*ring),ripples=Math.cos(q*2.5+.7*z);
+ switch(id){
+  case 'minimal':return [-.42*x+.3*off,.26*turn,.35*h,.3*shuttle,.21*y,.32*turn];
+  case 'techno':return [.46-a,.37*shuttle,a-.38,.35*turn,.5*h,.48*shuttle];
+  case 'acid':return [coil*.82,1.14*Math.sin(q*.67+4*y),.6*ripples,.74*coil,ring-.35,.73*turn];
+  case 'hardtechno':return [.56-1.6*a,.23*turn,1.48*a-.48,shuttle*(.67+x),b-.6*x,.37*off];
+  case 'hardcore':return [1.73*a-.64,-.91*shuttle,1.27*transient-.24,-1.23*a,1.17*x-.41,.46*turn];
+  case 'hardtek':return [.86*shuttle+.35*off,turn*(.75+off),.78*ripples,1.15*(off-a),.7*coil,-shuttle];
+  case 'melodic':return [turn*.87,Math.sin(.36*q+y),.32*z,shuttle*.46+surge,.49*turn,.86*Math.sin(.28*q)];
+  case 'deep':return [.53*x,turn*.52,.31*y,Math.sin(q*.32)*.68,.42*off-.31,.82*shuttle];
+  case 'techhouse':return [off-.46*x,shuttle,.65*b,ring-.42,off-.42,.56*turn];
+  case 'trance':return [Math.sin(.25*q)+surge,.62*turn,.44*shuttle,.76*turn,.38*h,.81*shuttle];
+  case 'psytrance':return [.7*coil,Math.sin(q*1.5+ring),.91*ripples,off-a,1.24*ring-.42,-turn];
+  case 'dubstep':return [x-.66,coil*x,1.05*x-.4,turn*x,.86*b,Math.sin(q*.5+x*2)];
+  case 'breakbeat':return [b-a,.82*ripples,b-.3,.65*coil,.95*h-.34,off-.45];
+  default:return null;
+ }
+}
 export function evolve(plan,p,dt,dynamics,flow,settings,act,id){
  const amount=clamp((settings.evolution??100)/100,0,1.5);
  const gain=amount*clamp((settings.strength??75)/75,0,2)*Math.pow(unit(flow.intensity??.65)/.65,.68);
@@ -68,7 +93,7 @@ export function evolve(plan,p,dt,dynamics,flow,settings,act,id){
  const speed=(fast?1.26:soft?.67:1)*tempo*(voice?.travel??1);
  // Integrate detected rhythm and spectral movement; no independent timer.
  // Tempo re-estimates and an off-grid attack cannot reset the arc.
- const hz=p.bpm>0?clamp(p.bpm/60,.72,3.8):0;
+ const hz=p.bpm>0?clamp(p.bpm/60,.72,4.34):0;
  const advance=hz*(.21+.23*e.excitation)+.82*e.excitation;
  if(live)e.travel+=advance*speed*t;
  const env=live?unit(.22+1.15*m.bed+.38*e.excitation):0;
@@ -78,13 +103,17 @@ export function evolve(plan,p,dt,dynamics,flow,settings,act,id){
   .53*transient+.58*(air-e.air), .51*(mid-low)+.33*unit(p.rise),
   .39*(air-mid)+.54*m.reentry, .49*(m.bed-m.reference)
  ];
+ if(live)e.beats=(e.beats||0)+hz*t;
+ const pattern=live&&voice&&hz?clubGesture(voice.id,p,e.beats,transient):null;
+ const mix=pattern ? .72*unit(voice.weight??1):0;
  const lift=.86+.28*unit(act?.energy??.6);
  for(let i=0;i<axes.length;i++){
   const phrase=act?.motif;
   const path=pose(e.travel-lag[i],i,e.seed);
   const echo=Number.isFinite(phrase)?pose(e.travel-lag[i]-.33,i,Math.floor(phrase*65535)):path;
   const morph=path+(echo-path)*(act?.role==='echo'?.65:act?.role==='open'?.48:0);
-  const target=live?clamp((morph*lift+accents[i]*(voice?.impact??1))*e.presence*(voice?.[['fold','swirl','detail','groove','light','travel'][i]]??1),-1,1):0;
+  const gesture=pattern?morph+(pattern[i]-morph)*mix:morph;
+  const target=live?clamp((gesture*lift+accents[i]*(voice?.impact??1))*e.presence*(voice?.[['fold','swirl','detail','groove','light','travel'][i]]??1),-1,1):0;
   e.axes[i]=follow(e.axes[i],target,t,response[i]/speed);
  }
  if(!live&&e.axes.every(v=>Math.abs(v)<.0006))return null;

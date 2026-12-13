@@ -1,6 +1,6 @@
-import {MUSIC_STYLES} from './music-style.js?v=4ed434c8fbe4';
-import {actAt,flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=4ed434c8fbe4';
-import {mixSwatches as flowColorMix} from './material-color.js?v=4ed434c8fbe4';
+import {MUSIC_MODES} from './music-style.js?v=d37efd845e7f';
+import {actAt,flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=d37efd845e7f';
+import {mixSwatches as flowColorMix} from './material-color.js?v=d37efd845e7f';
 export {flowColorMix};
 
 export const FLOW_DEPTHS=[['shapeDepth','Forma'],['turnDepth','Rotazione'],['finishDepth','Materia'],['colorDepth','Colore'],['lightDepth','Luci']];
@@ -32,7 +32,7 @@ export function normalizeFlow(raw={}){
  return {enabled:raw.enabled===true,paused:raw.paused===true,musicAuto:raw.musicAuto!==false,
   mode:raw.mode==='single'?'single':'mix',singleDeck:raw.singleDeck==='B'?'B':'A',
   ...Object.fromEntries(FLOW_DEPTHS.map(([key])=>[key,n(raw[key],1,0,1)])),
-  originPhase:n(raw.originPhase,null,0,1e9),elapsed:n(raw.elapsed,0,0,1e9),style:MUSIC_STYLES.some(([id])=>id===raw.style)?raw.style:'auto',
+  originPhase:n(raw.originPhase,null,0,1e9),elapsed:n(raw.elapsed,0,0,1e9),style:MUSIC_MODES.some(([id])=>id===raw.style)?raw.style:'auto',
   cameraMode:raw.cameraMode==='forward'?'forward':'auto',
   mood:FLOW_MOODS.some(([k])=>k===raw.mood)?raw.mood:'organic',
   colors:FLOW_COLORS.some(([k])=>k===raw.colors)?raw.colors:'auto',engines:'both',

@@ -1,9 +1,9 @@
-import {FlowPacing,paceTake} from './flow-pacing.js?v=4ed434c8fbe4';
-import {LocalPulse,musicInputs,musicSettings,musicFrame,musicScene,musicClock,stopMusic,followMusicClock} from './pc-music.js?v=4ed434c8fbe4';
-import {shareProgram} from './program-output.js?v=4ed434c8fbe4';
-import {liveSignal,advanceMemory,liveClock} from './performance-state.js?v=4ed434c8fbe4';
-import {Renderer} from './renderer.js?v=4ed434c8fbe4';
-import {hasBotanicalGrowth} from './botanical-model.js?v=4ed434c8fbe4';
+import {FlowPacing,paceTake} from './flow-pacing.js?v=d37efd845e7f';
+import {LocalPulse,musicInputs,musicSettings,musicFrame,musicScene,musicClock,stopMusic,followMusicClock} from './pc-music.js?v=d37efd845e7f';
+import {shareProgram} from './program-output.js?v=d37efd845e7f';
+import {liveSignal,advanceMemory,liveClock} from './performance-state.js?v=d37efd845e7f';
+import {Renderer} from './renderer.js?v=d37efd845e7f';
+import {hasBotanicalGrowth} from './botanical-model.js?v=d37efd845e7f';
 
 // Stage a new seed without blocking the mix in the compositor's thread.
 // A blocked module worker (local file, CSP) falls back to the same builder.
@@ -13,7 +13,7 @@ function prepareLivePlant(state,cancelled){
   let worker,timer;
   const done=result=>{clearInterval(timer);worker?.terminate();resolve(result);};
   try{
-   worker=new Worker(new URL('./botanical-worker.js?v=4ed434c8fbe4',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./botanical-worker.js?v=d37efd845e7f',import.meta.url),{type:'module'});
    const start=performance.now();
    timer=setInterval(()=>{if(cancelled()||performance.now()-start>6000)done(null);},80);
    worker.onmessage=e=>done(e.data);
@@ -23,19 +23,20 @@ function prepareLivePlant(state,cancelled){
   }catch{done(null);}
  });
 }
-import {enableDeckPrecision} from './playground-deck-buffer.js?v=4ed434c8fbe4';
-import {activateEditedTint} from './studio-model.js?v=4ed434c8fbe4';
-import {FlowDirector,manualFlowScene} from './playground-flow.js?v=4ed434c8fbe4';
-import {passageLens} from './flow-camera.js?v=4ed434c8fbe4';
-import {PlaygroundMixer,bDesaturationAmount} from './playground-mixer.js?v=4ed434c8fbe4';
-import {hasMotion,normalizeCreation} from './creative-model.js?v=4ed434c8fbe4';
-import {LoopResolution,stillRefinementEnabled} from './still-preview.js?v=4ed434c8fbe4';
-import {PlaygroundStill} from './playground-still.js?v=4ed434c8fbe4';
-import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=4ed434c8fbe4';
-import {filterOverlay,mutationBetween} from './playground-performance.js?v=4ed434c8fbe4';
-import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=4ed434c8fbe4';
+import {enableDeckPrecision} from './playground-deck-buffer.js?v=d37efd845e7f';
+import {activateEditedTint} from './studio-model.js?v=d37efd845e7f';
+import {FlowDirector,manualFlowScene} from './playground-flow.js?v=d37efd845e7f';
+import {passageLens} from './flow-camera.js?v=d37efd845e7f';
+import {PlaygroundMixer,bDesaturationAmount} from './playground-mixer.js?v=d37efd845e7f';
+import {hasMotion,normalizeCreation} from './creative-model.js?v=d37efd845e7f';
+import {LoopResolution,stillRefinementEnabled} from './still-preview.js?v=d37efd845e7f';
+import {PlaygroundStill} from './playground-still.js?v=d37efd845e7f';
+import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=d37efd845e7f';
+import {filterOverlay,mutationBetween} from './playground-performance.js?v=d37efd845e7f';
+import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=d37efd845e7f';
 
-import {listenForStyle} from './music-listener.js?v=4ed434c8fbe4';
+import {autoStyle} from './music-style.js?v=d37efd845e7f';
+import {listenForStyle} from './music-listener.js?v=d37efd845e7f';
 export class PlaygroundEngine{
  constructor(canvas,config,notify=()=>{}){
   this.config=config;this.notify=notify;this.mixer=new PlaygroundMixer(canvas);this.decks={A:null,B:null};this.generation={A:0,B:0};this.pending={A:false,B:false};this.closed=false;this.clock=0;this.beats=0;this.job=null;this.ratio=config.ratio||16/9;this.height=config.resolution;this.scale=1;this.workload=1;this.last=0;this.lastAdapt=0;this.slowWindows=0;this.stats={frames:0,fps:0,ms:0};this.flow=new FlowDirector(this);this.frame=()=>this.tick(performance.now());this.unfollowMusic=followMusicClock(t=>{if(!this.closed&&t>this.last)this.tick(t,true);});this.animationWindow=window;this.raf=this.animationWindow.requestAnimationFrame(this.frame);
@@ -122,7 +123,7 @@ export class PlaygroundEngine{
  async startAudio(file,host){
   stopMusic();this.stopAudio();
   const token=this.audioRevision=(this.audioRevision||0)+1;
-  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=4ed434c8fbe4');
+  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=d37efd845e7f');
   if(this.closed||token!==this.audioRevision)return false;
   this.audio??=new OrbAudioInput();
   this.audio.attack=.055;this.audio.release=.2;
@@ -505,7 +506,7 @@ export class PlaygroundEngine{
   }
   if(!this.last)this.last=time;const dt=Math.max(0,(time-this.last)/1000);this.last=time;
   if(document.hidden&&this.animationWindow===window){for(const d of Object.values(this.decks))if(d)d.lastTime=this.clock;return;}
-  listenForStyle(this.flow.autoMusic&&this.config.flow.style==='auto');
+  listenForStyle(this.flow.autoMusic&&autoStyle(this.config.flow.style)?this.config.flow.style:false);
   const deltaTime=Math.min(dt,.25);this.clock+=deltaTime;const pulse=musicFrame()||(this.flow.autoMusic?this.localPulse?.read(deltaTime):null);
   this.musicBpm=this.config.externalClock||!Number.isFinite(pulse?.phase)||!Number.isFinite(pulse?.bpm)||pulse.bpm<30||pulse.bpm>300?0:pulse.bpm;
   const clock=musicClock(liveClock(this.config,this.beats,deltaTime),this.musicBpm?pulse:null,this.beats,deltaTime,this.config.externalClock);this.beats=clock.beats;this.liveBpm=clock.bpm;const start=performance.now();

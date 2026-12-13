@@ -1,9 +1,20 @@
-import {MusicStyle} from './music-style.js?v=4ed434c8fbe4';
-import {mixSwatches} from './material-color.js?v=4ed434c8fbe4';
+import {MusicStyle} from './music-style.js?v=d37efd845e7f';
+import {mixSwatches} from './material-color.js?v=d37efd845e7f';
 
 // First preference, alternate. The decision uses the bands actually present.
 // Roles: mass, articulation, field, filigree, material, colour, light, FX, texture, return.
 const accents={
+ minimal:'low hat kick space mid density swing offbeat snare rise',
+ acid:'mid brightness low hat swing mid accent onset high rise',
+ hardtechno:'kick low snare onset mid density hat kick high drop',
+ hardcore:'kick onset low high snare all accent drop density kick',
+ melodic:'rise mid low space density brightness high accent swing rise',
+ deep:'low swing mid space density all hat snare brightness rise',
+ techhouse:'offbeat low kick snare high mid hat accent swing drop',
+ trance:'rise all mid high space density brightness onset hat rise',
+ psytrance:'low hat offbeat mid swing brightness snare rise high kick',
+ breakbeat:'snare offbeat onset hat low space accent kick high drop',
+ dubstep:'low snare density high mid rise space drop brightness onset',
  techno:'kick swing low hat mid space onset snare offbeat drop',
  hardtek:'kick offbeat onset hat low brightness snare kick high drop',
  house:'low offbeat kick high space mid swing snare hat rise',

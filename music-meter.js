@@ -1,5 +1,5 @@
 // Runs in the audio thread. No samples leave the analyser.
-import {AudioPatch} from './music-mel.js?v=4ed434c8fbe4';
+import {AudioPatch} from './music-mel.js?v=d37efd845e7f';
 export class PulseMeter {
  constructor(rate){
   this.patch=new AudioPatch(rate);this.rate=rate; this.t=0; this.n=0; this.next=0;
@@ -71,14 +71,14 @@ export class PulseMeter {
   // Compare recent onset pairs on several grids. Prefer adjacent beats,
   // but allow syncopation and missing kicks. Require a consistent phase.
   const a=this.times;let best=0,bpm=0;
-  for(let b=70;b<=185;b++){
+  for(let b=70;b<=260;b++){
    let score=0;
    for(let i=a.length-1;i>0;i--)for(let j=i-1;j>=0&&i-j<5;j--){
     const d=(a[i]-a[j])*b/60,periods=Math.round(d);
     const err=Math.abs(d-periods);
     if(periods&&err<.085)score+=(1-err/.085)*(periods===1?1:.45)*Math.exp((a[i]-this.t)*.32);
    }
-   const weighted=score*(Math.abs(b-this.bpm)<3?1.07:1);
+   const weighted=score*(b>200 ? .88 : 1)*(Math.abs(b-this.bpm)<3?1.07:1);
    if(weighted>best){best=weighted;bpm=b;}
   }
   if(!bpm||best<1.6){this.confidence=0;return;}

@@ -1,11 +1,11 @@
-import {rhythms,rhythmFrame} from './music-audition.js?v=4ed434c8fbe4';
-import {FlowMusic} from './flow-music.js?v=4ed434c8fbe4';
-import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=4ed434c8fbe4';
+import {rhythms,rhythmFrame} from './music-audition.js?v=d37efd845e7f';
+import {FlowMusic} from './flow-music.js?v=d37efd845e7f';
+import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=d37efd845e7f';
 // A single live source for Studio, both decks and Flow. Capture is always opt-in.
-import {fileGenre} from './music-genre.js?v=4ed434c8fbe4';
-import {analyzeTimbre,styleAt,forgetStyle} from './music-listener.js?v=4ed434c8fbe4';
-import {PulseMeter} from './music-meter.js?v=4ed434c8fbe4';
-import {audioPreviewState} from './audio-model.js?v=4ed434c8fbe4';
+import {fileGenre} from './music-genre.js?v=d37efd845e7f';
+import {analyzeTimbre,styleAt,forgetStyle} from './music-listener.js?v=d37efd845e7f';
+import {PulseMeter} from './music-meter.js?v=d37efd845e7f';
+import {audioPreviewState} from './audio-model.js?v=d37efd845e7f';
 const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x));
 let capture=null,opening=null,epoch=0,offline='idle',message='',source='',packet,stamp=0,queue=[],frame,previous=null;
 export const musicSettings={strength:75,evolution:100,zoom:65,light:55,motion:60,release:160,delay:0,tempo:true,sceneScore:true,custom:false,links:[],quick:true,followSections:false};
@@ -241,7 +241,7 @@ export async function changeMusicSource(){
    c.input=c.ctx.createMediaStreamSource(new MediaStream([track]));
    if(c.ctx.audioWorklet){
     try{
-     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=4ed434c8fbe4',import.meta.url));
+     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=d37efd845e7f',import.meta.url));
      if(opening!==c){dispose(c);return;}
      c.node=new AudioWorkletNode(c.ctx,'prisma-pulse',{outputChannelCount:[1]});
      c.node.port.onmessage=e=>{
@@ -317,13 +317,12 @@ export function musicFrame(now=performance.now()){
   const [time,p]=queue.shift();stamp=time+settings.delay;packet=p;
  }
  const fresh=!!packet&&now-stamp<HOLD_MS&&!capture.block;
- const out=pulseFromPacket(packet,stamp,now,dt,frame,epoch,fresh);
- if(fresh)out.timbre=styleAt(capture,packet);
+ const out=pulseFromPacket(packet,stamp,now,dt,frame,epoch,fresh,fresh?styleAt(capture,packet):undefined);
  return mapPulse(out,dt,now);
 }
 // Share identical beat, colour, stereo and transient measurements between
 // desktop loopback and the independent Playground file input.
-export function pulseFromPacket(packet,stamp,now,dt,frame,epoch,fresh=true){
+export function pulseFromPacket(packet,stamp,now,dt,frame,epoch,fresh=true,timbre){
  const unit=v=>Number.isFinite(v)?clamp(v):0;
  const age=k=>fresh&&packet[k]>=0?Math.max(0,(packet.t-packet[k])*1000+now-stamp):Infinity;
  const gain=clamp(settings.strength/75,0,2);
@@ -347,7 +346,19 @@ export function pulseFromPacket(packet,stamp,now,dt,frame,epoch,fresh=true){
  // beat indefinitely on silent buffers or when the stream is suspended.
  const audible=fresh&&out.all>.002;
  out.bpm=settings.tempo&&audible&&packet.confidence>.53&&Number.isFinite(packet.bpm)&&Number.isFinite(packet.anchor)?packet.bpm:0;
- out.phase=out.bpm?((packet.t-packet.anchor+Math.max(0,now-stamp)/1000)*out.bpm/60%1+1)%1:0;
+ if(fresh&&timbre)out.timbre=timbre;
+ const grid=settings.tempo&&audible&&timbre?.energy>-1.6&&timbre.clock>=69&&timbre.clock<=260;
+ const time=audible?packet.t+Math.max(0,now-stamp)/1000:0;
+ if(grid)out.bpm=timbre.clock;
+ const anchor=grid&&Number.isFinite(timbre.anchor)?timbre.anchor:packet?.anchor;
+ out.phase=out.bpm&&Number.isFinite(anchor)?((time-anchor)*out.bpm/60%1+1)%1:0;
+ // Slew towards a revised grid, including a half-/double-time correction.
+ // The beat may wrap but cannot jump backward or replay the same onset.
+ if(out.bpm&&frame?.bpm&&epoch===frame.epoch&&dt>=0&&dt<150&&(grid||frame.timbre?.clock)){
+  const step=out.bpm*dt/60000,phase=frame.phase+step;
+  const delta=out.phase-phase;
+  out.phase=(phase+clamp(delta-Math.round(delta),-step*.24,step*.24))%1;
+ }
  out.space=fresh?unit(packet.space)*out.all:0;
  out.rise=out.signal?unit(packet.rise):0;
  out.drop=audible&&age('drop')<1700?Math.exp(-age('drop')/250):0;
@@ -392,7 +403,7 @@ export class LocalPulse{
  async attach(){
   try{
    if(!this.ctx?.audioWorklet)return;
-   await this.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=4ed434c8fbe4',import.meta.url));
+   await this.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=d37efd845e7f',import.meta.url));
    if(this.events.signal.aborted||this.ctx.state==='closed')return;
    const node=this.node=new AudioWorkletNode(this.ctx,'prisma-pulse',{outputChannelCount:[1]});
    if(this.generation)node.port.postMessage({reset:this.generation});
@@ -424,8 +435,8 @@ export class LocalPulse{
   }
   if(!this.packet||now-this.stamp>HOLD_MS)return null;
   const epoch='local-'+this.revision+'-'+this.generation;
-  const out=pulseFromPacket(this.packet,this.stamp,now,dt*1000,this.prior,epoch);
-  out.timbre=styleAt(this,this.packet);out.genreTag=this.genre;
+  const out=pulseFromPacket(this.packet,this.stamp,now,dt*1000,this.prior,epoch,true,styleAt(this,this.packet));
+  out.genreTag=this.genre;
   return this.prior=mapPulse(out,dt*1000,now,this.prior,true);
  }
 }

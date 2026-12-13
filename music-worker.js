@@ -1,5 +1,5 @@
-import {makeMusicNet} from './music-net.js?v=4ed434c8fbe4';
-import {TimbreWindow} from './music-timbre.js?v=4ed434c8fbe4';
+import {makeMusicNet} from './music-net.js?v=d37efd845e7f';
+import {TimbreWindow} from './music-timbre.js?v=d37efd845e7f';
 
 async function asset(path){
  const r=await fetch(new URL(path,import.meta.url));
@@ -12,15 +12,16 @@ const load=Promise.all([asset('./vendor/yamnet/kernel-v1.wasm'),asset('./vendor/
 self.onmessage=async({data})=>{
  if(revision!==data.revision){
   revision=data.revision;
-  windowed=new TimbreWindow();
+  windowed=new TimbreWindow(data.scope);
  }
  latest=data;
  const infer=await load;
  if(data!==latest)return;
  if(!infer){self.postMessage({unavailable:true});return;}
  const s=infer(data.patch);
- const result=windowed.push(s,data.patch);
+ const result=windowed.push(s,data.patch,data.t);
  if(!result)return;
- const {id,family,confidence,tempo,lock,energy}=result;
- self.postMessage({revision,t:data.t,voice:{id,family,confidence,tempo,lock,energy}});
+ const {id,family,confidence,tempo,lock,energy,age,clock}=result;
+ const anchor=Number.isFinite(age)?data.t-age:undefined;
+ self.postMessage({revision,t:data.t,voice:{scope:data.scope,id,family,confidence,tempo,lock,energy,anchor,clock}});
 };

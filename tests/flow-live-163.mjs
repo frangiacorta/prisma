@@ -74,7 +74,12 @@ try{
  await p.locator('[data-flow-pause]').first().click();
  await p.evaluate(()=>window.liveTest=true);
  const select=p.locator('[data-control="flow.style"]');
- for(const id of ['samba','metalcore','classical']){
+ for(const id of ['autoTechno','autoFast','auto']){
+  await select.selectOption(id);
+  await p.waitForFunction(id=>liveMixer.config.flow.style===id,id);
+  assert.equal(await select.inputValue(),id);
+ }
+ for(const id of ['samba','metalcore','minimal','acid','hardtechno','hardtek','classical']){
   await select.selectOption(id);await p.waitForFunction(id=>liveMixer.flow.style.voice?.id===id,id);
   await p.waitForTimeout(1600);
   const x=await inspect();console.log(x.style,x.x,x.frames,x.links);

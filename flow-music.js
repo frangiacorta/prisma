@@ -1,9 +1,9 @@
-import {evolutionPlan,evolve} from './music-evolution.js?v=4ed434c8fbe4';
-import {flowRandom} from './flow-model.js?v=4ed434c8fbe4';
-import {sources,stepLinks} from './music-matrix.js?v=4ed434c8fbe4';
-import {routeTarget} from './parameter-routing.js?v=4ed434c8fbe4';
-import {cloudBody,grainMix} from './body-layers.js?v=4ed434c8fbe4';
-import {mediumSource} from './particle-medium.js?v=4ed434c8fbe4';
+import {evolutionPlan,evolve} from './music-evolution.js?v=d37efd845e7f';
+import {flowRandom} from './flow-model.js?v=d37efd845e7f';
+import {sources,stepLinks} from './music-matrix.js?v=d37efd845e7f';
+import {routeTarget} from './parameter-routing.js?v=d37efd845e7f';
+import {cloudBody,grainMix} from './body-layers.js?v=d37efd845e7f';
+import {mediumSource} from './particle-medium.js?v=d37efd845e7f';
 
 const clamp=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
 const timing={
@@ -409,7 +409,7 @@ function articulate(state,values,measure,p,dt,soft,electric,act){
 
 // The raw analyser and the user's manual links are shared; the attacks,
 // releases and rate of a particular generated scene belong only to its deck.
-import {arrangeStyle,emphasis as styleEmphasis} from './flow-style.js?v=4ed434c8fbe4';
+import {arrangeStyle,emphasis as styleEmphasis} from './flow-style.js?v=d37efd845e7f';
 export class FlowMusic{
  constructor(){this.clear();}
  clear(){
@@ -474,9 +474,13 @@ export class FlowMusic{
    }
    arrangeStyle(rows,flow.musicVoice?.id,profile);
    const occupied=reserved(d.state,id,settings);
+   const evolution=tune?state.evolution:evolutionPlan(d.state,recipe,occupied,flow.seed);
+   if(!tune&&state?.scene===d.state&&state.id===id&&state.voiceId!==flow.musicVoice?.id){
+    for(const k of ['axes','travel','beats','presence','low','body','air','excitation'])evolution[k]=state.evolution[k];
+   }
    state={voiceId:flow.musicVoice?.id,rows,scene:d.state,links:settings.links,id,mood:flow.mood,colors:flow.colors,cameraMode:flow.cameraMode,
     locks:d.state.controlLocks,routes:d.state.parameterRoutes,recipe,values:tune?state.values:[],beatMs:0,profile,occupied,
-    evolution:tune?state.evolution:evolutionPlan(d.state,recipe,occupied,flow.seed),
+    evolution,
     motif:flowRandom(d.state.seed??flow.seed,719),gains:tune?state.gains:{}};
    this.decks.set(d,state);
   }
@@ -487,7 +491,7 @@ export class FlowMusic{
   dt=Number.isFinite(dt)?clamp(dt,0,30):0;
   this.observe(p,dt);
   const state=this.state(d,id,flow,settings,recipe);
-  const beatMs=Math.round(60000/clamp(p.bpm||112,55,195));
+  const beatMs=Math.round(60000/clamp(p.bpm||112,55,260));
   const v=flow.musicVoice;
   if(state.beatMs!==beatMs||v||state.styled){
    state.styled=!!v;

@@ -1,30 +1,6 @@
-// Estimate a pulse grid from spectral flux. Unlike the low-latency beat
-// follower this can wait several bars, use subdivisions and compare octaves.
+import {beatGrid,texture,classifyElectronic,beatAge} from './music-electronic.js?v=d37efd845e7f';
 const clamp=x=>Math.min(1,Math.max(0,x));
 const ramp=(x,lo,hi)=>clamp((x-lo)/(hi-lo));
-function grid(flux){
- const means=flux.map(a=>a.reduce((s,v)=>s+v,0)/a.length);
- const ac=new Float32Array(288);
- for(let b=0;b<flux.length;b++){
-  const a=flux[b],m=means[b],count=a.length;
-  for(let i=0;i<count;i++)a[i]=Math.min(m*5,a[i])-m;
-  for(let lag=12;lag<Math.min(count/2,ac.length);lag++){
-   let v=0,p=0,q=0;
-   for(let i=lag;i<count;i++){
-    const x=a[i],y=a[i-lag];v+=x*y;p+=x*x;q+=y*y;
-   }
-   ac[lag]+=v/Math.sqrt(.0001+p*q)/flux.length;
-  }
- }
- const at=d=>Math.max(0,ac[Math.round(d)]||0,.9*(ac[Math.floor(d)]||0),.9*(ac[Math.ceil(d)]||0));
- let tempo=0,strength=0,even=0;
- for(let bpm=69;bpm<=196;bpm++){
-  const d=6000/bpm,quarter=at(d),half=at(d*2),off=at(d*3),whole=at(d*4);
-  const c=(quarter+.82*half+.56*off+whole+.28*at(d/2))/3.66;
-  if(c>strength){strength=c;tempo=bpm;even=(quarter+off)/(half+whole+.01);}
- }
- return {tempo,strength,even};
-}
 function spectrum(p){
  const flux=[[],[],[]];
  let air=0,body=0,low=0,sum=0,square=0,flat=0,change=0;
@@ -43,7 +19,7 @@ function spectrum(p){
  }
  return {flux,change:change/(95*32),sum:sum/95,square:square/95,flat:flat/95,air:air/30/95,body:body/27/95,low:low/7/95};
 }
-function predict(rows){
+function predict(rows,scope){
  const n=rows.length;
  const total=new Float64Array(264);
  // Root mean downweights a single false-positive patch.
@@ -58,7 +34,8 @@ function predict(rows){
   air+=(r.air-r.body)/n;bass+=(r.low-r.body)/n;
  }
  const dynamics=Math.sqrt(Math.max(0,square-mean*mean));
- const {tempo:t,strength:lock,even}=grid(flux);
+ const beatInfo=beatGrid(flux,rows.flatMap(r=>r.shape.low),rows.flatMap(r=>r.shape.hi));
+ const {tempo:t,strength:lock,even}=beatInfo;
  const beat=ramp(lock,.055,.26),four=ramp(even,.47,.86)*beat;
  const fast=ramp(t,146,164),dance=ramp(t,105,117)*(1-fast);
  // Compare acoustic evidence in log units. Each family can be identified
@@ -120,14 +97,34 @@ function predict(rows){
  }
  if(family==='classical')id=orchestral>piano-.24&&strings>-3.35?'orchestral':'classical';
  const gap=scores[family]-scores[ordered[1]];
- return {id,family,confidence:.57+.38*ramp(gap,0,1.25),tempo:t,lock,even,air,bass,scores,energy:v(132)};
+ const features={...beatInfo,air,bass,dynamics,flat,machine,house,tech:v(236),
+  trance:v(242),breaks,dub:v(237),voice,hop,synth:v(153),kit:v(156)};
+ for(const name of ['resonance','sweep','rough'])features[name]=rows.reduce((s,r)=>s+r.shape[name]/n,0);
+ const base={id,family,confidence:.57+.38*ramp(gap,0,1.25),tempo:t};
+ const result=classifyElectronic(features,base,scope);
+ if(!result&&scope!=='auto')return null;
+ const age=result&&lock>.2?beatAge(flux[0],result.tempo):undefined;
+ return {...(result||base),age,lock,even,air,bass,scores,energy:v(132)};
 }
 export class TimbreWindow{
- constructor(){this.rows=[];}
- push(s,patch){
-  const r={s,...spectrum(patch)};
+ constructor(scope='auto'){this.scope=scope;this.rows=[];this.recent=[];}
+ push(s,patch,time){
+  // Never stitch together windows across missing chunks or a seek.
+  if(Number.isFinite(time)&&Number.isFinite(this.time)&&Math.abs(time-this.time-.96)>.18){
+   this.rows.length=this.recent.length=0;
+  }
+  this.time=time;
+  const r={s,...spectrum(patch),shape:texture(patch)};
   this.rows.push(r);if(this.rows.length>13)this.rows.shift();
   if(this.rows.length<3)return null;
-  return predict(this.rows);
+  const current=predict(this.rows,this.scope);
+  if(!current){this.recent.length=0;return null;}
+  const recent=this.recent;
+  recent.push(current);if(recent.length>5)recent.shift();
+  const matches=recent.filter(v=>v.lock>.19&&Math.abs(v.tempo-current.tempo)<=2);
+  if(matches.length>=2&&current.lock>.21&&['club','jungle'].includes(current.family)){
+   current.clock=matches.map(v=>v.tempo).sort((a,b)=>a-b)[Math.floor(matches.length*.5)];
+  }
+  return current;
  }
 }

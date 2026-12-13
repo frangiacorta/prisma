@@ -1,3 +1,4 @@
+import {inStyleScope} from './music-electronic.js?v=d37efd845e7f';
 // These are directions for the picture. The classifier estimates rhythmic and
 // timbral affinities, not a track's identity. Manual choices need no analysis.
 const profiles={};
@@ -39,7 +40,33 @@ style('ambient','Ambient','atmosphere','breath','glass','sheet',
 style('jungle','Jungle · drum & bass','electric','sweep','phosphor','braid',
  '14262a 5fd464 df88de',                         1.36,1.17,.54,.73,1.38,1.07,1.36,1.10,1.32,1.22,1.35);
 
+// Project files store profile IDs, independently of display groups in the panel.
+style('minimal','Minimal techno','calm','steps','satin','disc',
+ '091421 74a796 e4f4d0', .87,.83,.68,1.30,.78,.70,.87,.79,.62,.86,1.08);
+style('acid','Acid techno','electric','ripple','lacquer','braid',
+ '371359 b2fa26 f9e296', 1.21,1.04,.63,.94,1.11,1.22,1.34,.93,1.63,1.08,1.34);
+style('melodic','Melodic / progressive techno','atmosphere','unfold','glass','loop',
+ '190f3e 5472fb ffb581', .96,1.04,1.15,1.39,1.26,.95,1.01,1.23,1.31,.88,.90);
+style('hardtechno','Hard techno','electric','pull','metal','polyhedron',
+ '170e16 e7462e c1cfda', 1.30,1.22,.49,.79,1.04,1.52,1.12,.92,.62,1.56,.70);
+style('hardcore','Hardcore · gabber','electric','steps','metal','fractal',
+ '07111a ff152f fff5de', 1.46,1.27,.48,.65,1.11,1.54,1.40,.89,.82,1.62,.59);
+style('deep','Deep house','calm','breath','glass','shell',
+ '12233c 1bc1ce fcb672', .87,.95,1.11,1.38,1.10,.82,.78,1.08,1.19,.88,1.43);
+style('techhouse','Tech house','organic','steps','lacquer','lobed',
+ '49264e fc8246 fbe38b', 1.12,1.07,.71,.95,.94,1.21,1.10,.94,1.10,1.16,1.53);
+style('trance','Trance','atmosphere','sweep','glass','fan',
+ '1f1981 86e2ef f1c1fa', 1.09,1.01,1.18,1.41,1.46,.92,1.12,1.25,1.25,.84,.91);
+style('psytrance','Psytrance','organic','ripple','pearl','fractal',
+ '211359 25efd2 f77896', 1.26,1.13,.61,.90,1.23,1.17,1.60,1.03,1.48,1.25,1.27);
+style('breakbeat','Breakbeat','electric','pull','phosphor','network',
+ '202039 62dbdf ff956e', 1.14,1.13,.53,.85,1.28,1.17,1.23,1.09,1.10,1.33,1.48);
+style('dubstep','Dubstep','electric','surge','lacquer','sheet',
+ '231d56 38bcb2 c1ff4c', .86,1.26,.75,1.13,1.19,1.42,1.18,1.05,1.39,1.54,1.12);
 export const MUSIC_STYLES=[['auto','Automatico'],...Object.values(profiles).map(p=>[p.id,p.label]),['off','Disattivato']];
+// These are constraints for the listener, never a fixed visual style.
+export const MUSIC_MODES=[...MUSIC_STYLES,['autoTechno','Auto · Techno e tekno'],['autoFast','Auto · BPM alti']];
+export const autoStyle=key=>key==='auto'||key==='autoTechno'||key==='autoFast';
 export function musicStyleProfile(id){return Object.hasOwn(profiles,id)?profiles[id]:null;}
 const unit=x=>Number.isFinite(x)?Math.max(0,Math.min(x,1)):0;
 const up=(x,a,b)=>unit((x-a)/(b-a));
@@ -55,7 +82,7 @@ const seconds=7;
 function beatPattern(kicks,bpm){
  let best=0,tempo=0;
  if(kicks.length>=4){
-  for(let trial=80;trial<=198;trial++){
+  for(let trial=80;trial<=260;trial++){
    let score=0;
    for(let i=1;i<kicks.length;i++){
     const gap=(kicks[i]-kicks[i-1])*trial/60;
@@ -89,7 +116,7 @@ function periodicity(rows){
  };
  const lo=centred('low'),hi=centred('high'),tone=centred('tone');
  let best={rate:0,lock:0};
- for(let rate=72;rate<=198;rate+=2){
+ for(let rate=72;rate<=260;rate+=2){
   let x=0,y=0,u=0,v=0,a=0,b=0,h=0,k=0;
   for(let i=0;i<n;i++){
    const phase=rows[i].time*rate*(Math.PI/30),c=Math.cos(phase),s=Math.sin(phase);
@@ -236,6 +263,11 @@ function settle(m,candidate,f){
  return {...m.result,confidence:groups.get(previous.group).mass/m.total,features:f};
 }
 
+const finerTags={
+ techno:new Set(['acid','minimal','melodic','hardtechno']),
+ house:new Set(['deep','techhouse']),
+ trance:new Set(['psytrance'])
+};
 export class MusicStyle{
  constructor(){this.reset();}
  reset(){
@@ -254,8 +286,10 @@ export class MusicStyle{
    }
    return this.result;
   }
-  if(!frame)return this.mode==='auto'&&!this.time?this.result:this.reset();
-  if(this.mode!=='auto'||frame.epoch!==this.epoch||dt>1)this.reset();
+  const listen=autoStyle(selection)?selection:'auto';
+  if(!frame)return this.mode===listen&&!this.time?this.result:this.reset();
+  if(this.mode!==listen||frame.epoch!==this.epoch||dt>1)this.reset();
+  this.mode=listen;
   this.epoch=frame.epoch;
   if(!Number.isFinite(dt)||dt<=0)return this.result;
   const p=frame,raw=!!p.levels,all=unit(raw?p.levels[0]:p.all);
@@ -267,13 +301,26 @@ export class MusicStyle{
   }
   this.quiet=0;
   const t=this.time;
+  const constrained=listen!=='auto';
   const genre=musicStyleProfile(p.genreTag);
-  if(genre){
+  const voice=(p.timbre?.scope||'auto')===listen?p.timbre:null,identified=musicStyleProfile(voice?.id);
+  if(genre&&(!constrained||inStyleScope(listen,genre.id))){
+   // A precise tag wins. A broad tag can be refined within its own family
+   // once the sound has supported that reading for several seconds.
+   const refine=identified&&finerTags[genre.id]?.has(voice.id)&&voice.energy>-1.6&&voice.confidence>=.66;
+   const candidate=refine?voice.id:genre.id;
+   if(candidate!==this.nextId){this.nextId=candidate;this.changeAt=t;}
+   const prior=this.result;
+   if(prior.features?.tag===genre.id&&prior.id!==candidate&&t-this.changeAt<4)return prior;
+   if(refine&&t-this.changeAt>=2.6){
+    this.result={id:voice.id,label:identified.label,profile:identified,source:'timbre',
+     confidence:voice.confidence,features:{...voice,tag:genre.id}};
+    return this.result;
+   }
    if(this.result.id!==genre.id||this.result.source!=='file')
     this.result={id:genre.id,label:genre.label,source:'file',profile:genre,confidence:1,features:null};
    return this.result;
   }
-  const voice=p.timbre,identified=musicStyleProfile(voice?.id);
   if(identified&&voice.energy> -1.6){
    if(voice.id!==this.nextId){this.nextId=voice.id;this.changeAt=t;}
    const prior=this.result;
@@ -300,7 +347,7 @@ export class MusicStyle{
    const lo=raw?p.levels[1]:p.low,mid=raw?p.levels[2]:p.mid,hi=raw?p.levels[3]:p.high;
    const k=1/Math.max(.001,lo+mid+hi);
    this.rows.push({time:t,all,tone,width,low:unit(lo),mid:unit(mid),high:unit(hi),density:unit(p.density??all),accent:unit(p.accent),
-    bpm:p.bpm>=50&&p.bpm<=240&&(!raw||p.confidence>.53)?p.bpm:0,
+    bpm:p.bpm>=50&&p.bpm<=260&&(!raw||p.confidence>.53)?p.bpm:0,
     bass:unit(p.bassShare??p.bass??(.56*lo*k+.44*(.73-tone))),
     treble:unit(p.trebleShare??p.treble??(.25*hi*k+.4*Math.max(0,tone-.23)))});
   }
@@ -309,7 +356,8 @@ export class MusicStyle{
   for(const q of this.times)while(q.length&&q[0]<t-seconds)q.shift();
   while(this.rows.length&&this.rows[0].time<t-seconds)this.rows.shift();
   const f=describe(this.rows,this.times,Math.min(t,seconds));
-  this.result=settle(this,interpret(f),f);
+  const candidate=interpret(f);
+  this.result=settle(this,constrained&&!inStyleScope(listen,candidate?.id)?null:candidate,f);
   return this.result;
  }
 }

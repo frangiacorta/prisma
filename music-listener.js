@@ -6,7 +6,8 @@ function stop(){
 }
 export function listenForStyle(on){
  if(active===on)return;
- active=on;if(!on){stop();disabled=false;}
+ active=on;
+ stop();disabled=false;
 }
 export function forgetStyle(owner){
  if(owner===source)stop();
@@ -26,7 +27,7 @@ export function analyzeTimbre(owner,p){
  if(!worker){
   const failed=()=>{disabled=true;stop();};
   try{
-   worker=new Worker(new URL('./music-worker.js?v=4ed434c8fbe4',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./music-worker.js?v=d37efd845e7f',import.meta.url),{type:'module'});
    const current=worker;
    worker.onerror=()=>{if(current===worker)failed();};
    worker.onmessage=({data})=>{
@@ -36,7 +37,7 @@ export function analyzeTimbre(owner,p){
    };
   }catch{failed();return;}
  }
- worker.postMessage({revision,patch,t:p.t},[patch.buffer]);
+ worker.postMessage({revision,scope:typeof active==='string'?active:'auto',patch,t:p.t},[patch.buffer]);
 }
 export function styleAt(owner,packet){
  if(source===owner&&packet&&answer&&Math.abs(packet.t-answer.t)<2.6)return answer.voice;
