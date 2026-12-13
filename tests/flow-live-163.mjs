@@ -59,6 +59,16 @@ try{
  const first=await inspect();console.log(first);
  assert(!first.b&&!first.pending&&!first.error&&first.bank==='off'&&first.mix===0);
  await check(()=>liveMixer.config.flow.elapsed>2);
+ await check(()=>document.querySelector('.pg-flow-score strong')?.textContent.includes(liveMixer.flow.journey?.label));
+ const curves=await p.evaluate(()=>{
+  const box=document.querySelector('.pg-flow-score');
+  return {paths:Array.from(box.querySelectorAll('path'),path=>path.getTotalLength()),
+   marker:parseFloat(box.querySelector('.pg-flow-frame').style.getPropertyValue('--pg-marker')),
+   index:liveMixer.flow.journey.index};
+ });
+ assert.equal(await p.locator('[data-control="flow.style"]').inputValue(),'auto');
+ assert.equal(curves.index,0);assert.equal(curves.paths.length,2);
+ assert(curves.paths[0]>300&&curves.paths[1]>0&&curves.marker>0&&curves.marker<100);
  await shot('single');
  const rec=p.locator('[data-flow-record]');
  await rec.click();await p.waitForTimeout(3000);
@@ -117,8 +127,11 @@ try{
  await check(()=>window.prismaReady&&window.prismaPlayground?.active&&window.prismaPlayground.getSnapshot().flow.elapsed>.5);
  const direct=await p.evaluate(()=>{
   const {flow,singleScene}=prismaPlayground.getSnapshot();
-  return {mode:flow.mode,elapsed:flow.elapsed,scene:!!singleScene,uses,losses};
+  return {mode:flow.mode,elapsed:flow.elapsed,style:flow.style,scene:!!singleScene,uses,losses};
  });
+ await check(()=>document.querySelector('.pg-flow-score strong')?.textContent.startsWith('Ciclo 1'));
+ // A direct link in an existing browser retains its saved style.
+ assert.equal(await p.locator('[data-control="flow.style"]').inputValue(),direct.style);
  console.log('direct',direct);
  assert(direct.mode==='single'&&direct.scene&&!direct.uses&&!direct.losses);
  assert.deepEqual(errors,[]);
