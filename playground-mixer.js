@@ -1,9 +1,9 @@
 // Fade / DirectionalWipe adapted from gl-transitions (gre), MIT.
 // Original shaders, license and pinned provenance: vendor/gl-transitions/.
-import {transportFragment,transportComposite} from './flow-transport.js?v=e9e720e25454';
-import {Renderer} from './renderer.js?v=e9e720e25454';
-import {FLOW_MIX_STYLES,FLOW_GESTURES} from './flow-mix-style.js?v=e9e720e25454';
-import {deckCanvasIsFloat} from './playground-deck-buffer.js?v=e9e720e25454';
+import {transportFragment,transportComposite} from './flow-transport.js?v=71db4f107e1f';
+import {Renderer} from './renderer.js?v=71db4f107e1f';
+import {FLOW_MIX_STYLES,FLOW_GESTURES} from './flow-mix-style.js?v=71db4f107e1f';
+import {deckCanvasIsFloat} from './playground-deck-buffer.js?v=71db4f107e1f';
 const flowKinds=Object.fromEntries(FLOW_MIX_STYLES.map(({id},index)=>[id,index+1]));
 flowKinds.passage=9;
 const passageMedia={cavity:0,smoke:1,fibres:2,canopy:3,grains:4};
@@ -201,6 +201,24 @@ export class PlaygroundMixer{
   this.onLoss=()=>{this.bankSources=[];this.releaseMonitor();};
   canvas.addEventListener('webglcontextlost',this.onLoss,{once:true});
  }
+ // Only poll completed commands. Blocking to reclaim a texture would stop
+ // Chrome from presenting the previous frame while either deck is busy.
+ saturated(){
+  const g=this.gl,q=this.outputQueue;
+  if(!q||g.isContextLost())return false;
+  while(q.length){
+   const fence=q[0];
+   if(g.getSyncParameter(fence,g.SYNC_STATUS)===g.UNSIGNALED)break;
+   g.deleteSync(fence);q.shift();
+  }
+  return q.length>=2;
+ }
+ markOutput(){
+  const g=this.gl;
+  if(g.isContextLost())return;
+  const fence=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);
+  if(fence){(this.outputQueue??=[]).push(fence);g.flush();}
+ }
  upload(index,canvas){
   this.setInput(index,{width:canvas.width,height:canvas.height,format:deckCanvasIsFloat(canvas)?'rgba16f':'rgba8',data:canvas});
  }
@@ -333,6 +351,7 @@ export class PlaygroundMixer{
  dispose(){
   const g=this.gl;
   this.canvas.removeEventListener('webglcontextlost',this.onLoss);
+  for(const fence of this.outputQueue||[])g.deleteSync(fence);this.outputQueue=[];
   this.releaseMonitor();this.effects?.dispose({loseContext:false});
   this.inputs.forEach(t=>g.deleteTexture(t.texture));
   for(const bus of [this.programOutput,this.cueOutput,this.field])if(bus){g.deleteFramebuffer(bus.framebuffer);g.deleteTexture(bus.texture);}

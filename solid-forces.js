@@ -1,13 +1,61 @@
-import {deformationActive} from './deformation-stack.js?v=e9e720e25454';
-import {flowWarpBound,flowWarpSlope} from './flow-warp.js?v=e9e720e25454';
-import {DYNAMICS_GLSL,bindDynamics} from './dynamics.js?v=e9e720e25454';
-import {scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=e9e720e25454';
-import {samplePath} from './particle-paths.js?v=e9e720e25454';
+import {deformationActive} from './deformation-stack.js?v=71db4f107e1f';
+import {flowWarpBound,flowWarpSlope} from './flow-warp.js?v=71db4f107e1f';
+import {DYNAMICS_GLSL,bindDynamics} from './dynamics.js?v=71db4f107e1f';
+import {scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=71db4f107e1f';
+import {samplePath} from './particle-paths.js?v=71db4f107e1f';
 // Manual sculpting fields live in scene space, independently of the object transform.
 // The inverse map keeps the original material, topology and animation composable.
-import {spatialDeformationActive} from './spatial-deformation.js?v=e9e720e25454';
+import {spatialDeformationActive} from './spatial-deformation.js?v=71db4f107e1f';
 export const hasSolidForces=s=>spatialDeformationActive(s)||deformationActive(s)||!!s.flowWarpAmount||!!s.motions?.flowWarpAmount?.enabled||(s.dynAmount||0)>0||(s.forcePoints||[]).some(p=>p.enabled&&(Math.abs(p.strength)>1e-6||Math.abs(p.swirl)>1e-6))||(s.bodyForces||[]).some(p=>p.enabled&&(Math.abs(p.strength)>1e-6||Math.abs(p.swirl)>1e-6))||(s.forcePaths||[]).some(p=>p.enabled&&p.mode!=='contain'&&p.strength>1e-6);
 export function solidForceSlope(s){return flowWarpSlope(s)+scenePointFields(s).reduce((n,p)=>n+Math.abs(p.strength)*.6+Math.abs(p.swirl||0)*.6,0)+(s.forcePaths||[]).filter(p=>p.enabled).reduce((n,p)=>n+p.strength*.6,0);}
+// A point is a small, compactly supported inverse map. Keep the point-only
+// kernel shared with the volume baker. Inlining path searches, dynamics and
+// the whole deformation stack at every optical bounce is very costly on ANGLE.
+export function pointsOnly(s){
+ return !(s.flowWarpAmount||s.motions?.flowWarpAmount?.enabled||s.dynAmount||s.motions?.dynAmount?.enabled||
+  spatialDeformationActive(s)||deformationActive(s)||s.forcePaths?.some(p=>p.enabled&&p.mode!=='contain'&&p.strength>1e-6));
+}
+export const activeSculptPoints=s=>scenePointFields(s).filter(p=>Math.abs(p.strength)>1e-6||Math.abs(p.swirl)>1e-6);
+const pointBound=p=>p.radius*(Math.abs(p.strength)*.12+Math.abs(p.swirl||0)*.13);
+export function ellipsoidPoints(s,points){
+ const radius=s.scale*Math.max(s.stretchX,s.stretchY,.06,s.volume*s.stretchZ);
+ // Sum the displacements before culling so overlapping supports stay coupled.
+ const outer=points.reduce((r,p)=>r+pointBound(p),radius+.001);
+ return points.filter(p=>Math.hypot(p.x-s.positionX,p.y-s.positionY,p.z)<=outer+p.radius);
+}
+export const POINT_SCULPT_GLSL=`
+uniform int uSculptPointCount;
+uniform vec4 uSculptPoints[${MAX_LIVE_FIELDS}];
+uniform vec2 uSculptPointOptions[${MAX_LIVE_FIELDS}];
+vec3 sculptMap(vec3 p,out float barrier){
+ vec3 delta=vec3(0.);barrier=-1e6;
+ for(int i=0;i<uSculptPointCount;i++){
+  vec4 point=uSculptPoints[i];vec2 opts=uSculptPointOptions[i];
+  vec3 v=p-point.xyz;float d=length(v),r=max(.05,opts.x);
+  if(point.w< -1.2)barrier=max(barrier,r*smoothstep(1.2,3.,-point.w)-d);
+  if(d>=r)continue;
+  float t=1.-d/r,w=t*t*(3.-2.*t);
+  delta+=v*point.w*w*.38+vec3(-v.y,v.x,0.)*opts.y*w*.4;
+ }
+ return p+delta;
+}
+`;
+export function bindPointSculpt(g,loc,points){
+ g.uniform1i(loc('uSculptPointCount'),points.length);
+ if(points.length){
+  g.uniform4fv(loc('uSculptPoints'),points.flatMap(p=>[p.x,p.y,p.z,p.strength]));
+  g.uniform2fv(loc('uSculptPointOptions'),points.flatMap(p=>[p.radius,p.swirl||0]));
+ }
+ return points.reduce((bound,p)=>bound+pointBound(p),0);
+}
+export function pointSculptShader(source){
+ return source.replace(SOLID_FORCES_GLSL,POINT_SCULPT_GLSL+`
+uniform float uSculptBound;
+bool sculptActive(){return uSculptPointCount>0;}
+vec3 dynamicsInverse(vec3 p){return p;}
+float dynamicsBarrier(vec3 p){return -1e6;}
+`);
+}
 const solidCurveCache=new WeakMap();
 function solidCurves(s){const paths=(s.forcePaths||[]).filter(p=>p.enabled&&p.mode!=='contain'&&p.strength>1e-6).slice(0,4);return paths.map(p=>{const key=JSON.stringify([p.points,p.closed]);let cached=solidCurveCache.get(p);if(cached?.key!==key){cached={key,points:samplePath(p,32)};solidCurveCache.set(p,cached);}return {path:p,points:cached.points};});}
 function solidClosest(points,closed,p,z){let best=Infinity,q;for(let i=0;i<(closed?points.length:points.length-1);i++){const a=points[i],b=points[(i+1)%points.length],dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((p[0]-a.x)*dx+(p[1]-a.y)*dy)/Math.max(1e-9,dx*dx+dy*dy))),v=[a.x+t*dx,a.y+t*dy,z],d=Math.hypot(...p.map((x,k)=>x-v[k]));if(d<best){best=d;q=v;}}return q;}

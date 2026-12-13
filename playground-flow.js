@@ -1,22 +1,22 @@
-import {SetPhrasing} from './flow-set.js?v=e9e720e25454';
-import {actAt} from './flow-recipe.js?v=e9e720e25454';
-import {LiveBank} from './flow-ready.js?v=e9e720e25454';
-import {newCreation} from './creative-model.js?v=e9e720e25454';
-import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=e9e720e25454';
-import {composeFlowGeometry} from './flow-geometry.js?v=e9e720e25454';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=e9e720e25454';
-import {composeFlowLook} from './flow-look.js?v=e9e720e25454';
-import {flowLampColors} from './flow-lighting.js?v=e9e720e25454';
-import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=e9e720e25454';
-import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=e9e720e25454';
-import {composeFlowImageGraph} from './flow-image-graph.js?v=e9e720e25454';
-import {composeFlowSpatialField} from './flow-spatial-field.js?v=e9e720e25454';
-import {planFlowMix} from './flow-mix-style.js?v=e9e720e25454';
-import {FlowCamera,passageLens} from './flow-camera.js?v=e9e720e25454';
-import {composeFlowPassage} from './flow-passages.js?v=e9e720e25454';
-import {composeFlowMatter} from './flow-matter.js?v=e9e720e25454';
-import {FlowMusic} from './flow-music.js?v=e9e720e25454';
-import {musicSettings} from './pc-music.js?v=e9e720e25454';
+import {SetPhrasing} from './flow-set.js?v=71db4f107e1f';
+import {actAt} from './flow-recipe.js?v=71db4f107e1f';
+import {LiveBank} from './flow-ready.js?v=71db4f107e1f';
+import {newCreation} from './creative-model.js?v=71db4f107e1f';
+import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=71db4f107e1f';
+import {composeFlowGeometry} from './flow-geometry.js?v=71db4f107e1f';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=71db4f107e1f';
+import {composeFlowLook} from './flow-look.js?v=71db4f107e1f';
+import {flowLampColors} from './flow-lighting.js?v=71db4f107e1f';
+import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=71db4f107e1f';
+import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=71db4f107e1f';
+import {composeFlowImageGraph} from './flow-image-graph.js?v=71db4f107e1f';
+import {composeFlowSpatialField} from './flow-spatial-field.js?v=71db4f107e1f';
+import {planFlowMix} from './flow-mix-style.js?v=71db4f107e1f';
+import {FlowCamera,passageLens} from './flow-camera.js?v=71db4f107e1f';
+import {composeFlowPassage} from './flow-passages.js?v=71db4f107e1f';
+import {composeFlowMatter} from './flow-matter.js?v=71db4f107e1f';
+import {FlowMusic} from './flow-music.js?v=71db4f107e1f';
+import {musicSettings} from './pc-music.js?v=71db4f107e1f';
 
 // A uniform ink ground keeps the same horizon at both rendering endpoints.
 const grainGround=palette=>flowColorMix('#070a11',palette[0],.19);
@@ -166,6 +166,9 @@ export function planAutoScene(f,ratio,recent=[],pressure=0,energy=null,expensive
   const s=candidate.state,a=visualSignature(candidate.score,s);
   let cost=expensive.has(a.topology)?5:0;
   if(medium){
+   // Avoid pairing a full refractive ray path with a second cold shader
+   // link at startup. Rank complete scenes, never strip a material.
+   if(pressure>=1&&a.medium==='body'&&s.transparency>0&&s.thinShell<.999&&!a.passage)cost+=7;
    if(medium==='contrast'){
     // A fourth fast, independent carrier breaks ABCABC after preflight.
     // Avoid a second botanical crown or a second macro lens.
@@ -457,10 +460,13 @@ export class FlowDirector{
     if(e.take(e.config.mix<.5?0:1)&&e.job)e.job.curve='smooth';
     return;
    }
-   // Slow cold A/B compilation predicts a driver stall at every new shader.
-   // Warm before the first take, never between two live images. Next skips it.
-   if(this.opening&&e.config.autoQuality&&e.startupMs>2000&&!this.nextRequested&&
-      !this.unrestricted&&this.bank.status==='off'&&!this.bank.slots.length)this.requested=true;
+   // ANGLE/D3D11 can spend seconds in native pipeline creation on first
+   // use even when the editor sphere is cached. Stage before the live mix.
+   if(this.opening&&e.config.autoQuality&&!this.nextRequested&&
+      !this.unrestricted&&this.bank.status==='off'&&!this.bank.slots.length){
+    const gpu=e.decks.A.renderer?.hardwareInfo?.();
+    this.requested=e.startupMs>2000||!!gpu?.software||/Direct3D11|D3D11/i.test(gpu?.name||'');
+   }
    this.phase='hold';this.progress=this.opening?1:0;this.opening=false;
    if(this.requested)return;
   }

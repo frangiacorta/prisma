@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict';
+import {FlowPacing,paceTake} from '../flow-pacing.js?v=71db4f107e1f';
+import {PlaygroundMixer} from '../playground-mixer.js?v=71db4f107e1f';
+import {transitionValue} from '../playground-model.js?v=71db4f107e1f';
+import {Renderer} from '../renderer.js?v=71db4f107e1f';
+import {newCreation} from '../creative-model.js?v=71db4f107e1f';
+
+for(const hz of [60,120,144,165,240]){
+ const frame=new FlowPacing();
+ let actual=0;
+ for(let i=0;i<hz*2;i++){
+  const t=i*1000/hz;
+  actual+=Number(frame.admit(t));
+  assert.equal(frame.admit(t+.01),false,'duplicate music frame');
+ }
+ assert(actual>=119&&actual<=180,hz+' Hz: '+actual/2);
+}
+for(const to of [0,1]){
+ const j={start:1,from:1-to,to,seconds:1.55,curve:'smooth'};
+ let prev=j.from,t=0;
+ for(const dt of [...Array(95).fill(1/60),.25,.25,...Array(125).fill(1/60)]){
+  t+=dt;paceTake(j,t,dt);
+  const x=transitionValue(j,t);
+  assert((x-prev)*(2*to-1)>=-1e-6);
+  assert(Math.abs(x-prev)<.05,'large step in visible fader');
+  prev=x;
+ }
+ assert.equal(prev,to);
+ assert(j.start<1.38);
+}
+const p=new FlowPacing(),e={pressure:0,mixMoving:true,flow:{phase:'transition'},decks:{A:{},B:{}},scale:1,workload:1};
+for(let i=1;i<=5;i++){p.sample(i*50,.05,2,51,1,0);p.adjust(e,i*50,1);}
+const reduced=e.scale;
+assert(reduced<1&&e.decks.A.dirty&&e.decks.B.dirty);
+for(let i=20;i<140;i++){p.sample(i*17,.017,1,34,2,0);p.adjust(e,i*17,1);}
+assert.equal(e.scale,reduced,'no upscaling during transition');
+e.mixMoving=false;
+p.adjust(e,2500,1);
+assert.equal(e.scale,1,'restore on stable hold');
+let current=0,finished=0;
+const deleted=[];
+const m=Object.assign(Object.create(PlaygroundMixer.prototype),{gl:{
+ isContextLost:()=>false,UNSIGNALED:0,getSyncParameter:i=>+(i<=finished),
+ fenceSync:()=>++current,deleteSync:i=>deleted.push(i),flush(){}
+}});
+assert(!m.saturated());m.markOutput();assert(!m.saturated());m.markOutput();
+assert(m.saturated());finished=1;assert(!m.saturated());assert.deepEqual(deleted,[1]);
+finished=2;assert(!m.saturated());assert.deepEqual(deleted,[1,2]);
+
+const renderer=Object.create(Renderer.prototype);
+const s={...newCreation(),pVolumeContinuity:.96,pVolumeSmoke:1,transparency:.52,
+ forcePoints:[{enabled:true,id:1,x:.65,y:0,z:0,radius:.8,strength:-1.6,swirl:0}]};
+const fast={preview:true,volumePreview:true};
+const first=renderer.layerPlan(s,0,fast);
+assert(first.body&&first.fieldOnly&&!first.surface&&first.grains.pVolumeContinuity===.96);
+for(const opts of [{preview:false,volumePreview:true},{preview:true},undefined]){
+ const plan=renderer.layerPlan(s,0,opts);
+ assert(plan.surface&&plan.grains&&Math.abs(plan.layerOpacity-.04)<1e-5);
+}
+assert(renderer.layerPlan({...s,pVolumeContinuity:.82},0,fast).surface);
+assert.equal(s.pVolumeContinuity,.96);
+console.log('PASS 162: rate, GPU queue, mix in both directions, recovery and preview-only volume staging');

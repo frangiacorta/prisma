@@ -1,17 +1,18 @@
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=e9e720e25454';
-import {prismaPaletteGLSL} from './particle-shading.js?v=e9e720e25454';
-import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=e9e720e25454';
-import {hasMotionPoints} from './motion-keyframes.js?v=e9e720e25454';
-import {grainDensityFieldGLSL} from './particle-surface.js?v=e9e720e25454';
-import {cloudBody} from './body-layers.js?v=e9e720e25454';
-import {LIGHT_RANGE_GLSL} from './surface-light.js?v=e9e720e25454';
-import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=e9e720e25454';
-import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=e9e720e25454';
-import {volumeRollGLSL} from './volume-roll.js?v=e9e720e25454';
-import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=e9e720e25454';
-import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=e9e720e25454';
-import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=e9e720e25454';
-import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=e9e720e25454';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=71db4f107e1f';
+import {prismaPaletteGLSL} from './particle-shading.js?v=71db4f107e1f';
+import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=71db4f107e1f';
+import {hasMotionPoints} from './motion-keyframes.js?v=71db4f107e1f';
+import {grainDensityFieldGLSL} from './particle-surface.js?v=71db4f107e1f';
+import {cloudBody} from './body-layers.js?v=71db4f107e1f';
+import {LIGHT_RANGE_GLSL} from './surface-light.js?v=71db4f107e1f';
+import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=71db4f107e1f';
+import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=71db4f107e1f';
+import {volumeRollGLSL} from './volume-roll.js?v=71db4f107e1f';
+import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=71db4f107e1f';
+import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=71db4f107e1f';
+import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=71db4f107e1f';
+import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=71db4f107e1f';
+import {POINT_SCULPT_GLSL,activeSculptPoints,bindPointSculpt} from './solid-forces.js?v=71db4f107e1f';
 
 const header=`#version 300 es
 precision highp float;
@@ -38,6 +39,10 @@ vec2 closedFlow(vec3 p,float time,float contraction){
 // Bake the moving, three-dimensional density once per scene sample. View and
 // light rays then reuse the same density, so shadows follow the smoke detail.
 const bake=header+bounds+bodyFieldGLSL+grainDensityFieldGLSL(false)+simplex3DGLSL+ringField+FLOW_WARP_GLSL+`
+${POINT_SCULPT_GLSL}
+uniform mat3 uPointBasis;
+uniform vec3 uPointAxes;
+uniform vec2 uPointCenter;
 uniform vec4 uFogShape,uFogMotion,uFogPattern,uFogLight;
 uniform vec4 uSmokeMaterial,uGrainDomain;
 uniform float uGrainWeight,uSmokeAngle;
@@ -161,6 +166,14 @@ void main(){
  if(layer>=n){color=vec4(0.);return;}
  vec3 voxel=vec3(clamp(pixel-tile*cell-1.,0.,n-1.),layer);
  vec3 p=mix(uFogMin,uFogMax,voxel/(n-1.));
+ // Sculpt the density once per voxel. All camera, light and normal rays
+ // then share that result. Deposited grains already include the field.
+ if(uSculptPointCount>0){
+  vec3 center=vec3(uPointCenter,0.),world=center+uPointBasis*(p*uPointAxes);
+  float barrier;vec3 mapped=sculptMap(world,barrier);
+  if(barrier>0.){color=vec4(0.,.5,.5,0.);return;}
+  p+=transpose(uPointBasis)*(mapped-world)/uPointAxes;
+ }
  if(abs(uVolumeRoll)>.0001){
   vec3 unit=(p-uGrainDomain.xyz)*uGrainDomain.w;
   p=uGrainDomain.xyz+rollVolumeDomain(unit,uVolumeRoll,uSmokeAngle,uSmokeMaterial.w,uFogSeed)/uGrainDomain.w;
@@ -649,6 +662,19 @@ void main(){
 }`;
 
 const degrees=Math.PI/180;
+// Inverse of toLocal for a solid source. GLSL matrices are column-major.
+export function mediumPointBasis(s){
+ const result=[];
+ for(const axis of [[1,0,0],[0,1,0],[0,0,1]]){
+  for(const [a,b,angle] of [[1,2,s.rotateX],[0,2,s.rotateY],[0,1,s.rotateZ]]){
+   if(!angle)continue;
+   const c=Math.cos(angle*degrees),t=Math.sin(angle*degrees),x=axis[a],y=axis[b];
+   axis[a]=c*x-t*y;axis[b]=t*x+c*y;
+  }
+  result.push(...axis);
+ }
+ return result;
+}
 const unwarpedDomain='bool spatialWarpActive(){return false;} vec3 flowWarpInverse(vec3 p){return p;}';
 export const mediumAmount=s=>s.pLiving===4&&!s.pVolumeSource?0:s.pVolumeContinuity||0;
 export function mediumSource(s){
@@ -763,6 +789,9 @@ export class ParticleMedium{
   const warp=flowWarpUniforms(s),deformations=deformationRows(s);
   const sourceTexture=grainField?.texture||field?.texture;
   const materialWarp=grainField&&(warp[0]||deformations.length)?[...warp,...deformations.flat(),s.positionX||0,s.positionY||0]:[];
+  const points=field?activeSculptPoints(s):[];
+  if(points.length)materialWarp.push('points',s.scale,s.stretchX,s.stretchY,s.stretchZ,s.volume,s.positionX,s.positionY,s.rotateX,s.rotateY,s.rotateZ,
+   ...points.flatMap(p=>[p.x,p.y,p.z,p.radius,p.strength,p.swirl]));
   if(grainField&&spatialDeformationActive(s))materialWarp.push(s.fieldShift,s.fieldTwist,s.fieldPattern,
    s.fieldRadius,s.fieldSoftness,s.fieldX,s.fieldY,s.fieldZ,s.fieldAngle,s.fieldTilt,s.fieldSeed,
    s.scale,s.rotateX,s.rotateY,s.rotateZ,s.positionX,s.positionY);
@@ -777,6 +806,12 @@ export class ParticleMedium{
   };
   if(this.key!==key||this.sourceTexture!==sourceTexture||(grainField&&grainField.revision==null)||(field?.texture&&field.key==null)){
    const p=this.bake;o.bind(this.density);g.useProgram(p.program);common(p);
+   bindPointSculpt(g,k=>o.loc(p,k),points);
+   if(points.length){
+    o.u(p,'uPointCenter',s.positionX,s.positionY);
+    o.u(p,'uPointAxes',s.stretchX*s.scale,s.stretchY*s.scale,Math.max(.06,s.stretchZ*s.volume)*s.scale);
+    g.uniformMatrix3fv(o.loc(p,'uPointBasis'),false,mediumPointBasis(s));
+   }
    bindBodyField(g,field,o.seedTexture,k=>o.loc(p,k));
    o.tex(p,'uSurfaceDensity',grainField?.texture||o.seedTexture,1);o.u(p,'uSurfaceMin',...low);
    o.u(p,'uSurfaceVoxel',grainField?.voxel||1);o.u(p,'uGrainWeight',grainField?1/grainField.depositScale:0);
