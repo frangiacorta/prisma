@@ -1,15 +1,18 @@
 import assert from 'node:assert/strict';
-import {PerformanceTake,openTake} from '../performance-take.js?v=3dcaee3e2cdf';
-import {InstrumentMasks,PhraseMemory} from '../music-structure.js?v=3dcaee3e2cdf';
-import {newCreation} from '../creative-model.js?v=3dcaee3e2cdf';
-import {normalizeFlow} from '../flow-model.js?v=3dcaee3e2cdf';
-import {openingSculpture} from '../playground-flow.js?v=3dcaee3e2cdf';
-import {ArtDirection} from '../flow-vision.js?v=3dcaee3e2cdf';
-import {journeyAt} from '../flow-journey.js?v=3dcaee3e2cdf';
-import {sources} from '../music-matrix.js?v=3dcaee3e2cdf';
-import {pickLocal} from '../scene-pick.js?v=3dcaee3e2cdf';
-import {readPreset} from '../preset-files.js?v=3dcaee3e2cdf';
-import {analyticShape} from '../solid-renderer.js?v=3dcaee3e2cdf';
+import {evolveScene} from '../flow-evolution.js?v=f02b68a74e6b';
+import {evolutionPlan} from '../music-evolution.js?v=f02b68a74e6b';
+import {ParticleMedium} from '../particle-medium.js?v=f02b68a74e6b';
+import {PerformanceTake,openTake} from '../performance-take.js?v=f02b68a74e6b';
+import {InstrumentMasks,PhraseMemory} from '../music-structure.js?v=f02b68a74e6b';
+import {newCreation} from '../creative-model.js?v=f02b68a74e6b';
+import {normalizeFlow} from '../flow-model.js?v=f02b68a74e6b';
+import {openingSculpture} from '../playground-flow.js?v=f02b68a74e6b';
+import {ArtDirection} from '../flow-vision.js?v=f02b68a74e6b';
+import {journeyAt} from '../flow-journey.js?v=f02b68a74e6b';
+import {sources} from '../music-matrix.js?v=f02b68a74e6b';
+import {pickLocal} from '../scene-pick.js?v=f02b68a74e6b';
+import {readPreset} from '../preset-files.js?v=f02b68a74e6b';
+import {analyticShape} from '../solid-renderer.js?v=f02b68a74e6b';
 const f=normalizeFlow({enabled:true,seed:417});
 const A={name:'Ink',ratio:1,lastScene:newCreation()},B={name:'Bloom',ratio:16/9,lastScene:openingSculpture(f,16/9).state};
 assert(analyticShape(B.lastScene));assert(B.lastScene.shellRing>.4);
@@ -34,6 +37,14 @@ for(const [i,row] of opened.frames.entries()){
 const project=readPreset(JSON.stringify(opened.project(300))).state.playground;
 assert.equal(project.mix,2/3);assert.equal(project.decks.B.name,'Bloom');
 assert.equal(project.decks.A.phase,6);
+const f0=data.frames[0];
+Object.assign(f0.mix,{resolution:1080,flowMixStyle:{id:'grain',source:[.35,.8],target:[.32,.42],angle:.63,seed:1.55,amount:.84,reverse:true}});
+f0.A.playing=false;f0.fx={finishRgb:true,finishRgbMix:.43};
+const recalled=readPreset(JSON.stringify(openTake(data).project(0))).state.playground;
+assert.equal(recalled.liveFx.output.rgb,.43);
+assert.equal(recalled.transition,'grain');assert.equal(recalled.recalledMix.style.angle,.63);
+assert.equal(recalled.recalledMix.style.reverse,true);assert.equal(recalled.recalledMix.signal.low,.6);
+assert.equal(recalled.decks.A.playing,false);assert.equal(recalled.resolution,1080);
 assert.throws(()=>openTake({...data,frames:[data.frames[2],data.frames[0]]}));
 assert.deepEqual(pickLocal({...newCreation(),scale:2,rotateX:0,rotateY:0,rotateZ:0},[.6,-.4,1],false),[.3,-.2,.5]);
 const eye=new ArtDirection(),pixels=new Uint8Array(48*27*4);
@@ -55,4 +66,20 @@ mem.feed(32,0,0,{},0);assert.equal(mem.level,0);
 for(const k of ['bassLine','harmonic','drums','cymbals','anticipation','releaseCue']){
  assert(k in sources);assert.notDeepEqual(journeyAt(f,23).pose,journeyAt(f,23,null,{[k]:1}).pose);
 }
+const locked={...newCreation(),shellRing:.32,controlLocks:['shellRing'],motions:{shellRoll:{enabled:true}}};
+const moving=evolveScene(locked,{...f,matrix:.7},12);
+assert.equal(moving._musicShell[0],.32);
+assert.equal(moving._musicShell[2],0);
+assert.notEqual(moving._musicShell[1],0);
+assert.deepEqual(evolutionPlan(locked,{},new Set(),42).channels,[false,true,false,true]);
+const medium=Object.create(ParticleMedium.prototype);
+const sizes=new Set();
+medium.updateTarget=(name,w,h)=>sizes.add([name,w,h].join('/'));
+for(let i=0;i<600;i++){
+ const p=.55+.05*Math.sin(i/15);
+ const {atlas,width}=medium.prepareTargets({pVolumePorosity:p},1920,1080,{preview:true,quality:'fast',liveDynamics:true});
+ assert(atlas[0]>=Math.round(48+30*p));assert(width>=Math.round(320+160*p));
+}
+assert(sizes.size<=4);
+assert.equal(medium.prepareTargets({pVolumePorosity:.5},1920,1080,{}).atlas[0],140);
 console.log('601 paired frames, 30 seconds · editable project, 2000 image probes, spectral masks and learned phrase OK');

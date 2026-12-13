@@ -1,9 +1,10 @@
-import {normalizePlayground} from './playground-model.js?v=3dcaee3e2cdf';
-import {normalizeCreation} from './creative-model.js?v=3dcaee3e2cdf';
-import {shellVectors,shellKeys} from './phrase-shell.js?v=3dcaee3e2cdf';
-import {presetDocument,uniqueDownloadName} from './preset-files.js?v=3dcaee3e2cdf';
+import {FINISH_FILTERS} from './finishing.js?v=f02b68a74e6b';
+import {LIVE_FILTERS,normalizePlayground} from './playground-model.js?v=f02b68a74e6b';
+import {normalizeCreation} from './creative-model.js?v=f02b68a74e6b';
+import {shellVectors,shellKeys} from './phrase-shell.js?v=f02b68a74e6b';
+import {presetDocument,uniqueDownloadName} from './preset-files.js?v=f02b68a74e6b';
 
-const mixerKeys='mix master transition direction duration curve unit bpm bSignal bDesaturation flowMixStyle musicHue musicZoom musicLight flash blackout impact alphaOutput invert'.split(' ');
+const mixerKeys='mix resolution autoQuality master transition direction duration curve unit bpm bSignal bDesaturation flowMixStyle recalledMix musicHue musicZoom musicLight flash blackout impact alphaOutput invert'.split(' ');
 const privateKeys=new Set(['audioClip','playground','bodyTracking','audioReactive','assistantHistory','_dynamics','_veilSource']);
 const transient=new Set(['_musicShell','_flowProfile','_matrixMotion','_flowWarpPhase','_volumeDolly','_volumeCamera','_grainIntersections','_spatialMotionRoute']);
 const allowed=k=>!privateKeys.has(k)&&(!k.startsWith('_')||transient.has(k))&&!['__proto__','prototype','constructor'].includes(k);
@@ -41,7 +42,7 @@ export class PerformanceTake{
    }else diff[key]=val;
   }
   for(const k of transient)if(k in base.state&&s[k]===undefined)diff[k]=null;
-  return {base,phase,diff};
+  return {base,phase,diff,playing:deck.playing!==false};
  }
  sample(time,decks,mix,filters,variants){
   if(time<(this.frames.at(-1)?.time??-1))this.frames=[];
@@ -61,7 +62,7 @@ export class PerformanceTake{
    if(!row)return null;
    const {base,phase,diff}=row;
    bases[base.id]??={name:base.name,ratio:base.ratio,state:base.state};
-   return {id:base.id,phase,diff};
+   return {id:base.id,phase,diff,playing:row.playing};
   }
   return {prismaPerformance:1,ratio,start,bases,frames:this.frames.map(({time,A,B,...other})=>({at:time-start,A:compact(A),B:compact(B),...other}))};
  }
@@ -90,13 +91,24 @@ export function openTake(file){
   const shell=shellVectors(raw).flat();
   shellKeys.forEach((k,i)=>{if(within(shell[i],-1,1))s[k]=shell[i]});
   for(const k of transient)if(typeof raw[k]==='boolean'||within(raw[k],-1e5,1e5))s[k]=raw[k];
-  return {name:base.name,ratio:base.ratio,state:s,phase:row.phase};
+  return {name:base.name,ratio:base.ratio,state:s,phase:row.phase,playing:row.playing!==false};
  }
  return {duration:last,frames:file.frames,ratio:file.ratio,start:Number(file.start)||0,state,
   project(index){
    const f=file.frames[index],A=state(f.A),B=state(f.B);
    if(!A||!B)return null;
-   const pg=normalizePlayground({...f.mix,ratio:file.ratio,flow:{enabled:false},decks:{A,B}});
+   // The deck filters are already in the two presented states. Only the
+   // post-mix bus has to be restored to the editable pad levels.
+   const output={};
+   for(const [key] of LIVE_FILTERS){
+    const op=FINISH_FILTERS[key];
+    if(f.fx[op.enabled])output[key]=f.fx[op.mix];
+   }
+   const style=f.mix.flow?.enabled?f.mix.flowMixStyle:f.mix.recalledMix?.style;
+   const recalledMix=style?{style,force:f.mix.flow?.enabled?f.mix.flow.mixForce:f.mix.recalledMix.force,
+    signal:f.mix.flow?.enabled?f.mix.flowSignal:f.mix.recalledMix.signal}:undefined;
+   const pg=normalizePlayground({...f.mix,transition:style?.id||f.mix.transition,recalledMix,
+    liveFx:{output},ratio:file.ratio,flow:{enabled:false},decks:{A,B}});
    const d=f.mix.mix<.5?A:B;
    return presetDocument({...d,name:'Ripresa A e B · '+f.at.toFixed(2)+' s',state:{...d.state,playground:pg}});
   },

@@ -1,4 +1,4 @@
-import {InstrumentMasks} from './music-structure.js?v=3dcaee3e2cdf';
+import {InstrumentMasks} from './music-structure.js?v=f02b68a74e6b';
 // 16 kHz, periodic Hann 25 ms, 10 ms hop, 512 point magnitude FFT.
 // Keep the original samples in the analyser. Only spectrogram patches
 // are consumed by the local worker, independently of the beat clock.

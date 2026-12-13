@@ -1,19 +1,19 @@
-import {tdSources,cleanMemory} from './performance-state.js?v=3dcaee3e2cdf';
+import {tdSources,cleanMemory} from './performance-state.js?v=f02b68a74e6b';
 // Project-only data: never retain devices, canvases or a nested performance.
-import {META,GROUPS} from './model.js?v=3dcaee3e2cdf';
-import {cloudBody,grainMix} from './body-layers.js?v=3dcaee3e2cdf';
-import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=3dcaee3e2cdf';
-import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=3dcaee3e2cdf';
-import {migrateFiberMaterial} from './fiber-material.js?v=3dcaee3e2cdf';
-import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=3dcaee3e2cdf';
-import {pathMeta} from './path-meta.js?v=3dcaee3e2cdf';
-import {IMAGE_OPERATORS} from './image-graph.js?v=3dcaee3e2cdf';
-import {FORCE_META} from './particle-forces.js?v=3dcaee3e2cdf';
-import {PATH_META} from './particle-paths.js?v=3dcaee3e2cdf';
-import {normalizeFlow} from './flow-model.js?v=3dcaee3e2cdf';
-import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=3dcaee3e2cdf';
-import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=3dcaee3e2cdf';
-export {normalizeBinding,bindingName} from './playground-mapping.js?v=3dcaee3e2cdf';
+import {META,GROUPS} from './model.js?v=f02b68a74e6b';
+import {cloudBody,grainMix} from './body-layers.js?v=f02b68a74e6b';
+import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=f02b68a74e6b';
+import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=f02b68a74e6b';
+import {migrateFiberMaterial} from './fiber-material.js?v=f02b68a74e6b';
+import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=f02b68a74e6b';
+import {pathMeta} from './path-meta.js?v=f02b68a74e6b';
+import {IMAGE_OPERATORS} from './image-graph.js?v=f02b68a74e6b';
+import {FORCE_META} from './particle-forces.js?v=f02b68a74e6b';
+import {PATH_META} from './particle-paths.js?v=f02b68a74e6b';
+import {normalizeFlow} from './flow-model.js?v=f02b68a74e6b';
+import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=f02b68a74e6b';
+import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=f02b68a74e6b';
+export {normalizeBinding,bindingName} from './playground-mapping.js?v=f02b68a74e6b';
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const number=(x,f,a,b)=>Number.isFinite(x)?clamp(x,a,b):f;
 const label=(x,f='',n=80)=>typeof x==='string'?x.replace(/[\x00-\x1f<>]/g,'').slice(0,n):f;
@@ -46,6 +46,17 @@ export function normalizePlayground(raw){
  const c={version:2,decks:{A:deck(raw.decks?.A),B:deck(raw.decks?.B)},mix:number(raw.mix,0,0,1),transition:TRANSITIONS.includes(raw.transition)?raw.transition:'fade',direction:number(raw.direction,0,0,3)|0,duration:number(raw.duration,2,.05,64),unit:raw.unit==='beats'?'beats':'seconds',bpm:number(raw.bpm,120,30,300),curve:['linear','smooth','in','out'].includes(raw.curve)?raw.curve:'smooth',quantize:!!raw.quantize,master:number(raw.master,1,0,1),blackout:false,resolution:[360,540,720,1080].includes(raw.resolution)?raw.resolution:540,autoQuality:raw.autoQuality!==false,macros:[],bindings:{},xyX:number(raw.xyX,0,0,7)|0,xyY:number(raw.xyY,1,0,7)|0};
  c.ratio=number(raw.ratio,16/9,.1,10);const old=Array.isArray(raw.slots)?raw.slots:[];
  c.flow=normalizeFlow(raw.flow);
+ // Keep a recovered transition editable without restarting the director.
+ const recall=raw.recalledMix,style=recall?.style;
+ if(style&&style.id===c.transition&&TRANSITIONS.indexOf(style.id)>=7){
+  const pair=a=>[0,1].map(i=>number(a?.[i],.5,-2,3));
+  const recovered={id:style.id,source:pair(style.source),target:pair(style.target),reverse:!!style.reverse,
+   gesture:label(style.gesture,''),medium:label(style.medium,''),direction:style.direction===-1?-1:1};
+  for(const key of ['angle','amount','pitch','seed','level','motif','accent'])recovered[key]=number(style[key],0,-1e6,1e6);
+  const signal={};
+  for(const k of ['low','kick','high','hat','accent','onset','drop'])signal[k]=number(recall.signal?.[k],0,0,1);
+  c.recalledMix={style:recovered,force:number(recall.force,.65,0,2),signal};
+ }
  if(c.flow.mode==='single'&&raw.singleScene&&Number.isFinite(raw.singleScene.state?.volume))c.singleScene=deck(raw.singleScene);
  c.bDesaturation=number(raw.bDesaturation,0,0,1);
  c.bSignal=number(raw.bSignal,1,-1,1);

@@ -1,6 +1,6 @@
-import {shellKeys,shellVectors} from './phrase-shell.js?v=3dcaee3e2cdf';
-import {normalizeCreation} from './creative-model.js?v=3dcaee3e2cdf';
-import {presetDocument,uniqueDownloadName} from './preset-files.js?v=3dcaee3e2cdf';
+import {shellKeys,shellVectors} from './phrase-shell.js?v=f02b68a74e6b';
+import {normalizeCreation} from './creative-model.js?v=f02b68a74e6b';
+import {presetDocument,uniqueDownloadName} from './preset-files.js?v=f02b68a74e6b';
 
 // Store parameter samples only. No microphone, rendered frames or media
 // buffers enter this history. A new deck starts a new compatible take.

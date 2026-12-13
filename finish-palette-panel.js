@@ -1,4 +1,4 @@
-import {MAX_COLORS} from './studio-model.js?v=3dcaee3e2cdf';
+import {MAX_COLORS} from './studio-model.js?v=f02b68a74e6b';
 
 export function paletteTonePanel(s,h){
  const {details,slider,check}=h,colors=s.finishPaletteColors;

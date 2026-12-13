@@ -1,7 +1,7 @@
-import {sculptTargets,isPlainBody} from './music-sculpt.js?v=3dcaee3e2cdf';
-import {routeTarget} from './parameter-routing.js?v=3dcaee3e2cdf';
-import {shellKeys} from './phrase-shell.js?v=3dcaee3e2cdf';
-import {flowRandom} from './flow-model.js?v=3dcaee3e2cdf';
+import {sculptTargets,isPlainBody} from './music-sculpt.js?v=f02b68a74e6b';
+import {routeTarget} from './parameter-routing.js?v=f02b68a74e6b';
+import {shellKeys} from './phrase-shell.js?v=f02b68a74e6b';
+import {flowRandom} from './flow-model.js?v=f02b68a74e6b';
 
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const unit=v=>Number.isFinite(v)?clamp(v):0;
@@ -43,9 +43,9 @@ export function evolutionPlan(s,recipe,occupied,seed){
  }
  // The shared profile also follows anchored material and free systems.
  // A manually scored profile or a lock always has priority over the music.
- const shell=!['hole','lobeAmount','twist','waves','structFold',...shellKeys].some(k=>occupied.has(k))&&
-  !shellKeys.some(k=>s.motions?.[k]?.enabled);
- return {tracks,seed,shell,plain:isPlainBody(s),plant:s.botGrowth>0,dir:recipe?.act?.direction??(seed%2?-1:1),travel:flowRandom(seed,141)*7,
+ const channels=shellKeys.slice(0,4).map(k=>!occupied.has(k)&&!s.controlLocks?.includes(k)&&!s.motions?.[k]?.enabled);
+ const shell=channels.some(Boolean)&&!['hole','lobeAmount','twist','waves','structFold'].some(k=>occupied.has(k));
+ return {tracks,seed,shell,channels,plain:isPlainBody(s),plant:s.botGrowth>0,dir:recipe?.act?.direction??(seed%2?-1:1),travel:flowRandom(seed,141)*7,
   axes:axes.map(()=>0),presence:0,low:0,body:0,air:0,excitation:0};
 }
 // Audio-driven gesture in the same six coordinates used by the scene rig.
@@ -127,6 +127,6 @@ export function evolve(plan,p,dt,dynamics,flow,settings,act,id){
   clamp((.25*e.presence+.45*v[4]+.47*v[2])*shellGain,-1,1),
   clamp(v[1]*shellGain*e.dir,-1,1),
   clamp((.8*v[5]+.34*v[3])*shellGain,-1,1)
- ]:null;
+ ].map((v,i)=>e.channels?.[i]===false?0:v):null;
  return {links,shell,deck:id};
 }

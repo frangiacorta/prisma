@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import {musicScene,musicSettings,normalizeMusic,scoreEditorPulse,musicSnapshot} from '../pc-music.js?v=3dcaee3e2cdf';
-import {newCreation} from '../creative-model.js?v=3dcaee3e2cdf';
-import {FlowMusic} from '../flow-music.js?v=3dcaee3e2cdf';
-import {normalizeFlow} from '../flow-model.js?v=3dcaee3e2cdf';
-import {flowScene} from '../playground-flow.js?v=3dcaee3e2cdf';
+import {musicScene,musicSettings,normalizeMusic,scoreEditorPulse,musicSnapshot} from '../pc-music.js?v=f02b68a74e6b';
+import {newCreation} from '../creative-model.js?v=f02b68a74e6b';
+import {FlowMusic} from '../flow-music.js?v=f02b68a74e6b';
+import {normalizeFlow} from '../flow-model.js?v=f02b68a74e6b';
+import {flowScene} from '../playground-flow.js?v=f02b68a74e6b';
 
 const settings=normalizeMusic();
 assert.equal(settings.evolution,100);

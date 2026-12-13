@@ -1,9 +1,9 @@
 // Fade / DirectionalWipe adapted from gl-transitions (gre), MIT.
 // Original shaders, license and pinned provenance: vendor/gl-transitions/.
-import {transportFragment,transportComposite} from './flow-transport.js?v=3dcaee3e2cdf';
-import {Renderer} from './renderer.js?v=3dcaee3e2cdf';
-import {FLOW_MIX_STYLES,FLOW_GESTURES} from './flow-mix-style.js?v=3dcaee3e2cdf';
-import {deckCanvasIsFloat} from './playground-deck-buffer.js?v=3dcaee3e2cdf';
+import {transportFragment,transportComposite} from './flow-transport.js?v=f02b68a74e6b';
+import {Renderer} from './renderer.js?v=f02b68a74e6b';
+import {FLOW_MIX_STYLES,FLOW_GESTURES} from './flow-mix-style.js?v=f02b68a74e6b';
+import {deckCanvasIsFloat} from './playground-deck-buffer.js?v=f02b68a74e6b';
 const flowKinds=Object.fromEntries(FLOW_MIX_STYLES.map(({id},index)=>[id,index+1]));
 flowKinds.passage=9;
 const passageMedia={cavity:0,smoke:1,fibres:2,canopy:3,grains:4};
@@ -262,7 +262,9 @@ export class PlaygroundMixer{
   this.bGray=bDesaturationAmount(c);g.uniform1f(this.u.bGray,this.bGray);
   g.uniform1i(this.u.manualFiltering,!this.linearFloat&&this.inputs.some(t=>t.format==='rgba32f'));
   g.uniform1f(this.u.progress,c.mix);g.uniform1i(this.u.kind,['fade','wipe','luma','add','iris','swirl','zoom'].indexOf(c.transition));g.uniform1i(this.u.direction,c.direction);
-  const style=c.flow?.enabled?c.flowMixStyle:flowKinds[c.transition]?{
+  const recall=!c.flow?.enabled&&c.recalledMix?.style?.id===c.transition?c.recalledMix:null;
+  const directed=c.flow?.enabled||!!recall;
+  const style=c.flow?.enabled?c.flowMixStyle:recall?recall.style:flowKinds[c.transition]?{
    id:c.transition,angle:.76,amount:.65,pitch:.6,seed:3.74,source:[.5,.5],target:[.5,.5]
   }:null;
   const flowKind=style&&flowKinds[style.id]||0;
@@ -273,14 +275,14 @@ export class PlaygroundMixer{
   g.bindTexture(g.TEXTURE_2D,this.inputs[0].texture);
   if(playing){
    this.align(w,h,style.reverse);
-   const p=c.flowSignal;
+   const p=c.flowSignal||recall?.signal;
    const band=(...keys)=>Math.min(1,Math.max(0,...keys.map(k=>Number.isFinite(p?.[k])?p[k]:0)));
    g.uniform3f(this.u.liveSound,band('low','kick'),band('high','hat'),band('accent','onset','drop'));
    g.uniform1i(this.u.flowReverse,style.reverse?1:0);
-   const gesture=c.flow?.enabled?FLOW_GESTURES.indexOf(style.gesture)+1:0;
+   const gesture=directed?FLOW_GESTURES.indexOf(style.gesture)+1:0;
    g.uniform4f(this.u.flowPhrase,gesture*(style.direction===-1?-1:1),style.level??0,style.motif??0,style.accent??0);
    if(style.id==='passage')g.uniform1i(this.u.flowMedium,passageMedia[style.medium]??0);
-   g.uniform4f(this.u.flowStyle,style.angle,Math.min(1.2,style.amount*(c.flow?.enabled?(c.flow.mixForce??.65)/.55:1)),style.pitch,style.seed);
+   g.uniform4f(this.u.flowStyle,style.angle,Math.min(1.2,style.amount*(directed?(recall?.force??c.flow?.mixForce??.65)/.55:1)),style.pitch,style.seed);
    g.uniform4f(this.u.flowCenters,style.source[0],style.source[1],style.target[0],style.target[1]);
    g.uniform1f(this.u.screenAspect,w/h);
   }

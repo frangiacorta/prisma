@@ -1,19 +1,19 @@
-import {probe,picking} from './scene-pick.js?v=3dcaee3e2cdf';
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=3dcaee3e2cdf';
-import {prismaPaletteGLSL,reflectedEnvironmentGLSL} from './particle-shading.js?v=3dcaee3e2cdf';
-import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=3dcaee3e2cdf';
-import {hasMotionPoints} from './motion-keyframes.js?v=3dcaee3e2cdf';
-import {grainDensityFieldGLSL} from './particle-surface.js?v=3dcaee3e2cdf';
-import {cloudBody} from './body-layers.js?v=3dcaee3e2cdf';
-import {LIGHT_RANGE_GLSL} from './surface-light.js?v=3dcaee3e2cdf';
-import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=3dcaee3e2cdf';
-import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=3dcaee3e2cdf';
-import {volumeRollGLSL} from './volume-roll.js?v=3dcaee3e2cdf';
-import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=3dcaee3e2cdf';
-import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=3dcaee3e2cdf';
-import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=3dcaee3e2cdf';
-import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=3dcaee3e2cdf';
-import {POINT_SCULPT_GLSL,activeSculptPoints,bindPointSculpt} from './solid-forces.js?v=3dcaee3e2cdf';
+import {probe,picking} from './scene-pick.js?v=f02b68a74e6b';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=f02b68a74e6b';
+import {prismaPaletteGLSL,reflectedEnvironmentGLSL} from './particle-shading.js?v=f02b68a74e6b';
+import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=f02b68a74e6b';
+import {hasMotionPoints} from './motion-keyframes.js?v=f02b68a74e6b';
+import {grainDensityFieldGLSL} from './particle-surface.js?v=f02b68a74e6b';
+import {cloudBody} from './body-layers.js?v=f02b68a74e6b';
+import {LIGHT_RANGE_GLSL} from './surface-light.js?v=f02b68a74e6b';
+import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=f02b68a74e6b';
+import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=f02b68a74e6b';
+import {volumeRollGLSL} from './volume-roll.js?v=f02b68a74e6b';
+import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=f02b68a74e6b';
+import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=f02b68a74e6b';
+import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=f02b68a74e6b';
+import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=f02b68a74e6b';
+import {POINT_SCULPT_GLSL,activeSculptPoints,bindPointSculpt} from './solid-forces.js?v=f02b68a74e6b';
 
 const header=`#version 300 es
 precision highp float;
@@ -922,11 +922,28 @@ export class ParticleMedium{
   const pleat=s.pVolumePleat||0,roll=s.pVolumeRoll||0;
   const mesh=!!(s.pVolumeSkin||s.pVolumeLattice||s.pVolumeDroplets);
   const sculpted=mesh?1:Math.max(s.pVolumePorosity||0,granularity,pleat,Math.abs(roll));
-  const resolution=mesh?(fast?Math.round(96*interactiveScale):options.preview?124:182):fast?Math.round((48+40*detail+30*sculpted)*interactiveScale):options.preview?Math.round(72+24*detail+26*sculpted):Math.round(128+32*detail+24*sculpted);
+  let resolution=mesh?(fast?Math.round(96*interactiveScale):options.preview?124:182):fast?Math.round((48+40*detail+30*sculpted)*interactiveScale):options.preview?Math.round(72+24*detail+26*sculpted):Math.round(128+32*detail+24*sculpted);
+  // Audio and Flow often change porosity by <1% on every tick. Keep the
+  // same targets until detail exceeds their capacity or drops considerably.
+  // Round up only for live frames. Export always uses the exact requested grid.
+  const live=fast&&options.liveDynamics;
+  if(live){
+   if(!this.liveGrid||resolution>this.liveGrid||resolution<this.liveGrid*.82)
+    this.liveGrid=Math.min(120,Math.ceil(resolution/6)*6);
+   resolution=this.liveGrid;
+  }
   const columns=Math.ceil(Math.sqrt(resolution)),rows=Math.ceil(resolution/columns),cell=resolution+2;
   const atlas=[resolution,columns,cell*columns,cell*rows];
   const screenScale=Math.min(1,(fast?(320+160*web+160*sculpted)*interactiveScale:options.preview?520+240*sculpted:1080+540*sculpted)/Math.max(w,h));
-  const width=Math.max(1,Math.round(w*screenScale)),height=Math.max(1,Math.round(h*screenScale));
+  let width=Math.max(1,Math.round(w*screenScale)),height=Math.max(1,Math.round(h*screenScale));
+  if(live){
+   const ratio=w/h,old=this.liveImage;
+   if(!old||Math.abs(old.ratio-ratio)>.004||old.width<width||old.height<height||width<old.width*.81){
+    const size=Math.ceil(Math.max(width,height)/32)*32;
+    this.liveImage={ratio,width:Math.min(w,Math.ceil(size*Math.min(1,ratio))),height:Math.min(h,Math.ceil(size*Math.min(1,1/ratio)))};
+   }
+   ({width,height}=this.liveImage);
+  }
   if(s.pVolumeBounce>0){
    const n=fast?24:options.preview?32:48;
    for(const name of ['fluxA','fluxB'])this.updateTarget(name,n*8,n*Math.ceil(n/8));
@@ -1075,7 +1092,7 @@ export class ParticleMedium{
   const t=this[name];if(!t)return;
   const g=this.owner.gl;g.deleteTexture(t.texture);g.deleteFramebuffer(t.fbo);this[name]=null;
  }
- release(){this.dropTarget('fluxA');this.dropTarget('fluxB');this.dropTarget('inverseAtlas');this.dropTarget('image');this.dropTarget('density');this.key='';this.sourceTexture=null;}
+ release(){this.liveGrid=0;this.liveImage=null;this.dropTarget('fluxA');this.dropTarget('fluxB');this.dropTarget('inverseAtlas');this.dropTarget('image');this.dropTarget('density');this.key='';this.sourceTexture=null;}
  dispose(){
   this.release();
   for(const p of this.variants.values()){this.owner.pendingPrograms.delete(p);this.owner.gl.deleteProgram(p.program);}
