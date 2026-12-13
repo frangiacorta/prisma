@@ -11,6 +11,9 @@ const bins=table(241,i=>65*(mel(i*16000/512)-mel(125))/(mel(7500)-mel(125)));
 export class AudioPatch{
  constructor(hz){
   this.factor=16000/hz;this.fraction=0;this.area=0;this.n=0;this.row=0;
+  this.magnitude=new Float32Array(241);this.floor=new Float32Array(241);
+  this.hue=new Float32Array(12);this.key=new Float32Array(12);
+  this.parts={percussion:0,melody:0,voiced:0,harmony:0,ambience:0};this.tail=0;
   this.re=new Float32Array(512);this.im=new Float32Array(512);
   this.ring=new Float32Array(400);this.data=new Float32Array(96*64);
  }
@@ -42,8 +45,43 @@ export class AudioPatch{
    }
   }
   const pos=this.row*64;
+  // Use the existing FFT, including the low registers omitted by Mel.
+  const mag=this.magnitude,avg=this.floor,notes=this.hue,ref=this.key;
+  notes.fill(0);
+  let peaks=0,energy=0,flux=0,wide=0,lead=0,upper=0,weighted=0;
+  for(let k=2;k<=240;k++)mag[k]=Math.sqrt(re[k]*re[k]+im[k]*im[k]);
+  for(let k=3;k<192;k++){
+   const v=mag[k],prev=avg[k];
+   energy+=v;flux+=Math.max(0,v-prev*1.14);
+   avg[k]+= (v-prev)*(v>prev?.15:.06);
+   if(k<6||k>70)continue;
+   const body=Math.min(v,prev);
+   wide+=body;
+   if(v<=mag[k-1]||v<mag[k+1]||v<.005)continue;
+   const peak=body*Math.max(0,1-(mag[k-2]+mag[k+2])/(2*v));
+   const bin=k+.5*(mag[k-1]-mag[k+1])/Math.min(-.0001,mag[k-1]-2*v+mag[k+1]);
+   const note=69+12*Math.log2(bin*31.25/440),n=Math.floor(note);
+   notes[n%12]+=peak*(1+n-note);notes[(n+1)%12]+=peak*(note-n);
+   peaks+=peak;
+   if(k<27){lead+=peak;weighted+=peak*(bin-6)/21;}else upper+=peak;
+  }
+  let dot=0,xx=0,yy=0;
+  for(let i=0;i<12;i++){
+   const v=notes[i]/(peaks+.001);
+   dot+=v*ref[i];xx+=v*v;yy+=ref[i]*ref[i];ref[i]+=.02*(v-ref[i]);
+  }
+  const tone=Math.min(1,3.8*peaks/(wide+.02));
+  const novelty=yy<.001?0:1-dot/Math.sqrt(xx*yy+1.e-9);
+  const attack=Math.min(1,1.9*flux/(energy+.001));
+  this.tail=Math.max(energy,this.tail*.987);
+  const smooth=(key,x,t)=>{this.parts[key]+=t*((energy>.02?Math.min(1,Math.max(0,x)):0)-this.parts[key]);};
+  smooth('percussion',attack,.58);
+  smooth('melody',tone*weighted/(lead+.001),.13);
+  smooth('harmony',tone*novelty*1.7,.095);
+  smooth('voiced',tone*Math.min(1,4*upper/(peaks+.001))*Math.min(1,2*lead/(peaks+.001))*(1-attack),.12);
+  smooth('ambience',Math.sqrt(Math.max(0,energy/(this.tail+.001)))*(1-attack)*(1-.6*tone),.035);
   for(let k=5;k<240;k++){
-   const m=bins[k],n=Math.floor(m),f=m-n,p=Math.sqrt(re[k]*re[k]+im[k]*im[k]);
+   const m=bins[k],n=Math.floor(m),f=m-n,p=mag[k];
    if(n>0)data[pos+n-1]+=p*(1-f);
    if(n<64)data[pos+n]+=p*f;
   }

@@ -1,18 +1,18 @@
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=de6ef6e95a17';
-import {prismaPaletteGLSL} from './particle-shading.js?v=de6ef6e95a17';
-import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=de6ef6e95a17';
-import {hasMotionPoints} from './motion-keyframes.js?v=de6ef6e95a17';
-import {grainDensityFieldGLSL} from './particle-surface.js?v=de6ef6e95a17';
-import {cloudBody} from './body-layers.js?v=de6ef6e95a17';
-import {LIGHT_RANGE_GLSL} from './surface-light.js?v=de6ef6e95a17';
-import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=de6ef6e95a17';
-import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=de6ef6e95a17';
-import {volumeRollGLSL} from './volume-roll.js?v=de6ef6e95a17';
-import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=de6ef6e95a17';
-import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=de6ef6e95a17';
-import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=de6ef6e95a17';
-import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=de6ef6e95a17';
-import {POINT_SCULPT_GLSL,activeSculptPoints,bindPointSculpt} from './solid-forces.js?v=de6ef6e95a17';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=0083de475f92';
+import {prismaPaletteGLSL} from './particle-shading.js?v=0083de475f92';
+import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=0083de475f92';
+import {hasMotionPoints} from './motion-keyframes.js?v=0083de475f92';
+import {grainDensityFieldGLSL} from './particle-surface.js?v=0083de475f92';
+import {cloudBody} from './body-layers.js?v=0083de475f92';
+import {LIGHT_RANGE_GLSL} from './surface-light.js?v=0083de475f92';
+import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=0083de475f92';
+import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=0083de475f92';
+import {volumeRollGLSL} from './volume-roll.js?v=0083de475f92';
+import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=0083de475f92';
+import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=0083de475f92';
+import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=0083de475f92';
+import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=0083de475f92';
+import {POINT_SCULPT_GLSL,activeSculptPoints,bindPointSculpt} from './solid-forces.js?v=0083de475f92';
 
 const header=`#version 300 es
 precision highp float;
@@ -45,10 +45,58 @@ uniform vec3 uPointAxes;
 uniform vec2 uPointCenter;
 uniform vec4 uFogShape,uFogMotion,uFogPattern,uFogLight;
 uniform vec4 uSmokeMaterial,uGrainDomain;
+uniform float uFogSeed;
+uniform vec4 uMatrixShape;
+uniform vec2 uMatrixFlow;
+// Evaluate a continuous network in material space. Its centre lines are
+// where three cells meet. The fourth neighbour locates a junction.
+// Voxel footprint softens the isosurfaces at low interactive resolutions.
+float scaffold(vec3 bend,float d,float occupancy,float old){
+ float skin=uMatrixShape.x,lace=uMatrixShape.y,drops=uMatrixShape.z;
+ if(max(skin,max(lace,drops))<=0.)return old;
+ float join=uMatrixFlow.x;
+ float pixel=max(uFogMax.x-uFogMin.x,max(uFogMax.y-uFogMin.y,uFogMax.z-uFogMin.z))/uFogAtlas.x;
+ float shell=1.-smoothstep(.013,.065+1.6*pixel,abs(d));
+ float inside=1.-smoothstep(-pixel,.016+pixel,d);
+ float bank=mix(inside,shell,skin*.91);
+ float amount=old*(1.-skin)+.72*occupancy*shell*skin;
+ if(max(lace,drops)<=0.)return amount;
+ float k=3.35/uMatrixShape.w;
+ vec3 q=k*bend+uFogSeed*vec3(.11,.23,.49);
+ q+=.19*sin(1.47*q.zxy+1.1*sin(.89*q.yzx));
+ // Jittered body-centred cubic cells. Keep the four closest sites,
+ // ordered without branches. Shared faces, triple lines and nodes
+ // advect with the same coordinate, regardless of view and frame rate.
+ vec4 near4=vec4(80.);
+ for(int grid=0;grid<2;grid++){
+  vec3 base=floor(q-.5*float(grid))+.5*float(grid);
+  for(int j=0;j<8;j++){
+   vec3 cell=base+vec3(j&1,(j>>1)&1,(j>>2)&1);
+   vec3 hash=fract(cell*vec3(.1031,.11369,.13787)+.37);
+   hash+=dot(hash,hash.yzx+19.19);
+   vec3 r=cell+.19*(fract((hash.xxy+hash.yzz)*hash.zyx)-.5)-q;
+   float d2=dot(r,r);
+   near4=min(near4,max(vec4(d2),vec4(0.,near4.xyz)));
+  }
+ }
+ near4=sqrt(near4);
+ float aa=clamp(pixel*k*.65,.014,.105);
+ float radius=.021+.108*join;
+ float wire=1.-smoothstep(max(.0,radius-aa*.58),radius+aa,near4.z-near4.x);
+ // A Euclidean core at the BCC junction prevents diamond-shaped beads.
+ vec3 local=abs(fract(q+.5)-.5);
+ float hi=max(local.x,max(local.y,local.z)),lo=min(local.x,min(local.y,local.z));
+ float delta=length(vec3(hi-.5,local.x+local.y+local.z-hi-lo-.25,lo));
+ float size=.083+.095*join+.021*sin(dot(2.*q,vec3(.6,.81,1.3)));
+ float node=1.-smoothstep(size-.45*aa,size+.65*aa,.91*delta+.055*(near4.w-near4.x));
+ float junction=wire*lace+1.9*node*drops;
+ float structure=1.-(1.-lace)*(1.-drops);
+ return amount*(1.-structure)+occupancy*bank*(junction*1.95);
+}
 uniform float uGrainWeight,uSmokeAngle;
 uniform vec2 uFogCut;
 uniform float uFogContraction,uFogCounterflow;
-uniform float uHasBody,uFogSeed;
+uniform float uHasBody;
 uniform float uFogPleat,uVolumeRoll;
 float cloudDistance(vec3 p){
  float d=length(p)-uFogShape.y;
@@ -199,7 +247,14 @@ void main(){
  bend.xz=mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*bend.xz;
  vec3 smokeFlow=vec3(0.);
  if(uSmokeMaterial.w>0.){
-  smokeFlow=coherentFlow(p*1.15,uSmokeAngle)*uSmokeMaterial.w;
+  smokeFlow=coherentFlow(p*1.15,uSmokeAngle);
+  if(uMatrixFlow.y>0.){
+   // A causal, periodic approximation to drag. Sampling the flow at
+   // earlier angles keeps seeks and offline frame exports reproducible.
+   float lag=.83*uMatrixFlow.y;
+   smokeFlow=mix(smokeFlow,.49*coherentFlow(p*1.15,uSmokeAngle-lag)+.32*coherentFlow(p*1.15,uSmokeAngle-2.*lag)+.19*coherentFlow(p*1.15,uSmokeAngle-3.*lag),uMatrixFlow.y);
+  }
+  smokeFlow*=uSmokeMaterial.w;
   bend+=smokeFlow*.43;
  }
  // Porosity exposes the folded banks. Grain size and motion only change
@@ -208,12 +263,13 @@ void main(){
  #ifdef PRISMA_MEDIUM_PLEATS
  if(uFogPleat>0.){
   pleated=volumePleats(p,bend,d,occupancy);
+  pleated.r=scaffold(bend,d,occupancy,pleated.r);
   if(uFogPleat>=1.){color=pleated;return;}
  }
  #endif
  float shaped=smoothstep(0.,.55,uSmokeMaterial.x);
  vec4 advected=vec4(0.);
- if(shaped>0.)advected=smokeDensity(p,bend,d,occupancy);
+ if(shaped>0.){advected=smokeDensity(p,bend,d,occupancy);advected.r=scaffold(bend,d,occupancy,advected.r);}
  #ifdef PRISMA_MEDIUM_DENSE
  color=mix(advected,pleated,uFogPleat);return;
  #else
@@ -316,7 +372,7 @@ void main(){
  float core=length(p)/max(.06,uFogCut.y);
  float hollow=1.-uFogCut.x*(1.-smoothstep(.13,1.,core));
  float edge=exp(-abs(d)*7.);
- color=vec4(clamp((cloud*hollow*(.65+uFogPattern.w*.5)+edge*ridge*.025)*occupancy,0.,1.),strands.xy,strands.z*hollow*occupancy);
+ color=vec4(clamp(scaffold(bend,d,occupancy,(cloud*hollow*(.65+uFogPattern.w*.5)+edge*ridge*.025)*occupancy),0.,1.),strands.xy,strands.z*hollow*occupancy);
  color=mix(color,advected,shaped);
  if(uFogPleat>0.)color=mix(color,pleated,uFogPleat);
  #endif
@@ -344,6 +400,7 @@ vec3 fogMaterialPoint(vec3 p){
  return fogWorldToLocal*(flowWarpInverse(world)-uObjectPosition);
 }
 uniform vec4 uFogMaterial,uFogOptics,uSmokeMaterial;
+uniform vec4 uDiffusion;
 uniform vec4 uPleatDetail;
 uniform vec4 uRollDomain;
 uniform float uVolumeRoll;
@@ -587,11 +644,35 @@ void main(){
   vec3 world=worldOrigin+worldRay*t;
   float visible=1.-surface.b*smoothstep(.004,.04,nearSurface-world.z);
   if(visible<.001)continue;
-  vec4 boundary=densityInterface(p,normalVoxel,max(uSmokeMaterial.x,uSmokeMaterial.y));
+  vec4 boundary=densityInterface(p,normalVoxel,max(uDiffusion.y,max(uSmokeMaterial.x,uSmokeMaterial.y)));
+  vec3 n=normalize(boundary.xyz+vec3(1.e-6));
+  float backlight=0.;
+  if(uDiffusion.x>0.){
+   // Estimate thickness in optical space rather than blurring the output.
+   float nearby=tileField(p-n*normalVoxel*2.7).r;
+   float farSide=tileField(p+n*normalVoxel*4.8).r;
+   backlight=uDiffusion.x*(1.-exp(-.51*uFogMaterial.x*(.52*nearby+.31*density.r)))*exp(-2.2*farSide);
+  }
   float grazing=1.-clamp(abs(dot(boundary.xyz,ray)),0.,1.);
-  vec3 pigment=prismaKnotBands(world,prismaColorLayersAt(world,prismaPaletteBase(world,uPalette[0]),restPoint,uOrthographic>.5));
+  // Veining follows the rotating material, including the depth of a fold.
+  // Leave the original world gradient untouched at zero layering.
+  vec3 dye=world;
+  if(uColorLayers.x>0.){
+   vec3 anchor=(restPoint-uSmokeDomain.xyz)*uSmokeDomain.w;
+   vec3 warped=anchor+.21*sin(3.35*anchor.zxy+1.5*anchor.yzx+fold.x)
+                  +.29*anchor.yzx*anchor.zxy+.08*n*boundary.w;
+   dye=mix(world,warped,uColorLayers.x);
+  }
+  vec3 pigment=prismaKnotBands(world,prismaColorLayersAt(dye,prismaPaletteBase(dye,uPalette[0]),restPoint,uOrthographic>.5));
   if(uSpatialAmounts.w!=0.)pigment=spatialFieldColor(pigment,mediumFieldMask(p));
   vec3 irradiance=vec3(.045*(1.-smoke)+.28*uFogMaterial.y);
+  if(uDiffusion.x>0.){
+   // Soft sky and floor response on the extinction gradient, with a
+   // cooler rim. A disabled environment contributes no light.
+   float sky=smoothstep(-.76,.86,n.y);
+   vec3 probe=mix(vec3(.24,.18,.15),vec3(.54,.67,.91),sky);
+   irradiance+=probe*uFogMaterial.y*uDiffusion.x*boundary.w*(.22+.58*grazing*grazing);
+  }
   for(int light=0;light<uLightCount;light++){
    vec3 offset=uLights[light].xyz-world;
    float window=lightWindow(light,offset);
@@ -620,7 +701,16 @@ void main(){
    float gasResponse=mix(.72,.12+1.74*wrap+(1.70+1.1*smoothstep(-.25,.85,phase))*rim,boundary.w);
    surfaceResponse=mix(surfaceResponse,gasResponse,smoke);
    float falloff=mix(1./(.85+distanceSquared),.64/(actualDistanceSquared+radiusSquared),smoke);
-   irradiance+=uLightColors[light]*uLights[light].w*window*falloff*lightThrough(p,lightDir,emitterDistance,smoke)*mix(1.,scatter,.68)*surfaceResponse*1.9;
+   vec3 source=uLightColors[light]*uLights[light].w*window*falloff;
+   float shadow=lightThrough(p,lightDir,emitterDistance,smoke);
+   irradiance+=source*shadow*mix(1.,scatter,.68)*surfaceResponse*1.9;
+   if(backlight>0.)irradiance+=source*sqrt(pigment+.012)*backlight*(.26+1.4*max(.0,-incidence)+.42*grazing)*(.42+.58*sqrt(shadow));
+   if(uDiffusion.y>0.){
+    vec3 halfVector=normalize(lightDir-normalize(ray)+vec3(1e-6));
+    float spec=pow(max(0.,dot(n,halfVector)),mix(57.,5.,uDiffusion.z));
+    vec3 nacre=.58+.42*cos(vec3(.4,2.4,4.7)+grazing*12.+fold.x*2.);
+    irradiance+=source*shadow*uDiffusion.y*boundary.w*(spec*(19.-13.*uDiffusion.z)+2.4*grazing*grazing)*mix(vec3(1.),nacre*1.75,uDiffusion.w);
+   }
   }
   float depth=density.r*localStep*uFogMaterial.x;
   vec3 tint=exp(-uFogOptics.x*depth*(1.-pigment));
@@ -717,7 +807,7 @@ export class ParticleMedium{
   this.warpRequested=!!(s.flowWarpAmount||s.motions?.flowWarpAmount?.enabled||deformationActive(s)||this.spatialRequested);
   const cachedWarp=!!(this.spatialRequested&&this.owner.float&&options.preview&&options.quality==='fast');
   const warpBake=this.warpRequested&&mediumSource(s)==='grains';
-  const mayUse=key=>!!(s[key]||s.motions?.[key]?.enabled);
+  const mayUse=key=>!!(s[key]||s.motions?.[key]?.enabled||s._matrixMotion&&(key==='pVolumeRoll'||key==='pVolumePleat'));
   const pleats=mayUse('pVolumePleat'),roll=mayUse('pVolumeRoll'),web=mayUse('pVolumeFilaments');
   const dense=s.pVolumePorosity>=.55&&!s.motions?.pVolumePorosity?.enabled;
   const variant=(name,source,warped)=>{
@@ -762,8 +852,9 @@ export class ParticleMedium{
   const web=s.pVolumeFilaments||0;
   const granularity=s.pVolumeGrain||0,detail=Math.max(web,granularity*.82);
   const pleat=s.pVolumePleat||0,roll=s.pVolumeRoll||0;
-  const sculpted=Math.max(s.pVolumePorosity||0,granularity,pleat,Math.abs(roll));
-  const resolution=fast?Math.round((48+40*detail+30*sculpted)*interactiveScale):options.preview?Math.round(72+24*detail+26*sculpted):Math.round(128+32*detail+24*sculpted);
+  const mesh=!!(s.pVolumeSkin||s.pVolumeLattice||s.pVolumeDroplets);
+  const sculpted=mesh?1:Math.max(s.pVolumePorosity||0,granularity,pleat,Math.abs(roll));
+  const resolution=mesh?(fast?Math.round(96*interactiveScale):options.preview?124:182):fast?Math.round((48+40*detail+30*sculpted)*interactiveScale):options.preview?Math.round(72+24*detail+26*sculpted):Math.round(128+32*detail+24*sculpted);
   const columns=Math.ceil(Math.sqrt(resolution)),rows=Math.ceil(resolution/columns),cell=resolution+2;
   const atlas=[resolution,columns,cell*columns,cell*rows];
   const screenScale=Math.min(1,(fast?(320+160*web+160*sculpted)*interactiveScale:options.preview?520+240*sculpted:1080+540*sculpted)/Math.max(w,h));
@@ -795,7 +886,8 @@ export class ParticleMedium{
   if(grainField&&spatialDeformationActive(s))materialWarp.push(s.fieldShift,s.fieldTwist,s.fieldPattern,
    s.fieldRadius,s.fieldSoftness,s.fieldX,s.fieldY,s.fieldZ,s.fieldAngle,s.fieldTilt,s.fieldSeed,
    s.scale,s.rotateX,s.rotateY,s.rotateZ,s.positionX,s.positionY);
-  const key=[resolution,!!field,field?.key,field?.inner,field?.atlas,field?.warp,field?.float,field?.sphere,field?.primitive,field?.form,field?.deferred,
+  const structure=[s.pVolumeSkin||0,s.pVolumeLattice||0,s.pVolumeDroplets||0,s.pVolumePitch||1];
+  const key=[...structure,s.pVolumeCohesion,s.pVolumeViscosity,resolution,!!field,field?.key,field?.inner,field?.atlas,field?.warp,field?.float,field?.sphere,field?.primitive,field?.form,field?.deferred,
    !!grainField,grainField?.revision,grainField?.voxel,grainField?.depositScale,...materialWarp,...low,...high,extent,s.seed,...motion,...smoke,pleat,roll,smoke[3]?smokeAngle:0,
    s.pOpening,s.pFill,s.pClumps,s.pBreath,contraction,contraction>=0?s.pCounterflow:0,s.pVolumeTurbulence,s.pVolumeFilaments,frequency,s.pPulse,s.pSignal,s.pSpeedSpread,s.pRhythm,s.structCoreDark,s.structCoreRadius].join('|');
   g.disable(g.DEPTH_TEST);g.disable(g.BLEND);g.disable(g.SCISSOR_TEST);g.bindVertexArray(o.empty);
@@ -818,6 +910,7 @@ export class ParticleMedium{
    o.u(p,'uGrainDomain',...domainCenter,domainScale);
    o.u(p,'uSmokeAngle',smokeAngle);o.u(p,'uSmokeMaterial',...smoke);
    o.u(p,'uFogPleat',pleat);o.u(p,'uVolumeRoll',roll);
+   o.u(p,'uMatrixShape',...structure);o.u(p,'uMatrixFlow',s.pVolumeCohesion||0,s.pVolumeViscosity||0);
    o.u(p,'uHasBody',+!!field);o.u(p,'uFogShape',s.pOpening,extent,s.pClumps||0,s.pBreath||0);
    o.u(p,'uFogPattern',s.pVolumeTurbulence,s.pVolumeFilaments,frequency,s.pFill);
    o.u(p,'uFogSeed',(s.seed%1601)*.013);o.u(p,'uFogMotion',...motion);
@@ -851,6 +944,7 @@ export class ParticleMedium{
   o.colorUniforms(p,s);
   o.tex(p,'uDensity',this.density.texture,0);o.tex(p,'uSurfaceDepth',layer?.depth||o.seedTexture,1);
   o.u(p,'uSurface',+!!layer?.depth);o.u(p,'uOrthographic',+(!!field||!!layer?.attachment||!!layer?.ortho));o.u(p,'uPerspectiveCloud',+!field);
+  o.u(p,'uDiffusion',s.pVolumeBounce||0,Math.max(...structure.slice(0,3)),s.roughness??.38,s.iridescence||0);
   o.u(p,'uFogWeb',web);
   o.u(p,'uDensityContinuity',!s.pCount&&s.sceneGrains!=null?1-s.sceneGrains:0);
   o.u(p,'uVolumeDolly',activeVolumeTravel(s));
@@ -877,7 +971,8 @@ export class ParticleMedium{
   g.uniform1i(o.loc(p,'uFogGrains'),+!!grainField);
   o.u(p,'uFogMaterial',(s.pVolumeDensity??1)*(.65+8*s.scattering+2*s.subsurface+1.7*s.translucency)*Math.sqrt(s.thickness??1),s.environmentPower,s.emission*.16,authoredFlash?.55+s.glow*1.45:.9+s.glow*1.85);
   o.u(p,'uFogOptics',s.absorption,s.pVolumeShadow,s.scatterDirection,9+s.emission*17);
-  const steps=fast?(48+48*web)*interactiveScale:options.preview?72+56*web:128+64*web;
+  const detail=Math.max(web,...structure.slice(0,3));
+  const steps=fast?(48+48*detail)*interactiveScale:options.preview?72+56*detail:128+64*detail;
   const shortestSide=Math.max(.001,Math.min(...high.map((v,i)=>(v-low[i])*objectScale[i])));
   g.uniform1i(o.loc(p,'uSteps'),Math.round(steps*(1+Math.min(fast?.35:1,2*excursion/shortestSide))));
   g.drawArrays(g.TRIANGLES,0,3);g.bindVertexArray(null);

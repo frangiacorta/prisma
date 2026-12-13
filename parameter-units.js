@@ -1,8 +1,8 @@
-import {DEFORM_KINDS,DEFORM_ORDERS} from './deformation-stack.js?v=de6ef6e95a17';
-import {WARP_CHANNELS} from './warp-map.js?v=de6ef6e95a17';
-import {BASE_FORMS} from './base-forms.js?v=de6ef6e95a17';
-import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=de6ef6e95a17';
-import {sliderTransfer} from './parameter-scales.js?v=de6ef6e95a17';
+import {DEFORM_KINDS,DEFORM_ORDERS} from './deformation-stack.js?v=0083de475f92';
+import {WARP_CHANNELS} from './warp-map.js?v=0083de475f92';
+import {BASE_FORMS} from './base-forms.js?v=0083de475f92';
+import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=0083de475f92';
+import {sliderTransfer} from './parameter-scales.js?v=0083de475f92';
 
 // Renderer units and display units are deliberately separate. For example a
 // point radius lives in scene coordinates, while a sprite diameter is measured
@@ -21,7 +21,8 @@ register('percent','%',100,`
  veilAmount pVeilMorph pVeilMemory pVeilSpread pVeilCrease pVeilAsymmetry pVeilOpacity
  pVeilEdge pVeilCoreDark pVeilLayerColor pVeilRhythm pCloudHalo pCellAmount pCellVariation
  pCellRelief pSelfShadow pVolumeShadow pShadow pLivingBlend pSurfaceBind pLivingOcclusion
- pVolumeDolly pVolumeContinuity pVolumeTurbulence pVolumeFilaments pVolumePorosity pVolumeGrain pVolumeSmoke pVolumePleat pVolumeRoll pSheetRoll pSheetFray pBundleAmount pSelfContact pVolumeHold
+ shellRing shellFlute shellRoll shellBend shellLobe shellRatio shellWave shellCurl
+ pVolumeSkin pVolumeLattice pVolumeDroplets pVolumePitch pVolumeCohesion pVolumeViscosity pVolumeBounce pVolumeDolly pVolumeContinuity pVolumeTurbulence pVolumeFilaments pVolumePorosity pVolumeGrain pVolumeSmoke pVolumePleat pVolumeRoll pSheetRoll pSheetFray pBundleAmount pSelfContact pVolumeHold
  pFray pThreadOpacity pWeft pElastic pBend pSkin pSkinOpening pPores pSkinFollow pLinkSurface pLinks
  pFilm pFilmVariation pFiberSheen pFiberSpread pLife pSignal pTrailFork pTrailPulseWidth pPropagation
  pNeural pConnect pSizeVar pOpacity pOpening pThickness pFill pClumps pLobeDepth pRough pWarp

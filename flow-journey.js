@@ -1,4 +1,4 @@
-import {takeSeed} from './flow-recipe.js?v=de6ef6e95a17';
+import {takeSeed} from './flow-recipe.js?v=0083de475f92';
 
 const clamp=(x,lo=0,hi=1)=>Math.min(hi,Math.max(lo,x));
 const rnd=(seed,k)=>takeSeed(seed,k)/4294967296;
@@ -54,8 +54,9 @@ export function journeyAt(flow,time,style=null,audio=null){
  const bass=audio?.bass||0,air=audio?.air||0,pressure=audio?.pressure||0;
  const energy=clamp(.51+.24*rate+.13*reach+.12*shine+.22*pressure);
  const pace=clamp(flow.intensity??.55)*clamp(flow.turnDepth??1);
- const hue=(151*tint+87*wash)*(.47+.79*variety)+37*air;
- const pose=[open+.26*bass,reach-.26*bass,curl+.28*air,fold+.29*air,split,drift,shine,turn];
+ const hue=(151*tint+87*wash)*(.47+.79*variety)+37*air+92*(audio?.harmony||0);
+ const pose=[open+.26*bass+.47*(audio?.voiced||0),reach-.26*bass,curl+.28*air+.78*(audio?.melody||0),
+  fold+.29*air,split+.47*(audio?.percussion||0),drift,shine+.59*(audio?.ambience||0),turn];
  const motif=rnd(root,233);
  return {pose,voices,hue,air,bass,energy,lamp,wash,profile:.5+.5*profile,
   gain:power*(.96+.12*variety),animationRate:Math.max(.28,1+pace*(.84*rate+.36*pressure)),
@@ -69,6 +70,7 @@ export class JourneyMusic{
  reset(){
   this.bass=this.air=this.pressure=this.tempo=this.presence=0;
   this.fast=null;this.slow=null;this.epoch=null;this.rest=0;this.cool=0;
+  this.melody=this.harmony=this.voiced=this.ambience=this.percussion=0;
   this.lastDrop=false;this.event=0;this.novelty=0;
  }
  listen(meter,p,dt,depth,externalClock){
@@ -78,6 +80,7 @@ export class JourneyMusic{
   const glide=(k,v,tau)=>this[k]=follow(this[k],gain*v,dt,tau);
   const pressure=active?2*meter.drive-1:0;
   glide('pressure',pressure,pressure>this.pressure?.54:1.15);
+  for(const [k,t] of [['melody',.72],['harmony',1.8],['ambience',1.9],['voiced',.55],['percussion',.12]])glide(k,p?.[k]||0,t);
   glide('bass',clamp(p?.low||0)-clamp(p?.mid||0),.7);
   glide('air',clamp(meter.shimmer*1.7)-.52,1.2);
   glide('tempo',!externalClock&&p?.bpm?clamp((p.bpm-120)/150,-.3,.4):0,2.4);
@@ -150,7 +153,7 @@ export class JourneyMusic{
 // hit or a musical phrase. Its group depends only on the destination.
 export function journeyDepth(key,flow){
  if(/^rotate[XYZ]/.test(key))return flow.turnDepth??1;
- if(/^(lights?\.|environment|light[A-Z]|exposure|glow|pLighting|structWeaveCupLight)/.test(key))return flow.lightDepth??1;
+ if(/^(pVolumeBounce|lights?\.|environment|light[A-Z]|exposure|glow|pLighting|structWeaveCupLight)/.test(key))return flow.lightDepth??1;
  if(/^(gradient|color|temperature|saturation|contrast|photoTint|brightness|pColor|cellColor|botPetalColor|pVeilLayerColor|growthColor)/.test(key))return flow.colorDepth??1;
  if(/^(roughness|metal|gloss|coat|film|thinFilm|irid|transparency|cellFilm|pFilm|finish|texture|absorption|refraction|tintStrength|pLumaVar|pSoftness|filRootShade|filRibbon|pVeilOpacity|botPetalOpacity|growthContrast|pTrailFade)/.test(key))return flow.finishDepth??1;
  return flow.shapeDepth??1;

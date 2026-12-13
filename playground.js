@@ -1,35 +1,35 @@
-import {makeFlowRecorder} from './flow-record.js?v=de6ef6e95a17';
-import {MUSIC_MODES,autoStyle} from './music-style.js?v=de6ef6e95a17';
-import {prepareMixer} from './playground-mixer.js?v=de6ef6e95a17';
-import {stopMusic,startMusic,musicStatus,musicSettings} from './pc-music.js?v=de6ef6e95a17';
-import {musicRowLabel} from './flow-music.js?v=de6ef6e95a17';
-import {mountMusic} from './music-panel.js?v=de6ef6e95a17';
-import {readPerformance,recallMemory} from './performance-state.js?v=de6ef6e95a17';
-import {FIBER_TARGETS} from './control-vocabulary.js?v=de6ef6e95a17';
-import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=de6ef6e95a17';
-import {openPCHandoff} from './assistant-handoff.js?v=de6ef6e95a17';
-import {PlaygroundDirector} from './playground-director.js?v=de6ef6e95a17';
-import {FLOW_DEPTHS,FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,FLOW_CAMERA_MODES,flowPalette} from './flow-model.js?v=de6ef6e95a17';
-import {familyName,presetFamily} from './preset-families.js?v=de6ef6e95a17';
-import {CREATION_GROUPS} from './reference-presets.js?v=de6ef6e95a17';
-import {bindDesktopMenu} from './desktop-menu.js?v=de6ef6e95a17';
-import {parameterEditor} from './playground-values.js?v=de6ef6e95a17';
-import {closeLivingSkin} from './living-panel.js?v=de6ef6e95a17';
-import {PlaygroundEngine} from './playground-engine.js?v=de6ef6e95a17';
-import {bindStillButton} from './still-preview.js?v=de6ef6e95a17';
-import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=de6ef6e95a17';
-import {PlaygroundInputs} from './playground-inputs.js?v=de6ef6e95a17';
-import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=de6ef6e95a17';
-import {drawMappingDialog} from './playground-mapping-view.js?v=de6ef6e95a17';
-import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=de6ef6e95a17';
-import {particleCreation} from './particle-model.js?v=de6ef6e95a17';
-import {readPreset} from './preset-files.js?v=de6ef6e95a17';
-import {controlHelp,controlCondition} from './control-help.js?v=de6ef6e95a17';
-import {MUTATIONS} from './playground-performance.js?v=de6ef6e95a17';
-import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=de6ef6e95a17';
-import {FINISH_ORDER} from './finishing.js?v=de6ef6e95a17';
-import {mixPads} from './mix-pads.js?v=de6ef6e95a17';
-import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,MIX_CHOICES,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=de6ef6e95a17';
+import {makeFlowRecorder} from './flow-record.js?v=0083de475f92';
+import {MUSIC_MODES,autoStyle} from './music-style.js?v=0083de475f92';
+import {prepareMixer} from './playground-mixer.js?v=0083de475f92';
+import {stopMusic,startMusic,musicStatus,musicSettings} from './pc-music.js?v=0083de475f92';
+import {musicRowLabel} from './flow-music.js?v=0083de475f92';
+import {mountMusic} from './music-panel.js?v=0083de475f92';
+import {readPerformance,recallMemory} from './performance-state.js?v=0083de475f92';
+import {FIBER_TARGETS} from './control-vocabulary.js?v=0083de475f92';
+import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=0083de475f92';
+import {openPCHandoff} from './assistant-handoff.js?v=0083de475f92';
+import {PlaygroundDirector} from './playground-director.js?v=0083de475f92';
+import {FLOW_DEPTHS,FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,FLOW_CAMERA_MODES,flowPalette} from './flow-model.js?v=0083de475f92';
+import {familyName,presetFamily} from './preset-families.js?v=0083de475f92';
+import {CREATION_GROUPS} from './reference-presets.js?v=0083de475f92';
+import {bindDesktopMenu} from './desktop-menu.js?v=0083de475f92';
+import {parameterEditor} from './playground-values.js?v=0083de475f92';
+import {closeLivingSkin} from './living-panel.js?v=0083de475f92';
+import {PlaygroundEngine} from './playground-engine.js?v=0083de475f92';
+import {bindStillButton} from './still-preview.js?v=0083de475f92';
+import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=0083de475f92';
+import {PlaygroundInputs} from './playground-inputs.js?v=0083de475f92';
+import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=0083de475f92';
+import {drawMappingDialog} from './playground-mapping-view.js?v=0083de475f92';
+import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=0083de475f92';
+import {particleCreation} from './particle-model.js?v=0083de475f92';
+import {readPreset} from './preset-files.js?v=0083de475f92';
+import {controlHelp,controlCondition} from './control-help.js?v=0083de475f92';
+import {MUTATIONS} from './playground-performance.js?v=0083de475f92';
+import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=0083de475f92';
+import {FINISH_ORDER} from './finishing.js?v=0083de475f92';
+import {mixPads} from './mix-pads.js?v=0083de475f92';
+import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,MIX_CHOICES,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=0083de475f92';
 
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const button=(text,fn,cls='outline')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b;};
@@ -206,6 +206,7 @@ export function mountPlayground(api){
    if(k==='steer')return {kind:'action',get:()=>0,set:v=>{if(v>.5)engine.flow.steer();changed();}};
    if(k==='next')return {kind:'action',get:()=>0,set:v=>{if(v>.5)engine.flow.next();changed();}};
    if(k==='paused')return {kind:'value',get:()=>+f.paused,set:v=>{f.paused=v>=.5;changed();}};
+   if(k==='vision')return {kind:'value',steps:2,get:()=>+f.vision,set:v=>{f.vision=v>=.5;changed();}};
    if(k==='musicAuto')return {kind:'value',get:()=>+f.musicAuto,set:v=>{f.musicAuto=v>=.5;changed();}};
    // Earlier controller profiles mapped three engine choices. Preserve their
    // endpoint gestures as a representation preference on the shared scene.
@@ -213,7 +214,7 @@ export function mountPlayground(api){
    if(k==='grainMix')return {kind:'value',get:()=>f.grainMix??.5,set:v=>{f.grainMix=clamp(v);changed();}};
    const choices={style:MUSIC_MODES.map(x=>x[0]),cameraMode:FLOW_CAMERA_MODES.map(x=>x[0]),mood:FLOW_MOODS.map(x=>x[0]),colors:FLOW_COLORS.map(x=>x[0])};
    if(choices[k]){const list=choices[k];return {kind:'value',steps:list.length,get:()=>list.indexOf(f[k])/(list.length-1),set:v=>{f[k]=list[Math.round(clamp(v)*(list.length-1))];changed();}};}
-   if(FLOW_DEPTHS.some(([id])=>id===k))return {kind:'value',get:()=>f[k],set:v=>{f[k]=clamp(v);changed();}};
+   if(k==='matrix'||FLOW_DEPTHS.some(([id])=>id===k))return {kind:'value',get:()=>f[k],set:v=>{f[k]=clamp(v);changed();}};
    if(['speed','intensity','variety','mixLength','mixForce'].includes(k)){const min=k==='speed'||k==='mixLength'?.25:0,max=k==='speed'?3:k==='mixLength'?2:1;return {kind:'value',get:()=>(f[k]-min)/(max-min),set:v=>{f[k]=min+clamp(v)*(max-min);changed();}};}
   }
   if(config.flow.enabled&&!flowControlAllowed(key)&&!(engine.flow.single&&key.startsWith('param:'+config.flow.singleDeck+':')))return null;
@@ -268,6 +269,45 @@ export function mountPlayground(api){
   return null;
  }
  function learnButton(key){const b=button('Assegna',()=>openMapping(key),'pg-map');b.dataset.map=key;b.setAttribute('aria-label','Assegna '+key);return b;}
+ function performancePad(flow){
+  const fold=el('details','pg-live-take'),bar=el('summary','','Gesti live'),info=el('span');info.dataset.takeStatus='';bar.append(info);
+  const opts=flow?[['flow.intensity','Intensità'],['flow.speed','Velocità'],['flow.matrix','Materia 3D'],['flow.variety','Varietà'],
+   ...(engine.flow.single?FLOW_DEPTHS.map(([k,label])=>['flow.'+k,label]):[['flow.mixForce','Deformazione'],['flow.mixLength','Durata mix']])]:
+   [['mix','Mix A/B'],...config.macros.map((m,i)=>['macro:'+i,m.name]),['bSignal','Segnale B'],['master','Uscita']];
+  const pad=el('div','pg-pad-xy'),dot=el('i'),axes=el('div','pg-axes');
+  const keys=flow?'flowPad':'livePad';
+  const picks=(config.flow[keys]||[]).filter(k=>opts.some(o=>o[0]===k));
+  const ax=select(opts,picks[0]||opts[0][0],()=>assign(ax,ay)),ay=select(opts,picks[1]||opts.find(o=>o[0]!==ax.value)[0],()=>assign(ay,ax));
+  function assign(a,b){
+   if(a.value===b.value)b.value=opts.find(o=>o[0]!==a.value)[0];
+   config.flow[keys]=[ax.value,ay.value];changed();locate();
+  }
+  axes.append(field('X',ax),field('Y',ay));
+  function locate(){
+   const x=target(ax.value)?.get()||0,y=target(ay.value)?.get()||0;
+   dot.style.left=100*x+'%';dot.style.top=100*(1-y)+'%';
+   pad.title='X '+Math.round(x*100)+'%  ·  Y '+Math.round(y*100)+'%';
+  }
+  function apply(e){
+   const rect=pad.getBoundingClientRect();
+   touch(ax.value,clamp((e.clientX-rect.left)/rect.width));
+   touch(ay.value,clamp(1-(e.clientY-rect.top)/rect.height));locate();
+  }
+  pad.append(dot);pad.onpointerdown=e=>{if(e.button===0){pad.setPointerCapture(e.pointerId);apply(e);}};
+  pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))apply(e);};
+  pad.tabIndex=0;pad.setAttribute('aria-label','Pad XY · usa le frecce');
+  pad.onkeydown=e=>{
+   if(!e.key.startsWith('Arrow'))return;e.preventDefault();e.stopPropagation();
+   const k=(/Left|Right/.test(e.key)?ax:ay).value;
+   touch(k,clamp(target(k).get()+(/Left|Down/.test(e.key)?-.01:.01)));locate();
+  };
+  fold.ontoggle=()=>{if(fold.open)locate();};
+  const save=history=>{try{message(engine.liveTake.save(engine.decks[(engine.outputMix??config.mix)<.5?'A':'B'],engine.ratio,history));}catch(e){message(e.message);}};
+  const buttons=el('div','pg-row');
+  buttons.append(button('Salva scena',()=>save(false)),button('Salva curve',()=>save(true)));
+  fold.append(bar,axes,pad,buttons,el('p','pg-help','Preset JSON del banco in primo piano. Le curve salvano fino a 30 s dei parametri numerici animabili, dal cambio di banco. Per il mix completo usa il video.'));
+  return fold;
+ }
  function slider(name,key,min=0,max=100,step=.1,read=v=>v*100,write=v=>v/100){
   const row=el('div','pg-control'),label=el('label'),range=el('input');
   const percent=min===0&&max===100;
@@ -475,11 +515,19 @@ export function mountPlayground(api){
    for(const [key,name] of FLOW_DEPTHS)ranges.append(slider(name,'flow.'+key));
    motion.append(ranges);
   }
+  const eye=el('input');eye.type='checkbox';eye.checked=f.vision;eye.dataset.vision='';eye.onchange=()=>touch('flow.vision',+eye.checked);
+  const vision=el('label','pg-vision'),status=el('span');status.dataset.visionStatus='';
+  vision.title='Legge il fotogramma finale. Regola luce e ritmo e cambia direzione se la scena si ripete.';
+  vision.append(eye,el('b','','Analisi visiva'),status);
+  const matrix=slider('Materia 3D','flow.matrix');
+  matrix.title='Passa fra superficie, membrana, reticolo, granuli e fumo. A zero conserva la materia del progetto.';
+  motion.insertBefore(matrix,motion.querySelector('details'));
+  motion.append(vision);
   const recording=el('div','pg-flow-record');
   const rec=button('Registra video',()=>{capture.toggle();capture.update(rec);});
   rec.dataset.flowRecord='';rec.disabled=!engine.decks[config.mix<.5?'A':'B'];
   recording.append(rec,el('span','','Uscita live · senza audio'));
-  flowPanel.append(recording,flowMusicControl());
+  flowPanel.append(recording,performancePad(true),flowMusicControl());
   if(!single)flowPanel.append(prepLine);
   const live=el('div','pg-flow-transport'),actions=el('div','pg-row'),pause=button('',()=>{f.paused=!f.paused;if(!f.paused&&engine.flow.phase==='error')engine.flow.next();changed();});
   pause.dataset.flowPause='';flowPause=pause;pause.append(el('span','pg-flow-pause-label','Mantieni scena'));
@@ -933,6 +981,7 @@ export function mountPlayground(api){
    const check=el('input');check.type='checkbox';check.checked=config.memoryLocks[i];
    check.onchange=()=>{config.memoryLocks[i]=check.checked;changed();};locks.append(field(label,check));
   });
+  memories.append(performancePad(false));
   memories.append(el('h3','','Memorie · macro ed effetti'),padsLive,field('Durata in battiti',numeric(config.memoryBeats,0,32,.25,v=>{config.memoryBeats=v;changed();})),locks);
   const rack=el('section','pg-live-rack'),strip=el('div','pg-quick-macros'),hits=el('div','pg-live-hits');
   config.macros.forEach((m,i)=>{
@@ -1009,7 +1058,7 @@ export function mountPlayground(api){
     if(n.measure.textContent!==unit)n.measure.textContent=unit;
     n.range.value=v;
     n.range.style.setProperty('--pos',Math.min(1,Math.max(0,(v-Number(n.range.min))/(n.range.max-n.range.min)))*100+'%');
-    const displayed=Number(v.toFixed(3));
+    const displayed=Number(v.toFixed(unit==='%'?1:3));
     n.range.setAttribute('aria-valuetext',displayed.toLocaleString('it-IT')+(unit?' '+unit:''));
     if(document.activeElement!==n.num)n.num.value=displayed;
    }if(n.select){if(key==='direction')syncDirection(n.select,config.transition,config.direction);else n.select.value=String(key.startsWith('flow.')?config.flow[key.slice(5)]:key.startsWith('cue.')?config.cue.settings[key.slice(4)]:config[key]);}if(n.num&&!n.range&&document.activeElement!==n.num)n.num.value=n.read(t.get());if(n.check)n.check.checked=!!config[key];}
@@ -1087,7 +1136,19 @@ export function mountPlayground(api){
   }
   if(deskMode==='manual'&&desk.view()==='mix')mixerScore.update(engine);
   const f=config.flow,fs=engine.flow.status(),visibleDeck=engine.decks[config.mix<.5?'A':'B'];
+  const onAir=engine.decks[(engine.outputMix??config.mix)<.5?'A':'B'];
+  for(const node of shell.querySelectorAll('[data-take-status]')){
+   const seconds=engine.liveTake.deck===onAir?Math.floor(engine.liveTake.seconds):0;
+   const text=(onAir===engine.decks.A?'A':'B')+' · '+seconds+' s';
+   if(node.textContent!==text)node.textContent=text;
+  }
   if(flowReadout){
+   const eye=flowPanel.querySelector('[data-vision]');
+   if(eye){
+    eye.checked=f.vision;
+    const label=flowPanel.querySelector('[data-vision-status]'),text=!f.vision?'Spenta':f.paused?'In pausa':engine.flow.vision.label||'In osservazione';
+    if(label.textContent!==text)label.textContent=text;
+   }
    const prep=flowPanel.querySelector('[data-flow-preflight]'),bank=engine.flow.bank;
    if(prep){
     const ready=bank.status==='ready',busy=bank.status==='building'||engine.flow.requested;
@@ -1191,7 +1252,7 @@ export function mountPlayground(api){
    ];
   });
  }
- function mappingCatalog(){const fixed=[...FLOW_DEPTHS.map(([k,label])=>['flow.'+k,'Flow · ampiezza · '+label]),['flow.mode','Flow · mix o scena unica'],['flow.style','Flow · stile musicale'],['preview.B','Monitor B'],['bDesaturation','Desaturazione massima di B'],['bSignal','Segnale di modulazione di B'],['cue.generate','Prossima scena · genera'],['cue.load','Prossima scena · carica nel banco libero'],['cue.mood','Prossima scena · mood'],['cue.colors','Prossima scena · palette'],['cue.intensity','Prossima scena · intensità'],['cue.variety','Prossima scena · varietà'],['flow.enabled','Modalità Flow'],['flow.musicAuto','Flow · audio automatico'],['flow.cameraMode','Flow · camera'],['flow.mood','Flow · mood'],['flow.colors','Flow · palette'],['flow.speed','Flow · velocità'],['flow.mixLength','Flow · durata del mix'],['flow.mixForce','Flow · deformazione del mix'],['flow.intensity','Flow · intensità'],['flow.variety','Flow · varietà'],['flow.grainMix','Flow · granelli nella prossima scena'],['flow.paused','Flow · mantieni scena'],['flow.steer','Flow · evolvi'],['flow.next','Flow · prossima scena'],['mix','Mix A/B'],['take.A','Transizione verso A'],['take.B','Transizione verso B'],['cut.A','A subito'],['cut.B','B subito'],['transition','Tipo transizione'],['direction','Direzione tendina'],['curve','Andamento'],['duration','Durata'],['unit','Secondi / battiti'],['bpm','BPM'],['quantize','Partenza sul battito'],['master','Livello uscita'],['blackout','Nero'],['close.A','Chiudi pelle A'],['close.B','Chiudi pelle B'],['play:A','Riproduzione A'],['play:B','Riproduzione B'],...config.macros.map((m,i)=>['macro:'+i,'Macro · '+m.name]),['freeze','Fermo'],['invert','Inverti'],['flash','Lampo'],['rewind','Riavvolgi'],['strobe','Strobo'],['impact','Colpo'],['random','Casuale'],['sequence','Sequencer'],['sequence.division','Sequencer · divisione'],...[1,2].flatMap(n=>[['enabled','Attivo'],['rate','Frequenza'],['depth','Profondità']].map(([key,label])=>['lfo.'+n+'.'+key,'LFO '+n+' · '+label])),...sequenceMappingOptions(),...LIVE_BUSES.flatMap(([id,name])=>LIVE_FILTERS.map(([key,label])=>['fx.'+id+'.'+key,name+' · '+label])),...['A','B'].flatMap(id=>[['variant.'+id,'Inizio ↔ variante '+id],...MUTATIONS.map(([k,n])=>['mutate.'+id+'.'+k,'Varia '+id+' · '+n])])];for(const id of ['A','B'])for(const [p,n]of catalogOptions(id,false))fixed.push([`param:${id}:${p}`,id+' · '+n]);return fixed;}
+ function mappingCatalog(){const fixed=[...FLOW_DEPTHS.map(([k,label])=>['flow.'+k,'Flow · ampiezza · '+label]),['flow.mode','Flow · mix o scena unica'],['flow.style','Flow · stile musicale'],['preview.B','Monitor B'],['bDesaturation','Desaturazione massima di B'],['bSignal','Segnale di modulazione di B'],['cue.generate','Prossima scena · genera'],['cue.load','Prossima scena · carica nel banco libero'],['cue.mood','Prossima scena · mood'],['cue.colors','Prossima scena · palette'],['cue.intensity','Prossima scena · intensità'],['cue.variety','Prossima scena · varietà'],['flow.enabled','Modalità Flow'],['flow.vision','Flow · analisi visiva'],['flow.matrix','Flow · materia 3D'],['flow.musicAuto','Flow · audio automatico'],['flow.cameraMode','Flow · camera'],['flow.mood','Flow · mood'],['flow.colors','Flow · palette'],['flow.speed','Flow · velocità'],['flow.mixLength','Flow · durata del mix'],['flow.mixForce','Flow · deformazione del mix'],['flow.intensity','Flow · intensità'],['flow.variety','Flow · varietà'],['flow.grainMix','Flow · granelli nella prossima scena'],['flow.paused','Flow · mantieni scena'],['flow.steer','Flow · evolvi'],['flow.next','Flow · prossima scena'],['mix','Mix A/B'],['take.A','Transizione verso A'],['take.B','Transizione verso B'],['cut.A','A subito'],['cut.B','B subito'],['transition','Tipo transizione'],['direction','Direzione tendina'],['curve','Andamento'],['duration','Durata'],['unit','Secondi / battiti'],['bpm','BPM'],['quantize','Partenza sul battito'],['master','Livello uscita'],['blackout','Nero'],['close.A','Chiudi pelle A'],['close.B','Chiudi pelle B'],['play:A','Riproduzione A'],['play:B','Riproduzione B'],...config.macros.map((m,i)=>['macro:'+i,'Macro · '+m.name]),['freeze','Fermo'],['invert','Inverti'],['flash','Lampo'],['rewind','Riavvolgi'],['strobe','Strobo'],['impact','Colpo'],['random','Casuale'],['sequence','Sequencer'],['sequence.division','Sequencer · divisione'],...[1,2].flatMap(n=>[['enabled','Attivo'],['rate','Frequenza'],['depth','Profondità']].map(([key,label])=>['lfo.'+n+'.'+key,'LFO '+n+' · '+label])),...sequenceMappingOptions(),...LIVE_BUSES.flatMap(([id,name])=>LIVE_FILTERS.map(([key,label])=>['fx.'+id+'.'+key,name+' · '+label])),...['A','B'].flatMap(id=>[['variant.'+id,'Inizio ↔ variante '+id],...MUTATIONS.map(([k,n])=>['mutate.'+id+'.'+k,'Varia '+id+' · '+n])])];for(const id of ['A','B'])for(const [p,n]of catalogOptions(id,false))fixed.push([`param:${id}:${p}`,id+' · '+n]);return fixed;}
  function openMapping(key,notice=''){
   targetKey=key;inputs.learning=null;
   if(!mapDialog.open)inputs.release();
@@ -1213,6 +1274,10 @@ export function mountPlayground(api){
    try{await prepareMixer(fresh);}finally{clearTimeout(note);}
    await api.suspend();entry=api.getSnapshot();config=normalizePlayground(entry.state.playground)||defaultPlayground(entry);for(const id of ['A','B'])if(!Number.isFinite(config.decks[id].state.volume))config.decks[id]={name:entry.name,state:sceneOnly(entry.state),phase:entry.phase,playing:true};
    if(source==='single'){
+    const link=new URL(location.href).searchParams;
+    if(link.get('playground')==='single'&&link.has('matrix')&&Number.isFinite(+link.get('matrix'))){
+     config.flow.matrix=clamp(+link.get('matrix'));
+    }
     config.singleScene={name:entry.name,state:sceneOnly(entry.state),phase:entry.phase,ratio:entry.ratio,playing:true};
     Object.assign(config.flow,{enabled:true,paused:false,mode:'single',singleDeck:'A',originPhase:entry.phase||0,elapsed:0});
     config.ratio=entry.ratio;config.freeze=false;

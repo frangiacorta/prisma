@@ -1,5 +1,5 @@
-import {allocateCanvasColor} from './playground-deck-buffer.js?v=de6ef6e95a17';
-import {FinishingPass,normalizeFinishRegions} from './finishing.js?v=de6ef6e95a17';
+import {allocateCanvasColor} from './playground-deck-buffer.js?v=0083de475f92';
+import {FinishingPass,normalizeFinishRegions} from './finishing.js?v=0083de475f92';
 
 // Luminance-modulated carrier contours, evaluated from the composed frame.
 // Original shader: no code from the referenced TouchDesigner component.

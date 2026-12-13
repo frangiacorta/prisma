@@ -1,17 +1,17 @@
-import {DEFORM_HELP} from './deformation-stack.js?v=de6ef6e95a17';
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=de6ef6e95a17';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=de6ef6e95a17';
-import {AUDIO_HELP} from './audio-model.js?v=de6ef6e95a17';
-import {EXTRA_HELP} from './control-help-extra.js?v=de6ef6e95a17';
-import {FRACTAL_HELP} from './fractal-form.js?v=de6ef6e95a17';
-import {CELLULAR_HELP} from './cellular-form.js?v=de6ef6e95a17';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=de6ef6e95a17';
-import {livingWeights} from './living-composition.js?v=de6ef6e95a17';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=de6ef6e95a17';
-import {trailLightCompensation} from './particle-model.js?v=de6ef6e95a17';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=de6ef6e95a17';
-import {META} from './model.js?v=de6ef6e95a17';
-import {selectionSupport} from './control-help-context.js?v=de6ef6e95a17';
+import {DEFORM_HELP} from './deformation-stack.js?v=0083de475f92';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=0083de475f92';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=0083de475f92';
+import {AUDIO_HELP} from './audio-model.js?v=0083de475f92';
+import {EXTRA_HELP} from './control-help-extra.js?v=0083de475f92';
+import {FRACTAL_HELP} from './fractal-form.js?v=0083de475f92';
+import {CELLULAR_HELP} from './cellular-form.js?v=0083de475f92';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=0083de475f92';
+import {livingWeights} from './living-composition.js?v=0083de475f92';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=0083de475f92';
+import {trailLightCompensation} from './particle-model.js?v=0083de475f92';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=0083de475f92';
+import {META} from './model.js?v=0083de475f92';
+import {selectionSupport} from './control-help-context.js?v=0083de475f92';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  ...DEFORM_HELP,
@@ -239,6 +239,21 @@ const HELP={
  pVolumeScale:'Cambia la dimensione delle volute. A 1× usi la scala di partenza.',
  pVolumeGrain:'Spezza la densità in granuli fini nel volume. Il diametro e il numero delle particelle nella scena si regolano in Forma.',
  pVolumePleat:'Concentra il fumo in veli sottili separati da cavità. La luce radente rende leggibile lo spessore di ciascuna piega.',
+ shellRing:'Apre il centro della sfera fino a formare un anello. Usa una sfera piena senza ritagli né altre strutture.',
+ shellFlute:'Scava scanalature lungo la circonferenza. I valori negativi scambiano le creste con le valli.',
+ shellBend:'Solleva due lati opposti della sfera e abbassa gli altri due. Inverti il segno per ribaltare la curvatura.',
+ shellRoll:'Ruota le sezioni della sfera in profondità. Aumenta le scanalature per vedere meglio la torsione.',
+ shellLobe:'Raggruppa le scanalature in lobi più ampi. Richiede Scanalature diverso da zero.',
+ shellRatio:'Varia l’asse della sezione e cambia il rapporto tra lobi doppi e tripli.',
+ shellWave:'Sposta la superficie lungo la profondità. Ruota la sfera per osservare la piega di lato.',
+ shellCurl:'Avvolge il bordo della sfera con una torsione che aumenta in profondità.',
+ pVolumeSkin:'Concentra la densità sul contorno tridimensionale della sorgente. Al massimo lascia vuoto il centro.',
+ pVolumeLattice:'Assottiglia il volume in fibre dove si incontrano due superfici curve. Varia Scala delle celle per distanziarle.',
+ pVolumeDroplets:'Raccoglie la materia in gocce negli incroci del reticolo, anche con le fibre a zero.',
+ pVolumePitch:'Allarga le maglie e aumenta la distanza tra i noduli. Usa Reticolo interno o Condensazione in noduli.',
+ pVolumeCohesion:'Allarga i punti di contatto tra maglie e gocce fino a unirli. Usa Reticolo interno o Condensazione in noduli.',
+ pVolumeViscosity:'Distribuisce nel tempo lo spostamento del fumo. Aumenta il moto del fumo e avvia la riproduzione.',
+ pVolumeBounce:'Riporta nelle ombre parte della luce dispersa dai volumi vicini. Aumenta la densità e accendi una luce per vedere la diffusione.',
  pVolumeRoll:'Ripiega il fronte del volume su se stesso. A zero il profilo resta aperto. Il segno sceglie il lato verso cui si arriccia.',
  pSheetRoll:'Avvolge la distribuzione dei granelli attorno a un asse formando una membrana. Puoi usarlo anche sui granelli che seguono una superficie.',
  pSheetTurns:'Numero di giri della membrana quando Avvolgimento a strati è attivo. Un giro riporta il lembo dalla stessa parte dell’asse.',
@@ -435,7 +450,7 @@ export function controlCondition(s,key,selection){
  if(['gradientScale','gradientAngle','gradientOffset','colorSoftness','colorWaveAmount','colorLayers','colorLayerScale','colorLayerShift','colorLayerMix','colorWaveHeight','colorWaveRadius','colorWaveSwirl','colorWaveBands','colorWaveWarp','colorWavePhase'].includes(key)&&s.palette?.length<2)return 'Aggiungi un secondo colore nella palette.';
  if(['hollow','wallThickness','fullness'].includes(key)&&!['transparency','scattering','translucency','subsurface'].some(positive))return 'Aumenta Trasparenza o Diffusione interna.';
  if(['dispersion','absorption','tintStrength','environmentRefraction'].includes(key)&&!positive('transparency'))return 'Aumenta la trasparenza.';
- if(['pVolumeDensity','pVolumePorosity','pVolumeScale','pVolumeGrain','pVolumeSmoke','pVolumePleat','pVolumeRoll','pVolumeTurbulence','pVolumeFilaments'].includes(key)&&!positive('pVolumeContinuity'))return 'Aumenta Continuità del volume.';
+ if(['pVolumeSkin','pVolumeLattice','pVolumeDroplets','pVolumePitch','pVolumeCohesion','pVolumeViscosity','pVolumeBounce','pVolumeDensity','pVolumePorosity','pVolumeScale','pVolumeGrain','pVolumeSmoke','pVolumePleat','pVolumeRoll','pVolumeTurbulence','pVolumeFilaments'].includes(key)&&!positive('pVolumeContinuity'))return 'Aumenta Continuità del volume.';
  if(key==='scatterDirection'&&!positive('scattering')&&!positive('translucency')&&!positive('subsurface'))return 'Aumenta la diffusione interna.';
  if(['groundShadow','pShadow','grounding'].includes(key)&&s.bgMode==='solid'&&s.background==='#000000')return 'Scegli un fondale più chiaro per vedere l’ombra.';
  if(key==='filmIslands'&&!positive('filmPattern'))return 'Aumenta Venature di interferenza.';

@@ -1,10 +1,11 @@
-import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=de6ef6e95a17';
-import {flowLampColors} from './flow-lighting.js?v=de6ef6e95a17';
-import {journeyAt,journeyDepth} from './flow-journey.js?v=de6ef6e95a17';
-import {swatch} from './flow-recipe.js?v=de6ef6e95a17';
-import {sculptTargets,isPlainBody} from './music-sculpt.js?v=de6ef6e95a17';
-import {routeTarget} from './parameter-routing.js?v=de6ef6e95a17';
-import {grainMix} from './body-layers.js?v=de6ef6e95a17';
+import {shellKeys,shellVectors} from './phrase-shell.js?v=0083de475f92';
+import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=0083de475f92';
+import {flowLampColors} from './flow-lighting.js?v=0083de475f92';
+import {journeyAt,journeyDepth} from './flow-journey.js?v=0083de475f92';
+import {swatch} from './flow-recipe.js?v=0083de475f92';
+import {sculptTargets,isPlainBody} from './music-sculpt.js?v=0083de475f92';
+import {routeTarget} from './parameter-routing.js?v=0083de475f92';
+import {grainMix} from './body-layers.js?v=0083de475f92';
 
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
 const ease=t=>t*t*(3-2*t);
@@ -77,7 +78,7 @@ export function evolveScene(s,flow,time,style=null,journey=null){
    out[collection].find(item=>item.id===id)[key]=value;
   }else out[key]=value;
  }
- const plain=isPlainBody(s)&&!s.hollow&&!s.transparency&&!s.motions?.transparency?.enabled&&
+ const plain=isPlainBody(s.pVolumeContinuity&&s.pVolumeSource!==2?{...s,pVolumeContinuity:0}:s)&&!s.hollow&&!s.transparency&&!s.motions?.transparency?.enabled&&
   !s.motions?.sceneGrains?.enabled&&!s.forcePoints?.length&&!s.forcePaths?.length&&!s.dynAmount&&!s.flowWarpAmount;
  for(const {key,span,axis,min,max} of sculptTargets(s,{},seed)){
   const strength=plain?.64:s.botGrowth?.72:.89;
@@ -87,12 +88,12 @@ export function evolveScene(s,flow,time,style=null,journey=null){
    move(key,span*v[axis]*strength,.45,max);
   }else move(key,span*v[axis]*strength,min,max);
  }
- if(shape&&plain&&!['hole','lobeAmount','twist','waves','structFold'].some(k=>locks.has(k))){
+ if(shape&&plain&&!shellKeys.some(k=>locks.has(k)||s.motions?.[k]?.enabled)&&!['hole','lobeAmount','twist','waves','structFold'].some(k=>locks.has(k))){
   // The analytic sphere can close, open a throat and grow flutes in the
   // same program. Keep the audible gesture when both inputs are active.
-  const shell=s._musicShell;
+  const [shell,initialProfile]=shellVectors(s);
   const shellPose=[clamp(.54+.68*v.open+.13*v.reach),v.fold,v.curl,v.drift];
-  out._flowProfile=[j.profile,.77*v.reach,v.split,v.curl].map(x=>clamp(x*gain*shape,-1,1));
+  out._flowProfile=[j.profile,.77*v.reach,v.split,v.curl].map((x,i)=>clamp(initialProfile[i]+x*gain*shape,i?-1:0,1));
   // Fade the contribution proportionally. A silent track can leave a zero
   // vector for one frame before the audio controller removes the property.
   out._musicShell=shellPose.map((x,i)=>{
@@ -101,6 +102,46 @@ export function evolveScene(s,flow,time,style=null,journey=null){
   });
  }
  const {drift,reach,fold,shine,turn,curl,split,open}=v;
+ // Continuous volume transport. No scene/reload, no timed targets.
+ // Keep a stable shader family and constant atlas size throughout a take.
+ const depth=clamp(flow.matrix||0)*shape;
+ if(depth>0&&!locks.has('pVolumeContinuity')&&(s.pLiving!==4||s.pVolumeSource)){
+  const a=clamp(depth*gain);out._matrixMotion=true;
+  if(plain&&s.volume>=.62&&!locks.has('volume')&&!s.motions?.volume?.enabled)out.volume=Math.max(out.volume,.64*a);
+  const set=(k,x)=>{if(!locks.has(k)&&!s.motions?.[k]?.enabled)out[k]=(s[k]||0)*(1-a)+x*a;};
+  const link=ease(clamp(.51+.94*split+.42*curl));
+  const drop=ease(clamp(.31+.89*open-.54*shine));
+  const vapor=ease(clamp(.32-.84*fold-.32*split));
+  set('pVolumeContinuity',clamp(.84+.4*reach+.26*vapor));
+  set('pVolumeSkin',.015+.98*ease(clamp(.46+.96*drift-.25*split)));
+  set('pVolumeLattice',link*(1-.83*vapor));
+  set('pVolumeDroplets',drop*(1-.95*vapor));
+  set('pVolumeCohesion',clamp(.12+.37*fold+.16*open));
+  if(flow.colorDepth!==0&&!locks.has('palette')){
+   const color=flow.colorDepth??1;
+   set('colorLayers',s.colorLayers*(1-color)+color*clamp(.65+.25*curl+.12*shine,.28,.96));
+   set('colorLayerShift',s.colorLayerShift*(1-color)+color*clamp(.39+.27*turn));
+   set('colorLayerMix',s.colorLayerMix*(1-color)+color*clamp(.19+.12*split));
+  }
+  set('pVolumePitch',clamp(1.63+.56*curl+.15*reach,.58,2.38));
+  set('pVolumeTurbulence',clamp(.39+.46*vapor+.15*turn));
+  set('pVolumeSmoke',clamp(.21+.21*reach+.57*vapor));
+  set('pVolumeViscosity',clamp(.65-.48*reach));
+  set('pVolumeRoll',clamp(.41*turn+.24*curl,-.72,.72));
+  set('pVolumePleat',clamp(.24+.27*fold+.1*vapor,.02,.65));
+  set('pVolumePorosity',clamp(.08+.45*vapor,0,.54));
+  set('pVolumeDensity',1.35+1.76*link+1.24*vapor+.34*shine);
+  if(flow.lightDepth!==0){
+   set('pVolumeShadow',.81);set('pVolumeBounce',clamp(.56+.48*shine));
+  }
+ }else if(s.pVolumeContinuity>0){
+  if(s.pVolumeLattice||s.pVolumeDroplets){
+   move('pVolumePitch',.46*reach);move('pVolumeCohesion',.21*fold);
+   if(s.pVolumeDroplets)move('pVolumeDroplets',.4*open);
+  }
+  if(s.pVolumeSkin)move('pVolumeSkin',.42*curl);
+  if(s.pVolumeBounce)move('pVolumeBounce',.38*shine);
+ }
  if(s.structWeaveBranching>0){
   move('structWeaveTipBend',.33*curl);move('structWeaveRootBend',-.21*drift);
   move('structWeaveCupLight',.44*shine);move('structWeavePitch',.23*reach);
@@ -139,7 +180,7 @@ export function evolveScene(s,flow,time,style=null,journey=null){
  if(s.iridescence>0)move('iridescence',.46*drift,.001);
  if(s.thinFilm>0||s.pFilm>0)move('filmThickness',205*curl);
  if(s.cellPearl>0)move('cellFilm',143*fold);
- move('environmentAngle',83*j.lamp);move('environmentPower',.25*j.lamp);
+ move('environmentAngle',83*j.lamp);move('environmentPower',.25*j.lamp+(j.assist||0));
  const tint=clamp(gain*(.71+.20*(flow.variety??.65)+.18*j.wash));
  if(!locks.has('palette')&&flow.colorDepth!==0)out.palette=pigments(s,flow,j,style,tint*(flow.colorDepth??1),plain);
  const lamps=out.palette!==s.palette?flowLampColors(out.palette):null;
@@ -148,7 +189,7 @@ export function evolveScene(s,flow,time,style=null,journey=null){
   const path='lights.'+l.id+'.',key=i%2===0;
   const a=(key?.54:-.74)*(j.lamp+.21*shine),sn=Math.sin(a),cs=Math.cos(a);
   move(path+'x',l.x*(cs-1)-l.z*sn);move(path+'z',l.z*(cs-1)+l.x*sn);
-  move(path+'power',l.power*(key?.36*j.lamp:-.34*j.lamp+.19*split));
+  move(path+'power',l.power*(key?.36*j.lamp:-.34*j.lamp+.19*split)+(l.power*(j.assist||0)));
   if(lamps&&l.color&&!locks.has(path+'color')){
    if(out.lights===s.lights)out.lights=s.lights.map(light=>({...light}));
    out.lights[i].color=mix(l.color,lamps[i%lamps.length],.78*tint*(flow.lightDepth??1));

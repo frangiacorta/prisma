@@ -1,0 +1,89 @@
+// Observe the composited output, after all live changes. The tiny probe never
+// blocks for a pixel, never persists frame data and never uses a capture device.
+const width=48,height=27;
+const unit=v=>Math.min(1,Math.max(0,v));
+export function inspectImage(rgba){
+ const light=new Float32Array(width*height),signature=new Float32Array(24);
+ let mean=0,power=0,sat=0,hot=0;
+ const n=light.length;
+ for(let i=0;i<n;i++){
+  const r=rgba[i*4]/255,g=rgba[i*4+1]/255,b=rgba[i*4+2]/255;
+  const l=.26*r+.62*g+.12*b;
+  light[i]=l;mean+=l;power+=l*l;sat+=Math.max(r,g,b)-Math.min(r,g,b);
+  if(l>.966)hot++;
+ }
+ mean/=n;
+ let area=0,edge=0,rim=0,x=0,y=0;
+ const bg=(light[0]+light[width-1]+light[n-width]+light[n-1])/4;
+ for(let i=0;i<n;i++){
+  const u=i%width,v=Math.floor(i/width),a=light[i];
+  const d=unit((Math.abs(a-bg)-.026)*6.5);
+  area+=d;x+=u*d;y+=v*d;
+  if(u===0||u===width-1||v===0||v===height-1)rim+=d;
+  if(u&&v)edge+=Math.abs(a-light[i-1])+Math.abs(a-light[i-width]);
+  signature[Math.floor(u*6/width)+6*Math.floor(v*4/height)]+=d*24/n;
+ }
+ const contrast=Math.sqrt(Math.max(0,power/n-mean*mean));
+ const balance=Math.hypot(x/Math.max(1,area)/width-.5,y/Math.max(1,area)/height-.5);
+ const detail=edge/n,fill=area/n;
+ const clarity=unit(contrast*4)*unit(detail*24);
+ const score=unit(.5*clarity+.3*unit(fill*6)+.2*unit(sat/n*9)-.3*balance-.4*hot/n-.6*Math.max(0,detail-.25));
+ return {mean,contrast,detail,fill,balance,saturation:sat/n,clipped:hot/n,rim:rim/146,score,signature};
+}
+export class ArtDirection{
+ history=[];dwell=0;lastTurn=-8;rate=1;level=0;reads=0;
+ accept(pixels,t){
+  const q=inspectImage(pixels),recent=this.history;
+  const distance=other=>q.signature.reduce((n,x,i)=>n+Math.abs(x-other.signature[i]),0)/24+.45*Math.abs(q.saturation-other.saturation);
+  const old=recent.at(-1),delta=old?distance(old):1;
+  this.dwell=delta<.021?this.dwell+1:0;
+  const repeats=recent.length>9&&recent.slice(0,-6).some(p=>distance(p)<.026);
+  const losing=recent.length>=3&&recent.slice(-3).every(p=>p.score<.23);
+  const clipped=q.clipped>.19,dim=q.mean<.052&&q.contrast<.145;
+  const tired=this.dwell>=4||repeats&&this.dwell>1;
+  const steer=t-this.lastTurn>7&&(tired||losing&&q.score<.21);
+  const linger=q.score>.61&&!tired&&!steer;
+  this.rate=linger?.76:steer?1.12:1;
+  this.level=clipped?-.48:dim?.42:0;
+  this.label=steer?'Nuova direzione':linger?'Dettagli in evidenza':dim?'Apro le ombre':clipped?'Riduco le alte luci':'In osservazione';
+  if(steer){this.lastTurn=t;this.dwell=0;}
+  this.reads++;recent.push(q);if(recent.length>36)recent.shift();
+  return steer;
+ }
+}
+export class FlowProbe{
+ constructor(g){
+  this.g=g;this.next=0;
+  this.pixels=new Uint8Array(width*height*4);
+  const fb=this.fb=g.createFramebuffer(),color=this.color=g.createRenderbuffer();
+  g.bindRenderbuffer(g.RENDERBUFFER,color);g.renderbufferStorage(g.RENDERBUFFER,g.RGBA8,width,height);
+  g.bindFramebuffer(g.DRAW_FRAMEBUFFER,fb);g.framebufferRenderbuffer(g.DRAW_FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.RENDERBUFFER,color);
+  g.bindFramebuffer(g.DRAW_FRAMEBUFFER,null);g.bindRenderbuffer(g.RENDERBUFFER,null);
+  this.buffer=g.createBuffer();
+  g.bindBuffer(g.PIXEL_PACK_BUFFER,this.buffer);g.bufferData(g.PIXEL_PACK_BUFFER,this.pixels.byteLength,g.STREAM_READ);g.bindBuffer(g.PIXEL_PACK_BUFFER,null);
+ }
+ poll(t,watch){
+  const g=this.g;
+  if(!watch){this.owner=null;return false;}
+  if(this.sync){
+   const ready=g.clientWaitSync(this.sync,0,0);
+   if(ready===g.TIMEOUT_EXPIRED)return false;
+   g.deleteSync(this.sync);this.sync=null;
+   if(ready===g.WAIT_FAILED||this.owner!==watch)return false;
+   g.bindBuffer(g.PIXEL_PACK_BUFFER,this.buffer);g.getBufferSubData(g.PIXEL_PACK_BUFFER,0,this.pixels);
+   g.bindBuffer(g.PIXEL_PACK_BUFFER,null);
+   return watch.accept(this.pixels,t);
+  }
+  if(t<this.next||g.isContextLost())return false;
+  this.owner=watch;this.next=t+1.23;
+  g.bindFramebuffer(g.READ_FRAMEBUFFER,null);g.bindFramebuffer(g.DRAW_FRAMEBUFFER,this.fb);
+  g.blitFramebuffer(0,0,g.drawingBufferWidth,g.drawingBufferHeight,0,0,width,height,g.COLOR_BUFFER_BIT,g.LINEAR);
+  g.bindFramebuffer(g.FRAMEBUFFER,this.fb);g.bindBuffer(g.PIXEL_PACK_BUFFER,this.buffer);
+  g.readPixels(0,0,width,height,g.RGBA,g.UNSIGNED_BYTE,0);
+  g.bindBuffer(g.PIXEL_PACK_BUFFER,null);g.bindFramebuffer(g.FRAMEBUFFER,null);
+  this.sync=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);return false;
+ }
+ dispose(){
+  const g=this.g;if(this.sync)g.deleteSync(this.sync);g.deleteBuffer(this.buffer);g.deleteFramebuffer(this.fb);g.deleteRenderbuffer(this.color);
+ }
+}

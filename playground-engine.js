@@ -1,9 +1,11 @@
-import {FlowPacing,paceTake} from './flow-pacing.js?v=de6ef6e95a17';
-import {LocalPulse,musicInputs,musicSettings,musicFrame,musicScene,musicClock,stopMusic,followMusicClock} from './pc-music.js?v=de6ef6e95a17';
-import {shareProgram} from './program-output.js?v=de6ef6e95a17';
-import {liveSignal,advanceMemory,liveClock} from './performance-state.js?v=de6ef6e95a17';
-import {Renderer} from './renderer.js?v=de6ef6e95a17';
-import {hasBotanicalGrowth} from './botanical-model.js?v=de6ef6e95a17';
+import {FlowPacing,paceTake} from './flow-pacing.js?v=0083de475f92';
+import {LiveTake} from './live-take.js?v=0083de475f92';
+import {FlowProbe} from './flow-vision.js?v=0083de475f92';
+import {LocalPulse,musicInputs,musicSettings,musicFrame,musicScene,musicClock,stopMusic,followMusicClock} from './pc-music.js?v=0083de475f92';
+import {shareProgram} from './program-output.js?v=0083de475f92';
+import {liveSignal,advanceMemory,liveClock} from './performance-state.js?v=0083de475f92';
+import {Renderer} from './renderer.js?v=0083de475f92';
+import {hasBotanicalGrowth} from './botanical-model.js?v=0083de475f92';
 
 // Stage a new seed without blocking the mix in the compositor's thread.
 // A blocked module worker (local file, CSP) falls back to the same builder.
@@ -13,7 +15,7 @@ function prepareLivePlant(state,cancelled){
   let worker,timer;
   const done=result=>{clearInterval(timer);worker?.terminate();resolve(result);};
   try{
-   worker=new Worker(new URL('./botanical-worker.js?v=de6ef6e95a17',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./botanical-worker.js?v=0083de475f92',import.meta.url),{type:'module'});
    const start=performance.now();
    timer=setInterval(()=>{if(cancelled()||performance.now()-start>6000)done(null);},80);
    worker.onmessage=e=>done(e.data);
@@ -23,21 +25,22 @@ function prepareLivePlant(state,cancelled){
   }catch{done(null);}
  });
 }
-import {enableDeckPrecision} from './playground-deck-buffer.js?v=de6ef6e95a17';
-import {activateEditedTint} from './studio-model.js?v=de6ef6e95a17';
-import {FlowDirector,manualFlowScene} from './playground-flow.js?v=de6ef6e95a17';
-import {passageLens} from './flow-camera.js?v=de6ef6e95a17';
-import {PlaygroundMixer,bDesaturationAmount} from './playground-mixer.js?v=de6ef6e95a17';
-import {hasMotion,normalizeCreation} from './creative-model.js?v=de6ef6e95a17';
-import {LoopResolution,stillRefinementEnabled} from './still-preview.js?v=de6ef6e95a17';
-import {PlaygroundStill} from './playground-still.js?v=de6ef6e95a17';
-import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=de6ef6e95a17';
-import {filterOverlay,mutationBetween} from './playground-performance.js?v=de6ef6e95a17';
-import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=de6ef6e95a17';
+import {enableDeckPrecision} from './playground-deck-buffer.js?v=0083de475f92';
+import {activateEditedTint} from './studio-model.js?v=0083de475f92';
+import {FlowDirector,manualFlowScene} from './playground-flow.js?v=0083de475f92';
+import {passageLens} from './flow-camera.js?v=0083de475f92';
+import {PlaygroundMixer,bDesaturationAmount} from './playground-mixer.js?v=0083de475f92';
+import {hasMotion,normalizeCreation} from './creative-model.js?v=0083de475f92';
+import {LoopResolution,stillRefinementEnabled} from './still-preview.js?v=0083de475f92';
+import {PlaygroundStill} from './playground-still.js?v=0083de475f92';
+import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=0083de475f92';
+import {filterOverlay,mutationBetween} from './playground-performance.js?v=0083de475f92';
+import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=0083de475f92';
 
-import {autoStyle} from './music-style.js?v=de6ef6e95a17';
-import {listenForStyle} from './music-listener.js?v=de6ef6e95a17';
+import {autoStyle} from './music-style.js?v=0083de475f92';
+import {listenForStyle} from './music-listener.js?v=0083de475f92';
 export class PlaygroundEngine{
+ liveTake=new LiveTake();
  constructor(canvas,config,notify=()=>{}){
   this.config=config;this.notify=notify;this.mixer=new PlaygroundMixer(canvas);this.decks={A:null,B:null};this.generation={A:0,B:0};this.pending={A:false,B:false};this.closed=false;this.clock=0;this.beats=0;this.job=null;this.ratio=config.ratio||16/9;this.height=config.resolution;this.scale=1;this.workload=1;this.last=0;this.lastAdapt=0;this.slowWindows=0;this.stats={frames:0,fps:0,ms:0};this.flow=new FlowDirector(this);this.frame=()=>this.tick(performance.now());this.unfollowMusic=followMusicClock(t=>{if(!this.closed&&t>this.last)this.tick(t,true);});this.animationWindow=window;this.raf=this.animationWindow.requestAnimationFrame(this.frame);
   this.pacing=new FlowPacing();
@@ -123,7 +126,7 @@ export class PlaygroundEngine{
  async startAudio(file,host){
   stopMusic();this.stopAudio();
   const token=this.audioRevision=(this.audioRevision||0)+1;
-  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=de6ef6e95a17');
+  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=0083de475f92');
   if(this.closed||token!==this.audioRevision)return false;
   this.audio??=new OrbAudioInput();
   this.audio.attack=.055;this.audio.release=.2;
@@ -309,7 +312,13 @@ export class PlaygroundEngine{
    const pendingPlant=options.liveBotany&&hasBotanicalGrowth(state)&&r.flowPlantSeed!==state.seed?
     prepareLivePlant(state,cancelled):null;
    const initialDepth=definition.resumeCameraDepth??passageLens(definition.score?.recipe)?.entry;
-   const firstView=this.flow.single?this.flow.renderState(state):initialDepth!=null?{...state,flowCameraDepth:initialDepth,flowCameraOrigin:definition.resumeCameraOrigin??state.pVolumeDolly}:state;
+   let firstView=this.flow.single?this.flow.renderState(state):initialDepth!=null?{...state,flowCameraDepth:initialDepth,flowCameraOrigin:definition.resumeCameraOrigin??state.pVolumeDolly}:state;
+   // Prepare the actual volume program while the deck is still off air.
+   // A trace of medium keeps its colour contribution below one 8-bit step.
+   const flow=this.config.flow;
+   if(flow.enabled&&flow.matrix>0&&flow.intensity>0&&(flow.mode!=='single'||flow.shapeDepth>0)&&
+      !state.motions?.pVolumeContinuity?.enabled&&!state.controlLocks?.includes('pVolumeContinuity')&&(state.pLiving!==4||state.pVolumeSource))
+    firstView={...firstView,_matrixMotion:true,pVolumeContinuity:Math.max(.0005,firstView.pVolumeContinuity||0)};
    const yieldLive=()=>new Promise(resolve=>setTimeout(resolve,12));
    if(definition.score)await yieldLive();
    if(cancelled()||!await r.prepareAsync(firstView,phase,options)||cancelled())return false;
@@ -506,7 +515,7 @@ export class PlaygroundEngine{
   }
   if(!this.last)this.last=time;const dt=Math.max(0,(time-this.last)/1000);this.last=time;
   if(document.hidden&&this.animationWindow===window){for(const d of Object.values(this.decks))if(d)d.lastTime=this.clock;return;}
-  listenForStyle(this.flow.autoMusic&&autoStyle(this.config.flow.style)?this.config.flow.style:false);
+  listenForStyle(this.flow.autoMusic&&autoStyle(this.config.flow.style)?this.config.flow.style:this.config.modulations?.some(m=>m.depth&&m.source==='voiced')?'auto':false);
   const deltaTime=Math.min(dt,.25);this.clock+=deltaTime;const pulse=musicFrame()||(this.flow.autoMusic?this.localPulse?.read(deltaTime):null);
   this.musicBpm=this.config.externalClock||!Number.isFinite(pulse?.phase)||!Number.isFinite(pulse?.bpm)||pulse.bpm<30||pulse.bpm>300?0:pulse.bpm;
   const clock=musicClock(liveClock(this.config,this.beats,deltaTime),this.musicBpm?pulse:null,this.beats,deltaTime,this.config.externalClock);this.beats=clock.beats;this.liveBpm=clock.bpm;const start=performance.now();
@@ -643,7 +652,7 @@ export class PlaygroundEngine{
       (cost(id)>10||this.pressure>0)&&this.clock-d.lastDraw<.016)continue;
     const opts={preview:true,quality:'fast',alphaPreview:this.config.alphaOutput,liveDynamics:true,frameInterval:Math.min(deltaTime,.067),liveBotany:(single||!!d.generated)&&this.config.flow.enabled&&this.config.autoQuality,geometryBudget:this.workload};
     const soundState=musicScene({...modulated,...overlay},react?deckPulse:null,false,id);
-    const renderState=this.config.flow.enabled?this.flow.renderState(soundState):soundState;
+    let renderState=this.config.flow.enabled?this.flow.renderState(soundState):soundState;
     if(renderState.imageGraph?.enabled&&renderState.imageGraph.output!=='scene'){
      opts.deferDeckFinish=fn=>{d.finishDeck=fn;};
     }
@@ -651,7 +660,15 @@ export class PlaygroundEngine{
      renderState.flowCameraDepth=cameraDepth;
      renderState.flowCameraOrigin=this.flow.camera.routes.get(d)?.manualOrigin;
     }
-    if(!r.prepare(renderState,d.phase,opts))continue;
+    if(!r.prepare(renderState,d.phase,opts)){
+     // Switching the effect on mid-performance must never freeze the last
+     // frame. Keep the current lights, camera and trajectory on the hot path.
+     if(!renderState._matrixMotion)continue;
+     const waiting={...renderState,_matrixMotion:false};
+     for(const k in soundState)if(k.startsWith('pVolume'))waiting[k]=soundState[k];
+     if(!r.prepare(waiting,d.phase,opts))continue;
+     renderState=waiting;
+    }
     d.drawPasses=opts.deferDeckFinish?2:1;
     const began=performance.now();
     if(r.draw(renderState,d.phase,w,h,opts)){d.cueSent=cue;submitted=true;this.drawFirst=id==='A'?'B':'A';d.drawBegan=began;d.lastScene=renderState;d.lastPhase=d.phase;d.lastDraw=this.clock;d.submitted=true;d.dirty=false;d.drawRevision=d.revision;d.drawCameraDepth=cameraDepth;}
@@ -665,6 +682,13 @@ export class PlaygroundEngine{
    const mixState={...this.config,flowSignal:this.flow.autoMusic&&pulse?.active?pulse:null,musicZoom:quickPulse?.zoom||0,musicLight:quickPulse?.light||0,musicHue:quickPulse?.hue||0,mix,master,bDesaturation,bSignal,blackout:this.config.blackout||this.config.strobe&&this.clock%.5>=.25,impact:Math.max(0,(this.impactUntil-this.clock||0)*3)*.29,flash:Math.max(0,(this.flashUntil-this.clock||0)*3)*.65};
    this.bColor={dose:bDesaturation,signal:bSignal,amount:bDesaturationAmount(mixState)};
    this.mixer.draw(mixState,Math.round(h*this.ratio),h,outputFx,this.clock,dt);if(live)this.mixer.markOutput();this.stats.frames++;this.mixer.canvas.dataset.frame=String(this.stats.frames);
+   const f=this.config.flow;
+   if(!this.config.freeze&&!this.restoring)this.liveTake.sample(this.clock,this.decks[mix<.5?'A':'B']);
+   const watch=f.enabled&&f.vision&&!this.job&&!this.config.freeze&&!f.paused&&!mixState.blackout&&master>.2&&!(mixState.flash||mixState.impact)&&!this.restoring;
+   if(watch||this.probe){
+    this.probe??=new FlowProbe(this.mixer.gl);
+    if(this.probe.poll(this.clock,watch?this.flow.vision:null)&&f.intensity>0)this.flow.steer();
+   }
    this.notify('monitor');
    const frameCost=performance.now()-start;
    this.stats.ms=this.stats.ms*.95+frameCost*.05;this.stats.fps=this.stats.fps*.95+(dt>0?Math.min(240,1/dt):60)*.05;
@@ -698,6 +722,6 @@ export class PlaygroundEngine{
    this.generation[id]++;this.decks[id]?.renderer.dispose();
    const retained=this.manualDecks?.[id];if(retained&&retained!==this.decks[id])retained.renderer.dispose();
   }
-  this.manualDecks=null;this.mixer.dispose();
+  this.manualDecks=null;this.probe?.dispose();this.mixer.dispose();
  }
 }

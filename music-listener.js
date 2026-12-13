@@ -12,10 +12,10 @@ export function listenForStyle(on){
 export function forgetStyle(owner){
  if(owner===source)stop();
 }
-export function analyzeTimbre(owner,p){
+export function analyzeTimbre(owner,p,voice=false){
  const patch=p?.patch;
  if(patch)delete p.patch;
- if(!active||disabled||!p||typeof Worker==='undefined')return;
+ if((!active&&!voice)||disabled||!p||typeof Worker==='undefined')return;
  if(owner!==source){stop();source=owner;}
  if(p.levels[0]<=.002){
   quietAt??=p.t;
@@ -27,7 +27,7 @@ export function analyzeTimbre(owner,p){
  if(!worker){
   const failed=()=>{disabled=true;stop();};
   try{
-   worker=new Worker(new URL('./music-worker.js?v=de6ef6e95a17',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./music-worker.js?v=0083de475f92',import.meta.url),{type:'module'});
    const current=worker;
    worker.onerror=()=>{if(current===worker)failed();};
    worker.onmessage=({data})=>{

@@ -1,10 +1,10 @@
-import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=de6ef6e95a17';
-import {actAt} from './flow-recipe.js?v=de6ef6e95a17';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=de6ef6e95a17';
-import {composeFlowGeometry} from './flow-geometry.js?v=de6ef6e95a17';
-import {mixSwatches} from './material-color.js?v=de6ef6e95a17';
-import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=de6ef6e95a17';
-import {flowLampColors} from './flow-lighting.js?v=de6ef6e95a17';
+import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=0083de475f92';
+import {actAt} from './flow-recipe.js?v=0083de475f92';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=0083de475f92';
+import {composeFlowGeometry} from './flow-geometry.js?v=0083de475f92';
+import {mixSwatches} from './material-color.js?v=0083de475f92';
+import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=0083de475f92';
+import {flowLampColors} from './flow-lighting.js?v=0083de475f92';
 
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 // Rebuild the parts of a carrier that are data, not shader switches.
@@ -223,7 +223,9 @@ export class LiveBank{
     d=await prepare(structuredClone(source),()=>stale()||performance.now()>=until);
     if(stale()){d?.renderer.dispose();return;}
     if(d){
-     this.slots.push({source,renderer:d.renderer,uses:0,stamp:-1});
+     const slot={source,renderer:d.renderer,uses:0,stamp:-1};
+     this.slots.push(slot);
+     if(this.done>=1)engine.flow?.offerOpening?.(d,slot);
      this.slots.sort((a,b)=>definitions.indexOf(a.source)-definitions.indexOf(b.source));
     }
    }catch{if(stale())return;}
@@ -233,8 +235,12 @@ export class LiveBank{
   // queue ticket owns each pair, so Next or Manual cannot race the driver.
   if(engine.scheduleGpu&&!engine.flow.cycles&&!engine.job){
    const prepare=engine.prepareCandidate.bind(engine);
-   for(let i=0;i<definitions.length&&!stale();i+=2)
+   for(let i=0;i<definitions.length&&!stale();i+=2){
+    while(i&&!stale()&&['ready','transition'].includes(engine.flow.phase))
+     await new Promise(resolve=>setTimeout(resolve,48));
+    if(stale())return;
     await engine.scheduleGpu(stale,true,()=>Promise.all(definitions.slice(i,i+2).map(s=>one(s,prepare))));
+   }
   }else for(const source of definitions){
    if(stale())return;
    await one(source,engine.prepareScene.bind(engine));

@@ -1,25 +1,25 @@
-import {tdSources,cleanMemory} from './performance-state.js?v=de6ef6e95a17';
+import {tdSources,cleanMemory} from './performance-state.js?v=0083de475f92';
 // Project-only data: never retain devices, canvases or a nested performance.
-import {META,GROUPS} from './model.js?v=de6ef6e95a17';
-import {cloudBody,grainMix} from './body-layers.js?v=de6ef6e95a17';
-import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=de6ef6e95a17';
-import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=de6ef6e95a17';
-import {migrateFiberMaterial} from './fiber-material.js?v=de6ef6e95a17';
-import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=de6ef6e95a17';
-import {pathMeta} from './path-meta.js?v=de6ef6e95a17';
-import {IMAGE_OPERATORS} from './image-graph.js?v=de6ef6e95a17';
-import {FORCE_META} from './particle-forces.js?v=de6ef6e95a17';
-import {PATH_META} from './particle-paths.js?v=de6ef6e95a17';
-import {normalizeFlow} from './flow-model.js?v=de6ef6e95a17';
-import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=de6ef6e95a17';
-import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=de6ef6e95a17';
-export {normalizeBinding,bindingName} from './playground-mapping.js?v=de6ef6e95a17';
+import {META,GROUPS} from './model.js?v=0083de475f92';
+import {cloudBody,grainMix} from './body-layers.js?v=0083de475f92';
+import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=0083de475f92';
+import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=0083de475f92';
+import {migrateFiberMaterial} from './fiber-material.js?v=0083de475f92';
+import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=0083de475f92';
+import {pathMeta} from './path-meta.js?v=0083de475f92';
+import {IMAGE_OPERATORS} from './image-graph.js?v=0083de475f92';
+import {FORCE_META} from './particle-forces.js?v=0083de475f92';
+import {PATH_META} from './particle-paths.js?v=0083de475f92';
+import {normalizeFlow} from './flow-model.js?v=0083de475f92';
+import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=0083de475f92';
+import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=0083de475f92';
+export {normalizeBinding,bindingName} from './playground-mapping.js?v=0083de475f92';
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const number=(x,f,a,b)=>Number.isFinite(x)?clamp(x,a,b):f;
 const label=(x,f='',n=80)=>typeof x==='string'?x.replace(/[\x00-\x1f<>]/g,'').slice(0,n):f;
 const forbidden=new Set(['__proto__','prototype','constructor','playground']);
 const legacyLight=/^light(?:2)?(?:Angle|Height|Power|Size|Color)?$/;
-export const MOD_SOURCES=[['sine','LFO 1'],['triangle','LFO 2'],['beat','Battito'],['low','Bassi'],['mid','Medi'],['high','Alti'],['onset','Colpi'],['kick','Audio PC · Cassa'],['snare','Audio PC · Rullante'],['hat','Audio PC · Hi-hat'],['accent','Audio PC · Accenti'],['density','Audio PC · Densità'],['brightness','Audio PC · Brillantezza'],['rise','Audio PC · Crescendo'],['drop','Audio PC · Ripresa'],['space','Audio PC · Ampiezza stereo'],['phase','Audio PC · Fase del beat'],['swing','Audio PC · Onda sul beat'],['offbeat','Audio PC · Levare'],['all','Volume audio'],['x','Pad X'],['y','Pad Y'],...tdSources];
+export const MOD_SOURCES=[['sine','LFO 1'],['triangle','LFO 2'],['beat','Battito'],['low','Bassi'],['mid','Medi'],['high','Alti'],['onset','Colpi'],['kick','Audio PC · Cassa'],['snare','Audio PC · Rullante'],['hat','Audio PC · Hi-hat'],['accent','Audio PC · Accenti'],['density','Audio PC · Densità'],['brightness','Audio PC · Brillantezza'],['rise','Audio PC · Crescendo'],['drop','Audio PC · Ripresa'],['space','Audio PC · Ampiezza stereo'],['phase','Audio PC · Fase del beat'],['swing','Audio PC · Onda sul beat'],['offbeat','Audio PC · Levare'],['percussion','Audio PC · Percussioni'],['melody','Audio PC · Registro melodico'],['harmony','Audio PC · Cambio armonico'],['voiced','Audio PC · Presenza vocale stimata'],['ambience','Audio PC · Coda ambientale'],['all','Volume audio'],['x','Pad X'],['y','Pad Y'],...tdSources];
 export const modTarget=key=>typeof key==='string'&&/^(?:macro:[0-7]|mix|master|bDesaturation|bSignal|variant\.[AB]|fx\.(?:A|B|output)\.(?:mosaic|rgb|glitch|glyph|edge|warp|glass|feedback|scan|palette))$/.test(key);
 export const MIX_CHOICES=[
  ['fade','Dissolvenza'],['wipe','Tendina'],['luma','Luminanza'],['add','Somma'],['iris','Radiale'],['swirl','Torsione'],['zoom','Zoom'],

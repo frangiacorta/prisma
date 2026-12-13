@@ -1,31 +1,32 @@
-import {PARTICLE_VOLUME_TRACKS} from './particle-model.js?v=de6ef6e95a17';
-import {parameterRow,escapeMarkup} from './parameter-fields.js?v=de6ef6e95a17';
-import {botanicalPanel,petalColorPanel,BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth,sceneSeedButton} from './botanical-model.js?v=de6ef6e95a17';
-import {sharedVeilControls} from './veil-panel.js?v=de6ef6e95a17';
-import {FIBER_TARGETS} from './control-vocabulary.js?v=de6ef6e95a17';
-import {paletteTonePanel} from './finish-palette-panel.js?v=de6ef6e95a17';
-import {dynamicsPanel} from './dynamics-panel.js?v=de6ef6e95a17';
-import {deformationPanel} from './deformation-panel.js?v=de6ef6e95a17';
-import {spatialFieldPanel} from './spatial-field-panel.js?v=de6ef6e95a17';
-import {SPATIAL_TRACKS} from './studio-model.js?v=de6ef6e95a17';
-import {FLOW_WARP_META,FLOW_WARP_TRACKS} from './flow-warp-model.js?v=de6ef6e95a17';
-import {trackSeconds} from './animation-clock.js?v=de6ef6e95a17';
-import {pathValue,pathMeta} from './path-meta.js?v=de6ef6e95a17';
+import {SHELL_META,shellKeys} from './phrase-shell.js?v=0083de475f92';
+import {PARTICLE_VOLUME_TRACKS} from './particle-model.js?v=0083de475f92';
+import {parameterRow,escapeMarkup} from './parameter-fields.js?v=0083de475f92';
+import {botanicalPanel,petalColorPanel,BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth,sceneSeedButton} from './botanical-model.js?v=0083de475f92';
+import {sharedVeilControls} from './veil-panel.js?v=0083de475f92';
+import {FIBER_TARGETS} from './control-vocabulary.js?v=0083de475f92';
+import {paletteTonePanel} from './finish-palette-panel.js?v=0083de475f92';
+import {dynamicsPanel} from './dynamics-panel.js?v=0083de475f92';
+import {deformationPanel} from './deformation-panel.js?v=0083de475f92';
+import {spatialFieldPanel} from './spatial-field-panel.js?v=0083de475f92';
+import {SPATIAL_TRACKS} from './studio-model.js?v=0083de475f92';
+import {FLOW_WARP_META,FLOW_WARP_TRACKS} from './flow-warp-model.js?v=0083de475f92';
+import {trackSeconds} from './animation-clock.js?v=0083de475f92';
+import {pathValue,pathMeta} from './path-meta.js?v=0083de475f92';
 export {pathValue,pathMeta};
-import {GROWTH_STUDIES} from './growth-material.js?v=de6ef6e95a17';
-import {GLYPH_FONTS} from './finishing.js?v=de6ef6e95a17';
-import {WARP_CHANNELS} from './warp-map.js?v=de6ef6e95a17';
-import {BASE_FORMS} from './base-forms.js?v=de6ef6e95a17';
-import {structurePanel,weavePanel,STRUCTURE_TRACKS,WEAVE_TRACKS} from './structure-model.js?v=de6ef6e95a17';
-import {FRACTAL_FORMULAS,FRACTAL_TRACKS} from './fractal-form.js?v=de6ef6e95a17';
-import {CELLULAR_TRACKS,CELLULAR_PHASES} from './cellular-form.js?v=de6ef6e95a17';
-import {finishingOrderPanel} from './finishing-order.js?v=de6ef6e95a17';
-import {rootMotionSuspended} from './solid-renderer.js?v=de6ef6e95a17';
-import {MAX_LIGHTS,lightLabel,LIGHT_TYPES,TRACK_META,MATERIAL_STYLES,LEGACY_MATERIAL_STYLES,ENVIRONMENTS,BACKDROPS,LIGHT_SOURCES,LIGHT_RIGS,TEXTURE_STYLES} from './studio-model.js?v=de6ef6e95a17';
-import {META} from './model.js?v=de6ef6e95a17';
-import {paletteWorkbench} from './palette-workbench.js?v=de6ef6e95a17';
-import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=de6ef6e95a17';
-import {MOTION_PRESETS,SCULPT_EXAMPLES} from './creative-model.js?v=de6ef6e95a17';
+import {GROWTH_STUDIES} from './growth-material.js?v=0083de475f92';
+import {GLYPH_FONTS} from './finishing.js?v=0083de475f92';
+import {WARP_CHANNELS} from './warp-map.js?v=0083de475f92';
+import {BASE_FORMS} from './base-forms.js?v=0083de475f92';
+import {structurePanel,weavePanel,STRUCTURE_TRACKS,WEAVE_TRACKS} from './structure-model.js?v=0083de475f92';
+import {FRACTAL_FORMULAS,FRACTAL_TRACKS} from './fractal-form.js?v=0083de475f92';
+import {CELLULAR_TRACKS,CELLULAR_PHASES} from './cellular-form.js?v=0083de475f92';
+import {finishingOrderPanel} from './finishing-order.js?v=0083de475f92';
+import {rootMotionSuspended} from './solid-renderer.js?v=0083de475f92';
+import {MAX_LIGHTS,lightLabel,LIGHT_TYPES,TRACK_META,MATERIAL_STYLES,LEGACY_MATERIAL_STYLES,ENVIRONMENTS,BACKDROPS,LIGHT_SOURCES,LIGHT_RIGS,TEXTURE_STYLES} from './studio-model.js?v=0083de475f92';
+import {META} from './model.js?v=0083de475f92';
+import {paletteWorkbench} from './palette-workbench.js?v=0083de475f92';
+import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=0083de475f92';
+import {MOTION_PRESETS,SCULPT_EXAMPLES} from './creative-model.js?v=0083de475f92';
 export function writePath(s,path,value){
  const parts=path.split('.');let object=s;
  for(let i=0;i<parts.length-1;i++){
@@ -37,8 +38,8 @@ export function writePath(s,path,value){
  if(key==='enabled'&&(parts[0]==='motions'||parts[0]==='lights'&&parts.length===4)&&object.enabled!==value)object.inTimeline=true;
  object[key]=value;
 }
-import {livingChooser} from './living-panel.js?v=de6ef6e95a17';
-import {particlePanel} from './particle-panel.js?v=de6ef6e95a17';
+import {livingChooser} from './living-panel.js?v=0083de475f92';
+import {particlePanel} from './particle-panel.js?v=0083de475f92';
 function uniqueControls(primary,extra){
  const main=document.createElement('div'),addition=document.createElement('div');
  main.innerHTML=primary;addition.innerHTML=extra;
@@ -58,7 +59,7 @@ function uniqueControls(primary,extra){
  for(const p of addition.querySelectorAll(':scope > p.help,:scope > p.control-intro'))p.remove();
  return main.innerHTML+addition.innerHTML;
 }
-import {cloudBody,grainMix} from './body-layers.js?v=de6ef6e95a17';
+import {cloudBody,grainMix} from './body-layers.js?v=0083de475f92';
 export function buildPanel(tab,s,h,selectedLight){
  const cloud=cloudBody(s),base=(id=tab)=>sharedPanel(id,s,h,selectedLight),particles=(id=tab)=>particlePanel(id,s,{...h,cloud,grainMix:grainMix(s)},sharedPanel,selectedLight);
  if(tab==='shape'){
@@ -124,6 +125,7 @@ export function sharedPanel(tab,s,h,selectedLight){
   const shapeControls=slider('volume',['Piatta','Volumetrica'])+slider('deform',['Regolare','Organica']);
   const edgeControl=slider('edge',['Netto','Sfumato']);
   return section('Forma di base',`<p class="help" ${plant?'role="note"':''}>${help}</p><div class="base-form-grid" role="group" aria-label="${plant?'Forma di supporto':'Forma di base'}">${forms}</div>`+(plant?'':shapeControls)+slider('scale')+(plant?'':edgeControl))
+  +details('Profilo della sfera','<p class="hint">Sfera piena senza ritagli né altre strutture. Modella anche il volume che ne deriva.</p>'+shellKeys.map(k=>slider(k)).join(''))
   +details('Frattali 3D',`<div class="base-form-grid">${FRACTAL_FORMULAS.map((name,i)=>`<button class="outline" data-fractal-formula="${i}" aria-pressed="${i===s.fractalKind}">${name}</button>`).join('')}</div>`+slider('fractalAmount',['Forma di base','Frattale'])+slider('fractalLevels')+slider('fractalPower')+slider('fractalFold')+slider('fractalDetail')+(s.fractalKind===3?'<p class="help">In Mandelbulb classico, gli Strati di colore seguono le forme che si ripetono nel frattale.</p>':''))
   +details('Cellule e spine',slider('cellMorph',['Forma di base','Sviluppo completo'])+slider('cellCore')
    +details('Cellule',['cellBubbles','cellCount','cellSize','cellSizeVariation','cellExposure','cellStretch'].map(k=>slider(k)).join(''))
@@ -148,8 +150,12 @@ export function sharedPanel(tab,s,h,selectedLight){
  +details('Trasparenza e diffusione',slider('refraction')+slider('dispersion')+slider('absorption')+slider('tintStrength')+slider('translucency')+slider('scattering')+slider('scatterDirection')+slider('subsurface')+slider('sssRadius')+colorField('sssColor','Colore sottopelle')+`<button id="add-inside-light" class="outline">${icon('sun')}Una luce dentro la forma</button><p class="help">In Colori → Strati di colore puoi sovrapporre i colori della palette anche in profondità.</p>`)
  +details('Fumo e volume',slider('pVolumeContinuity',['Spento','Volume continuo'])
   +`<label class="field">Sorgente del volume<select data-particle-select="pVolumeSource" aria-describedby="volume-source-help">${['Scena attuale','Corpo','Granelli'].map((name,i)=>`<option value="${i}" ${(s.pVolumeSource||0)===i?'selected':''}>${name}</option>`).join('')}</select></label>`
-  +'<p id="volume-source-help" class="help">Corpo segue la sagoma della forma. Granelli ricava la nube dalle loro posizioni.</p>'
-  +['pVolumeDensity','pVolumePorosity','pVolumeScale','pVolumeTurbulence','pVolumeFilaments','pVolumePleat','pVolumeRoll','pVolumeGrain','pVolumeSmoke'].map(k=>slider(k)).join('')
+  +'<p id="volume-source-help" class="help">Aumenta Continuità del volume. La struttura segue la forma o la distribuzione dei granelli.</p>'
+  +slider('pVolumeDensity')+slider('pVolumeBounce')
+  +'<h3 class="spatial-destinations">Struttura della materia</h3>'
+  +['pVolumeSkin','pVolumeLattice','pVolumeDroplets','pVolumePitch','pVolumeCohesion'].map(k=>slider(k)).join('')
+  +'<h3 class="spatial-destinations">Fumo e trasporto</h3>'
+  +['pVolumePorosity','pVolumeScale','pVolumeTurbulence','pVolumeFilaments','pVolumePleat','pVolumeRoll','pVolumeGrain','pVolumeSmoke','pVolumeViscosity'].map(k=>slider(k)).join('')
   )
  +details('Interferenza di pellicola',slider('iridescence',['Spenta','Intensa'])+slider('thinFilm',['Riflesso di palette','Interferenza ottica'])+slider('filmIslands',['Venature','Isole'])+['filmThickness','filmPattern','filmPatternScale','filmPatternWarp','filmPatternDetail','filmChroma','filmDuo'].map(k=>slider(k)).join('')+'<p class="help">I comandi funzionano su qualsiasi materia: aumenta Iridescenza per vedere i riflessi e Interferenza ottica per le bande della pellicola. Cobalto e oro è una combinazione facoltativa di questi valori.</p>'+details('Esempi di interferenza','<button class="outline" data-film-look="cobalt">Cobalto e oro · solo interferenza</button><p class="help">Conserva geometria, palette, trasparenza, rugosità, luci e movimenti.</p>'))
  +details('Rivestimento',slider('hollow')+slider('wallThickness')+'<p class="help">Svuotamento in Forma scava l’involucro generale. Qui rendi cava la materia dei singoli elementi ottenuti, per esempio i fili.</p>'+slider('thickness')+slider('coat')+slider('coatRoughness')+slider('fresnel'))
@@ -184,6 +190,7 @@ export function sharedPanel(tab,s,h,selectedLight){
   +details('Fumo e volume',Object.entries(PARTICLE_VOLUME_TRACKS).map(([key,[label]])=>trackPanel('motions.'+key,label)).join(''))
   +details('Vento',slider('filWind'))+details('Crescita botanica',Object.entries(BOTANICAL_MOTION_GROUPS).map(([name,keys])=>details(name,keys.map(k=>trackPanel('motions.'+k,TRACK_META[k][0])).join(''))).join(''))+details('Filtri',trackPanel('motions.finishRgbMix','Mix della separazione RGB')+trackPanel('motions.finishPrintNegative','Alternanza positivo / negativo'))+details('Materiale e luce',['fiberPile','fiberLength','fiberGrowth','lightWrap','pSelfShadow','cellPearl','cellFilm','cellColorSpread'].map(key=>trackPanel('motions.'+key,TRACK_META[key][0])).join(''))+details('Rappresentazione',trackPanel('motions.sceneGrains','Superficie ↔ granelli')+trackPanel('motions.grainDispersal','Ampiezza del movimento'))+'<p class="control-intro">Scegli un movimento base o attiva una traccia. Premi Riproduci per vederlo; Velocità e Durata valgono per tutta la scena.</p><div class="motion-shortcuts"><button data-jump-tab="photo">Anima glitch e ASCII</button><button data-jump-tab="light">Configura luci</button></div>'+structurePanel(tab,s,h)+details('Curve toroidali e nodi',slider('loopPhase')+'<p class="help">Scorrimento sposta la variazione di spessore e la torsione lungo il percorso. Su un tubo uniforme non cambia la geometria.</p>'+Object.keys(STRUCTURE_TRACKS).filter(k=>k.startsWith('loop')).map(k=>trackPanel('motions.'+k,TRACK_META[k][0],false,k==='loopPhase')).join(''))+details('Filamenti su superficie','<p class="help">Aggiungi filamenti in Forma → Filamenti su superficie, poi regola qui scorrimento e vento. Per cambiare forma nel tempo attiva le singole tracce.</p>'+slider('filPhase')+'<button type="button" class="quiet" data-jump-tab="motion" data-jump-param="filWind">Oscillazione al vento</button>'+Object.keys(STRUCTURE_TRACKS).filter(k=>k.startsWith('fil')).map(k=>trackPanel('motions.'+k,TRACK_META[k][0],false,k==='filPhase')).join(''))+details('Reticolo di fibre',WEAVE_TRACKS.filter(k=>k!=='structWeaveReach').map(k=>trackPanel('motions.'+k,TRACK_META[k][0])).join(''))+details('Animazione',Object.keys(STRUCTURE_TRACKS).filter(k=>!k.startsWith('loop')&&!k.startsWith('fil')&&!WEAVE_TRACKS.includes(k)).map(k=>trackPanel('motions.'+k,TRACK_META[k][0],false,k==='structFlowPhase')).join(''))+section('Tempo',slider('speed')+slider('duration')+slider('motion')+check('perfectLoop','Loop continuo')+`<p class="help">Durata effettiva: <strong id="effective-duration">${(s.duration/s.speed).toFixed(1)} s</strong> (durata ÷ velocità).</p><p class="help">${s.perfectLoop!==false?'Ogni movimento completa un numero intero di cicli: l’ultimo istante torna al primo, senza salti.':'Le ripetizioni possono essere frazionarie. Alla ripartenza del ciclo forma, colori o luci possono cambiare bruscamente.'}</p>`)
   +details('Mappa tonale',['finishPaletteMap','finishPaletteScale','finishPaletteOffset','finishPaletteBlur'].map(key=>trackPanel('motions.'+key,TRACK_META[key][0])).join(''))
+  +details('Profilo della sfera',shellKeys.map(k=>trackPanel('motions.'+k,SHELL_META[k][0])).join(''))
   +details('Frattali 3D',Object.entries(FRACTAL_TRACKS).map(([k,[label]])=>trackPanel('motions.'+k,label)).join(''))
   +details('Cellule e spine','<button class="outline" data-cell-loop="true">Anima forma → cellule → forma</button>'
    +slider('cellBreath')+slider('cellFlex')+details('Posa',slider('cellBreathPhase')+slider('cellSpinePhase'))

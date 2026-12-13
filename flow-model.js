@@ -1,7 +1,7 @@
-import {readSteering} from './flow-journey.js?v=de6ef6e95a17';
-import {MUSIC_MODES} from './music-style.js?v=de6ef6e95a17';
-import {actAt,flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=de6ef6e95a17';
-import {mixSwatches as flowColorMix} from './material-color.js?v=de6ef6e95a17';
+import {readSteering} from './flow-journey.js?v=0083de475f92';
+import {MUSIC_MODES} from './music-style.js?v=0083de475f92';
+import {actAt,flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=0083de475f92';
+import {mixSwatches as flowColorMix} from './material-color.js?v=0083de475f92';
 export {flowColorMix};
 
 export const FLOW_DEPTHS=[['shapeDepth','Forma'],['turnDepth','Rotazione'],['finishDepth','Materia'],['colorDepth','Colore'],['lightDepth','Luci']];
@@ -30,7 +30,8 @@ const n=(v,f,min,max)=>Number.isFinite(v)?Math.max(min,Math.min(max,v)):f;
 export function normalizeFlow(raw={}){
  raw=raw&&typeof raw==='object'?raw:{};
  const history=(arr,n)=>Array.isArray(arr)?arr.filter(id=>typeof id==='string'&&id.length<20).slice(-n):[];
- return {enabled:raw.enabled===true,paused:raw.paused===true,musicAuto:raw.musicAuto!==false,
+ const axes=list=>Array.isArray(list)?[...new Set(list.filter(k=>typeof k==='string'&&k.length<48))].slice(0,2):[];
+ return {flowPad:axes(raw.flowPad),livePad:axes(raw.livePad),vision:raw.vision!==false,matrix:n(raw.matrix,0,0,1),enabled:raw.enabled===true,paused:raw.paused===true,musicAuto:raw.musicAuto!==false,
   mode:raw.mode==='single'?'single':'mix',singleDeck:raw.singleDeck==='B'?'B':'A',
   ...Object.fromEntries(FLOW_DEPTHS.map(([key])=>[key,n(raw[key],1,0,1)])),
   steering:readSteering(raw.steering),originPhase:n(raw.originPhase,null,0,1e9),elapsed:n(raw.elapsed,0,0,1e9),style:MUSIC_MODES.some(([id])=>id===raw.style)?raw.style:'auto',

@@ -1,4 +1,4 @@
-import {beatGrid,texture,classifyElectronic,beatAge} from './music-electronic.js?v=de6ef6e95a17';
+import {beatGrid,texture,classifyElectronic,beatAge} from './music-electronic.js?v=0083de475f92';
 const clamp=x=>Math.min(1,Math.max(0,x));
 const ramp=(x,lo,hi)=>clamp((x-lo)/(hi-lo));
 function spectrum(p){
@@ -104,7 +104,10 @@ function predict(rows,scope){
  const result=classifyElectronic(features,base,scope);
  if(!result&&scope!=='auto')return null;
  const age=result&&lock>.2?beatAge(flux[0],result.tempo):undefined;
- return {...(result||base),age,lock,even,air,bass,scores,energy:v(132)};
+ return {...(result||base),age,lock,even,air,bass,scores,energy:v(132),
+  // Estimate singing, speech and rap separately from harmonic energy.
+  // Recent evidence sets the gate so a previous singer cannot hold it open.
+  vocal:ramp(Math.log10(1e-5+Math.max(...rows.slice(-2).flatMap(({s})=>[s[0],s[24],s[31]]))),-2.28,-.87)};
 }
 export class TimbreWindow{
  constructor(scope='auto'){this.scope=scope;this.rows=[];this.recent=[];}

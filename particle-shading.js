@@ -1,10 +1,10 @@
-import {FILM_PATTERN_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,FRACTAL_PARTICLE_PALETTE_GLSL} from './solid-renderer.js?v=de6ef6e95a17';
-import {LOOP_PALETTE_GLSL} from './structure-model.js?v=de6ef6e95a17';
-import {opticalGLSL} from './particle-optics.js?v=de6ef6e95a17';
-import {FIBER_MATERIAL_GLSL} from './fiber-material.js?v=de6ef6e95a17';
-import {NACRE_GLSL} from './cellular-form.js?v=de6ef6e95a17';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=de6ef6e95a17';
-import {volumeCameraGLSL} from './volume-camera.js?v=de6ef6e95a17';
+import {FILM_PATTERN_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,FRACTAL_PARTICLE_PALETTE_GLSL} from './solid-renderer.js?v=0083de475f92';
+import {LOOP_PALETTE_GLSL} from './structure-model.js?v=0083de475f92';
+import {opticalGLSL} from './particle-optics.js?v=0083de475f92';
+import {FIBER_MATERIAL_GLSL} from './fiber-material.js?v=0083de475f92';
+import {NACRE_GLSL} from './cellular-form.js?v=0083de475f92';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=0083de475f92';
+import {volumeCameraGLSL} from './volume-camera.js?v=0083de475f92';
 export const materialCavity=s=>Math.max(0,Math.min(1,(s.hollow||0)*(1-(s.wallThickness??.08))));
 
 // Directional transmission through a folded sheet, evaluated once per grain.

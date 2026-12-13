@@ -1,10 +1,10 @@
-import {journeyDepth} from './flow-journey.js?v=de6ef6e95a17';
-import {evolutionPlan,evolve} from './music-evolution.js?v=de6ef6e95a17';
-import {flowRandom} from './flow-model.js?v=de6ef6e95a17';
-import {sources,stepLinks} from './music-matrix.js?v=de6ef6e95a17';
-import {routeTarget} from './parameter-routing.js?v=de6ef6e95a17';
-import {cloudBody,grainMix} from './body-layers.js?v=de6ef6e95a17';
-import {mediumSource} from './particle-medium.js?v=de6ef6e95a17';
+import {journeyDepth} from './flow-journey.js?v=0083de475f92';
+import {evolutionPlan,evolve} from './music-evolution.js?v=0083de475f92';
+import {flowRandom} from './flow-model.js?v=0083de475f92';
+import {sources,stepLinks} from './music-matrix.js?v=0083de475f92';
+import {routeTarget} from './parameter-routing.js?v=0083de475f92';
+import {cloudBody,grainMix} from './body-layers.js?v=0083de475f92';
+import {mediumSource} from './particle-medium.js?v=0083de475f92';
 
 const clamp=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
 const timing={
@@ -293,6 +293,18 @@ export function scoreFlowMusic(s,flow,id,settings,recipe={},profile){
  const bright=soft?['high','brightness','mid']:['hat','snare','high','brightness'];
  const returnInput=electric?['drop','offbeat','rise']:['rise','accent','drop'];
  const {shape,fold,detail,force,surface,color,lights,fx,fxDetail}=instruments(s,recipe,flow,direction);
+ if(s.pVolumeContinuity>0){
+  if(s.pVolumeLattice||s.pVolumeDroplets){
+   shape.unshift(['pVolumeCohesion',.64]);fold.unshift(['pVolumePitch',.64*direction]);
+   detail.unshift(['pVolumeDroplets',.73]);
+  }
+  lights.unshift(['pVolumeBounce',.76]);
+ }
+ // Only route measured parts. Old recordings and the synthetic audition
+ // signals do not have a spectrogram and retain their original routes.
+ if(profile?.melody>.055)mid.unshift('melody');
+ if(profile?.percussion>.07)bright.unshift('percussion');
+ const heard=(ids,...extra)=>ids.concat(extra.filter(k=>profile?.[k]>.05));
  const play=(pool,backup,inputs,mode,role)=>{
   const before=rows.length;
   make(pool,inputs,mode,role);
@@ -302,9 +314,9 @@ export function scoreFlowMusic(s,flow,id,settings,recipe={},profile){
  play(fold,[...shape,...motionFallback],mid,soft?'drift':'wave','motion');
  play(force,[...fold,...motionFallback],['low','onset','swing','space','phase'],soft?'swell':'wave','field');
  play(detail,[...shape,...fold,...motionFallback],bright,soft?'swell':'spark','detail');
- play(surface,tone,['mid','brightness','all','rise'],soft?'drift':'swell','surface');
- play(color,tone,['space','density','high','mid'],soft?'swell':'wave','color');
- play(lights,tone,['accent','mid','snare','onset'],soft?'drift':'wave','light');
+ play(surface,tone,heard(['mid','brightness','all','rise'],'voiced','ambience'),soft?'drift':'swell','surface');
+ play(color,tone,heard(['space','density','high','mid'],'harmony','melody'),soft?'swell':'wave','color');
+ play(lights,tone,heard(['accent','mid','snare','onset'],'ambience'),soft?'drift':'wave','light');
  play(fx,[...tone,...surface],['snare','high','kick','onset'],soft?'swell':'hit','fx');
  play(fxDetail,[...detail,...force,...surface],['offbeat','hat','swing','rise'],soft?'drift':'wave','texture');
  play([...force,...shape,...fold,...detail],tone,returnInput,'return','return');
@@ -403,7 +415,7 @@ function articulate(state,values,measure,p,dt,soft,electric,act){
 
 // The raw analyser and the user's manual links are shared; the attacks,
 // releases and rate of a particular generated scene belong only to its deck.
-import {arrangeStyle,emphasis as styleEmphasis} from './flow-style.js?v=de6ef6e95a17';
+import {arrangeStyle,emphasis as styleEmphasis} from './flow-style.js?v=0083de475f92';
 export class FlowMusic{
  constructor(){this.clear();}
  clear(){
