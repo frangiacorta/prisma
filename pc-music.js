@@ -1,9 +1,11 @@
-import {rhythms,rhythmFrame} from './music-audition.js?v=516646d241e2';
-import {FlowMusic} from './flow-music.js?v=516646d241e2';
-import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=516646d241e2';
+import {rhythms,rhythmFrame} from './music-audition.js?v=4ed434c8fbe4';
+import {FlowMusic} from './flow-music.js?v=4ed434c8fbe4';
+import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=4ed434c8fbe4';
 // A single live source for Studio, both decks and Flow. Capture is always opt-in.
-import {PulseMeter} from './music-meter.js?v=516646d241e2';
-import {audioPreviewState} from './audio-model.js?v=516646d241e2';
+import {fileGenre} from './music-genre.js?v=4ed434c8fbe4';
+import {analyzeTimbre,styleAt,forgetStyle} from './music-listener.js?v=4ed434c8fbe4';
+import {PulseMeter} from './music-meter.js?v=4ed434c8fbe4';
+import {audioPreviewState} from './audio-model.js?v=4ed434c8fbe4';
 const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x));
 let capture=null,opening=null,epoch=0,offline='idle',message='',source='',packet,stamp=0,queue=[],frame,previous=null;
 export const musicSettings={strength:75,evolution:100,zoom:65,light:55,motion:60,release:160,delay:0,tempo:true,sceneScore:true,custom:false,links:[],quick:true,followSections:false};
@@ -110,7 +112,7 @@ function dispatch(type){
 }
 function dispose(c){
  if(!c)return;
- clearInterval(c.timer);
+ forgetStyle(c);clearInterval(c.timer);
  for(const off of c.listeners.splice(0))off();
  if(c.node?.port){c.node.port.onmessage=null;c.node.port.close?.();c.node.onprocessorerror=null;}
  // A cancelled picker may still return a stream. Stop any late tracks too.
@@ -124,7 +126,7 @@ function clearSignal(c){
  player.clear();instrument=null;scoreTime=0;
  epoch++;packet=frame=null;queue=[];previous=null;stamp=0;
  if(c){
-  c.audible=c.lastPacket=-Infinity;c.received=performance.now();
+  forgetStyle(c);c.audible=c.lastPacket=-Infinity;c.received=performance.now();
   c.meter=null;c.generation++;
   c.node?.port?.postMessage({reset:c.generation});
  }
@@ -166,7 +168,7 @@ function accept(p,c){
   if(c.block!=='stale')return;
   c.block='';announce();
  }
- c.lastPacket=p.t;c.received=time;
+ analyzeTimbre(c,p);c.lastPacket=p.t;c.received=time;
  if(p.levels[0]>.002)c.audible=time;
  if(settings.delay>0){queue.push([time,p]);if(queue.length>90)queue.shift();}
  else{packet=p;stamp=time;}
@@ -239,7 +241,7 @@ export async function changeMusicSource(){
    c.input=c.ctx.createMediaStreamSource(new MediaStream([track]));
    if(c.ctx.audioWorklet){
     try{
-     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=516646d241e2',import.meta.url));
+     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=4ed434c8fbe4',import.meta.url));
      if(opening!==c){dispose(c);return;}
      c.node=new AudioWorkletNode(c.ctx,'prisma-pulse',{outputChannelCount:[1]});
      c.node.port.onmessage=e=>{
@@ -315,7 +317,9 @@ export function musicFrame(now=performance.now()){
   const [time,p]=queue.shift();stamp=time+settings.delay;packet=p;
  }
  const fresh=!!packet&&now-stamp<HOLD_MS&&!capture.block;
- return mapPulse(pulseFromPacket(packet,stamp,now,dt,frame,epoch,fresh),dt,now);
+ const out=pulseFromPacket(packet,stamp,now,dt,frame,epoch,fresh);
+ if(fresh)out.timbre=styleAt(capture,packet);
+ return mapPulse(out,dt,now);
 }
 // Share identical beat, colour, stereo and transient measurements between
 // desktop loopback and the independent Playground file input.
@@ -375,25 +379,26 @@ function mapPulse(out,dt,now,prior=frame,local=false){
 // The player's existing Web Audio source is tapped in parallel. This
 // processor writes silence and never creates a second audible output.
 export class LocalPulse{
- constructor(input,revision){
+ constructor(input,revision,file){
+  if(file)fileGenre(file).then(id=>{if(!this.events.signal.aborted)this.genre=id;});
   this.input=input;this.ctx=input.context;this.revision=revision;this.generation=0;
   this.events=new AbortController();this.source=input.source;
   for(const name of ['pause','seeking','ended'])input.player?.addEventListener(name,()=>this.clear(),{signal:this.events.signal});
  }
  clear(){
-  this.packet=this.prior=this.meter=null;
+  forgetStyle(this);this.packet=this.prior=this.meter=null;
   this.generation++;this.node?.port.postMessage({reset:this.generation});
  }
  async attach(){
   try{
    if(!this.ctx?.audioWorklet)return;
-   await this.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=516646d241e2',import.meta.url));
+   await this.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=4ed434c8fbe4',import.meta.url));
    if(this.events.signal.aborted||this.ctx.state==='closed')return;
    const node=this.node=new AudioWorkletNode(this.ctx,'prisma-pulse',{outputChannelCount:[1]});
    if(this.generation)node.port.postMessage({reset:this.generation});
    node.port.onmessage=e=>{
     if(e.data.generation!==this.generation||this.ctx.currentTime-e.data.contextTime>.12)return;
-    this.packet=e.data;this.stamp=performance.now();
+    analyzeTimbre(this,e.data);this.packet=e.data;this.stamp=performance.now();
    };
    node.onprocessorerror=()=>{this.disconnect();this.clear();};
    this.source.connect(node);node.connect(this.ctx.destination);
@@ -415,11 +420,12 @@ export class LocalPulse{
    this.meter??=new PulseMeter(this.ctx.sampleRate);
    a.analyser.getFloatTimeDomainData(a.waveform);
    const p=this.meter.block([a.waveform]);
-   if(p){this.packet=p;this.stamp=now;}
+   if(p){analyzeTimbre(this,p);this.packet=p;this.stamp=now;}
   }
   if(!this.packet||now-this.stamp>HOLD_MS)return null;
   const epoch='local-'+this.revision+'-'+this.generation;
   const out=pulseFromPacket(this.packet,this.stamp,now,dt*1000,this.prior,epoch);
+  out.timbre=styleAt(this,this.packet);out.genreTag=this.genre;
   return this.prior=mapPulse(out,dt*1000,now,this.prior,true);
  }
 }

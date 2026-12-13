@@ -242,7 +242,7 @@ export class MusicStyle{
   this.epoch=undefined;this.time=0;this.quiet=0;this.next=2.65;
   this.rows=[];this.times=events.map(()=>[]);this.stamps=[];this.last=[];
   this.votes=new Map();this.total=0;this.votedAt=0;this.support=0;
-  this.mode='auto';this.result=noStyle();
+  this.mode='auto';this.result=noStyle();this.changeAt=0;this.nextId=null;
   return this.result;
  }
  update(frame,dt,selection='auto'){
@@ -267,6 +267,27 @@ export class MusicStyle{
   }
   this.quiet=0;
   const t=this.time;
+  const genre=musicStyleProfile(p.genreTag);
+  if(genre){
+   if(this.result.id!==genre.id||this.result.source!=='file')
+    this.result={id:genre.id,label:genre.label,source:'file',profile:genre,confidence:1,features:null};
+   return this.result;
+  }
+  const voice=p.timbre,identified=musicStyleProfile(voice?.id);
+  if(identified&&voice.energy> -1.6){
+   if(voice.id!==this.nextId){this.nextId=voice.id;this.changeAt=t;}
+   const prior=this.result;
+   // Do not change the visual vocabulary on an isolated drum fill.
+   const hold=prior.source==='timbre'&&prior.id!==voice.id&&
+    t-this.changeAt<(prior.features?.family===voice.family?3.5:voice.confidence>.78?1.6:2.8);
+   if(!hold)this.result={id:voice.id,label:identified.label,profile:identified,source:'timbre',
+     confidence:voice.confidence,features:{...voice}};
+   return this.result;
+  }
+  if(this.result.source==='timbre'||this.result.source==='file'){
+   this.reset();this.epoch=p.epoch;
+   return this.result;
+  }
   for(let i=0;i<events.length;i++){
    const name=events[i],stamp=raw?(i===3?p.last:p[name]):(i===3?p.hit:p[name+'Time']);
    const level=unit(p[name]),q=this.times[i];

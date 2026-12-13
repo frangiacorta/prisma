@@ -1,7 +1,7 @@
-import {Renderer} from './renderer.js?v=516646d241e2';
-import {musicScene,normalizeMusic} from './pc-music.js?v=516646d241e2';
-import {audition,rhythms} from './music-audition.js?v=516646d241e2';
-import {normalizeCreation} from './creative-model.js?v=516646d241e2';
+import {Renderer} from './renderer.js?v=4ed434c8fbe4';
+import {musicScene,normalizeMusic} from './pc-music.js?v=4ed434c8fbe4';
+import {audition,rhythms} from './music-audition.js?v=4ed434c8fbe4';
+import {normalizeCreation} from './creative-model.js?v=4ed434c8fbe4';
 
 export function makeMusicProof(stopped=()=>false){
  const canvas=document.createElement('canvas'),r=new Renderer(canvas);

@@ -1,6 +1,6 @@
-import {MUSIC_STYLES} from './music-style.js?v=516646d241e2';
-import {actAt,flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=516646d241e2';
-import {mixSwatches as flowColorMix} from './material-color.js?v=516646d241e2';
+import {MUSIC_STYLES} from './music-style.js?v=4ed434c8fbe4';
+import {actAt,flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=4ed434c8fbe4';
+import {mixSwatches as flowColorMix} from './material-color.js?v=4ed434c8fbe4';
 export {flowColorMix};
 
 export const FLOW_DEPTHS=[['shapeDepth','Forma'],['turnDepth','Rotazione'],['finishDepth','Materia'],['colorDepth','Colore'],['lightDepth','Luci']];

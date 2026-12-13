@@ -1,7 +1,8 @@
 // Runs in the audio thread. No samples leave the analyser.
+import {AudioPatch} from './music-mel.js?v=4ed434c8fbe4';
 export class PulseMeter {
  constructor(rate){
-  this.rate=rate; this.t=0; this.n=0; this.next=0;
+  this.patch=new AudioPatch(rate);this.rate=rate; this.t=0; this.n=0; this.next=0;
   this.k1=1-Math.exp(-2*Math.PI*165/rate);this.k2=1-Math.exp(-2*Math.PI*2450/rate);
   this.l=[0,0];this.m=[0,0];this.sum=[0,0,0,0];
   this.level=[0,0,0,0];this.env=[0,0,0,0];this.ref=[.004,.004,.004,.004];this.prev=[0,0,0,0];
@@ -10,6 +11,7 @@ export class PulseMeter {
  block(input){
   const count=Math.min(2,input.length);
   if(!count)return;
+  this.patch.push(input);
   const length=input[0].length;
   for(let c=0;c<count;c++){
    const data=input[c];let l=this.l[c],m=this.m[c];
@@ -63,7 +65,7 @@ export class PulseMeter {
    if(this.times.length>=4)this.tempo();
   }
   if(this.t-this.last>1.8){this.bpm=this.confidence=0;this.times.length=0;}
-  return {bass:lo/total,treble:hi/total,space:this.width,rise:Math.max(0,Math.min(1,(this.slow-this.background)*3)),drop:this.drop,levels:this.level,kick:this.events[0],snare:this.events[1],hat:this.events[2],tone:this.tone,density:this.slow,accent:Math.min(1,Math.max(0,this.fast-this.slow)*1.8),t:this.t,last:this.last,bpm:this.bpm,anchor:this.anchor,confidence:this.confidence,hit};
+  return {patch:this.patch.take(),bass:lo/total,treble:hi/total,space:this.width,rise:Math.max(0,Math.min(1,(this.slow-this.background)*3)),drop:this.drop,levels:this.level,kick:this.events[0],snare:this.events[1],hat:this.events[2],tone:this.tone,density:this.slow,accent:Math.min(1,Math.max(0,this.fast-this.slow)*1.8),t:this.t,last:this.last,bpm:this.bpm,anchor:this.anchor,confidence:this.confidence,hit};
  }
  tempo(){
   // Compare recent onset pairs on several grids. Prefer adjacent beats,

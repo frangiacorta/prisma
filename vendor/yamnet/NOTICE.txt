@@ -1,0 +1,14 @@
+Music recognition in Prisma
+YAMNet by Google, copyright 2019 The TensorFlow Authors. Apache License 2.0, see LICENSE.
+https://github.com/tensorflow/models/tree/master/research/audioset/yamnet
+https://www.kaggle.com/models/google/yamnet
+Original weights https://storage.googleapis.com/audioset/yamnet.h5
+
+Prisma modifications, December 2026. The music-v1.bin file is a conversion
+of the original weights with folded batch normalization, per-channel 8-bit
+weight quantization and 264 retained outputs. convert.py documents this
+transformation. kernel-v1.wasm is the compiled CPU inference loop in kernel.c.
+Neither media samples nor artist catalogues are included in these assets.
+The numeric output indices follow the Google AudioSet ontology, CC BY-SA 4.0
+https://research.google.com/audioset/ontology/  https://creativecommons.org/licenses/by-sa/4.0/
+The complete AudioSet label file is not distributed with Prisma.
