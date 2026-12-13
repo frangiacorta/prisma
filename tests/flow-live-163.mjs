@@ -106,4 +106,15 @@ try{
  await check(()=>!liveMixer.restoring&&liveMixer.decks.A&&!!liveMixer.decks.B);
  await p.waitForTimeout(600);console.log('manual',await inspect());
  assert.deepEqual(errors,[]);assert.equal((await inspect()).uses,0);assert.equal((await inspect()).losses,0);
+ // The shared link must also work on a fresh page, without the editor button or instrumentation.
+ const url=new URL(base);url.searchParams.set('playground','single');
+ await p.goto(url.href);
+ await check(()=>window.prismaReady&&window.prismaPlayground?.active&&window.prismaPlayground.getSnapshot().flow.elapsed>.5);
+ const direct=await p.evaluate(()=>{
+  const {flow,singleScene}=prismaPlayground.getSnapshot();
+  return {mode:flow.mode,elapsed:flow.elapsed,scene:!!singleScene,uses,losses};
+ });
+ console.log('direct',direct);
+ assert(direct.mode==='single'&&direct.scene&&!direct.uses&&!direct.losses);
+ assert.deepEqual(errors,[]);
 }finally{await b.close();if(server)await new Promise(r=>server.server.close(r))}
