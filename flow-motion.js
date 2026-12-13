@@ -1,5 +1,5 @@
-import {META} from './model.js?v=bc5108ad1e9b';
-import {flowRandom} from './flow-model.js?v=bc5108ad1e9b';
+import {META} from './model.js?v=de6ef6e95a17';
+import {flowRandom} from './flow-model.js?v=de6ef6e95a17';
 
 // Each phrase is a single closed envelope. Equal neighbouring heights sustain
 // a pose; different time intervals determine acceleration and release.
@@ -227,32 +227,34 @@ export function applyFlowMotion(state,{studyId,family,recipe,seed=state.seed,moo
  return recipe?rescoreLiveScene(state,recipe):state;
 }
 
-// A chapter shares the placement of its accents. The smaller gestures trail
+// Accents follow the current energy and timbre. The smaller gestures trail
 // the weight of the body and the rim light foreshadows it. Uneven windows
 // let an accent answer a longer gesture without repeating the same envelope.
 // Write regular loop points, so playback, manual editing and export agree.
 export function rescoreLiveScene(state,recipe,act=recipe?.act){
  if(!recipe||!act||!state?.motions)return state;
- const {role,energy=.55,motif=.5,direction=1,progress=0}=act;
+ const {accent=0,energy=.55,motif=.5,direction=1,progress=0}=act;
  const r=i=>flowRandom(recipe.seed,817+i);
  const score=motionForGeometry(state,recipe);
- const split=.51+motif*.22;
- const windows=role==='crest'?[0,.25+.08*motif,.68+.05*motif,1]:
-  role==='echo'?[0,.39+.1*motif,.74+.04*motif,1]:
-  role==='grow'?[0,split-.14,1]:role==='release'?[0,split,1]:[0,1];
- const heights={crest:[.72,1,.54],echo:[1,.59,.29],grow:[.57,1],release:[1,.38],open:[1]}[role]||[1];
  const lead=PHRASES[recipe.movement]?recipe.movement:'unfold';
- const answer=role==='echo'?'ripple':role==='grow'?'pull':role==='crest'?'surge':'sweep';
+ const answer=['ripple','pull','surge','sweep'][Math.floor(r(9)*4)];
  const downbeat=wrap(flowRandom(recipe.seed,19)+.13*progress+.08*motif);
  const delay=.046+.06*motif,drive=.71+.46*energy;
  function write(track,layer,lag,sign,positive,negative){
   if(!track?.enabled||track.mode!=='points'||!(track.points?.length))return;
   const points=[],shift=downbeat+lag*delay;
   const skew=(r(20+layer)-.5)*.62;
+  const strokes=Math.min(3,1+Math.floor(energy*2.15+.66*r(710+layer)));
+  const windows=[0],heights=[];
+  for(let n=0;n<strokes;n++){
+   const k=740+layer*7+n;
+   windows.push(n===strokes-1?1:(n+1+.38*(r(k)-.5))/strokes);
+   heights.push(Math.min(1,.54+.45*r(k+50)+accent*(n-.5*(strokes-1))*.18));
+  }
   for(let i=0;i<windows.length-1;i++){
    const start=windows[i],span=windows[i+1]-start;
    const pattern=layer===3||layer>4?'drift':layer===4?'breath':
-    layer===1?(i%2?'unfold':answer):layer===2?(role==='crest'?'pull':'ripple'):i%2?answer:lead;
+    layer===1?(i%2?'unfold':answer):layer===2?(energy>.72?'pull':'ripple'):i%2?answer:lead;
    for(const [t,h] of PHRASES[pattern]){
     const beat=t+skew*Math.sin(t*2*Math.PI)/(2*Math.PI);
     const at=wrap(shift+start+span*beat);

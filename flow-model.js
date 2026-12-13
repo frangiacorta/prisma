@@ -1,6 +1,7 @@
-import {MUSIC_MODES} from './music-style.js?v=bc5108ad1e9b';
-import {actAt,flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=bc5108ad1e9b';
-import {mixSwatches as flowColorMix} from './material-color.js?v=bc5108ad1e9b';
+import {readSteering} from './flow-journey.js?v=de6ef6e95a17';
+import {MUSIC_MODES} from './music-style.js?v=de6ef6e95a17';
+import {actAt,flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=de6ef6e95a17';
+import {mixSwatches as flowColorMix} from './material-color.js?v=de6ef6e95a17';
 export {flowColorMix};
 
 export const FLOW_DEPTHS=[['shapeDepth','Forma'],['turnDepth','Rotazione'],['finishDepth','Materia'],['colorDepth','Colore'],['lightDepth','Luci']];
@@ -28,18 +29,18 @@ export function flowProfile(seed,mood='organic',variety=.65){
 const n=(v,f,min,max)=>Number.isFinite(v)?Math.max(min,Math.min(max,v)):f;
 export function normalizeFlow(raw={}){
  raw=raw&&typeof raw==='object'?raw:{};
- const history=Array.isArray(raw.mixHistory)?raw.mixHistory.filter(id=>typeof id==='string'&&id.length<20).slice(-4):[];
+ const history=(arr,n)=>Array.isArray(arr)?arr.filter(id=>typeof id==='string'&&id.length<20).slice(-n):[];
  return {enabled:raw.enabled===true,paused:raw.paused===true,musicAuto:raw.musicAuto!==false,
   mode:raw.mode==='single'?'single':'mix',singleDeck:raw.singleDeck==='B'?'B':'A',
   ...Object.fromEntries(FLOW_DEPTHS.map(([key])=>[key,n(raw[key],1,0,1)])),
-  originPhase:n(raw.originPhase,null,0,1e9),elapsed:n(raw.elapsed,0,0,1e9),style:MUSIC_MODES.some(([id])=>id===raw.style)?raw.style:'auto',
+  steering:readSteering(raw.steering),originPhase:n(raw.originPhase,null,0,1e9),elapsed:n(raw.elapsed,0,0,1e9),style:MUSIC_MODES.some(([id])=>id===raw.style)?raw.style:'auto',
   cameraMode:raw.cameraMode==='forward'?'forward':'auto',
   mood:FLOW_MOODS.some(([k])=>k===raw.mood)?raw.mood:'organic',
   colors:FLOW_COLORS.some(([k])=>k===raw.colors)?raw.colors:'auto',engines:'both',
   grainMix:Number.isFinite(raw.grainMix)?n(raw.grainMix,0,0,1):raw.engines==='solid'?0:raw.engines==='particles'?1:null,
   mixLength:n(raw.mixLength,1,.25,2),mixForce:n(raw.mixForce,.65,0,1),
   speed:n(raw.speed,1,.25,3),intensity:n(raw.intensity,.55,0,1),variety:n(raw.variety,.65,0,1),
-  seed:Math.floor(n(raw.seed,417,0,4294967295)),step:Math.floor(n(raw.step,0,0,1e9)),mixHistory:history,
+  seed:Math.floor(n(raw.seed,417,0,4294967295)),step:Math.floor(n(raw.step,0,0,1e9)),mixHistory:history(raw.mixHistory,9),gestureHistory:history(raw.gestureHistory,7),
   sourcePalette:colors(raw.sourcePalette),palette:colors(raw.palette)};
 }
 export const flowChoice=flowRecipe;

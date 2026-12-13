@@ -5,22 +5,33 @@ import {startRegiaServer} from '../pc/server.mjs';
 const startCreativeServer=(port,options)=>startRegiaServer(port,options?.studioRoot);
 import {planFlowMix,FLOW_GESTURES,FLOW_MIX_STYLES} from '../flow-mix-style.js';
 
-const roles=['open','grow','crest','release','echo'];
+let changes=0,redirected=0;
 for(const seed of [0,417,284,4294967295])for(const mood of ['calm','organic','electric','atmosphere']){
  const history=[],gestures=[];
  for(let step=0;step<144;step++){
   const flow={seed,mood,step,intensity:.73,variety:.83};
-  const act={role:roles[step%roles.length],energy:(step%11)/10,direction:step%2?1:-1,motif:.41,progress:(step%13)/12};
-  const p=planFlowMix(flow,{history,act});
-  assert.deepEqual(p,planFlowMix(flow,{history,act}));
+  const act={energy:(step%11)/10,direction:step%2?1:-1,motif:.41,progress:(step%13)/12};
+  const p=planFlowMix(flow,{history,gestures,act});
+  assert.deepEqual(p,planFlowMix(flow,{history,gestures,act}));
   assert.notEqual(p.id,history.at(-1));assert.notEqual(p.gesture,gestures.at(-1));
   assert.equal(p.direction,act.direction);assert.equal(p.motif,act.motif);
+  const withAudio=music=>planFlowMix(flow,{history,gestures,act,music:{...music,active:true}});
+  const a=withAudio({low:.96,high:.01,kick:.9}),b=withAudio({low:.01,high:.96,mid:.6});
+  if(a.id!==b.id)changes++;
+  if(a.gesture!==b.gesture)redirected++;
   history.push(p.id);gestures.push(p.gesture);
-  const n=mood==='atmosphere'?6:8;
-  if((step+1)%n===0)assert.equal(new Set(history.slice(-n)).size,n);
-  if((step+1)%6===0)assert.equal(new Set(gestures.slice(-6)).size,6);
+  if(step>=12){
+   assert(new Set(history.slice(-12)).size>=4);
+   assert(new Set(gestures.slice(-12)).size>=4);
+  }
  }
+ assert.equal(new Set(gestures).size,6);
+ assert.equal(new Set(history).size,mood==='atmosphere'?6:8);
+ assert(history.some((_,k)=>k>7&&new Set(history.slice(k-7,k+1)).size<8));
+ assert(gestures.some((_,k)=>k>5&&new Set(gestures.slice(k-5,k+1)).size<6));
 }
+assert(changes>1000&&redirected>1000);
+console.log({changes,redirected});
 console.log('2304 passaggi deterministici, nessuna ripetizione immediata');
 if(process.argv.includes('--cpu'))process.exit(0);
 const server=await startCreativeServer(8892);

@@ -1,10 +1,10 @@
-import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=bc5108ad1e9b';
-import {actAt} from './flow-recipe.js?v=bc5108ad1e9b';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=bc5108ad1e9b';
-import {composeFlowGeometry} from './flow-geometry.js?v=bc5108ad1e9b';
-import {mixSwatches} from './material-color.js?v=bc5108ad1e9b';
-import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=bc5108ad1e9b';
-import {flowLampColors} from './flow-lighting.js?v=bc5108ad1e9b';
+import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=de6ef6e95a17';
+import {actAt} from './flow-recipe.js?v=de6ef6e95a17';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=de6ef6e95a17';
+import {composeFlowGeometry} from './flow-geometry.js?v=de6ef6e95a17';
+import {mixSwatches} from './material-color.js?v=de6ef6e95a17';
+import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=de6ef6e95a17';
+import {flowLampColors} from './flow-lighting.js?v=de6ef6e95a17';
 
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 // Rebuild the parts of a carrier that are data, not shader switches.
@@ -76,7 +76,7 @@ function stageVariation(s,recipe,act,r,reach){
   // Negative space, relief and the silhouette speak at different points
   // of a phrase. Stay within the same distance-field pass on returns.
   if(!close&&reach>.46&&!s.fractalAmount&&!s.loopAmount&&!s.cellMorph){
-   const profile=act.role==='echo'?0:act.role==='crest'?2:n(0,3,354);
+   const profile=act.accent<-.56?0:act.energy>.72?2:n(0,3,354);
    if(profile===1||profile===2){
     put('hole',clamp(.17+.37*r(355)+.08*e,.12,.58));
     put('holeX',direction*.22*r(356));put('holeAspect',.56+.88*r(357));
@@ -111,7 +111,7 @@ export function liveVariation(source,flow,energy){
  const seed=sceneSeed(flow),r=i=>flowRandom(seed,i),reach=.18+.82*flow.variety;
  const drive=clamp(energy?.density??.5,0,1);
  const act=flow.act||actAt(flow);
- if(flow.cameraMode!=='forward'&&recipe.passage&&act.role!=='crest'&&r(360)<.68){
+ if(flow.cameraMode!=='forward'&&recipe.passage&&act.energy<=.72&&r(360)<.68){
   recipe.passage=null;
   recipe.distance=act.energy<.38?'wide':'medium';
  }
@@ -125,7 +125,7 @@ export function liveVariation(source,flow,energy){
   if(!take.score.fixedGround){
    // Re-light the cyclorama with the new pigment. Carrying the old
    // horizon forward makes very different objects feel like recolours.
-   const body=recipe.medium==='body',key=body&&act.role!=='echo'&&r(3410)<.17+.28*act.energy;
+   const body=recipe.medium==='body',key=body&&act.accent>=-.56&&r(3410)<.17+.28*act.energy;
    const rear=palette[Math.min(1,palette.length-1)];
    s.background=mixSwatches(key?'#d9d4cd':'#05060c',palette[0],key?.19:.16);
    s.background2=mixSwatches(key?'#76757d':'#090b11',rear,key?.31:body?.19+.22*act.energy:.064+.09*act.energy);

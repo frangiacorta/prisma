@@ -1,5 +1,5 @@
-import {rng} from './particle-model.js?v=bc5108ad1e9b';
-import {mixSwatches} from './material-color.js?v=bc5108ad1e9b';
+import {rng} from './particle-model.js?v=de6ef6e95a17';
+import {mixSwatches} from './material-color.js?v=de6ef6e95a17';
 
 // Keep the procedural subject and its material. Stage its existing operators
 // in depth, so the lens can pass through features at several distances.
@@ -10,7 +10,7 @@ export function composeFlowPassage(s,recipe,palette=s.palette){
  const act=recipe.act,coin=random();
  // Carry the key-light side and the approach angle through a sequence.
  // The answer comes from the opposite side, even for the same medium.
- const side=act?(act.direction===-1?-1:1)*(act.role==='echo'?-1:1):(coin<.5?-1:1);
+ const side=act?(act.direction===-1?-1:1)*(act.accent<-.56?-1:1):(coin<.5?-1:1);
  const intensity=Math.max(0,Math.min(1,act?.energy??.5));
  const bearing=(act?.motif??.5)*Math.PI*2+side*(act?.progress??.5)*1.8;
  s.scale=Math.min(1.64,Math.max(1.18,s.scale));

@@ -1,6 +1,4 @@
-import {journeyAt} from './flow-journey.js?v=bc5108ad1e9b';
-import {clamp,ease} from './playground-model.js?v=bc5108ad1e9b';
-import {flowTiming,flowTransition} from './flow-model.js?v=bc5108ad1e9b';
+import {clamp,ease} from './playground-model.js?v=de6ef6e95a17';
 
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const makeButton=(cls,text,click)=>{const b=make('button',cls,text);b.type='button';b.onclick=click;return b;};
@@ -160,64 +158,59 @@ export function mountPerformanceDesk({shell,header,stage,status,consolePanel,pan
  return {sync,choose,channels,setMode,dock,live,mountScore,showGestures,previewCanvas,view:()=>view};
 }
 
-// Both monitors use the renderer's easing and transition length. Flow adds
-// the on-air hold at the start; the manual mixer displays the ramp by itself.
+// Flow traces what has happened. The A/B console shows the chosen easing curve.
 export function createMixScore(manual=false){
  const box=make('figure','pg-flow-score'),cap=make('figcaption'),heading=make('strong','','Passaggio A / B'),duration=make('span');
  cap.append(heading,duration);const frame=make('div','pg-flow-frame'),svg=document.createElementNS(NS,'svg');
  svg.setAttribute('viewBox','0 0 300 48');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');
  const lines=['A','B'].map(id=>{const p=document.createElementNS(NS,'path');p.setAttribute('class','pg-flow-line-'+id);svg.append(p);return p;});
  frame.append(svg);const text=make('div','pg-flow-intervals'),holdText=make('span'),rampText=make('span');text.append(holdText,rampText);box.append(cap,frame,text);
- let last='',startDeck='A',history=[],origin;
+ let last='',startDeck='A',history=[];
  function traces(engine){
-  const f=engine.config.flow,d=engine.decks[f.singleDeck],j=engine.flow.journey;
+  const f=engine.config.flow,j=engine.flow.journey;
   if(!j)return;
-  const key=['single',j.index,f.seed,f.step,f.variety].join('/');
-  const tick=Math.floor(j.progress*300);
-  if(origin!==d||last!==key||history.at(-1)?.tick>tick){
-   history=[];origin=d;last=key;
-   // Rebuild only once per passage. Show the planned rise ahead of the
-   // playhead and the observed curve (including music) behind it.
-   const curve=Array.from({length:101},(_,i)=>{
-    const y=journeyAt(f,j.start+j.duration*i/100).energy;
-    return (i?'L':'M')+i*3+' '+(45-41*y).toFixed(2);
-   });
-   lines[0].setAttribute('d',curve.join(''));
-   frame.classList.remove('pg-no-marker');
-   frame.title='Il percorso previsto e la trasformazione in corso. La musica può anticipare o attenuare il culmine.';
+  // Plot only measured history. One sample every tenth of a second
+  // keeps SVG cost bounded even after hours of live playback.
+  const key=f.mode+'/'+f.seed,t=engine.clock;
+  if(key!==last||f.elapsed<history.at(-1)?.elapsed){
+   last=key;history=[];
+   frame.classList.add('pg-no-marker');frame.style.setProperty('--pg-hold','100%');
+   frame.title='Ultimi 30 secondi. La linea verde acqua segue la dinamica del suono quando è collegato.';
   }
-  const point={tick,y:(45-41*j.energy).toFixed(2)};
-  if(history.at(-1)?.tick===tick)history[history.length-1]=point;
-  else history.push(point);
-  lines[1].setAttribute('d',history.map(({tick,y},i)=>(i?'L':'M')+tick+' '+y).join(''));
-  heading.textContent='Ciclo '+(j.index+1)+' · '+j.label;
-  holdText.textContent='Percorso previsto';
-  rampText.textContent='Dinamica '+Math.round(100*j.energy)+'%';
+  if(history.length&&(f.paused||engine.config.freeze||t-history.at(-1).time<.095))return;
+  const sound=engine.flow.phrasing.active&&engine.flow.autoMusic&&!!engine.flow.journeyMusic.fast;
+  const gesture=clamp(.5+.32*j.pose[0]+.14*j.pose[3]-.08*j.pose[1]);
+  history.push({time:t,elapsed:f.elapsed,gesture,dynamic:sound?engine.flow.phrasing.fast:j.energy});
+  while(history.length>1&&t-history[1].time>30)history.shift();
+  const path=k=>history.map((point,i)=>(i?'L':'M')+(300-10*(t-point.time)).toFixed(1)+' '+(44-40*point[k]).toFixed(1)).join('');
+  lines[0].setAttribute('d',path('gesture'));lines[1].setAttribute('d',path('dynamic'));
+  heading.textContent=engine.job&&engine.config.flowMixStyle?.label||'Ultimi 30 secondi';
+  holdText.textContent='Forma';
+  rampText.textContent=sound?'Dinamica musicale':'Dinamica';
   text.style.gridTemplateColumns='1fr 1fr';duration.textContent=mmss(f.elapsed);
-  const marker=100*j.progress+'%';
-  frame.style.setProperty('--pg-hold',marker);frame.style.setProperty('--pg-marker',marker);
  }
  function update(engine){
-  const c=engine.config,f=c.flow,job=engine.job,live=engine.flow.status(),ramping=manual?!!job:live.phase==='transition';
-  if(!manual&&engine.flow.single){traces(engine);return;}
-  const {hold,transition:planned}=manual?{hold:0,transition:job?.seconds||c.duration*(c.unit==='beats'?60/c.bpm:1)}:flowTiming(engine.flow.liveSettings||f),transition=!manual&&job?job.seconds:planned,total=hold+transition;
-  if(ramping&&job)startDeck=job.to>.5?'A':'B';
-  else if(live.phase!=='transition')startDeck=engine.config.mix<.5?'A':'B';
-  const curve=(ramping&&job?job.curve:manual?c.curve:flowTransition(f).curve)||'smooth';
-  const start=ramping&&job?job.from:startDeck==='A'?0:1,end=ramping&&job?job.to:1-start;
-  const title=!manual&&job?c.flowMixStyle?.label:null;
-  if(heading.textContent!==(title||'Passaggio A / B'))heading.textContent=title||'Passaggio A / B';
-  const mark=[hold,transition,start,end,curve].join('|');
+  if(!manual){traces(engine);return;}
+  const c=engine.config,job=engine.job;
+  const total=job?.seconds||c.duration*(c.unit==='beats'?60/c.bpm:1);
+  startDeck=(job?job.to>.5:c.mix<.5)?'A':'B';
+  const curve=job?.curve||c.curve||'smooth';
+  const start=job?job.from:startDeck==='A'?0:1,end=job?job.to:1-start;
+  const mark=[total,start,end,curve].join('|');
   if(mark!==last){
-   frame.removeAttribute('title');last=mark;const split=300*hold/total;
-   for(const [i,p]of lines.entries()){const y=t=>{const mix=start+(end-start)*t;return 5+38*(i===0?mix:1-mix);};let d='M0 '+y(0)+' L'+split+' '+y(0);
-    for(let n=1;n<=24;n++)d+=' L'+(split+(300-split)*n/24).toFixed(2)+' '+y(ease(n/24,curve)).toFixed(2);
-    p.setAttribute('d',d);}
-   duration.textContent=total.toLocaleString('it',{maximumFractionDigits:1})+' s';holdText.textContent=manual?'0 s':'Scena '+startDeck+' · '+hold.toLocaleString('it',{maximumFractionDigits:1})+' s';rampText.textContent=manual?duration.textContent:'Mix · '+transition.toLocaleString('it',{maximumFractionDigits:1})+' s';
-   text.style.gridTemplateColumns=manual?'1fr 1fr':hold+'fr '+transition+'fr';frame.style.setProperty('--pg-hold',100*hold/total+'%');
+   last=mark;
+   for(const [i,p]of lines.entries()){
+    const y=t=>{const mix=start+(end-start)*t;return 5+38*(i===0?mix:1-mix);};
+    let d='M0 '+y(0);
+    for(let n=1;n<=60;n++)d+=' L'+5*n+' '+y(ease(n/60,curve));
+    p.setAttribute('d',d);
+   }
+   duration.textContent=total.toLocaleString('it',{maximumFractionDigits:1})+' s';
+   holdText.textContent='0 s';rampText.textContent=duration.textContent;
+   text.style.gridTemplateColumns='1fr 1fr';frame.style.setProperty('--pg-hold','0%');
   }
-  const t=ramping?hold+transition*(job?clamp((engine.clock-job.start)/job.seconds):1):hold*live.progress;
-  frame.style.setProperty('--pg-marker',100*t/total+'%');frame.classList.toggle('pg-no-marker',manual&&!job);
+  frame.style.setProperty('--pg-marker',100*(job?clamp((engine.clock-job.start)/job.seconds):0)+'%');
+  frame.classList.toggle('pg-no-marker',!job);
  }
  return {node:box,update};
 }

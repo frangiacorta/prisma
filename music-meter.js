@@ -1,5 +1,5 @@
 // Runs in the audio thread. No samples leave the analyser.
-import {AudioPatch} from './music-mel.js?v=bc5108ad1e9b';
+import {AudioPatch} from './music-mel.js?v=de6ef6e95a17';
 export class PulseMeter {
  constructor(rate){
   this.patch=new AudioPatch(rate);this.rate=rate; this.t=0; this.n=0; this.next=0;

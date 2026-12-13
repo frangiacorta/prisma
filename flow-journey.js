@@ -1,109 +1,151 @@
-import {takeSeed} from './flow-recipe.js?v=bc5108ad1e9b';
+import {takeSeed} from './flow-recipe.js?v=de6ef6e95a17';
 
-const unit=x=>Math.min(1,Math.max(0,x));
+const clamp=(x,lo=0,hi=1)=>Math.min(hi,Math.max(lo,x));
 const rnd=(seed,k)=>takeSeed(seed,k)/4294967296;
 const mix=(a,b,t)=>a+(b-a)*t;
 const ease=x=>x*x*x*(10+x*(6*x-15));
+const follow=(a,b,dt,tau)=>a+(b-a)*-Math.expm1(-dt/tau);
 
-// A theme has an orientation and a characteristic bend. Reprise it at a
-// different scale, between excursions in which other axes take the lead.
-// Columns: aperture, extension, twist, fold, detail, drift, polish, turn.
-const poses=[
- [-.86, .30, .22, .47,-.28, .18, .24,-.12],
- [-.38, .68, .71,-.26, .47, .59, .54, .62],
- [ .72, .24,-.83, .67,-.59,-.76, .64, .83],
- [-.95,-.74, .41,-.92, .48, .55,-.84,-.61],
- [ .93,-.58, .38, .31, .56, .87, .87,-.36],
- [-.41, .96,-.63, .93,-.79, .29,-.30,-.91],
- [ .18,-.69,-.93,-.51, .88,-.99, .28, .71],
- [ .84, .63, .86,-.84, .58, .18, .74,-.79],
- [-.96, .41,-.48,1.08,-.29,-.81,-.44, .68]
+// Independent edits to aperture, reach, curl, fold, filigree, drift,
+// finish, turn, hue, profile, animation speed, lighting and colour depth.
+// Each has its own irregular clock. No global keyframes, poses or reset.
+const periods=[8.3,12.6,7.6,6.1,4.7,14.2,10.8,14.6,17.4,11.9,6.8,9.3,23.1];
+const count=periods.length;
+const bands=[
+ [0,1,3,7,10], [2,3,9,6,5], [4,11,8,6,12], [7,10,5,2,8]
 ];
-const names=['Apertura','Tema','Variazione','Contrazione','Sviluppo','Culmine','Ripresa','Ritorno'];
-const roles=['open','grow','grow','release','grow','crest','echo','release'];
-const boundary=(root,i)=>i===0?0:96*i+18*(rnd(root,i+217)-.5);
-
-// The grid is a function of integrated time only. A tempo correction,
-// a seek or a restored project cannot move the boundaries behind us.
-export function journeyAt(flow,time,style=null,audio=null){
- const root=takeSeed(flow.seed,flow.step||0),t=Number.isFinite(time)?Math.max(0,time):0;
- let index=Math.floor(t/96);
- if(t<boundary(root,index))index--;
- else if(t>=boundary(root,index+1))index++;
- const start=boundary(root,index),duration=boundary(root,index+1)-start;
- const progress=unit((t-start)/duration),seed=takeSeed(root,index+501);
- const r=k=>rnd(seed,k),variety=flow.variety??.65;
- const direction=rnd(root,74)<.5?-1:1,motif=rnd(root,779);
- // Four variations form a larger movement. The main subject stays
- // recognisable as a secondary one gradually takes over and recedes.
- const movement=Math.floor(index/4),voice=takeSeed(root,movement+743);
- const counter=movement?(.27+.51*variety)*[.34,.73,1,.46][index%4]:0;
- const secondary=1+Math.floor(8*rnd(voice,1));
- const family=Math.floor(motif*6)+1;
- const pick=k=>1+Math.floor(r(k)*7);
- const apex=1+Math.floor(2*r(47)),contrast=(index+Math.floor(r(21)*2))%3;
- const sequence=[0,family,pick(8),3,contrast===0?6:5,apex===1?7:4,8,family,0];
- // Sometimes withhold the open silhouette until late, sometimes open
- // it first and let a tightly folded mass be the high point.
- if(contrast===1){sequence[5]=8;sequence[6]=2;}
- if(sequence[2]===family)sequence[2]=family%7+1;
- const grid=[0,.105,.25,.375,.46,.61,.725,.865,1];
- const bias=counter*(rnd(voice,2)-.5)*.18;
- for(let k=1;k<8;k++){
-  const x=grid[k]+(r(32+k)-.5)*.064;
-  grid[k]=x+bias*4*x*(1-x);
- }
- let stage=0;
- while(stage<7&&progress>=grid[stage+1])stage++;
- const u=(progress-grid[stage])/(grid[stage+1]-grid[stage]);
- // Smooth offsets stagger colour, light and structure without a discontinuity
- // when the next phrase changes length. Short strokes remain free to overlap.
- const phase=lag=>ease(unit(u-lag*4*u*(1-u)));
- const volumes=[.065,.53,.77+.15*r(3),.19+.23*r(18),.71,1,.98,.46,.065];
- const energy=unit(mix(volumes[stage],volumes[stage+1],phase(0))+(audio?.pressure||0)*.27);
- const echo=k=>k===1||k===7;
- const point=(k,i)=>{
-  const id=sequence[k],v=poses[id][i];
-  if(!id)return v;
-  const scale=echo(k)?1+.17*(rnd(root,81+i)-.5):1+variety*.49*(r(k*11+60+i)-.5);
-  const sign=(i===2||i===5||i===7)?direction:1;
-  const reply=poses[secondary][i]*(k%2&&i===5?-1:1);
-  const theme=mix(v,reply,counter*(echo(k)?.32:k===3||k===4?.94:.41));
-  return theme*scale*sign+(echo(k)?0:variety*.36*(r(145+k*9+i)-.5));
- };
- const pose=Array.from({length:8},(_,i)=>mix(point(stage,i),point(stage+1,i),phase([0,.045,-.06,.08,.105,-.095,.13,.04][i])));
- const sweep=direction*(.64+.57*variety)*(r(5)<.44?-1:1);
- const hues=[0,24,46+76*r(9),-36,53+r(89)*42,132+61*r(16),62,24,0];
- const shade=mix(hues[stage],hues[stage+1],phase(.12))*sweep;
- const transpose=(rnd(voice,3)-.5)*266*counter*Math.sin(Math.PI*progress)**2;
- const power=({calm:.76,atmosphere:.85,electric:1.10})[flow.mood]??1;
- const gain=(.036+1.08*energy)*power;
- const pace=unit(flow.intensity??.55)*unit(flow.turnDepth??1);
- return {index,movement,progress,stage,label:names[stage],phase:u,start,duration,energy,pose,gain,
-  hue:shade+transpose+42*(audio?.air||0),air:audio?.air||0,bass:audio?.bass||0,
-  profile:mix(sequence[stage]%3,sequence[stage+1]%3,phase(.04))*.5,
-  animationRate:1+pace*1.35*(energy-.49),
-  act:{role:roles[stage],direction,energy,motif,progress}};
+function pencil(key,t){
+ const edge=n=>n+.64*(rnd(key,n+116)-.5);
+ let i=Math.floor(t);
+ if(t<edge(i))i--;
+ else if(t>=edge(i+1))i++;
+ const a=edge(i),duration=edge(i+1)-a;
+ const u=(t-a)/duration;
+ // Some adjustments last the whole span, others settle early and hold.
+ const width=Math.min(1,Math.max(.39+.62*rnd(key,i+389),.36/duration));
+ const fraction=clamp((u-(1-width)*rnd(key,i+59))/width);
+ const target=n=>Math.tanh(2.15*(2*rnd(key,n)-1));
+ return mix(target(i),target(i+1),ease(fraction));
 }
 
-// Separate slow musical phrasing from the per-beat mappings. The first
-// affects where the scene travels, the second what happens on each hit.
+// The clock offsets and unfinished edits are all that must survive a save.
+// No audio samples, history of frames or list growing with session length.
+export function readSteering(o){
+ if(!o||typeof o!=='object')return null;
+ const number=(x,lo,hi)=>Number.isFinite(x)?clamp(x,lo,hi):0;
+ const vector=(k,n)=>periods.map((_,i)=>number(o[k]?.[i],-n,n));
+ return {clock:vector('clock',1e9),offset:vector('offset',2),goal:vector('goal',2),
+  count:Math.floor(number(o.count,0,4294967295)),last:Math.floor(number(o.last,0,count-1))};
+}
+
+export function journeyAt(flow,time,style=null,audio=null){
+ const root=takeSeed(flow.seed,8901),t=Number.isFinite(time)?Math.max(0,time):0;
+ const variety=flow.variety??.65,memory=flow.steering;
+ const power=({calm:.76,atmosphere:.85,electric:1.07})[flow.mood]??1;
+ const voices=periods.map((seconds,i)=>{
+  const key=takeSeed(root,i),position=t+(memory?.clock[i]||0);
+  const x=position/(seconds*(.76+.47*rnd(root,i+63)))+rnd(root,124+i);
+  const local=pencil(key,x),broad=pencil(key^0x9fe127a,x*.241);
+  const stroke=.72*local+.43*broad;
+  const inflection=.24*variety*pencil(key^0x792ca4e,x*1.83);
+  return Math.tanh((1.12+.32*variety)*stroke+inflection+(memory?.offset[i]||0));
+ });
+ const [open,reach,curl,fold,split,drift,shine,turn,tint,profile,rate,lamp,wash]=voices;
+ const bass=audio?.bass||0,air=audio?.air||0,pressure=audio?.pressure||0;
+ const energy=clamp(.51+.24*rate+.13*reach+.12*shine+.22*pressure);
+ const pace=clamp(flow.intensity??.55)*clamp(flow.turnDepth??1);
+ const hue=(151*tint+87*wash)*(.47+.79*variety)+37*air;
+ const pose=[open+.26*bass,reach-.26*bass,curl+.28*air,fold+.29*air,split,drift,shine,turn];
+ const motif=rnd(root,233);
+ return {pose,voices,hue,air,bass,energy,lamp,wash,profile:.5+.5*profile,
+  gain:power*(.96+.12*variety),animationRate:Math.max(.28,1+pace*(.84*rate+.36*pressure)),
+  act:{direction:motif>.5?1:-1,motif,energy,progress:.5+.5*drift,accent:pressure}};
+}
+
+// Contrast in each register is measured relative to that track. A change
+// can redirect one control even if the beat grid and genre do not change.
 export class JourneyMusic{
  constructor(){this.reset();}
- reset(){this.bass=this.air=this.pressure=this.tempo=0;}
+ reset(){
+  this.bass=this.air=this.pressure=this.tempo=this.presence=0;
+  this.fast=null;this.slow=null;this.epoch=null;this.rest=0;this.cool=0;
+  this.lastDrop=false;this.event=0;this.novelty=0;
+ }
  listen(meter,p,dt,depth,externalClock){
   const active=p?.active&&p.signal!==false;
   meter.listen(active?p:null,dt);
   const gain=active?depth:0;
-  const glide=(k,v,tau)=>this[k]+=(gain*v-this[k])*-Math.expm1(-dt/tau);
+  const glide=(k,v,tau)=>this[k]=follow(this[k],gain*v,dt,tau);
   const pressure=active?2*meter.drive-1:0;
   glide('pressure',pressure,pressure>this.pressure?.54:1.15);
-  glide('bass',unit(p?.low||0)-unit(p?.mid||0),.7);
-  glide('air',unit(meter.shimmer*1.7)-.52,1.2);
-  glide('tempo',!externalClock&&p?.bpm?Math.max(-.3,Math.min(.4,(p.bpm-120)/150)):0,2.4);
+  glide('bass',clamp(p?.low||0)-clamp(p?.mid||0),.7);
+  glide('air',clamp(meter.shimmer*1.7)-.52,1.2);
+  glide('tempo',!externalClock&&p?.bpm?clamp((p.bpm-120)/150,-.3,.4):0,2.4);
+  this.presence=follow(this.presence,active&&depth?Math.min(1,depth):0,dt,.75);
+  this.event=0;this.cool=Math.max(0,this.cool-dt);
+  if(!active||!depth){
+   this.rest+=dt;this.novelty=0;this.lastDrop=false;
+   if(!p||!depth){this.fast=null;this.rest=0;}
+   return;
+  }
+  const sample=[p.low,p.mid,p.high,p.density??p.all].map(x=>clamp(x||0));
+  const drop=p.drop>.56,first=!this.fast||this.epoch!==p.epoch;
+  if(first){this.fast=sample.slice();this.slow=sample.slice();this.epoch=p.epoch;this.cool=0;}
+  let motion=0,band=0,contrast=0;
+  for(let i=0;i<4;i++){
+   const a=this.fast[i]=follow(this.fast[i],sample[i],dt,.24);
+   const b=this.slow[i]=follow(this.slow[i],sample[i],dt,5.6);
+   const d=a-b;
+   motion+=Math.abs(d);
+   if(Math.abs(d)>Math.abs(contrast)){band=i;contrast=d;}
+  }
+  const resume=this.rest>.32,reentry=resume||drop&&!this.lastDrop||meter.dropAge<.12;
+  this.lastDrop=drop;this.rest=0;
+  this.novelty=clamp(.62*motion+.9*Math.abs(contrast));
+  if(resume||(!this.cool&&(reentry||this.novelty>.39||first))){
+   if(first||reentry)band=sample.slice(0,3).indexOf(Math.max(...sample.slice(0,3)));
+   this.band=band;this.sign=reentry||first||contrast>=0?1:-1;
+   this.event=depth*(reentry?1:first?.61:this.novelty);
+   this.cool=reentry?.82:1.1+1.65*(1-this.novelty);
+   // Consume this difference. A held chord cannot continually retrigger.
+   this.slow=this.fast.slice();
+  }
+ }
+ steer(f,manual=false){
+  const m=f.steering??=readSteering({});
+  const root=takeSeed(f.seed,m.count+218);
+  const band=manual?Math.floor(rnd(root,85)*4):this.band;
+  const options=bands[band],force=manual?1:this.event;
+  const n=manual?2+Math.floor(3*rnd(root,320)):1+Math.floor(2.6*clamp(force));
+  const chosen=new Set(),before=journeyAt(f,f.elapsed).voices;
+  for(let k=0;k<n;k++){
+   let slot=k?Math.floor(rnd(root,72+k)*options.length):manual?Math.floor(rnd(root,52)*3):0;
+   while(chosen.has(options[slot]))slot=(slot+1)%options.length;
+   const i=options[slot];chosen.add(i);
+   const current=before[i];
+   const sign=manual||k?(current>0?-1:1):this.sign;
+   m.goal[i]=clamp(.25*m.offset[i]+sign*(.78+.83*rnd(root,k))*force,-1.85,1.85);
+   if(!k)m.last=i;
+  }
+  m.count=(m.count+1)>>>0;
+ }
+ advance(f,step){
+  if(this.event)this.steer(f);
+  const m=f.steering;
+  if(!m)return;
+  for(let i=0;i<count;i++){
+   // In sustained passages let only the corresponding tools wander.
+   // Preserve the work so far on a rest, disconnection or tempo change.
+   const band=i===10?3:i%3;
+   const level=this.fast?.[band]||0;
+   const speed=clamp(.12+level*1.47+.71*this.novelty+.27*this.pressure,.045,2.2);
+   m.clock[i]+=step*this.presence*(speed-1);
+   const change=step/(.63+.9*rnd(f.seed,i+395));
+   m.offset[i]=follow(m.offset[i],m.goal[i],change,1);
+   m.goal[i]*=Math.exp(-step/(17+31*rnd(f.seed,i+490)));
+  }
  }
 }
-
 // The same parameter can be addressed by the long trajectory, a generated
 // hit or a musical phrase. Its group depends only on the destination.
 export function journeyDepth(key,flow){

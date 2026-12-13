@@ -1,8 +1,8 @@
-import {normalizeMusic} from './pc-music.js?v=bc5108ad1e9b';
-import {migratePathfinder} from './particle-model.js?v=bc5108ad1e9b';
-import {newCreation} from './creative-model.js?v=bc5108ad1e9b';
-import {normalizeCreation} from './creative-model.js?v=bc5108ad1e9b';
-import {readAssistantHistory} from './assistant-history.js?v=bc5108ad1e9b';
+import {normalizeMusic} from './pc-music.js?v=de6ef6e95a17';
+import {migratePathfinder} from './particle-model.js?v=de6ef6e95a17';
+import {newCreation} from './creative-model.js?v=de6ef6e95a17';
+import {normalizeCreation} from './creative-model.js?v=de6ef6e95a17';
+import {readAssistantHistory} from './assistant-history.js?v=de6ef6e95a17';
 
 export const MAX_PRESET_BYTES=16*1024*1024;
 let downloadSerial=0;

@@ -7,7 +7,7 @@ const load=name=>import(new URL(name+'.js',root));
 const [{flowScene},{normalizeFlow},{rescoreLiveScene},{motionPointOffset,MAX_MOTION_POINTS},
  {composeFlowCloud},{composeFlowGeometry},{liveVariation}]=await Promise.all(
  ['playground-flow','flow-model','flow-motion','motion-keyframes','flow-cloud-geometry','flow-geometry','flow-ready'].map(load));
-const families=new Map(),roles=new Set(),gestures=new Set();
+const families=new Map(),energies=new Set(),gestures=new Set();
 const settings=step=>normalizeFlow({step,seed:63911,intensity:.83,variety:.88,mood:'organic'});
 const active=state=>Object.entries(state.motions).filter(([,t])=>t.enabled&&t.mode==='points');
 const geometry=state=>active(state).filter(([k])=>!/^(finish|position|rotate|scale|roughness|gradientOffset|iridescence|sceneGrains|focus|exposure|field|pVolumeDolly)/.test(k));
@@ -23,7 +23,7 @@ function inspect(track){
 }
 for(let step=0;step<240;step++){
  const take=flowScene(settings(step)),s=take.state,r=take.score.recipe;
- roles.add(r.act.role);families.set(r.topology,take);
+ energies.add(r.act.energy);families.set(r.topology,take);
  const parts=geometry(s);
  assert(parts.length>=3,r.id+' has fewer than three local movements');
  for(const [,track] of parts)inspect(track);
@@ -43,13 +43,13 @@ for(let step=0;step<240;step++){
 }
 assert.equal(families.size,14);
 assert.equal(gestures.size,240);
-assert.equal(roles.size,5);
+assert(energies.size>50);
 for(const take of families.values()){
  const {state:s,score:{recipe:r}}=take;
  const make=r.medium==='cloud'?composeFlowCloud:composeFlowGeometry;
  // Hold the random seed, geometry budget, optics and material constant.
- const quiet={...r.act,energy:.14,role:'open',progress:0,direction:1};
- const peak={...r.act,energy:.97,role:'crest',progress:.66,direction:-1};
+ const quiet={...r.act,energy:.14,accent:-.8,progress:0,direction:1};
+ const peak={...r.act,energy:.97,accent:.7,progress:.66,direction:-1};
  const a=make({},{...r,act:quiet}),b=make({},{...r,act:peak});
  assert.notDeepEqual(a,b);
  for(const key of ['pCount','filCount','botBranchDepth','pLinkNodes','pTrailCount','fractalLevels'])assert.equal(a[key],b[key]);
@@ -63,4 +63,4 @@ for(const take of families.values()){
  for(const [,m] of geometry(bank.state))inspect(m);
  assert.deepEqual(liveVariation(take,settings(178),{density:.8}),bank);
 }
-console.log({topologies:families.size,roles:roles.size,gestures:gestures.size,tracks});
+console.log({topologies:families.size,energies:energies.size,gestures:gestures.size,tracks});

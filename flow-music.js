@@ -1,10 +1,10 @@
-import {journeyDepth} from './flow-journey.js?v=bc5108ad1e9b';
-import {evolutionPlan,evolve} from './music-evolution.js?v=bc5108ad1e9b';
-import {flowRandom} from './flow-model.js?v=bc5108ad1e9b';
-import {sources,stepLinks} from './music-matrix.js?v=bc5108ad1e9b';
-import {routeTarget} from './parameter-routing.js?v=bc5108ad1e9b';
-import {cloudBody,grainMix} from './body-layers.js?v=bc5108ad1e9b';
-import {mediumSource} from './particle-medium.js?v=bc5108ad1e9b';
+import {journeyDepth} from './flow-journey.js?v=de6ef6e95a17';
+import {evolutionPlan,evolve} from './music-evolution.js?v=de6ef6e95a17';
+import {flowRandom} from './flow-model.js?v=de6ef6e95a17';
+import {sources,stepLinks} from './music-matrix.js?v=de6ef6e95a17';
+import {routeTarget} from './parameter-routing.js?v=de6ef6e95a17';
+import {cloudBody,grainMix} from './body-layers.js?v=de6ef6e95a17';
+import {mediumSource} from './particle-medium.js?v=de6ef6e95a17';
 
 const clamp=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
 const timing={
@@ -314,14 +314,6 @@ export function scoreFlowMusic(s,flow,id,settings,recipe={},profile){
 // Shape, trajectories, material, glints and the return have independent
 // envelopes. One or two voices come into focus, leaving the others room.
 const groups={matter:0,motion:1,field:1,surface:2,color:2,light:3,detail:3,texture:4,fx:4,return:5};
-const emphasis={
- open:   [.72,.54,1.34,.41,.13,.21],
- grow:   [1.12,1.17,.77,.71,.52,.65],
- crest:  [1.18,1.04,.92,1.24,1.25,1.20],
- release:[.48,.93,1.17,.54,.24,.68],
- echo:   [.54,.68,.78,1.09,.49,1.16],
- normal: [1,1,1,1,1,1]
-};
 const TAU=2*Math.PI;
 const ease=x=>x*x*(3-2*x);
 const follow=(from,to,dt,seconds)=>from+(to-from)*(1-Math.exp(-dt/seconds));
@@ -369,7 +361,8 @@ function articulate(state,values,measure,p,dt,soft,electric,act){
  const clock=measure.position;
  const motif=level(act?.motif??state.motif),progress=level(act?.progress??.5);
  const energy=level(act?.energy??.61),direction=act?.direction===-1?-1:1;
- const role=Object.hasOwn(emphasis,act?.role)?emphasis[act.role]:emphasis.normal;
+ const accent=act?.accent??0;
+ const role=[.76+.4*energy,.84+.29*energy,1-.21*accent,.68+.58*energy,.47+.68*energy,.92+.23*accent];
  const span=soft?16:electric?8:12;
  const at=clock/span+.56*motif+.25*progress,index=Math.floor(at),mix=ease(at-index);
  const seed=state.motif+motif;
@@ -410,7 +403,7 @@ function articulate(state,values,measure,p,dt,soft,electric,act){
 
 // The raw analyser and the user's manual links are shared; the attacks,
 // releases and rate of a particular generated scene belong only to its deck.
-import {arrangeStyle,emphasis as styleEmphasis} from './flow-style.js?v=bc5108ad1e9b';
+import {arrangeStyle,emphasis as styleEmphasis} from './flow-style.js?v=de6ef6e95a17';
 export class FlowMusic{
  constructor(){this.clear();}
  clear(){
@@ -517,7 +510,7 @@ export class FlowMusic{
   articulate(state,values,this,p,dt,soft,electric,act);
   if(v)for(let i=0;i<values.length;i++)values[i].depth*=styleEmphasis(state.rows[i],v);
   const evolution=evolve(state.evolution,p,dt,this.dynamics,flow,settings,act,id);
-  if(journey){
+  if(journey&&flow.mode==='single'){
    const amplitude=.42+.58*journey.energy;
    for(const v of values)v.depth*=amplitude*journeyDepth(v.row.target,flow);
    if(evolution){
@@ -526,7 +519,7 @@ export class FlowMusic{
    }
   }
   const active=p.active||!!evolution||values.some(v=>Math.abs(v.depth)>.00001);
-  const drive=active?this.dynamics.drive*(journey?(flow.turnDepth??1):1)*(.65+.55*level(act?.energy??.61)):0;
+  const drive=active?this.dynamics.drive*(journey&&flow.mode==='single'?(flow.turnDepth??1):1)*(.65+.55*level(act?.energy??.61)):0;
   return {...p,routes:{},motion:0,active,evolution,links:values.concat(p.links||[]),
    rate:1+.83*Math.tanh(drive*gain*(v?.speed??1)*(electric?1.04:soft?.19:.61))};
  }

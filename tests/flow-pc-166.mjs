@@ -2,13 +2,13 @@
 // fixtures. Exercise PC packet handling, style, clock, score and single deck together.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {readPreset} from '../preset-files.js?v=bc5108ad1e9b';
-import {REFERENCE_PRESETS} from '../reference-presets.js?v=bc5108ad1e9b';
-import {newCreation} from '../creative-model.js?v=bc5108ad1e9b';
-import {defaultPlayground} from '../playground-model.js?v=bc5108ad1e9b';
-import {FlowDirector} from '../playground-flow.js?v=bc5108ad1e9b';
-import {FLOW_DEPTHS} from '../flow-model.js?v=bc5108ad1e9b';
-import {listenForStyle} from '../music-listener.js?v=bc5108ad1e9b';
+import {readPreset} from '../preset-files.js?v=de6ef6e95a17';
+import {REFERENCE_PRESETS} from '../reference-presets.js?v=de6ef6e95a17';
+import {newCreation} from '../creative-model.js?v=de6ef6e95a17';
+import {defaultPlayground} from '../playground-model.js?v=de6ef6e95a17';
+import {FlowDirector} from '../playground-flow.js?v=de6ef6e95a17';
+import {FLOW_DEPTHS} from '../flow-model.js?v=de6ef6e95a17';
+import {listenForStyle} from '../music-listener.js?v=de6ef6e95a17';
 
 let now=20,stream,node,voice;
 const stub=(key,value)=>Object.defineProperty(globalThis,key,{value,configurable:true});
@@ -42,11 +42,11 @@ stub('AudioWorkletNode',class{
  constructor(){node=this;this.generation=0;this.port={postMessage:e=>{this.generation=e.reset;},close(){}};}
  connect(){}
  disconnect(){}
- emit(){
+ emit(meter={}){
   const t=now/1000,b=t*voice.clock/60,hit=Math.floor(b)*60/voice.clock;
   this.port.onmessage({data:{generation:this.generation,contextTime:t,t,levels:[.75,.84,.35,.2],
    last:hit,kick:hit,snare:hit-.4,hat:hit,hit:b%1<.1,density:.8,accent:.68,rise:b%1,
-   bpm:voice.clock/2,confidence:.85,anchor:0,patch:new Float32Array(1)}});
+   bpm:voice.clock/2,confidence:.85,anchor:0,patch:new Float32Array(1),...meter}});
  }
 });
 // The worker is deliberately a stub, not a recognition accuracy test. The
@@ -55,7 +55,7 @@ stub('Worker',class{
  postMessage({revision,t,scope}){this.onmessage({data:{revision,t,voice:{...voice,scope}}});}
  terminate(){}
 });
-const {startMusic,stopMusic,musicClock,musicStatus,musicFrame,musicScene,changeMusic}=await import('../pc-music.js?v=bc5108ad1e9b');
+const {startMusic,stopMusic,musicClock,musicStatus,musicFrame,musicScene,changeMusic}=await import('../pc-music.js?v=de6ef6e95a17');
 const hard={id:'hardtek',family:'club',clock:180,energy:0,confidence:.95,anchor:0};
 const psy={...hard,id:'psytrance',clock:148};
 for(const id of ['A','B']){
@@ -68,7 +68,6 @@ for(const id of ['A','B']){
  const director=new FlowDirector(e);
  director.start();
  const f=config.flow;
- let lastPosition=0;
  function step(emit=true){
   const dt=.02;
   now+=dt*1000;e.clock+=dt;
@@ -81,9 +80,9 @@ for(const id of ['A','B']){
   e.phrasePulse=!config.externalClock&&director.autoMusic&&p?.active?p:null;
   director.tick(dt,p);
   const j=director.journey;
-  assert(j.energy>=0&&j.energy<=1&&j.progress>=0&&j.progress<=1);
-  assert(j.index+j.progress>=lastPosition,'journey reversed');
-  lastPosition=j.index+j.progress;
+  assert(j.energy>=0&&j.energy<=1&&Number.isFinite(j.gain));
+  assert(j.pose.length&&j.pose.every(Number.isFinite));
+  assert(Number.isFinite(director.journeyMusic.pressure));
   const a=director.audioPulse(e.decks[id],id,config.freeze?null:p,dt);
   const scored=musicScene(scene,a?.active?a:null,false,id);
   const out=director.renderState(scored);
@@ -101,10 +100,11 @@ for(const id of ['A','B']){
  assert.equal(director.style.voice.id,hard.id);
  assert.equal(e.liveBpm,hard.clock);
  assert.notDeepEqual(start.scored,scene);
- assert(f.elapsed>0&&director.phrasing.active);
- assert(director.journey.bass>.1,'the arrangement missed the low frequencies');
- const freezeAt=f.elapsed;config.freeze=true;advance(15);
+ assert(f.elapsed>0&&director.journeyMusic.pressure>0);
+ const freezeAt=f.elapsed,frozenPose=[...director.journey.pose];
+ config.freeze=true;advance(15);
  assert.equal(f.elapsed,freezeAt);
+ assert.deepEqual([...director.journey.pose],frozenPose);
  config.freeze=false;config.externalClock=true;
  voice=psy;const changed=advance(300);
  assert.equal(e.liveBpm,120);
@@ -122,6 +122,10 @@ for(const id of ['A','B']){
  const muted=step();
  assert(!muted.p.active&&!muted.a?.active&&!director.style.voice);
  assert.equal(muted.scored,scene);
+ const mutedEvents=f.steering?.count;
+ advance(220);
+ assert.equal(f.steering?.count,mutedEvents);
+ assert(director.journeyMusic.presence<.01,'muted track still steering the scene');
  stream.audio.muted=false;stream.audio.dispatchEvent(new Event('unmute'));
  assert(advance(10).p.active);
  assert.notEqual(musicStatus().epoch,epoch);
@@ -147,6 +151,64 @@ for(const id of ['A','B']){
  listenForStyle(false);
  assert.equal(JSON.stringify(scene),before);
 }
+
+// Keep seed, BPM, style and external clock fixed. Changing the frequency
+// balance and the timing of the return must change the route itself.
+async function passage(resume,bass){
+ const scene={name:'Bass or treble',state:newCreation(),phase:0,ratio:16/9};
+ const config=defaultPlayground(scene);
+ config.externalClock=true;
+ Object.assign(config.flow,{mode:'single',singleDeck:'A',musicAuto:true,style:'auto',seed:912486});
+ config.singleScene=scene;
+ const e={clock:0,config,decks:{A:{...scene}},pending:{},job:null,mixer:{variantMix:[0,0]}};
+ const director=new FlowDirector(e);
+ director.start();
+ voice=psy;
+ await startMusic();listenForStyle('auto');
+ const route=[],decisions=[];
+ let count=0;
+ for(let i=1;i<=500;i++){
+  now+=50;const t=e.clock=i/20;
+  const quiet=t>=resume-.8&&t<resume;
+  const quietLevels=t<resume-.65?[.04,.02,.02,.02]:[0,0,0,0];
+  const levels=quiet?quietLevels:t<resume?[.56,.36,.48,.29]:
+   bass?[.89,.94,.18,.09]:[.89,.09,.18,.94];
+  const hit=quiet?-2:Math.floor(t*voice.clock/60)*60/voice.clock;
+  node.emit({t,levels,hit:hit>=t-.05,kick:hit,snare:hit-.4,hat:hit,last:hit,
+   accent:quiet ? .02 : .82,density:quiet ? .04 : .84,drop:t>=resume?resume:-2,
+   rise:quiet?0:t%1,tone:levels[3],bass:levels[1],treble:levels[3]});
+  director.tick(.05,musicFrame());
+  if(count!==(config.flow.steering?.count??0)){
+   count=config.flow.steering.count;
+   decisions.push({t,axis:config.flow.steering.last});
+  }
+  route.push({elapsed:config.flow.elapsed,pose:[...director.journey.voices]});
+ }
+ stopMusic();listenForStyle(false);
+ return {route,decisions};
+}
+// Interpolate at the same internal times so simply moving faster along
+// an identical path cannot satisfy the direction check.
+function directionAt(route,t){
+ const i=route.findIndex(p=>p.elapsed>=t);
+ const a=route[i-1],b=route[i];
+ const u=(t-a.elapsed)/(b.elapsed-a.elapsed);
+ const v=a.pose.map((x,k)=>x+u*(b.pose[k]-x));
+ const mag=Math.hypot(...v)||1;
+ return v.map(x=>x/mag);
+}
+const low=await passage(10,true),high=await passage(10,false),late=await passage(16,true);
+const end=Math.min(low.route.at(-1).elapsed,high.route.at(-1).elapsed);
+let distance=0;
+for(let t=1;t<end;t+=.25){
+ const a=directionAt(low.route,t),b=directionAt(high.route,t);
+ distance=Math.max(distance,Math.hypot(...a.map((v,i)=>v-b[i])));
+}
+assert(distance>.05,'same direction at matched internal time');
+const onReturn=(passage,t)=>passage.decisions.find(x=>x.t>=t&&x.t<t+.15);
+assert(onReturn(low,10)&&onReturn(high,10),'early return missed');
+assert(onReturn(late,16)&&!onReturn(late,10),'late return missed');
+assert.notEqual(onReturn(low,10).axis,onReturn(high,10).axis,'same gesture for treble and bass');
 
 // Compare the full result, including tonal and procedural gesture paths.
 // A target may occur in multiple rows but must have only one depth slider.

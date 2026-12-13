@@ -1,7 +1,7 @@
-import {sculptTargets,isPlainBody} from './music-sculpt.js?v=bc5108ad1e9b';
-import {routeTarget} from './parameter-routing.js?v=bc5108ad1e9b';
-import {grainMix} from './body-layers.js?v=bc5108ad1e9b';
-import {flowRandom} from './flow-model.js?v=bc5108ad1e9b';
+import {sculptTargets,isPlainBody} from './music-sculpt.js?v=de6ef6e95a17';
+import {routeTarget} from './parameter-routing.js?v=de6ef6e95a17';
+import {grainMix} from './body-layers.js?v=de6ef6e95a17';
+import {flowRandom} from './flow-model.js?v=de6ef6e95a17';
 
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const unit=v=>Number.isFinite(v)?clamp(v):0;
@@ -88,7 +88,7 @@ export function evolve(plan,p,dt,dynamics,flow,settings,act,id){
  e.excitation=follow(e.excitation,drive,t,drive>e.excitation?.065:.38);
  // Incoming and outgoing decks share the phrase, but the reply trails
  // the lead. Give an opening time to unfold before the denser crest.
- const tempo=({open:.81,grow:1.04,crest:1.21,release:.84,echo:.76})[act?.role]??1;
+ const tempo=.72+.52*(act?.energy??.54);
  const voice=flow.musicVoice;
  const speed=(fast?1.26:soft?.67:1)*tempo*(voice?.travel??1);
  // Integrate detected rhythm and spectral movement; no independent timer.
@@ -111,7 +111,7 @@ export function evolve(plan,p,dt,dynamics,flow,settings,act,id){
   const phrase=act?.motif;
   const path=pose(e.travel-lag[i],i,e.seed);
   const echo=Number.isFinite(phrase)?pose(e.travel-lag[i]-.33,i,Math.floor(phrase*65535)):path;
-  const morph=path+(echo-path)*(act?.role==='echo'?.65:act?.role==='open'?.48:0);
+  const morph=path+(echo-path)*(.27-.23*(act?.accent??0));
   const gesture=pattern?morph+(pattern[i]-morph)*mix:morph;
   const target=live?clamp((gesture*lift+accents[i]*(voice?.impact??1))*e.presence*(voice?.[['fold','swirl','detail','groove','light','travel'][i]]??1),-1,1):0;
   e.axes[i]=follow(e.axes[i],target,t,response[i]/speed);

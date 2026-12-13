@@ -1,4 +1,4 @@
-import {actAt} from './flow-recipe.js?v=bc5108ad1e9b';
+import {actAt} from './flow-recipe.js?v=de6ef6e95a17';
 
 const unit=v=>Math.max(0,Math.min(1,Number.isFinite(v)?v:0));
 // Two timescales separate a single transient from a sustained change in
@@ -37,20 +37,30 @@ export class SetPhrasing{
   const energy=.12+.51*this.fast+.49*this.edge+.52*(this.shimmer-.21)*presence;
   return unit(energy+1.35*(this.fast-this.slow)+.38*Math.exp(-this.dropAge/1.3));
  }
- act(flow){
+ act(flow,journey){
   const a=actAt(flow);
+  if(journey){
+   a.energy=.52*a.energy+.48*journey.energy;
+   a.accent=.44*a.accent+.56*journey.pose[2];
+  }
   if(!this.active)return a;
   const weight=.52*Math.min(1,this.age/2.5);
-  return {...a,energy:a.energy*(1-weight)+this.drive*weight};
+  return {...a,energy:a.energy*(1-weight)+this.drive*weight,accent:(1-weight)*a.accent+weight*(2*this.drive-1)};
  }
  // Catch strong returns, but don't jump through several transitions on a
  // sustained drop. A missing beat grid must never leave the mix waiting.
  pace(f){return this.active?1+(1.15*this.drive-.55)*f.variety:1;}
- cue(progress,p,f){
+ cue(progress,p,f,m){
   const hit=p&&(p.accent>.46||p.kick>.68||p.onset>.83);
-  const drop=!!p&&this.dropAge<.20;
-  const early=drop&&progress>=(f.mood==='calm'?.72:.58);
-  const late=progress>=1&&(!p||hit||progress>=1.14);
+  const drop=!!p?.active&&p.signal!==false&&this.dropAge<.20;
+  if(!p?.active||p.signal===false||!this.active||!m)return {due:progress>=1||drop&&progress>.48,drop};
+  // Give a changing track the first say, including a sudden break. An
+  // unchanging sound can sustain one moving deck substantially longer.
+  const change=m.event>.4||m.novelty>.55;
+  const earliest=f.mood==='calm'?.48:.23;
+  const settle=1.14+.68*(1-this.drive);
+  const early=progress>earliest&&(drop||change&&progress>.42);
+  const late=progress>=1&&(hit&&this.drive>.6||change||progress>=settle);
   return {due:early||late,drop};
  }
  length(base,bpm,drop,f){

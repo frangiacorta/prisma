@@ -281,6 +281,15 @@
       "invert": false,
       "pickup": false
     },
+    "flow.steer": {
+      "input": {
+        "kind": "key",
+        "code": "ArrowUp"
+      },
+      "mode": "toggle",
+      "invert": false,
+      "pickup": false
+    },
     "flow.next": {
       "input": {
         "kind": "key",

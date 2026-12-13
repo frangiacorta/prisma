@@ -1,4 +1,4 @@
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=bc5108ad1e9b';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=de6ef6e95a17';
 
 // Public wording and search aliases share one source. State/preset keys stay stable.
 export const FIBER_TARGETS={all:'Tutta la superficie',nodes:'Solo noduli'};

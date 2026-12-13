@@ -59,16 +59,20 @@ try{
  const first=await inspect();console.log(first);
  assert(!first.b&&!first.pending&&!first.error&&first.bank==='off'&&first.mix===0);
  await check(()=>liveMixer.config.flow.elapsed>2);
- await check(()=>document.querySelector('.pg-flow-score strong')?.textContent.includes(liveMixer.flow.journey?.label));
+ await check(()=>document.querySelector('.pg-flow-score strong')?.textContent==='Ultimi 30 secondi');
+ await check(()=>document.querySelector('.pg-flow-score path')?.getTotalLength()>1);
  const curves=await p.evaluate(()=>{
   const box=document.querySelector('.pg-flow-score');
   return {paths:Array.from(box.querySelectorAll('path'),path=>path.getTotalLength()),
-   marker:parseFloat(box.querySelector('.pg-flow-frame').style.getPropertyValue('--pg-marker')),
-   index:liveMixer.flow.journey.index};
+   history:!!box.querySelector('.pg-no-marker'),invalid:box.innerHTML.includes('NaN')};
  });
  assert.equal(await p.locator('[data-control="flow.style"]').inputValue(),'auto');
- assert.equal(curves.index,0);assert.equal(curves.paths.length,2);
- assert(curves.paths[0]>300&&curves.paths[1]>0&&curves.marker>0&&curves.marker<100);
+ assert(curves.history&&!curves.invalid&&curves.paths.length===2&&curves.paths.every(l=>l>0));
+ await p.locator('[data-action="flow.steer"]:visible').first().click();
+ await check(()=>liveMixer.config.flow.steering?.count>0);
+ await p.keyboard.press('ArrowUp');
+ await check(()=>liveMixer.config.flow.steering?.count===2);
+ const nudged=await inspect();assert(!nudged.b&&nudged.steps===0&&nudged.f>first.f);
  await shot('single');
  const rec=p.locator('[data-flow-record]');
  await rec.click();await p.waitForTimeout(3000);
@@ -105,6 +109,7 @@ try{
  await p.waitForTimeout(330);
  assert.equal((await inspect()).x,0);
  const saved=await p.evaluate(()=>window.prismaPlayground.getSnapshot());
+ assert(saved.flow.steering.count>0);
  assert(saved.singleScene&&saved.flow.mode==='single'&&saved.flow.elapsed>2&&saved.flow.style==='classical');
  await p.locator('#playground summary').filter({hasText:'Progetto'}).first().click();
  const savedFile=p.waitForEvent('download');
@@ -113,6 +118,7 @@ try{
  await p.locator('.pg-studio-return').click();await p.click('#gallery-open');
  await p.locator('#project-file').setInputFiles(path);
  await check(()=>window.liveMixer&&!liveMixer.closed&&liveMixer.flow.single&&liveMixer.decks.A?.frames>4);
+ assert.equal(await p.evaluate(()=>liveMixer.config.flow.steering.count),saved.flow.steering.count);
  const recalled=await inspect();assert(recalled.f>=saved.flow.elapsed&&!recalled.b&&!recalled.x);
  assert.equal(await select.inputValue(),'classical');console.log('restored',recalled.f);
  await p.locator('[data-flow-mode=mix]').click();await check(()=>liveMixer.decks.B);
@@ -129,7 +135,7 @@ try{
   const {flow,singleScene}=prismaPlayground.getSnapshot();
   return {mode:flow.mode,elapsed:flow.elapsed,style:flow.style,scene:!!singleScene,uses,losses};
  });
- await check(()=>document.querySelector('.pg-flow-score strong')?.textContent.startsWith('Ciclo 1'));
+ await check(()=>document.querySelector('.pg-flow-score strong')?.textContent.startsWith('Ultimi 30 secondi'));
  // A direct link in an existing browser retains its saved style.
  assert.equal(await p.locator('[data-control="flow.style"]').inputValue(),direct.style);
  console.log('direct',direct);

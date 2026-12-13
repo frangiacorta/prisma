@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
-import {actAt} from '../flow-recipe.js?v=bc5108ad1e9b';
-import {flowPalette,flowTiming,normalizeFlow} from '../flow-model.js?v=bc5108ad1e9b';
-import {SetPhrasing} from '../flow-set.js?v=bc5108ad1e9b';
-import {liveVariation} from '../flow-ready.js?v=bc5108ad1e9b';
-import {flowScene} from '../playground-flow.js?v=bc5108ad1e9b';
-import {META} from '../model.js?v=bc5108ad1e9b';
-import {implicitGeometryKey,lightRigProfile} from '../solid-renderer.js?v=bc5108ad1e9b';
-import {ParticleMedium,mediumSource} from '../particle-medium.js?v=bc5108ad1e9b';
-import {ParticleRenderer} from '../particle-renderer.js?v=bc5108ad1e9b';
+import {actAt} from '../flow-recipe.js?v=de6ef6e95a17';
+import {flowPalette,flowTiming,normalizeFlow} from '../flow-model.js?v=de6ef6e95a17';
+import {SetPhrasing} from '../flow-set.js?v=de6ef6e95a17';
+import {liveVariation} from '../flow-ready.js?v=de6ef6e95a17';
+import {flowScene} from '../playground-flow.js?v=de6ef6e95a17';
+import {META} from '../model.js?v=de6ef6e95a17';
+import {implicitGeometryKey,lightRigProfile} from '../solid-renderer.js?v=de6ef6e95a17';
+import {ParticleMedium,mediumSource} from '../particle-medium.js?v=de6ef6e95a17';
+import {ParticleRenderer} from '../particle-renderer.js?v=de6ef6e95a17';
 const modes=['electric','calm','organic','atmosphere'];
-const roles=new Set(),lengths=new Set(),returns=new Set(),odd=new Map();
-let comparisons=0,same=0,stages=0;
+const motifs=new Set(),accents=new Set(),returns=new Set(),odd=new Map();
+let comparisons=0,same=0;
 for(const mood of modes){
  const base={seed:9853,mood,enabled:true};
  for(let i=0;i<720;i++){
@@ -21,14 +21,12 @@ for(const mood of modes){
   assert(time.hold>0&&time.transition>0);
   const palette=flowPalette(settings);
   assert(palette.every(x=>/^#[0-9a-f]{6}$/.test(x)));
-  if(i&&act.index)assert.equal(act.motif,actAt(settings,i-1).motif);
-  if(act.index===0){assert.equal(act.role,'open');stages++;}
-  if(act.index===act.peak)assert.equal(act.role,'crest');
-  if(act.index===act.length-1)assert.equal(act.role,'echo');
-  roles.add(act.role);lengths.add(act.length);
+  assert(!('role' in act||'peak' in act||'length' in act));
+  motifs.add(act.motif);accents.add(act.accent);
+  if(i>=24)assert.notEqual(act.energy,actAt(settings,i-24).energy);
  }
 }
-assert.equal(roles.size,5);assert(lengths.size>=5);
+assert(motifs.size>=700&&accents.size>=700);
 const hot=s=>{
  const p=Object.create(ParticleRenderer.prototype);p.configureFields(s,{});
  let volume=null;
@@ -58,7 +56,7 @@ for(let i=0;i<120;i++){
  }
  assert.equal(JSON.stringify(s),before);
 }
-console.log({stages,lengths:[...lengths],returns:[...returns],comparisons,changedPrograms:same,limits:[...odd]});
+console.log({motifs:motifs.size,accents:accents.size,returns:[...returns],comparisons,changedPrograms:same,limits:[...odd]});
 assert.equal(odd.size,0);assert.equal(same,0);
 const p=new SetPhrasing(),f=normalizeFlow({enabled:true});
 const run=(a,t)=>{for(let i=0;i<t*60;i++)p.listen({active:true,epoch:1,density:a,all:a,low:a,accent:a},1/60)};

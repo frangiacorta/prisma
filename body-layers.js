@@ -1,9 +1,9 @@
-import {FIGURE_SCALE,LAST_BASE_FORM} from './base-forms.js?v=bc5108ad1e9b';
-import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META} from './structure-model.js?v=bc5108ad1e9b';
-import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META} from './cellular-form.js?v=bc5108ad1e9b';
-import {FRACTAL_DEFAULTS,FRACTAL_META} from './fractal-form.js?v=bc5108ad1e9b';
-import {PARTICLE_DEFAULTS,PARTICLE_META} from './particle-model.js?v=bc5108ad1e9b';
-import {hasMotionPoints,normalizeMotionPoints} from './motion-keyframes.js?v=bc5108ad1e9b';
+import {FIGURE_SCALE,LAST_BASE_FORM} from './base-forms.js?v=de6ef6e95a17';
+import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META} from './structure-model.js?v=de6ef6e95a17';
+import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META} from './cellular-form.js?v=de6ef6e95a17';
+import {FRACTAL_DEFAULTS,FRACTAL_META} from './fractal-form.js?v=de6ef6e95a17';
+import {PARTICLE_DEFAULTS,PARTICLE_META} from './particle-model.js?v=de6ef6e95a17';
+import {hasMotionPoints,normalizeMotionPoints} from './motion-keyframes.js?v=de6ef6e95a17';
 
 export const BODY_LAYER_META = {
  sceneGrains:['Superficie ↔ granelli',0,1,.001],

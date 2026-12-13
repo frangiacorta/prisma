@@ -13,7 +13,7 @@ for(const mood of ['calm','organic','electric'])for(const seed of [0,417,369141,
   assert.deepEqual(p,planFlowMix(f,{history}));
   assert.notEqual(p.id,history.at(-1),mood+' immediate repeat at '+step);
   history.push(p.id);
-  if((step+1)%8===0)assert.equal(new Set(history.slice(-8)).size,8);
+  if(step>=12)assert(new Set(history.slice(-12)).size>=4);
  }
 }
 const browser=await chromium.launch({channel:'chrome',headless:true});
