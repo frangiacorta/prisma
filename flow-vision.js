@@ -23,15 +23,38 @@ export function inspectImage(rgba){
   if(u&&v)edge+=Math.abs(a-light[i-1])+Math.abs(a-light[i-width]);
   signature[Math.floor(u*6/width)+6*Math.floor(v*4/height)]+=d*24/n;
  }
+ // Describe the frame independently of exposure. Keep a spatial
+ // silhouette, a circular hue histogram and a contour direction histogram.
+ const hues=new Float32Array(12),edges=new Float32Array(8);
+ let texture=0,hueWeight=0,edgeWeight=0;
+ for(let j=1;j<height-1;j++)for(let i=1;i<width-1;i++){
+  const k=j*width+i,dx=light[k+1]-light[k-1],dy=light[k+width]-light[k-width];
+  const grad=Math.hypot(dx,dy);
+  edges[Math.floor((Math.atan2(dy,dx)/Math.PI+1)*8)%8]+=grad;
+  edgeWeight+=grad;
+  texture+=Math.abs(light[k]-.25*(light[k+1]+light[k-1]+light[k-width]+light[k+width]));
+  const r=rgba[k*4],g=rgba[k*4+1],b=rgba[k*4+2];
+  const w=(Math.max(r,g,b)-Math.min(r,g,b))/255;
+  if(w<.025)continue;
+  const h=12+6*Math.atan2(1.732*(g-b),2*r-g-b)/Math.PI;
+  const a=Math.floor(h);
+  hues[a%12]+=w*(1+a-h);hues[(a+1)%12]+=w*(h-a);hueWeight+=w;
+ }
+ for(let i=0;i<8;i++)edges[i]/=edgeWeight+.001;
+ let entropy=0;
+ for(let i=0;i<12;i++){
+  hues[i]/=hueWeight+.001;
+  if(hues[i])entropy-=hues[i]*Math.log(hues[i])/Math.log(12);
+ }
  const contrast=Math.sqrt(Math.max(0,power/n-mean*mean));
  const balance=Math.hypot(x/Math.max(1,area)/width-.5,y/Math.max(1,area)/height-.5);
  const detail=edge/n,fill=area/n;
  const clarity=unit(contrast*4)*unit(detail*24);
  const score=unit(.5*clarity+.3*unit(fill*6)+.2*unit(sat/n*9)-.3*balance-.4*hot/n-.6*Math.max(0,detail-.25));
- return {mean,contrast,detail,fill,balance,saturation:sat/n,clipped:hot/n,rim:rim/146,score,signature};
+ return {mean,contrast,detail,fill,balance,edges,hues,entropy,texture:texture/n,saturation:sat/n,clipped:hot/n,rim:rim/146,score,signature};
 }
 export class ArtDirection{
- history=[];dwell=0;lastTurn=-8;rate=1;level=0;reads=0;
+ archive=[];history=[];crowding=0;clarify=0;recall=0;dwell=0;lastTurn=-8;rate=1;level=0;reads=0;
  accept(pixels,t){
   const q=inspectImage(pixels),recent=this.history;
   const distance=other=>q.signature.reduce((n,x,i)=>n+Math.abs(x-other.signature[i]),0)/24+.45*Math.abs(q.saturation-other.saturation);
@@ -40,13 +63,28 @@ export class ArtDirection{
   const repeats=recent.length>9&&recent.slice(0,-6).some(p=>distance(p)<.026);
   const losing=recent.length>=3&&recent.slice(-3).every(p=>p.score<.23);
   const clipped=q.clipped>.19,dim=q.mean<.052&&q.contrast<.145;
-  const tired=this.dwell>=4||repeats&&this.dwell>1;
+  const diff=(a,b)=>a.reduce((v,n,i)=>v+Math.abs(n-b[i]),0);
+  // Keep distinct earlier compositions even when a new one is held for a
+  // long time. No frame pixels or history from another performance survive.
+  const archive=this.archive;
+  const similarity=other=>diff(other.signature,q.signature)/24+
+    .13*diff(other.edges,q.edges)+.11*diff(other.hues,q.hues)+.8*Math.abs(other.texture-q.texture);
+  const known=archive.some(a=>t-a.time>42&&similarity(a)<.053);
+  this.recall=known?this.recall+1:Math.max(0,this.recall-1);
+  if(!archive.some(a=>similarity(a)<.048)){
+   archive.push({...q,time:t});
+   if(archive.length>240)archive.shift();
+  }
+  const mud=q.entropy>.76&&q.texture>.055||q.detail>.23&&q.texture>.11;
+  this.crowding=mud?this.crowding+1:0;
+  this.clarify=this.crowding>1?.78:0;
+  const tired=this.dwell>=4||repeats&&this.dwell>1||this.recall>1||this.crowding>=3;
   const steer=t-this.lastTurn>7&&(tired||losing&&q.score<.21);
   const linger=q.score>.61&&!tired&&!steer;
   this.rate=linger?.76:steer?1.12:1;
   this.level=clipped?-.48:dim?.42:0;
-  this.label=steer?'Nuova direzione':linger?'Dettagli in evidenza':dim?'Apro le ombre':clipped?'Riduco le alte luci':'In osservazione';
-  if(steer){this.lastTurn=t;this.dwell=0;}
+  this.label=this.crowding>1?'Riduco il rumore':steer&&this.recall>1?'Cambio composizione':steer?'Nuova direzione':linger?'Dettagli in evidenza':dim?'Apro le ombre':clipped?'Riduco le alte luci':'In osservazione';
+  if(steer){this.lastTurn=t;this.dwell=0;this.recall=0;}
   this.reads++;recent.push(q);if(recent.length>36)recent.shift();
   return steer;
  }

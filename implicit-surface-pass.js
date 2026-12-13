@@ -64,6 +64,7 @@ void main(){
  vec3 origin,direction;solidCameraRay(uv,origin,direction);
  ivec2 pixel=ivec2(gl_FragCoord.xy);vec4 accumulated=texelFetch(uImplicitColor,pixel,0),through=texelFetch(uImplicitThrough,pixel,0);
  bool hit=through.a>.5,scattered=false;
+ if(uStudioPick){if(!hit||accumulated.w<0.)discard;fragColor=vec4(origin+direction*accumulated.w,1.);return;}
  float bodyPile=uFiberPile.z<.5?uFiberPile.x:0.;
  float gatherFleece=bodyPile;
 #ifdef WEAVE_COTTON_RESOLVE

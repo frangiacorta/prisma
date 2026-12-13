@@ -1,3 +1,4 @@
+import {InstrumentMasks} from './music-structure.js?v=3dcaee3e2cdf';
 // 16 kHz, periodic Hann 25 ms, 10 ms hop, 512 point magnitude FFT.
 // Keep the original samples in the analyser. Only spectrogram patches
 // are consumed by the local worker, independently of the beat clock.
@@ -11,7 +12,7 @@ const bins=table(241,i=>65*(mel(i*16000/512)-mel(125))/(mel(7500)-mel(125)));
 export class AudioPatch{
  constructor(hz){
   this.factor=16000/hz;this.fraction=0;this.area=0;this.n=0;this.row=0;
-  this.magnitude=new Float32Array(241);this.floor=new Float32Array(241);
+  this.separation=new InstrumentMasks();this.magnitude=new Float32Array(241);this.floor=new Float32Array(241);
   this.hue=new Float32Array(12);this.key=new Float32Array(12);
   this.parts={percussion:0,melody:0,voiced:0,harmony:0,ambience:0};this.tail=0;
   this.re=new Float32Array(512);this.im=new Float32Array(512);
@@ -65,6 +66,7 @@ export class AudioPatch{
    peaks+=peak;
    if(k<27){lead+=peak;weighted+=peak*(bin-6)/21;}else upper+=peak;
   }
+  this.separation.split(mag,this.parts);
   let dot=0,xx=0,yy=0;
   for(let i=0;i<12;i++){
    const v=notes[i]/(peaks+.001);

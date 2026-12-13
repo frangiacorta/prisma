@@ -1,10 +1,10 @@
-import {FILM_PATTERN_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,FRACTAL_PARTICLE_PALETTE_GLSL} from './solid-renderer.js?v=0083de475f92';
-import {LOOP_PALETTE_GLSL} from './structure-model.js?v=0083de475f92';
-import {opticalGLSL} from './particle-optics.js?v=0083de475f92';
-import {FIBER_MATERIAL_GLSL} from './fiber-material.js?v=0083de475f92';
-import {NACRE_GLSL} from './cellular-form.js?v=0083de475f92';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=0083de475f92';
-import {volumeCameraGLSL} from './volume-camera.js?v=0083de475f92';
+import {FILM_PATTERN_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,FRACTAL_PARTICLE_PALETTE_GLSL} from './solid-renderer.js?v=3dcaee3e2cdf';
+import {LOOP_PALETTE_GLSL} from './structure-model.js?v=3dcaee3e2cdf';
+import {opticalGLSL} from './particle-optics.js?v=3dcaee3e2cdf';
+import {FIBER_MATERIAL_GLSL} from './fiber-material.js?v=3dcaee3e2cdf';
+import {NACRE_GLSL} from './cellular-form.js?v=3dcaee3e2cdf';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=3dcaee3e2cdf';
+import {volumeCameraGLSL} from './volume-camera.js?v=3dcaee3e2cdf';
 export const materialCavity=s=>Math.max(0,Math.min(1,(s.hollow||0)*(1-(s.wallThickness??.08))));
 
 // Directional transmission through a folded sheet, evaluated once per grain.
@@ -167,6 +167,20 @@ vec3 prismaPalette(vec3 p,vec3 original){return prismaKnotBands(p,prismaColorLay
 `;
 
 // The opacity of a hollow particle uses the visible material along the ray.
+export const reflectedEnvironmentGLSL=`vec3 reflectedEnvironment(vec3 r,float rough){
+ r.xz=mat2(cos(uEnvironment.y),-sin(uEnvironment.y),sin(uEnvironment.y),cos(uEnvironment.y))*r.xz;
+ // The studio is neutral so it can be used to judge a chosen palette.
+ vec3 low=vec3(.1),high=vec3(.95);
+ if(uEnvironment.x>.5&&uEnvironment.x<1.5){low=vec3(.15,.025,.12);high=vec3(1.,.44,.16);}
+ else if(uEnvironment.x<2.5&&uEnvironment.x>1.5){low=vec3(.06,.005,.2);high=vec3(.1,.8,1.);}
+ else if(uEnvironment.x>2.5&&uEnvironment.x<3.5){low=vec3(.07,.22,.5);high=vec3(.85,.94,1.);}
+ else if(uEnvironment.x>3.5&&uEnvironment.x<4.5){low=vec3(.005,.06,.13);high=vec3(.1,.9,.65);}
+ else if(uEnvironment.x>4.5&&uEnvironment.x<5.5){low=vec3(.13,.02,.25);high=vec3(.24,1.,.56);}
+ else if(uEnvironment.x>5.5){low=vec3(.03,.045,.09);high=vec3(1.,.7,.28);}
+ float panel=pow(max(0.,.5+.5*cos(atan(r.x,r.z)*3.)),mix(18.,1.,rough));
+ float horizon=smoothstep(-.7,.7,r.y);
+ return mix(low,high,.12+.35*horizon+.53*panel)*uEnvironment.z;
+}`;
 export const prismaShadingGLSL=`
 uniform float uVolumeDolly,uVolumeCameraProjection;
 ${volumeCameraGLSL}
@@ -200,20 +214,7 @@ uniform vec3 uDiffusionPigment,uParticleSssColor;uniform float uDiffusionRadius;
 ${SURFACE_LIGHT_GLSL}
 ${prismaPaletteGLSL}
 
-vec3 reflectedEnvironment(vec3 r,float rough){
- r.xz=mat2(cos(uEnvironment.y),-sin(uEnvironment.y),sin(uEnvironment.y),cos(uEnvironment.y))*r.xz;
- // The studio is neutral so it can be used to judge a chosen palette.
- vec3 low=vec3(.1),high=vec3(.95);
- if(uEnvironment.x>.5&&uEnvironment.x<1.5){low=vec3(.15,.025,.12);high=vec3(1.,.44,.16);}
- else if(uEnvironment.x<2.5&&uEnvironment.x>1.5){low=vec3(.06,.005,.2);high=vec3(.1,.8,1.);}
- else if(uEnvironment.x>2.5&&uEnvironment.x<3.5){low=vec3(.07,.22,.5);high=vec3(.85,.94,1.);}
- else if(uEnvironment.x>3.5&&uEnvironment.x<4.5){low=vec3(.005,.06,.13);high=vec3(.1,.9,.65);}
- else if(uEnvironment.x>4.5&&uEnvironment.x<5.5){low=vec3(.13,.02,.25);high=vec3(.24,1.,.56);}
- else if(uEnvironment.x>5.5){low=vec3(.03,.045,.09);high=vec3(1.,.7,.28);}
- float panel=pow(max(0.,.5+.5*cos(atan(r.x,r.z)*3.)),mix(18.,1.,rough));
- float horizon=smoothstep(-.7,.7,r.y);
- return mix(low,high,.12+.35*horizon+.53*panel)*uEnvironment.z;
-}
+${reflectedEnvironmentGLSL}
 // Lightweight RGB thin-film approximation on reflected light, not on pigment.
 // Angle and optical thickness drive the hue (see KHR_materials_iridescence).
 // This is an artistic particle shader, not a spectral multilayer BRDF.

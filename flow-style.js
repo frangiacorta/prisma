@@ -1,5 +1,5 @@
-import {MusicStyle} from './music-style.js?v=0083de475f92';
-import {mixSwatches} from './material-color.js?v=0083de475f92';
+import {MusicStyle} from './music-style.js?v=3dcaee3e2cdf';
+import {mixSwatches} from './material-color.js?v=3dcaee3e2cdf';
 
 // First preference, alternate. The decision uses the bands actually present.
 // Roles: mass, articulation, field, filigree, material, colour, light, FX, texture, return.
@@ -30,6 +30,18 @@ const accents={
  ambient:'density space low brightness mid high rise all space rise',
  jungle:'snare kick low hat mid high offbeat onset accent drop'
 };
+// Keep the familiar beat routes until the analyser has separated a
+// sufficiently strong part. A sparse tonal passage can then drive a
+// different gesture from a dense kick at the very same BPM.
+const layers={
+ minimal:{matter:'bassLine',detail:'cymbals'},acid:{surface:'harmonic',motion:'melody'},
+ techno:{field:'bassLine',texture:'cymbals'},melodic:{motion:'harmonic',color:'harmony'},
+ hardtechno:{detail:'drums',texture:'cymbals'},hardtek:{field:'drums',surface:'bassLine'},
+ hardcore:{surface:'drums',color:'harmonic'},psytrance:{motion:'bassLine',light:'cymbals'},
+ jungle:{motion:'drums',field:'bassLine'},trance:{light:'harmonic',color:'harmony'},
+ deep:{field:'bassLine',surface:'harmonic'},techhouse:{texture:'cymbals',motion:'drums'},
+ dubstep:{surface:'bassLine',field:'harmonic'},breakbeat:{detail:'drums',light:'cymbals'}
+};
 const roles=['matter','motion','field','detail','surface','color','light','fx','texture','return'];
 const response=['impact','fold','travel','detail','swirl','groove','light','impact','detail','groove'];
 export function arrangeStyle(rows,id,activity){
@@ -37,6 +49,8 @@ export function arrangeStyle(rows,id,activity){
  if(!parts)return;
  for(const row of rows){
   const k=roles.indexOf(row.role),src=parts[k];
+  const layer=layers[id]?.[row.role];
+  if(layer&&activity?.[layer]>.12){row.source=layer;continue;}
   if(src&&(!activity||activity[src]>.035||src==='drop'))row.source=src;
  }
 }

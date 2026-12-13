@@ -1,17 +1,17 @@
-import {DEFORM_HELP} from './deformation-stack.js?v=0083de475f92';
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=0083de475f92';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=0083de475f92';
-import {AUDIO_HELP} from './audio-model.js?v=0083de475f92';
-import {EXTRA_HELP} from './control-help-extra.js?v=0083de475f92';
-import {FRACTAL_HELP} from './fractal-form.js?v=0083de475f92';
-import {CELLULAR_HELP} from './cellular-form.js?v=0083de475f92';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=0083de475f92';
-import {livingWeights} from './living-composition.js?v=0083de475f92';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=0083de475f92';
-import {trailLightCompensation} from './particle-model.js?v=0083de475f92';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=0083de475f92';
-import {META} from './model.js?v=0083de475f92';
-import {selectionSupport} from './control-help-context.js?v=0083de475f92';
+import {DEFORM_HELP} from './deformation-stack.js?v=3dcaee3e2cdf';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=3dcaee3e2cdf';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=3dcaee3e2cdf';
+import {AUDIO_HELP} from './audio-model.js?v=3dcaee3e2cdf';
+import {EXTRA_HELP} from './control-help-extra.js?v=3dcaee3e2cdf';
+import {FRACTAL_HELP} from './fractal-form.js?v=3dcaee3e2cdf';
+import {CELLULAR_HELP} from './cellular-form.js?v=3dcaee3e2cdf';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=3dcaee3e2cdf';
+import {livingWeights} from './living-composition.js?v=3dcaee3e2cdf';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=3dcaee3e2cdf';
+import {trailLightCompensation} from './particle-model.js?v=3dcaee3e2cdf';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=3dcaee3e2cdf';
+import {META} from './model.js?v=3dcaee3e2cdf';
+import {selectionSupport} from './control-help-context.js?v=3dcaee3e2cdf';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  ...DEFORM_HELP,
@@ -239,14 +239,14 @@ const HELP={
  pVolumeScale:'Cambia la dimensione delle volute. A 1× usi la scala di partenza.',
  pVolumeGrain:'Spezza la densità in granuli fini nel volume. Il diametro e il numero delle particelle nella scena si regolano in Forma.',
  pVolumePleat:'Concentra il fumo in veli sottili separati da cavità. La luce radente rende leggibile lo spessore di ciascuna piega.',
- shellRing:'Apre il centro della sfera fino a formare un anello. Usa una sfera piena senza ritagli né altre strutture.',
+ shellRing:'Sposta la sezione verso l’esterno e ne riduce lo spessore. Aumenta il valore finché si apre il centro.',
  shellFlute:'Scava scanalature lungo la circonferenza. I valori negativi scambiano le creste con le valli.',
- shellBend:'Solleva due lati opposti della sfera e abbassa gli altri due. Inverti il segno per ribaltare la curvatura.',
- shellRoll:'Ruota le sezioni della sfera in profondità. Aumenta le scanalature per vedere meglio la torsione.',
+ shellBend:'Solleva due lati opposti della forma e abbassa gli altri due. Inverti il segno per ribaltare la curvatura.',
+ shellRoll:'Ruota le sezioni della forma in profondità. Aumenta le scanalature per vedere meglio la torsione.',
  shellLobe:'Raggruppa le scanalature in lobi più ampi. Richiede Scanalature diverso da zero.',
  shellRatio:'Varia l’asse della sezione e cambia il rapporto tra lobi doppi e tripli.',
- shellWave:'Sposta la superficie lungo la profondità. Ruota la sfera per osservare la piega di lato.',
- shellCurl:'Avvolge il bordo della sfera con una torsione che aumenta in profondità.',
+ shellWave:'Sposta la superficie lungo la profondità. Ruota la forma per osservare la piega di lato.',
+ shellCurl:'Avvolge il bordo della forma con una torsione che aumenta in profondità.',
  pVolumeSkin:'Concentra la densità sul contorno tridimensionale della sorgente. Al massimo lascia vuoto il centro.',
  pVolumeLattice:'Assottiglia il volume in fibre dove si incontrano due superfici curve. Varia Scala delle celle per distanziarle.',
  pVolumeDroplets:'Raccoglie la materia in gocce negli incroci del reticolo, anche con le fibre a zero.',

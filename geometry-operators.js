@@ -1,10 +1,11 @@
-import {BASE_FORM_RADIUS_GLSL} from './base-forms.js?v=0083de475f92';
-import {geometryShapeProfileActive,geometryShapeProfilesGLSL,geometryShapeProfileUniforms} from './geometry-shape-profiles.js?v=0083de475f92';
-import {knotTurns} from './structure-model.js?v=0083de475f92';
+import {BASE_FORM_RADIUS_GLSL} from './base-forms.js?v=3dcaee3e2cdf';
+import {geometryShapeProfileActive,geometryShapeProfilesGLSL,geometryShapeProfileUniforms} from './geometry-shape-profiles.js?v=3dcaee3e2cdf';
+import {knotTurns} from './structure-model.js?v=3dcaee3e2cdf';
 
 // Coordinates are in the scene's unit shape before scale and rotation.
 // The forward operators work on samples and curves; an implicit body applies
 // the corresponding inverse field. Cuts remove material in the same XY plane.
+import {shellVectors,profileActive} from './phrase-shell.js?v=3dcaee3e2cdf';
 const blocks={
  uGeometryBase:[['baseForm',0],['roundness',0],['asymmetry',0],['taper',0]],
  uGeometryBend:[['bendX',0],['bendY',0],['pinch',0],['lobeAmount',0]],
@@ -28,9 +29,10 @@ const sectionKeys=['hole','cut','structSlices','structRadial','structLayers','st
 export function geometryUniforms(s,u){
  for(const [name,fields] of Object.entries(blocks))u(name,...fields.map(([key,fallback])=>s[key]??fallback));
  u('uGeometryDetail',s.holeAspect??1,s.rimRound??0,knotTurns(s),s.structWeave??0);
+ const [pose,shape]=shellVectors(s);u('uFreePose',...pose);u('uFreeShape',...shape);
  const polar=polarKeys.some(key=>!!s[key]);
  const curves=polar||deformationKeys.some(key=>!!s[key])||geometryShapeProfileActive(s);
- u('uGeometryEnabled',Number(curves||!!s.baseForm),Number(sectionKeys.some(key=>!!s[key])),Number(polar),Number(curves));
+ u('uGeometryEnabled',Number(curves||!!s.baseForm),Number(sectionKeys.some(key=>!!s[key])),Number(polar),Number(curves||profileActive(s)));
  geometryShapeProfileUniforms(s,u);
 }
 
@@ -38,6 +40,23 @@ export const geometryOperatorsGLSL=`
 ${BASE_FORM_RADIUS_GLSL}
 ${geometryShapeProfilesGLSL}
 uniform vec4 uGeometryEnabled;
+uniform vec4 uFreePose,uFreeShape;
+// Free material has no underlying scalar field. Carry its actual points
+// along the profile, preserving relative offsets and the original seed.
+vec3 freeProfile(vec3 p){
+ if(dot(uFreePose,uFreePose)+dot(uFreeShape,uFreeShape)<1.e-7)return p;
+ float radius=length(p.xy),angle=atan(p.y,p.x+1.e-8);
+ float ring=.694*uFreePose.x,t=smoothstep(.0,.32,radius);
+ float bend=uFreePose.w,roll=uFreePose.z;
+ float lobes=mix(mix(cos(5.*angle),cos(6.*angle),.5+.47*bend),
+  mix(cos(2.*angle),sin(3.*angle),.5+.48*uFreeShape.y),uFreeShape.x);
+ float wall=max(.115,1.-.94*ring+t*(.247*uFreePose.y*lobes+.068*roll*sin(3.*angle)));
+ p.z=wall*p.z+t*(.16*uFreeShape.z*cos(3.*angle)+.29*bend*cos(2.*angle)+.116*uFreePose.y*sin(3.*angle));
+ float r=(radius*wall+ring*smoothstep(0.,.16,radius))/
+  (1.+t*(.118*uFreeShape.y*sin(2.*angle)+.075*uFreeShape.w*cos(3.*angle)));
+ angle+=(.86*roll+.42*uFreeShape.w)*p.z+.34*bend;
+ return vec3(r*vec2(cos(angle),sin(angle)),p.z);
+}
 uniform vec4 uGeometryBase,uGeometryBend,uGeometryFold,uGeometryFlow,uGeometrySwirl,uGeometryFan;
 uniform vec4 uGeometryRing,uGeometryRibbon,uGeometryHole,uGeometryCut,uGeometrySlice,uGeometryLayer,uGeometryFibre,uGeometryDetail;
 uniform vec3 uGeometrySkin;

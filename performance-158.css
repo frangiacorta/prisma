@@ -217,3 +217,17 @@
 #playground .pg-pad-xy i{position:absolute;background:#58ddcb;box-shadow:0 0 0 4px #bef59336;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
 
 #prisma-spot section button{justify-content:flex-start}
+#prisma-spot .spot-hit{border-top:1px solid #363b43;padding:9px 0}
+#prisma-spot .spot-hit select{width:100%;font-size:14px;background:#242a32;color:#e5efee;border:1px solid #404955;border-radius:4px;padding:4px 6px}
+#prisma-spot .spot-hit output{display:block;color:#a6e2d7;white-space:pre;margin-top:8px}
+#prisma-spot .spot-hit p{font-size:12px;margin:6px 0 0;color:#b9c3cf}
+.prisma-review{width:min(980px,90vw);border:1px solid #49515d;padding:16px;background:#15191f;color:#e3e7ed;border-radius:8px;box-shadow:0 12px 50px #01030588}
+.prisma-review::backdrop{background:#040608a6}
+.prisma-review header,.prisma-review footer{display:flex;align-items:center;gap:12px}
+.prisma-review output{margin-left:auto;font:14px ui-monospace,monospace;color:#abd9d1}
+.prisma-review canvas{display:block;width:100%;height:auto;max-height:65vh;object-fit:contain;background:#000;margin-top:12px}
+.prisma-review input{width:100%;margin:12px 0}
+.prisma-review button{border:1px solid #454d56;background:#212830;border-radius:4px;padding:7px 12px;color:inherit;font-size:14px}
+.prisma-review [data-toggle]{background:#cffa96;color:#11171d;min-width:110px}
+.prisma-review [data-archive]{margin-left:auto}
+.prisma-review p{font-size:13px;color:#b1bfcb;margin:12px 0 0}

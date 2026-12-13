@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import {newCreation} from '../creative-model.js?v=0083de475f92';
-import {defaultPlayground,normalizePlayground} from '../playground-model.js?v=0083de475f92';
-import {readPerformance,recallMemory,advanceMemory,updateSignals,resetSignals,liveSignal,liveClock} from '../performance-state.js?v=0083de475f92';
-import {planAutoScene} from '../playground-flow.js?v=0083de475f92';
-import {gpuDeadline} from '../render-guard.js?v=0083de475f92';
-import {controlCondition,conditionActivation} from '../control-help.js?v=0083de475f92';
-import {mutationBetween} from '../playground-performance.js?v=0083de475f92';
+import {newCreation} from '../creative-model.js?v=3dcaee3e2cdf';
+import {defaultPlayground,normalizePlayground} from '../playground-model.js?v=3dcaee3e2cdf';
+import {readPerformance,recallMemory,advanceMemory,updateSignals,resetSignals,liveSignal,liveClock} from '../performance-state.js?v=3dcaee3e2cdf';
+import {planAutoScene} from '../playground-flow.js?v=3dcaee3e2cdf';
+import {gpuDeadline} from '../render-guard.js?v=3dcaee3e2cdf';
+import {controlCondition,conditionActivation} from '../control-help.js?v=3dcaee3e2cdf';
+import {mutationBetween} from '../playground-performance.js?v=3dcaee3e2cdf';
 const state=newCreation(),snapshot={name:'Test',state,ratio:16/9,phase:0},initial=defaultPlayground(snapshot);
 initial.macros[0].value=.9;initial.liveFx.output.glitch=.8;initial.memories[1]=readPerformance(initial);initial.macros[0].value=.1;initial.liveFx.output.glitch=0;
 initial.modulations.push({source:'td16',target:'mix',depth:-.4,low:.8,high:.2,smooth:true});

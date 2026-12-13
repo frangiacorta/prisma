@@ -1,7 +1,7 @@
-import {sculptTargets,isPlainBody} from './music-sculpt.js?v=0083de475f92';
-import {routeTarget} from './parameter-routing.js?v=0083de475f92';
-import {grainMix} from './body-layers.js?v=0083de475f92';
-import {flowRandom} from './flow-model.js?v=0083de475f92';
+import {sculptTargets,isPlainBody} from './music-sculpt.js?v=3dcaee3e2cdf';
+import {routeTarget} from './parameter-routing.js?v=3dcaee3e2cdf';
+import {shellKeys} from './phrase-shell.js?v=3dcaee3e2cdf';
+import {flowRandom} from './flow-model.js?v=3dcaee3e2cdf';
 
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const unit=v=>Number.isFinite(v)?clamp(v):0;
@@ -41,12 +41,11 @@ export function evolutionPlan(s,recipe,occupied,seed){
   if(!t||t.max===t.min)continue;
   tracks.push({...m,index:axes.indexOf(m.axis),delta:m.span/(t.max-t.min)});
  }
- // The fast ellipsoid solver can open up into an undulating shell. Use it
- // only for a bare surface. An attachment must always share the body field.
- const shell=isPlainBody(s)&&!grainMix(s)&&!s.motions?.sceneGrains?.enabled&&!s.hollow&&
-  !s.forcePoints?.length&&!s.forcePaths?.length&&!s.dynAmount&&!s.flowWarpAmount&&
-  !['hole','lobeAmount','twist','waves','structFold'].some(k=>occupied.has(k));
- return {tracks,seed,shell,plant:s.botGrowth>0,dir:recipe?.act?.direction??(seed%2?-1:1),travel:flowRandom(seed,141)*7,
+ // The shared profile also follows anchored material and free systems.
+ // A manually scored profile or a lock always has priority over the music.
+ const shell=!['hole','lobeAmount','twist','waves','structFold',...shellKeys].some(k=>occupied.has(k))&&
+  !shellKeys.some(k=>s.motions?.[k]?.enabled);
+ return {tracks,seed,shell,plain:isPlainBody(s),plant:s.botGrowth>0,dir:recipe?.act?.direction??(seed%2?-1:1),travel:flowRandom(seed,141)*7,
   axes:axes.map(()=>0),presence:0,low:0,body:0,air:0,excitation:0};
 }
 // Audio-driven gesture in the same six coordinates used by the scene rig.
@@ -120,13 +119,14 @@ export function evolve(plan,p,dt,dynamics,flow,settings,act,id){
  const v=e.axes;
  const links=e.tracks.map(({key,index,delta,min,max})=>({
   row:{enabled:true,target:key,deck:id,role:'evolution',min,max},
-  depth:delta*clamp(v[index]*gain*(e.shell?.57:e.plant?.74:1),-1.42,1.42)
+  depth:delta*clamp(v[index]*gain*(e.shell&&e.plain?.57:e.plant?.74:1),-1.42,1.42)
  }));
+ const shellGain=gain*(e.plain?1:e.plant?.33:.56);
  const shell=e.shell?[
-  clamp((.44*e.presence+.84*v[0]+.13*v[4])*gain),
-  clamp((.25*e.presence+.45*v[4]+.47*v[2])*gain,-1,1),
-  clamp(v[1]*gain*e.dir,-1,1),
-  clamp((.8*v[5]+.34*v[3])*gain,-1,1)
+  clamp((.44*e.presence+.84*v[0]+.13*v[4])*shellGain),
+  clamp((.25*e.presence+.45*v[4]+.47*v[2])*shellGain,-1,1),
+  clamp(v[1]*shellGain*e.dir,-1,1),
+  clamp((.8*v[5]+.34*v[3])*shellGain,-1,1)
  ]:null;
  return {links,shell,deck:id};
 }

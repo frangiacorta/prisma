@@ -1,11 +1,11 @@
-import {shellKeys,shellVectors} from './phrase-shell.js?v=0083de475f92';
-import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=0083de475f92';
-import {flowLampColors} from './flow-lighting.js?v=0083de475f92';
-import {journeyAt,journeyDepth} from './flow-journey.js?v=0083de475f92';
-import {swatch} from './flow-recipe.js?v=0083de475f92';
-import {sculptTargets,isPlainBody} from './music-sculpt.js?v=0083de475f92';
-import {routeTarget} from './parameter-routing.js?v=0083de475f92';
-import {grainMix} from './body-layers.js?v=0083de475f92';
+import {shellKeys,shellVectors} from './phrase-shell.js?v=3dcaee3e2cdf';
+import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=3dcaee3e2cdf';
+import {flowLampColors} from './flow-lighting.js?v=3dcaee3e2cdf';
+import {journeyAt,journeyDepth} from './flow-journey.js?v=3dcaee3e2cdf';
+import {swatch} from './flow-recipe.js?v=3dcaee3e2cdf';
+import {sculptTargets,isPlainBody} from './music-sculpt.js?v=3dcaee3e2cdf';
+import {routeTarget} from './parameter-routing.js?v=3dcaee3e2cdf';
+import {grainMix} from './body-layers.js?v=3dcaee3e2cdf';
 
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
 const ease=t=>t*t*(3-2*t);
@@ -88,7 +88,7 @@ export function evolveScene(s,flow,time,style=null,journey=null){
    move(key,span*v[axis]*strength,.45,max);
   }else move(key,span*v[axis]*strength,min,max);
  }
- if(shape&&plain&&!shellKeys.some(k=>locks.has(k)||s.motions?.[k]?.enabled)&&!['hole','lobeAmount','twist','waves','structFold'].some(k=>locks.has(k))){
+ if(shape&&(plain||flow.matrix>0)&&!shellKeys.some(k=>locks.has(k)||s.motions?.[k]?.enabled)&&!['hole','lobeAmount','twist','waves','structFold'].some(k=>locks.has(k))){
   // The analytic sphere can close, open a throat and grow flutes in the
   // same program. Keep the audible gesture when both inputs are active.
   const [shell,initialProfile]=shellVectors(s);
@@ -172,6 +172,12 @@ export function evolveScene(s,flow,time,style=null,journey=null){
  move('rotateZ',orbit*(23*curl-17*open));
  move('gradientAngle',71*drift);move('gradientScale',.83*reach);
  move('gradientOffset',.24*turn);move('colorSoftness',.49*fold);
+ if(j.calm){
+  for(const key of ['grain','glow','pVolumeGrain','pJitter','pColorScatter','finishGlitchMix','finishWarpMix','finishFeedbackMix']){
+   if(s[key]>0&&!s.motions?.[key]?.enabled)move(key,-s[key]*j.calm);
+  }
+  if(!s.motions?.saturation?.enabled)move('saturation',-.23*j.calm);
+ }
  const polish=.34*((style?.impact??1)-1)+.26*((style?.fold??1)-1);
  const luster=clamp(.44+.58*shine+.12*open+polish);
  move('metal',.88*luster-.52*s.metal);move('roughness',.35-.89*luster);

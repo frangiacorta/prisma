@@ -1,5 +1,6 @@
-import {screenToForce} from './particle-forces.js?v=0083de475f92';
-import {parameterUnits} from './parameter-units.js?v=0083de475f92';
+import {pickLocal} from './scene-pick.js?v=3dcaee3e2cdf';
+import {screenToForce} from './particle-forces.js?v=3dcaee3e2cdf';
+import {parameterUnits} from './parameter-units.js?v=3dcaee3e2cdf';
 
 const make=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
 function meter(canvas,x,y){
@@ -26,7 +27,7 @@ export function spotControls(canvas,x,y,api){
  swatch.style.background=at.hex;
  head.append(swatch,make('strong',at.hex.toUpperCase()),make('span','Luma '+Math.round(100*at.mean)+'%'),close);
  panel.append(head);
- let offset;
+ const refreshers=new Map();let offset;
  head.onpointerdown=e=>{
   if(e.target===close)return;
   head.setPointerCapture(e.pointerId);offset=[e.clientX-panel.offsetLeft,e.clientY-panel.offsetTop];
@@ -49,7 +50,7 @@ export function spotControls(canvas,x,y,api){
    let first=true;
    bar.oninput=()=>{api.set(key,unit.fromFraction(+bar.value/10000),first);first=false;refresh();};
    bar.onchange=()=>first=true;
-   refresh();line.append(label,read,bar);section.append(line);
+   refreshers.set(key,refresh);refresh();line.append(label,read,bar);section.append(line);
   }
   panel.append(section);
  }
@@ -60,19 +61,85 @@ export function spotControls(canvas,x,y,api){
   ...(volume?['pVolumeDensity','pVolumeSkin','pVolumeLattice','pVolumeDroplets']:[]),
   ...(s.botGrowth?['botFlowerSize']:[]),...(s.structWeave?['structDensity']:[]),
   ...(s.filLength?['filLength','filWidth']:[]),...(s.sceneGrains?['pSize','pOpacity']:[]),
-  !volume&&!s.sceneGrains&&!s.botGrowth&&!s.baseForm?'shellRing':null,'pVolumeContinuity','sceneGrains'
+  !volume?'shellRing':null,'pVolumeContinuity','sceneGrains'
  ].slice(0,6));
+ const info=make('section'),target=make('select'),coordinates=make('output');
+ info.className='spot-hit';target.setAttribute('aria-label','Elemento sotto il cursore');
+ const hint=make('p','Cerco la profondità…');info.append(target,coordinates,hint);head.after(info);
  const local=make('button','Centra il campo qui'),add=make('button','+ Palette');
  add.disabled=!api.canAdd||s.palette.includes(at.hex);add.onclick=()=>{api.add(at.hex);add.disabled=true;};
  const actions=make('footer');actions.append(local,add);panel.append(actions);
- local.onclick=()=>{
-  const p=screenToForce(x,y,rect.width/rect.height,0,s);
-  api.set('fieldX',p.x,true);api.set('fieldY',p.y);api.set('fieldZ',0);
-  local.disabled=true;local.textContent='Campo sul piano Z = 0';
-  group('Solo nel campo',['fieldRadius','fieldZ','fieldTint',volume?'fieldDensity':s.sceneGrains?'fieldGrainSize':'fieldTwist']);
-  place(panel.offsetLeft,panel.offsetTop);
- };
+ local.disabled=true;
+ let hits=[],frame=s,anchored=false,active=null,lastDrag,tracking=false;
+
+ function center(){
+  if(!panel.isConnected||!active)return;
+  const [a,b,c]=pickLocal(frame,active.world);
+  api.set('fieldX',a,!anchored);api.set('fieldY',b);api.set('fieldZ',c);
+  if(!anchored&&s.fieldRadius===1.5&&!s.fieldShift&&!s.fieldTwist)api.set('fieldRadius',.48);
+  api.set('fieldPattern',0);
+  anchored=true;local.disabled=true;local.textContent='Campo centrato';
+  if(!panel.querySelector('[data-spot=fieldRadius]')){
+   const keys=['fieldRadius','fieldShift','fieldTwist','fieldTint'];
+   if(s.filLength)keys.push('fieldFiberLength');
+   if(volume)keys.push('fieldDensity');
+   if(s.sceneGrains)keys.push('fieldGrainSize');
+   group('Campo locale',keys);
+   info.after(panel.lastElementChild);
+  }
+  refreshers.forEach(f=>f());place(panel.offsetLeft,panel.offsetTop);
+ }
+ local.onclick=center;
+ function choose(){
+  active=hits[target.selectedIndex];if(!active)return;
+  const point=pickLocal(frame,active.world);
+  coordinates.textContent=point.map((v,i)=>'XYZ'[i]+' '+v.toFixed(2)).join('   ');
+  local.disabled=false;local.textContent='Centra il campo qui';
+  hint.textContent=active.id===0?'Sfondo · posizionamento sul piano Z = 0':'Alt + trascina sulla scena per deformare qui.';
+  if(anchored)center();
+ }
+ target.onchange=choose;
+ function pull(){
+  if(!lastDrag||!active?.id||!panel.isConnected)return;
+  const [dx,dy]=lastDrag;
+  if(!tracking){center();tracking=true;}
+  const z=active.world[2],aspect=rect.width/rect.height;
+  const o=screenToForce(x,y,aspect,z,frame),p=screenToForce(x+dx,y+dy,aspect,z,frame);
+  const a=pickLocal(frame,active.world,false);
+  const b=pickLocal(frame,[active.world[0]+p.x-o.x,active.world[1]+p.y-o.y,z],false);
+  const [u,v,w]=a.map((n,i)=>b[i]-n);
+  api.set('fieldAngle',Math.atan2(v,u)*180/Math.PI);
+  api.set('fieldTilt',Math.atan2(w,Math.hypot(u,v))*180/Math.PI);
+  api.set('fieldShift',Math.min(1,Math.hypot(u,v,w)/Math.max(.02,s.fieldRadius)));
+  refreshers.forEach(f=>f());
+ }
+ if(api.gesture){
+  const first=api.gesture;
+  function drag(e){
+   if(e.pointerId!==first.pointerId)return;
+   const dx=e.clientX-first.clientX,dy=e.clientY-first.clientY;
+   if(!lastDrag&&Math.hypot(dx,dy)<4)return;
+   lastDrag=[dx/rect.width,dy/rect.height];pull();
+  }
+  function stop(e){
+   if(e.pointerId!==first.pointerId)return;
+   api.art.removeEventListener('pointermove',drag);
+   api.art.removeEventListener('pointerup',stop);api.art.removeEventListener('pointercancel',stop);
+  }
+  api.art.addEventListener('pointermove',drag);api.art.addEventListener('pointerup',stop);api.art.addEventListener('pointercancel',stop);
+  api.art.setPointerCapture(first.pointerId);
+ }
  document.body.append(panel);panel.show();
  const px=rect.left+x*rect.width;place(px+panel.offsetWidth+20>innerWidth?px-panel.offsetWidth-16:px+16,rect.top+y*rect.height-58);
+ api.pick((found,pose)=>{
+  if(!panel.isConnected)return;
+  frame=pose;hits=found;
+  if(!hits.length){
+   const p=screenToForce(x,y,rect.width/rect.height,0,s);
+   hits=[{id:0,name:'Piano della scena',world:[p.x,p.y,0]}];
+  }
+  for(const h of hits)target.append(make('option',h.name));
+  target.disabled=hits.length===1;
+  choose();pull();place(panel.offsetLeft,panel.offsetTop);
+ });
 }
-

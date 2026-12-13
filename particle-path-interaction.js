@@ -1,8 +1,8 @@
-import {bindDesktopMenu} from './desktop-menu.js?v=0083de475f92';
-import {parameterRow,fieldRaw,syncField} from './parameter-fields.js?v=0083de475f92';
-import {supportsManualFields as usesParticleSurface} from './living-composition.js?v=0083de475f92';
-import {MAX_FORCE_PATHS,MAX_PATH_KNOTS,PATH_META,pathValue,newForcePath,samplePath,ellipseKnots} from './particle-paths.js?v=0083de475f92';
-import {screenToForce,forceToScreen} from './particle-forces.js?v=0083de475f92';
+import {bindDesktopMenu} from './desktop-menu.js?v=3dcaee3e2cdf';
+import {parameterRow,fieldRaw,syncField} from './parameter-fields.js?v=3dcaee3e2cdf';
+import {supportsManualFields as usesParticleSurface} from './living-composition.js?v=3dcaee3e2cdf';
+import {MAX_FORCE_PATHS,MAX_PATH_KNOTS,PATH_META,pathValue,newForcePath,samplePath,ellipseKnots} from './particle-paths.js?v=3dcaee3e2cdf';
+import {screenToForce,forceToScreen} from './particle-forces.js?v=3dcaee3e2cdf';
 
 // Locate the hit along the very spline used for the rendered overlay. Nearest
 // straight knot-to-knot chords can select a different branch on a sharp turn.

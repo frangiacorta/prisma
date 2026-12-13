@@ -1,4 +1,4 @@
-import {actAt} from './flow-recipe.js?v=0083de475f92';
+import {actAt} from './flow-recipe.js?v=3dcaee3e2cdf';
 
 const unit=v=>Math.max(0,Math.min(1,Number.isFinite(v)?v:0));
 // Two timescales separate a single transient from a sustained change in
@@ -59,7 +59,10 @@ export class SetPhrasing{
   const change=m.event>.4||m.novelty>.55;
   const earliest=f.mood==='calm'?.48:.23;
   const settle=1.14+.68*(1-this.drive);
-  const early=progress>earliest&&(drop||change&&progress>.42);
+  // A repeated phrase can cue the fader before the downbeat. When the
+  // forecast is weak the onset detector remains in charge.
+  const anticipation=m.anticipation>.53&&m.releaseCue<.16&&progress>.57;
+  const early=progress>earliest&&(drop||anticipation||change&&progress>.42);
   const late=progress>=1&&(hit&&this.drive>.6||change||progress>=settle);
   return {due:early||late,drop};
  }

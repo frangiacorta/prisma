@@ -1,7 +1,8 @@
-import {spatialDeformationActive} from './spatial-deformation.js?v=0083de475f92';
-import {deformationActive} from './deformation-stack.js?v=0083de475f92';
-import {makeLivingTopology,setLivingRest,relaxLiving,preserveLivingVolume,separateLivingContacts,separateLivingFaces,separateLivingSurfaceEdges} from './living-topology.js?v=0083de475f92';
-import {excludeForcePositions,scenePointFields} from './particle-forces.js?v=0083de475f92';
+import {probe,picking} from './scene-pick.js?v=3dcaee3e2cdf';
+import {spatialDeformationActive} from './spatial-deformation.js?v=3dcaee3e2cdf';
+import {deformationActive} from './deformation-stack.js?v=3dcaee3e2cdf';
+import {makeLivingTopology,setLivingRest,relaxLiving,preserveLivingVolume,separateLivingContacts,separateLivingFaces,separateLivingSurfaceEdges} from './living-topology.js?v=3dcaee3e2cdf';
+import {excludeForcePositions,scenePointFields} from './particle-forces.js?v=3dcaee3e2cdf';
 
 const controls=`uniform vec4 uLivingShape,uLivingFold;uniform float uLivingMode;
 uniform float uBundleAmount;uniform vec3 uLivingMotion,uSkinFit;uniform int uSkinSamples;`;
@@ -69,7 +70,7 @@ void main(){vec2 vUV=aRandom.xy;vCoord=vec3(cos(vUV.x*TAU),sin(vUV.x*TAU),vUV.y)
 `,`#version 300 es
 precision highp float;precision highp int;
 ${common}
-in vec3 vPosition,vNormal,vCoord;out vec4 color;
+uniform bool uStudioPick;in vec3 vPosition,vNormal,vCoord;out vec4 color;
 uniform vec4 uLivingSurface;
 void main(){
  vec2 vUV=vec2(fract(atan(vCoord.y,vCoord.x)/TAU),vCoord.z);
@@ -83,7 +84,7 @@ void main(){
  float grain=length(fract(grid)-.5);
  float a=uLivingSurface.x*coverage*uFinish.z*(1.-uLivingSurface.w*smoothstep(.35,.65,grain));
  vec3 lit=shadeParticle(base,vPosition,n);
- color=vec4(lit*a,a);
+ if(uStudioPick){if(a<.003)discard;color=vec4(vPosition,7.);return;}color=vec4(lit*a,a);
 }`,null,true);
   this.makeFibres=()=>owner.program(`#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;
@@ -107,10 +108,10 @@ void main(){
 }`,`#version 300 es
 precision highp float;precision highp int;
 ${common}
-in vec3 vPosition,vNormal,vTangent;in vec2 vUV;in float vSide,vAlpha;out vec4 color;
+uniform bool uStudioPick;in vec3 vPosition,vNormal,vTangent;in vec2 vUV;in float vSide,vAlpha;out vec4 color;
 void main(){vec3 barrierPoint=guidePixelPosition(gl_FragCoord.xy,vPosition);if(dynamicsBarrier(barrierPoint)>.0001||insideForceCore(barrierPoint)||insideGuideCore(barrierPoint,vec4(vUV,.5,.5),uPhase)||outsideGuidePixel(gl_FragCoord.xy,vPosition,vec4(vUV,.5,.5),uPhase))discard;float a=vAlpha*(1.-smoothstep(.25,1.,abs(vSide)));if(a<.003)discard;
  vec3 lit=shadeFibre(particleColor(vec4(vUV,.5,.5),vPosition),vPosition,normalize(vNormal),vTangent);
- color=vec4(lit*a,a);}`);
+ if(uStudioPick){if(a<.003)discard;color=vec4(vPosition,9.);return;}color=vec4(lit*a,a);}`);
   this.feedback=gl.createTransformFeedback();this.captureBuffer=gl.createBuffer();this.seedBuffer=gl.createBuffer();this.anchorBuffer=gl.createBuffer();this.indices=gl.createBuffer();this.vao=gl.createVertexArray();this.texture=gl.createTexture();
   gl.bindVertexArray(this.vao);gl.bindBuffer(gl.ARRAY_BUFFER,this.seedBuffer);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,this.anchorBuffer);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,this.indices);gl.bindVertexArray(null);
  }
@@ -186,12 +187,12 @@ void main(){vec3 barrierPoint=guidePixelPosition(gl_FragCoord.xy,vPosition);if(d
   if(s.pSkin>0){
    setup(this.skin);o.u(this.skin,'uLivingSurface',s.pSkin,s.pPores,s.pPoreCount,s.pLiving===3?(s.sceneGrains??1):0);o.u(this.skin,'uSkinThickness',s.pSkinThickness||0);gl.bindVertexArray(this.vao);const layers=s.pSkinThickness>0?2:1;
    // Nearest-surface prepass avoids accumulating the back of translucent folds.
-   if(!o.shadowPass){gl.depthMask(true);gl.colorMask(false,false,false,false);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);gl.drawElementsInstanced(gl.TRIANGLES,t.triangles.length,gl.UNSIGNED_INT,0,layers);gl.disable(gl.POLYGON_OFFSET_FILL);gl.colorMask(true,true,true,true);}gl.depthMask(false);o.opticalDrawState?.();gl.drawElementsInstanced(gl.TRIANGLES,t.triangles.length,gl.UNSIGNED_INT,0,layers);
+   if(!o.shadowPass){gl.depthMask(true);gl.colorMask(false,false,false,false);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);gl.drawElementsInstanced(gl.TRIANGLES,t.triangles.length,gl.UNSIGNED_INT,0,layers);gl.disable(gl.POLYGON_OFFSET_FILL);gl.colorMask(true,true,true,true);}gl.depthMask(false);o.opticalDrawState?.();if(!o.shadowPass&&picking(gl))probe(gl,()=>gl.drawElementsInstanced(gl.TRIANGLES,t.triangles.length,gl.UNSIGNED_INT,0,layers));gl.drawElementsInstanced(gl.TRIANGLES,t.triangles.length,gl.UNSIGNED_INT,0,layers);
   }
   if(s.pThreadOpacity>0){
    setup(this.fibres);gl.bindVertexArray(o.empty);gl.depthMask(s.pSkin===0);
-   o.u(this.fibres,'uLivingThread',s.pStrands,s.pThreadWidth,s.pThreadOpacity,(s.pBundleAmount??(s.pLiving===1?1:0))>0?s.pBundles:0);o.u(this.fibres,'uWeft',0);o.opticalDrawState?.();gl.drawArraysInstanced(gl.TRIANGLES,0,(t.rows-1)*18,s.pStrands);
-   if(s.pWeft>0){o.u(this.fibres,'uLivingThread',Math.round(s.pStrands*.65),s.pThreadWidth,s.pThreadOpacity*s.pWeft,0);o.u(this.fibres,'uWeft',1);gl.drawArraysInstanced(gl.TRIANGLES,0,t.columns*18,Math.round(s.pStrands*.65));}
+   o.u(this.fibres,'uLivingThread',s.pStrands,s.pThreadWidth,s.pThreadOpacity,(s.pBundleAmount??(s.pLiving===1?1:0))>0?s.pBundles:0);o.u(this.fibres,'uWeft',0);o.opticalDrawState?.();gl.drawArraysInstanced(gl.TRIANGLES,0,(t.rows-1)*18,s.pStrands);if(!o.shadowPass&&picking(gl))probe(gl,()=>gl.drawArraysInstanced(gl.TRIANGLES,0,(t.rows-1)*18,s.pStrands));
+   if(s.pWeft>0){o.u(this.fibres,'uLivingThread',Math.round(s.pStrands*.65),s.pThreadWidth,s.pThreadOpacity*s.pWeft,0);o.u(this.fibres,'uWeft',1);gl.drawArraysInstanced(gl.TRIANGLES,0,t.columns*18,Math.round(s.pStrands*.65));if(!o.shadowPass&&picking(gl))probe(gl,()=>gl.drawArraysInstanced(gl.TRIANGLES,0,t.columns*18,Math.round(s.pStrands*.65)));}
   }
   gl.depthMask(true);gl.disable(gl.DEPTH_TEST);gl.blendFunc(gl.ONE,o.shadowPass?gl.ONE_MINUS_SRC_ALPHA:gl.ONE);this.milliseconds=performance.now()-start;
  }

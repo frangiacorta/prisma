@@ -1,10 +1,10 @@
-import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=0083de475f92';
-import {actAt} from './flow-recipe.js?v=0083de475f92';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=0083de475f92';
-import {composeFlowGeometry} from './flow-geometry.js?v=0083de475f92';
-import {mixSwatches} from './material-color.js?v=0083de475f92';
-import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=0083de475f92';
-import {flowLampColors} from './flow-lighting.js?v=0083de475f92';
+import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=3dcaee3e2cdf';
+import {actAt} from './flow-recipe.js?v=3dcaee3e2cdf';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=3dcaee3e2cdf';
+import {composeFlowGeometry} from './flow-geometry.js?v=3dcaee3e2cdf';
+import {mixSwatches} from './material-color.js?v=3dcaee3e2cdf';
+import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=3dcaee3e2cdf';
+import {flowLampColors} from './flow-lighting.js?v=3dcaee3e2cdf';
 
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 // Rebuild the parts of a carrier that are data, not shader switches.
@@ -54,6 +54,13 @@ function stageVariation(s,recipe,act,r,reach){
    put('stretchY',shape.stretchY);put('stretchX',shape.stretchX);
    put('positionY',clamp(s.scale*s.stretchY*(1.38-1.82*s.botStemLength),-.6,.6));
   }
+ }else if(recipe.analyticOpening){
+  // Keep the entire distance field analytic when reusing the opening slot.
+  for(const [i,k] of ['shellRing','shellLobe','shellRoll','shellWave','shellCurl','shellRatio','shellFlute','shellBend'].entries()){
+   const value=r(790+i);
+   put(k,i<2?value:2*value-1);
+  }
+  put('metal',.12+.85*r(807));put('roughness',.06+.56*r(808));
  }else if(recipe.medium==='body'){
   const n=(lo,hi,i)=>Math.floor(lo+(hi-lo+1)*r(i));
   if(s.loopAmount>0){
@@ -225,7 +232,7 @@ export class LiveBank{
     if(d){
      const slot={source,renderer:d.renderer,uses:0,stamp:-1};
      this.slots.push(slot);
-     if(this.done>=1)engine.flow?.offerOpening?.(d,slot);
+     if(this.done>=1||source.score?.recipe?.analyticOpening)engine.flow?.offerOpening?.(d,slot);
      this.slots.sort((a,b)=>definitions.indexOf(a.source)-definitions.indexOf(b.source));
     }
    }catch{if(stale())return;}
@@ -235,11 +242,14 @@ export class LiveBank{
   // queue ticket owns each pair, so Next or Manual cannot race the driver.
   if(engine.scheduleGpu&&!engine.flow.cycles&&!engine.job){
    const prepare=engine.prepareCandidate.bind(engine);
-   for(let i=0;i<definitions.length&&!stale();i+=2){
+   const firstSolo=definitions[0]?.score?.recipe?.analyticOpening;
+   for(let i=0;i<definitions.length&&!stale();){
+    const count=!i&&firstSolo?1:2;
     while(i&&!stale()&&['ready','transition'].includes(engine.flow.phase))
      await new Promise(resolve=>setTimeout(resolve,48));
     if(stale())return;
-    await engine.scheduleGpu(stale,true,()=>Promise.all(definitions.slice(i,i+2).map(s=>one(s,prepare))));
+    await engine.scheduleGpu(stale,true,()=>Promise.all(definitions.slice(i,i+count).map(s=>one(s,prepare))));
+    i+=count;
    }
   }else for(const source of definitions){
    if(stale())return;

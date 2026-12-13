@@ -1,18 +1,19 @@
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=0083de475f92';
-import {prismaPaletteGLSL} from './particle-shading.js?v=0083de475f92';
-import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=0083de475f92';
-import {hasMotionPoints} from './motion-keyframes.js?v=0083de475f92';
-import {grainDensityFieldGLSL} from './particle-surface.js?v=0083de475f92';
-import {cloudBody} from './body-layers.js?v=0083de475f92';
-import {LIGHT_RANGE_GLSL} from './surface-light.js?v=0083de475f92';
-import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=0083de475f92';
-import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=0083de475f92';
-import {volumeRollGLSL} from './volume-roll.js?v=0083de475f92';
-import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=0083de475f92';
-import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=0083de475f92';
-import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=0083de475f92';
-import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=0083de475f92';
-import {POINT_SCULPT_GLSL,activeSculptPoints,bindPointSculpt} from './solid-forces.js?v=0083de475f92';
+import {probe,picking} from './scene-pick.js?v=3dcaee3e2cdf';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=3dcaee3e2cdf';
+import {prismaPaletteGLSL,reflectedEnvironmentGLSL} from './particle-shading.js?v=3dcaee3e2cdf';
+import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=3dcaee3e2cdf';
+import {hasMotionPoints} from './motion-keyframes.js?v=3dcaee3e2cdf';
+import {grainDensityFieldGLSL} from './particle-surface.js?v=3dcaee3e2cdf';
+import {cloudBody} from './body-layers.js?v=3dcaee3e2cdf';
+import {LIGHT_RANGE_GLSL} from './surface-light.js?v=3dcaee3e2cdf';
+import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=3dcaee3e2cdf';
+import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=3dcaee3e2cdf';
+import {volumeRollGLSL} from './volume-roll.js?v=3dcaee3e2cdf';
+import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=3dcaee3e2cdf';
+import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=3dcaee3e2cdf';
+import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=3dcaee3e2cdf';
+import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=3dcaee3e2cdf';
+import {POINT_SCULPT_GLSL,activeSculptPoints,bindPointSculpt} from './solid-forces.js?v=3dcaee3e2cdf';
 
 const header=`#version 300 es
 precision highp float;
@@ -400,6 +401,7 @@ vec3 fogMaterialPoint(vec3 p){
  return fogWorldToLocal*(flowWarpInverse(world)-uObjectPosition);
 }
 uniform vec4 uFogMaterial,uFogOptics,uSmokeMaterial;
+uniform bool uStudioPick;
 uniform vec4 uDiffusion;
 uniform vec4 uPleatDetail;
 uniform vec4 uRollDomain;
@@ -524,6 +526,64 @@ float lightThrough(vec3 p,vec3 toLight,float emitterDistance,float smoke){
  float bounce=.16/(1.+2.7*uFogOptics.x);
  return mix(exp(-opticalDepth),exp(-.30*opticalDepth),bounce);
 }
+// A small radiance volume shares the density domain and object pose.
+// First inject attenuated area light. Ping-pong the outgoing flux through
+// six adjacent cells to include occluded second and third bounces.
+uniform sampler2D uIncident;
+uniform int uScatterPass;
+uniform float uIllumSize;
+uniform vec3 uSkyPose;
+uniform vec4 uEnvironment;
+${reflectedEnvironmentGLSL}
+vec2 illumUV(vec3 q){
+ return (vec2(mod(q.z,8.),floor(q.z/8.))*uIllumSize+q.xy+.5)/vec2(8.*uIllumSize,ceil(uIllumSize/8.)*uIllumSize);
+}
+vec3 incident(vec3 cell){
+ if(any(lessThan(cell,vec3(0.)))||any(greaterThan(cell,vec3(uIllumSize-1.))))return vec3(0.);
+ float z=floor(cell.z);
+ return mix(texture(uIncident,illumUV(vec3(cell.xy,z))).rgb,texture(uIncident,illumUV(vec3(cell.xy,min(z+1.,uIllumSize-1.)))).rgb,cell.z-z);
+}
+vec4 scatterCell(){
+ vec2 tile=floor(gl_FragCoord.xy/uIllumSize);
+ vec3 cell=vec3(mod(floor(gl_FragCoord.xy),uIllumSize),tile.x+tile.y*8.);
+ vec3 p=mix(uFogMin,uFogMax,cell/(uIllumSize-1.));
+ if(uScatterPass>1){
+  vec4 c=texture(uIncident,illumUV(cell));
+  vec3 e=vec3(1.,0.,0.);
+  vec3 side=incident(cell+e)+incident(cell-e)+incident(cell+e.yxz)+incident(cell-e.yxz)+incident(cell+e.zyx)+incident(cell-e.zyx);
+  // A bounded stencil loses energy to both absorption and empty space.
+  float scatter=exp(-.85*uFogOptics.x)*(.32+.53*c.a);
+  return vec4(.53*c.rgb+(.44+.28*scatter)*side/6.,c.a);
+ }
+ vec4 bank=tileField(p);
+ vec3 stepSize=(uFogMax-uFogMin)*uObjectScale/(uIllumSize-1.);
+ float depth=1.-exp(-bank.r*uFogMaterial.x*length(stepSize));
+ vec3 outgoing=vec3(0.);
+ if(depth>.0001||bank.b>.0001){
+  mat3 basis=mat3(toLocal(vec3(1,0,0)),toLocal(vec3(0,1,0)),toLocal(vec3(0,0,1)));
+  vec3 world=uObjectPosition+inverse(basis)*p;
+  for(int l=0;l<uLightCount;l++){
+   vec3 d=uLights[l].xyz-world;
+   float atten=lightWindow(l,d)*uLights[l].w;
+   if(atten<=0.)continue;
+   vec3 local=basis*d;
+   float dist=max(.001,length(local)),r=.16+.72*uLightSizes[l];
+   float trans=lightThrough(p,local/dist,dist,uSmokeMaterial.x);
+   outgoing+=uLightColors[l]*atten*trans/(.24+r*r+dot(d,d));
+  }
+  outgoing=outgoing*depth+bank.b*uPalette[uPaletteCount/2]*(.15*uFogOptics.w+uFogCoreLight.x*.014);
+ }
+ return vec4(outgoing,depth);
+}
+vec3 environmentReflection(vec3 n,vec3 ray,float rough){
+ vec3 r=reflect(normalize(ray),n);
+ r.xz=turn(uSkyPose.x)*r.xz;
+ float bank=max(0.,dot(r,normalize(vec3(.74,.52,.24))));
+ float strip=exp(-abs(r.x-.31)*mix(29.,3.,rough))*smoothstep(-.4,.72,r.y);
+ float sky=.26+.74*smoothstep(-.5,.9,r.y);
+ return reflectedEnvironment(reflect(normalize(ray),n),rough)*mix(1.72,1.14,rough)*sky*
+  (.13+pow(bank,mix(86.,4.,rough))*2.+strip*(1.9-rough));
+}
 void main(){
  vec2 screen=uv*2.-1.;
  if(uSpatialAmounts.z!=0.||uSpatialAmounts.w!=0.){
@@ -549,6 +609,7 @@ void main(){
   fogLocalToWorld=inverse(fogWorldToLocal);
   fogWarpPadding=(abs(fogWorldToLocal[0])+abs(fogWorldToLocal[1])+abs(fogWorldToLocal[2]))*uFogWarpExcursion;
  }
+ if(uScatterPass>0){color=scatterCell();return;}
  vec3 origin=toLocal(worldOrigin-uObjectPosition),ray=toLocal(worldRay);
  vec2 span=intersectBox(origin,ray);span.x=max(0.,span.x);
  if(span.y<=span.x){color=vec4(0.);return;}
@@ -557,7 +618,7 @@ void main(){
  if(uVolumeDolly>0.&&nearSurface>=worldOrigin.z-.002)surface.b=0.;
  vec3 toLights[8];
  for(int light=0;light<uLightCount;light++)toLights[light]=toLocal(uLights[light].xyz-uObjectPosition);
- float stride=(span.y-span.x)/float(uSteps),transmission=1.;
+ float stride=(span.y-span.x)/float(uSteps),transmission=1.;vec3 peakPosition=vec3(0.);float peak=0.;
  // Offset the quadrature within each ray segment. The seed is fixed in
  // screen space, so it cannot flicker on stills or introduce a loop seam.
  float nearBank=smoothstep(.45,.90,uVolumeDolly);
@@ -669,9 +730,14 @@ void main(){
   if(uDiffusion.x>0.){
    // Soft sky and floor response on the extinction gradient, with a
    // cooler rim. A disabled environment contributes no light.
+   vec3 cell=(p-uFogMin)/(uFogMax-uFogMin)*(uIllumSize-1.);
+   vec3 returned=incident(cell);
+   irradiance+=returned*uDiffusion.x*(.97+.62*uDiffusion.w)*mix(sqrt(pigment+.02),vec3(1.),.43);
+   vec3 reflected=environmentReflection(n,ray,uDiffusion.z);
+   irradiance+=uDiffusion.x*boundary.w*reflected*(.15+.92*pow(grazing,3.))*(.6+uSkyPose.y);
    float sky=smoothstep(-.76,.86,n.y);
-   vec3 probe=mix(vec3(.24,.18,.15),vec3(.54,.67,.91),sky);
-   irradiance+=probe*uFogMaterial.y*uDiffusion.x*boundary.w*(.22+.58*grazing*grazing);
+   vec3 probe=reflectedEnvironment(n,1.)*mix(.72,1.1,sky);
+   irradiance+=probe*uDiffusion.x*boundary.w*(.22+.58*grazing*grazing);
   }
   for(int light=0;light<uLightCount;light++){
    vec3 offset=uLights[light].xyz-world;
@@ -722,6 +788,7 @@ void main(){
   // Packed soot and fine ash have different scattering albedos. The folded
   // material coordinate and band-limited grains also vary its reflected
   // radiance in optically thick regions where alpha alone would saturate.
+  if(uStudioPick&&transmission*opacity>peak){peak=transmission*opacity;peakPosition=world;}
   float veil=mix(1.,.24+2.38*pow(sheet,1.15),uFogWeb);
   float ash=veil*mix(1.,.30+1.48*grain,uSmokeMaterial.y)*mix(1.,.79+.96*stratum,layers);
   tint=mix(tint,vec3(ash/(1.+absorption)),smoke);
@@ -748,6 +815,7 @@ void main(){
   transmission*=1.-mix(max(opacity,min(.9,localStep*density.g*.36*emissionWeight)*visible),opacity,smoke);
   if(transmission<.009)break;
  }
+ if(uStudioPick){if(peak<.0002)discard;color=vec4(peakPosition,10.);return;}
  color=vec4(radiance,1.-transmission);
 }`;
 
@@ -859,6 +927,10 @@ export class ParticleMedium{
   const atlas=[resolution,columns,cell*columns,cell*rows];
   const screenScale=Math.min(1,(fast?(320+160*web+160*sculpted)*interactiveScale:options.preview?520+240*sculpted:1080+540*sculpted)/Math.max(w,h));
   const width=Math.max(1,Math.round(w*screenScale)),height=Math.max(1,Math.round(h*screenScale));
+  if(s.pVolumeBounce>0){
+   const n=fast?24:options.preview?32:48;
+   for(const name of ['fluxA','fluxB'])this.updateTarget(name,n*8,n*Math.ceil(n/8));
+  }
   this.updateTarget('density',atlas[2],atlas[3]);this.updateTarget('image',width,height);
   return {atlas,interactiveScale,width,height};
  }
@@ -975,7 +1047,24 @@ export class ParticleMedium{
   const steps=fast?(48+48*detail)*interactiveScale:options.preview?72+56*detail:128+64*detail;
   const shortestSide=Math.max(.001,Math.min(...high.map((v,i)=>(v-low[i])*objectScale[i])));
   g.uniform1i(o.loc(p,'uSteps'),Math.round(steps*(1+Math.min(fast?.35:1,2*excursion/shortestSide))));
-  g.drawArrays(g.TRIANGLES,0,3);g.bindVertexArray(null);
+  o.u(p,'uEnvironment',['studio','sunset','neon','sky','aquarium','aurora','city'].indexOf(s.environment),(s.environmentAngle||0)*degrees,s.environmentPower,0);
+  o.u(p,'uSkyPose',(s.environmentAngle||0)*degrees,s.metal||0,0);
+  const n=fast?24:options.preview?32:48;
+  o.u(p,'uIllumSize',n);
+  let illumination=this.density.texture;
+  if(s.pVolumeBounce>0){
+   // Sampling at grid centres avoids leaking radiance across slice edges.
+   const iterations=fast?3:5;
+   for(let i=1;i<=iterations;i++){
+    const name=i%2?'fluxA':'fluxB';
+    o.bind(this[name]);o.tex(p,'uDensity',this.density.texture,0);
+    o.tex(p,'uIncident',illumination,6);g.uniform1i(o.loc(p,'uScatterPass'),i);
+    g.drawArrays(g.TRIANGLES,0,3);illumination=this[name].texture;
+   }
+   o.bind(this.image);
+  }
+  g.uniform1i(o.loc(p,'uScatterPass'),0);o.tex(p,'uIncident',illumination,6);
+  if(picking(g))probe(g,()=>g.drawArrays(g.TRIANGLES,0,3));g.drawArrays(g.TRIANGLES,0,3);g.bindVertexArray(null);
   return this.image.texture;
  }
  updateTarget(name,w,h){
@@ -986,7 +1075,7 @@ export class ParticleMedium{
   const t=this[name];if(!t)return;
   const g=this.owner.gl;g.deleteTexture(t.texture);g.deleteFramebuffer(t.fbo);this[name]=null;
  }
- release(){this.dropTarget('inverseAtlas');this.dropTarget('image');this.dropTarget('density');this.key='';this.sourceTexture=null;}
+ release(){this.dropTarget('fluxA');this.dropTarget('fluxB');this.dropTarget('inverseAtlas');this.dropTarget('image');this.dropTarget('density');this.key='';this.sourceTexture=null;}
  dispose(){
   this.release();
   for(const p of this.variants.values()){this.owner.pendingPrograms.delete(p);this.owner.gl.deleteProgram(p.program);}

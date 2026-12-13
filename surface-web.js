@@ -1,12 +1,13 @@
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=0083de475f92';
-import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=0083de475f92';
-import {surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsMayAppear} from './surface-web-model.js?v=0083de475f92';
-import {grainSizingGLSL} from './particle-field.js?v=0083de475f92';
-import {BotanicalPass} from './botanical-renderer.js?v=0083de475f92';
-import {botanicalActive} from './botanical-model.js?v=0083de475f92';
-import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=0083de475f92';
-import {AnchoredFilaments} from './anchored-filaments.js?v=0083de475f92';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace,botanicalRootCount} from './botanical-space.js?v=0083de475f92';
+import {probe,picking} from './scene-pick.js?v=3dcaee3e2cdf';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=3dcaee3e2cdf';
+import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=3dcaee3e2cdf';
+import {surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsMayAppear} from './surface-web-model.js?v=3dcaee3e2cdf';
+import {grainSizingGLSL} from './particle-field.js?v=3dcaee3e2cdf';
+import {BotanicalPass} from './botanical-renderer.js?v=3dcaee3e2cdf';
+import {botanicalActive} from './botanical-model.js?v=3dcaee3e2cdf';
+import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=3dcaee3e2cdf';
+import {AnchoredFilaments} from './anchored-filaments.js?v=3dcaee3e2cdf';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace,botanicalRootCount} from './botanical-space.js?v=3dcaee3e2cdf';
 
 // Three fibres meet on one actual surface patch. Sampling the same stable
 // anchor IDs for membranes, stalks and fruit keeps the junctions sewn in motion.
@@ -186,7 +187,7 @@ ${BOTANICAL_SPACE_GLSL}
 ${BOTANICAL_SECTION_GLSL}
 uniform bool uPlantWeb;
 uniform int uDrawKind;uniform vec4 uNet,uYarn,uStalk,uBranch,uGerm;
-in vec3 vPosition,vDye,vNormal,vBary;in vec2 vBall;in float vSeed,vCoverage,vGrowth,vPixel,vRadius;out vec4 color;
+in vec3 vPosition,vDye,vNormal,vBary;in vec2 vBall;in float vSeed,vCoverage,vGrowth,vPixel,vRadius;uniform bool uStudioPick;out vec4 color;
 float filament(float phase,float width){
  float aa=max(.001,fwidth(phase));float d=abs(fract(phase+.5)-.5);
  return mix(1.-smoothstep(max(0.,width-aa*.65),width+aa*.65,d),min(.88,2.*width),smoothstep(.2,.8,aa));
@@ -279,6 +280,7 @@ void main(){
  }
  if(uPlantWeb)alpha*=botanicalSectionOpacity(plantLocal(vec3(vPosition.xy,depth)));
  alpha=clamp(alpha*livingVisibility(depth)*uFinish.z,0.,.995);if(alpha<.001)discard;
+ if(uStudioPick){color=vec4(vPosition.xy,depth,uDrawKind==0?7.:uDrawKind==1?8.:9.);return;}
  color=vec4(light*alpha,alpha);
 }`;
 
@@ -430,7 +432,7 @@ export class SurfaceWeb{
   this.plantAnchors.configure(this.botanical.graph,s.seed,shoots,count,depth);
   const reference=o.studioLayer?.webRestAttachment||o.studioLayer?.webAttachment;
   const rootCount=botanicalRootCount(o,base);
-  const support=attach>0?[rootCount,reference?.key||reference?.kind||'cloud',...plantSupportKeys.map(k=>base[k])]:null;
+  const support=attach>0?[rootCount,o.liveWeb?reference?.kind:reference?.key||reference?.kind||'cloud',...plantSupportKeys.map(k=>base[k])]:null;
   const key=JSON.stringify(['botanical',this.plantAnchors.key,pitch,connect,attach,support,...plantPoseKeys.map(k=>base[k])]);
   if(this.key!==key){
    // Select neighbours in a mature rest pose. Growth, wind and moving roots
@@ -474,7 +476,9 @@ export class SurfaceWeb{
    }
    return;
   }
-  const density=s.structDensity??20,pitch=s.structWeavePitch??1;
+  // Topology belongs to the rest scene. Pitch, stem direction and lights
+  // may move every frame without a blocking GPU-to-CPU graph download.
+  const density=s.structDensity??20,pitch=(o.liveWeb?o.webRestSource?.structWeavePitch:s.structWeavePitch)??1;
   const attached=!!o.studioLayer?.webAttachment;
   if(onPlant&&!plants||!onPlant&&!attached&&!(s.pLiving>0)&&!(s.pCount>0))return;
   // Map the full density slider to a bounded number of material anchors.
@@ -490,7 +494,7 @@ export class SurfaceWeb{
   }else{
    this.resize(s,Math.max(n,cloudAnchorCount));
    const reference=o.studioLayer?.webRestAttachment||o.studioLayer?.webAttachment,base=o.webRestSource||s;
-   const key=JSON.stringify([n,attached,reference?.key||reference?.kind,pitch,connect,...graphKeys.map(k=>base[k])]);
+   const key=JSON.stringify([n,attached,o.liveWeb?reference?.kind:reference?.key||reference?.kind,pitch,connect,...graphKeys.map(k=>base[k])]);
    if(this.key!==key)this.uploadGraph(key,this.sample({...s,...base},0,true),n,pitch,connect);
    this.sample(s,phase,false,cloudFilaments);
    anchors=this.texture;
@@ -518,7 +522,7 @@ export class SurfaceWeb{
   for(const [kind,mesh,enabled] of [[0,this.meshes[0],sheet||web],[2,this.meshes[2],web],[3,this.stems,nodes&&s.structWeaveGrowth],[1,this.meshes[1],nodes]]){
    if(!enabled||!mesh.count)continue;
    if(!o.shadowPass&&kind===1){gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LEQUAL);}
-   gl.uniform1i(o.loc(p,'uDrawKind'),kind);gl.bindVertexArray(mesh.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,mesh.vertices,mesh.count);
+   gl.uniform1i(o.loc(p,'uDrawKind'),kind);gl.bindVertexArray(mesh.vao);if(!o.shadowPass&&picking(gl))probe(gl,()=>gl.drawArraysInstanced(gl.TRIANGLES,0,mesh.vertices,mesh.count));gl.drawArraysInstanced(gl.TRIANGLES,0,mesh.vertices,mesh.count);
   }
   if(!o.shadowPass){gl.disable(gl.DEPTH_TEST);gl.depthMask(false);}
   gl.bindVertexArray(null);gl.blendFunc(gl.ONE,o.shadowPass?gl.ONE_MINUS_SRC_ALPHA:gl.ONE);

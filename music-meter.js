@@ -1,8 +1,9 @@
 // Runs in the audio thread. No samples leave the analyser.
-import {AudioPatch} from './music-mel.js?v=0083de475f92';
+import {PhraseMemory} from './music-structure.js?v=3dcaee3e2cdf';
+import {AudioPatch} from './music-mel.js?v=3dcaee3e2cdf';
 export class PulseMeter {
  constructor(rate){
-  this.patch=new AudioPatch(rate);this.rate=rate; this.t=0; this.n=0; this.next=0;
+  this.memory=new PhraseMemory();this.patch=new AudioPatch(rate);this.rate=rate; this.t=0; this.n=0; this.next=0;
   this.k1=1-Math.exp(-2*Math.PI*165/rate);this.k2=1-Math.exp(-2*Math.PI*2450/rate);
   this.l=[0,0];this.m=[0,0];this.sum=[0,0,0,0];
   this.level=[0,0,0,0];this.env=[0,0,0,0];this.ref=[.004,.004,.004,.004];this.prev=[0,0,0,0];
@@ -65,7 +66,11 @@ export class PulseMeter {
    if(this.times.length>=4)this.tempo();
   }
   if(this.t-this.last>1.8){this.bpm=this.confidence=0;this.times.length=0;}
-  return {parts:{...this.patch.parts},patch:this.patch.take(),bass:lo/total,treble:hi/total,space:this.width,rise:Math.max(0,Math.min(1,(this.slow-this.background)*3)),drop:this.drop,levels:this.level,kick:this.events[0],snare:this.events[1],hat:this.events[2],tone:this.tone,density:this.slow,accent:Math.min(1,Math.max(0,this.fast-this.slow)*1.8),t:this.t,last:this.last,bpm:this.bpm,anchor:this.anchor,confidence:this.confidence,hit};
+  if(this.t>=(this.nextLearn||0)){
+   this.nextLearn=this.t+.02;
+   this.memory.feed(this.t,this.confidence>.53?this.bpm:0,this.env[0]>.0008?this.slow:0,this.patch.parts,hi/total);
+  }
+  return {parts:{...this.patch.parts,anticipation:this.memory.level,releaseCue:this.memory.direction<0?this.memory.level:0},patch:this.patch.take(),bass:lo/total,treble:hi/total,space:this.width,rise:Math.max(0,Math.min(1,(this.slow-this.background)*3)),drop:this.drop,levels:this.level,kick:this.events[0],snare:this.events[1],hat:this.events[2],tone:this.tone,density:this.slow,accent:Math.min(1,Math.max(0,this.fast-this.slow)*1.8),t:this.t,last:this.last,bpm:this.bpm,anchor:this.anchor,confidence:this.confidence,hit};
  }
  tempo(){
   // Compare recent onset pairs on several grids. Prefer adjacent beats,

@@ -1,4 +1,4 @@
-import {linearRgb} from './material-color.js?v=0083de475f92';
+import {linearRgb} from './material-color.js?v=3dcaee3e2cdf';
 
 // Coordinates are object-relative distances after stretching, before the final
 // rotation, translation and uniform scene scale. The same point receives the
