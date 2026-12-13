@@ -1,4 +1,4 @@
-import {canvasColorFormat} from './playground-deck-buffer.js?v=71db4f107e1f';
+import {canvasColorFormat} from './playground-deck-buffer.js?v=516646d241e2';
 // All intermediate images contain premultiplied color. This also makes GPU
 // linear filtering correct across transparent edges. Prisma's canvas is straight RGBA.
 const vertex=`#version 300 es

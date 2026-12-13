@@ -1,10 +1,10 @@
-import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=71db4f107e1f';
-import {actAt} from './flow-recipe.js?v=71db4f107e1f';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=71db4f107e1f';
-import {composeFlowGeometry} from './flow-geometry.js?v=71db4f107e1f';
-import {mixSwatches} from './material-color.js?v=71db4f107e1f';
-import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=71db4f107e1f';
-import {flowLampColors} from './flow-lighting.js?v=71db4f107e1f';
+import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=516646d241e2';
+import {actAt} from './flow-recipe.js?v=516646d241e2';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=516646d241e2';
+import {composeFlowGeometry} from './flow-geometry.js?v=516646d241e2';
+import {mixSwatches} from './material-color.js?v=516646d241e2';
+import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=516646d241e2';
+import {flowLampColors} from './flow-lighting.js?v=516646d241e2';
 
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 // Rebuild the parts of a carrier that are data, not shader switches.
@@ -165,7 +165,7 @@ export function liveVariation(source,flow,energy){
  const phrases=flow.mood==='calm'?['breath','drift','sweep','unfold']:
   flow.mood==='electric'?['surge','pull','steps','ripple']:['sweep','unfold','breath','ripple','pull'];
  const pick=()=>phrases[Math.floor(r(i++)*phrases.length)];
- recipe.movement=pick();
+ recipe.movement=flow.musicVoice?.phrase||pick();
  for(const [key,m] of Object.entries(s.motions||{}))if(m?.enabled){
   if(m.mode==='points'&&m.points?.length&&key!=='sceneGrains'&&!key.startsWith('finish')&&!s.controlLocks?.includes(key)){
    const offsets=m.points.map(p=>p.offset);
@@ -250,7 +250,9 @@ export class LiveBank{
    const age=flow.step-slot.stamp;
    const act=flow.act||actAt(flow);
    const fit=(r.distance==='close'?.86:r.distance==='wide'?.22:.54);
-   const rank=(slot.uses?3:0)+flowRandom(seed,184+i)+.77*Math.abs(fit-act.energy)-Math.min(2,Math.max(0,age-4)*.42)+(recent[0]?.medium===r.medium?.65:0)+
+   const voice=flow.musicVoice;
+   const bias=voice?((voice.topology===r.topology?.48:0)+(voice.coating===r.material?.33:0)):0;
+   const rank=(slot.uses?3:0)-bias+flowRandom(seed,184+i)+.77*Math.abs(fit-act.energy)-Math.min(2,Math.max(0,age-4)*.42)+(recent[0]?.medium===r.medium?.65:0)+
     (recent[0]?.topology===r.topology?2:0)+(energy?.accent>.5&&r.movement==='drift'?.5:0)+
     (slot.stamp===flow.step-2?1:0)+(recent[2]?.topology===r.topology?.49:0)+
     (recent[3]?.topology===r.topology?.32:0);
@@ -258,7 +260,7 @@ export class LiveBank{
   }
   if(!best)return null;
   const origin=best.source.score.recipe;
-  const scene=best.uses||origin.act?.index!==(flow.act||actAt(flow)).index||flow.mood!==origin.mood?
+  const scene=flow.musicVoice||best.uses||origin.act?.index!==(flow.act||actAt(flow)).index||flow.mood!==origin.mood?
    liveVariation(best.source,flow,energy):structuredClone(best.source);
   scene.score.recipe.act=flow.act||actAt(flow);
   best.stamp=flow.step;best.uses++;

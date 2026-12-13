@@ -54,7 +54,7 @@ export function planFlowMix(flow,{from={},to={},history=[],reverse=false,act}={}
  }
  const start=slot-slot%2,pair=deck.slice(start,start+2);
  const random=generator((flow.seed||0)^Math.imul(step+1,0x27d4eb2d));
- const affinity=cue=>clamp(cue.affinity(to),0,1)*.52+clamp(cue.affinity(from),0,1)*.18+(cue.mood===flow.mood?.3:0);
+ const affinity=cue=>(flow.musicVoice?.mood===cue.mood?.36:0)+clamp(cue.affinity(to),0,1)*.52+clamp(cue.affinity(from),0,1)*.18+(cue.mood===flow.mood?.3:0);
  const prior=history.at(-1);
  let cue=deck[slot];
  if(pair.length===2&&history.length){
@@ -76,7 +76,7 @@ export function planFlowMix(flow,{from={},to={},history=[],reverse=false,act}={}
  return {id:cue.id,label:cue.label,reverse:!!reverse,
   gesture,direction,motif,level:level*(quiet?.66:1)*(.5+.5*variety),accent,
   angle:rotation+Math.PI*(2*motif+direction*(phase-.5)*.8+(random()-.5)*variety),
-  amount:(quiet?.29:flow.mood==='electric'?.66:.51)*(.42+.8*energy)*(.73+.34*variety)*(.78+.46*level),
+  amount:(flow.musicVoice?.swirl??1)*(quiet?.29:flow.mood==='electric'?.66:.51)*(.42+.8*energy)*(.73+.34*variety)*(.78+.46*level),
   pitch:.16+random()*.54+.24*phase,seed:random()*61,
   source:src,target:dst};
 }

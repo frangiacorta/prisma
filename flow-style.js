@@ -1,0 +1,72 @@
+import {MusicStyle} from './music-style.js?v=516646d241e2';
+import {mixSwatches} from './material-color.js?v=516646d241e2';
+
+// First preference, alternate. The decision uses the bands actually present.
+// Roles: mass, articulation, field, filigree, material, colour, light, FX, texture, return.
+const accents={
+ techno:'kick swing low hat mid space onset snare offbeat drop',
+ hardtek:'kick offbeat onset hat low brightness snare kick high drop',
+ house:'low offbeat kick high space mid swing snare hat rise',
+ metal:'onset mid low high density mid kick snare brightness drop',
+ metalcore:'kick snare onset hat mid density high drop accent low',
+ rap:'low snare mid hat all space accent onset high rise',
+ trap:'low hat kick high density mid snare accent offbeat drop',
+ samba:'snare offbeat kick high mid space accent swing hat rise',
+ baile:'kick snare low hat onset mid offbeat accent swing drop',
+ bossa:'mid space low high density brightness all swing snare rise',
+ classical:'rise mid all brightness density space high accent mid rise',
+ orchestral:'all rise low high mid space accent onset brightness drop',
+ ambient:'density space low brightness mid high rise all space rise',
+ jungle:'snare kick low hat mid high offbeat onset accent drop'
+};
+const roles=['matter','motion','field','detail','surface','color','light','fx','texture','return'];
+const response=['impact','fold','travel','detail','swirl','groove','light','impact','detail','groove'];
+export function arrangeStyle(rows,id,activity){
+ const parts=accents[id]?.split(' ');
+ if(!parts)return;
+ for(const row of rows){
+  const k=roles.indexOf(row.role),src=parts[k];
+  if(src&&(!activity||activity[src]>.035||src==='drop'))row.source=src;
+ }
+}
+export function emphasis(row,v){
+ return v?.[response[roles.indexOf(row.role)]]||1;
+}
+const axes=['speed','intensity','attack','release','travel','fold','detail','light','swirl','impact','groove'];
+// One listener for both decks. Keep the shading and velocity continuous
+// while evidence accumulates and when a different track comes in.
+export class FlowStyle{
+ constructor(){this.listener=new MusicStyle();this.reset();}
+ reset(){this.listener.reset();this.voice=null;this.result=null;this.epoch=undefined;}
+ update(p,dt,flow){
+  if(!flow.enabled||!flow.musicAuto||!p||flow.style==='off'){
+   if(this.result)this.reset();
+   return;
+  }
+  if(p.epoch!==this.epoch){this.reset();this.epoch=p.epoch;}
+  const result=this.result=this.listener.update(p,dt,flow.style);
+  const target=result.profile;
+  const previous=this.voice;
+  if(!target&&!previous)return;
+  const t=1-Math.exp(-dt/(target?.id===previous?.id ? 1.25 : .72));
+  const strength=target&&p.active&&p.signal!==false?1:0;
+  const voice={...(target||previous),weight:(previous?.weight||0)*(1-t)+strength*t};
+  for(const key of axes){
+   const from=previous?.[key]??1;
+   voice[key]=from+(1+strength*((target?.[key]??1)-1)-from)*t;
+  }
+  if(target&&previous)voice.palette=target.palette.map((color,i)=>mixSwatches(previous.palette[i]||color,color,Math.max(.05,t)));
+  this.voice=voice.weight<.002&&!strength?null:voice;
+ }
+ settings(f){
+  const v=this.voice;
+  if(!v)return f;
+  return {...f,musicVoice:v,speed:f.speed*v.speed,intensity:Math.min(1,f.intensity*v.intensity)};
+ }
+ tint(s,f){
+  const v=this.voice;
+  if(!v||f.colors!=='auto'||!s.palette?.length||s.controlLocks?.includes('palette'))return s;
+  const weight=.52*v.weight*Math.min(1,f.intensity*1.65);
+  return {...s,palette:s.palette.map((c,i)=>mixSwatches(c,v.palette[s.palette.length===1?1:i%v.palette.length],weight))};
+ }
+}

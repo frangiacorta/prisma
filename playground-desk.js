@@ -1,5 +1,5 @@
-import {clamp,ease} from './playground-model.js?v=71db4f107e1f';
-import {flowTiming,flowTransition} from './flow-model.js?v=71db4f107e1f';
+import {clamp,ease} from './playground-model.js?v=516646d241e2';
+import {flowTiming,flowTransition} from './flow-model.js?v=516646d241e2';
 
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const makeButton=(cls,text,click)=>{const b=make('button',cls,text);b.type='button';b.onclick=click;return b;};
@@ -133,9 +133,12 @@ export function mountPerformanceDesk({shell,header,stage,status,consolePanel,pan
  setMode('manual',true);
  function sync(engine,next){
   setMode(next);
-  previewB.hidden=!engine.config.previewB;
+  const solo=mode==='flow'&&engine.flow.single;
+  shell.classList.toggle('pg-single',solo);
+  previewB.hidden=solo||!engine.config.previewB;
   const mix=Number.isFinite(engine.outputMix)?engine.outputMix:engine.config.mix;
   for(const [id,n] of Object.entries(channels)){
+   n.card.hidden=solo&&engine.config.flow.singleDeck!==id;
    const share=Math.round((id==='A'?1-mix:mix)*100);const name=engine.decks[id]?.name||engine.config.decks[id]?.name||'Scena '+id;
    const caption=name.replace(/^Flow · /,'');if(n.name.textContent!==caption)n.name.textContent=caption;
    if(n.share.textContent!==share+'%'){n.share.textContent=share+'%';n.card.style.setProperty('--share',share+'%');}
@@ -144,8 +147,8 @@ export function mountPerformanceDesk({shell,header,stage,status,consolePanel,pan
    n.card.classList.toggle('pg-on-air',!engine.config.blackout&&share>0);
    n.card.disabled=mode!=='manual';
   }
-  const c=engine.mixer.canvas;const dimensions=c.width+' × '+c.height,elapsed=mmss(engine.clock),bpm=Math.round(engine.liveBpm||engine.config.bpm)+' BPM'+(engine.audioLevels?.test?' · TEST':engine.musicBpm?' · PC':engine.config.externalClock?' · EXT':' · INT');
-  const source=engine.audioLevels?.test?'Prova muta':engine.musicBpm?'Audio del PC':engine.config.externalClock?'Tempo esterno':'Tempo interno del progetto';
+  const c=engine.mixer.canvas;const dimensions=c.width+' × '+c.height,elapsed=mmss(engine.clock),bpm=Math.round(engine.liveBpm||engine.config.bpm)+' BPM'+(engine.audioLevels?.test?' · TEST':engine.musicBpm?engine.localPulse?' · LOC':' · PC':engine.config.externalClock?' · EXT':' · INT');
+  const source=engine.audioLevels?.test?'Prova muta':engine.musicBpm?engine.localPulse?'Audio locale':'Audio del PC':engine.config.externalClock?'Tempo esterno':'Tempo interno del progetto';
   if(transport.title!==source)transport.title=source;
   if(tempo.textContent!==bpm)tempo.textContent=bpm;
   const beat=Math.floor(engine.beats)%4;for(const [i,lamp]of beats.entries())lamp.classList.toggle('is-lit',i===beat);
@@ -164,10 +167,28 @@ export function createMixScore(manual=false){
  svg.setAttribute('viewBox','0 0 300 48');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');
  const lines=['A','B'].map(id=>{const p=document.createElementNS(NS,'path');p.setAttribute('class','pg-flow-line-'+id);svg.append(p);return p;});
  frame.append(svg);const text=make('div','pg-flow-intervals'),holdText=make('span'),rampText=make('span');text.append(holdText,rampText);box.append(cap,frame,text);
- let last='',startDeck='A';
+ let last='',startDeck='A',history=[],origin;
+ function traces(engine){
+  const f=engine.config.flow,d=engine.decks[f.singleDeck],s=d?.lastScene;
+  if(origin!==d||last!=='single'||history.at(-1)?.time>f.elapsed){history=[];origin=d;}
+  last='single';
+  if(!s)return;
+  const gain=(s.lights||[]).find(l=>l.enabled)?.power??s.environmentPower??0;
+  if(!history.length||history.at(-1).time!==f.elapsed)history.push({time:f.elapsed,surface:s.roughness??0,lamp:gain});
+  while(history.length>90)history.shift();
+  const peak=Math.max(2,...history.map(p=>p.lamp));
+  const trace=(key,cap)=>history.map((p,i)=>(i?'L':'M')+(300+(i+1-history.length)*3.35).toFixed(2)+' '+(44-40*clamp(p[key]/cap)).toFixed(2)).join('');
+  lines[0].setAttribute('d',trace('surface',1));lines[1].setAttribute('d',trace('lamp',peak));
+  heading.textContent='Parametri in movimento';
+  holdText.textContent='Rugosità · '+history.at(-1).surface.toFixed(2);
+  rampText.textContent='Luce · '+gain.toFixed(2);
+  text.style.gridTemplateColumns='1fr 1fr';duration.textContent=mmss(f.elapsed);
+  frame.style.setProperty('--pg-hold','100%');frame.classList.add('pg-no-marker');
+ }
  function update(engine){
   const c=engine.config,f=c.flow,job=engine.job,live=engine.flow.status(),ramping=manual?!!job:live.phase==='transition';
-  const {hold,transition:planned}=manual?{hold:0,transition:job?.seconds||c.duration*(c.unit==='beats'?60/c.bpm:1)}:flowTiming(f),transition=!manual&&job?job.seconds:planned,total=hold+transition;
+  if(!manual&&engine.flow.single){traces(engine);return;}
+  const {hold,transition:planned}=manual?{hold:0,transition:job?.seconds||c.duration*(c.unit==='beats'?60/c.bpm:1)}:flowTiming(engine.flow.liveSettings||f),transition=!manual&&job?job.seconds:planned,total=hold+transition;
   if(ramping&&job)startDeck=job.to>.5?'A':'B';
   else if(live.phase!=='transition')startDeck=engine.config.mix<.5?'A':'B';
   const curve=(ramping&&job?job.curve:manual?c.curve:flowTransition(f).curve)||'smooth';

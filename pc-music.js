@@ -1,9 +1,9 @@
-import {rhythms,rhythmFrame} from './music-audition.js?v=71db4f107e1f';
-import {FlowMusic} from './flow-music.js?v=71db4f107e1f';
-import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=71db4f107e1f';
+import {rhythms,rhythmFrame} from './music-audition.js?v=516646d241e2';
+import {FlowMusic} from './flow-music.js?v=516646d241e2';
+import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=516646d241e2';
 // A single live source for Studio, both decks and Flow. Capture is always opt-in.
-import {PulseMeter} from './music-meter.js?v=71db4f107e1f';
-import {audioPreviewState} from './audio-model.js?v=71db4f107e1f';
+import {PulseMeter} from './music-meter.js?v=516646d241e2';
+import {audioPreviewState} from './audio-model.js?v=516646d241e2';
 const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x));
 let capture=null,opening=null,epoch=0,offline='idle',message='',source='',packet,stamp=0,queue=[],frame,previous=null;
 export const musicSettings={strength:75,evolution:100,zoom:65,light:55,motion:60,release:160,delay:0,tempo:true,sceneScore:true,custom:false,links:[],quick:true,followSections:false};
@@ -239,7 +239,7 @@ export async function changeMusicSource(){
    c.input=c.ctx.createMediaStreamSource(new MediaStream([track]));
    if(c.ctx.audioWorklet){
     try{
-     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=71db4f107e1f',import.meta.url));
+     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=516646d241e2',import.meta.url));
      if(opening!==c){dispose(c);return;}
      c.node=new AudioWorkletNode(c.ctx,'prisma-pulse',{outputChannelCount:[1]});
      c.node.port.onmessage=e=>{
@@ -315,6 +315,11 @@ export function musicFrame(now=performance.now()){
   const [time,p]=queue.shift();stamp=time+settings.delay;packet=p;
  }
  const fresh=!!packet&&now-stamp<HOLD_MS&&!capture.block;
+ return mapPulse(pulseFromPacket(packet,stamp,now,dt,frame,epoch,fresh),dt,now);
+}
+// Share identical beat, colour, stereo and transient measurements between
+// desktop loopback and the independent Playground file input.
+export function pulseFromPacket(packet,stamp,now,dt,frame,epoch,fresh=true){
  const unit=v=>Number.isFinite(v)?clamp(v):0;
  const age=k=>fresh&&packet[k]>=0?Math.max(0,(packet.t-packet[k])*1000+now-stamp):Infinity;
  const gain=clamp(settings.strength/75,0,2);
@@ -345,11 +350,13 @@ export function musicFrame(now=performance.now()){
  out.swing=out.bpm?.5-.5*Math.cos(out.phase*2*Math.PI):0;
  out.offbeat=out.bpm?Math.exp(-((out.phase+.5)%1)*11):0;
  out.hit=audible?packet.last:-2;
- return mapPulse(out,dt,now);
+ for(const k of ['kick','snare','hat'])out[k+'Time']=audible?packet[k]:-2;
+ if(fresh){out.bassShare=packet.bass;out.trebleShare=packet.treble;out.tone=packet.tone;out.width=packet.space;}
+ return out;
 }
-function mapPulse(out,dt,now){
+function mapPulse(out,dt,now,prior=frame,local=false){
  const gain=clamp(settings.strength/75,0,2);
- out.links=stepLinks(settings.links,out,dt,frame?.links,gain);
+ out.links=stepLinks(settings.links,out,dt,prior?.links,gain);
  out.zoom=gain*settings.zoom*.001*(out.low*.45+out.onset*.88);
  out.light=gain*settings.light*.01*(out.high*.23+out.onset*.42);
  out.motion=gain*settings.motion*.01;
@@ -360,9 +367,61 @@ function mapPulse(out,dt,now){
  out.rate=clamp(1+routes.speedUp*2.7,.1,5);
  out.active=gain>0&&(out.peak>.002||out.high>.002||out.links.some(link=>Math.abs(link.depth)>.00001));
  if(!out.active){out.hue=out.light=out.zoom=out.motion=0;out.rate=1;for(const k of Object.keys(routes))routes[k]=0;}
+ if(local)return out;
  frame=out;
  for(const w of widgets)w.meter(out,now);
  return frame;
+}
+// The player's existing Web Audio source is tapped in parallel. This
+// processor writes silence and never creates a second audible output.
+export class LocalPulse{
+ constructor(input,revision){
+  this.input=input;this.ctx=input.context;this.revision=revision;this.generation=0;
+  this.events=new AbortController();this.source=input.source;
+  for(const name of ['pause','seeking','ended'])input.player?.addEventListener(name,()=>this.clear(),{signal:this.events.signal});
+ }
+ clear(){
+  this.packet=this.prior=this.meter=null;
+  this.generation++;this.node?.port.postMessage({reset:this.generation});
+ }
+ async attach(){
+  try{
+   if(!this.ctx?.audioWorklet)return;
+   await this.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=516646d241e2',import.meta.url));
+   if(this.events.signal.aborted||this.ctx.state==='closed')return;
+   const node=this.node=new AudioWorkletNode(this.ctx,'prisma-pulse',{outputChannelCount:[1]});
+   if(this.generation)node.port.postMessage({reset:this.generation});
+   node.port.onmessage=e=>{
+    if(e.data.generation!==this.generation||this.ctx.currentTime-e.data.contextTime>.12)return;
+    this.packet=e.data;this.stamp=performance.now();
+   };
+   node.onprocessorerror=()=>{this.disconnect();this.clear();};
+   this.source.connect(node);node.connect(this.ctx.destination);
+  }catch{this.disconnect();}
+ }
+ disconnect(){
+  if(!this.node)return;
+  this.node.port.onmessage=null;this.node.port.close?.();this.node.disconnect();
+  try{this.source.disconnect(this.node);}catch{}
+  this.node=null;
+ }
+ dispose(){this.events.abort();this.disconnect();this.clear();}
+ read(dt){
+  const a=this.input;
+  if(this.ctx?.state!=='running'||a.context!==this.ctx||this.events.signal.aborted||
+     (a.player?a.player.paused||a.player.ended||a.player.seeking:!a.stream?.active))return null;
+  const now=performance.now();
+  if(!this.node&&a.analyser){
+   this.meter??=new PulseMeter(this.ctx.sampleRate);
+   a.analyser.getFloatTimeDomainData(a.waveform);
+   const p=this.meter.block([a.waveform]);
+   if(p){this.packet=p;this.stamp=now;}
+  }
+  if(!this.packet||now-this.stamp>HOLD_MS)return null;
+  const epoch='local-'+this.revision+'-'+this.generation;
+  const out=pulseFromPacket(this.packet,this.stamp,now,dt*1000,this.prior,epoch);
+  return this.prior=mapPulse(out,dt*1000,now,this.prior,true);
+ }
 }
 export function musicClock(clock,p,beats,dt,external){
  if(external||!(p?.bpm>0)||!Number.isFinite(p.bpm)||!Number.isFinite(p.phase))return clock;

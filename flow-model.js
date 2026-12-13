@@ -1,7 +1,9 @@
-import {actAt,flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=71db4f107e1f';
-import {mixSwatches as flowColorMix} from './material-color.js?v=71db4f107e1f';
+import {MUSIC_STYLES} from './music-style.js?v=516646d241e2';
+import {actAt,flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=516646d241e2';
+import {mixSwatches as flowColorMix} from './material-color.js?v=516646d241e2';
 export {flowColorMix};
 
+export const FLOW_DEPTHS=[['shapeDepth','Forma'],['turnDepth','Rotazione'],['finishDepth','Materia'],['colorDepth','Colore'],['lightDepth','Luci']];
 export const FLOW_MOODS=[['calm','Calmo'],['organic','Organico'],['electric','Elettrico'],['atmosphere','Atmosferico']];
 export const FLOW_CAMERA_MODES=[['auto','Inquadrature variabili'],['forward','Avanti infinito']];
 export const FLOW_COLORS=[['auto','Colori in evoluzione'],['current','Palette iniziale'],['custom','Personalizzata'],['pearl','Perla'],['ocean','Oceano'],['warm','Caldi'],['neon','Neon'],['mono','Bianco e nero']];
@@ -28,6 +30,9 @@ export function normalizeFlow(raw={}){
  raw=raw&&typeof raw==='object'?raw:{};
  const history=Array.isArray(raw.mixHistory)?raw.mixHistory.filter(id=>typeof id==='string'&&id.length<20).slice(-4):[];
  return {enabled:raw.enabled===true,paused:raw.paused===true,musicAuto:raw.musicAuto!==false,
+  mode:raw.mode==='single'?'single':'mix',singleDeck:raw.singleDeck==='B'?'B':'A',
+  ...Object.fromEntries(FLOW_DEPTHS.map(([key])=>[key,n(raw[key],1,0,1)])),
+  originPhase:n(raw.originPhase,null,0,1e9),elapsed:n(raw.elapsed,0,0,1e9),style:MUSIC_STYLES.some(([id])=>id===raw.style)?raw.style:'auto',
   cameraMode:raw.cameraMode==='forward'?'forward':'auto',
   mood:FLOW_MOODS.some(([k])=>k===raw.mood)?raw.mood:'organic',
   colors:FLOW_COLORS.some(([k])=>k===raw.colors)?raw.colors:'auto',engines:'both',

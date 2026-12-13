@@ -1,7 +1,7 @@
-import {sculptTargets,isPlainBody} from './music-sculpt.js?v=71db4f107e1f';
-import {routeTarget} from './parameter-routing.js?v=71db4f107e1f';
-import {grainMix} from './body-layers.js?v=71db4f107e1f';
-import {flowRandom} from './flow-model.js?v=71db4f107e1f';
+import {sculptTargets,isPlainBody} from './music-sculpt.js?v=516646d241e2';
+import {routeTarget} from './parameter-routing.js?v=516646d241e2';
+import {grainMix} from './body-layers.js?v=516646d241e2';
+import {flowRandom} from './flow-model.js?v=516646d241e2';
 
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const unit=v=>Number.isFinite(v)?clamp(v):0;
@@ -64,7 +64,8 @@ export function evolve(plan,p,dt,dynamics,flow,settings,act,id){
  // Incoming and outgoing decks share the phrase, but the reply trails
  // the lead. Give an opening time to unfold before the denser crest.
  const tempo=({open:.81,grow:1.04,crest:1.21,release:.84,echo:.76})[act?.role]??1;
- const speed=(fast?1.26:soft?.67:1)*tempo;
+ const voice=flow.musicVoice;
+ const speed=(fast?1.26:soft?.67:1)*tempo*(voice?.travel??1);
  // Integrate detected rhythm and spectral movement; no independent timer.
  // Tempo re-estimates and an off-grid attack cannot reset the arc.
  const hz=p.bpm>0?clamp(p.bpm/60,.72,3.8):0;
@@ -83,7 +84,7 @@ export function evolve(plan,p,dt,dynamics,flow,settings,act,id){
   const path=pose(e.travel-lag[i],i,e.seed);
   const echo=Number.isFinite(phrase)?pose(e.travel-lag[i]-.33,i,Math.floor(phrase*65535)):path;
   const morph=path+(echo-path)*(act?.role==='echo'?.65:act?.role==='open'?.48:0);
-  const target=live?clamp((morph*lift+accents[i])*e.presence,-1,1):0;
+  const target=live?clamp((morph*lift+accents[i]*(voice?.impact??1))*e.presence*(voice?.[['fold','swirl','detail','groove','light','travel'][i]]??1),-1,1):0;
   e.axes[i]=follow(e.axes[i],target,t,response[i]/speed);
  }
  if(!live&&e.axes.every(v=>Math.abs(v)<.0006))return null;
