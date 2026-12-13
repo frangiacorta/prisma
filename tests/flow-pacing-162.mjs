@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import {FlowPacing,paceTake} from '../flow-pacing.js?v=faccaffb9553';
-import {PlaygroundMixer} from '../playground-mixer.js?v=faccaffb9553';
-import {transitionValue} from '../playground-model.js?v=faccaffb9553';
-import {Renderer} from '../renderer.js?v=faccaffb9553';
-import {newCreation} from '../creative-model.js?v=faccaffb9553';
+import {FlowPacing,paceTake} from '../flow-pacing.js?v=bc5108ad1e9b';
+import {PlaygroundMixer} from '../playground-mixer.js?v=bc5108ad1e9b';
+import {transitionValue} from '../playground-model.js?v=bc5108ad1e9b';
+import {Renderer} from '../renderer.js?v=bc5108ad1e9b';
+import {newCreation} from '../creative-model.js?v=bc5108ad1e9b';
 
 for(const hz of [60,120,144,165,240]){
  const frame=new FlowPacing();

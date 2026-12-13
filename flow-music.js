@@ -1,9 +1,10 @@
-import {evolutionPlan,evolve} from './music-evolution.js?v=faccaffb9553';
-import {flowRandom} from './flow-model.js?v=faccaffb9553';
-import {sources,stepLinks} from './music-matrix.js?v=faccaffb9553';
-import {routeTarget} from './parameter-routing.js?v=faccaffb9553';
-import {cloudBody,grainMix} from './body-layers.js?v=faccaffb9553';
-import {mediumSource} from './particle-medium.js?v=faccaffb9553';
+import {journeyDepth} from './flow-journey.js?v=bc5108ad1e9b';
+import {evolutionPlan,evolve} from './music-evolution.js?v=bc5108ad1e9b';
+import {flowRandom} from './flow-model.js?v=bc5108ad1e9b';
+import {sources,stepLinks} from './music-matrix.js?v=bc5108ad1e9b';
+import {routeTarget} from './parameter-routing.js?v=bc5108ad1e9b';
+import {cloudBody,grainMix} from './body-layers.js?v=bc5108ad1e9b';
+import {mediumSource} from './particle-medium.js?v=bc5108ad1e9b';
 
 const clamp=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
 const timing={
@@ -409,7 +410,7 @@ function articulate(state,values,measure,p,dt,soft,electric,act){
 
 // The raw analyser and the user's manual links are shared; the attacks,
 // releases and rate of a particular generated scene belong only to its deck.
-import {arrangeStyle,emphasis as styleEmphasis} from './flow-style.js?v=faccaffb9553';
+import {arrangeStyle,emphasis as styleEmphasis} from './flow-style.js?v=bc5108ad1e9b';
 export class FlowMusic{
  constructor(){this.clear();}
  clear(){
@@ -486,7 +487,7 @@ export class FlowMusic{
   }
   return state;
  }
- sample(d,id,p,dt,flow,settings,recipe){
+ sample(d,id,p,dt,flow,settings,recipe,journey=null){
   if(!p){if(this.last)this.clear();return p;}
   dt=Number.isFinite(dt)?clamp(dt,0,30):0;
   this.observe(p,dt);
@@ -512,12 +513,20 @@ export class FlowMusic{
   // Only the generated score receives the return, never the manual links.
   if(!quiet&&this.dynamics.reentry>(p.drop||0))input={...input,drop:this.dynamics.reentry};
   const values=state.values=stepLinks(state.rows,input,dt*1000,state.values,gain);
-  const act=recipe?.act??d.score?.recipe?.act;
+  const act=journey?.act??recipe?.act??d.score?.recipe?.act;
   articulate(state,values,this,p,dt,soft,electric,act);
   if(v)for(let i=0;i<values.length;i++)values[i].depth*=styleEmphasis(state.rows[i],v);
   const evolution=evolve(state.evolution,p,dt,this.dynamics,flow,settings,act,id);
+  if(journey){
+   const amplitude=.42+.58*journey.energy;
+   for(const v of values)v.depth*=amplitude*journeyDepth(v.row.target,flow);
+   if(evolution){
+    for(const v of evolution.links)v.depth*=amplitude*journeyDepth(v.row.target,flow);
+    if(evolution.shell)evolution.shell=flow.shapeDepth===0?null:evolution.shell.map(x=>x*amplitude*(flow.shapeDepth??1));
+   }
+  }
   const active=p.active||!!evolution||values.some(v=>Math.abs(v.depth)>.00001);
-  const drive=active?this.dynamics.drive*(.65+.55*level(act?.energy??.61)):0;
+  const drive=active?this.dynamics.drive*(journey?(flow.turnDepth??1):1)*(.65+.55*level(act?.energy??.61)):0;
   return {...p,routes:{},motion:0,active,evolution,links:values.concat(p.links||[]),
    rate:1+.83*Math.tanh(drive*gain*(v?.speed??1)*(electric?1.04:soft?.19:.61))};
  }

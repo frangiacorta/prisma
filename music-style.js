@@ -1,4 +1,4 @@
-import {inStyleScope} from './music-electronic.js?v=faccaffb9553';
+import {inStyleScope} from './music-electronic.js?v=bc5108ad1e9b';
 // These are directions for the picture. The classifier estimates rhythmic and
 // timbral affinities, not a track's identity. Manual choices need no analysis.
 const profiles={};
@@ -274,7 +274,7 @@ export class MusicStyle{
   this.epoch=undefined;this.time=0;this.quiet=0;this.next=2.65;
   this.rows=[];this.times=events.map(()=>[]);this.stamps=[];this.last=[];
   this.votes=new Map();this.total=0;this.votedAt=0;this.support=0;
-  this.mode='auto';this.result=noStyle();this.changeAt=0;this.nextId=null;this.transition=false;
+  this.mode='auto';this.result=noStyle();this.changeAt=0;this.establishedAt=0;this.steadyClock=0;this.nextId=null;this.transition=false;
   return this.result;
  }
  update(frame,dt,selection='auto'){
@@ -325,10 +325,21 @@ export class MusicStyle{
    if(voice.id!==this.nextId){this.nextId=voice.id;this.changeAt=t;this.transition=!!voice.transition;}
    const prior=this.result;
    // Do not change the visual vocabulary on an isolated drum fill.
-   const hold=prior.source==='timbre'&&prior.id!==voice.id&&
-    t-this.changeAt<(this.transition?1.15:prior.features?.family===voice.family?3.5:voice.confidence>.78?1.6:2.8);
-   if(!hold)this.result={id:voice.id,label:identified.label,profile:identified,source:'timbre',
+   let wait=this.transition?1.15:prior.features?.family===voice.family?3.5:voice.confidence>.78?1.6:2.8;
+   // When a stable dance pulse loses its kick during a breakdown, keep
+   // the established phrasing. A newly locked grid still cuts through.
+   if(!this.transition&&this.steadyClock&&this.changeAt-this.establishedAt>20){
+    const shift=Math.log2((voice.clock||this.steadyClock)/this.steadyClock);
+    const sameGrid=Math.abs(shift-Math.round(shift))<.035;
+    if(sameGrid)wait=voice.clock?11:15;
+   }
+   const hold=prior.source==='timbre'&&prior.id!==voice.id&&t-this.changeAt<wait;
+   if(!hold){
+    if(prior.id!==voice.id||prior.source!=='timbre'){this.establishedAt=t;this.steadyClock=0;}
+    if(voice.clock)this.steadyClock=voice.clock;
+    this.result={id:voice.id,label:identified.label,profile:identified,source:'timbre',
      confidence:voice.confidence,features:{...voice}};
+   }
    return this.result;
   }
   if(this.result.source==='timbre'||this.result.source==='file'){

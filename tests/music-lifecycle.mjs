@@ -1,9 +1,9 @@
 // CPU-only. No host audio devices, playback or browser are involved.
 import assert from 'node:assert/strict';
-import {newCreation} from '../creative-model.js?v=faccaffb9553';
-import {FlowMusic} from '../flow-music.js?v=faccaffb9553';
-import {normalizeFlow} from '../flow-model.js?v=faccaffb9553';
-import {stepLinks,cleanLinks,sources} from '../music-matrix.js?v=faccaffb9553';
+import {newCreation} from '../creative-model.js?v=bc5108ad1e9b';
+import {FlowMusic} from '../flow-music.js?v=bc5108ad1e9b';
+import {normalizeFlow} from '../flow-model.js?v=bc5108ad1e9b';
+import {stepLinks,cleanLinks,sources} from '../music-matrix.js?v=bc5108ad1e9b';
 
 let now=100,picker,contexts=[],nodes=[],picks=0,stops=0,starts=0;
 const advance=(ms=16)=>{now+=ms;};
@@ -59,7 +59,7 @@ class Worklet{
 }
 define('AudioContext',Context);define('AudioWorkletNode',Worklet);define('MediaStream',Stream);
 const {startMusic,changeMusicSource,stopMusic,musicFrame,musicStatus,musicSettings,changeMusic,
- musicScene,musicActive,musicStyle,restoreMusic}=await import('../pc-music.js?v=faccaffb9553');
+ musicScene,musicActive,musicStyle,restoreMusic}=await import('../pc-music.js?v=bc5108ad1e9b');
 const connect=async(stream=new Stream())=>{picker=async()=>stream;await startMusic();return stream;};
 const status=state=>assert.equal(musicStatus().state,state);
 const silent=p=>{

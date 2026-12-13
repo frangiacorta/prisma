@@ -87,7 +87,7 @@ export function flowRecipe(flow){
   name:shapeNames[topology]+' · '+constructionNames[structure]+' / '+(matter?matterNames[matter]:finishes[material])};
 }
 
-function swatch(hue,saturation,lightness){
+export function swatch(hue,saturation,lightness){
  const h=((hue%360)+360)%360/30,s=saturation,l=lightness;
  const channel=n=>{
   const k=(n+h)%12,value=l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1));

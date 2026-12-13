@@ -1,5 +1,5 @@
-import {MusicStyle} from './music-style.js?v=faccaffb9553';
-import {mixSwatches} from './material-color.js?v=faccaffb9553';
+import {MusicStyle} from './music-style.js?v=bc5108ad1e9b';
+import {mixSwatches} from './material-color.js?v=bc5108ad1e9b';
 
 // First preference, alternate. The decision uses the bands actually present.
 // Roles: mass, articulation, field, filigree, material, colour, light, FX, texture, return.
@@ -46,6 +46,16 @@ export function emphasis(row,v){
 const axes=['speed','intensity','attack','release','travel','fold','detail','light','swirl','impact','groove'];
 // One listener for both decks. Keep the shading and velocity continuous
 // while evidence accumulates and when a different track comes in.
+export function visualVoice(previous,next,dt){
+ if(!previous&&!next)return null;
+ const t=-Math.expm1(-dt/.36),v={...(next||previous)};
+ v.weight=(previous?.weight||0)*(1-t)+(next?.weight||0)*t;
+ if(v.weight<.001&&!next)return null;
+ for(const k of axes)v[k]=(previous?.[k]??1)*(1-t)+(next?.[k]??1)*t;
+ if(next&&previous)v.palette=next.palette.map((color,i)=>mixSwatches(previous.palette[i]||color,color,Math.max(.06,t)));
+ return v;
+}
+
 export class FlowStyle{
  constructor(){this.listener=new MusicStyle();this.reset();}
  reset(){this.listener.reset();this.voice=null;this.result=null;this.epoch=undefined;}

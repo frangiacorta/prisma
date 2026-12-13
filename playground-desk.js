@@ -1,5 +1,6 @@
-import {clamp,ease} from './playground-model.js?v=faccaffb9553';
-import {flowTiming,flowTransition} from './flow-model.js?v=faccaffb9553';
+import {journeyAt} from './flow-journey.js?v=bc5108ad1e9b';
+import {clamp,ease} from './playground-model.js?v=bc5108ad1e9b';
+import {flowTiming,flowTransition} from './flow-model.js?v=bc5108ad1e9b';
 
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const makeButton=(cls,text,click)=>{const b=make('button',cls,text);b.type='button';b.onclick=click;return b;};
@@ -169,21 +170,32 @@ export function createMixScore(manual=false){
  frame.append(svg);const text=make('div','pg-flow-intervals'),holdText=make('span'),rampText=make('span');text.append(holdText,rampText);box.append(cap,frame,text);
  let last='',startDeck='A',history=[],origin;
  function traces(engine){
-  const f=engine.config.flow,d=engine.decks[f.singleDeck],s=d?.lastScene;
-  if(origin!==d||last!=='single'||history.at(-1)?.time>f.elapsed){history=[];origin=d;}
-  last='single';
-  if(!s)return;
-  const gain=(s.lights||[]).find(l=>l.enabled)?.power??s.environmentPower??0;
-  if(!history.length||history.at(-1).time!==f.elapsed)history.push({time:f.elapsed,surface:s.roughness??0,lamp:gain});
-  while(history.length>90)history.shift();
-  const peak=Math.max(2,...history.map(p=>p.lamp));
-  const trace=(key,cap)=>history.map((p,i)=>(i?'L':'M')+(300+(i+1-history.length)*3.35).toFixed(2)+' '+(44-40*clamp(p[key]/cap)).toFixed(2)).join('');
-  lines[0].setAttribute('d',trace('surface',1));lines[1].setAttribute('d',trace('lamp',peak));
-  heading.textContent='Parametri in movimento';
-  holdText.textContent='Rugosità · '+history.at(-1).surface.toFixed(2);
-  rampText.textContent='Luce · '+gain.toFixed(2);
+  const f=engine.config.flow,d=engine.decks[f.singleDeck],j=engine.flow.journey;
+  if(!j)return;
+  const key=['single',j.index,f.seed,f.step,f.variety].join('/');
+  const tick=Math.floor(j.progress*300);
+  if(origin!==d||last!==key||history.at(-1)?.tick>tick){
+   history=[];origin=d;last=key;
+   // Rebuild only once per passage. Show the planned rise ahead of the
+   // playhead and the observed curve (including music) behind it.
+   const curve=Array.from({length:101},(_,i)=>{
+    const y=journeyAt(f,j.start+j.duration*i/100).energy;
+    return (i?'L':'M')+i*3+' '+(45-41*y).toFixed(2);
+   });
+   lines[0].setAttribute('d',curve.join(''));
+   frame.classList.remove('pg-no-marker');
+   frame.title='Il percorso previsto e la trasformazione in corso. La musica può anticipare o attenuare il culmine.';
+  }
+  const point={tick,y:(45-41*j.energy).toFixed(2)};
+  if(history.at(-1)?.tick===tick)history[history.length-1]=point;
+  else history.push(point);
+  lines[1].setAttribute('d',history.map(({tick,y},i)=>(i?'L':'M')+tick+' '+y).join(''));
+  heading.textContent='Ciclo '+(j.index+1)+' · '+j.label;
+  holdText.textContent='Percorso previsto';
+  rampText.textContent='Dinamica '+Math.round(100*j.energy)+'%';
   text.style.gridTemplateColumns='1fr 1fr';duration.textContent=mmss(f.elapsed);
-  frame.style.setProperty('--pg-hold','100%');frame.classList.add('pg-no-marker');
+  const marker=100*j.progress+'%';
+  frame.style.setProperty('--pg-hold',marker);frame.style.setProperty('--pg-marker',marker);
  }
  function update(engine){
   const c=engine.config,f=c.flow,job=engine.job,live=engine.flow.status(),ramping=manual?!!job:live.phase==='transition';
@@ -197,7 +209,7 @@ export function createMixScore(manual=false){
   if(heading.textContent!==(title||'Passaggio A / B'))heading.textContent=title||'Passaggio A / B';
   const mark=[hold,transition,start,end,curve].join('|');
   if(mark!==last){
-   last=mark;const split=300*hold/total;
+   frame.removeAttribute('title');last=mark;const split=300*hold/total;
    for(const [i,p]of lines.entries()){const y=t=>{const mix=start+(end-start)*t;return 5+38*(i===0?mix:1-mix);};let d='M0 '+y(0)+' L'+split+' '+y(0);
     for(let n=1;n<=24;n++)d+=' L'+(split+(300-split)*n/24).toFixed(2)+' '+y(ease(n/24,curve)).toFixed(2);
     p.setAttribute('d',d);}
