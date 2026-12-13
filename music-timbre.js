@@ -1,4 +1,4 @@
-import {beatGrid,texture,classifyElectronic,beatAge} from './music-electronic.js?v=d37efd845e7f';
+import {beatGrid,texture,classifyElectronic,beatAge} from './music-electronic.js?v=faccaffb9553';
 const clamp=x=>Math.min(1,Math.max(0,x));
 const ramp=(x,lo,hi)=>clamp((x-lo)/(hi-lo));
 function spectrum(p){
@@ -112,18 +112,43 @@ export class TimbreWindow{
   // Never stitch together windows across missing chunks or a seek.
   if(Number.isFinite(time)&&Number.isFinite(this.time)&&Math.abs(time-this.time-.96)>.18){
    this.rows.length=this.recent.length=0;
+   this.steady=this.pivot=undefined;
   }
   this.time=time;
-  const r={s,...spectrum(patch),shape:texture(patch)};
-  this.rows.push(r);if(this.rows.length>13)this.rows.shift();
+  this.rows.push({s,...spectrum(patch),shape:texture(patch)});
+  if(this.rows.length>13)this.rows.shift();
   if(this.rows.length<3)return null;
+  let transition=false,pivot;
+  // A slow vote is good for a bridge, poor at a DJ cut. Compare the last
+  // four windows with a recent sustained grid. A tempo octave, a mere
+  // fill or a new sound over the same kick must not reset the listener.
+  const old=this.steady;
+  if(this.rows.length===13&&old&&old.age<6){
+   const fresh=predict(this.rows.slice(-4),this.scope);
+   if(fresh&&['club','jungle'].includes(fresh.family)&&fresh.lock>.29&&fresh.energy>-1.6){
+    const shift=Math.log2(fresh.tempo/old.clock);
+    if(fresh.id!==old.id&&Math.abs(shift-Math.round(shift))>.04){
+     pivot=fresh;
+     if(this.pivot&&Math.abs(this.pivot.tempo-fresh.tempo)<=2){
+      const tail=this.rows.slice(-3),check=predict(tail,this.scope);
+      if(check&&Math.abs(check.tempo-fresh.tempo)<=2&&check.lock>.22&&check.id!==old.id){
+       this.rows=tail;this.recent=[fresh];this.steady=pivot=undefined;transition=true;
+      }
+     }
+    }
+   }
+  }
+  this.pivot=pivot;
   const current=predict(this.rows,this.scope);
+  if(this.steady)this.steady.age++;
   if(!current){this.recent.length=0;return null;}
+  current.transition=transition;
   const recent=this.recent;
   recent.push(current);if(recent.length>5)recent.shift();
   const matches=recent.filter(v=>v.lock>.19&&Math.abs(v.tempo-current.tempo)<=2);
   if(matches.length>=2&&current.lock>.21&&['club','jungle'].includes(current.family)){
    current.clock=matches.map(v=>v.tempo).sort((a,b)=>a-b)[Math.floor(matches.length*.5)];
+   if(matches.length>=4)this.steady={id:current.id,clock:current.clock,age:0};
   }
   return current;
  }

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import {MUSIC_MODES,MusicStyle} from '../music-style.js?v=d37efd845e7f';
-import {normalizeFlow} from '../flow-model.js?v=d37efd845e7f';
-import {clubGesture} from '../music-evolution.js?v=d37efd845e7f';
-import {genreTag,fileGenre} from '../music-genre.js?v=d37efd845e7f';
-import {beatGrid,beatAge,classifyElectronic,inStyleScope} from '../music-electronic.js?v=d37efd845e7f';
-import {pulseFromPacket,musicSettings} from '../pc-music.js?v=d37efd845e7f';
-import {PulseMeter} from '../music-meter.js?v=d37efd845e7f';
+import {MUSIC_MODES,MusicStyle} from '../music-style.js?v=faccaffb9553';
+import {normalizeFlow} from '../flow-model.js?v=faccaffb9553';
+import {clubGesture} from '../music-evolution.js?v=faccaffb9553';
+import {genreTag,fileGenre} from '../music-genre.js?v=faccaffb9553';
+import {beatGrid,beatAge,classifyElectronic,inStyleScope} from '../music-electronic.js?v=faccaffb9553';
+import {pulseFromPacket,musicSettings} from '../pc-music.js?v=faccaffb9553';
+import {PulseMeter} from '../music-meter.js?v=faccaffb9553';
 
 for(const [id] of MUSIC_MODES)assert.equal(normalizeFlow({style:id}).style,id);
 for(const [tag,id] of [
@@ -72,6 +72,18 @@ assert.equal(style.update({...item,genreTag:'acid'},1/60).id,'acid');
 assert.equal(style.update(item,1/60,'autoFast').id,'auto');
 assert.equal(style.update({...item,timbre:{...item.timbre,scope:'autoFast'}},1/60,'autoFast').id,'hardtechno');
 assert.equal(style.update(item,1/60,'minimal').id,'minimal');
+// A brief fill does not replace a settled voice. A verified tempo and
+// timbre change only shortens the hold, it cannot force an instant cut.
+for(const transition of [true,false]){
+ const listener=new MusicStyle();
+ listener.update(item,1/60);
+ const next={...item,timbre:{...item.timbre,id:'hardtek',transition}};
+ for(let i=0;i<60;i++)assert.equal(listener.update(next,1/60).id,'hardtechno');
+ next.timbre.transition=false;
+ for(let i=0;i<25;i++)listener.update(next,1/60);
+ assert.equal(listener.result.id,transition?'hardtek':'hardtechno');
+ listener.reset();assert.equal(listener.transition,false);
+}
 const gestures=['techno','hardtechno','minimal','acid','melodic','hardcore','hardtek','deep','techhouse','trance','psytrance','dubstep','breakbeat']
  .map(id=>clubGesture(id,prev,4.35,.8));
 assert(gestures.every(g=>g.length===6&&g.every(Number.isFinite)));

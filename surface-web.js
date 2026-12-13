@@ -1,12 +1,12 @@
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=d37efd845e7f';
-import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=d37efd845e7f';
-import {surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsMayAppear} from './surface-web-model.js?v=d37efd845e7f';
-import {grainSizingGLSL} from './particle-field.js?v=d37efd845e7f';
-import {BotanicalPass} from './botanical-renderer.js?v=d37efd845e7f';
-import {botanicalActive} from './botanical-model.js?v=d37efd845e7f';
-import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=d37efd845e7f';
-import {AnchoredFilaments} from './anchored-filaments.js?v=d37efd845e7f';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace,botanicalRootCount} from './botanical-space.js?v=d37efd845e7f';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=faccaffb9553';
+import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=faccaffb9553';
+import {surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsMayAppear} from './surface-web-model.js?v=faccaffb9553';
+import {grainSizingGLSL} from './particle-field.js?v=faccaffb9553';
+import {BotanicalPass} from './botanical-renderer.js?v=faccaffb9553';
+import {botanicalActive} from './botanical-model.js?v=faccaffb9553';
+import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=faccaffb9553';
+import {AnchoredFilaments} from './anchored-filaments.js?v=faccaffb9553';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace,botanicalRootCount} from './botanical-space.js?v=faccaffb9553';
 
 // Three fibres meet on one actual surface patch. Sampling the same stable
 // anchor IDs for membranes, stalks and fruit keeps the junctions sewn in motion.

@@ -1,4 +1,4 @@
-import {inStyleScope} from './music-electronic.js?v=d37efd845e7f';
+import {inStyleScope} from './music-electronic.js?v=faccaffb9553';
 // These are directions for the picture. The classifier estimates rhythmic and
 // timbral affinities, not a track's identity. Manual choices need no analysis.
 const profiles={};
@@ -274,7 +274,7 @@ export class MusicStyle{
   this.epoch=undefined;this.time=0;this.quiet=0;this.next=2.65;
   this.rows=[];this.times=events.map(()=>[]);this.stamps=[];this.last=[];
   this.votes=new Map();this.total=0;this.votedAt=0;this.support=0;
-  this.mode='auto';this.result=noStyle();this.changeAt=0;this.nextId=null;
+  this.mode='auto';this.result=noStyle();this.changeAt=0;this.nextId=null;this.transition=false;
   return this.result;
  }
  update(frame,dt,selection='auto'){
@@ -322,11 +322,11 @@ export class MusicStyle{
    return this.result;
   }
   if(identified&&voice.energy> -1.6){
-   if(voice.id!==this.nextId){this.nextId=voice.id;this.changeAt=t;}
+   if(voice.id!==this.nextId){this.nextId=voice.id;this.changeAt=t;this.transition=!!voice.transition;}
    const prior=this.result;
    // Do not change the visual vocabulary on an isolated drum fill.
    const hold=prior.source==='timbre'&&prior.id!==voice.id&&
-    t-this.changeAt<(prior.features?.family===voice.family?3.5:voice.confidence>.78?1.6:2.8);
+    t-this.changeAt<(this.transition?1.15:prior.features?.family===voice.family?3.5:voice.confidence>.78?1.6:2.8);
    if(!hold)this.result={id:voice.id,label:identified.label,profile:identified,source:'timbre',
      confidence:voice.confidence,features:{...voice}};
    return this.result;

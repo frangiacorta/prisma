@@ -1,5 +1,5 @@
-import {makeMusicNet} from './music-net.js?v=d37efd845e7f';
-import {TimbreWindow} from './music-timbre.js?v=d37efd845e7f';
+import {makeMusicNet} from './music-net.js?v=faccaffb9553';
+import {TimbreWindow} from './music-timbre.js?v=faccaffb9553';
 
 async function asset(path){
  const r=await fetch(new URL(path,import.meta.url));
@@ -21,7 +21,7 @@ self.onmessage=async({data})=>{
  const s=infer(data.patch);
  const result=windowed.push(s,data.patch,data.t);
  if(!result)return;
- const {id,family,confidence,tempo,lock,energy,age,clock}=result;
+ const {id,family,confidence,tempo,lock,energy,age,clock,transition}=result;
  const anchor=Number.isFinite(age)?data.t-age:undefined;
- self.postMessage({revision,t:data.t,voice:{scope:data.scope,id,family,confidence,tempo,lock,energy,anchor,clock}});
+ self.postMessage({revision,t:data.t,voice:{scope:data.scope,id,family,confidence,tempo,lock,energy,anchor,clock,transition}});
 };

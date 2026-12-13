@@ -1,6 +1,6 @@
 // Supersample subpixel geometry before applying pixel-sized finishing filters.
 // Cap intermediate float color and depth buffers even on a large monitor.
-import {canvasColorFormat} from './playground-deck-buffer.js?v=d37efd845e7f';
+import {canvasColorFormat} from './playground-deck-buffer.js?v=faccaffb9553';
 export function stillRasterSize(w,h,samples){
  const scale=Math.min(2,Math.sqrt(samples),4096/Math.max(w,h),Math.sqrt(4194304/(w*h)));
  return scale>1.05?[Math.round(w*scale),Math.round(h*scale)]:null;
