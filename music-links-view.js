@@ -1,8 +1,8 @@
-import {musicSettings as cfg,changeMusic} from './pc-music.js?v=fd2a8b8520aa';
-import {sources,curves,patches,cleanLink,linkTargets,linkShape,MAX_LINKS} from './music-matrix.js?v=fd2a8b8520aa';
-import {routeTarget} from './parameter-routing.js?v=fd2a8b8520aa';
+import {musicSettings as cfg,changeMusic} from './pc-music.js?v=d005e4a1d5ec';
+import {sources,curves,patches,cleanLink,linkTargets,linkShape,MAX_LINKS} from './music-matrix.js?v=d005e4a1d5ec';
+import {routeTarget} from './parameter-routing.js?v=d005e4a1d5ec';
 
-import {controlCondition,conditionActivation} from './control-help.js?v=fd2a8b8520aa';
+import {controlCondition,conditionActivation} from './control-help.js?v=d005e4a1d5ec';
 const groups={shape:'Forma',material:'Materiale',color:'Colori',motion:'Movimento',light:'Luci',background:'Scena',filters:'Filtri',tone:'Tono',interaction:'Interazione'};
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
 function select(label,values,selected,onchange){

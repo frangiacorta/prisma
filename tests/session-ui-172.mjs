@@ -30,7 +30,9 @@ try{
  await p.getByText('Apri A/B',{exact:true}).filter({visible:true}).first().click();
  await (await open).setFiles({name:'Test.prisma',mimeType:'application/octet-stream',buffer});
  const done=()=>p.waitForFunction(()=>document.querySelector('.prisma-review output')?.textContent.includes(' s ·'),null,{timeout:85000});
- await done();const seek=p.locator('.prisma-review input');
+ await done();const seek=p.locator('.prisma-review').getByRole('slider',{name:'Fotogramma'});
+ assert.equal(await p.locator('.prisma-review [data-smooth]').isChecked(),false);
+ assert.equal(await p.locator('.prisma-review [data-rate]').inputValue(),'30');
  const last=Number(await seek.getAttribute('max'));assert(last>2);
  await seek.fill(String(last));await p.waitForFunction(()=>{const s=document.querySelector('.prisma-review output').textContent.split(' / ');return s[0]===s[1]?.split(' s')[0]});await done();
  const proj=p.waitForEvent('download');await p.click('.prisma-review [data-project]');
@@ -38,7 +40,7 @@ try{
  assert(restored.state.playground.decks.A&&restored.state.playground.decks.B);
  await seek.fill('0');await p.waitForFunction(()=>document.querySelector('.prisma-review output').textContent.startsWith('0.00 / '));
  await p.click('.prisma-review [data-toggle]');
- await p.waitForFunction(()=>+document.querySelector('.prisma-review input').value>1);
+ await p.waitForFunction(()=>+document.querySelector('.prisma-review input[type=range]').value>1);
  await p.click('.prisma-review header button');
  assert.deepEqual(errors,[]);console.log({last,bytes:buffer.length,errors});
 }finally{await b.close();server?.server.close()}

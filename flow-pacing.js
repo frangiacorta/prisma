@@ -25,17 +25,23 @@ export class FlowPacing {
  // Measure time until the actual scene is ready, not just JS submission time.
  // A deck may require a second pass for filters. Its two polls are expected.
  sample(t,dt,cpu,deckMs,passes,pressure){
-  // A single missed vsync is not evidence that the scene itself needs
-  // fewer pixels. Keep the current targets until another slow sample.
-  const interrupted=dt>.12&&this.cost<28&&this.samples>8&&this.slow===0;
-  const age=Math.max(cpu,deckMs/passes,dt*1000);
+  // A display stall can interrupt a fast sequence more than once.
+  // Ignore only isolated gaps separated by actual fast frames. If frames
+  // are consecutively slow or the GPU stays saturated, fall back as usual.
+  const interrupted=dt>.12&&this.cost<28&&this.samples>8&&this.slow===0&&
+   (this.lastGap==null||this.quick>=3||t-this.lastGap>1900);
+  // A queued deck may complete one tick *after* the long interruption.
+  // Its age and the blocked fence both describe the same lost interval.
+  const draining=t-this.lastGap<65&&dt<.035&&cpu<26;
+  const age=Math.max(cpu,draining?0:deckMs/passes,dt*1000);
   if(interrupted){
+   this.lastGap=t;
    this.quick=0;this.nextRise=Math.max(this.nextRise,t+600);
    this.slow=1;this.samples++;return;
   }
   this.cost=this.samples?this.cost*.78+Math.min(age,150)*.22:Math.min(age,150);
   this.samples++;
-  if(age>48||pressure||t-this.lastPressure<60){
+  if(age>48||!draining&&(pressure||t-this.lastPressure<60)){
    this.slow+=age>85?2:1;this.quick=0;
   }else if(age<27&&this.cost<26){
    this.slow=Math.max(0,this.slow-1);this.quick++;
@@ -48,6 +54,7 @@ export class FlowPacing {
   // separate GPU measurements so that a first-use shader hitch does
   // not lower the quality of the current composition.
   const r=d.renderer;
+  if(t-this.lastGap<65){d.cueMs=0;d.cueQuery=r.gpuSample;return false;}
   if(!r.gpuSample||r.gpuSample===d.cueQuery||!r.gpuMilliseconds)return false;
   d.cueQuery=r.gpuSample;
   const ms=Math.min(d.cueMs||0,r.gpuMilliseconds);
@@ -74,6 +81,10 @@ export class FlowPacing {
  adjust(e,t,completed){
   // Do not resize a pair of render targets just as the fader starts.
   // Stable dimensions also keep the registration field from breathing.
+  if(t-this.lastGap<65&&this.slow<=1){
+   e.pressure=0;
+   return;
+  }
   const hot=this.slow>=3||e.pressure>=3;
   const mix=e.mixMoving,preRoll=e.flow.phase==='ready'&&e.flow.progress>=.62;
   if(t<this.waitUntil)return;

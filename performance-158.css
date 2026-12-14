@@ -243,3 +243,11 @@
 .sculpt-stack button[data-stroke=pin],.sculpt-stack button[aria-pressed=true],#prisma-spot .sculpt-stack button:first-child {color:#ace6dc;border-color:#41665f}
 .sculpt-stack button:hover,#prisma-spot .sculpt-stack button:hover {background:#354349}
 .sculpt-stack output {flex:1;white-space:pre;font:11px ui-monospace,monospace;color:#bbc4d0;text-align:center}
+
+.prisma-review .film-strip{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid #343b41;padding-top:12px;margin-top:12px}
+.prisma-review .film-strip label{display:flex;align-items:center;gap:7px;font-size:13px}
+.prisma-review .film-strip select{color:inherit;background:#212830;border:1px solid #454d56;padding:6px;border-radius:4px}
+.prisma-review .film-strip input{margin:0;width:16px;height:16px;accent-color:#cffa96}
+.prisma-review [data-film]{margin-left:auto}
+.prisma-review [data-download]{color:#cffa96;font-weight:600}
+.prisma-review button:disabled{opacity:.5}

@@ -1,4 +1,4 @@
-import {canvasColorFormat,canvasColorType} from './playground-deck-buffer.js?v=fd2a8b8520aa';
+import {canvasColorFormat,canvasColorType} from './playground-deck-buffer.js?v=d005e4a1d5ec';
 // Render a complete frame on a private surface. The visible canvas changes
 // only after the frame and all its filters have finished successfully.
 export class CooperativePreview{

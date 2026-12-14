@@ -1,8 +1,9 @@
-import {recoverLattice} from './dynamics.js?v=fd2a8b8520aa';
-import {Renderer} from './renderer.js?v=fd2a8b8520aa';
-import {PlaygroundMixer} from './playground-mixer.js?v=fd2a8b8520aa';
-import {openTake,saveTake} from './performance-take.js?v=fd2a8b8520aa';
-import {enableDeckPrecision} from './playground-deck-buffer.js?v=fd2a8b8520aa';
+import {recoverLattice} from './dynamics.js?v=d005e4a1d5ec';
+import {filmWriter,renderFilm,mixerTime} from './performance-film.js?v=d005e4a1d5ec';
+import {Renderer} from './renderer.js?v=d005e4a1d5ec';
+import {PlaygroundMixer} from './playground-mixer.js?v=d005e4a1d5ec';
+import {openTake,saveTake} from './performance-take.js?v=d005e4a1d5ec';
+import {enableDeckPrecision} from './playground-deck-buffer.js?v=d005e4a1d5ec';
 
 export function reviewPerformance(engine,file,archive){
  const session=file instanceof Blob?archive:null;
@@ -14,7 +15,10 @@ export function reviewPerformance(engine,file,archive){
  panel.innerHTML=`<header><strong>Ripresa A/B</strong><output></output><button type="button" aria-label="Chiudi">×</button></header>
  <div class="review-stage"><canvas></canvas></div><input type="range" min="0" value="0" step="1" aria-label="Fotogramma">
  <footer><button data-toggle>Riproduci</button><button data-save="A">Estrai A</button><button data-save="B">Estrai B</button><button data-project>Progetto A/B</button><button data-archive>Salva ripresa</button></footer>
- <p>Le scie e la dinamica si ricostruiscono dai fotogrammi registrati. L’audio originale resta sul dispositivo.</p>`;
+ <div class="film-strip"><label>Video <select data-rate aria-label="Fotogrammi al secondo"><option value="30">30 fps</option><option value="60">60 fps</option></select></label>
+ <label title="Ricalcola le posizioni fra campioni compatibili. Mantiene i tagli, la dinamica registrata e le scie."><input type="checkbox" data-smooth> Ricostruisci i passaggi</label>
+ <button data-film disabled>Esporta MP4</button><a data-download hidden>Scarica MP4</a></div>
+ <p data-note>Il video segue i tempi della ripresa. Per sincronizzarlo con il brano usa la traccia originale, che rimane sul dispositivo.</p>`;
  const canvas=panel.querySelector('canvas'),seek=panel.querySelector('input'),status=panel.querySelector('output'),play=panel.querySelector('[data-toggle]');
  const h=Math.round(Math.min(720,1160/ratio)),w=Math.round(ratio*h);
  const mix=new PlaygroundMixer(canvas),sides=[];
@@ -37,7 +41,49 @@ export function reviewPerformance(engine,file,archive){
  function show(index){wanted=index;version++;if(!task)void render();}
  const previous=[null,null],empty=document.createElement('canvas');
  empty.width=empty.height=1;empty.getContext('2d');
- let valid=false,hold=null;
+ let valid=false,hold=null,writer=null,download=null;
+ const film=panel.querySelector('[data-film]'),link=panel.querySelector('[data-download]'),note=panel.querySelector('[data-note]');
+ function release(){
+  if(!download)return;
+  // Keep the object and temporary file alive while Chrome begins a download.
+  const prev=download;
+  setTimeout(()=>{URL.revokeObjectURL(prev.url);void prev.release()},60000);
+  link.hidden=true;link.removeAttribute('href');download=null;
+ }
+ function dispose(){for(const r of sides)r?.dispose();mix.dispose();}
+ film.onclick=async()=>{
+  if(writer){const active=writer;writer=null;active.abort();return;}
+  if(task||closed||shown<0)return;
+  try{writer=filmWriter();}catch(e){note.textContent=e.message;return;}
+  toggle(false);task=true;version++;
+  const active=writer,cancelled=()=>closed||active!==writer;
+  const fps=Number(panel.querySelector('[data-rate]').value);
+  const smooth=panel.querySelector('[data-smooth]').checked;
+  const controls=panel.querySelectorAll('footer button,select,input');
+  for(const item of controls)item.disabled=true;
+  const progress=(n,total)=>{status.textContent='MP4 · '+n+' / '+total;};
+  film.textContent='Annulla';
+  note.textContent='Calcolo tutti i fotogrammi in ordine. Puoi annullare senza perdere la ripresa.';
+  status.textContent='Preparo il video…';
+  holdImage();reset();
+  try{
+   const result=await renderFilm({at,count,duration,ratio,fps,smooth,canvas,paint,echo:session?.echo,progress,cancelled,writer:active});
+   if(cancelled()){void result.release();return;}
+   release();
+   download={url:URL.createObjectURL(result.blob),release:result.release};
+   link.href=download.url;link.download='Prisma-AB-'+fps+'fps-'+Date.now()+'.mp4';link.hidden=false;
+   note.textContent=result.width+' × '+result.height+' · '+result.totalFrames+' fotogrammi · '+fps+' fps · senza audio'+(smooth?' · '+result.rebuilt+' fotogrammi intermedi calcolati':'');
+  }catch(e){if(!closed)note.textContent=cancelled()?'Esportazione annullata.':e.message;}
+  finally{
+   active.dispose();writer=null;task=false;
+   if(closed)dispose();
+   else{
+    film.textContent='Esporta MP4';
+    for(const item of controls)item.disabled=false;
+    reset();show(current);
+   }
+  }
+ };
  function holdImage(){
   if(hold||shown<0)return;
   // Do not display intermediate history as a burst of unrelated frames.
@@ -92,11 +138,11 @@ export function reviewPerformance(engine,file,archive){
   const jobsDone=await Promise.allSettled(jobs);
   for(const job of jobsDone)if(job.status==='rejected')throw job.reason;
   if(cancelled())return;
-  mix.draw(f.mix,out?.w??w,out?.h??h,f.fx,f.at+row.take.start,dt,echo?.mix);
+  mix.draw(f.mix,out?.w??w,out?.h??h,f.fx,mixerTime(row),dt,echo?.mix);
   stamp=row.time;valid=true;
  }
  async function render(){
-  task=true;
+  task=true;film.disabled=true;
   const token=version,index=wanted,cancelled=()=>closed||version!==token;
   for(const b of panel.querySelectorAll('[data-save],[data-project]'))b.disabled=true;
   let writing=false;
@@ -151,7 +197,8 @@ export function reviewPerformance(engine,file,archive){
   finally{
    if(writing)valid=false;
    task=false;
-   if(closed){for(const r of sides)r?.dispose();mix.dispose();}
+   film.disabled=shown<0;
+   if(closed)dispose();
    else if(version!==token)void render();
   }
  }
@@ -164,7 +211,7 @@ export function reviewPerformance(engine,file,archive){
  seek.oninput=()=>{toggle(false);show(+seek.value)};
  play.onclick=()=>{toggle(!playing);if(playing&&!task){if(current>=count-1)show(0);else next();}};
  panel.onclose=()=>{
-  closed=true;toggle(false);if(!task){for(const r of sides)r?.dispose();mix.dispose();}
+  closed=true;toggle(false);writer?.abort();release();if(!task)dispose();
   panel.remove();engine.review=null;engine.last=performance.now();
  };
  document.body.append(panel);panel.showModal();engine.review=panel;show(0);

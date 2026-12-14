@@ -1,11 +1,11 @@
-import {recordLattice} from './dynamics.js?v=fd2a8b8520aa';
-import {FINISH_FILTERS} from './finishing.js?v=fd2a8b8520aa';
-import {LIVE_FILTERS,normalizePlayground} from './playground-model.js?v=fd2a8b8520aa';
-import {normalizeCreation} from './creative-model.js?v=fd2a8b8520aa';
-import {shellVectors,shellKeys} from './phrase-shell.js?v=fd2a8b8520aa';
-import {presetDocument,uniqueDownloadName} from './preset-files.js?v=fd2a8b8520aa';
+import {recordLattice} from './dynamics.js?v=d005e4a1d5ec';
+import {FINISH_FILTERS} from './finishing.js?v=d005e4a1d5ec';
+import {LIVE_FILTERS,normalizePlayground} from './playground-model.js?v=d005e4a1d5ec';
+import {normalizeCreation} from './creative-model.js?v=d005e4a1d5ec';
+import {shellVectors,shellKeys} from './phrase-shell.js?v=d005e4a1d5ec';
+import {presetDocument,uniqueDownloadName} from './preset-files.js?v=d005e4a1d5ec';
 
-const mixerKeys='mix resolution autoQuality master transition direction duration curve unit bpm bSignal bDesaturation flowMixStyle recalledMix musicHue musicZoom musicLight flash blackout impact alphaOutput invert'.split(' ');
+const mixerKeys='mix resolution autoQuality master transition direction duration curve unit bpm bSignal bDesaturation flowMixStyle recalledMix musicHue musicZoom musicLight flash blackout freeze impact alphaOutput invert'.split(' ');
 const privateKeys=new Set(['audioClip','playground','bodyTracking','audioReactive','assistantHistory','_dynamics','_veilSource']);
 const transient=new Set(['_musicShell','_flowProfile','_matrixMotion','_flowWarpPhase','_volumeDolly','_volumeCamera','_grainIntersections','_spatialMotionRoute']);
 const allowed=k=>!privateKeys.has(k)&&(!k.startsWith('_')||transient.has(k))&&!['__proto__','prototype','constructor'].includes(k);
@@ -80,7 +80,7 @@ const within=(n,min,max)=>Number.isFinite(n)&&n>=min&&n<=max;
 function validImage(im,deck){
  return im===undefined||valid(im)&&Number.isInteger(im.w)&&Number.isInteger(im.h)&&
   within(im.w,1,4096)&&within(im.h,1,4096)&&im.w*im.h<=8392704&&
-  (im.dt===undefined||within(im.dt,0,86400))&&(!deck||
+  (im.clock===undefined||within(im.clock,0,1e10))&&(im.dt===undefined||within(im.dt,0,86400))&&(!deck||
     Number.isSafeInteger(im.n)&&im.n>=0&&
     (im.samples===undefined||Number.isInteger(im.samples)&&within(im.samples,1,16)&&['balanced','final'].includes(im.quality))&&(im.budget===undefined||within(im.budget,0,1)));
 }

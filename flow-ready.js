@@ -1,10 +1,10 @@
-import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=fd2a8b8520aa';
-import {actAt} from './flow-recipe.js?v=fd2a8b8520aa';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=fd2a8b8520aa';
-import {composeFlowGeometry} from './flow-geometry.js?v=fd2a8b8520aa';
-import {mixSwatches} from './material-color.js?v=fd2a8b8520aa';
-import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=fd2a8b8520aa';
-import {flowLampColors} from './flow-lighting.js?v=fd2a8b8520aa';
+import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=d005e4a1d5ec';
+import {actAt} from './flow-recipe.js?v=d005e4a1d5ec';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=d005e4a1d5ec';
+import {composeFlowGeometry} from './flow-geometry.js?v=d005e4a1d5ec';
+import {mixSwatches} from './material-color.js?v=d005e4a1d5ec';
+import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=d005e4a1d5ec';
+import {flowLampColors} from './flow-lighting.js?v=d005e4a1d5ec';
 
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 // Rebuild the parts of a carrier that are data, not shader switches.
