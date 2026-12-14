@@ -1,4 +1,4 @@
-import {DIRECTOR_BRIEF,directorBase,directorCatalog,directorStateSummary} from './director-model.js?v=0ec7672f633c';
+import {DIRECTOR_BRIEF,directorBase,directorCatalog,directorStateSummary} from './director-model.js?v=5fb4680435c4';
 export function prepareDirector(body){
  if(!body?.decks?.A?.state||!body?.decks?.B?.state||!Array.isArray(body.frames)||body.frames.length!==2)throw Error('Servono due scene e due immagini della performance.');
  if(typeof body.brief!=='string'||body.brief.length>4000||typeof body.memory!=='string'||body.memory.length>3000)throw Error('Indicazioni troppo lunghe.');

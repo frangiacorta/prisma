@@ -12,10 +12,27 @@ export class FlowPacing {
   this.next=t+10.5;
   return true;
  }
+ // A blocked driver can suppress several RAFs. Smooth the missed visual
+ // travel over the following frames. The beat, cue and recording clocks
+ // remain absolute. Do not accumulate an unbounded debt on a slow GPU.
+ travel(seconds,locked){
+  if(locked){this.debt=0;return seconds;}
+  const step=Math.min(seconds,.05),backlog=this.debt||0;
+  const repay=Math.min(backlog,step*.14,.05-step);
+  this.debt=Math.min(.30,backlog-repay+seconds-step);
+  return step+repay;
+ }
  // Measure time until the actual scene is ready, not just JS submission time.
  // A deck may require a second pass for filters. Its two polls are expected.
  sample(t,dt,cpu,deckMs,passes,pressure){
+  // A single missed vsync is not evidence that the scene itself needs
+  // fewer pixels. Keep the current targets until another slow sample.
+  const interrupted=dt>.12&&this.cost<28&&this.samples>8&&this.slow===0;
   const age=Math.max(cpu,deckMs/passes,dt*1000);
+  if(interrupted){
+   this.quick=0;this.nextRise=Math.max(this.nextRise,t+600);
+   this.slow=1;this.samples++;return;
+  }
   this.cost=this.samples?this.cost*.78+Math.min(age,150)*.22:Math.min(age,150);
   this.samples++;
   if(age>48||pressure||t-this.lastPressure<60){

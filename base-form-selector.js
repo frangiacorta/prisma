@@ -1,4 +1,4 @@
-import {BASE_FORMS,BASE_PLANES} from './base-forms.js?v=0ec7672f633c';
+import {BASE_FORMS,BASE_PLANES} from './base-forms.js?v=5fb4680435c4';
 
 // Two columns: round profiles and extrusions on the left, polyhedra on the
 // right. The positions in this list must never become saved form indices.

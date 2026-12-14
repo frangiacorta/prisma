@@ -1,6 +1,6 @@
-import {STRUCTURE_DEFAULTS} from './structure-model.js?v=0ec7672f633c';
-import {cloudBody} from './body-layers.js?v=0ec7672f633c';
-import {LIVING_STYLES,PARTICLE_STUDIES,SPHERE_FORM} from './particle-model.js?v=0ec7672f633c';
+import {STRUCTURE_DEFAULTS} from './structure-model.js?v=5fb4680435c4';
+import {cloudBody} from './body-layers.js?v=5fb4680435c4';
+import {LIVING_STYLES,PARTICLE_STUDIES,SPHERE_FORM} from './particle-model.js?v=5fb4680435c4';
 export function applyLivingStyle(s,style){
  if(style==='veils'){s.veilAmount=s.veilAmount||.65;return;}
  if(!cloudBody(s)){
@@ -10,7 +10,7 @@ export function applyLivingStyle(s,style){
  const values=LIVING_STYLES[style];if(values)Object.assign(s,values);
 }
 export function livingChooser(s,h){return (s.pLiving===0?h.section('Transizione',`<button class="outline full" data-veil-transform="true">Suddividi questa forma in lamine</button><p class="help">Parti dalla forma che stai creando. Conservi colori, luci e animazioni.</p>`):'')+h.details('Tipo di forma',`<label class="field">Struttura<select data-particle-select="pLiving">${['Volume scolpito','Fibre a posa periodica','Tessuto connesso','Superficie continua','Lamine sovrapposte'].map((n,i)=>`<option value="${i}" ${s.pLiving===i?'selected':''}>${n}</option>`).join('')}</select></label><p class="help">Geometria qui; animazione in Movimento. ${s.pLiving===4?'Apri gradualmente la forma in strati: nessun preset viene caricato.':s.pLiving?"Per aggiungere particelle apri Particelle.":"Scegli una struttura viva per aggiungere granelli."}</p>`);}
-export function livingComposition(s,{slider,details}){return details('Integrazione con la struttura',slider('pLivingBlend',['Solo granelli e scie','Solo struttura'])+slider('pSurfaceBind',['Nel volume','Sulla struttura'])+slider('pLivingOcclusion',['Nucleo visibile','Pelle schermante'])+`<p class="help">Al centro i granelli liberi si sovrappongono a pelle e fili. Adesione li avvicina alla pelle. Con Solo struttura, Superficie ↔ granelli scompone il materiale lungo le pieghe e i fili. Schermatura attenua i granelli sul retro.</p><button class="outline" data-living-core="true">Aggiungi granelli</button>`);}
+export function livingComposition(s,{slider,details}){return details('Integrazione con la struttura',slider('pLivingBlend',['Nuvola libera','Solo struttura'])+slider('pSurfaceBind',['Nel volume','Sulla struttura'])+slider('pLivingOcclusion',['Nucleo visibile','Pelle schermante'])+`<p class="help">A sinistra la superficie segue la nuvola libera. Al centro si aggiungono pelle e fili. Adesione li avvicina alla pelle. Con Solo struttura, Superficie ↔ granelli scompone il materiale lungo le pieghe e i fili. Schermatura attenua i granelli sul retro.</p><button class="outline" data-living-core="true">Aggiungi granelli</button>`);}
 export function livingMotion(s,{slider,details}){return (s.pLiving||cloudBody(s))?details('Vincoli di distanza e flessione',['pInflate','pContract','pBundleDelay','pElastic','pBend','pVolumeHold','pSelfContact','pContactClearance'].map(k=>slider(k)).join('')+'<p class="help">Questi vincoli agiscono sulla pelle e sui fili connessi. Conservazione del volume contrasta la contrazione. Distanza tra le pieghe regola il margine del contatto sul reticolo. Nei fasci senza pelle il contatto agisce tra vertici.</p>'):'';}
 export function closeLivingSkin(s){if(!s.pLiving)s.pLiving=3;Object.assign(s,{pSkin:1,pSkinOpening:0,pPores:0,pOpening:0});for(const key of ['pSkinOpening','pPores','pOpening'])if(s.motions?.[key])s.motions[key].enabled=false;return s;}
 export function livingPanel(s,h){

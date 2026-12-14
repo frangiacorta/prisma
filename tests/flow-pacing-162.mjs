@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import {FlowPacing,paceTake} from '../flow-pacing.js?v=0ec7672f633c';
-import {PlaygroundMixer} from '../playground-mixer.js?v=0ec7672f633c';
-import {transitionValue} from '../playground-model.js?v=0ec7672f633c';
-import {Renderer} from '../renderer.js?v=0ec7672f633c';
-import {newCreation} from '../creative-model.js?v=0ec7672f633c';
+import {FlowPacing,paceTake} from '../flow-pacing.js?v=5fb4680435c4';
+import {PlaygroundMixer} from '../playground-mixer.js?v=5fb4680435c4';
+import {transitionValue} from '../playground-model.js?v=5fb4680435c4';
+import {Renderer} from '../renderer.js?v=5fb4680435c4';
+import {newCreation} from '../creative-model.js?v=5fb4680435c4';
 
 for(const hz of [60,120,144,165,240]){
  const frame=new FlowPacing();
@@ -28,6 +28,17 @@ for(const to of [0,1]){
  assert.equal(prev,to);
  assert(j.start<1.38);
 }
+const pace=new FlowPacing();
+const steps=[.25,...Array(110).fill(1/60)].map(dt=>pace.travel(dt,false));
+assert(Math.max(...steps)<=.05);
+assert(Math.abs(steps.reduce((a,b)=>a+b,0)-(.25+110/60))<1e-8);
+pace.travel(.25,false);
+assert.equal(pace.travel(.25,true),.25,'music and timecode remain live');
+assert.equal(pace.travel(1/60,false),1/60);
+const isolated=new FlowPacing();
+for(let i=0;i<32;i++)isolated.sample(i*17,.017,2,17,1,0);
+isolated.sample(1200,.65,2,650,1,1);
+assert(isolated.cost<22&&isolated.slow===1);
 const p=new FlowPacing(),e={pressure:0,mixMoving:true,flow:{phase:'transition'},decks:{A:{},B:{}},scale:1,workload:1};
 for(let i=1;i<=5;i++){p.sample(i*50,.05,2,51,1,0);p.adjust(e,i*50,1);}
 const reduced=e.scale;

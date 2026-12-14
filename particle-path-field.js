@@ -1,4 +1,4 @@
-import {packPathCurves,PATH_SAMPLES} from './particle-paths.js?v=0ec7672f633c';
+import {packPathCurves,PATH_SAMPLES} from './particle-paths.js?v=5fb4680435c4';
 
 export const guideGLSL=`
 uniform highp sampler2D uGuideCurves,uGuideMap;
@@ -52,6 +52,18 @@ vec3 lockGuidePosition(vec3 p,vec4 r,float phase){
   float participation=guideParticipation(i,r,phase);if(participation>0.)return mix(p,guideDestination(i,r,phase),participation);
  }return p;
 }
+vec3 guidePixelPosition(vec2 pixel,vec3 world){
+ if(uGuideDrawPass>.5)return world;
+ return vec3((pixel/uGuideScreenSize*2.-1.)*vec2(uGuideScreenSize.x/uGuideScreenSize.y,1.)*max(2.,7.5-world.z)/2.6,world.z);
+}
+#ifdef PRISMA_FOLLOW_ONLY
+float guideCore(int i,vec4 r,float phase){return 0.;}
+float guideClearance(int i,vec2 p){return 1e10;}
+bool insideGuideCore(vec3 p,vec4 r,float phase){return false;}
+bool outsideGuidePixel(vec2 pixel,vec3 world,vec4 r,float phase){return false;}
+vec3 excludeGuideCores(vec3 p,vec4 r,float phase){return p;}
+vec3 containGuidePosition(vec3 p,vec4 r,float phase){return p;}
+#else
 float guideCore(int i,vec4 r,float phase){return uGuideD[i].z>.5&&uGuideD[i].z<1.5?uGuideA[i].z*smoothstep(1.2,3.,uGuideA[i].y)*guideParticipation(i,r,phase):0.;}
 float perimeterDistance(int i,vec2 p){
  vec4 box=uGuideBounds[i];vec2 uv=(p-box.xy)/box.zw;vec4 near=nearestGuide(i,p);
@@ -65,10 +77,6 @@ bool outsideGuidePerimeter(vec3 p,vec4 r,float phase){
 }
 // The perimeter is a boundary in the view, extruded through depth along camera rays.
 // Test actual fragments as well as centers, so large sprites and thick ribbons cannot leak.
-vec3 guidePixelPosition(vec2 pixel,vec3 world){
- if(uGuideDrawPass>.5)return world;
- return vec3((pixel/uGuideScreenSize*2.-1.)*vec2(uGuideScreenSize.x/uGuideScreenSize.y,1.)*max(2.,7.5-world.z)/2.6,world.z);
-}
 bool outsideGuidePixel(vec2 pixel,vec3 world,vec4 r,float phase){
  if(uGuideDrawPass>.5)return outsideGuidePerimeter(world,r,phase);
  for(int i=0;i<uGuideCount;i++){if(uGuideD[i].z<1.5||uGuideC[i].w<.5||uGuideA[i].y<2.99999||guideParticipation(i,r,phase)<.99999)continue;
@@ -117,6 +125,7 @@ vec3 excludeGuideCores(vec3 p,vec4 r,float phase){
  }
  if(inside)p.z=(upper-p.z<=p.z-lower)?upper:lower;return p;
 }
+#endif
 vec3 guidePosition(vec3 base,vec4 r,float phase){
  vec3 change=vec3(0.);float total=0.;
  for(int i=0;i<uGuideCount;i++){

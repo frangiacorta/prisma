@@ -1,37 +1,37 @@
-import {probe,picking} from './scene-pick.js?v=0ec7672f633c';
-import {gpuDeadline} from './render-guard.js?v=0ec7672f633c';
-import {bindDynamics,DYNAMICS_GLSL} from './dynamics.js?v=0ec7672f633c';
-import {linearRgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=0ec7672f633c';
-import {ParticleShadow,shadowProgram} from './particle-shadow.js?v=0ec7672f633c';
-import {ParticleVolume,particleVolumeAmount,volumeResolveGLSL} from './particle-volume.js?v=0ec7672f633c';
-import {activeVolumeTravel} from './volume-camera.js?v=0ec7672f633c';
-import {ParticleMedium,mediumAmount,mediumSource} from './particle-medium.js?v=0ec7672f633c';
-import {knotTurns} from './structure-model.js?v=0ec7672f633c';
-import {nacreStrength,CELLULAR_DEFAULTS} from './cellular-form.js?v=0ec7672f633c';
-import {ParticleOptics,usesCloudAbsorption} from './particle-optics.js?v=0ec7672f633c';
-import {shadowLight} from './particle-shadow.js?v=0ec7672f633c';
-import {sampleFrame,FILM_SPECTRUM,uploadFractalMaterial} from './solid-renderer.js?v=0ec7672f633c';
-import {PARTICLE_DEFAULTS,rng,grainDiameters,migrateGrainSizes,trailLightCompensation} from './particle-model.js?v=0ec7672f633c';
-import {GuideField,guideGLSL} from './particle-path-field.js?v=0ec7672f633c';
-import {ParticleLinks,PLACEMENT_CELL_KEYS} from './particle-links.js?v=0ec7672f633c';
-import {SurfaceWeb} from './surface-web.js?v=0ec7672f633c';
-import {surfaceDecorationActive,usesCloudFilaments,cloudFilamentsMayAppear,cloudHostOpacity} from './surface-web-model.js?v=0ec7672f633c';
-import {geometryUniforms} from './geometry-operators.js?v=0ec7672f633c';
-import {deformationActive} from './deformation-stack.js?v=0ec7672f633c';
-import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=0ec7672f633c';
-import {GeometryShapeProfiles} from './geometry-shape-profiles.js?v=0ec7672f633c';
-import {botanicalActive} from './botanical-model.js?v=0ec7672f633c';
-import {livingWeights,livingOcclusionGLSL,livingAttachmentGLSL,wovenGrainGLSL} from './living-composition.js?v=0ec7672f633c';
-import {LayeredVeils} from './layered-veils.js?v=0ec7672f633c';
-import {LivingStructures} from './living-structures.js?v=0ec7672f633c';
-import {ParticleSurface} from './particle-surface.js?v=0ec7672f633c';
-import {cloudBody,grainFrame,grainPhaseRadians} from './body-layers.js?v=0ec7672f633c';
-import {fieldGLSL,grainSizingGLSL} from './particle-field.js?v=0ec7672f633c';
-import {forceBarrierGLSL,scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=0ec7672f633c';
-import {foldIlluminationGLSL,grainReliefGLSL,materialCavity,prismaShadingGLSL} from './particle-shading.js?v=0ec7672f633c';
-import {focusSlope} from './finishing.js?v=0ec7672f633c';
-import {fiberMaterialUniform} from './fiber-material.js?v=0ec7672f633c';
-import {setSpatialFieldUniforms,spatialFieldScale} from './spatial-field.js?v=0ec7672f633c';
+import {probe,picking} from './scene-pick.js?v=5fb4680435c4';
+import {gpuDeadline} from './render-guard.js?v=5fb4680435c4';
+import {bindDynamics,DYNAMICS_GLSL} from './dynamics.js?v=5fb4680435c4';
+import {linearRgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=5fb4680435c4';
+import {ParticleShadow,shadowProgram} from './particle-shadow.js?v=5fb4680435c4';
+import {ParticleVolume,particleVolumeAmount,volumeResolveGLSL} from './particle-volume.js?v=5fb4680435c4';
+import {activeVolumeTravel} from './volume-camera.js?v=5fb4680435c4';
+import {ParticleMedium,mediumAmount,mediumSource} from './particle-medium.js?v=5fb4680435c4';
+import {knotTurns} from './structure-model.js?v=5fb4680435c4';
+import {nacreStrength,CELLULAR_DEFAULTS} from './cellular-form.js?v=5fb4680435c4';
+import {ParticleOptics,usesCloudAbsorption} from './particle-optics.js?v=5fb4680435c4';
+import {shadowLight} from './particle-shadow.js?v=5fb4680435c4';
+import {sampleFrame,FILM_SPECTRUM,uploadFractalMaterial} from './solid-renderer.js?v=5fb4680435c4';
+import {PARTICLE_DEFAULTS,rng,grainDiameters,migrateGrainSizes,trailLightCompensation} from './particle-model.js?v=5fb4680435c4';
+import {GuideField,guideGLSL} from './particle-path-field.js?v=5fb4680435c4';
+import {ParticleLinks,PLACEMENT_CELL_KEYS} from './particle-links.js?v=5fb4680435c4';
+import {SurfaceWeb} from './surface-web.js?v=5fb4680435c4';
+import {surfaceDecorationActive,usesCloudFilaments,cloudFilamentsMayAppear,cloudHostOpacity} from './surface-web-model.js?v=5fb4680435c4';
+import {geometryUniforms} from './geometry-operators.js?v=5fb4680435c4';
+import {deformationActive} from './deformation-stack.js?v=5fb4680435c4';
+import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=5fb4680435c4';
+import {GeometryShapeProfiles} from './geometry-shape-profiles.js?v=5fb4680435c4';
+import {botanicalActive} from './botanical-model.js?v=5fb4680435c4';
+import {livingWeights,livingOcclusionGLSL,livingAttachmentGLSL,wovenGrainGLSL} from './living-composition.js?v=5fb4680435c4';
+import {LayeredVeils} from './layered-veils.js?v=5fb4680435c4';
+import {LivingStructures} from './living-structures.js?v=5fb4680435c4';
+import {ParticleSurface} from './particle-surface.js?v=5fb4680435c4';
+import {cloudBody,grainFrame,grainPhaseRadians} from './body-layers.js?v=5fb4680435c4';
+import {fieldGLSL,grainSizingGLSL} from './particle-field.js?v=5fb4680435c4';
+import {forceBarrierGLSL,scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=5fb4680435c4';
+import {foldIlluminationGLSL,grainReliefGLSL,materialCavity,prismaShadingGLSL} from './particle-shading.js?v=5fb4680435c4';
+import {focusSlope} from './finishing.js?v=5fb4680435c4';
+import {fiberMaterialUniform} from './fiber-material.js?v=5fb4680435c4';
+import {setSpatialFieldUniforms,spatialFieldScale} from './spatial-field.js?v=5fb4680435c4';
 const common=`${prismaShadingGLSL}\n${fieldGLSL}
 uniform vec3 uFocus;
 float particleDefocus(vec3 p){
@@ -92,6 +92,7 @@ ${grainGLSL}
 ${grainReliefGLSL}
 ${foldIlluminationGLSL}
 ${wovenGrainGLSL}
+uniform float uCellClosure;
 out vec3 vColor,vPosition;flat out vec4 vForceSeed,vFlowNormal,vFoldLight;flat out vec3 vScatterAxis;flat out float vFleece;out float vOpacity,vCellLight,vRadius;out vec2 vSpriteUV;uniform float uPointQuad,uSphereGrain,uFoldScatter;
 uniform vec3 uGrainAnisotropy;
 uniform int uSeedOffset;
@@ -124,6 +125,7 @@ void main(){
  if(seed.w<uWovenGrains.x){
   vec3 normal;
   p=wovenGrain(seed,normal,wovenDensity,wovenOffset);
+  wovenDensity*=1.-uCellClosure;
   vFlowNormal=vec4(normal,1.);
  }else{
   p=attachedPosition(seed,uPhase);
@@ -601,7 +603,10 @@ const visibleGrains=s=>s.pLiving!==4&&s.pCount>0&&s.pOpacity>0;
 const visibleTrails=s=>s.pLiving!==4&&s.pTrailCount>0&&s.pTrailLength>0&&s.pTrailOpacity>0;
 function visibleCloudSurfaceMix(s){
  const mix=s._cloudSurfaceMix||0;
- if(!mix||s.pLiving>0||s.pCount<=0||s.pSprite===2&&cloudBody(s))return 0;
+ if(!mix||s.pLiving===4||s.pCount<=0||s.pSprite===2&&cloudBody(s))return 0;
+ // Only the free part of a hybrid has a cloud to reconstruct. A point
+ // transferred to a thread already has a continuous counterpart.
+ if(s.pLiving>0)return mix*livingWeights(s).core*Math.min(1,s.pOpacity/PARTICLE_DEFAULTS.pOpacity);
  // A reconstructed cloud inherits source visibility. The default-density
  // cloud keeps its usual solid endpoint. A body has its own material.
  return cloudBody(s)?mix*Math.min(1,s.pOpacity/PARTICLE_DEFAULTS.pOpacity):mix;
@@ -655,6 +660,10 @@ export class ParticleRenderer{
   // calls. Enabled animation tracks retain the graph across every phase.
   const specialize=source=>{
    if(!this.featureVariant)return source;
+   if(this.guideVariant&&source.includes(guideGLSL)){
+    if(this.guideVariant==='follow')source=source.replace('#version 300 es','#version 300 es\n#define PRISMA_FOLLOW_ONLY');
+    if(this.guides?.program)source=source.replace('uniform bool uGuideBaked;','const bool uGuideBaked=true;');
+   }
    if(this.featureVariant.spatialMotion&&source.includes('#ifdef PRISMA_FIELD_DEFORMATION')&&!source.includes('#define PRISMA_FIELD_DEFORMATION'))source=source.replace('#version 300 es','#version 300 es\n'+spatialDeformationDefines(this.featureVariant.spatialMotion));
    if(this.featureVariant.fixedBody)source=source.replace('#version 300 es','#version 300 es\n#define PRISMA_FIXED_BODY_GRAINS');
    if(this.featureVariant.standalonePlant)source=source.replace('if(uPlant.x>0.){','if(false){');
@@ -688,7 +697,11 @@ export class ParticleRenderer{
   const shaders=shadowProgram(v,f,varyings);v=shaders.vertex;f=shaders.fragment;const gl=this.gl,program=gl.createProgram();for(const [type,source]of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);gl.attachShader(program,shader);gl.deleteShader(shader);}if(varyings)gl.transformFeedbackVaryings(program,varyings,gl.INTERLEAVED_ATTRIBS);gl.linkProgram(program);const result={program,uniforms:new Map(),materialAlpha,ready:false};this.pendingPrograms.add(result);return result;
  }
  configureFields(s,options={}){
-  const active=!!s.forcePaths?.some(path=>path.points?.length>=2);
+  const authored=s.forcePaths?.filter(path=>path.points?.length>=2);
+  // A route that only attracts particles needs no distance solver for
+  // excluded cores or containment. Include disabled paths in this choice
+  // so toggling them mid-shot cannot switch programs.
+  const active=!authored?.length?false:authored.every(p=>p.mode==='follow')?'follow':true;
   // Live tracking can briefly lose every landmark. Once its field has been
   // used, retain the complete force program instead of rebuilding on loss.
   this.bodyFieldSeen||=!!s.bodyForces?.length;
@@ -712,7 +725,7 @@ export class ParticleRenderer{
   this.strandSeen||=uses('pFiberSheen');
   // Grain passes evaluate motion once per vertex. Zero strokes are
   // an identity on the same program, including a return to the base pose.
-  const allowBrush=!s._undeformedSource&&!s.pLiving&&!s.pLinks&&!botanicalActive(s)&&!surfaceDecorationActive(s)&&!mediumAmount(s);
+  const allowBrush=!s._undeformedSource&&s.pLiving!==4&&!s.pLinks&&!botanicalActive(s)&&!surfaceDecorationActive(s)&&!mediumAmount(s);
   const feature={etched:this.etchedSeen,polish:this.polishSeen,strand:this.strandSeen,standalonePlant,liveColumns,returnFlow:this.returnSeen,spatialMotion:spatialDeformationVariant(s)||(allowBrush?5:0),fixedBody:!!attached&&!cloud&&!s.pLiving&&!options.volumeLayer&&!s.grainDispersal&&!mayChange('grainDispersal'),
    warp:!!(s.flowWarpAmount||mayChange('flowWarpAmount')||deformationActive(s)),
    dynamics:!!(s.dynAmount||mayChange('dynAmount')),sheet:!!(s.pSheetRoll||mayChange('pSheetRoll')),fractal:!!(s.fractalAmount||mayChange('fractalAmount')),
@@ -873,7 +886,6 @@ export class ParticleRenderer{
   const s={...PARTICLE_DEFAULTS,...grainFrame(source,phase,sampleFrame)};decorationOnly(s);migrateGrainSizes(s,source);this.configureFields(s,options);this.ensureTrails(s);
   // Queue optional geometry programs before drawing, without blocking the UI
   // on LINK_STATUS while the driver is still compiling them.
-  if(s._cloudSurfaceActive&&s.pLiving>0&&s.pLiving!==4&&s.pLivingBlend<.5)s.pSkin=Math.max(s.pSkin,s._cloudSurfaceMix);
   if(s.pLiving===4)this.veils??=new LayeredVeils(this,common);
   else if(s.pLiving>0)this.living??=new LivingStructures(this,common);
   if(s.pLinks>0&&s.pLiving!==4)this.connections??=new ParticleLinks(this,common);
@@ -881,10 +893,10 @@ export class ParticleRenderer{
   if(surfaceDecorationActive(s)||cloudFilamentsMayAppear(s)){this.surfaceWeb??=new SurfaceWeb(this,common);for(const pass of this.surfaceWeb.programs(s))required.add(pass);}
   const surfaceMix=visibleCloudSurfaceMix(s);
   const animatedOpacity=!!s.motions?.pOpacity?.enabled;
-  const surfaceMayAppear=s._cloudSurfaceActive&&s.pCount>0&&!(s.pLiving>0)&&(
+  const surfaceMayAppear=s._cloudSurfaceActive&&s.pCount>0&&s.pLiving!==4&&(!(s.pLiving>0)||s.pLivingBlend<1||s.motions?.pLivingBlend?.enabled)&&(
    s._cloudSurfaceMix>0&&animatedOpacity||s.motions?.sceneGrains?.enabled&&(s.pOpacity>0||animatedOpacity)
   );
-  if(surfaceMix>0||surfaceMayAppear){this.cloudSurface??=new ParticleSurface(this,grainGLSL);for(const p of this.cloudSurface.programs)required.add(p);}
+  if(surfaceMix>0||surfaceMayAppear){this.cloudSurface??=new ParticleSurface(this,grainGLSL+wovenGrainGLSL);for(const p of this.cloudSurface.programs)required.add(p);}
   if(visibleGrains(s)||surfaceMix>0||surfaceMayAppear||animatedOpacity&&s.pCount>0&&s.pLiving!==4){
    required.add(this.grainProgram());
    if(Math.min(s.pCount,previewGrainLimit(options))>storedGrains)required.add(this.generatedPoints());
@@ -893,7 +905,7 @@ export class ParticleRenderer{
   if(mediumAmount(s)>0&&s.pVolumeDensity!==0){
    this.medium??=new ParticleMedium(this);for(const p of this.medium.prepare(s,options))required.add(p);
    if(mediumSource(s)==='grains'&&s.pCount>0){
-    this.cloudSurface??=new ParticleSurface(this,grainGLSL);
+    this.cloudSurface??=new ParticleSurface(this,grainGLSL+wovenGrainGLSL);
     for(const p of this.cloudSurface.densityPrograms)required.add(p);
    }
   }
@@ -964,16 +976,11 @@ export class ParticleRenderer{
    const tracesOnly=s.pCount===0&&s.pTrailCount>0&&s.pTrailLength>0;
    // Annular cells have an authored hollow centre. Close each membrane
    // locally, keeping the space between neighbouring cells open.
-   if(s.pSprite===2&&cloudBody(s)&&!s.pLiving)s._cellClosure=s._cloudSurfaceMix;
+   if(s.pSprite===2&&cloudBody(s)&&s.pLiving!==4)s._cellClosure=s._cloudSurfaceMix;
    else s.pOpacity*=mix;
    s.pLinks*=mix;
    if(tracesOnly)s.pTrailWidth*=1+2.5*s._cloudSurfaceMix;
    else s.pTrailOpacity*=mix;
-   if(s.pLiving>0&&s.pLiving!==4){
-    // Fill only the missing free population. Never invent a solid skin
-    // under threads, or close the artist's pores when the mix reaches 0.
-    s.pSkin+=s._cloudSurfaceMix*(1-weights.structure);
-   }
   }
   // Keep the density support, vary the 3D grains inside the medium.
   if(mediumAmount(s)>0&&s.sceneGrains!==undefined){
@@ -1018,7 +1025,7 @@ export class ParticleRenderer{
    const sampled=mediumSource(s)==='grains';
    let grainField=null;
    if(sampled&&volumeSeedCount>0){
-    this.cloudSurface??=new ParticleSurface(this,grainGLSL);
+    this.cloudSurface??=new ParticleSurface(this,grainGLSL+wovenGrainGLSL);
     const storedLayer=this.studioLayer;
     try{
      if(options.volumeLayer)this.studioLayer=options.volumeLayer;
@@ -1067,17 +1074,28 @@ export class ParticleRenderer{
   const gl=this.gl,w=this.width,h=this.height;this.bind(scene);if(!this.shadowPass&&(s.pLiving>0||surfaceMix>0)&&!scene.depth){scene.depth=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,scene.depth);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,scene.depth);}gl.depthMask(true);gl.clearDepth(1);gl.clearColor(this.shadowPass?.mode===2?1:0,this.shadowPass?.mode===2?1:0,this.shadowPass?.mode===2?1:0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.disable(gl.SCISSOR_TEST);gl.enable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD);gl.blendFunc(gl.ONE,this.shadowPass?gl.ONE_MINUS_SRC_ALPHA:gl.ONE);
   let surfaceMergedGrains=false;
   if(surfaceMix>0){
-   this.cloudSurface??=new ParticleSurface(this,grainGLSL);
-   const projectGrains=this.shadowPass?null:(opacity,target)=>this.drawGrainLayer({...s,pOpacity:opacity,pLinks:s._cloudGrainLinks},phase,options,target,1-s._cloudSurfaceMix);
+   this.cloudSurface??=new ParticleSurface(this,grainGLSL+wovenGrainGLSL);
+   // The surface integrator needs this frame's anchors before sampling
+   // bound seeds. Reuse that solve for the overlay and all light passes.
+   const overlay=s.pLiving>0&&weights.structure>0;
+   if(s.pLiving>0&&!this.reuseGeometry&&!this.shadowPass&&s.pSurfaceBind>0){
+    this.living??=new LivingStructures(this,common);
+    this.living.programs(s);this.living.sample(s,phase*s.pDirection);
+    this.reuseGeometry=true;
+    this.bind(scene);gl.viewport(0,0,w,h);
+   }
+   const projectGrains=this.shadowPass||overlay?null:(opacity,target)=>this.drawGrainLayer({...s,pOpacity:opacity,pLinks:s._cloudGrainLinks},phase,options,target,1-s._cloudSurfaceMix);
    const drewSurface=this.cloudSurface.draw(s,phase*s.pDirection,surfaceMix,options,projectGrains);
    surfaceMergedGrains=drewSurface&&!!projectGrains;
+   // A fading free cloud must not punch holes in the independent weave.
+   if(overlay&&!this.shadowPass){gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);}
   }
   if(s.pLiving===4){this.veils??=new LayeredVeils(this,common);this.veils.draw({...s,pVeilOpacity:s.pVeilOpacity*weights.structure},phase*s.pDirection,options);}
   else if(s.pLiving>0){this.living??=new LivingStructures(this,common);this.living.draw(s,phase*s.pDirection);}
   if(!this.shadowPass&&((s.pLiving>0&&s.pLiving!==4&&s.pSkin>0)||surfaceMix>0)){
    if(!this.depthCopy){const texture=gl.createTexture(),fbo=gl.createFramebuffer();gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,w,h,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,texture,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('ProfonditÃ  struttura non disponibile');this.depthCopy={texture,fbo};}
    gl.bindFramebuffer(gl.READ_FRAMEBUFFER,scene.fbo);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,this.depthCopy.fbo);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.DEPTH_BUFFER_BIT,gl.NEAREST);this.bind(scene);
-   this.occlusion=(s.pLiving>0?s.pSkin*s.pLivingOcclusion:surfaceMix)*(1-s.transparency);
+   this.occlusion=(s.pLiving>0&&weights.structure>0?s.pSkin*s.pLivingOcclusion:surfaceMix)*(1-s.transparency);
   }
   gl.disable(gl.DEPTH_TEST);gl.depthMask(false);
   if(visibleTrails(s)){
@@ -1154,13 +1172,20 @@ export class ParticleRenderer{
  drawPoints(program,s,phase,quad,count,offset,scatterWeight=0){
   const gl=this.gl;this.settings(program,s,phase*s.pDirection);this.u(program,'uPointQuad',quad?1:0);
   this.u(program,'uFoldScatter',scatterWeight);
+  this.wovenSettings(program,s);
+  this.tex(program,'uScatterSeeds',this.seedTexture,2);
+  if(offset)gl.uniform1i(this.loc(program,'uSeedOffset'),offset);
+  gl.bindVertexArray(offset?this.empty:quad?this.quadVAO:this.pointVAO);
+  this.drawPointInstances(quad,count);
+ }
+ wovenSettings(program,s){
   const woven=s._woven;
   this.u(program,'uWovenGrains',woven?.share||0,woven?.skin||0,woven?.thread||0,(woven?.thread||0)*s.pWeft);
   this.u(program,'uWovenWidth',s.pThreadWidth||0);
   this.u(program,'uWovenGrid',s.pStrands,s.pSkinThickness||0,s.pPores,s.pPoreCount);
-  this.tex(program,'uScatterSeeds',this.seedTexture,2);
-  if(offset)gl.uniform1i(this.loc(program,'uSeedOffset'),offset);
-  gl.bindVertexArray(offset?this.empty:quad?this.quadVAO:this.pointVAO);
+ }
+ drawPointInstances(quad,count){
+  const gl=this.gl;
   if(!this.shadowPass&&picking(gl))probe(gl,()=>quad?gl.drawArraysInstanced(gl.TRIANGLES,0,6,count):gl.drawArrays(gl.POINTS,0,count));
   if(quad)gl.drawArraysInstanced(gl.TRIANGLES,0,6,count);else gl.drawArrays(gl.POINTS,0,count);
  }

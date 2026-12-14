@@ -1,10 +1,10 @@
-import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=0ec7672f633c';
-import {actAt} from './flow-recipe.js?v=0ec7672f633c';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=0ec7672f633c';
-import {composeFlowGeometry} from './flow-geometry.js?v=0ec7672f633c';
-import {mixSwatches} from './material-color.js?v=0ec7672f633c';
-import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=0ec7672f633c';
-import {flowLampColors} from './flow-lighting.js?v=0ec7672f633c';
+import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=5fb4680435c4';
+import {actAt} from './flow-recipe.js?v=5fb4680435c4';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=5fb4680435c4';
+import {composeFlowGeometry} from './flow-geometry.js?v=5fb4680435c4';
+import {mixSwatches} from './material-color.js?v=5fb4680435c4';
+import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=5fb4680435c4';
+import {flowLampColors} from './flow-lighting.js?v=5fb4680435c4';
 
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 // Rebuild the parts of a carrier that are data, not shader switches.
@@ -264,19 +264,23 @@ export class LiveBank{
    }catch{if(stale())return;}
    this.done++;engine.notify('flow');
   };
-  // Only the opening preflight can overlap two async driver links. One
-  // queue ticket owns each pair, so Next or Manual cannot race the driver.
+  // Keep the two preparation lanes busy during a cold preflight.
+  // Never wait on the slowest member of a pair to start another job.
+  // One queue ticket owns both lanes, including cancellation and disposal.
   if(engine.scheduleGpu&&!engine.flow.cycles&&!engine.job){
    const prepare=engine.prepareCandidate.bind(engine);
    const firstSolo=definitions[0]?.score?.recipe?.analyticOpening;
-   for(let i=0;i<definitions.length&&!stale();){
-    const count=!i&&firstSolo?1:2;
-    while(i&&!stale()&&['ready','transition'].includes(engine.flow.phase))
-     await new Promise(resolve=>setTimeout(resolve,48));
-    if(stale())return;
-    await engine.scheduleGpu(stale,true,()=>Promise.all(definitions.slice(i,i+count).map(s=>one(s,prepare))));
-    i+=count;
-   }
+   let next=0;
+   if(firstSolo)await engine.scheduleGpu(stale,true,()=>one(definitions[next++],prepare));
+   const lane=async()=>{
+    while(!stale()&&next<definitions.length){
+     while(!stale()&&['ready','transition'].includes(engine.flow.phase))
+      await new Promise(resolve=>setTimeout(resolve,48));
+     if(stale()||next>=definitions.length)return;
+     await one(definitions[next++],prepare);
+    }
+   };
+   if(!stale())await engine.scheduleGpu(stale,true,()=>Promise.all([lane(),lane()]));
   }else for(const source of definitions){
    if(stale())return;
    await one(source,engine.prepareScene.bind(engine));

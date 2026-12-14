@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {PlaygroundEngine} from '../playground-engine.js?v=0ec7672f633c';
-import {FlowDirector} from '../playground-flow.js?v=0ec7672f633c';
-import {LiveBank} from '../flow-ready.js?v=0ec7672f633c';
-import {newCreation} from '../creative-model.js?v=0ec7672f633c';
+import {PlaygroundEngine} from '../playground-engine.js?v=5fb4680435c4';
+import {FlowDirector} from '../playground-flow.js?v=5fb4680435c4';
+import {LiveBank} from '../flow-ready.js?v=5fb4680435c4';
+import {newCreation} from '../creative-model.js?v=5fb4680435c4';
 
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const deck=()=>({state:newCreation(),revision:0,phase:0,playing:true});
@@ -76,3 +76,42 @@ const renderer=()=>({dispose(){disposed++;},gl:{isContextLost:()=>false}});
  flow.stop();assert.equal(flow.phase,'idle');assert.equal(flow.bank.slots.length,0);
 }
 console.log('PASS 158 · serial GPU queue, cancellation, skip, 36 generated A/B takes, smooth curve, no external clock');
+
+{
+ // The second worker must start scene 3 before a slow first shader completes.
+ const e=mock(),bank=new LiveBank(),started=[];
+ e.flow={phase:'hold',cycles:0};
+ let unlock,jobs=0,running=0,peak=0;
+ const stalled=new Promise(r=>unlock=r);
+ e.scheduleGpu=async(cancelled,defer,work)=>{jobs++;return await work();};
+ e.prepareCandidate=async source=>{
+  running++;peak=Math.max(peak,running);started.push(source);
+  if(source===1)await stalled;
+  running--;return {renderer:renderer()};
+ };
+ const job=bank.warm(e,[1,2,3,4]);
+ await wait(0);
+ assert.deepEqual(started,[1,2,3,4]);
+ assert.equal(bank.done,3);
+ assert.equal(peak,2);assert.equal(jobs,1);
+ unlock();await job;
+ assert.deepEqual(bank.slots.map(x=>x.source),[1,2,3,4]);
+ assert.equal(bank.status,'ready');
+ bank.close();
+}
+{
+ const e=mock(),bank=new LiveBank();
+ e.flow={phase:'hold',cycles:0};e.scheduleGpu=(_c,_d,work)=>work();
+ const existing=disposed,finish=[];
+ e.prepareCandidate=async source=>{
+  await new Promise(resolve=>finish.push(resolve));return {renderer:renderer()};
+ };
+ const job=bank.warm(e,[1,2,3,4]);await wait(0);
+ bank.skip();
+ for(const cb of finish)cb();
+ await job;
+ assert.equal(finish.length,2);
+ assert.equal(disposed-existing,2);
+ assert.equal(bank.status,'off');
+ assert.equal(bank.slots.length,0);
+}

@@ -1,8 +1,8 @@
-import {probe,picking} from './scene-pick.js?v=0ec7672f633c';
-import {spatialDeformationActive} from './spatial-deformation.js?v=0ec7672f633c';
-import {deformationActive} from './deformation-stack.js?v=0ec7672f633c';
-import {makeLivingTopology,setLivingRest,relaxLiving,preserveLivingVolume,separateLivingContacts,separateLivingFaces,separateLivingSurfaceEdges} from './living-topology.js?v=0ec7672f633c';
-import {excludeForcePositions,scenePointFields} from './particle-forces.js?v=0ec7672f633c';
+import {probe,picking} from './scene-pick.js?v=5fb4680435c4';
+import {spatialDeformationActive} from './spatial-deformation.js?v=5fb4680435c4';
+import {deformationActive} from './deformation-stack.js?v=5fb4680435c4';
+import {makeLivingTopology,setLivingRest,relaxLiving,preserveLivingVolume,separateLivingContacts,separateLivingFaces,separateLivingSurfaceEdges} from './living-topology.js?v=5fb4680435c4';
+import {excludeForcePositions,scenePointFields} from './particle-forces.js?v=5fb4680435c4';
 
 const controls=`uniform vec4 uLivingShape,uLivingFold;uniform float uLivingMode;
 uniform float uBundleAmount;uniform vec3 uLivingMotion,uSkinFit;uniform int uSkinSamples;`;
@@ -119,6 +119,9 @@ void main(){vec3 barrierPoint=guidePixelPosition(gl_FragCoord.xy,vPosition);if(d
  programs(s){
   const required=[this.capture];
   if(this.needsConstraint(s))required.push(this.constrain??=this.makeConstraint());
+  // Compile the drag pass alongside the sheet, without blocking its first
+  // frame on this optional link. Do not solve constraints on an idle sheet.
+  else if(this.owner.parallelExtension&&this.owner.featureVariant?.spatialMotion===5)this.constrain??=this.makeConstraint();
   if(s.pSkin>0)required.push(this.skin??=this.makeSkin());
   if(s.pThreadOpacity>0)required.push(this.fibres??=this.makeFibres());
   return required;

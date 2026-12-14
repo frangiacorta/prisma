@@ -21,7 +21,13 @@ void main(){
  surfacePosition=vec4(0.);surfaceColor=vec4(0.);
  if(id>=uSurfaceCount)return;
  vec4 seed=grainSeed(uSurfaceSeeds,id);
- vec3 p=attachedPosition(seed,uPhase);
+ vec3 p;
+ if(seed.w<uWovenGrains.x){
+  if(!uSurfaceDensityOnly)return;
+  vec3 n;float coverage;vec2 offset;
+  p=wovenGrain(seed,n,coverage,offset);
+  if(coverage<=0.)return;
+ }else p=attachedPosition(seed,uPhase);
  float diameter=grainDiameter(seed,id,p),trueSize=diameter*uResolution.y/1080.;
  float radius=trueSize*mix(max(2.,7.5-p.z)/(2.6*uResolution.y),1.7/min(uResolution.x,uResolution.y),uStudioPerspective);
  if(any(isnan(p))||any(isinf(p))||radius<=0.||p.z< -100.)return;
@@ -403,7 +409,9 @@ export class ParticleSurface{
     this.sampleSpare??=this.target(last.w,last.h,[g.RGBA32F,g.RGBA16F]);
     [this.sampleTarget,this.sampleSpare]=[this.sampleSpare,last];
    }
-   const sample=this.sampleProgram;o.bind(this.sampleTarget);o.settings(sample,s,phase);o.tex(sample,'uSurfaceSeeds',o.seedTexture,2);
+   const sample=this.sampleProgram;o.bind(this.sampleTarget);o.settings(sample,s,phase);
+   o.wovenSettings(sample,s);
+   o.tex(sample,'uSurfaceSeeds',o.seedTexture,2);
    g.uniform1i(o.loc(sample,'uSurfaceDensityOnly'),+densityOnly);
    g.uniform2i(o.loc(sample,'uSurfaceSampleSize'),this.sampleTarget.w,this.sampleTarget.h);g.uniform1i(o.loc(sample,'uSurfaceCount'),count);g.drawArrays(g.TRIANGLES,0,3);
    let input=this.sampleTarget;
