@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import {ArtDirection} from '../flow-vision.js?v=024aff200093';
-import {JourneyMusic,journeyAt} from '../flow-journey.js?v=024aff200093';
-import {normalizeFlow} from '../flow-model.js?v=024aff200093';
-import {evolveScene} from '../flow-evolution.js?v=024aff200093';
-import {newCreation} from '../creative-model.js?v=024aff200093';
-import {PhraseMemory} from '../music-structure.js?v=024aff200093';
+import {ArtDirection} from '../flow-vision.js?v=8748ac58ef28';
+import {JourneyMusic,journeyAt} from '../flow-journey.js?v=8748ac58ef28';
+import {normalizeFlow} from '../flow-model.js?v=8748ac58ef28';
+import {evolveScene} from '../flow-evolution.js?v=8748ac58ef28';
+import {newCreation} from '../creative-model.js?v=8748ac58ef28';
+import {PhraseMemory} from '../music-structure.js?v=8748ac58ef28';
 const dark=new Uint8Array(48*27*4),hot=dark.slice().fill(255),detail=dark.slice();
 for(let i=0;i<48*27;i++)if(i%48>15&&i%48<35)detail.fill(180,i*4,i*4+3);
 for(const [pixels,name,sign] of [[dark,'fill',1],[hot,'shade',-1]]){

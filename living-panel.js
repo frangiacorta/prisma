@@ -1,6 +1,6 @@
-import {STRUCTURE_DEFAULTS} from './structure-model.js?v=024aff200093';
-import {cloudBody} from './body-layers.js?v=024aff200093';
-import {LIVING_STYLES,PARTICLE_STUDIES,SPHERE_FORM} from './particle-model.js?v=024aff200093';
+import {STRUCTURE_DEFAULTS} from './structure-model.js?v=8748ac58ef28';
+import {cloudBody} from './body-layers.js?v=8748ac58ef28';
+import {LIVING_STYLES,PARTICLE_STUDIES,SPHERE_FORM} from './particle-model.js?v=8748ac58ef28';
 export function applyLivingStyle(s,style){
  if(style==='veils'){s.veilAmount=s.veilAmount||.65;return;}
  if(!cloudBody(s)){
