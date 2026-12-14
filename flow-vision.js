@@ -2,6 +2,53 @@
 // blocks for a pixel, never persists frame data and never uses a capture device.
 const width=48,height=27;
 const unit=v=>Math.min(1,Math.max(0,v));
+// Measure geometry in the composited frame even when its hue or key light
+// changes. Weight by distance from the local background, with a robust
+// white point for dim or saturated subjects. Leave full-frame shots alone.
+function contour(pixels){
+ const n=width*height,mask=new Float32Array(n),levels=new Uint16Array(256);
+ const corners=[0,4*(width-1),4*(n-width),4*(n-1)];
+ const bg=[0,1,2].map(c=>{
+  const a=corners.map(i=>pixels[i+c]).sort((a,b)=>a-b);
+  return (a[1]+a[2])/2;
+ });
+ for(let i=0;i<n;i++){
+  const d=Math.round(Math.max(Math.abs(pixels[4*i]-bg[0]),Math.abs(pixels[4*i+1]-bg[1]),Math.abs(pixels[4*i+2]-bg[2])));
+  levels[d]++;mask[i]=d;
+ }
+ let top=255,sum=0;
+ while(top>0&&(sum+=levels[top])<n*.022)top--;
+ if(top<28)return null;
+ let mass=0,x=0,y=0,rim=0;
+ const threshold=Math.max(9,top*.095);
+ for(let i=0;i<n;i++){
+  const u=i%width,v=Math.floor(i/width),a=mask[i]=unit((mask[i]-threshold)/(.18*top));
+  mass+=a;x+=a*u;y+=a*v;
+  if(u===0||u===width-1||v===0||v===height-1)rim+=a;
+ }
+ if(mass<n*.024||mass>n*.65||rim>12)return null;
+ x/=mass;y/=mass;
+ let xx=0,yy=0,xy=0;
+ for(let i=0;i<n;i++){
+  const u=i%width-x,v=Math.floor(i/width)-y,a=mask[i];
+  xx+=a*u*u;yy+=a*v*v;xy+=a*u*v;
+ }
+ const r=Math.sqrt((xx+yy)/mass),rings=new Float32Array(9);
+ const stretch=Math.hypot(xx-yy,2*xy)/(xx+yy);
+ // Distribution of filled area about the centre. Independent of rotation
+ // and translation. A hollow ring and a dense disc must stay distinct.
+ for(let i=0;i<n;i++){
+  const j=Math.min(8,4*Math.hypot(i%width-x,Math.floor(i/width)-y)/r),a=Math.floor(j);
+  rings[a]+=mask[i]*(1+a-j)/mass;
+  if(a<8)rings[a+1]+=mask[i]*(j-a)/mass;
+ }
+ return {r,rings,stretch,fill:mass/(2*Math.PI*r*r)};
+}
+export function contourDistance(a,b){
+ if(!a||!b)return Infinity;
+ const rings=a.rings.reduce((d,x,i)=>d+Math.abs(x-b.rings[i]),0);
+ return .48*rings+.4*Math.abs(a.stretch-b.stretch)+.42*Math.abs(a.fill-b.fill)+.22*Math.abs(Math.log(a.r/b.r));
+}
 export function inspectImage(rgba){
  const light=new Float32Array(width*height),signature=new Float32Array(24);
  let mean=0,power=0,sat=0,hot=0;
@@ -60,18 +107,20 @@ export function inspectImage(rgba){
  const bias=area>n*.018&&lit>1?Math.max(-1,Math.min(1,10*(litX/lit-x/area)/width)):0;
  let ceiling=255,total=0;
  while(ceiling>0&&(total+=levels[ceiling])<n*.012)ceiling--;
- return {background:bg,ceiling:ceiling/255,bias,mean,contrast,detail,fill,balance,edges,hues,entropy,texture:texture/n,saturation:sat/n,clipped:hot/n,rim:rim/146,score,signature};
+ return {contour:contour(rgba),background:bg,ceiling:ceiling/255,bias,mean,contrast,detail,fill,balance,edges,hues,entropy,texture:texture/n,saturation:sat/n,clipped:hot/n,rim:rim/146,score,signature};
 }
 // Same continuous channels as JourneyMusic. A nonzero sign requests a
 // specific direction; zero sends a gesture away from the current pose.
 const moves={
  fill:[[11,1],[6,-.65]],shade:[[11,-1],[6,-.8]],
  soften:[[4,-.9],[3,-.6]],outline:[[0,0],[9,0]],curve:[[2,0],[1,0]],
+ unfold:[[0,1],[9,0],[1,.68]],pleat:[[3,0],[2,0],[4,0]],contract:[[0,-1],[1,-.8],[5,0]],
  tilt:[[7,0],[5,0]],pigment:[[8,0],[12,0]],relight:[[6,0],[11,0]]
 };
 const choices={
  dark:['fill','relight','curve'],hot:['shade','soften','tilt'],
  dense:['soften','outline','tilt'],flat:['relight','curve','pigment'],
+ silhouette:['unfold','pleat','contract'],
  repeated:['outline','curve','tilt','pigment','relight']
 };
 export class ArtDirection{
@@ -134,12 +183,13 @@ export class ArtDirection{
  composition(cycle){
   if(this.cycle===cycle)return;
   this.cycle=cycle;this.trial=null;this.history.length=0;
-  this.crowding=this.dwell=this.recall=0;
+  this.crowding=this.dwell=this.recall=this.echoes=0;
+  this.anchor=null;this.lastContour=null;this.stuck=false;
  }
  intervention(f){
   const q=this.history.at(-1);
   if(!q)return [];
-  const issue=q.clipped>.19?'hot':this.level>0?'dark':this.clarify?'dense':q.contrast<.14?'flat':'repeated';
+  const issue=q.clipped>.19?'hot':this.level>0?'dark':this.clarify?'dense':this.stuck?'silhouette':q.contrast<.14?'flat':'repeated';
   const usable=([index])=>{
    const channel=index===11?'lightDepth':index===6?'finishDepth':index===7?'turnDepth':index===8||index===12?'colorDepth':'shapeDepth';
    return (channel!=='colorDepth'||f.colors!=='current')&&(f.mode!=='single'||f[channel]!==0);
@@ -164,14 +214,54 @@ export class ArtDirection{
   const before=a.q;
   const improvement=a.issue==='hot'?before.clipped-q.clipped:
    a.issue==='dark'?q.contrast-before.contrast+.3*(q.mean-before.mean):
+   a.issue==='silhouette'?(q.contour?Math.min(.5,contourDistance(before.contour,q.contour))-.11:-.22):
    a.issue==='dense'?before.texture-q.texture:a.issue==='flat'?q.contrast-before.contrast:delta-.045;
   const reward=2*(q.score-before.score)+3*improvement-.16;
   this.learned.set(a.key,.52*(this.learned.get(a.key)||0)+.48*Math.max(-1,Math.min(1,reward)));
  }
 
+ // Remember what actually reached the screen, including warm variations.
+ // Use the last few viewings of a recipe, not its name, to predict
+ // whether it would bring back a silhouette we just left.
+ motifs=[];echoes=0;
+ note(recipe){
+  const q=this.history.at(-1),shape=q?.contour;
+  if(!shape){this.lastContour=null;this.anchor=null;this.echoes=0;this.stuck=false;return;}
+  if(!this.anchor||contourDistance(this.anchor.shape,shape)>.105)this.anchor={shape,t:q.t};
+  this.lastContour=shape;
+  const previous=this.motifs.at(-1);
+  const known=this.motifs.some(p=>p.cycle!==this.cycle&&q.t-p.t<100&&contourDistance(p.shape,shape)<.096);
+  this.echoes=known?this.echoes+1:0;
+  this.stuck=this.echoes>=3||q.t-this.anchor.t>=4.2;
+  const item={shape,t:q.t,cycle:this.cycle,recipe};
+  if(previous?.cycle===this.cycle&&q.t-previous.t<2.6)this.motifs[this.motifs.length-1]={...item,t:previous.t};
+  else this.motifs.push(item);
+  if(this.motifs.length>80)this.motifs.shift();
+ }
+ penalty(recipe){
+  if(!recipe||!this.motifs.length||!this.lastContour)return 0;
+  const current=this.motifs.at(-1);
+  let cost=0,weight=0;
+  for(let i=this.motifs.length-2;i>=0;i--){
+   const p=this.motifs[i],r=p.recipe,age=current.t-p.t;
+   if(age>100)break;
+   if(!r||p.cycle===current.cycle||r.topology!==recipe.topology||r.medium!==recipe.medium)continue;
+   const matching=r.distance===recipe.distance?1:.45;
+   const w=Math.exp(-age/46)*matching;
+   cost+=w*unit(1-contourDistance(current.shape,p.shape)/.26);
+   weight+=w;
+  }
+  return 2.8*cost/(.55+weight);
+ }
  archive=[];history=[];crowding=0;clarify=0;recall=0;dwell=0;lastTurn=-8;rate=1;level=0;reads=0;
- accept(pixels,t){
+ accept(pixels,t,recipe){
   const q=inspectImage(pixels),recent=this.history;
+  const gap=t-(recent.at(-1)?.t??t);
+  if(gap>3.1||gap<0){
+   // A paused or overloaded mixer supplies no evidence of a static shot.
+   this.anchor=this.trial=null;this.echoes=this.dwell=this.recall=this.crowding=0;
+   recent.length=0;
+  }
   const distance=other=>q.signature.reduce((n,x,i)=>n+Math.abs(x-other.signature[i]),0)/24+.45*Math.abs(q.saturation-other.saturation);
   const old=recent.at(-1),delta=old?distance(old):1;
   this.dwell=delta<.021?this.dwell+1:0;
@@ -194,7 +284,10 @@ export class ArtDirection{
   const mud=q.entropy>.76&&q.texture>.055||q.detail>.23&&q.texture>.11;
   this.crowding=mud?this.crowding+1:0;
   this.clarify=this.crowding>1?.78:0;
-  const tired=this.dwell>=4||repeats&&this.dwell>1||this.recall>1||this.crowding>=3;
+  q.t=t;
+  this.reads++;recent.push(q);if(recent.length>36)recent.shift();
+  this.note(recipe);
+  const tired=this.stuck||this.dwell>=4||repeats&&this.dwell>1||this.recall>1||this.crowding>=3;
   const steer=t-this.lastTurn>7&&(tired||losing&&q.score<.21);
   const linger=q.score>.61&&!tired&&!steer;
   this.rate=linger?.76:steer?1.12:1;
@@ -203,9 +296,9 @@ export class ArtDirection{
   const bias=recent.length>=2?(q.bias+recent.at(-1).bias+recent.at(-2).bias)/3:0;
   this.fillSide=clipped||Math.abs(bias)<.16?0:-bias;
   this.relief=clipped?-.65:dim?.73:q.fill>.18&&q.contrast<.14?.46:0;
-  this.label=this.crowding>1?'Riduco il rumore':steer&&this.recall>1?'Cambio composizione':steer?'Nuova direzione':linger?'Dettagli in evidenza':dim?'Apro le ombre':clipped?'Riduco le alte luci':'In osservazione';
+  this.label=steer&&this.stuck&&!this.level&&!this.clarify?'Vario la sagoma':this.crowding>1?'Riduco il rumore':steer&&this.recall>1?'Cambio composizione':steer?'Nuova direzione':linger?'Dettagli in evidenza':dim?'Apro le ombre':clipped?'Riduco le alte luci':'In osservazione';
   if(steer){this.lastTurn=t;this.dwell=0;this.recall=0;}
-  this.reads++;recent.push(q);if(recent.length>36)recent.shift();
+  if(steer)this.anchor=null;
   return steer;
  }
 }
@@ -220,7 +313,7 @@ export class FlowProbe{
   this.buffer=g.createBuffer();
   g.bindBuffer(g.PIXEL_PACK_BUFFER,this.buffer);g.bufferData(g.PIXEL_PACK_BUFFER,this.pixels.byteLength,g.STREAM_READ);g.bindBuffer(g.PIXEL_PACK_BUFFER,null);
  }
- poll(t,watch,cycle=0){
+ poll(t,watch,cycle=0,recipe){
   const g=this.g;
   if(!watch){this.owner=null;return false;}
   if(this.sync){
@@ -231,7 +324,7 @@ export class FlowProbe{
    g.bindBuffer(g.PIXEL_PACK_BUFFER,this.buffer);g.getBufferSubData(g.PIXEL_PACK_BUFFER,0,this.pixels);
    g.bindBuffer(g.PIXEL_PACK_BUFFER,null);
    watch.composition(cycle);
-   return watch.accept(this.pixels,t);
+   return watch.accept(this.pixels,t,recipe);
   }
   if(t<this.next||g.isContextLost())return false;
   // Take enough readings to check the correction before a short hold

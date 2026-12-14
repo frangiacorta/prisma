@@ -1,10 +1,10 @@
-import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=700fff946b32';
-import {actAt} from './flow-recipe.js?v=700fff946b32';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=700fff946b32';
-import {composeFlowGeometry} from './flow-geometry.js?v=700fff946b32';
-import {mixSwatches} from './material-color.js?v=700fff946b32';
-import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=700fff946b32';
-import {flowLampColors} from './flow-lighting.js?v=700fff946b32';
+import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=aa2b274c2d0f';
+import {actAt} from './flow-recipe.js?v=aa2b274c2d0f';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=aa2b274c2d0f';
+import {composeFlowGeometry} from './flow-geometry.js?v=aa2b274c2d0f';
+import {mixSwatches} from './material-color.js?v=aa2b274c2d0f';
+import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=aa2b274c2d0f';
+import {flowLampColors} from './flow-lighting.js?v=aa2b274c2d0f';
 
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 // Rebuild the parts of a carrier that are data, not shader switches.
@@ -257,7 +257,7 @@ export class LiveBank{
   }
   if(!stale())this.status=this.slots.length>=3?'ready':'failed';
  }
- pick(flow,recent,energy){
+ pick(flow,recent,energy,vision=null){
   const available=this.slots.filter(s=>s.renderer&&!s.renderer.gl.isContextLost());
   const seed=sceneSeed(flow);
   let best,cost=Infinity;
@@ -268,7 +268,7 @@ export class LiveBank{
    const fit=(r.distance==='close'?.86:r.distance==='wide'?.22:.54);
    const voice=flow.musicVoice;
    const bias=voice?((voice.topology===r.topology?.48:0)+(voice.coating===r.material?.33:0)):0;
-   const rank=(slot.uses?3:0)-bias+flowRandom(seed,184+i)+.77*Math.abs(fit-act.energy)-Math.min(2,Math.max(0,age-4)*.42)+(recent[0]?.medium===r.medium?.65:0)+
+   const rank=(vision?.penalty(r)||0)*flow.variety+(slot.uses?3:0)-bias+flowRandom(seed,184+i)+.77*Math.abs(fit-act.energy)-Math.min(2,Math.max(0,age-4)*.42)+(recent[0]?.medium===r.medium?.65:0)+
     (recent[0]?.topology===r.topology?2:0)+(energy?.accent>.5&&r.movement==='drift'?.5:0)+
     (slot.stamp===flow.step-2?1:0)+(recent[2]?.topology===r.topology?.49:0)+
     (recent[3]?.topology===r.topology?.32:0);

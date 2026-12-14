@@ -58,7 +58,9 @@ try{
    const a=values.slice().sort((x,y)=>x-y);
    return {frames:a.length,p95:a[Math.floor(.95*a.length)],max:a.at(-1),over120:a.filter(x=>x>120).length};
   };
-  return {mix:summary(transitions.map(x=>x.gap)),hold:summary(holds),jump:Math.max(...transitions.map(x=>x.delta)),
+  const eye=desk.flow.vision;
+  const vision={reads:eye.reads,valid:eye.motifs?.length,cycles:new Set(eye.motifs?.map(s=>s.cycle)).size,corrections:[...eye.learned.keys()]};
+  return {vision,mix:summary(transitions.map(x=>x.gap)),hold:summary(holds),jump:Math.max(...transitions.map(x=>x.delta)),
     secondsToFirst:transitions[0]?.time/1000,directions:new Set(transitions.map(x=>x.step%2)).size,
     error:desk.lastRenderError||desk.flow.error,cycles:desk.flow.cycles,uses,losses,output:[desk.mixer.canvas.width,desk.mixer.canvas.height]};
  });
