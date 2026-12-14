@@ -1,35 +1,82 @@
-// Causal harmonic/percussive separation by spectral masking. Use only
-// preceding frames on the temporal axis so attacks are never delayed.
+// Causal time/frequency masks. Preserve absolute energy per source:
+// a louder snare must not suppress a held bass note just by changing
+// the denominator. One shared reference tracks the recording level.
 const clamp=x=>Math.min(1,Math.max(0,x));
 function median5(a,b,c,d,e){
- let p=Math.min(a,b),q=Math.max(a,b),r=Math.min(c,d),s=Math.max(c,d);
+ const p=Math.min(a,b),q=Math.max(a,b),r=Math.min(c,d),s=Math.max(c,d);
  const low=Math.max(p,r),high=Math.min(q,s);
  return Math.max(Math.min(low,high),Math.min(e,Math.max(low,high)));
 }
 export class InstrumentMasks{
  history=new Float32Array(241*5);
- pos=0;
+ floor=new Float32Array(241);
+ peaks=new Float32Array(83);
+ pos=0;ref=.08;
+ bands=new Float32Array(5);
+ floorBands=new Float32Array(5);
+ lastBands=new Float32Array(5);
  split(mag,out){
-  const ring=this.history;
+  const ring=this.history,avg=this.floor,peaks=this.peaks;
+  const band=this.bands;band.fill(0);
   let bass=0,body=0,transients=0,high=0,all=0;
-  for(let i=2;i<239;i++){
-   const k=i*5,v=mag[i];
+  for(let i=1;i<239;i++){
+   const k=i*5,v=mag[i],a=avg[i];
    const horizontal=median5(ring[k],ring[k+1],ring[k+2],ring[k+3],ring[k+4]);
-   const vertical=median5(mag[i-2],mag[i-1],v,mag[i+1],mag[i+2]);
+   const vertical=median5(mag[Math.max(0,i-2)],mag[i-1],v,mag[i+1],mag[i+2]);
    const steady=horizontal*horizontal,noise=vertical*vertical;
-   const tonal=steady/(steady+noise+.32*(v-horizontal)**2+1e-8);
-   const h=v*tonal,p=v-h;
-   if(i<6)bass+=h;
-   else if(i<69)body+=h;
-   if(i>82)high+=p;
-   transients+=p;all+=v;ring[k+this.pos]=v;
+   const tonal=steady/(steady+.72*noise+.49*(v-horizontal)**2+1e-8);
+   const detail=Math.max(0,v-1.8*a);
+   band[i<5?0:i<13?1:i<45?2:i<110?3:4]+=v*v;
+   const sustained=Math.min(v,horizontal*1.35);
+   const h=sustained*tonal;
+   const air=i>82;
+   const p=(v-h)*Math.min(1,1.8*vertical/(v+.001));
+   if(i<6)bass+=h*h*(i===5?.45:1);
+   else if(i<91)body+=h*h;
+   if(i<83)peaks[i]=h;
+   const drum=p*p*.55+detail*detail*.8;
+   if(air)high+=drum;
+   transients+=drum*(i<6?.12:i<42?.32:3.4);
+   all+=v*v*(i<6?.48:i<42?1:.55);ring[k+this.pos]=v;
+   avg[i]+=(v-a)*(v>a?.17:.065);
   }
   this.pos=(this.pos+1)%5;
-  const total=all+.04;
-  for(const [key,val] of [['bassLine',bass*2.35],['harmonic',body*1.65],['drums',transients*1.18],['cymbals',high*4.3]]){
-   const initial=out[key]||0;
-   out[key]=initial+(clamp(val/total)-initial)*(key==='drums'?.56:.19);
+  const level=Math.sqrt(all);
+  const ref=this.ref=Math.max(.08,level,this.ref*.998);
+  // Register-strength estimate for a voiced line. Check several harmonics
+  // of the same candidate instead of summing unrelated peaks.
+  let voice=0;
+  for(let n=12;n<=58;n++){
+   const f=n*.25;
+   let power=0,mass=0;
+   for(let j=1;j<=9&&j*f<80;j++){
+    const i=Math.round(j*f);
+    const v=Math.max(0,peaks[i]-.45*(peaks[i-2]+peaks[i+2]));
+    if(i>5){power+=v*v;mass+=v;}
+   }
+   voice=Math.max(voice,Math.min(Math.sqrt(power),1.44*(mass-Math.sqrt(power))));
   }
+  const norm=1/(8+.48*ref);
+  const filter=(key,v,rise,fall)=>{
+   const prev=out[key]||0,x=clamp(v*norm);
+   out[key]=prev+(x-prev)*(x>prev?rise:fall);
+  };
+  filter('bassLine',Math.sqrt(bass)*1.6,.34,.15);
+  filter('harmonic',Math.sqrt(Math.max(0,body-.88*voice*voice))*1.75,.28,.13);
+  filter('voiced',voice*1.25,.24,.14);
+  let coincident=0,impact=0;
+  for(let i=0;i<5;i++){
+   const v=Math.sqrt(band[i]),base=this.floorBands[i],last=this.lastBands[i];
+   const edge=Math.max(0,v-1.14*Math.min(last,base));
+   const rise=clamp((v-1.14*base)/(v+.12));
+   coincident+=rise;
+   impact+=edge*rise*(i===0?1.2:i===4?4:i===2?.5:1);
+   this.floorBands[i]=base+(v-base)*(v>base?.24:.12);
+   this.lastBands[i]=v;
+  }
+  const broad=clamp(coincident*.54);
+  filter('drums',impact*(.35+2.9*broad)+Math.sqrt(transients)*broad*broad*.94,.98,.12);
+  filter('cymbals',Math.sqrt(high)*3.2*(.35+.65*broad),.62,.14);
  }
 }
 const energy=p=>1.6*p[0]+.8*p[1]+.42*p[3];
@@ -40,34 +87,45 @@ function barContour(history,cue){
  const i=history.length;
  if(i<10)return cue;
  let sum=0,square=0,now=0;
- const count=Math.min(i,24);
+ const count=Math.min(i,16);
  for(let j=0;j<count;j++){
   const e=energy(history[i-1-j]);
   sum+=e;square+=e*e;
   if(j<4)now+=e*.25;
  }
  const mean=sum/count,sd=Math.sqrt(Math.max(0,square/count-mean*mean));
- let mass=.12,weighted=mass*mean;
+ let mass=.2,weighted=mass*mean;
  for(let lag=4;lag<=Math.min(i-4,56);lag++){
   let predicted=0,dist=0;
   for(let j=0;j<4;j++)predicted+=energy(history[i-lag+j])*.25;
   const span=Math.min(i-lag,12);
   for(let j=0;j<span;j++)dist+=Math.abs(energy(history[i-1-j])-energy(history[i-1-j-lag]));
-  const w=Math.exp(-3.3*dist/(span*(sd+.027)))*Math.min(1,span/8);
+  const w=Math.exp(-5.3*dist/(span*(sd+.027)))*Math.min(1,span/8);
   weighted+=w*predicted;mass+=w;
  }
  const diff=weighted/mass-now;
  const amount=Math.sign(diff)*clamp((Math.abs(diff)-.017)*3.85);
  let direction=0;
  for(let j=i-6;j<i;j++)direction+=Math.sign(energy(history[j])-energy(history[j-1]));
- if(Math.abs(direction)===6&&mass<.45)return 0;
- return .45*cue+.55*amount;
+ if(Math.abs(direction)===6)return 0;
+ // Favor the contour when it disagrees with the instrument match. Reduce the visual wind-up when the underlying groove is flat.
+ const strength=clamp(sd*5.2);
+ const weight=cue*amount<0?.29:.48;
+ return Math.tanh((weight*cue+(1-weight)*amount)*(.49+.76*strength));
 }
 // Compare the last two bars to the track's own past. Use the best matching
 // successors as a one-beat forecast, with a confidence gate on disagreement.
 export class PhraseMemory{
  history=[];last=-1;pending=null;level=0;direction=0;lift=0;rest=0;
  feed(time,bpm,density,parts,treble){
+  // Realign the incomplete beat after a tempo correction. Keep the
+  // completed patterns for subsequent half/double-tempo estimates.
+  if(bpm&&this.bpm&&Math.abs(bpm-this.bpm)>.15*this.bpm&&time>=this.last&&time-this.last<1.8){
+   this.pending=null;
+   this.last=time;
+   this.level=this.direction=this.lift=this.rest=0;
+  }
+  if(bpm)this.bpm=bpm;
   if(!bpm||bpm<54||bpm>280||!density||time<this.last||this.last>=0&&time-this.last>1.8){
    this.level=this.direction=this.lift=this.rest=0;this.pending=null;
    if(time<this.last||this.last>=0&&time-this.last>1.8){this.history=[];this.last=-1;}
@@ -113,3 +171,4 @@ export class PhraseMemory{
   this.level=clamp(Math.abs(average)*2.1)*confidence;
  }
 }
+

@@ -34,3 +34,7 @@
 .pc-music-panel .pc-params>.pc-flow-note{margin:0 0 8px;line-height:1.45}
 #playground .pg-flow-audio-line button.pg-flow-evolution{margin:0;padding:4px 0;border:none;background:none;font-size:12px;font-variant-numeric:tabular-nums;color:#74e0cf;cursor:pointer}
 #playground .pg-flow-audio-line button.pg-flow-evolution:hover{text-decoration:underline;text-underline-offset:3px}
+
+.pc-music-panel .pc-level{margin-bottom:9px}
+.pc-music-panel .pc-parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 15px}
+.pc-music-panel .pc-parts span{color:#d0dbe0;font-size:11px;padding:0 0 5px;background:linear-gradient(to right,#74e0cf var(--energy,0%),#3a424e var(--energy,0%)) 0 100%/100% 3px no-repeat}

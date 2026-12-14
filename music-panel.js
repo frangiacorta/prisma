@@ -1,6 +1,6 @@
-import {rhythms} from './music-audition.js?v=8748ac58ef28';
-import {rehearse,musicInputs,musicRoutes,subscribeMusic,musicStatus,startMusic,changeMusicSource,musicSettings,changeMusic} from './pc-music.js?v=8748ac58ef28';
-import {mountLinks} from './music-links-view.js?v=8748ac58ef28';
+import {rhythms} from './music-audition.js?v=1575bf1a5731';
+import {rehearse,musicInputs,musicRoutes,subscribeMusic,musicStatus,startMusic,changeMusicSource,musicSettings,changeMusic} from './pc-music.js?v=1575bf1a5731';
+import {mountLinks} from './music-links-view.js?v=1575bf1a5731';
 export function mountMusic(editor=false,getStates=()=>[],enable,flowAuto=()=>false){
  const wrap=document.createElement('div');wrap.className='pc-music';
  wrap.innerHTML='<button type="button" class="pc-listen" aria-pressed="false"><span class="pc-meter" aria-hidden="true"><i></i><i></i><i></i></span><span>Audio PC</span></button><button type="button" class="pc-options" aria-label="Regola risposta alla musica" title="Regola risposta alla musica">⌄</button>';
@@ -99,6 +99,24 @@ export function mountMusic(editor=false,getStates=()=>[],enable,flowAuto=()=>fal
  };
  let last=0,connected=false;
  const levels=panel.querySelector('.pc-level');
+ const stems=document.createElement('div');
+ stems.className='pc-parts';
+ stems.setAttribute('role','group');stems.setAttribute('aria-label','Componenti musicali stimate');
+ const parts=[['bassLine','Basso','Note gravi sostenute'],['drums','Ritmo','Attacchi della batteria'],['harmonic','Armonie','Accompagnamento e note tenute'],['voiced','Voce','Stima della linea vocale, anche alcuni strumenti possono attivarla']];
+ for(const [key,name,hint] of parts){
+  const item=document.createElement('span');
+  item.dataset.part=key;item.textContent=name;item.title=hint;stems.append(item);
+ }
+ levels.after(stems);
+ function showParts(p){
+  for(let i=0;i<parts.length;i++){
+   const k=parts[i][0],item=stems.children[i];
+   const percent=Math.round(100*(p?.signal&&Number.isFinite(p[k])?p[k]:0));
+   if(item.dataset.value===String(percent))continue;
+   item.dataset.value=percent;
+   item.style.setProperty('--energy',percent+'%');
+  }
+ }
  const hint=panel.querySelector('p');
  function describe(status){
   const {active,pending,message,source,label,state}=status;
@@ -118,7 +136,7 @@ export function mountMusic(editor=false,getStates=()=>[],enable,flowAuto=()=>fal
    [...test.children].forEach((button,i)=>button.setAttribute('aria-pressed',String(i===status.index)));
    swap.hidden=!active||pending||status.state==='test';
    go.textContent=status.state==='test'?'Ferma prova':pending?'Annulla':active?'Scollega':'Collega audio PC';go.disabled=false;
-   if(!signal){last=0;for(const level of levels.querySelectorAll('span'))level.style.setProperty('--energy','0%');for(const bar of bars)bar.style.height='2px';levels.lastChild.textContent='— BPM';}
+   if(!signal){last=0;showParts(null);for(const level of levels.querySelectorAll('span'))level.style.setProperty('--energy','0%');for(const bar of bars)bar.style.height='2px';levels.lastChild.textContent='— BPM';}
    describe(status);
    syncMode();
    if(!signal)links.meter(null);
@@ -141,7 +159,7 @@ export function mountMusic(editor=false,getStates=()=>[],enable,flowAuto=()=>fal
   meter(p,t){
    if(t-last<32||!wrap.offsetWidth)return;
    last=t;
-   if(panel.matches(':popover-open'))links.meter(p);
+   if(panel.matches(':popover-open')){links.meter(p);showParts(p);}
    if(panel.matches(':popover-open'))for(const {row,id} of routeRows)row.style.setProperty('--hit',Math.min(1,Math.abs(p.routes?.[id]||0))*100+'%');
    [p.low,p.mid,p.high].forEach((v,i)=>{bars[i].style.height=(3+13*v)+'px';levels.children[i].style.setProperty('--energy',v*100+'%');});
    const tempo=p.bpm?p.bpm+' BPM':'— BPM';

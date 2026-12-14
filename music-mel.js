@@ -1,4 +1,4 @@
-import {InstrumentMasks} from './music-structure.js?v=8748ac58ef28';
+import {InstrumentMasks} from './music-structure.js?v=1575bf1a5731';
 // 16 kHz, periodic Hann 25 ms, 10 ms hop, 512 point magnitude FFT.
 // Keep the original samples in the analyser. Only spectrogram patches
 // are consumed by the local worker, independently of the beat clock.
@@ -49,8 +49,8 @@ export class AudioPatch{
   // Use the existing FFT, including the low registers omitted by Mel.
   const mag=this.magnitude,avg=this.floor,notes=this.hue,ref=this.key;
   notes.fill(0);
-  let peaks=0,energy=0,flux=0,wide=0,lead=0,upper=0,weighted=0;
-  for(let k=2;k<=240;k++)mag[k]=Math.sqrt(re[k]*re[k]+im[k]*im[k]);
+  let peaks=0,energy=0,flux=0,wide=0,lead=0,weighted=0;
+  for(let k=1;k<=240;k++)mag[k]=Math.sqrt(re[k]*re[k]+im[k]*im[k]);
   for(let k=3;k<192;k++){
    const v=mag[k],prev=avg[k];
    energy+=v;flux+=Math.max(0,v-prev*1.14);
@@ -64,7 +64,7 @@ export class AudioPatch{
    const note=69+12*Math.log2(bin*31.25/440),n=Math.floor(note);
    notes[n%12]+=peak*(1+n-note);notes[(n+1)%12]+=peak*(note-n);
    peaks+=peak;
-   if(k<27){lead+=peak;weighted+=peak*(bin-6)/21;}else upper+=peak;
+   if(k<27){lead+=peak;weighted+=peak*(bin-6)/21;}
   }
   this.separation.split(mag,this.parts);
   let dot=0,xx=0,yy=0;
@@ -80,7 +80,6 @@ export class AudioPatch{
   smooth('percussion',attack,.58);
   smooth('melody',tone*weighted/(lead+.001),.13);
   smooth('harmony',tone*novelty*1.7,.095);
-  smooth('voiced',tone*Math.min(1,4*upper/(peaks+.001))*Math.min(1,2*lead/(peaks+.001))*(1-attack),.12);
   smooth('ambience',Math.sqrt(Math.max(0,energy/(this.tail+.001)))*(1-attack)*(1-.6*tone),.035);
   for(let k=5;k<240;k++){
    const m=bins[k],n=Math.floor(m),f=m-n,p=mag[k];

@@ -1,36 +1,41 @@
-import {sculptTargets,isPlainBody} from './music-sculpt.js?v=8748ac58ef28';
-import {routeTarget} from './parameter-routing.js?v=8748ac58ef28';
-import {shellKeys} from './phrase-shell.js?v=8748ac58ef28';
-import {flowRandom} from './flow-model.js?v=8748ac58ef28';
+import {sculptTargets,isPlainBody} from './music-sculpt.js?v=1575bf1a5731';
+import {routeTarget} from './parameter-routing.js?v=1575bf1a5731';
+import {shellKeys} from './phrase-shell.js?v=1575bf1a5731';
+import {flowRandom} from './flow-model.js?v=1575bf1a5731';
 
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const unit=v=>Number.isFinite(v)?clamp(v):0;
 const follow=(a,b,t,tau)=>a+(b-a)*-Math.expm1(-t/tau);
 const axes=['open','curl','fold','reach','split','drift'];
-// A phrase moves between *shapes*, not independent sliders. For example a
-// fully extended arm curls back before its neighbours start to separate.
-// Columns are the axes above. The seed varies the ordering and handedness.
-const poses=[
- [-.76, .52, .78, .65,-.69, .34],
- [ .99,-.75,-.53,-.55, .81,-.32],
- [ .16, .86, .65,-.77, .23, .86],
- [-.38,-.72,-.63, .93, .69,-.55],
- [ .72, .29, .20, .09,-.85, .60],
- [-.42, .69,-.40,-.56, .89,-.88],
- [ .87,-.37, .98, .56, .31, .06]
-];
+// Follow a continuous contour instead of cycling through a bank of poses.
+// The three time scales are in musical travel units. The long contour is
+// shared by all axes and the two finer ones are unique to each axis.
 const lag=[0,.19,.38,.08,.23,.47],response=[.145,.24,.1,.19,.12,.32];
-const group=k=>Math.floor(k/poses.length);
+function line(t,seed,salt){
+ const i=Math.floor(t),u=t-i;
+ const a=flowRandom(seed,salt+i),b=flowRandom(seed,salt+i+1);
+ return (a+(b-a)*u*u*(3-2*u))*2-1;
+}
 function pose(t,i,seed){
- const n=Math.floor(t),u=t-n;
- function point(k){
-  // Permute each run, with slight continuous changes on each return.
-  const j=group(k),stride=1+Math.floor(flowRandom(seed,j*17+827)*6);
-  const a=(stride*(k-j*7)+Math.floor(flowRandom(seed,j*17+811)*7))%7;
-  return poses[a][i]*(.82+.24*flowRandom(seed,61*k+i+1500));
+ const broad=line(.213*t,seed,71731);
+ const bend=line(.73*t,seed,2311+3571*i);
+ const detail=line(1.47*t,seed,42271+1183*i);
+ const sign=i===0||i===2||i===4?1:-1;
+ return Math.tanh(sign*.82*broad+1.23*bend+.51*detail);
+}
+// Keep the shape of the preceding musical idea as the line changes.
+// Fast percussion folds it, a sustained bass note changes its aperture,
+// the harmonic bed winds it and the high register splits its edges.
+function followParts(e,p,t,live){
+ const state=e.parts??={avg:new Float64Array(6),motion:new Float64Array(6),clock:new Float64Array(6)};
+ const signal=[p.bassLine,p.harmonic,p.drums,p.voiced,p.cymbals,p.harmony];
+ for(let i=0;i<6;i++){
+  const v=live?unit(signal[i]):0;
+  const avg=state.avg[i]=follow(state.avg[i],v,t,2.7+.23*i);
+  const a=state.motion[i]=follow(state.motion[i],v,t,i===2?.042:i===4?.075:i===0?.19:.33);
+  if(live)state.clock[i]+=t*(.61*a+.45*Math.abs(a-avg));
  }
- const a=point(n-1),b=point(n),c=point(n+1),d=point(n+2);
- return b+.5*u*((c-a)+u*(2*a-5*b+4*c-d+u*(3*(b-c)+d-a)));
+ return state;
 }
 export function evolutionPlan(s,recipe,occupied,seed){
  seed=(s.seed??seed??0)>>>0;
@@ -97,19 +102,30 @@ export function evolve(plan,p,dt,dynamics,flow,settings,act,id){
  if(live)e.travel+=advance*speed*t;
  const env=live?unit(.22+1.15*m.bed+.38*e.excitation):0;
  e.presence=follow(e.presence,env,t,env>e.presence?.13:.26);
+ const parts=followParts(e,p,t,live);
+ const [bass,chord,drum,voiceLine,shimmer,change]=parts.motion;
+ const phraseLift=unit(p.barLift)-unit(p.barRest);
  const accents=[
   .48*(low-e.low)+.44*m.reentry, .56*(mid-e.body)+.41*(m.bed-m.reference),
   .53*transient+.58*(air-e.air), .51*(mid-low)+.33*unit(p.rise),
   .39*(air-mid)+.54*m.reentry, .49*(m.bed-m.reference)
  ];
+ const delta=i=>parts.motion[i]-parts.avg[i];
+ accents[0]+=.78*delta(0)+.33*(bass-drum)-.23*phraseLift;
+ accents[1]+=e.dir*(.81*delta(1)+.46*(chord-bass));
+ accents[2]+=.84*delta(2)+.32*(drum-shimmer);
+ accents[3]+=.9*delta(3)+.33*(voiceLine-change);
+ accents[4]+=.83*delta(4)+.48*(shimmer-chord);
+ accents[5]+=.49*phraseLift+.67*delta(5)+.37*(change-voiceLine);
  if(live)e.beats=(e.beats||0)+hz*t;
  const pattern=live&&voice&&hz?clubGesture(voice.id,p,e.beats,transient):null;
  const mix=pattern ? .72*unit(voice.weight??1):0;
  const lift=.86+.28*unit(act?.energy??.6);
  for(let i=0;i<axes.length;i++){
   const phrase=act?.motif;
-  const path=pose(e.travel-lag[i],i,e.seed);
-  const echo=Number.isFinite(phrase)?pose(e.travel-lag[i]-.33,i,Math.floor(phrase*65535)):path;
+  const time=e.travel-lag[i]+parts.clock[i];
+  const path=pose(time,i,e.seed);
+  const echo=Number.isFinite(phrase)?pose(time-.33,i,Math.floor(phrase*65535)):path;
   const morph=path+(echo-path)*(.27-.23*(act?.accent??0));
   const gesture=pattern?morph+(pattern[i]-morph)*mix:morph;
   const target=live?clamp((gesture*lift+accents[i]*(voice?.impact??1))*e.presence*(voice?.[['fold','swirl','detail','groove','light','travel'][i]]??1),-1,1):0;

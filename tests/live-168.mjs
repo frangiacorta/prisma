@@ -1,16 +1,16 @@
-import {PlaygroundEngine} from '../playground-engine.js?v=8748ac58ef28';
+import {PlaygroundEngine} from '../playground-engine.js?v=1575bf1a5731';
 import assert from 'node:assert/strict';
-import {newCreation,normalizeCreation} from '../creative-model.js?v=8748ac58ef28';
-import {readPreset} from '../preset-files.js?v=8748ac58ef28';
-import {sampleFrame} from '../solid-renderer.js?v=8748ac58ef28';
-import {normalizeFlow} from '../flow-model.js?v=8748ac58ef28';
-import {evolveScene} from '../flow-evolution.js?v=8748ac58ef28';
-import {LiveTake} from '../live-take.js?v=8748ac58ef28';
-import {inspectImage,ArtDirection} from '../flow-vision.js?v=8748ac58ef28';
-import {journeyAt} from '../flow-journey.js?v=8748ac58ef28';
-import {sources} from '../music-matrix.js?v=8748ac58ef28';
-import {shellKeys} from '../phrase-shell.js?v=8748ac58ef28';
-import {META} from '../model.js?v=8748ac58ef28';
+import {newCreation,normalizeCreation} from '../creative-model.js?v=1575bf1a5731';
+import {readPreset} from '../preset-files.js?v=1575bf1a5731';
+import {sampleFrame} from '../solid-renderer.js?v=1575bf1a5731';
+import {normalizeFlow} from '../flow-model.js?v=1575bf1a5731';
+import {evolveScene} from '../flow-evolution.js?v=1575bf1a5731';
+import {LiveTake} from '../live-take.js?v=1575bf1a5731';
+import {inspectImage,ArtDirection} from '../flow-vision.js?v=1575bf1a5731';
+import {journeyAt} from '../flow-journey.js?v=1575bf1a5731';
+import {sources} from '../music-matrix.js?v=1575bf1a5731';
+import {shellKeys} from '../phrase-shell.js?v=1575bf1a5731';
+import {META} from '../model.js?v=1575bf1a5731';
 
 assert.equal(typeof PlaygroundEngine.prototype.take,'function');
 const base=newCreation(),snap=JSON.stringify(base);
@@ -50,7 +50,12 @@ assert.equal(locked.pVolumeSkin,0);assert.equal(locked.pVolumeLattice,0);
 const image=new Uint8Array(48*27*4),eye=new ArtDirection();
 for(let i=0;i<5;i++)eye.accept(image,i*1.25);
 assert.equal(eye.lastTurn,3.75);assert(eye.level>0);
-image.fill(255);eye.accept(image,6);assert(eye.level<0);
+// A uniform white background must stay white. Clipped subjects on
+// it and a clipped foreground on black have different exposure needs.
+image.fill(255);eye.accept(image,6);assert.equal(eye.level,0);
+for(let i=0;i<48*27;i++)if(i%48<8||i%48>=40)image.fill(0,i*4,i*4+3);
+eye.accept(image,7.25);assert(eye.level<0);
+image.fill(255);
 for(let i=0;i<image.length;i+=8){image[i]=image[i+1]=image[i+2]=0;}
 assert(inspectImage(image).contrast>.4);
 for(const k of ['percussion','melody','harmony','voiced','ambience']){

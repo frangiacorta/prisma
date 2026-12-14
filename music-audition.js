@@ -1,7 +1,7 @@
 // Dry control data, sampled directly in the same envelope follower as live
 // music. These patterns contain no samples and never touch audio devices.
-import {FlowMusic} from './flow-music.js?v=8748ac58ef28';
-import {normalizeFlow} from './flow-model.js?v=8748ac58ef28';
+import {FlowMusic} from './flow-music.js?v=1575bf1a5731';
+import {normalizeFlow} from './flow-model.js?v=1575bf1a5731';
 export const rhythms=[['Battito',126],['Sincopi',94],['Onda',72]];
 export function rhythmFrame(index,seconds){
  const bpm=rhythms[index][1],q=seconds*bpm/60,t=q%1,b=Math.floor(q)%16;
@@ -14,6 +14,8 @@ export function rhythmFrame(index,seconds){
  const high=index===2?.4*wave(q/3):Math.max(hat,snare*.72);
  const onset=Math.max(kick,snare,hat*.78),all=Math.min(1,(low+mid+high)*.61);
  return {active:true,signal:true,epoch:1,all,peak:Math.max(low,mid,high),low,mid,high,kick,snare,hat,onset,
+  bassLine:low*(1-.64*kick),drums:onset,harmonic:mid*(1-.62*snare),cymbals:hat,
+  voiced:index===1?.4*wave(q/5):0,harmony:index===2?wave(q/11):0,
   brightness:high*.8+mid*.15,texture:all*high,density:.3*all+.52*wave(q/8),
   accent:onset*(b%4===0?1:.64),swing:wave(t),offbeat:hit((t+.5)%1,11),
   rise:(q%8)/8,space:(1-onset)*mid,drop:index===2?0:hit(q%8,2),

@@ -1,11 +1,11 @@
-import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=8748ac58ef28';
-import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=8748ac58ef28';
-import {flowLampColors} from './flow-lighting.js?v=8748ac58ef28';
-import {journeyAt,journeyDepth} from './flow-journey.js?v=8748ac58ef28';
-import {swatch} from './flow-recipe.js?v=8748ac58ef28';
-import {sculptTargets,isPlainBody} from './music-sculpt.js?v=8748ac58ef28';
-import {routeTarget} from './parameter-routing.js?v=8748ac58ef28';
-import {grainMix} from './body-layers.js?v=8748ac58ef28';
+import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=1575bf1a5731';
+import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=1575bf1a5731';
+import {flowLampColors} from './flow-lighting.js?v=1575bf1a5731';
+import {journeyAt,journeyDepth} from './flow-journey.js?v=1575bf1a5731';
+import {swatch} from './flow-recipe.js?v=1575bf1a5731';
+import {sculptTargets,isPlainBody} from './music-sculpt.js?v=1575bf1a5731';
+import {routeTarget} from './parameter-routing.js?v=1575bf1a5731';
+import {grainMix} from './body-layers.js?v=1575bf1a5731';
 
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
 const ease=t=>t*t*(3-2*t);
@@ -93,14 +93,24 @@ export function evolveScene(s,flow,time,style=null,journey=null){
   // The analytic sphere can close, open a throat and grow flutes in the
   // same program. Keep the audible gesture when both inputs are active.
   const [shell,initialProfile]=shellVectors(s);
-  const shellPose=[clamp(.54+.68*v.open+.13*v.reach),v.fold,v.curl,v.drift];
-  out._flowProfile=[j.profile,.77*v.reach,v.split,v.curl].map((x,i)=>profileFixed[i+4]?initialProfile[i]:clamp(initialProfile[i]+x*gain*shape,i?-1:0,1));
+  // A positive-only opening added to an already open ring used to pin
+  // both music and gesture to 1. Steer around the current cross-section,
+  // reserving space in both directions even at performance gain.
+  function steer(base,delta,i){
+   const room=delta>0?1-base:base+(i?1:0);
+   if(room<=0)return base;
+   const tail=Math.abs(delta)/room-.66;
+   if(tail<=0)return base+delta;
+   return base+Math.sign(delta)*room*(.66+.34*tail/Math.hypot(.34,tail));
+  }
+  const shellPose=[.54*(1-2*shell[0])+.68*v.open+.13*v.reach,v.fold,v.curl,v.drift];
+  out._flowProfile=[j.profile-initialProfile[0],.77*v.reach,v.split,v.curl].map((x,i)=>profileFixed[i+4]?initialProfile[i]:steer(initialProfile[i],x*gain*shape,i));
   // Fade the contribution proportionally. A silent track can leave a zero
   // vector for one frame before the audio controller removes the property.
   out._musicShell=shellPose.map((x,i)=>{
    const audio=shell?.[i]??0;
    if(profileFixed[i])return audio;
-   return clamp(audio+x*gain*shape*(1-.55*Math.abs(audio)),i?-1:0,1);
+   return steer(audio,x*gain*shape,i);
   });
  }
  const {drift,reach,fold,shine,turn,curl,split,open}=v;

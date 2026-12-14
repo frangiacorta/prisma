@@ -1,6 +1,6 @@
-import {routeResponse,routeTarget,routeCatalog} from './parameter-routing.js?v=8748ac58ef28';
-import {syncMaterialControl} from './studio-model.js?v=8748ac58ef28';
-import {cloudBody,grainMix} from './body-layers.js?v=8748ac58ef28';
+import {routeResponse,routeTarget,routeCatalog} from './parameter-routing.js?v=1575bf1a5731';
+import {syncMaterialControl} from './studio-model.js?v=1575bf1a5731';
+import {cloudBody,grainMix} from './body-layers.js?v=1575bf1a5731';
 
 // Times and envelopes belong to the transport. The editor and both decks
 // sample one signal per route, independent of how often the scene renders.
@@ -21,10 +21,10 @@ export function linkShape(row,signal){
  const start=row.threshold*.01;
  return row.curve==='gate'?+(signal>start):routeResponse(signal,row.curve,start,1);
 }
-export function stepLinks(rows,levels,dt,previous=[],gain=1){
+export function stepLinks(rows,levels,dt,previous=[],gain=1,blends=null){
  dt=num(dt,0,0,60000);
  return rows.map((row,i)=>{
-  const raw=num(levels[row.source],0,0,1);
+  const raw=num(blends?.[i]??levels[row.source],0,0,1);
   const target=row.enabled?linkShape(row,raw):0;
   const before=previous[i]?.row;
   const last=before?.target===row.target&&before.source===row.source&&before.deck===row.deck?previous[i].value:0;

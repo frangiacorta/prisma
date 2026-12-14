@@ -1,10 +1,10 @@
-import {journeyDepth} from './flow-journey.js?v=8748ac58ef28';
-import {evolutionPlan,evolve} from './music-evolution.js?v=8748ac58ef28';
-import {flowRandom} from './flow-model.js?v=8748ac58ef28';
-import {sources,stepLinks} from './music-matrix.js?v=8748ac58ef28';
-import {routeTarget} from './parameter-routing.js?v=8748ac58ef28';
-import {cloudBody,grainMix} from './body-layers.js?v=8748ac58ef28';
-import {mediumSource} from './particle-medium.js?v=8748ac58ef28';
+import {journeyDepth} from './flow-journey.js?v=1575bf1a5731';
+import {evolutionPlan,evolve} from './music-evolution.js?v=1575bf1a5731';
+import {flowRandom} from './flow-model.js?v=1575bf1a5731';
+import {sources,stepLinks} from './music-matrix.js?v=1575bf1a5731';
+import {routeTarget} from './parameter-routing.js?v=1575bf1a5731';
+import {cloudBody,grainMix} from './body-layers.js?v=1575bf1a5731';
+import {mediumSource} from './particle-medium.js?v=1575bf1a5731';
 
 const clamp=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
 const timing={
@@ -415,7 +415,72 @@ function articulate(state,values,measure,p,dt,soft,electric,act){
 
 // The raw analyser and the user's manual links are shared; the attacks,
 // releases and rate of a particular generated scene belong only to its deck.
-import {arrangeStyle,emphasis as styleEmphasis} from './flow-style.js?v=8748ac58ef28';
+import {arrangeStyle,emphasis as styleEmphasis} from './flow-style.js?v=1575bf1a5731';
+// Follow a solo or breakdown even if this deck stays on screen for hours.
+// A candidate has to keep beating the previous source, so a single
+// hi-hat can never flip the assignment. Preserve all manual destinations.
+const listening={
+ matter:['bassLine','kick','harmonic','low'],motion:['harmonic','melody','bassLine','drums','mid'],
+ field:['bassLine','harmony','drums','voiced','low'],detail:['cymbals','percussion','drums','hat'],
+ surface:['voiced','harmonic','ambience','mid'],color:['harmony','melody','voiced','space'],
+ light:['drums','cymbals','harmonic','accent'],texture:['cymbals','drums','percussion','high'],
+ fx:['drums','snare','onset']
+};
+function redirectPart(state,history,dt){
+ if(!state.profile||!dt)return false;
+ state.settle=Math.max(0,(state.settle||0)-dt);
+ if(state.settle)return false;
+ const used=new Set(state.rows.map(r=>r.source));
+ let lead=.105,choice=null;
+ for(const row of state.rows){
+  const pool=listening[row.role];
+  if(!pool)continue;
+  const previous=history[row.source]||0;
+  for(const key of pool){
+   if(used.has(key))continue;
+   const interest=history[key]||0;
+   const diff=interest-1.42*previous;
+   if(interest>.17&&diff>lead){choice={row,key};lead=diff;}
+  }
+ }
+ if(!choice){
+  state.candidate=null;
+  return false;
+ }
+ const {row,key}=choice;
+ if(state.candidate?.key!==key||state.candidate?.row!==row){
+  state.candidate={key,row,age:0};
+ }
+ if((state.candidate.age+=dt)<.68)return false;
+ // Replace a single row. The UI updates its label on a new score object.
+ const index=state.rows.indexOf(row);
+ state.rows=state.rows.slice();
+ state.rows[index]={...row,source:key};
+ state.settle=2.3;state.candidate=null;
+ state.profile={...history};
+ return true;
+}
+// The first analysis may replace several assignments at once. Interpolate
+// each destination independently, even if two share the same new signal.
+function sampleScore(state,input,dt,gain){
+ const prev=state.values;
+ let levels;
+ for(let i=0;i<state.rows.length;i++){
+  const row=state.rows[i],v=prev[i];
+  if(v&&v.row!==row&&v.row.target===row.target&&v.row.source!==row.source){
+   (state.fades??=[])[i]={from:v.row.source,age:0};
+   prev[i]={...v,row};
+  }
+  const fade=state.fades?.[i];
+  if(!fade)continue;
+  const fraction=ease(clamp(fade.age/.78));
+  const a=level(input[fade.from]),b=level(input[row.source]);
+  (levels??=[])[i]=a+(b-a)*fraction;
+  if(fraction===1)state.fades[i]=null;
+  fade.age+=dt;
+ }
+ return stepLinks(state.rows,input,dt*1000,prev,gain,levels);
+}
 export class FlowMusic{
  constructor(){this.clear();}
  clear(){
@@ -470,7 +535,7 @@ export class FlowMusic{
      state.routes!==d.state.parameterRoutes||state.recipe!==recipe;
   const tune=!changed&&!state.profile&&this.elapsed>=1.5;
   if(changed||tune){
-   const profile=state?.profile||(this.elapsed>.75?{...this.history}:undefined);
+   const profile=this.elapsed>.75?{...this.history}:undefined;
    const rows=scoreFlowMusic(d.state,flow,id,settings,recipe,profile);
    if(tune){
     for(let i=0;i<rows.length;i++){
@@ -480,14 +545,15 @@ export class FlowMusic{
    }
    arrangeStyle(rows,flow.musicVoice?.id,profile);
    const occupied=reserved(d.state,id,settings);
+   const retain=tune||state?.scene===d.state&&state.id===id&&state.voiceId!==flow.musicVoice?.id;
    const evolution=tune?state.evolution:evolutionPlan(d.state,recipe,occupied,flow.seed);
    if(!tune&&state?.scene===d.state&&state.id===id&&state.voiceId!==flow.musicVoice?.id){
-    for(const k of ['axes','travel','beats','presence','low','body','air','excitation'])evolution[k]=state.evolution[k];
+    for(const k of ['axes','travel','beats','presence','low','body','air','excitation','parts'])evolution[k]=state.evolution[k];
    }
    state={voiceId:flow.musicVoice?.id,rows,scene:d.state,links:settings.links,id,mood:flow.mood,colors:flow.colors,cameraMode:flow.cameraMode,
-    locks:d.state.controlLocks,routes:d.state.parameterRoutes,recipe,values:tune?state.values:[],beatMs:0,profile,occupied,
+    locks:d.state.controlLocks,routes:d.state.parameterRoutes,recipe,values:retain?state.values.slice():[],beatMs:0,profile,occupied,
     evolution,
-    motif:flowRandom(d.state.seed??flow.seed,719),gains:tune?state.gains:{}};
+    motif:flowRandom(d.state.seed??flow.seed,719),gains:retain?state.gains:{}};
    this.decks.set(d,state);
   }
   return state;
@@ -496,7 +562,11 @@ export class FlowMusic{
   if(!p){if(this.last)this.clear();return p;}
   dt=Number.isFinite(dt)?clamp(dt,0,30):0;
   this.observe(p,dt);
-  const state=this.state(d,id,flow,settings,recipe);
+  let state=this.state(d,id,flow,settings,recipe);
+  if(p.active&&p.signal!==false&&redirectPart(state,this.history,Math.min(.2,dt))){
+   state={...state};
+   this.decks.set(d,state);
+  }
   const beatMs=Math.round(60000/clamp(p.bpm||112,55,260));
   const v=flow.musicVoice;
   if(state.beatMs!==beatMs||v||state.styled){
@@ -517,7 +587,7 @@ export class FlowMusic{
   // An audible rest can split two tracks even before tempo stabilises.
   // Only the generated score receives the return, never the manual links.
   if(!quiet&&this.dynamics.reentry>(p.drop||0))input={...input,drop:this.dynamics.reentry};
-  const values=state.values=stepLinks(state.rows,input,dt*1000,state.values,gain);
+  const values=state.values=sampleScore(state,input,dt,gain);
   const act=journey?.act??recipe?.act??d.score?.recipe?.act;
   articulate(state,values,this,p,dt,soft,electric,act);
   if(v)for(let i=0;i<values.length;i++)values[i].depth*=styleEmphasis(state.rows[i],v);

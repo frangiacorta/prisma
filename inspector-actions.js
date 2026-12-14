@@ -1,6 +1,6 @@
-import {showDesktopMenu,bindDesktopMenu} from './desktop-menu.js?v=8748ac58ef28';
-import {schemaFor,fieldRaw} from './parameter-fields.js?v=8748ac58ef28';
-import {describeControl,primaryControl} from './inspector-shelf.js?v=8748ac58ef28';
+import {showDesktopMenu,bindDesktopMenu} from './desktop-menu.js?v=1575bf1a5731';
+import {schemaFor,fieldRaw} from './parameter-fields.js?v=1575bf1a5731';
+import {describeControl,primaryControl} from './inspector-shelf.js?v=1575bf1a5731';
 
 const rowSelector='.param,.color-field,.check,.field';
 const actionHost=row=>row?.closest('.control-with-help')||row;
