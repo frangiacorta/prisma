@@ -1,4 +1,4 @@
-import {openTake} from './performance-take.js?v=61c03b1cfc28';
+import {openTake} from './performance-take.js?v=700fff946b32';
 
 // Independent compressed blocks allow a cold seek without decoding the set
 // from its beginning. Files never contain live device buffers or credentials.
@@ -39,7 +39,7 @@ export class SessionRecorder{
    if(!row)return null;
    const {base,phase,diff,playing}=row;
    bases[base.id]??={name:base.name,ratio:base.ratio,state:base.state};
-   return {id:base.id,phase,diff,playing};
+   return {id:base.id,phase,diff,playing,image:row.image};
   }
   const frames=rows.map(({time,A,B,...other})=>({at:time-start,A:compact(A),B:compact(B),...other}));
   const buffer=bytes.encode(JSON.stringify({prismaPerformance:1,ratio:this.ratio,start,bases,frames}));

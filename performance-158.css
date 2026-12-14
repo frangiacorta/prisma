@@ -228,6 +228,8 @@
 .prisma-review::backdrop{background:#040608a6}
 .prisma-review header,.prisma-review footer{display:flex;align-items:center;gap:12px}
 .prisma-review output{margin-left:auto;font:14px ui-monospace,monospace;color:#abd9d1}
+.prisma-review .review-stage{position:relative}
+.prisma-review .review-stage canvas+canvas{position:absolute;inset:0;height:100%;margin:0}
 .prisma-review canvas{display:block;width:100%;height:auto;max-height:65vh;object-fit:contain;background:#000;margin-top:12px}
 .prisma-review input{width:100%;margin:12px 0}
 .prisma-review button{border:1px solid #454d56;background:#212830;border-radius:4px;padding:7px 12px;color:inherit;font-size:14px}

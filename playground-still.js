@@ -1,6 +1,6 @@
-import {Renderer} from './renderer.js?v=61c03b1cfc28';
-import {enableDeckPrecision} from './playground-deck-buffer.js?v=61c03b1cfc28';
-import {refinedPlans,stillRefinementEnabled} from './still-preview.js?v=61c03b1cfc28';
+import {Renderer} from './renderer.js?v=700fff946b32';
+import {enableDeckPrecision} from './playground-deck-buffer.js?v=700fff946b32';
+import {refinedPlans,stillRefinementEnabled} from './still-preview.js?v=700fff946b32';
 
 // Keep the interactive surfaces alive. Only a completed pass may replace a
 // mixer's input texture, so an input event never has to wait for an export.
@@ -18,6 +18,7 @@ export class PlaygroundStill{
    loop.gain=Math.max(1,Math.min(1.5,plan.height/e.config.resolution));
   }else if(d.stillStage&&!e.closed&&!d.renderer.gl.isContextLost()&&!e.mixer.gl.isContextLost()){
    e.mixer.upload(id==='A'?0:1,d.canvas);
+   d.presentedImage=d.lastImage;
   }
   d.stillTicket=null;d.stillStage=0;
  }
@@ -60,6 +61,8 @@ export class PlaygroundStill{
    if(stale())return;
    if(!ready){ticket.next=ticket.plans.length;return;}
    e.mixer.upload(index,r.canvas);
+   if(d.lastImage)d.presentedImage={n:d.lastImage.n,w:plan.width,h:plan.height,
+    samples:plan.samples,quality:plan.quality,budget:1};
    d.stillStage=++ticket.next;
    d.refinedFrames=(d.refinedFrames||0)+1;
    e.notify('refined',id,plan);

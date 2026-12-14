@@ -1,8 +1,8 @@
-import {bindDeformationStack,deformationActive} from './deformation-stack.js?v=61c03b1cfc28';
-import {FLOW_WARP_GLSL,flowWarpUniforms} from './flow-warp.js?v=61c03b1cfc28';
-import {projectDistance} from './vendor/xpbd/distance.js?v=61c03b1cfc28';
-import {samplePath} from './particle-paths.js?v=61c03b1cfc28';
-import {motionPeriod} from './animation-clock.js?v=61c03b1cfc28';
+import {bindDeformationStack,deformationActive} from './deformation-stack.js?v=700fff946b32';
+import {FLOW_WARP_GLSL,flowWarpUniforms} from './flow-warp.js?v=700fff946b32';
+import {projectDistance} from './vendor/xpbd/distance.js?v=700fff946b32';
+import {samplePath} from './particle-paths.js?v=700fff946b32';
+import {motionPeriod} from './animation-clock.js?v=700fff946b32';
 // A deformable simulation cage, shared by implicit surfaces and explicit geometry.
 // The cage carries inertia; it is not per-grain or strand/strand self-collision.
 export const DYNAMICS_DEFAULTS={dynAmount:0,dynMass:1,dynStiffness:.5,dynDamping:.45,dynCoupling:.6,dynGravity:.35,dynWind:.7,dynWindAngle:0,dynGust:.5,dynFrequency:.6,dynTurbulence:.45,dynPin:0,dynExtent:2.4,dynFields:0,dynFloor:0,dynFloorY:-1.4,dynBounce:.15,dynFriction:.3,dynObstacle:0,dynObstacleX:.8,dynObstacleY:0,dynObstacleZ:0,dynObstacleSize:.55,dynObstacleAspect:1,dynMargin:.02};
@@ -28,6 +28,41 @@ export function projectDynamicsContact(s,p){
  if(s.dynObstacle){const c=colliderDistance(s,q);if(c.d<margin)for(let k=0;k<3;k++)q[k]+=(margin-c.d)*c.n[k];}
  if(s.dynFloor>.5)q[1]=Math.max(q[1],s.dynFloorY+margin);
  return q;
+}
+// The inverse displacement is a deterministic function of the published
+// forward lattice. Keep exactly three float32 coordinates per node on disk.
+function invertGrid(data,extent,rest){
+ for(let i=0;i<COUNT;i++){const p=Array.from(rest.subarray(i*3,i*3+3));let q=p.slice();for(let j=0;j<12;j++){const d=gridSample(data,extent,q);q=q.map((v,k)=>v*.25+(p[k]-d[k])*.75);}for(let c=0;c<3;c++)data[(COUNT+i)*4+c]=q[c]-p[c];}
+}
+const archivedFrames=new WeakMap();
+export function recordLattice(frame){
+ if(!frame||frame.n!==N||frame.data?.length!==COUNT*8)return;
+ if(archivedFrames.has(frame))return archivedFrames.get(frame);
+ const bytes=new Uint8Array(COUNT*12),view=new DataView(bytes.buffer);
+ for(let i=0;i<COUNT;i++)for(let c=0;c<3;c++)view.setFloat32(i*12+c*4,frame.data[i*4+c],true);
+ const {amount,extent,max,seconds,center}=frame;
+ const item={amount,extent,max,seconds,center,xyz:bytes.toBase64?.()??btoa(String.fromCharCode(...bytes))};
+ archivedFrames.set(frame,item);
+ return item;
+}
+export function recoverLattice(item){
+ if(item==null)return;
+ const {amount,extent,max,seconds,center,xyz}=item;
+ const invalid=()=>new Error('Griglia della dinamica non valida.');
+ if(typeof xyz!=='string'||xyz.length!==COUNT*16||!Array.isArray(center)||center.length!==3||
+   ![amount,extent,max,seconds,...center].every(Number.isFinite)||extent<=0||extent>10000||max<0||max>1e5||
+   amount<0||amount>10||center.some(v=>Math.abs(v)>1e5))throw invalid();
+ const bytes=typeof Uint8Array.fromBase64==='function'?Uint8Array.fromBase64(xyz):Uint8Array.from(atob(xyz),c=>c.charCodeAt(0));
+ if(bytes.length!==COUNT*12)throw invalid();
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ const data=new Float32Array(COUNT*8),rest=new Float32Array(COUNT*3),h=2*extent/(N-1);
+ for(let i=0;i<COUNT;i++)for(let c=0;c<3;c++){
+  const v=view.getFloat32(i*12+c*4,true);
+  if(!Number.isFinite(v)||Math.abs(v)>1e5)throw invalid();
+  data[i*4+c]=v;rest[i*3+c]=(Math.floor(i/N**c)%N-(N-1)*.5)*h;
+ }
+ invertGrid(data,extent,rest);
+ return {data,amount,extent,max,seconds,n:N,center};
 }
 export class DynamicsSolver{
  constructor(s,drive){this.s={...DYNAMICS_DEFAULTS,...s};this.drive=drive;this.paths=(s.forcePaths||[]).filter(p=>p.enabled&&p.mode!=='contain').slice(0,4).map(p=>({...p,samples:samplePath(p,24)}));this.extent=this.s.dynExtent;this.rest=new Float32Array(COUNT*3);this.p=new Float32Array(COUNT*3);this.v=new Float32Array(COUNT*3);this.old=new Float32Array(COUNT*3);this.edges=[];this.tick=0;this.checkpoints=new Map();
@@ -66,7 +101,7 @@ export class DynamicsSolver{
   this.tick++;if(this.tick%120===0)this.save();
  }
  advance(seconds,budget=Infinity){const target=Math.floor(Math.max(0,seconds)/DT+1e-7);if(this.tick>target)this.restore(target);let n=0;while(this.tick<target&&n++<budget)this.step();return this.tick===target;}
- frame(seconds,amount=1){if(this.lastFrame?.seconds===seconds&&this.lastFrame?.amount===amount)return this.lastFrame;const fraction=clamp(seconds/DT-this.tick,0,1),data=new Float32Array(COUNT*8);let max=0;for(let i=0;i<COUNT;i++)for(let c=0;c<3;c++){const d=(this.p[i*3+c]+fraction*DT*this.v[i*3+c]-this.rest[i*3+c])*amount;data[i*4+c]=d;max=Math.max(max,Math.abs(d));}for(let i=0;i<COUNT;i++){const p=Array.from(this.rest.subarray(i*3,i*3+3));let q=p.slice();for(let j=0;j<12;j++){const d=gridSample(data,this.extent,q);q=q.map((v,k)=>v*.25+(p[k]-d[k])*.75);}for(let c=0;c<3;c++)data[(COUNT+i)*4+c]=q[c]-p[c];}return this.lastFrame={data,amount,extent:this.extent,max,seconds,n:N,center:[this.s.positionX||0,this.s.positionY||0,0]};}
+ frame(seconds,amount=1){if(this.lastFrame?.seconds===seconds&&this.lastFrame?.amount===amount)return this.lastFrame;const fraction=clamp(seconds/DT-this.tick,0,1),data=new Float32Array(COUNT*8);let max=0;for(let i=0;i<COUNT;i++)for(let c=0;c<3;c++){const d=(this.p[i*3+c]+fraction*DT*this.v[i*3+c]-this.rest[i*3+c])*amount;data[i*4+c]=d;max=Math.max(max,Math.abs(d));}invertGrid(data,this.extent,this.rest);return this.lastFrame={data,amount,extent:this.extent,max,seconds,n:N,center:[this.s.positionX||0,this.s.positionY||0,0]};}
 }
 export class Dynamics{
  constructor(sample,live=false){this.sample=sample;this.live=live;}
@@ -102,6 +137,6 @@ vec3 dynamicsContact(vec3 p){if(uDynAmount<=0.)return p;if(uDynObstacle.x>.5){fl
 vec3 dynamicsForward(vec3 p){p=flowWarpForward(p);return uDynAmount>0.?dynamicsContact(p+dynamicsGrid(p,0.)):p;}
 `;
 const resources=new WeakMap();
-import {bindSpatialDeformation} from './spatial-deformation.js?v=61c03b1cfc28';
+import {bindSpatialDeformation} from './spatial-deformation.js?v=700fff946b32';
 export function bindDynamics(gl,program,s){bindSpatialDeformation(gl,program,s);let r=resources.get(gl);if(!r){const texture=gl.createTexture();gl.activeTexture(gl.TEXTURE15);gl.bindTexture(gl.TEXTURE_2D,texture);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA32F,N,N*N*2);for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);r={texture,programs:new WeakMap()};resources.set(gl,r);}let l=r.programs.get(program);if(!l){l={};for(const k of ['uDynIterations','uDynField','uDynAmount','uDynDomain','uDynContact','uDynObstacle','uDynCenter','uFlowWarp','uFlowWarpCenter'])l[k]=gl.getUniformLocation(program,k);r.programs.set(program,l);}bindDeformationStack(gl,program,s);if(l.uFlowWarp){if(s.flowWarpAmount||deformationActive(s)){gl.uniform4f(l.uFlowWarp,...flowWarpUniforms(s));gl.uniform3f(l.uFlowWarpCenter,s.positionX||0,s.positionY||0,0);}else gl.uniform4f(l.uFlowWarp,0,0,0,0);}const f=s._dynamics;gl.uniform1i(l.uDynIterations,3);gl.uniform1f(l.uDynAmount,f?s.dynAmount:0);gl.activeTexture(gl.TEXTURE15);gl.bindTexture(gl.TEXTURE_2D,r.texture);if(f&&r.frame!==f){gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,N,N*N*2,gl.RGBA,gl.FLOAT,f.data);r.frame=f;}gl.uniform1i(l.uDynField,15);gl.uniform4f(l.uDynDomain,...(f?.center||[0,0,0]),f?.extent||2.4);gl.uniform4f(l.uDynContact,s.dynFloor||0,s.dynFloorY??-1.4,s.dynMargin||0,0);gl.uniform4f(l.uDynObstacle,s.dynObstacle||0,s.dynObstacleSize||.55,s.dynObstacleAspect||1,0);gl.uniform3f(l.uDynCenter,s.dynObstacleX??.8,s.dynObstacleY||0,s.dynObstacleZ||0);gl.activeTexture(gl.TEXTURE0);}
 export function disposeDynamics(gl){const r=resources.get(gl);if(r&&!gl.isContextLost())gl.deleteTexture(r.texture);resources.delete(gl);}

@@ -1,8 +1,9 @@
-import {FINISH_FILTERS} from './finishing.js?v=61c03b1cfc28';
-import {LIVE_FILTERS,normalizePlayground} from './playground-model.js?v=61c03b1cfc28';
-import {normalizeCreation} from './creative-model.js?v=61c03b1cfc28';
-import {shellVectors,shellKeys} from './phrase-shell.js?v=61c03b1cfc28';
-import {presetDocument,uniqueDownloadName} from './preset-files.js?v=61c03b1cfc28';
+import {recordLattice} from './dynamics.js?v=700fff946b32';
+import {FINISH_FILTERS} from './finishing.js?v=700fff946b32';
+import {LIVE_FILTERS,normalizePlayground} from './playground-model.js?v=700fff946b32';
+import {normalizeCreation} from './creative-model.js?v=700fff946b32';
+import {shellVectors,shellKeys} from './phrase-shell.js?v=700fff946b32';
+import {presetDocument,uniqueDownloadName} from './preset-files.js?v=700fff946b32';
 
 const mixerKeys='mix resolution autoQuality master transition direction duration curve unit bpm bSignal bDesaturation flowMixStyle recalledMix musicHue musicZoom musicLight flash blackout impact alphaOutput invert'.split(' ');
 const privateKeys=new Set(['audioClip','playground','bodyTracking','audioReactive','assistantHistory','_dynamics','_veilSource']);
@@ -42,9 +43,12 @@ export class PerformanceTake{
    }else diff[key]=val;
   }
   for(const k of transient)if(k in base.state&&s[k]===undefined)diff[k]=null;
-  return {base,phase,diff,playing:deck.playing!==false};
+  // A deck can present one image for many mixer ticks. Replaying a held
+  // image as another render advances its feedback and physical simulation.
+  const image=deck.presentedImage,grid=s.dynAmount>0&&image?recordLattice(deck.presentedDynamics):null;
+  return {base,phase,diff,playing:deck.playing!==false,image:grid?{...image,grid}:image};
  }
- sample(time,decks,mix,filters,variants){
+ sample(time,decks,mix,filters,variants,output){
   if(time<(this.frames.at(-1)?.time??-1))this.frames=[];
   const rolling=time-(this.frames.at(-1)?.time??-1)>=1/20-.001;
   if(!rolling&&!this.session)return;
@@ -53,7 +57,7 @@ export class PerformanceTake{
   control.flowSignal=parts(mix.flowSignal,['low','kick','high','hat','accent','onset','drop']);
   const A=this.scene(decks.A),B=this.scene(decks.B);
   if(!A&&!B)return;
-  const frame={time,A,B,mix:copy(control),fx:copy(filters||{}),variants:Array.from(variants)};
+  const frame={time,A,B,output,mix:copy(control),fx:copy(filters||{}),variants:Array.from(variants)};
   this.session?.push(frame);
   if(!rolling)return;
   this.frames.push(frame);
@@ -66,13 +70,20 @@ export class PerformanceTake{
    if(!row)return null;
    const {base,phase,diff}=row;
    bases[base.id]??={name:base.name,ratio:base.ratio,state:base.state};
-   return {id:base.id,phase,diff,playing:row.playing};
+   return {id:base.id,phase,diff,playing:row.playing,image:row.image};
   }
   return {prismaPerformance:1,ratio,start,bases,frames:this.frames.map(({time,A,B,...other})=>({at:time-start,A:compact(A),B:compact(B),...other}))};
  }
 }
 const valid=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const within=(n,min,max)=>Number.isFinite(n)&&n>=min&&n<=max;
+function validImage(im,deck){
+ return im===undefined||valid(im)&&Number.isInteger(im.w)&&Number.isInteger(im.h)&&
+  within(im.w,1,4096)&&within(im.h,1,4096)&&im.w*im.h<=8392704&&
+  (im.dt===undefined||within(im.dt,0,86400))&&(!deck||
+    Number.isSafeInteger(im.n)&&im.n>=0&&
+    (im.samples===undefined||Number.isInteger(im.samples)&&within(im.samples,1,16)&&['balanced','final'].includes(im.quality))&&(im.budget===undefined||within(im.budget,0,1)));
+}
 export function openTake(file,fragment=false){
  if(file?.prismaPerformance!==1||!valid(file.bases)||!within(file.ratio,.1,10)||!Array.isArray(file.frames)||!within(file.frames.length,fragment?1:2,1000)||Object.keys(file.bases).length>160)throw Error('Scegli una performance Prisma A/B.');
  const bases=new Map();
@@ -84,6 +95,7 @@ export function openTake(file,fragment=false){
  for(const f of file.frames){
   if(!within(f.at,0,30.01)||f.at<=last||!within(f.mix?.mix,0,1)||!valid(f.fx)||!f.A&&!f.B)throw Error('Sequenza incompleta.');
   for(const row of [f.A,f.B])if(row&&(!bases.has(row.id)||!valid(row.diff)||!Number.isFinite(row.phase)))throw Error('Banco mancante.');
+  if(!validImage(f.output,false)||[f.A,f.B].some(side=>!validImage(side?.image,true)))throw Error('Dimensione o tempo del fotogramma non valido.');
   const style=f.mix.flowMixStyle;
   if(style&&(!Array.isArray(style.source)||!Array.isArray(style.target)))throw Error('Transizione non valida.');
   last=f.at;
@@ -92,12 +104,26 @@ export function openTake(file,fragment=false){
   if(!row)return null;
   const base=bases.get(row.id),raw={...base.state,...parts(row.diff,Object.keys(row.diff).filter(allowed))};
   const s=normalizeCreation({...raw,playground:null,audioClip:null});
+  for(const k of ['flowCameraDepth','flowCameraOrigin'])if(within(raw[k],-1e5,1e5))s[k]=raw[k];
   const shell=shellVectors(raw).flat();
   shellKeys.forEach((k,i)=>{if(within(shell[i],-1,1))s[k]=shell[i]});
   for(const k of transient)if(typeof raw[k]==='boolean'||within(raw[k],-1e5,1e5))s[k]=raw[k];
   return {name:base.name,ratio:base.ratio,state:s,phase:row.phase,playing:row.playing!==false};
  }
  return {duration:last,frames:file.frames,ratio:file.ratio,start:Number(file.start)||0,state,
+  // Test raw flags before normalizing a scene. Large archived sets are
+  // compressed in independent blocks and may have thousands of frames.
+  temporal(index){
+   const f=file.frames[index];
+   if(!f.mix.blackout&&f.fx.finishFeedback&&f.fx.finishEnabled!==false)return true;
+   return [f.A,f.B].some((row,i)=>{
+    if(!row)return false;
+    const state=bases.get(row.id).state;
+    const get=k=>Object.hasOwn(row.diff,k)?row.diff[k]:state[k];
+    return f.variants?.[i]<1||(!row.image?.grid&&(get('dynAmount')>0||get('motions')?.dynAmount?.enabled))||
+      (get('finishFeedback')&&get('finishEnabled')!==false&&!get('finishCompare'));
+   });
+  },
   project(index){
    const f=file.frames[index],A=state(f.A),B=state(f.B);
    if(!A||!B)return null;
