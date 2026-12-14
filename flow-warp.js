@@ -1,5 +1,5 @@
-import {DEFORM_STACK_GLSL,deformPoint,deformationRows,deformationBound,deformationStretch} from './deformation-stack.js?v=4005c8c88867';
-import {SPATIAL_DEFORM_GLSL,spatialGroups,spatialDeformationActive,spatialDeformationBound,spatialDeformWorld} from './spatial-deformation.js?v=4005c8c88867';
+import {DEFORM_STACK_GLSL,deformPoint,deformationRows,deformationBound,deformationStretch} from './deformation-stack.js?v=d1ddca73f1d7';
+import {SPATIAL_DEFORM_GLSL,spatialGroups,spatialDeformationActive,spatialDeformationBound,spatialDeformWorld} from './spatial-deformation.js?v=d1ddca73f1d7';
 // Three transverse shears have unit Jacobian determinant. Each offset depends
 // only on the two coordinates it leaves intact, so reversing their order gives
 // an exact inverse even when the finest bands are enabled.

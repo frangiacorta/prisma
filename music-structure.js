@@ -11,6 +11,7 @@ export class InstrumentMasks{
  history=new Float32Array(241*5);
  floor=new Float32Array(241);
  peaks=new Float32Array(83);
+ backing=new Float32Array(91);
  pos=0;ref=.08;
  bands=new Float32Array(5);
  floorBands=new Float32Array(5);
@@ -32,7 +33,13 @@ export class InstrumentMasks{
    const air=i>82;
    const p=(v-h)*Math.min(1,1.8*vertical/(v+.001));
    if(i<6)bass+=h*h*(i===5?.45:1);
-   else if(i<91)body+=h*h;
+   else if(i<91){
+    // Sustained notes build a local floor. Clip short leading peaks
+    // against it, but let a quiet chord begin before the floor settles.
+    const base=this.backing[i];
+    this.backing[i]=base+(v-base)*(v>base?.024:.013);
+    body+=Math.min(h,.12*h+base*.58)**2*(i>36?.74:1);
+   }
    if(i<83)peaks[i]=h;
    const drum=p*p*.55+detail*detail*.8;
    if(air)high+=drum;
@@ -57,13 +64,16 @@ export class InstrumentMasks{
    voice=Math.max(voice,Math.min(Math.sqrt(power),1.44*(mass-Math.sqrt(power))));
   }
   const norm=1/(8+.48*ref);
+  // Soften the common gain on upper registers. A kick should not
+  // make both the sustained line and the voice disappear.
+  const adjust=(8+.48*ref)/(11+.25*ref);
   const filter=(key,v,rise,fall)=>{
    const prev=out[key]||0,x=clamp(v*norm);
    out[key]=prev+(x-prev)*(x>prev?rise:fall);
   };
   filter('bassLine',Math.sqrt(bass)*1.6,.34,.15);
-  filter('harmonic',Math.sqrt(Math.max(0,body-.88*voice*voice))*1.75,.28,.13);
-  filter('voiced',voice*1.25,.24,.14);
+  filter('harmonic',Math.sqrt(Math.max(0,body-.7*voice*voice))*1.92*adjust,.28,.13);
+  filter('voiced',voice*1.73*adjust,.24,.14);
   let coincident=0,impact=0;
   for(let i=0;i<5;i++){
    const v=Math.sqrt(band[i]),base=this.floorBands[i],last=this.lastBands[i];
@@ -75,7 +85,7 @@ export class InstrumentMasks{
    this.lastBands[i]=v;
   }
   const broad=clamp(coincident*.54);
-  filter('drums',impact*(.35+2.9*broad)+Math.sqrt(transients)*broad*broad*.94,.98,.12);
+  filter('drums',adjust*(impact*(.15+1.6*broad)+Math.sqrt(transients)*broad*broad*1.12),.98,.12);
   filter('cymbals',Math.sqrt(high)*3.2*(.35+.65*broad),.62,.14);
  }
 }
@@ -115,6 +125,37 @@ function barContour(history,cue){
 }
 // Compare the last two bars to the track's own past. Use the best matching
 // successors as a one-beat forecast, with a confidence gate on disagreement.
+// Separate one-beat estimate. Two- and four-beat ostinatos often supply
+// enough evidence several beats before the first full phrase match.
+function shortCue(history,base){
+ const n=history.length;
+ if(n<7)return base;
+ const last=energy(history[n-1]),len=Math.min(n,14);
+ let mean=0,scatter=0,sign=0;
+ for(let j=1;j<=len;j++){
+  const a=energy(history[n-j]);mean+=a;scatter+=a*a;
+  if(j<=6)sign+=Math.sign(a-energy(history[n-j-1]));
+ }
+ if(Math.abs(sign)===6)return 0;
+ mean/=len;
+ const sd=Math.sqrt(Math.max(0,scatter/len-mean*mean));
+ let prediction=0,mass=0,agreement=0;
+ for(let lag=2;lag<=Math.min(32,n-4);lag++){
+  let cost=0,norm=0;
+  const span=Math.min(n-lag,8);
+  for(let j=1;j<=span;j++){
+   const weight=1/(1+.24*j);
+   cost+=weight*Math.abs(energy(history[n-j])-energy(history[n-j-lag]));norm+=weight;
+  }
+  const w=Math.exp(-4.5*cost/(norm*(.032+sd)))*Math.min(1,span/6);
+  const delta=energy(history[n-lag])-last;
+  prediction+=w*delta;mass+=w;agreement+=w*Math.sign(delta);
+ }
+ const hint=prediction/(mass+.05);
+ const force=clamp(Math.abs(agreement)/(mass+.02))*clamp(3*mass);
+ const extra=Math.sign(hint)*clamp((Math.abs(hint)-.05)*1.95)*force*clamp(1.25*mass)*clamp(Math.abs(agreement)/(mass+.02))*clamp(4.5*sd);
+ return Math.min(1,Math.max(-1,base*(base*extra<0?.72:1-.125*force)+.55*extra));
+}
 export class PhraseMemory{
  history=[];last=-1;pending=null;level=0;direction=0;lift=0;rest=0;
  feed(time,bpm,density,parts,treble){
@@ -167,7 +208,7 @@ export class PhraseMemory{
   const bar=barContour(history,cue);
   this.lift=Math.max(0,bar);
   this.rest=Math.max(0,-bar);
-  this.direction=Math.sign(average);
-  this.level=clamp(Math.abs(average)*2.1)*confidence;
+  const ahead=shortCue(history,clamp(Math.abs(average)*2.1)*confidence*Math.sign(average));
+  this.direction=Math.sign(ahead);this.level=Math.abs(ahead);
  }
 }
