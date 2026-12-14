@@ -1,4 +1,4 @@
-import {prepareBotanicalGeometry} from './botanical-renderer.js?v=5122460bb209';
+import {prepareBotanicalGeometry} from './botanical-renderer.js?v=da6261ca9925';
 
 self.onmessage=({data})=>{
  const result=prepareBotanicalGeometry(data),buffers=new Set();

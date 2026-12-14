@@ -1,27 +1,27 @@
-import {directGesture,frameSubject,recordVote} from './flow-preferences.js?v=5122460bb209';
-import {ArtDirection} from './flow-vision.js?v=5122460bb209';
-import {journeyAt,JourneyMusic} from './flow-journey.js?v=5122460bb209';
-import {FlowStyle,visualVoice} from './flow-style.js?v=5122460bb209';
-import {evolveScene} from './flow-evolution.js?v=5122460bb209';
-import {SetPhrasing} from './flow-set.js?v=5122460bb209';
-import {actAt} from './flow-recipe.js?v=5122460bb209';
-import {LiveBank} from './flow-ready.js?v=5122460bb209';
-import {newCreation} from './creative-model.js?v=5122460bb209';
-import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=5122460bb209';
-import {composeFlowGeometry} from './flow-geometry.js?v=5122460bb209';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=5122460bb209';
-import {composeFlowLook} from './flow-look.js?v=5122460bb209';
-import {flowLampColors} from './flow-lighting.js?v=5122460bb209';
-import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=5122460bb209';
-import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=5122460bb209';
-import {composeFlowImageGraph} from './flow-image-graph.js?v=5122460bb209';
-import {composeFlowSpatialField} from './flow-spatial-field.js?v=5122460bb209';
-import {planFlowMix} from './flow-mix-style.js?v=5122460bb209';
-import {FlowCamera,passageLens} from './flow-camera.js?v=5122460bb209';
-import {composeFlowPassage} from './flow-passages.js?v=5122460bb209';
-import {composeFlowMatter} from './flow-matter.js?v=5122460bb209';
-import {FlowMusic} from './flow-music.js?v=5122460bb209';
-import {musicSettings} from './pc-music.js?v=5122460bb209';
+import {directGesture,frameSubject,recordVote} from './flow-preferences.js?v=da6261ca9925';
+import {ArtDirection} from './flow-vision.js?v=da6261ca9925';
+import {journeyAt,JourneyMusic} from './flow-journey.js?v=da6261ca9925';
+import {FlowStyle,visualVoice} from './flow-style.js?v=da6261ca9925';
+import {evolveScene} from './flow-evolution.js?v=da6261ca9925';
+import {SetPhrasing} from './flow-set.js?v=da6261ca9925';
+import {actAt} from './flow-recipe.js?v=da6261ca9925';
+import {LiveBank} from './flow-ready.js?v=da6261ca9925';
+import {newCreation} from './creative-model.js?v=da6261ca9925';
+import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=da6261ca9925';
+import {composeFlowGeometry} from './flow-geometry.js?v=da6261ca9925';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=da6261ca9925';
+import {composeFlowLook} from './flow-look.js?v=da6261ca9925';
+import {flowLampColors} from './flow-lighting.js?v=da6261ca9925';
+import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=da6261ca9925';
+import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=da6261ca9925';
+import {composeFlowImageGraph} from './flow-image-graph.js?v=da6261ca9925';
+import {composeFlowSpatialField} from './flow-spatial-field.js?v=da6261ca9925';
+import {planFlowMix} from './flow-mix-style.js?v=da6261ca9925';
+import {FlowCamera,passageLens} from './flow-camera.js?v=da6261ca9925';
+import {composeFlowPassage} from './flow-passages.js?v=da6261ca9925';
+import {composeFlowMatter} from './flow-matter.js?v=da6261ca9925';
+import {FlowMusic} from './flow-music.js?v=da6261ca9925';
+import {musicSettings} from './pc-music.js?v=da6261ca9925';
 
 // A uniform ink ground keeps the same horizon at both rendering endpoints.
 const grainGround=palette=>flowColorMix('#070a11',palette[0],.19);
@@ -385,7 +385,7 @@ export class FlowDirector{
   const f=this.settings,eye=this.vision,e=this.engine;
   if(!sign)f.votes=f.votes.slice(0,-1);
   else{
-   const deck=e.decks[e.config.mix<.5?'A':'B'];
+   const deck=e.decks[(e.outputMix??e.config.mix)<.5?'A':'B'];
    recordVote(f,sign,this.scores.get(deck)?.recipe,this.journey,eye.history.at(-1));
   }
   eye.votes=f.votes;
@@ -576,12 +576,27 @@ export class FlowDirector{
   }
  }
  stop(){this.style.reset();this.phrasing.clear();this.music.clear();this.bank.close();this.requested=false;this.settings.enabled=false;this.resetJourney();delete this.engine.config.flowMixStyle;this.token++;if(this.loading){this.engine.generation[this.loading]++;this.engine.pending[this.loading]=false;}this.loading=null;this.phase='idle';this.engine.job=null;this.nextRequested=false;this.camera=new FlowCamera();this.engine.restoreManual?.();}
+ // Anchor the new duration at the current playhead, preserving beat waits.
+ retime(seconds){
+  const e=this.engine,j=e.job;
+  if(!j||!Number.isFinite(seconds)||!j.seconds)return;
+  const scale=Math.max(.08,seconds)/j.seconds;
+  if(!j.ready&&e.clock>=j.start)j.start=e.clock-(e.clock-j.start)*scale;
+  j.seconds*=scale;j.slip=0;
+ }
  next(){if(this.single){
    const f=this.settings,d=this.engine.decks[f.singleDeck];
    f.elapsed=0;f.steering=null;f.paused=false;this.resetJourney();
    if(d){d.phase=f.originPhase||0;d.lastTime=this.engine.clock;d.renderer.resetLiveDynamics();d.dirty=true;}
    return;
-  }this.bank.skip();this.requested=false;this.settings.paused=false;this.nextRequested=true;this.error='';if(this.phase==='error')this.phase='hold';}
+  }
+  const e=this.engine;
+  if(this.phase==='transition'&&e.job){
+   this.settings.paused=false;
+   e.job.immediate=true;e.job.start=Math.min(e.clock,e.job.start);
+   this.retime(Math.min(.4,e.job.seconds));return;
+  }
+  this.bank.skip();this.requested=false;this.settings.paused=false;this.nextRequested=true;this.error='';if(this.phase==='error')this.phase='hold';}
  async prepare(id){
   const e=this.engine,token=++this.token;this.loading=id;this.phase='loading';this.destination=id;
   this.plan=scenePlan(this.settings);let ok=false;
@@ -692,8 +707,8 @@ export class FlowDirector{
     const phase=d.phase||0,ratio=(.3+f.intensity)/(.3+score.intensity);
     base.factor+=(ratio-base.factor)*t;
     if(scaleFlowMotion(base.motion,base.factor))changed=true;
-    const profile=base.profileMood===f.mood?base.profile:flowProfile(s.seed,f.mood,f.variety);
-    base.profileMood=f.mood;base.profile=profile;
+    const profile=base.profileMood===f.mood&&base.profileVariety===f.variety?base.profile:flowProfile(s.seed,f.mood,f.variety);
+    base.profileMood=f.mood;base.profileVariety=f.variety;base.profile=profile;
     const tempo=(f.mood==='calm'?.76:f.mood==='electric'?1.17:1)*(.78+.3*profile.pace);
     const mono=f.colors==='mono';
     const targets={speed:base.baseSpeed*f.speed*tempo,glow:Math.max(0,base.glow*(.64+.36*base.factor)),
@@ -715,7 +730,14 @@ export class FlowDirector{
    this.phase='hold';this.progress=1;this.prime().catch(()=>{this.bank.close();this.error='Preparazione interrotta. Generazione libera attiva.';});return;
   }
   this.modulate(dt);
-  if(f.paused||e.config.freeze&&(f.cameraMode==='forward'||e.config.flowMixStyle?.id==='passage')){if(e.job)e.job.start+=dt;return;}
+  const hold=f.paused||e.config.freeze;
+  if(hold&&e.job)e.job.start+=dt;
+  if(this.phase==='transition'&&e.job){
+   const rate=f.mixLength/f.speed;
+   if(this.takeRate&&rate!==this.takeRate)this.retime(e.job.seconds*rate/this.takeRate);
+   this.takeRate=rate;
+  }
+  if(hold)return;
   const timing=flowTiming(this.liveSettings);
   if(f.cameraMode==='forward'){
    // The scene already on screen also participates when switching modes.
@@ -799,7 +821,7 @@ export class FlowDirector{
     }
     if(passage)this.camera.enter(incoming,recipe);
     e.config.flowMixStyle=style;
-    this.takeSeed=f.seed;this.takeStep=f.step;
+    this.takeSeed=f.seed;this.takeStep=f.step;this.takeRate=f.mixLength/f.speed;
     this.phase='transition';this.nextRequested=false;
    }
   }else if(this.phase==='transition'&&!e.job){

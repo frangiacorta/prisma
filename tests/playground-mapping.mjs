@@ -6,7 +6,8 @@ import {FACTORY_MAP,exportMapping,importMapping,installRhythmShortcuts,renameMap
 
 const fresh=()=>defaultPlayground({state:newCreation(),name:'Prova',phase:0,ratio:1});
 const source=fresh(), factory=structuredClone(source.bindings);
-assert.equal(Object.keys(factory).length,42);
+assert.equal(Object.keys(factory).length,43);
+assert.equal(factory['flow.steer'].input.code,'ArrowUp');
 assert.equal(factory['cue.generate'].input.code,'KeyO');
 assert.equal(factory['cue.load'].input.code,'BracketRight');
 assert.equal(new Set(Object.values(factory).map(b=>JSON.stringify(b.input))).size,Object.keys(factory).length);
@@ -51,7 +52,7 @@ if(process.argv.includes('--ui')){
  const {startRegiaServer}=await import('../pc/server.mjs'); const startCreativeServer=(port,options)=>startRegiaServer(port,options?.studioRoot);
  const server=await startCreativeServer(0,{});let browser;
  try{
-  browser=await chromium.launch({channel:'chrome',headless:true});
+  browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio','--disable-audio-input','--disable-audio-output']});
   const page=await browser.newPage({viewport:{width:1360,height:840}});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(25000);
   await page.goto(server.url);await page.waitForFunction(()=>window.prismaReady,null,{timeout:120000});

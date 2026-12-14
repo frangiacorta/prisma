@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import {journeyAt,journeyDepth} from '../flow-journey.js?v=5122460bb209';
-import {normalizeFlow,FLOW_DEPTHS} from '../flow-model.js?v=5122460bb209';
-import {evolveScene} from '../flow-evolution.js?v=5122460bb209';
-import {newCreation} from '../creative-model.js?v=5122460bb209';
-import {FlowDirector} from '../playground-flow.js?v=5122460bb209';
-import {defaultPlayground} from '../playground-model.js?v=5122460bb209';
-import {MusicStyle} from '../music-style.js?v=5122460bb209';
+import {journeyAt,journeyDepth} from '../flow-journey.js?v=da6261ca9925';
+import {normalizeFlow,FLOW_DEPTHS} from '../flow-model.js?v=da6261ca9925';
+import {evolveScene} from '../flow-evolution.js?v=da6261ca9925';
+import {newCreation} from '../creative-model.js?v=da6261ca9925';
+import {FlowDirector} from '../playground-flow.js?v=da6261ca9925';
+import {defaultPlayground} from '../playground-model.js?v=da6261ca9925';
+import {MusicStyle} from '../music-style.js?v=da6261ca9925';
 
 const s=newCreation(),snapshot=JSON.stringify(s);
 const distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
