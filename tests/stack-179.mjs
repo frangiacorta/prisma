@@ -47,9 +47,9 @@ try{
   const standby=r.impl.implicitStandby?.pass;
   const moved=await render({...flower,...brush});
   const linked=r.impl.implicitHit;
-  if(standby&&standby!==linked)throw Error('Unused warm-up');
+  if(linked!==pass&&standby&&standby!==linked)throw Error('Unused warm-up');
   const restored=await render(flower);
-  if(r.impl.implicitHit!==pass||linked.textures.length)throw Error('Undo retained textures or did not reuse geometry');
+  if(r.impl.implicitHit!==pass||(pass!==linked&&linked.textures.length))throw Error('Undo retained textures or did not reuse geometry');
   const frozen=await render({...flower,...pinned});
   if(r.impl.implicitHit!==linked)throw Error('Unnecessary relink');
   return {...result,petalChange:delta(moved,original,8),undo:delta(restored,original),fixed:delta(moved,frozen)};

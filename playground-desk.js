@@ -1,4 +1,4 @@
-import {clamp,ease} from './playground-model.js?v=ea3a4d95b01d';
+import {clamp,ease} from './playground-model.js?v=61c03b1cfc28';
 
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const makeButton=(cls,text,click)=>{const b=make('button',cls,text);b.type='button';b.onclick=click;return b;};

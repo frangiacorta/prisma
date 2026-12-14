@@ -86,11 +86,18 @@ float fanSelectBoundary(float fields[22],float scale){
  return nearest;
 }
 float fanTransportField(float base,vec3 p){
- if(uStructureFan<=0.&&fanQuery>=0)return base;
  float fields[22];fanSurfaces(p,fields);
+ // Apply the wall and the radial cut to each leaf before selecting the
+ // next boundary. Applying either after selection loses overlapping layers.
+ float thickness=uStructureA.y*(1.-uStructureH.x*.85*min(1.,length(p.xy)));
+ float separation=uStructureC.z*(1.-uStructureFan),slot=-10000.;
+ if(separation>0.)slot=(abs(sin(atan(p.y,p.x)*uStructureC.w*.5))-mix(1.,uStructureD.x,separation))*length(p.xy)/uStructureC.w;
  for(int i=0;i<22;i++){
   if(uStructureFan<=0.)fields[i]=i==0?base:10000.;
   else if(fields[i]<1000.)fields[i]=mix(base,fields[i],uStructureFan);
+  float d=fields[i];
+  if(uStructureA.x>0.)d=max(d,-d-thickness-(1.-thickness)*(1.-uStructureA.x));
+  fields[i]=max(d,slot);
  }
  if(fanQuery>=0)return fields[fanQuery];
  float scale=min(min(uShape.y,uShape.z),max(.06,uShape.x*uShape.w))*uFrame.x*.5;
@@ -194,7 +201,8 @@ void main(){
  vec4 through=uImplicitContinue>.5?texelFetch(uImplicitThrough,pixel,0):vec4(1.,1.,1.,first.w>=0.?1.:0.);
  vec4 previousHit=uImplicitContinue>.5?texelFetch(uImplicitPreviousHit,pixel,0):vec4(0.,0.,0.,-1.);
  float lastDepth=previousHit.w<=-100.?max(-1.,previousHit.x):previousHit.w;
- if(through.a<.5){
+ // Update the first-hit record only once per batch of four.
+ if(through.a<.5&&uImplicitContinue<1.5){
   if(first.w>=0.){color.a=first.w;through.a=1.;}
   else color.a=max(color.a,first.w<=-100.?min(-1.,first.x):first.w);
  }
@@ -234,7 +242,9 @@ export function independentFanGeometry(shader,compact){
  if(compact){
   const from='if(uStructureFan>0.)d=mix(d,fanField(p),uStructureFan);';
   if(!shader.includes(from))throw new Error('Missing compact sheet geometry.');
-  return shader.replace(from,'d=fanTransportField(d,p);');
+  const start=shader.indexOf(from),end=shader.indexOf('return vec3(d,',start);
+  if(end<0)throw new Error('Missing sheet distance scaling.');
+  return shader.slice(0,start)+'d=fanTransportField(d,p);'+shader.slice(end);
  }
  // Prepare the common base at this exact query point, never across calls.
  // A selected leaf and its normal samples use the same path independently.
@@ -248,16 +258,33 @@ export function independentFanGeometry(shader,compact){
   if(split>=0){
    const prefix=body.slice(0,split),tail=body.slice(split);
    if(/\breturn\b|fanQuery/.test(prefix))throw new Error('Sheet base is no longer common.');
-   const replacement='vec4 fanPreparedPoint;float fanPreparedVolume;\nvoid fanPrepareWorld(vec3 world){'+prefix+'fanPreparedPoint=vec4(p,d);fanPreparedVolume=volume;}\nvec3 fieldParts(vec3 world){vec3 p=fanPreparedPoint.xyz;float d=fanPreparedPoint.w,volume=fanPreparedVolume;'+tail+'}';
-   shader=shader.slice(0,partStart)+replacement+shader.slice(partEnd);prepared=true;
+   // A single ray sample has only one projected location, including
+   // under a bend or a point field. Evaluate every sheet there once.
+   const replacement='vec4 fanPreparedPoint;float fanPreparedVolume;\nvoid fanPrepareWorld(vec3 world){'+prefix+'fanPreparedPoint=vec4(p,d);fanPreparedVolume=volume;if(uStructureFan>0.)fanSurfaces(p,fanPreparedSurfaces);}\nvec3 fieldParts(vec3 world){vec3 p=fanPreparedPoint.xyz;float d=fanPreparedPoint.w,volume=fanPreparedVolume;'+tail+'}';
+   shader=shader.slice(0,partStart)+replacement+shader.slice(partEnd);
+   const at='float structureComponentField(float d,vec3 p){',leaf='d=mix(d,fanField(p),uStructureFan);';
+   if(!shader.includes(at)||!shader.includes(leaf))throw new Error('Missing component field.');
+   shader=shader.replace(at,'float fanPreparedSurfaces[22];\n'+at)
+    .replace(leaf,'d=mix(d,fanPreparedSurfaces[fanQuery],uStructureFan);')
+    .replace('d=structureField(d,p);','d=structureComponentField(d,p);');
+   prepared=true;
   }
  }
  const start=shader.indexOf('float field(vec3 world){');
  if(start<0)throw new Error('Missing complete sheet geometry.');
  let end=shader.indexOf('{',start),depth=1;
  for(end++;depth;end++){if(shader[end]==='{')depth++;else if(shader[end]==='}')depth--;}
- const complete=shader.slice(start,end).replace('float field(','float fanCompleteField(');
- const wrapper=prepared?FULL_FIELD_WRAPPER.replace('float fields[22];','fanPrepareWorld(world);float fields[22];'):FULL_FIELD_WRAPPER;
+ let complete=shader.slice(start,end).replace('float field(','float fanCompleteField(');
+ let prepare='fanPrepareWorld(world);';
+ if(prepared&&complete.includes('unforcedField(')){
+  // All components share one mapped query. Moving the common prefix
+  // outside the leaf loop must keep it AFTER the point and brush maps.
+  const call='unforcedField(dynamicsInverse(p))';
+  if(!complete.includes(call))throw new Error('Missing sheet deformation domain.');
+  prepare='float barrier;vec3 p=sculptMap(world,barrier);fanPrepareWorld(dynamicsInverse(p));fanBarrier=max(barrier,dynamicsBarrier(world))*.5;';
+  complete='float fanBarrier;\nfloat fanCompleteField(vec3 world){return max(unforcedField(world),fanBarrier);}';
+ }
+ const wrapper=prepared?FULL_FIELD_WRAPPER.replace('float fields[22];',prepare+'float fields[22];'):FULL_FIELD_WRAPPER;
  return shader.slice(0,start)+complete+'\n'+wrapper+shader.slice(end);
 }
 

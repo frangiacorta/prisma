@@ -1,9 +1,9 @@
-import {controlCondition} from './control-help.js?v=ea3a4d95b01d';
-import {controlValue,formatControl} from './inspector-shelf.js?v=ea3a4d95b01d';
-import {PANEL_GUIDES} from './workspace-layout.js?v=ea3a4d95b01d';
-import {referenceCards} from './preset-library.js?v=ea3a4d95b01d';
-import {hasBotanicalGrowth} from './botanical-model.js?v=ea3a4d95b01d';
-import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=ea3a4d95b01d';
+import {controlCondition} from './control-help.js?v=61c03b1cfc28';
+import {controlValue,formatControl} from './inspector-shelf.js?v=61c03b1cfc28';
+import {PANEL_GUIDES} from './workspace-layout.js?v=61c03b1cfc28';
+import {referenceCards} from './preset-library.js?v=61c03b1cfc28';
+import {hasBotanicalGrowth} from './botanical-model.js?v=61c03b1cfc28';
+import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=61c03b1cfc28';
 // Navigation only: the creation and its renderer are never changed here.
 export const NAV_GROUPS=[
  {id:'shape',label:'Forma',tabs:[['shape','Forma','shape']]},

@@ -1,8 +1,8 @@
-import {FAN_COMPONENT_GLSL} from './implicit-fan-geometry.js?v=ea3a4d95b01d';
-import {FILAMENT_DEFAULTS,FILAMENT_META,FILAMENT_TRACKS,filamentPanel} from './filament-model.js?v=ea3a4d95b01d';
-import {WEAVE_NETWORK_GLSL,weaveNetworkField} from './weave-network.js?v=ea3a4d95b01d';
-import {junctionUniforms} from './weave-junction.js?v=ea3a4d95b01d';
-import {hasMotionPoints} from './motion-keyframes.js?v=ea3a4d95b01d';
+import {FAN_COMPONENT_GLSL} from './implicit-fan-geometry.js?v=61c03b1cfc28';
+import {FILAMENT_DEFAULTS,FILAMENT_META,FILAMENT_TRACKS,filamentPanel} from './filament-model.js?v=61c03b1cfc28';
+import {WEAVE_NETWORK_GLSL,weaveNetworkField} from './weave-network.js?v=61c03b1cfc28';
+import {junctionUniforms} from './weave-junction.js?v=61c03b1cfc28';
+import {hasMotionPoints} from './motion-keyframes.js?v=61c03b1cfc28';
 // Composable properties of the existing implicit form. Zero amounts are identity.
 export const STRUCTURE_DEFAULTS={
  ...FILAMENT_DEFAULTS,

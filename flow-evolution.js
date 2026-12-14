@@ -1,11 +1,11 @@
-import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=ea3a4d95b01d';
-import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=ea3a4d95b01d';
-import {flowLampColors} from './flow-lighting.js?v=ea3a4d95b01d';
-import {journeyAt,journeyDepth} from './flow-journey.js?v=ea3a4d95b01d';
-import {swatch} from './flow-recipe.js?v=ea3a4d95b01d';
-import {sculptTargets,isPlainBody} from './music-sculpt.js?v=ea3a4d95b01d';
-import {routeTarget} from './parameter-routing.js?v=ea3a4d95b01d';
-import {grainMix} from './body-layers.js?v=ea3a4d95b01d';
+import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=61c03b1cfc28';
+import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=61c03b1cfc28';
+import {flowLampColors} from './flow-lighting.js?v=61c03b1cfc28';
+import {journeyAt,journeyDepth} from './flow-journey.js?v=61c03b1cfc28';
+import {swatch} from './flow-recipe.js?v=61c03b1cfc28';
+import {sculptTargets,isPlainBody} from './music-sculpt.js?v=61c03b1cfc28';
+import {routeTarget} from './parameter-routing.js?v=61c03b1cfc28';
+import {grainMix} from './body-layers.js?v=61c03b1cfc28';
 
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
 const ease=t=>t*t*(3-2*t);
