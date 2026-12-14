@@ -8,8 +8,18 @@ const server=process.env.PRISMA_URL?null:await startCreativeServer(0);
 const b=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio','--disable-audio-input','--disable-audio-output']});
 try{
  const page=await b.newPage({permissions:[],serviceWorkers:'block'});
- const url=new URL('profile-light-test',process.env.PRISMA_URL||server.url).href;
- await page.route(url,r=>r.fulfill({contentType:'text/html',body:'<!doctype html>'}));
+ const root=new URL(process.env.PRISMA_URL||server.url);
+ const url=new URL('profile-light-test',root).href;
+ // Pages may still serve an old, unversioned module during a rollout.
+ // Pin both entry modules to the same build as the app and its imports.
+ const build=root.searchParams.get('build');
+ const imports={};
+ if(build){
+  assert.match(build,/^[a-f0-9]{12}$/);
+  for(const name of ['./renderer.js','./creative-model.js'])imports[name]=name+'?v='+build;
+ }
+ const body='<!doctype html><script type="importmap">'+JSON.stringify({imports})+'</script>';
+ await page.route(url,r=>r.fulfill({contentType:'text/html',body}));
  await page.goto(url);
 const sweep=await page.evaluate(async()=>{
 const {Renderer}=await import('./renderer.js')
