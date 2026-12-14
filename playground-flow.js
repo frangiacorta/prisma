@@ -1,26 +1,26 @@
-import {ArtDirection} from './flow-vision.js?v=e71ee69b83e2';
-import {journeyAt,JourneyMusic} from './flow-journey.js?v=e71ee69b83e2';
-import {FlowStyle,visualVoice} from './flow-style.js?v=e71ee69b83e2';
-import {evolveScene} from './flow-evolution.js?v=e71ee69b83e2';
-import {SetPhrasing} from './flow-set.js?v=e71ee69b83e2';
-import {actAt} from './flow-recipe.js?v=e71ee69b83e2';
-import {LiveBank} from './flow-ready.js?v=e71ee69b83e2';
-import {newCreation} from './creative-model.js?v=e71ee69b83e2';
-import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=e71ee69b83e2';
-import {composeFlowGeometry} from './flow-geometry.js?v=e71ee69b83e2';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=e71ee69b83e2';
-import {composeFlowLook} from './flow-look.js?v=e71ee69b83e2';
-import {flowLampColors} from './flow-lighting.js?v=e71ee69b83e2';
-import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=e71ee69b83e2';
-import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=e71ee69b83e2';
-import {composeFlowImageGraph} from './flow-image-graph.js?v=e71ee69b83e2';
-import {composeFlowSpatialField} from './flow-spatial-field.js?v=e71ee69b83e2';
-import {planFlowMix} from './flow-mix-style.js?v=e71ee69b83e2';
-import {FlowCamera,passageLens} from './flow-camera.js?v=e71ee69b83e2';
-import {composeFlowPassage} from './flow-passages.js?v=e71ee69b83e2';
-import {composeFlowMatter} from './flow-matter.js?v=e71ee69b83e2';
-import {FlowMusic} from './flow-music.js?v=e71ee69b83e2';
-import {musicSettings} from './pc-music.js?v=e71ee69b83e2';
+import {ArtDirection} from './flow-vision.js?v=8ccbeaee5e9d';
+import {journeyAt,JourneyMusic} from './flow-journey.js?v=8ccbeaee5e9d';
+import {FlowStyle,visualVoice} from './flow-style.js?v=8ccbeaee5e9d';
+import {evolveScene} from './flow-evolution.js?v=8ccbeaee5e9d';
+import {SetPhrasing} from './flow-set.js?v=8ccbeaee5e9d';
+import {actAt} from './flow-recipe.js?v=8ccbeaee5e9d';
+import {LiveBank} from './flow-ready.js?v=8ccbeaee5e9d';
+import {newCreation} from './creative-model.js?v=8ccbeaee5e9d';
+import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=8ccbeaee5e9d';
+import {composeFlowGeometry} from './flow-geometry.js?v=8ccbeaee5e9d';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=8ccbeaee5e9d';
+import {composeFlowLook} from './flow-look.js?v=8ccbeaee5e9d';
+import {flowLampColors} from './flow-lighting.js?v=8ccbeaee5e9d';
+import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=8ccbeaee5e9d';
+import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=8ccbeaee5e9d';
+import {composeFlowImageGraph} from './flow-image-graph.js?v=8ccbeaee5e9d';
+import {composeFlowSpatialField} from './flow-spatial-field.js?v=8ccbeaee5e9d';
+import {planFlowMix} from './flow-mix-style.js?v=8ccbeaee5e9d';
+import {FlowCamera,passageLens} from './flow-camera.js?v=8ccbeaee5e9d';
+import {composeFlowPassage} from './flow-passages.js?v=8ccbeaee5e9d';
+import {composeFlowMatter} from './flow-matter.js?v=8ccbeaee5e9d';
+import {FlowMusic} from './flow-music.js?v=8ccbeaee5e9d';
+import {musicSettings} from './pc-music.js?v=8ccbeaee5e9d';
 
 // A uniform ink ground keeps the same horizon at both rendering endpoints.
 const grainGround=palette=>flowColorMix('#070a11',palette[0],.19);
@@ -428,6 +428,10 @@ export class FlowDirector{
  // A long driver stall can outlast the entire transition. Keep the hot
  // pipelines for automatic playback and recompose in those while on air.
  recordStall(seconds){
+  // If the driver is still servicing delayed first-use work, finish the
+  // current automatic hold before admitting two simultaneous live views.
+  if(seconds>.084&&this.engine.config.autoQuality&&this.settings.enabled&&this.phase!=='transition')
+   this.stableAfter=this.engine.clock+Math.min(.46,seconds*2.7);
   if(seconds>.32&&this.engine.config.autoQuality&&this.settings.enabled){
    this.hitches=(this.hitches||0)+1;
    this.lastHitch=this.engine.clock;
@@ -733,8 +737,8 @@ export class FlowDirector{
   const {due,drop:downbeat}=this.phrasing.cue(this.progress,this.autoMusic?signal:e.phrasePulse,f,this.autoMusic?this.journeyMusic:null);
   if(this.phase==='ready'&&(due||this.nextRequested)){
    const pending=e.decks[this.destination];
-   if(this.cycles>0&&pending?.generated&&e.config.autoQuality&&!e.config.freeze&&!this.nextRequested&&
-      !(this.destination==='B'&&e.config.previewB)&&(!pending.cued||e.clock<pending.settleUntil)){
+   if((this.cycles>0||this.bank.status==='ready')&&pending?.generated&&e.config.autoQuality&&!e.config.freeze&&!this.nextRequested&&
+      !(this.destination==='B'&&e.config.previewB)&&(!pending.cued||e.clock<pending.settleUntil||e.clock<this.stableAfter)){
     pending.waitSince??=e.clock;
     // Keep the current material evolving while the hidden deck finishes
     // its first full-resolution frames. Manual Next always wins.

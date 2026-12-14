@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {newCreation} from '../creative-model.js?v=e71ee69b83e2';
-import {FlowDirector} from '../playground-flow.js?v=e71ee69b83e2';
-import {musicScene} from '../pc-music.js?v=e71ee69b83e2';
-import {shellVectors} from '../phrase-shell.js?v=e71ee69b83e2';
+import {newCreation} from '../creative-model.js?v=8ccbeaee5e9d';
+import {FlowDirector} from '../playground-flow.js?v=8ccbeaee5e9d';
+import {musicScene} from '../pc-music.js?v=8ccbeaee5e9d';
+import {shellVectors} from '../phrase-shell.js?v=8ccbeaee5e9d';
 
 const keys=['shellRays','shellPleat','shellRibbon','shellSweep'];
 function take(pattern,config={},patch={}){
@@ -44,3 +44,33 @@ console.log({single:read(a,b),mix:read(take(regular,{mode:'mix'}),take(broken,{m
 for(const f of [{shapeDepth:0},{intensity:0},{musicAuto:false}])
  assert(take(regular,f).flat().every(x=>x===0),JSON.stringify(f));
 take(regular,{}, {controlLocks:keys,shellRays:.2,shellPleat:-.1,shellRibbon:.6,shellSweep:.34});
+
+// The first generated take has to wait for a real full-size cue just as
+// the later ones do. A manual cut and a stalled driver have escape paths.
+function firstCue(){
+ const state=newCreation(),e={clock:4,decks:{A:{state},B:{state,generated:true}},pending:{},
+  config:{mix:0,autoQuality:true,flow:{mode:'mix',enabled:true}},take(){this.taken=true;return false}};
+ const f=new FlowDirector(e);
+ f.modulate=f.advanceJourney=()=>{};
+ f.phase='ready';f.progress=2;f.destination='B';
+ f.bank.status='ready';f.bankKey=[f.settings.cameraMode,f.settings.grainMix].join('/');
+ const t=f.settings;
+ f.plan=[t.seed,t.step,t.grainMix,t.mood,t.variety,t.cameraMode].join('/');
+ return {f,e};
+}
+for(const method of ['manual','timeout','stable']){
+ const {f,e}=firstCue();
+ f.tick(.03,null);
+ assert(!e.taken&&e.decks.B.waitSince===4);
+ f.recordStall(.22);
+ if(method==='timeout')e.clock+=1.61;
+ if(method==='manual')f.nextRequested=true;
+ if(method==='stable'){
+  e.decks.B.cued=true;
+  f.tick(.03,null);
+  assert(!e.taken);
+  e.clock+=.5;
+ }
+ f.tick(.03,null);
+ assert(e.taken,method);
+}

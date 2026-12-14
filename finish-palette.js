@@ -1,4 +1,4 @@
-import {canvasColorFormat} from './playground-deck-buffer.js?v=e71ee69b83e2';
+import {canvasColorFormat} from './playground-deck-buffer.js?v=8ccbeaee5e9d';
 export const PALETTE_DEFAULTS={finishPalette:false,finishPaletteMap:1,finishPaletteScale:1,finishPaletteOffset:0,finishPaletteBlur:0,finishPaletteColors:['#10131c','#697a9d','#f5eee5']};
 export const PALETTE_META={finishPaletteMap:['Intensità della mappa',0,1,.01],finishPaletteScale:['Scala del chiaroscuro',0,4,.01],finishPaletteOffset:['Spostamento del chiaroscuro',-1,1,.01],finishPaletteBlur:['Diffusione dei colori',0,1,.01]};
 export const PALETTE_TRACKS={...PALETTE_META,finishPaletteOffset:['Spostamento del chiaroscuro',0,1,.01]};
