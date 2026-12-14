@@ -1,19 +1,19 @@
-import {probe,picking} from './scene-pick.js?v=1575bf1a5731';
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=1575bf1a5731';
-import {prismaPaletteGLSL,reflectedEnvironmentGLSL} from './particle-shading.js?v=1575bf1a5731';
-import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=1575bf1a5731';
-import {hasMotionPoints} from './motion-keyframes.js?v=1575bf1a5731';
-import {grainDensityFieldGLSL} from './particle-surface.js?v=1575bf1a5731';
-import {cloudBody} from './body-layers.js?v=1575bf1a5731';
-import {LIGHT_RANGE_GLSL} from './surface-light.js?v=1575bf1a5731';
-import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=1575bf1a5731';
-import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=1575bf1a5731';
-import {volumeRollGLSL} from './volume-roll.js?v=1575bf1a5731';
-import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=1575bf1a5731';
-import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=1575bf1a5731';
-import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=1575bf1a5731';
-import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=1575bf1a5731';
-import {POINT_SCULPT_GLSL,activeSculptPoints,bindPointSculpt} from './solid-forces.js?v=1575bf1a5731';
+import {probe,picking} from './scene-pick.js?v=ea3a4d95b01d';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=ea3a4d95b01d';
+import {prismaPaletteGLSL,reflectedEnvironmentGLSL} from './particle-shading.js?v=ea3a4d95b01d';
+import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=ea3a4d95b01d';
+import {hasMotionPoints} from './motion-keyframes.js?v=ea3a4d95b01d';
+import {grainDensityFieldGLSL} from './particle-surface.js?v=ea3a4d95b01d';
+import {cloudBody} from './body-layers.js?v=ea3a4d95b01d';
+import {LIGHT_RANGE_GLSL} from './surface-light.js?v=ea3a4d95b01d';
+import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=ea3a4d95b01d';
+import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=ea3a4d95b01d';
+import {volumeRollGLSL} from './volume-roll.js?v=ea3a4d95b01d';
+import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=ea3a4d95b01d';
+import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=ea3a4d95b01d';
+import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=ea3a4d95b01d';
+import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=ea3a4d95b01d';
+import {POINT_SCULPT_GLSL,activeSculptPoints,bindPointSculpt} from './solid-forces.js?v=ea3a4d95b01d';
 
 const header=`#version 300 es
 precision highp float;
@@ -615,8 +615,11 @@ void main(){
  vec3 worldOrigin,worldRay;
  volumeCameraRay(screen,uOutputSize,uOrthographic,uVolumeDolly,worldOrigin,worldRay);
  fogWarpPadding=vec3(0.);
+ // The environment and lamp directions are in world space. A local
+ // gradient is a covector, so use the transpose of the world-to-grid map
+ // for lighting even when the visible geometry has no spatial warp.
+ fogWorldToLocal=mat3(toLocal(vec3(1.,0.,0.)),toLocal(vec3(0.,1.,0.)),toLocal(vec3(0.,0.,1.)));
  if(spatialWarpActive()&&!uFogGrains){
-  fogWorldToLocal=mat3(toLocal(vec3(1.,0.,0.)),toLocal(vec3(0.,1.,0.)),toLocal(vec3(0.,0.,1.)));
   fogLocalToWorld=inverse(fogWorldToLocal);
   fogWarpPadding=(abs(fogWorldToLocal[0])+abs(fogWorldToLocal[1])+abs(fogWorldToLocal[2]))*uFogWarpExcursion;
  }
@@ -718,6 +721,7 @@ void main(){
   if(visible<.001)continue;
   vec4 boundary=densityInterface(p,normalVoxel,max(uDiffusion.y,max(uSmokeMaterial.x,uSmokeMaterial.y)));
   vec3 n=normalize(boundary.xyz+vec3(1.e-6));
+  vec3 worldN=normalize(transpose(fogWorldToLocal)*boundary.xyz+vec3(1e-8));
   float backlight=0.;
   if(uDiffusion.x>0.){
    // Estimate thickness in optical space rather than blurring the output.
@@ -744,10 +748,10 @@ void main(){
    vec3 cell=(p-uFogMin)/(uFogMax-uFogMin)*(uIllumSize-1.);
    vec3 returned=incident(cell);
    irradiance+=returned*uDiffusion.x*(.97+.62*uDiffusion.w)*mix(sqrt(pigment+.02),vec3(1.),.43);
-   vec3 reflected=environmentReflection(n,ray,uDiffusion.z);
+   vec3 reflected=environmentReflection(worldN,worldRay,uDiffusion.z);
    irradiance+=uDiffusion.x*boundary.w*reflected*(.15+.92*pow(grazing,3.))*(.6+uSkyPose.y);
-   float sky=smoothstep(-.76,.86,n.y);
-   vec3 probe=reflectedEnvironment(n,1.)*mix(.72,1.1,sky);
+   float sky=smoothstep(-.76,.86,worldN.y);
+   vec3 probe=reflectedEnvironment(worldN,1.)*mix(.72,1.1,sky);
    irradiance+=probe*uDiffusion.x*boundary.w*(.22+.58*grazing*grazing);
   }
   for(int light=0;light<uLightCount;light++){
@@ -783,8 +787,8 @@ void main(){
    irradiance+=source*shadow*mix(1.,scatter,.68)*surfaceResponse*1.9;
    if(backlight>0.)irradiance+=source*sqrt(pigment+.012)*backlight*(.26+1.4*max(.0,-incidence)+.42*grazing)*(.42+.58*sqrt(shadow));
    if(uDiffusion.y>0.){
-    vec3 halfVector=normalize(lightDir-normalize(ray)+vec3(1e-6));
-    float spec=pow(max(0.,dot(n,halfVector)),mix(57.,5.,uDiffusion.z));
+    vec3 halfVector=normalize(offset*inversesqrt(max(1e-9,actualDistanceSquared))-normalize(worldRay)+vec3(1e-6));
+    float spec=pow(max(0.,dot(worldN,halfVector)),mix(57.,5.,uDiffusion.z));
     vec3 nacre=.58+.42*cos(vec3(.4,2.4,4.7)+grazing*12.+fold.x*2.);
     irradiance+=source*shadow*uDiffusion.y*boundary.w*(spec*(19.-13.*uDiffusion.z)+2.4*grazing*grazing)*mix(vec3(1.),nacre*1.75,uDiffusion.w);
    }

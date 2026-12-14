@@ -171,4 +171,3 @@ export class PhraseMemory{
   this.level=clamp(Math.abs(average)*2.1)*confidence;
  }
 }
-
