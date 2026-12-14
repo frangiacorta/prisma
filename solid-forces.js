@@ -1,11 +1,11 @@
-import {deformationActive} from './deformation-stack.js?v=9b69f34cc148';
-import {flowWarpBound,flowWarpSlope} from './flow-warp.js?v=9b69f34cc148';
-import {DYNAMICS_GLSL,bindDynamics} from './dynamics.js?v=9b69f34cc148';
-import {scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=9b69f34cc148';
-import {samplePath} from './particle-paths.js?v=9b69f34cc148';
+import {deformationActive} from './deformation-stack.js?v=ddb5d2ec33e8';
+import {flowWarpBound,flowWarpSlope} from './flow-warp.js?v=ddb5d2ec33e8';
+import {DYNAMICS_GLSL,bindDynamics} from './dynamics.js?v=ddb5d2ec33e8';
+import {scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=ddb5d2ec33e8';
+import {samplePath} from './particle-paths.js?v=ddb5d2ec33e8';
 // Manual sculpting fields live in scene space, independently of the object transform.
 // The inverse map keeps the original material, topology and animation composable.
-import {spatialDeformationActive} from './spatial-deformation.js?v=9b69f34cc148';
+import {spatialDeformationActive} from './spatial-deformation.js?v=ddb5d2ec33e8';
 // Exclude only the local brush. _undeformedSource would also hide the
 // ordered twist, bend and taper operations that must still move the roots.
 export const hasSolidForces=s=>spatialDeformationActive(s)||hasOtherSolidForces(s);

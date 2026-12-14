@@ -73,7 +73,10 @@ export class InstrumentMasks{
   };
   filter('bassLine',Math.sqrt(bass)*1.6,.34,.15);
   filter('harmonic',Math.sqrt(Math.max(0,body-.7*voice*voice))*1.92*adjust,.28,.13);
-  filter('voiced',voice*1.73*adjust,.24,.14);
+  // The sustained bed carries some of the same harmonics as the lead.
+  // Subtract a small amount in normalised units, then let the faster
+  // envelope follow syllables without waiting for the chord to decay.
+  filter('voiced',voice*1.88*adjust-.085*out.harmonic/norm,.52,.2);
   let coincident=0,impact=0;
   for(let i=0;i<5;i++){
    const v=Math.sqrt(band[i]),base=this.floorBands[i],last=this.lastBands[i];

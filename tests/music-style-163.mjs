@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {MUSIC_STYLES,MusicStyle,musicStyleProfile} from '../music-style.js?v=9b69f34cc148';
-import {rhythmFrame} from '../music-audition.js?v=9b69f34cc148';
+import {MUSIC_STYLES,MusicStyle,musicStyleProfile} from '../music-style.js?v=ddb5d2ec33e8';
+import {rhythmFrame} from '../music-audition.js?v=ddb5d2ec33e8';
 
 // Only numeric envelopes. No microphone, AudioContext, network or samples.
 function vector(kind,t){

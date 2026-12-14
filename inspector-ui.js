@@ -1,6 +1,6 @@
-import {controlHelp} from './control-help.js?v=9b69f34cc148';
-import {attachHelp,hideControlHelp as hideTip} from './control-help-view.js?v=9b69f34cc148';
-export {configureControlHelp} from './control-help-view.js?v=9b69f34cc148';
+import {controlHelp} from './control-help.js?v=ddb5d2ec33e8';
+import {attachHelp,hideControlHelp as hideTip} from './control-help-view.js?v=ddb5d2ec33e8';
+export {configureControlHelp} from './control-help-view.js?v=ddb5d2ec33e8';
 
 const STORE='prisma-interface-v2';
 let preferences={};try{preferences=JSON.parse(localStorage.getItem(STORE)||'{}')||{};}catch{}
