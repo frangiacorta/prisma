@@ -1,11 +1,11 @@
-import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=da6261ca9925';
-import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=da6261ca9925';
-import {flowLampColors} from './flow-lighting.js?v=da6261ca9925';
-import {journeyAt,journeyDepth} from './flow-journey.js?v=da6261ca9925';
-import {swatch} from './flow-recipe.js?v=da6261ca9925';
-import {sculptTargets,isPlainBody} from './music-sculpt.js?v=da6261ca9925';
-import {routeTarget} from './parameter-routing.js?v=da6261ca9925';
-import {grainMix} from './body-layers.js?v=da6261ca9925';
+import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=5fe8cb7d7eac';
+import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=5fe8cb7d7eac';
+import {flowLampColors} from './flow-lighting.js?v=5fe8cb7d7eac';
+import {journeyAt,journeyDepth} from './flow-journey.js?v=5fe8cb7d7eac';
+import {swatch} from './flow-recipe.js?v=5fe8cb7d7eac';
+import {sculptTargets,isPlainBody} from './music-sculpt.js?v=5fe8cb7d7eac';
+import {routeTarget} from './parameter-routing.js?v=5fe8cb7d7eac';
+import {grainMix} from './body-layers.js?v=5fe8cb7d7eac';
 
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
 const ease=t=>t*t*(3-2*t);
@@ -26,8 +26,8 @@ function gesture(j,style){
 // Apply a single continuous musical trajectory to the native controls of
 // the current scene. Strokes share momentum across decks and after a beat.
 function conduct(h,f,style,j,v){
- const depth=(f.intensity??.55)*(f.mode==='mix'?2:1);
- const motion=clamp(h.gain*Math.pow(depth,.74)*1.31)*(f.mode==='mix'?.83:1);
+ const depth=f.intensity??.55;
+ const motion=clamp(h.gain*Math.pow(depth,.62)*1.52);
  const variety=.47+.61*(f.variety??.65);
  const sway=(style?.swirl??1),bite=(style?.impact??1);
  const a=h.arch+variety*j.voices[1],b=h.orbit+variety*j.voices[0];
@@ -61,14 +61,26 @@ function shift(hex,degrees,wash=0,accent=0){
 function pigments(s,flow,j,style,amount,plain){
  const base=s.palette;
  if(!base?.length||flow.colors==='current')return base;
- const auto=flow.colors==='auto',a=flow.mode==="mix"&&auto?base:flowPalette(flow);
+ const auto=flow.colors==='auto',a=auto?base:flowPalette(flow);
  if(!a.length)return base;
  const tint=auto?style?.palette:null;
- const n=base.length===1&&plain?a.length:base.length;
+ // The opening scene is often a neutral one-stop material. Auto colour
+ // needs actual pigments to work with, even before the first crossfade.
+ const neutral=auto&&base.length===1;
+ const colors=neutral?flowPalette(flow,0):a;
+ const n=base.length===1&&plain?colors.length:base.length;
  const get=(colors,i)=>colors[n===1?Math.floor(colors.length/2):Math.round(i*(colors.length-1)/(n-1))];
  return Array.from({length:n},(_,i)=>{
   const fraction=n===1?.7:i/(n-1);
-  const c=auto?shift(get(a,i),j.hue*(.29+.84*fraction),j.wash,j.pose[4]):get(a,i);
+  // Keep chroma through a complementary hue turn. Crossfading RGB
+  // towards its complement produces a grey midpoint.
+  if(auto&&!neutral){
+   const start=get(base,i);
+   const moving=shift(start,j.hue*(.49+.76*fraction)*amount,j.wash*amount,j.pose[4]*amount);
+   const vivid=mix(start,moving,Math.min(1,amount*2.7));
+   return tint?.length?mix(vivid,shift(get(tint,i),j.hue*.21),amount*(.64-.19*j.energy)*(style.weight??1)):vivid;
+  }
+  const c=auto?shift(get(colors,i),j.hue*(.49+.76*fraction),j.wash,j.pose[4]):get(a,i);
   const music=tint?.length?mix(c,shift(get(tint,i),j.hue*.21),(.64-.19*j.energy)*(style.weight??1)):c;
   return mix(get(base,i),music,amount);
  });
@@ -81,7 +93,10 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
  const j=journey||journeyAt(flow,time,style);
  const seed=sceneSeed(flow)^(s.seed??0),v=gesture(j,style);
  const playing=j.strokes?.gain?conduct(j.strokes,flow,style,j,v):null;
- const gain=j.gain*ease(clamp(time/2.1))*Math.pow(clamp((flow.intensity??.55)/.55,0,1.82),.74);
+ const drive=clamp((flow.intensity??.55)/.55,0,1.82);
+ const variety=clamp(flow.variety??.65);
+ const gain=j.gain*ease(clamp(time/1.45))*Math.pow(drive,.68)*
+  (1+(.58*variety)*(1-clamp(drive)))*(flow.mode==='mix'?.91:1);
  const out={...s},locks=new Set(s.controlLocks);
  if(assigned)for(const k of assigned)locks.add(k);
  const shape=flow.shapeDepth??1;
@@ -150,7 +165,10 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
   const link=ease(clamp(.51+.94*split+.42*curl));
   const drop=ease(clamp(.31+.89*open-.54*shine));
   const vapor=ease(clamp(.32-.84*fold-.32*split));
-  set('pVolumeContinuity',clamp(.84+.4*reach+.26*vapor));
+  // Let the substrate show through between banks of vapour. Keep a
+  // positive density floor to retain the same pipeline during the reveal.
+  const veil=ease(clamp(.53+.54*reach-.34*drift+.28*fold+.16*split));
+  set('pVolumeContinuity',.085+.91*veil);
   set('pVolumeSkin',.015+.98*ease(clamp(.46+.96*drift-.25*split)));
   set('pVolumeLattice',link*(1-.83*vapor));
   set('pVolumeDroplets',drop*(1-.95*vapor));
@@ -168,7 +186,7 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
   set('pVolumeRoll',clamp(.41*turn+.24*curl,-.72,.72));
   set('pVolumePleat',clamp(.24+.27*fold+.1*vapor,.02,.65));
   set('pVolumePorosity',clamp(.08+.45*vapor,0,.54));
-  set('pVolumeDensity',1.35+1.76*link+1.24*vapor+.34*shine);
+  set('pVolumeDensity',.8+1.14*link+.84*vapor+.32*shine+.62*veil);
   if(flow.lightDepth!==0){
    set('pVolumeShadow',.81);set('pVolumeBounce',clamp(.56+.48*shine));
   }
@@ -204,8 +222,9 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
  }
  // Respond to actual visual stagnation on the current material. Use
  // the resident program. No switch of primitive, layer or transparency.
- if(j.redraw&&shape){
-  const d=j.redraw;
+ const living=variety*clamp(.65+.35*j.energy);
+ if((j.redraw||living)&&shape){
+  const d=Math.max(j.redraw||0,living);
   const sculpt=(k,v)=>{
    if(!s.motions?.[k]?.enabled)move(k,d*v);
   };
@@ -227,17 +246,16 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
    sculpt('pVeilSpread',.64*open);sculpt('pVeilTwist',1.25*curl);
    sculpt('pVeilCrease',.53*fold);sculpt('pVeilStyle',1.12*reach);
   }
-  if(s.filLength>0){
-   sculpt('filComb',.77*turn);sculpt('filWrap',.76*fold);
-   sculpt('filCurl',.61*curl);sculpt('filBend',.9*reach);
-  }
+  if(s.filLength>0&&s.filWrap)move('filWrap',.46*d*fold,.001);
   if(s.pVolumeContinuity>0&&!depth){
-   sculpt('pVolumeRoll',.52*turn);sculpt('pVolumePleat',.37*fold);
+   // Roll and pleats also set the volume texture dimensions.
+   // Vary the flow within the existing grid instead.
    sculpt('pVolumeTurbulence',.42*split);sculpt('pVolumeViscosity',.71*drift);
   }
   if(grainMix(s)>0&&s.grainSource==='cloud'){
-   sculpt('pLobeDepth',.54*open);sculpt('pWarp',1.2*curl);
-   sculpt('pGroupSpacing',.88*split);sculpt('pOrbitTilt',43*turn);
+   if(!s.pLinks)sculpt('pLobeDepth',.54*open);
+   if(s.pWarp)sculpt('pWarp',1.2*curl);
+   if(s.pOrbitTilt)sculpt('pOrbitTilt',43*turn);
   }
   if(s.structWeaveBranching>0){
    sculpt('structWeaveReach',.63*reach);sculpt('structWeaveSpread',.56*split);
@@ -245,7 +263,29 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
   }
  }
  // Keep the relative motion of the subject and lighting legible.
- const orbit=s.botGrowth||s.structWeaveBranching||s.scale>1.8?.29:1;
+ // Articulate existing geometry without turning layers on or off. Keep
+ // the broad pose across A/B, but let each medium articulate its own parts.
+ const free=(k,x,min,max)=>{if(!s.motions?.[k]?.enabled)move(k,x*living,min,max);};
+ if(s.filLength>0){
+  free('filLength',s.filLength*.72*reach,.002);
+  free('filBend',.61*curl);free('filComb',.62*drift);free('filCurl',.75*fold);
+ }
+ if(s.botGrowth>0){
+  free('botBranchLength',s.botBranchLength*.5*reach,.04);
+  free('botSpread',.57*split);free('botFlowerSize',s.botFlowerSize*.48*open,.01);
+ }
+ if(s.loopAmount>0){
+  free('loopTwist',1.45*curl);
+ }
+ if(grainMix(s)>0&&s.grainSource==='cloud'){
+  free('pRadius',s.pRadius*.41*reach,.08);
+  if(s.pOrganic)free('pOrganic',.86*open);if(s.pVortex)free('pVortex',.82*curl);
+  if(s.pTrailLength>0)free('pTrailLength',s.pTrailLength*.78*fold,.01);
+ }
+ if(s.pLiving===4||s.veilAmount>0){
+  free('pVeilRipple',.32*split);free('pVeilSpacing',.14*reach);
+ }
+ const orbit=s.botGrowth||s.structWeaveBranching||s.scale>1.8?.49:1;
  move('rotateX',orbit*(23*drift+13*curl));
  move('rotateY',orbit*(47*turn-16*reach));
  move('rotateZ',orbit*(23*curl-17*open));
@@ -300,7 +340,6 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
   const camera=(k,v)=>{
    if(!s.motions?.[k]?.enabled&&!assigned?.has?.(k))move(k,v);
   };
-  camera('scale',s.scale*frame.z);
   camera('positionX',frame.x);
   camera('positionY',frame.y);
  }
@@ -312,6 +351,11 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
  if(relief&&s.pVolumeContinuity>0){
   if(s.pVolumeBounce>0&&!s.motions?.pVolumeBounce?.enabled)move('pVolumeBounce',.38*relief);
   if(s.pVolumeShadow>0&&!s.motions?.pVolumeShadow?.enabled)move('pVolumeShadow',-.32*relief);
+ }
+ if(flow.cameraMode!=='forward'&&flow.turnDepth!==0&&!s.motions?.scale?.enabled){
+  const track=clamp(j.framing?.z||0,-.55,.55);
+  const widen=s.scale>1.6?.12:.29;
+  move('scale',s.scale*(track+living*widen*(.74*reach-.37*fold+.36*drift)));
  }
  const polish=.34*((style?.impact??1)-1)+.26*((style?.fold??1)-1);
  const luster=clamp(.44+.58*shine+.12*open+polish);

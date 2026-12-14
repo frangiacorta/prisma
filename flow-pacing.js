@@ -22,6 +22,36 @@ export class FlowPacing {
   this.debt=Math.min(.30,backlog-repay+seconds-step);
   return step+repay;
  }
+ // A 60 Hz compositor can display an old scene on most ticks. Measure
+ // completed dominant-deck uploads independently of mixer submissions.
+ delivery(t,deck,active,published){
+  if(!active||deck!==this.tracked){
+   this.tracked=active?deck:null;
+   this.previousFrame=this.windowStart=t;
+   this.count=this.gaps=this.starved=this.healthy=0;
+   return;
+  }
+  if(published){
+   this.count++;
+   if(t-this.previousFrame>42)this.gaps++;
+   this.previousFrame=t;
+  }
+  const span=t-this.windowStart;
+  if(span<620)return;
+  const hz=1000*this.count/span;
+  // A single missed refresh, a quiet still or a shader being linked must
+  // not trigger a resize. Require a sustained shortage of source frames.
+  this.starved=this.count>=3&&hz<34&&(this.gaps>=3||hz<26)?this.starved+1:0;
+  // Source uploads on mixed 60/120 Hz clocks may alternate 16 and
+  // 33 ms indefinitely. Allow recovery on sustained measured throughput.
+  this.healthy=hz>=42&&this.gaps<2?this.healthy+1:0;
+  if(this.starved)this.nextRise=Math.max(this.nextRise,t+1300);
+  if(this.starved>=2&&t>=this.waitUntil){
+   this.slow=Math.max(this.slow,hz<18?7:3);
+   this.starved=0;
+  }
+  this.count=this.gaps=0;this.windowStart=t;
+ }
  // Measure time until the actual scene is ready, not just JS submission time.
  // A deck may require a second pass for filters. Its two polls are expected.
  sample(t,dt,cpu,deckMs,passes,pressure){
@@ -98,7 +128,7 @@ export class FlowPacing {
   const mix=e.mixMoving,preRoll=e.flow.phase==='ready'&&e.flow.progress>=.62;
   if(t<this.waitUntil)return;
   if(hot){
-   const severe=this.cost>68||this.slow>=7;
+   const severe=this.cost>68||this.slow>=7||e.scale<=.5;
    const scale=severe?Math.max(.38,e.scale>.8?.65:e.scale>.6?.5:.38):
     e.scale>.8?.8:e.scale>.65?.65:Math.min(e.scale,.5);
    const detail=Math.max(.42,Math.round(e.workload*(severe ? .68 : .84)*100)/100);
@@ -106,13 +136,14 @@ export class FlowPacing {
    this.waitUntil=t+(mix?850:480);this.nextRise=t+1150;
    if(scale===e.scale&&detail===e.workload)return;
    e.scale=scale;e.workload=detail;
-  }else if(!mix&&!preRoll&&completed&&t>=this.nextRise&&this.quick>=14&&this.cost<26&&
+  }else if(!mix&&!preRoll&&completed&&t>=this.nextRise&&
+    (this.quick>=14&&this.cost<26||this.healthy>=2&&this.cost<31&&this.slow===0)&&
     (e.scale<1||e.workload<1)){
    const next=e.scale<.49?.5:e.scale<.64?.65:e.scale<.79?.8:1;
    // Do not pay for a larger set of HDR targets that will immediately
    // be discarded. Keep sampling until the current motion is cheaper.
    if(this.estimate(e,next)>21)return;
-   this.quick=0;this.waitUntil=t+400;
+   this.healthy=this.quick=0;this.waitUntil=t+400;
    e.scale=next;
    e.workload=Math.min(1,Math.round(e.workload*121)/100);
   }else return;

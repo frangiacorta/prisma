@@ -1,27 +1,27 @@
-import {directGesture,frameSubject,recordVote} from './flow-preferences.js?v=da6261ca9925';
-import {ArtDirection} from './flow-vision.js?v=da6261ca9925';
-import {journeyAt,JourneyMusic} from './flow-journey.js?v=da6261ca9925';
-import {FlowStyle,visualVoice} from './flow-style.js?v=da6261ca9925';
-import {evolveScene} from './flow-evolution.js?v=da6261ca9925';
-import {SetPhrasing} from './flow-set.js?v=da6261ca9925';
-import {actAt} from './flow-recipe.js?v=da6261ca9925';
-import {LiveBank} from './flow-ready.js?v=da6261ca9925';
-import {newCreation} from './creative-model.js?v=da6261ca9925';
-import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=da6261ca9925';
-import {composeFlowGeometry} from './flow-geometry.js?v=da6261ca9925';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=da6261ca9925';
-import {composeFlowLook} from './flow-look.js?v=da6261ca9925';
-import {flowLampColors} from './flow-lighting.js?v=da6261ca9925';
-import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=da6261ca9925';
-import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=da6261ca9925';
-import {composeFlowImageGraph} from './flow-image-graph.js?v=da6261ca9925';
-import {composeFlowSpatialField} from './flow-spatial-field.js?v=da6261ca9925';
-import {planFlowMix} from './flow-mix-style.js?v=da6261ca9925';
-import {FlowCamera,passageLens} from './flow-camera.js?v=da6261ca9925';
-import {composeFlowPassage} from './flow-passages.js?v=da6261ca9925';
-import {composeFlowMatter} from './flow-matter.js?v=da6261ca9925';
-import {FlowMusic} from './flow-music.js?v=da6261ca9925';
-import {musicSettings} from './pc-music.js?v=da6261ca9925';
+import {directGesture,frameSubject,recordVote} from './flow-preferences.js?v=5fe8cb7d7eac';
+import {ArtDirection} from './flow-vision.js?v=5fe8cb7d7eac';
+import {journeyAt,JourneyMusic} from './flow-journey.js?v=5fe8cb7d7eac';
+import {FlowStyle,visualVoice} from './flow-style.js?v=5fe8cb7d7eac';
+import {evolveScene} from './flow-evolution.js?v=5fe8cb7d7eac';
+import {SetPhrasing} from './flow-set.js?v=5fe8cb7d7eac';
+import {actAt} from './flow-recipe.js?v=5fe8cb7d7eac';
+import {LiveBank} from './flow-ready.js?v=5fe8cb7d7eac';
+import {newCreation} from './creative-model.js?v=5fe8cb7d7eac';
+import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=5fe8cb7d7eac';
+import {composeFlowGeometry} from './flow-geometry.js?v=5fe8cb7d7eac';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=5fe8cb7d7eac';
+import {composeFlowLook} from './flow-look.js?v=5fe8cb7d7eac';
+import {flowLampColors} from './flow-lighting.js?v=5fe8cb7d7eac';
+import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=5fe8cb7d7eac';
+import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=5fe8cb7d7eac';
+import {composeFlowImageGraph} from './flow-image-graph.js?v=5fe8cb7d7eac';
+import {composeFlowSpatialField} from './flow-spatial-field.js?v=5fe8cb7d7eac';
+import {planFlowMix} from './flow-mix-style.js?v=5fe8cb7d7eac';
+import {FlowCamera,passageLens} from './flow-camera.js?v=5fe8cb7d7eac';
+import {composeFlowPassage} from './flow-passages.js?v=5fe8cb7d7eac';
+import {composeFlowMatter} from './flow-matter.js?v=5fe8cb7d7eac';
+import {FlowMusic} from './flow-music.js?v=5fe8cb7d7eac';
+import {musicSettings} from './pc-music.js?v=5fe8cb7d7eac';
 
 // A uniform ink ground keeps the same horizon at both rendering endpoints.
 const grainGround=palette=>flowColorMix('#070a11',palette[0],.19);
@@ -374,12 +374,10 @@ export class FlowDirector{
   }
   const f=this.settings;
   const assigned=deck&&this.music.decks.get(deck)?.occupied;
-  if(this.single)return evolveScene(s,f,f.elapsed,this.journeyVoice,this.journey,assigned);
-  if(!this.journey)return this.style.tint(s,f);
+  if(!this.single&&!this.journey)return this.style.tint(s,f);
   // One continuous gesture spans both decks, even while the next shader
   // is preparing. Each deck keeps its own geometry and native automation.
-  const blend={...f,intensity:.49*f.intensity};
-  return evolveScene(s,blend,f.elapsed,this.journeyVoice,this.journey,assigned);
+  return evolveScene(s,f,f.elapsed,this.journeyVoice,this.journey,assigned);
  }
  vote(sign){
   const f=this.settings,eye=this.vision,e=this.engine;
@@ -492,7 +490,7 @@ export class FlowDirector{
   // back to Manual reloads the untouched B, including its original phase.
   if(this.needsWarmMix()&&!e.decks.B&&e.decks.A&&!f.paused&&!e.config.freeze){
    if(e.pending.B){e.generation.B++;e.pending.B=false;}
-   this.quickOpening=false;this.opening=false;this.requested=true;this.phase='hold';
+   this.quickOpening=true;this.opening=false;this.requested=true;this.phase='hold';
    return true;
   }
   const shot=openingSculpture(this.liveSettings,e.ratio);
@@ -770,7 +768,7 @@ export class FlowDirector{
    this.phase='hold';this.progress=this.opening?1:0;this.opening=false;
    // On D3D the first draw may serialize the whole GPU, even with
    // parallel compilation. Do it once before the live sequence.
-   if(this.requested&&this.needsWarmMix()){this.quickOpening=false;return;}
+   if(this.requested&&this.needsWarmMix()){this.quickOpening=f.cameraMode!=='forward'&&!(f.grainMix>0);return;}
    if(this.requested){
     // If both manual decks are already loaded, use the same rolling warm-up
     // as a cold launch. Keep manual preflight and camera passages intact.

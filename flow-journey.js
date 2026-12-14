@@ -1,4 +1,4 @@
-import {takeSeed} from './flow-recipe.js?v=da6261ca9925';
+import {takeSeed} from './flow-recipe.js?v=5fe8cb7d7eac';
 
 const clamp=(x,lo=0,hi=1)=>Math.min(hi,Math.max(lo,x));
 const rnd=(seed,k)=>takeSeed(seed,k)/4294967296;
@@ -47,7 +47,14 @@ export function journeyAt(flow,time,style=null,audio=null){
   const x=position/(seconds*(.76+.47*rnd(root,i+63)))+rnd(root,124+i);
   const local=pencil(key,x),broad=pencil(key^0x9fe127a,x*.241);
   const stroke=.72*local+.43*broad;
-  const inflection=.24*variety*pencil(key^0x792ca4e,x*1.83);
+  // The broad edits can rest for tens of seconds at low transport speeds.
+  // Counterpoint uses a separate, flowing curve per parameter. Its phase
+  // depends only on the saved clock, never on a new slider value.
+  const weave=position*(.56+.64*rnd(root,801+i))+6.283*rnd(root,700+i);
+  const curve=Math.sin(weave+.86*Math.sin(.53*weave+.43*i));
+  const cross=Math.sin(.41*weave+1.32*Math.cos(.32*position+.79*i));
+  const inflection=variety*(.22*pencil(key^0x792ca4e,x*1.83)+
+   (.59*curve+.33*cross)*(i===8||i===12?.75:1));
   return Math.tanh((1.12+.32*variety)*stroke+inflection+(memory?.offset[i]||0));
  });
  const [open,reach,curl,fold,split,drift,shine,turn,tint,profile,rate,lamp,wash]=voices;
@@ -75,7 +82,7 @@ function musicalStroke(m,p,dt,depth,flow){
  const h=m.hand??={gain:0,lanes:[],pitch:0,drive:0,wind:0};
  h.gain=follow(h.gain,live?depth:0,t,live?.33:.38);
  if(!live){if(h.gain<.001)m.hand=null;return;}
- const rate=(flow?.speed??1)**.69*({electric:1.13,calm:.57,atmosphere:.65}[flow?.mood]??1);
+ const rate=(flow?.speed??1)**.42*({electric:1.16,calm:.82,atmosphere:.8}[flow?.mood]??1);
  const unit=x=>Number.isFinite(x)?clamp(x):0;
  const bass=unit(p.bassLine??p.low),drum=unit(p.drums??p.onset),timbre=unit(p.harmonic??p.mid);
  const air=unit(p.cymbals??p.high),note=unit(p.voiced??p.melody);

@@ -1,47 +1,47 @@
-import {FlowPacing,paceTake} from './flow-pacing.js?v=da6261ca9925';
-import {LiveTake} from './live-take.js?v=da6261ca9925';
-import {PerformanceTake} from './performance-take.js?v=da6261ca9925';
-import {FlowProbe} from './flow-vision.js?v=da6261ca9925';
-import {LocalPulse,musicInputs,musicSettings,musicFrame,musicScene,musicClock,stopMusic,followMusicClock} from './pc-music.js?v=da6261ca9925';
-import {shareProgram} from './program-output.js?v=da6261ca9925';
-import {liveSignal,advanceMemory,liveClock} from './performance-state.js?v=da6261ca9925';
-import {Renderer,routedScene,sampleFrame} from './renderer.js?v=da6261ca9925';
-import {animationPhase} from './animation-clock.js?v=da6261ca9925';
-import {FINISH_DEFAULTS,FINISH_FILTERS} from './finishing.js?v=da6261ca9925';
-import {hasBotanicalGrowth} from './botanical-model.js?v=da6261ca9925';
+import {FlowPacing,paceTake} from './flow-pacing.js?v=5fe8cb7d7eac';
+import {LiveTake} from './live-take.js?v=5fe8cb7d7eac';
+import {PerformanceTake} from './performance-take.js?v=5fe8cb7d7eac';
+import {FlowProbe} from './flow-vision.js?v=5fe8cb7d7eac';
+import {LocalPulse,musicInputs,musicSettings,musicFrame,musicScene,musicClock,stopMusic,followMusicClock} from './pc-music.js?v=5fe8cb7d7eac';
+import {shareProgram} from './program-output.js?v=5fe8cb7d7eac';
+import {liveSignal,advanceMemory,liveClock} from './performance-state.js?v=5fe8cb7d7eac';
+import {Renderer,routedScene,sampleFrame} from './renderer.js?v=5fe8cb7d7eac';
+import {animationPhase} from './animation-clock.js?v=5fe8cb7d7eac';
+import {FINISH_DEFAULTS,FINISH_FILTERS} from './finishing.js?v=5fe8cb7d7eac';
+import {hasBotanicalGrowth} from './botanical-model.js?v=5fe8cb7d7eac';
 
 // Stage a new seed without blocking the mix in the compositor's thread.
 // A blocked module worker (local file, CSP) falls back to the same builder.
-function prepareLivePlant(state,cancelled){
+function prepareLivePlant(state,cancelled,performancePlant){
  if(typeof Worker==='undefined')return null;
  return new Promise(resolve=>{
   let worker,timer;
   const done=result=>{clearInterval(timer);worker?.terminate();resolve(result);};
   try{
-   worker=new Worker(new URL('./botanical-worker.js?v=da6261ca9925',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./botanical-worker.js?v=5fe8cb7d7eac',import.meta.url),{type:'module'});
    const start=performance.now();
    timer=setInterval(()=>{if(cancelled()||performance.now()-start>6000)done(null);},80);
    worker.onmessage=e=>done(e.data);
    worker.onerror=e=>{e.preventDefault();done(null);};
    worker.onmessageerror=()=>done(null);
-   worker.postMessage({seed:state.seed,shoots:Math.round(state.botShoots??1),order:Math.round(state.botBranchDepth??0)});
+   worker.postMessage({performancePlant,seed:state.seed,shoots:Math.round(state.botShoots??1),order:Math.round(state.botBranchDepth??0)});
   }catch{done(null);}
  });
 }
-import {enableDeckPrecision} from './playground-deck-buffer.js?v=da6261ca9925';
-import {activateEditedTint} from './studio-model.js?v=da6261ca9925';
-import {FlowDirector,manualFlowScene} from './playground-flow.js?v=da6261ca9925';
-import {passageLens} from './flow-camera.js?v=da6261ca9925';
-import {PlaygroundMixer,bDesaturationAmount} from './playground-mixer.js?v=da6261ca9925';
-import {hasMotion,normalizeCreation} from './creative-model.js?v=da6261ca9925';
-import {LoopResolution,stillRefinementEnabled} from './still-preview.js?v=da6261ca9925';
-import {PlaygroundStill} from './playground-still.js?v=da6261ca9925';
-import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=da6261ca9925';
-import {filterOverlay,mutationBetween} from './playground-performance.js?v=da6261ca9925';
-import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=da6261ca9925';
+import {enableDeckPrecision} from './playground-deck-buffer.js?v=5fe8cb7d7eac';
+import {activateEditedTint} from './studio-model.js?v=5fe8cb7d7eac';
+import {FlowDirector,manualFlowScene} from './playground-flow.js?v=5fe8cb7d7eac';
+import {passageLens} from './flow-camera.js?v=5fe8cb7d7eac';
+import {PlaygroundMixer,bDesaturationAmount} from './playground-mixer.js?v=5fe8cb7d7eac';
+import {hasMotion,normalizeCreation} from './creative-model.js?v=5fe8cb7d7eac';
+import {LoopResolution,stillRefinementEnabled} from './still-preview.js?v=5fe8cb7d7eac';
+import {PlaygroundStill} from './playground-still.js?v=5fe8cb7d7eac';
+import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=5fe8cb7d7eac';
+import {filterOverlay,mutationBetween} from './playground-performance.js?v=5fe8cb7d7eac';
+import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=5fe8cb7d7eac';
 
-import {autoStyle} from './music-style.js?v=da6261ca9925';
-import {listenForStyle} from './music-listener.js?v=da6261ca9925';
+import {autoStyle} from './music-style.js?v=5fe8cb7d7eac';
+import {listenForStyle} from './music-listener.js?v=5fe8cb7d7eac';
 const effects=Object.values(FINISH_FILTERS);
 const effectGain=f=>!f?.enabled?1:f.fxEnabled===false?0:clamp(f.fxAmount??1);
 
@@ -152,7 +152,7 @@ export class PlaygroundEngine{
  async startAudio(file,host){
   stopMusic();this.stopAudio();
   const token=this.audioRevision=(this.audioRevision||0)+1;
-  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=da6261ca9925');
+  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=5fe8cb7d7eac');
   if(this.closed||token!==this.audioRevision)return false;
   this.audio??=new OrbAudioInput();
   this.audio.attack=.055;this.audio.release=.2;
@@ -338,8 +338,9 @@ export class PlaygroundEngine{
    r.flowPlayback=!!definition.score||this.flow.single;
    if(options.liveBotany)options.webRest=state;
    options.warmRadiance=this.config.flow.enabled&&this.config.flow.vision&&this.config.flow.lightDepth>0;
+   options.performancePlant=!!definition.score&&options.liveBotany;
    const pendingPlant=options.liveBotany&&hasBotanicalGrowth(state)&&r.flowPlantSeed!==state.seed?
-    prepareLivePlant(state,cancelled):null;
+    prepareLivePlant(state,cancelled,options.performancePlant):null;
    const initialDepth=definition.resumeCameraDepth??passageLens(definition.score?.recipe)?.entry;
    let firstView=this.flow.single?this.flow.renderState(state):initialDepth!=null?{...state,flowCameraDepth:initialDepth,flowCameraOrigin:definition.resumeCameraOrigin??state.pVolumeDolly}:state;
    // Prepare the actual volume program while the deck is still off air.
@@ -560,7 +561,7 @@ export class PlaygroundEngine{
    if(!this.pacing.admit(time,this.mixer.saturated()))return;
   }
   if(!this.last)this.last=time;const dt=Math.max(0,(time-this.last)/1000);this.last=time;
-  if(document.hidden&&this.animationWindow===window){this.idleGap=true;for(const d of Object.values(this.decks))if(d)d.lastTime=this.clock;return;}
+  if(document.hidden&&this.animationWindow===window){this.frameRate=null;this.idleGap=true;for(const d of Object.values(this.decks))if(d)d.lastTime=this.clock;return;}
   listenForStyle(this.flow.autoMusic&&autoStyle(this.config.flow.style)?this.config.flow.style:this.config.modulations?.some(m=>m.depth&&m.source==='voiced')?'auto':false);
   // A bounded simulation step must not shorten a recorded performance.
   // Time while the entire desk is hidden is intentionally excluded.
@@ -612,7 +613,12 @@ export class PlaygroundEngine{
    // advances its phase and publishes completed frames at each tick.
    const pair=this.config.autoQuality&&this.config.flow.enabled&&this.job;
    const cost=id=>this.decks[id]?.renderer.gpuMilliseconds||0;
-   const stagger=pair&&(time<this.pacing.reserveUntil||this.pacing.cost>24||this.pressure>0||this.stats.ms>12||cost('A')+cost('B')>18||dt>.035);
+   // Alternating banks itself pushes delivery above 24 ms. Using the
+   // resulting frame age as the sole gate can keep a cheap pair at half
+   // rate forever. Let GPU and submission cost admit both again.
+   const gpuPair=cost('A')+cost('B');
+   const stagger=pair&&(time<this.pacing.reserveUntil||this.pressure>0||this.stats.ms>12||
+    gpuPair>16||(!gpuPair&&this.pacing.cost>32)||dt>.035);
    const priority=this.job?.ready?.id||this.drawFirst;
    let submitted=false;
    for(const id of pair&&priority==='B'?['B','A']:['A','B']){
@@ -735,13 +741,16 @@ export class PlaygroundEngine{
     if(this.preparing&&!pair&&this.config.flow.enabled&&this.config.autoQuality&&
       (cost(id)>10||this.pressure>0)&&this.clock-d.lastDraw<.016)continue;
     const opts={preview:true,quality:'fast',alphaPreview:this.config.alphaOutput,liveDynamics:true,frameInterval:Math.min(deltaTime,.067),liveBotany:(single||!!d.generated)&&this.config.flow.enabled&&this.config.autoQuality,geometryBudget:this.workload};
-    if(opts.liveBotany)opts.webRest=d.state;
+    if(opts.liveBotany){opts.webRest=d.state;opts.performancePlant=!!d.generated;}
     if(live&&advances&&d.generated&&!this.performanceTake.session&&!this.config.flow.paused)
      opts.queueBounds=surface=>(d.gridReads??=new Set()).add(surface);
     const soundState=musicScene({...modulated,...overlay},react?deckPulse:null,false,id);
     let renderState=this.config.flow.enabled?this.flow.renderState(soundState,d):soundState;
     renderState=flowFilters(renderState,fxGain,d.phase);
-    if(renderState.imageGraph?.enabled&&renderState.imageGraph.output!=='scene'){
+    // Only split the first allocation of a graph. A warmed graph can
+    // finish in the same submission, avoiding a second display interval.
+    if(renderState.imageGraph?.enabled&&renderState.imageGraph.output!=='scene'&&
+       (!live||r.imageGraphPass?.width!==w||r.imageGraphPass?.height!==h)){
      opts.deferDeckFinish=fn=>{d.finishDeck=fn;};
     }
     if(cameraDepth!=null){
@@ -781,19 +790,32 @@ export class PlaygroundEngine{
    if(live)this.mixer.markOutput();
    this.notify('monitor');
    const frameCost=performance.now()-start;
-   this.stats.ms=this.stats.ms*.95+frameCost*.05;// Count actual output and dominant scene updates over wall time.
-   const rate=this.frameRate??={start:time,output:0,scene:0};
-   rate.output++;if(published)rate.scene++;
-   if(time-rate.start>=1000){
-    const hz=1000/(time-rate.start);
+   this.stats.ms=this.stats.ms*.95+frameCost*.05;
+   // RAF times can precede a slow draw. Sample after both scene upload
+   // and mixer draw so their visible delay is assigned to this frame.
+   const delivered=performance.now();
+   const rate=this.frameRate??={start:delivered,output:0,scene:0};
+   rate.output++;
+   if(!live||this.config.freeze||f.paused||this.config.blackout)rate.previous=0;
+   if(published){
+    rate.scene++;
+    if(rate.previous)rate.gap=Math.max(rate.gap||0,delivered-rate.previous);
+    if(live&&!this.config.freeze&&!f.paused&&!this.config.blackout)rate.previous=delivered;
+   }
+   if(delivered-rate.start>=1000){
+    const hz=1000/(delivered-rate.start);
     this.stats.outputFps=rate.output*hz;this.stats.sourceFps=rate.scene*hz;
-    rate.start=time;rate.output=rate.scene=0;
+    this.stats.sceneGapMs=Math.round(rate.gap||0);
+    rate.start=delivered;rate.output=rate.scene=rate.gap=0;
    }
    this.stats.fps=this.stats.fps*.95+(dt>0?Math.min(240,1/dt):60)*.05;
    // Do not wait several 1.8 s intervals when a live scene exceeds its
    // budget by an order of magnitude. Discount isolated startup hiccups.
    this.observePressure(frameCost,dt,deckMs,completed);
    if(live){
+    const subject=this.decks[mix<.5?'A':'B'];
+    this.pacing.delivery(time,subject,!!subject?.playing&&!this.config.freeze&&!this.config.flow.paused&&
+     !this.config.blackout&&this.config.flow.intensity>0&&!this.review,published);
     if(completed||frameCost>35||dt>.04)this.pacing.sample(time,dt,frameCost,deckMs,passes,this.pressure);
     this.pacing.adjust(this,time,completed);
     if(time-this.lastAdapt>350){this.lastAdapt=time;this.notify('stats');}

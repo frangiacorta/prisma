@@ -1,14 +1,14 @@
-import {lightLabel} from './studio-model.js?v=da6261ca9925';
-import {DEFORM_KINDS,deformationOrder} from './deformation-stack.js?v=da6261ca9925';
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=da6261ca9925';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=da6261ca9925';
-import {controlCondition} from './control-help.js?v=da6261ca9925';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=da6261ca9925';
-import {META,GROUPS} from './model.js?v=da6261ca9925';
-import {syncMaterialControl} from './studio-model.js?v=da6261ca9925';
-import {italianNumber,parameterUnits} from './parameter-units.js?v=da6261ca9925';
-import {pathMeta} from './path-meta.js?v=da6261ca9925';
-import {icon} from './studio-icons.js?v=da6261ca9925';
+import {lightLabel} from './studio-model.js?v=5fe8cb7d7eac';
+import {DEFORM_KINDS,deformationOrder} from './deformation-stack.js?v=5fe8cb7d7eac';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=5fe8cb7d7eac';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=5fe8cb7d7eac';
+import {controlCondition} from './control-help.js?v=5fe8cb7d7eac';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=5fe8cb7d7eac';
+import {META,GROUPS} from './model.js?v=5fe8cb7d7eac';
+import {syncMaterialControl} from './studio-model.js?v=5fe8cb7d7eac';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=5fe8cb7d7eac';
+import {pathMeta} from './path-meta.js?v=5fe8cb7d7eac';
+import {icon} from './studio-icons.js?v=5fe8cb7d7eac';
 
 const groups={
  shape:['sceneGrains','deform','asymmetry','twist','bendX','bendY','taper','roundness','pinch','hole','cut','lobeAmount','waves','filLength','petalAmount','stemAmount','veilAmount','cellMorph','fractalAmount','loopAmount','structShell','structFibres','structWeft','structRadial','structSlices','structLayers','structWeaveCradle','structWeaveNodes','structWeaveMembrane',...BOTANICAL_GROWTH_KEYS,'pCloudCore','pCloudHalo','pCellAmount','pClumps','pNeural','pLiving','pLinks','pTrailCount'],

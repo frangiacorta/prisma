@@ -1,11 +1,11 @@
-import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=da6261ca9925';
-import {probe,picking} from './scene-pick.js?v=da6261ca9925';
-import {rng} from './particle-model.js?v=da6261ca9925';
-import {livingOcclusionGLSL} from './living-composition.js?v=da6261ca9925';
-import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=da6261ca9925';
-import {botanicalAges} from './botanical-model.js?v=da6261ca9925';
-import {linearRgb} from './material-color.js?v=da6261ca9925';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=da6261ca9925';
+import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=5fe8cb7d7eac';
+import {probe,picking} from './scene-pick.js?v=5fe8cb7d7eac';
+import {rng} from './particle-model.js?v=5fe8cb7d7eac';
+import {livingOcclusionGLSL} from './living-composition.js?v=5fe8cb7d7eac';
+import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=5fe8cb7d7eac';
+import {botanicalAges} from './botanical-model.js?v=5fe8cb7d7eac';
+import {linearRgb} from './material-color.js?v=5fe8cb7d7eac';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=5fe8cb7d7eac';
 
 const TAU=Math.PI*2;
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -370,6 +370,9 @@ uniform vec4 uBotDirection,uBotAzimuth,uBotVariation,uBotDimensions;
 uniform vec3 uBotOrganShape,uBotBend;
 uniform vec4 uPetalShape,uPetalTint;
 uniform float uPetalOpacity,uPetalArea;
+uniform vec3 uPetalVariation;
+uniform float uContourSoftness;
+uniform bool uLiveCanopy;
 uniform vec3 uTrunkSpine[25];
 uniform bool uSculptWood,uLeafMesh,uGatherExtinction;
 ${BOTANICAL_SPACE_GLSL}
@@ -745,6 +748,7 @@ void main(){
   dye=mix(dye,organPigment(aOrgan.y),tipColor)*(.74+.40*aShape.w);
  }else{
   float open=smoothstep(0.,vKind>1.5?.090:.077,visible);
+  float extentUV=uPetalShape.w;
   float radius=aShape.x*physical*organSize*sqrt(open);
   if(vKind>1.5){
    float turn=uv.x*uBotBend.y*2.82;
@@ -777,7 +781,22 @@ void main(){
    area=represented*px*px*extent.x*extent.y/(footprint.x*footprint.y);
    vFilter=1.-area/represented;
    area*=mix(1.,projectedArea/(extent.x*extent.y),smoothstep(.085,.36,vFilter));
-   vec2 petalUV=vec2(2.*uv.x-1.,uv.y)*uPetalShape.w;
+   if(vFilter>=.36&&represented>1.){
+    // Filtered tips use a compact kernel. Outside this extent the
+    // fragment shader's exp(-3.9*r²/width²)-.020 is exactly clipped.
+    vec2 extra=max(vec2(0),uPetalVariation.xy),uniformity=max(vec2(0),-uPetalVariation.xy);
+    float spread=1.+extra.x*(.10+.56*(vTilt-.5))+extra.y*(.05+.28*(vOpen-.5))-dot(uniformity,vec2(.03,.06));
+    extentUV=min(extentUV,1.005*sqrt((1.+uContourSoftness)*mix(.48,spread,uPetalOpacity)));
+    if(uLiveCanopy){
+     // A large aggregate sprite can shade the same pixels hundreds
+     // of times. Redistribute its optical weight as the camera enters.
+     float zoom=smoothstep(1.2,5.,px*sqrt(represented));
+     float shrink=mix(1.,inversesqrt(sqrt(represented)),zoom);
+     footprint*=shrink;
+     area/=shrink*shrink;
+    }
+   }
+   vec2 petalUV=vec2(2.*uv.x-1.,uv.y)*extentUV;
    vPosition=mid+radius*1.22*(camX*(petalUV.x*extent.x)+camY*(petalUV.y*extent.y));clip=plantProject(vPosition);
    clip.xy+=2.44*petalUV*(footprint-px*extent)*clip.w/uResolution;
    vec3 immature=mix(uPalette[0],organPigment(1.),.40+.25*aOrgan.w);
@@ -788,7 +807,7 @@ void main(){
    vDepthWeight*=exp(-min(4.5,.75*cover*viewPath));
   }
   if(vKind>1.5)clip=plantProject(vPosition);
-  vUV=vec2(2.*uv.x-1.,uv.y)*(vKind>1.5?1.:uPetalShape.w);
+  vUV=vec2(2.*uv.x-1.,uv.y)*(vKind>1.5?1.:extentUV);
   vAlpha=strength*min(1.,visible*115.)*area;
  }
  vSectionPoint=plantLocal(vPosition+vec3(sectionOffset,0.));
@@ -994,7 +1013,7 @@ function liveBotanicalStride(o,s,shoots){
  // Keep the budget fixed for a generated take. Zoom, sound and the output
  // resolution must not continuously swap the graph as it crosses a threshold.
  // The same ranked tips and their stems carry the integrated footprint.
- if(o.liveBotany)return liveStride(shoots);
+ if(o.liveBotany)return liveStride(shoots,o.performancePlant);
  if(!o.botanicalPreview||shoots<2)return 1;
  const extent=Math.max(s.stretchX??1,s.stretchY??1,s.stretchZ??1);
  const blossom=(s.botFlowerSize??1)*Math.max(1,s.botFlowerDepth??1)*(1.+.58*(s.botFlowerVariation??0))*petalBounds(s);
@@ -1057,10 +1076,13 @@ function bladeRecords(graph){
  return {records:new Float32Array(records),forks:new Float32Array(forks),counts};
 }
 
-const liveStride=shoots=>Math.min(32,4*shoots);
+// Generated banks can play two canopies plus two volume passes. Keep
+// one stable, area-compensated set of fine tips per seed through the
+// crossfade. The full graph remains available for anchors and exports.
+const liveStride=(shoots,performancePlant)=>Math.min(32,(performancePlant?6:4)*shoots);
 // This data contains only typed arrays and scalar metadata, never a GL handle.
-export function prepareBotanicalGeometry({seed,shoots,order}){
- const graph=botanicalGraph(seed),stride=liveStride(shoots);
+export function prepareBotanicalGeometry({seed,shoots,order,performancePlant}){
+ const graph=botanicalGraph(seed),stride=liveStride(shoots,performancePlant);
  const field=flowerDensity(graph.organs,graph.organForks,order);
  field.columns=flowerColumns(field);
  return {seed,graph,stride,order,field,leaves:bladeRecords(graph),reduced:liveBotanicalGraph(graph,stride)};
@@ -1203,6 +1225,7 @@ export class BotanicalPass{
   o.u(p,'uHostSize',...size);o.u(p,'uHostDye',...dye);
   o.u(p,'uBotSeeds',s.pCount>0?(s.sceneGrains??1):0,Math.sqrt(Math.max(0,s.pCount||0))*.78,Math.min(.89,.405*Math.pow((s.pSize??1.1)/1.1,.32)));
   o.u(p,'uContourSoftness',s.edge??0);
+  gl.uniform1i(o.loc(p,'uLiveCanopy'),o.performancePlant?1:0);
   gl.uniform1i(o.loc(p,'uGatherBloom'),gather?1:0);
   // Column shadows are independent of sprout density. Preserve close-up
   // silhouettes even when the live budget calls for faster light integration.

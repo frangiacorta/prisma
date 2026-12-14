@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {newCreation} from '../creative-model.js?v=da6261ca9925';
-import {FlowDirector} from '../playground-flow.js?v=da6261ca9925';
-import {musicScene} from '../pc-music.js?v=da6261ca9925';
-import {shellVectors} from '../phrase-shell.js?v=da6261ca9925';
+import {newCreation} from '../creative-model.js?v=5fe8cb7d7eac';
+import {FlowDirector} from '../playground-flow.js?v=5fe8cb7d7eac';
+import {musicScene} from '../pc-music.js?v=5fe8cb7d7eac';
+import {shellVectors} from '../phrase-shell.js?v=5fe8cb7d7eac';
 
 const keys=['shellRays','shellPleat','shellRibbon','shellSweep'];
 function take(pattern,config={},patch={}){
@@ -41,8 +41,14 @@ const read=(a,b)=>keys.map((k,i)=>{
  return [k,+span.toFixed(3),+drift.toFixed(3)];
 });
 console.log({single:read(a,b),mix:read(take(regular,{mode:'mix'}),take(broken,{mode:'mix'}))});
-for(const f of [{shapeDepth:0},{intensity:0},{musicAuto:false}])
+for(const f of [{shapeDepth:0},{intensity:0}])
  assert(take(regular,f).flat().every(x=>x===0),JSON.stringify(f));
+// Muting the music must isolate the audio input without freezing Flow.
+const autonomous=take(regular,{musicAuto:false});
+assert.deepEqual(autonomous,take(broken,{musicAuto:false}));
+assert.deepEqual(autonomous,take([],{musicAuto:false}));
+assert(autonomous.some(row=>row.some((v,i)=>Math.abs(v-autonomous[0][i])>.15)));
+assert.notDeepEqual(autonomous,a);
 take(regular,{}, {controlLocks:keys,shellRays:.2,shellPleat:-.1,shellRibbon:.6,shellSweep:.34});
 
 // The first generated take has to wait for a real full-size cue just as

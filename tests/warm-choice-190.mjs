@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {liveChoice,liveVariation} from '../flow-ready.js?v=da6261ca9925';
-import {planAutoScene,visualSignature} from '../playground-flow.js?v=da6261ca9925';
-import {normalizeFlow} from '../flow-model.js?v=da6261ca9925';
-import {ArtDirection} from '../flow-vision.js?v=da6261ca9925';
+import {liveChoice,liveVariation} from '../flow-ready.js?v=5fe8cb7d7eac';
+import {planAutoScene,visualSignature} from '../playground-flow.js?v=5fe8cb7d7eac';
+import {normalizeFlow} from '../flow-model.js?v=5fe8cb7d7eac';
+import {ArtDirection} from '../flow-vision.js?v=5fe8cb7d7eac';
 const recipe={medium:'cloud'};
 const recent=[{medium:'cloud',contour:'orbit',movement:'pull'}];
 const memory={recent,variety:1,vision:new ArtDirection()};
