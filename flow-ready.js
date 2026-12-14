@@ -1,10 +1,10 @@
-import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=91a41501cf56';
-import {actAt} from './flow-recipe.js?v=91a41501cf56';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=91a41501cf56';
-import {composeFlowGeometry} from './flow-geometry.js?v=91a41501cf56';
-import {mixSwatches} from './material-color.js?v=91a41501cf56';
-import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=91a41501cf56';
-import {flowLampColors} from './flow-lighting.js?v=91a41501cf56';
+import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=ad642f2f2be4';
+import {actAt} from './flow-recipe.js?v=ad642f2f2be4';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=ad642f2f2be4';
+import {composeFlowGeometry} from './flow-geometry.js?v=ad642f2f2be4';
+import {mixSwatches} from './material-color.js?v=ad642f2f2be4';
+import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=ad642f2f2be4';
+import {flowLampColors} from './flow-lighting.js?v=ad642f2f2be4';
 
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 // Rebuild the parts of a carrier that are data, not shader switches.
@@ -15,6 +15,7 @@ export function liveChoice(list,u,key,recipe,memory){
  const at=Math.floor(u*list.length);
  if(!memory||!memory.recent.length||list.length<2)return list[at];
  const {recent,vision,variety}=memory;
+ const lastFamily=recent.find(item=>item.medium===recipe.medium);
  let best=list[at],cost=Infinity;
  for(let j=0;j<list.length;j++){
   const value=list[(at+j)%list.length];
@@ -28,6 +29,9 @@ export function liveChoice(list,u,key,recipe,memory){
    // every time (which would turn three alternatives into ABCABC).
    if(i>0&&recent[i+1]?.[key]===recent[0][key])repeats+=.34;
   }
+  // A different medium between two takes does not make the same
+  // silhouette or lead gesture feel new when this subject returns.
+  if(recipe.medium==='body'&&lastFamily?.[key]===value)repeats+=1.55;
   const penalty=(key==='contour'||key==='movement'&&vision?.votes?.length)&&vision?.penalty?vision.penalty({...recipe,[key]:value}):0;
   const draw=j===0?0:.08+.86*flowRandom(Math.floor(u*2147483647),j);
   const rank=draw+variety*(repeats+.6*penalty);
@@ -122,20 +126,60 @@ function stageVariation(s,recipe,act,r,reach,memory){
   put('taper',(r(331)-.5)*.8*reach);
   // Negative space, relief and the silhouette speak at different points
   // of a phrase. Stay within the same distance-field pass on returns.
-  if(!close&&reach>.46&&!s.fractalAmount&&!s.loopAmount&&!s.cellMorph){
-   const profile=act.accent<-.56?0:act.energy>.72?2:n(0,3,354);
-   if(profile===1||profile===2){
-    put('hole',clamp(.17+.37*r(355)+.08*e,.12,.58));
-    put('holeX',direction*.22*r(356));put('holeAspect',.56+.88*r(357));
-   }
-   if(profile===2||profile===3){
-    put('lobes',n(3,9,358));put('lobeAmount',(.10+.22*r(359))*reach);
-    put('bendY',direction*(.16+.31*r(363))*reach);
-    put('waves',(.012+.086*r(364))*reach);put('waveScale',3.2+r(365)*5.8);
+  if(s.cellMorph>0&&reach>.46){
+   const cluster=recipe.contour=liveChoice(['cluster','sprout','beads','rosette'],r(366),'contour',recipe,memory);
+   const tight=cluster==='cluster',long=cluster==='sprout',few=cluster==='beads';
+   put('cellSpread',tight?.24:long?.39:few?.84:1);
+   put('cellStretch',long?.94:few?.08:.2+.36*r(367));
+   put('cellSize',tight?.96:few?.79:long?.67:.43);
+   put('cellSizeVariation',tight?.86:few?.19:.4+.54*r(368));
+   put('cellExposure',tight?.51:.85+.14*r(369));
+   put('cellCount',Math.min(s.cellCount,few?5:long?9:tight?16:26));
+   put('cellCore',long?.46:few?.57:tight?.67:.8);
+   put('stretchY',long?1.52:few?.82:tight?1:.56);
+   put('stretchX',long?.64:few?1.37:tight?.89:1.28);
+  }else if(!close&&reach>.46&&!s.fractalAmount&&!s.loopAmount){
+   const profiles=['blade','eye','crown','coil','saddle'];
+   const q=act.energy>.72?.41+.18*r(354):act.accent<-.56?.19*r(354):r(354);
+   const profile=recipe.contour=liveChoice(profiles,q,'contour',recipe,memory);
+   const open=profile==='eye'||profile==='crown',coil=profile==='coil';
+   // A negative space, a twisted spine or a stretched sheet. Use only
+   // uniforms from the existing surface pass. Preserve the score and locks.
+   const pose=(key,target)=>put(key,Number.isFinite(s[key])?s[key]+(target-s[key])*reach:target);
+   if(!s.controlLocks?.includes('scale'))put('scale',Math.min(s.scale,(coil?1.17:1.41)/Math.max(.85,s.volume)));
+   if(open){
+    put('hole',clamp((.36+.2*r(355)+.06*e)*s.volume,.18,.61));
+    put('holeX',direction*.14*r(356));put('holeAspect',.72+.54*r(357));
+    pose('rotateY',direction*(7+24*r(352)));pose('rotateX',13+21*r(353));
+    pose('stretchZ',.64);pose('twist',direction*.32);
+    pose('lobeAmount',profile==='eye'?.025:.34);
+    put('lobes',n(5,10,358));pose('pinch',profile==='eye'?.06:.51);
+    pose('stretchY',profile==='eye'?.71:1.04);
+   }else{
+    pose('hole',0);
+    pose('rotateY',direction*(20+30*r(360)));
+    pose('stretchZ',coil?.67:.46);
+    pose('stretchY',coil?1.54:profile==='blade'?.53:.82);
+    pose('stretchX',coil?.62:1.41);
+    pose('twist',direction*(coil?2.36:profile==='blade'?.41:1.46));
+    pose('bendY',direction*(profile==='saddle'?.61:.24));
+    pose('taper',profile==='blade'?.71:-.21);
+    put('lobes',coil?3:n(4,8,358));pose('lobeAmount',coil?.36:.09);
+    pose('waves',.025+.055*r(364));put('waveScale',3.2+r(365)*5.8);
    }
   }
  }
  if(s.pVolumeContinuity>.01){
+  // A thick scattering coat can completely hide the construction
+  // on a returning wide shot, especially when lit from behind.
+  // Reserve the opaque interior for a travelling camera.
+  if(recipe.medium==='body'&&!close&&s.pVolumeContinuity>.68&&s.pVolumeSmoke>.2){
+   put('pVolumeContinuity',.39+.22*r(370));
+   put('pVolumeBounce',Math.max(s.pVolumeBounce||0,.25+.33*r(371)));
+   put('pVolumeShadow',Math.min(s.pVolumeShadow,.58));
+   put('environmentPower',Math.max(.58,s.environmentPower));
+   if(!s.controlLocks?.includes('scale'))put('scale',Math.min(s.scale,1.56/Math.max(.86,s.volume)));
+  }
   if(s.pVolumePleat)put('pVolumePleat',.05+.81*r(332));
   if(s.pVolumeRoll)put('pVolumeRoll',direction*(.09+.76*r(333)));
   put('pVolumeTurbulence',.29+.58*r(334));

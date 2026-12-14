@@ -1,12 +1,12 @@
-import {strandSitesGLSL,strandSites} from './hosted-grains.js?v=91a41501cf56';
-import {picking,probe} from './scene-pick.js?v=91a41501cf56';
-import {FILAMENT_DEFAULTS} from './filament-model.js?v=91a41501cf56';
-import {linearRgb} from './material-color.js?v=91a41501cf56';
-import {FILAMENT_GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=91a41501cf56';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace} from './botanical-space.js?v=91a41501cf56';
-import {cloudHostOpacity} from './surface-web-model.js?v=91a41501cf56';
-import {PARTICLE_DEFAULTS} from './particle-model.js?v=91a41501cf56';
-import {livingOcclusionGLSL} from './living-composition.js?v=91a41501cf56';
+import {strandSitesGLSL,strandSites} from './hosted-grains.js?v=ad642f2f2be4';
+import {picking,probe} from './scene-pick.js?v=ad642f2f2be4';
+import {FILAMENT_DEFAULTS} from './filament-model.js?v=ad642f2f2be4';
+import {linearRgb} from './material-color.js?v=ad642f2f2be4';
+import {FILAMENT_GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=ad642f2f2be4';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace} from './botanical-space.js?v=ad642f2f2be4';
+import {cloudHostOpacity} from './surface-web-model.js?v=ad642f2f2be4';
+import {PARTICLE_DEFAULTS} from './particle-model.js?v=ad642f2f2be4';
+import {livingOcclusionGLSL} from './living-composition.js?v=ad642f2f2be4';
 
 const vertex=common=>`#version 300 es
 precision highp float;precision highp int;
@@ -14,7 +14,12 @@ ${common}
 uniform sampler2D uPlantFilamentAnchors;
 uniform int uAnchorCount;
 uniform bool uPlantFilamentSource;
-uniform float uFilamentGeometrySegments;
+uniform float uFilamentGeometrySegments,uSheetLens;
+vec4 filamentProject(vec3 p){
+ vec4 clip=project(p);
+ if(uSheetLens>=0.&&uVolumeDolly<=0.)clip.xy=mix(p.xy*min(uResolution.x,uResolution.y)/uResolution/1.7,clip.xy,uSheetLens);
+ return clip;
+}
 out vec3 vPosition,vDye,vViewNormal,vTangent;
 out float vAlong,vAcross,vCoverage,vRadius;
 flat out float vStrandRandom;
@@ -70,8 +75,8 @@ void main(){
  vec3 lower=hairPoint(root,n,id,cluster,max(0.,vAlong-.006),split,extent);
  vec3 direction3D=upper-lower;
  vTangent=length(direction3D)>.000001?normalize(direction3D):normal;
- vec4 clip=project(vPosition);
- vec2 direction=(clipNdc(project(upper))-clipNdc(project(lower)))*uResolution;
+ vec4 clip=filamentProject(vPosition);
+ vec2 direction=(clipNdc(filamentProject(upper))-clipNdc(filamentProject(lower)))*uResolution;
  vec2 side=normalize(vec2(-direction.y,direction.x)+vec2(.000001));
  float width=strandRadius(vAlong,strandLength(id,cluster))*uFrame.x;
  if(extent>0.)width*=.56;
@@ -160,6 +165,7 @@ export class AnchoredFilaments{
   const segments=Math.max(normalSegments,Math.ceil(normalSegments*s.filCurlTurns*.5*Math.sqrt(s.filCurl)));
   o.settings(p,s,phase);o.tex(p,'uPlantFilamentAnchors',texture,3);
   if(plant)bindBotanicalSpace(o,p,s);
+  o.u(p,'uSheetLens',s.pLiving===4?(s.pVeilFromForm&&!s.pVeilSourceKind?s.pVeilMorph:1):-1);
   gl.uniform1i(o.loc(p,'uAnchorCount'),anchorCount);
   gl.uniform1i(o.loc(p,'uPlantFilamentSource'),plant?1:0);
   const hostOpacity=plant?1:Math.min(1,cloudHostOpacity(s)/PARTICLE_DEFAULTS.pOpacity);

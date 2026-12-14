@@ -1,7 +1,13 @@
-import {botanicalActive,botanicalMotion} from './botanical-model.js?v=91a41501cf56';
+import {botanicalActive,botanicalMotion} from './botanical-model.js?v=ad642f2f2be4';
 
-export const cloudHostOpacity=s=>s._filamentHostOpacity??s._cloudGrainOpacity??s.pOpacity??0;
-const cloudFilamentSource=s=>(s.grainSource??(s.engine==='particles'?'cloud':'body'))==='cloud'&&!(s.pLiving>0)&&s.pCount>0;
+// Tensioned strands and free tips are different layers. A connected
+// sheet can grow tips even when the free particle population is empty.
+const points=s=>s._cloudGrainOpacity??s.pOpacity??0;
+const trails=s=>s.pTrailCount>0&&s.pTrailLength>0?(s._cloudTrailOpacity??s.pTrailOpacity??0):0;
+export const trailTips=s=>s._trailTips??(!(s.pLiving>0)&&points(s)<=0&&trails(s)>0);
+export const cloudHostOpacity=s=>s._filamentHostOpacity??(s.pLiving>0?1:points(s)||trails(s)||
+ (!botanicalActive(s)&&!botanicalMotion(s)?s.pVolumeContinuity||0:0));
+const cloudFilamentSource=s=>s.pLiving>0||(s.grainSource??(s.engine==='particles'?'cloud':'body'))==='cloud'&&(s.pCount>0||trailTips(s));
 export const usesCloudFilaments=s=>cloudFilamentSource(s)&&cloudHostOpacity(s)>0;
 export const cloudFilamentsMayAppear=s=>cloudFilamentSource(s)&&(cloudHostOpacity(s)>0||s.motions?.pOpacity?.enabled)&&
  (s.filLength>0||s.motions?.filLength?.enabled);
@@ -9,7 +15,7 @@ export const cloudFilamentsMayAppear=s=>cloudFilamentSource(s)&&(cloudHostOpacit
 export function usesBotanicalWeb(s){
  if(!botanicalActive(s)&&!botanicalMotion(s))return false;
  if((s.grainSource??(s.engine==='particles'?'cloud':'body'))!=='cloud'||s.pLiving>0)return false;
- const cloud=s.pCount>0&&(cloudHostOpacity(s)>0||s.motions?.pOpacity?.enabled);
+ const cloud=s.pCount>0&&(points(s)>0||s.motions?.pOpacity?.enabled);
  const lines=(s._cloudGrainLinks??s.pLinks)>0||s.pTrailCount>0&&(s._cloudTrailOpacity??s.pTrailOpacity)>0&&s.pTrailLength>0;
  return !cloud&&!lines;
 }

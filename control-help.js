@@ -1,17 +1,17 @@
-import {DEFORM_HELP} from './deformation-stack.js?v=91a41501cf56';
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=91a41501cf56';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=91a41501cf56';
-import {AUDIO_HELP} from './audio-model.js?v=91a41501cf56';
-import {EXTRA_HELP} from './control-help-extra.js?v=91a41501cf56';
-import {FRACTAL_HELP} from './fractal-form.js?v=91a41501cf56';
-import {CELLULAR_HELP} from './cellular-form.js?v=91a41501cf56';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=91a41501cf56';
-import {livingWeights} from './living-composition.js?v=91a41501cf56';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=91a41501cf56';
-import {trailLightCompensation} from './particle-model.js?v=91a41501cf56';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=91a41501cf56';
-import {META} from './model.js?v=91a41501cf56';
-import {selectionSupport} from './control-help-context.js?v=91a41501cf56';
+import {DEFORM_HELP} from './deformation-stack.js?v=ad642f2f2be4';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=ad642f2f2be4';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=ad642f2f2be4';
+import {AUDIO_HELP} from './audio-model.js?v=ad642f2f2be4';
+import {EXTRA_HELP} from './control-help-extra.js?v=ad642f2f2be4';
+import {FRACTAL_HELP} from './fractal-form.js?v=ad642f2f2be4';
+import {CELLULAR_HELP} from './cellular-form.js?v=ad642f2f2be4';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=ad642f2f2be4';
+import {livingWeights} from './living-composition.js?v=ad642f2f2be4';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=ad642f2f2be4';
+import {trailLightCompensation} from './particle-model.js?v=ad642f2f2be4';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=ad642f2f2be4';
+import {META} from './model.js?v=ad642f2f2be4';
+import {selectionSupport} from './control-help-context.js?v=ad642f2f2be4';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  ...DEFORM_HELP,
@@ -371,8 +371,6 @@ function shapeSupport(s,key){
  const botanical=filament&&(botanicalActive(s)||botanicalMotion(s));
  const botanicalWind=key==='filWind'&&botanical;
  if(filament&&!botanicalWind&&cloudBody(s)&&!usesBotanicalWeb(s)&&!usesCloudFilaments(s)){
-  if(localLength&&s.pLiving>0)return {message:'Questa struttura ha fili tesi fra punti di aggancio. Per modificarli apri Pelle → Reticolo della pelle. La lunghezza locale agisce sui filamenti con una punta libera.',patch:null};
-  if(s.pLiving>0)return {message:'Disattiva la struttura connessa per ancorare i filamenti alla nuvola libera.',patch:null};
   if(!parameterHasSignal(s,'pCount'))return {message:'Aumenta Numero di granelli per ancorare i filamenti.',patch:null};
   if(!parameterHasSignal(s,'pOpacity'))return {message:'Aumenta Opacità dei granelli per ancorare i filamenti alla nuvola.',patch:null};
  }

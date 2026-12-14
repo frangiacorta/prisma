@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
-import {newCreation} from '../creative-model.js?v=91a41501cf56';
-import {sources,patches,cleanLinks,stepLinks,applyLinks,linkShape,linkTargets} from '../music-matrix.js?v=91a41501cf56';
-import {PulseMeter} from '../music-meter.js?v=91a41501cf56';
-import {normalizeMusic} from '../pc-music.js?v=91a41501cf56';
-import {readPreset,presetDocument} from '../preset-files.js?v=91a41501cf56';
-import {planAutoScene,visualSignature} from '../playground-flow.js?v=91a41501cf56';
-import {normalizeFlow} from '../flow-model.js?v=91a41501cf56';
-import {META} from '../model.js?v=91a41501cf56';
-import {sliderTransfer} from '../parameter-scales.js?v=91a41501cf56';
-import {parameterUnits} from '../parameter-units.js?v=91a41501cf56';
+import {newCreation} from '../creative-model.js?v=ad642f2f2be4';
+import {sources,patches,cleanLinks,stepLinks,applyLinks,linkShape,linkTargets} from '../music-matrix.js?v=ad642f2f2be4';
+import {PulseMeter} from '../music-meter.js?v=ad642f2f2be4';
+import {normalizeMusic} from '../pc-music.js?v=ad642f2f2be4';
+import {readPreset,presetDocument} from '../preset-files.js?v=ad642f2f2be4';
+import {planAutoScene,visualSignature} from '../playground-flow.js?v=ad642f2f2be4';
+import {normalizeFlow} from '../flow-model.js?v=ad642f2f2be4';
+import {META} from '../model.js?v=ad642f2f2be4';
+import {sliderTransfer} from '../parameter-scales.js?v=ad642f2f2be4';
+import {parameterUnits} from '../parameter-units.js?v=ad642f2f2be4';
 
 const s=newCreation(),source=JSON.stringify(s),catalog=linkTargets([s]);
 assert.equal(Object.keys(sources).length,22);

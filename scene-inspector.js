@@ -1,8 +1,8 @@
-import {META} from './model.js?v=91a41501cf56';
-import {routeTarget} from './parameter-routing.js?v=91a41501cf56';
-import {pathValue,pathMeta} from './path-meta.js?v=91a41501cf56';
-import {parameterRow,escapeMarkup as esc} from './parameter-fields.js?v=91a41501cf56';
-import {lightLabel} from './studio-model.js?v=91a41501cf56';
+import {META} from './model.js?v=ad642f2f2be4';
+import {routeTarget} from './parameter-routing.js?v=ad642f2f2be4';
+import {pathValue,pathMeta} from './path-meta.js?v=ad642f2f2be4';
+import {parameterRow,escapeMarkup as esc} from './parameter-fields.js?v=ad642f2f2be4';
+import {lightLabel} from './studio-model.js?v=ad642f2f2be4';
 
 // Lists are paths into the creation. Context never owns a copy of a value.
 export function selectionGroups(s,id,light){
@@ -73,7 +73,7 @@ export function selectionGroups(s,id,light){
    group('Struttura','pVolumeSkin pVolumeLattice pVolumeDroplets pVolumePitch pVolumeCohesion pVolumePleat pVolumeRoll');break;
   case 11:
    group('Pieghe','pVeilMorph pVeilSpread pVeilSpacing pVeilTwist pVeilRipple pVeilCrease pVeilFolds pVeilAsymmetry');
-   group('Aspetto','pVeilOpacity pVeilEdge pVeilFeather pVeilCoreDark pVeilLayerColor');
+   group('Aspetto','pVeilOpacity pVeilEdge pVeilFeather pVeilCoreDark pVeilLayerColor transparency roughness metal lightBounce');
    group('Moto','pVeilBreath pVeilFlow pVeilDelay pVeilCycles pVeilRhythm');break;
   case 12:
    group('Scie','pTrailLength pTrailWidth pTrailCount pTrailOpacity pTrailFade pTrailTaper pTrailScatter');
@@ -86,7 +86,8 @@ export function selectionGroups(s,id,light){
    group('Posizione',paths('x y z'));break;
   }
  }
- if(id>=3&&id<=9)group('Granelli','sceneGrains pCount pSize pSizeVar pSizeSpread pColorScatter pLumaVar');
+ if(id===11||id===12||id===2||id>=4&&id<=9)group('Filamenti','filLength filWidth filCount filCurl filBend filCore filOpacity filWind');
+ if(id===11||id>=3&&id<=9)group('Granelli','sceneGrains pCount pSize pSizeVar pSizeSpread pColorScatter pLumaVar');
  if(id===11||id>=4&&id<=6)group('Volume','pVolumeContinuity pVolumeDensity pVolumeTurbulence pVolumeSmoke pVolumeShadow pVolumeBounce');
  if(id>0&&id<10)group('Sezioni','hole holeX holeY cut cutX cutY structSlices structLayers');
  return groups;

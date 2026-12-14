@@ -1,9 +1,9 @@
-import {veilDomainGLSL} from './veil-domain.js?v=91a41501cf56';
-import {grainSizingGLSL} from './particle-field.js?v=91a41501cf56';
-import {LivingStructures} from './living-structures.js?v=91a41501cf56';
-import {veilFieldVertex,veilFieldFragment,readVeilField,VEIL_SOURCE_KEYS,extractVeilSource,makeSourceVeilMesh,updateSourceVeilMesh,sampleLivingVeilSource} from './veil-source.js?v=91a41501cf56';
-import {makeVeilMesh,updateVeilMesh} from './veil-geometry.js?v=91a41501cf56';
-import {probe,picking} from './scene-pick.js?v=91a41501cf56';
+import {veilDomainGLSL} from './veil-domain.js?v=ad642f2f2be4';
+import {grainSizingGLSL} from './particle-field.js?v=ad642f2f2be4';
+import {LivingStructures} from './living-structures.js?v=ad642f2f2be4';
+import {veilFieldVertex,veilFieldFragment,readVeilField,VEIL_SOURCE_KEYS,extractVeilSource,makeSourceVeilMesh,updateSourceVeilMesh,sampleLivingVeilSource} from './veil-source.js?v=ad642f2f2be4';
+import {makeVeilMesh,updateVeilMesh} from './veil-geometry.js?v=ad642f2f2be4';
+import {probe,picking} from './scene-pick.js?v=ad642f2f2be4';
 // Weighted transparency on the actual warped fragments. Accumulate colour
 // and transmittance separately so an intersecting fold never swaps an
 // entire triangle's opacity when its centroid passes another triangle.
@@ -128,7 +128,7 @@ void main(){
  float cutFeather=max(uGeometryHole.x,uGeometryCut.x)>.001?.24*uGeometryDetail.y:0.;
  float sectionAlpha=1.-smoothstep(-aa,aa+cutFeather,section);
  if(sectionAlpha<=0.)discard;
- if(vUV.z<0.){if(uVeilColor.z<=0.)discard;float a=uVeilColor.z*(1.-uVeilMix.x)*sectionAlpha;float shade=.012+.012*abs(normalize(vNormal).z);deposit(vec3(shade),a);return;}
+ if(vUV.z<0.){if(uVeilColor.z<=0.)discard;float a=uVeilColor.z*(1.-uVeilMix.x)*sectionAlpha*uFinish.z;float shade=.012+.012*abs(normalize(vNormal).z);deposit(vec3(shade),a);return;}
  float radial=1.-vUV.y,side=min(radial,min(vUV.x,1.-vUV.x));float border=mix(side,radial,1.-abs(uVeilColor.x-1.));
  float feather=max(fwidth(border),uVeilMaterial.z),coverage=smoothstep(0.,feather,border);
  coverage=mix(1.,coverage,uVeilMorph);
@@ -222,7 +222,7 @@ void main(){
  // Archived films with no grain population retain their continuous surface.
  const amount=blend?.count>0?blend.amount:0;
  const drawPoints=amount>0&&blend.opacity>0;
- const material={...s,transparency:0,pOpacity:blend?.opacity??0,pLargeCount:blend?.large??0};
+ const material={...s,pOpacity:blend?.opacity??0,pLargeCount:blend?.large??0};
  const accumulate=!!this.resolve&&!o.shadowPass;
  if(accumulate)this.prepareBlend();
  gl.bindVertexArray(this.vao);

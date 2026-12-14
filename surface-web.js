@@ -1,28 +1,35 @@
-import {strandSitesGLSL,strandSites} from './hosted-grains.js?v=91a41501cf56';
-import {probe,picking} from './scene-pick.js?v=91a41501cf56';
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=91a41501cf56';
-import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=91a41501cf56';
-import {plantMedium,surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsMayAppear} from './surface-web-model.js?v=91a41501cf56';
-import {grainSizingGLSL} from './particle-field.js?v=91a41501cf56';
-import {BotanicalPass} from './botanical-renderer.js?v=91a41501cf56';
-import {botanicalActive} from './botanical-model.js?v=91a41501cf56';
-import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=91a41501cf56';
-import {AnchoredFilaments} from './anchored-filaments.js?v=91a41501cf56';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace,botanicalRootCount} from './botanical-space.js?v=91a41501cf56';
+import {strandSitesGLSL,strandSites} from './hosted-grains.js?v=ad642f2f2be4';
+import {probe,picking} from './scene-pick.js?v=ad642f2f2be4';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=ad642f2f2be4';
+import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=ad642f2f2be4';
+import {plantMedium,surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsMayAppear,trailTips} from './surface-web-model.js?v=ad642f2f2be4';
+import {grainSizingGLSL} from './particle-field.js?v=ad642f2f2be4';
+import {BotanicalPass} from './botanical-renderer.js?v=ad642f2f2be4';
+import {botanicalActive} from './botanical-model.js?v=ad642f2f2be4';
+import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=ad642f2f2be4';
+import {AnchoredFilaments} from './anchored-filaments.js?v=ad642f2f2be4';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace,botanicalRootCount} from './botanical-space.js?v=ad642f2f2be4';
 
 // Three fibres meet on one actual surface patch. Sampling the same stable
 // anchor IDs for membranes, stalks and fruit keeps the junctions sewn in motion.
-const capture=(common)=>`#version 300 es
+const capture=(common,trail='')=>`#version 300 es
 precision highp float;precision highp int;
 ${common}
 ${livingAttachmentGLSL}
 ${grainSizingGLSL}
+${trail}
 layout(location=0) in vec4 aSeed;layout(location=1) in vec4 aVeil;
 uniform int uRest,uWebSource;
 uniform bool uCloudFilamentAnchors;
 out vec4 point;out vec4 pigment;
 void main(){
  vec3 p;
+ ${trail?`if(uWebSource==3){
+  // Select a real point on the very same sampled curve, not a second cloud.
+  vec4 pathSeed=fiberSeed(seedAt(gl_VertexID%max(1,uBatchStart)));
+  int j=int(floor(fract(float(gl_VertexID)*.618034)*float(uSegments+1)));
+  p=trailPosition(j,pathSeed);
+ }else`:''}
  if(uWebSource==2)p=dynamicsForward(aVeil.xyz);
  else p=attachedPosition(aSeed,uPhase);
  bool valid=uWebSource==2?aVeil.w>=0.:p.z> -100.;
@@ -31,7 +38,7 @@ void main(){
   else p=restPoint(aSeed)*vec3(uForm.xy,uForm.z*uForm.w);
  }
  float radius=0.;
- if(uCloudFilamentAnchors&&valid){
+ if(uCloudFilamentAnchors&&valid&&uWebSource==0){
   float projection=mix(2.6/max(2.,7.5-p.z),min(uResolution.x,uResolution.y)/(1.7*uResolution.y),uStudioPerspective);
   radius=grainDiameter(aSeed,gl_VertexID,p)/(1080.*max(.0001,projection));
  }
@@ -328,7 +335,8 @@ const plantPoseKeys=['botSpread','structWeaveReach','stretchX','stretchY','stret
  'botBranchLength','botBranchBend','botBranchDirection','botBranchAzimuth','botBranchVariation'];
 
 export class SurfaceWeb{
- constructor(owner,common){
+ constructor(owner,common,trail){
+  this.trail=trail;
   this.owner=owner;const gl=this.gl=owner.gl;
   this.capture=owner.program(capture(common),emptyFragment,['point','pigment']);
   this.bodyProjection=!!owner.featureVariant?.body;
@@ -364,7 +372,10 @@ export class SurfaceWeb{
   if(plantFilaments||cloudFilaments){
    this.filaments??=new AnchoredFilaments(this.owner,this.common);
    required.push(this.filaments.program);
-   if(cloudFilaments&&!web)required.push(this.capture);
+   if(cloudFilaments&&trailTips(s)){
+    this.pathCapture??=this.owner.program(capture(this.common,this.trail),emptyFragment,['point','pigment']);
+    required.push(this.pathCapture);
+   }else if(cloudFilaments&&!web)required.push(this.capture);
   }
   if(botanicalActive(s)){
    this.botanical??=new BotanicalPass(this.owner,this.common);
@@ -411,14 +422,21 @@ export class SurfaceWeb{
   gl.bindVertexArray(null);
  }
  sample(s,phase,rest,cloudFilaments=false,reference=rest){
-  const gl=this.gl,o=this.owner,p=this.capture,layer=o.studioLayer,attachment=(reference&&layer?.webRestAttachment)||layer?.webAttachment;
+  const path=cloudFilaments&&trailTips(s);
+  if(path&&!this.pathCapture)this.programs(s);
+  const gl=this.gl,o=this.owner,p=path?this.pathCapture:this.capture,layer=o.studioLayer,attachment=(reference&&layer?.webRestAttachment)||layer?.webAttachment;
   // Grain fill may reach the centre of the body. The jacket has its own
   // surface-only sample texture; never mutate or redistribute the grains.
   if(attachment)o.studioLayer={...layer,attachment};
   try{o.settings(p,s,phase);}finally{o.studioLayer=layer;}
   if(attachment)o.u(p,'uStudioBody',attachment.kind,s.grainDispersal||0,0,s.pCloudCore||0);
   if(s.pLiving>0&&s.pLiving!==4&&o.living?.texture)o.u(p,'uSurfaceBind',1);
-  gl.uniform1i(o.loc(p,'uRest'),rest?1:0);gl.uniform1i(o.loc(p,'uWebSource'),s.pLiving===4?2:s.pLiving>0?1:0);
+  gl.uniform1i(o.loc(p,'uRest'),rest?1:0);gl.uniform1i(o.loc(p,'uWebSource'),path?3:s.pLiving===4?2:s.pLiving>0?1:0);
+  if(path){
+   o.tex(p,'uSeeds',o.seedTexture,2);
+   gl.uniform1i(o.loc(p,'uBatchStart'),Math.max(1,Math.round(s.pTrailCount)));
+   gl.uniform1i(o.loc(p,'uSegments'),Math.max(1,Math.round(s.pTrailQuality)));
+  }
   gl.uniform1i(o.loc(p,'uCloudFilamentAnchors'),cloudFilaments?1:0);
   gl.bindVertexArray(this.captureVAO);gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,this.feedback);
   gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER,0,this.positions);gl.enable(gl.RASTERIZER_DISCARD);
@@ -493,7 +511,7 @@ export class SurfaceWeb{
   const plants=botanicalActive(s);
   const onPlant=usesBotanicalWeb(s),filaments=onPlant&&(s.filLength||0)>0;
   const cloudFilaments=s.filLength>0&&usesCloudFilaments(s);
-  const cloudAnchorCount=cloudFilaments?Math.min(384,Math.round(s.pCount)):0;
+  const cloudAnchorCount=cloudFilaments?(s.pLiving>0||trailTips(s)?384:Math.min(384,Math.round(s.pCount))):0;
   if((plants&&!this.botanical)||((web||nodes||sheet)&&!this.render)||(filaments||cloudFilaments)&&!this.filaments)this.programs(s);
   if(Math.max(web,nodes,sheet)<=.00001){
    if(cloudFilaments){
@@ -528,7 +546,7 @@ export class SurfaceWeb{
    const reference=o.studioLayer?.webRestAttachment||o.studioLayer?.webAttachment,base=o.webRestSource||s;
    const key=JSON.stringify([n,attached,o.liveWeb?reference?.kind:reference?.key||reference?.kind,pitch,connect,...graphKeys.map(k=>base[k])]);
    if(this.key!==key)this.uploadGraph(key,this.sample({...s,...base},0,true),n,pitch,connect);
-   this.sample(s,phase,false,cloudFilaments);
+   this.sample(s,phase,false,cloudFilaments&&!trailTips(s));
    anchors=this.texture;
   }
   const p=this.render;o.settings(p,s,phase);o.tex(p,'uAnchors',anchors,3);
@@ -560,11 +578,15 @@ export class SurfaceWeb{
   if(!o.shadowPass){gl.disable(gl.DEPTH_TEST);gl.depthMask(false);}
   gl.bindVertexArray(null);gl.blendFunc(gl.ONE,o.shadowPass?gl.ONE_MINUS_SRC_ALPHA:gl.ONE);
   if(filaments)this.botanicalFilaments(s,phase,roots);
-  if(cloudFilaments)this.filaments.draw(s,phase,this.texture,cloudAnchorCount,false);
+  if(cloudFilaments&&!trailTips(s))this.filaments.draw(s,phase,this.texture,cloudAnchorCount,false);
   if(plants&&!onPlant)this.botanical.draw(s,phase,this.texture);
+  if(cloudFilaments&&trailTips(s)){
+   this.sample(s,phase,false,true);
+   this.filaments.draw(s,phase,this.texture,cloudAnchorCount,false);
+  }
  }
  dispose(){
-  const gl=this.gl;this.releaseLayer();for(const p of [this.capture,this.render])if(p)gl.deleteProgram(p.program);
+  const gl=this.gl;this.releaseLayer();for(const p of [this.capture,this.pathCapture,this.render])if(p)gl.deleteProgram(p.program);
   if(this.botanical){this.owner.pendingPrograms.delete(this.botanical.program);this.botanical.dispose();}
   this.plantAnchors?.dispose();
   this.mistAnchors?.dispose();this.filamentAnchors?.dispose();this.filaments?.dispose();
