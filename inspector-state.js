@@ -1,11 +1,11 @@
-import {mountBaseSelector} from './base-form-selector.js?v=5fe8cb7d7eac';
-import {schemaFor,syncField} from './parameter-fields.js?v=5fe8cb7d7eac';
-import {sceneEffects,formatControl} from './inspector-shelf.js?v=5fe8cb7d7eac';
-import {controlCondition,conditionActivation} from './control-help.js?v=5fe8cb7d7eac';
-import {cloudBody,grainMix} from './body-layers.js?v=5fe8cb7d7eac';
-import {syncMaterialControl} from './studio-model.js?v=5fe8cb7d7eac';
-import {hasMotionPoints} from './motion-keyframes.js?v=5fe8cb7d7eac';
-import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=5fe8cb7d7eac';
+import {mountBaseSelector} from './base-form-selector.js?v=8fe2b23e1cdc';
+import {schemaFor,syncField} from './parameter-fields.js?v=8fe2b23e1cdc';
+import {sceneEffects,formatControl} from './inspector-shelf.js?v=8fe2b23e1cdc';
+import {controlCondition,conditionActivation} from './control-help.js?v=8fe2b23e1cdc';
+import {cloudBody,grainMix} from './body-layers.js?v=8fe2b23e1cdc';
+import {syncMaterialControl} from './studio-model.js?v=8fe2b23e1cdc';
+import {hasMotionPoints} from './motion-keyframes.js?v=8fe2b23e1cdc';
+import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=8fe2b23e1cdc';
 // Inspector actions are explicit state edits, recorded by the app's undo history.
 export const SHAPE_ZERO=['flowWarpAmount',...BOTANICAL_GROWTH_KEYS,'deform','asymmetry','twist','waves','hole','cut','roundness','taper','bendX','bendY','lobeAmount','pinch','rimRound','petalAmount','stemAmount','loopAmount','veilAmount','structWeaveCradle','structWeaveNodes','structWeaveMembrane','structShell','structFibres','structWeft','structSlices','structRadial','structLayers','structGrowth','structCurl','structFold','structBreath','structFlap','structScallop','structSpiral','structStagger','structRuffle','structTaper','filLength'];
 const PARTICLE_ZERO=['pOpening','pCloudCore','pCloudHalo','pCellAmount','pClumps','pLobeDepth','pOrganic','pWarp','pNeural','pTentacle','pOuter','pBundleAmount','pFoldDepth','pInflate','pContract','pPores','pSkinOpening'];

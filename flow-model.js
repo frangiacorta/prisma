@@ -1,8 +1,8 @@
-import {readVotes} from './flow-preferences.js?v=5fe8cb7d7eac';
-import {readSteering} from './flow-journey.js?v=5fe8cb7d7eac';
-import {MUSIC_MODES} from './music-style.js?v=5fe8cb7d7eac';
-import {actAt,flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=5fe8cb7d7eac';
-import {mixSwatches as flowColorMix} from './material-color.js?v=5fe8cb7d7eac';
+import {readVotes} from './flow-preferences.js?v=8fe2b23e1cdc';
+import {readSteering} from './flow-journey.js?v=8fe2b23e1cdc';
+import {MUSIC_MODES} from './music-style.js?v=8fe2b23e1cdc';
+import {actAt,flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=8fe2b23e1cdc';
+import {mixSwatches as flowColorMix} from './material-color.js?v=8fe2b23e1cdc';
 export {flowColorMix};
 
 export const FLOW_DEPTHS=[['shapeDepth','Forma'],['turnDepth','Camera e rotazione'],['finishDepth','Materia'],['colorDepth','Colore'],['lightDepth','Luci']];

@@ -1,4 +1,4 @@
-import {takeSeed} from './flow-recipe.js?v=5fe8cb7d7eac';
+import {takeSeed} from './flow-recipe.js?v=8fe2b23e1cdc';
 
 const clamp=(x,lo=0,hi=1)=>Math.min(hi,Math.max(lo,x));
 const rnd=(seed,k)=>takeSeed(seed,k)/4294967296;
@@ -98,10 +98,13 @@ function musicalStroke(m,p,dt,depth,flow){
   const contrast=Math.tanh((x-a.avg)/(.055+1.6*a.range));
   // Integrate an exponentially decaying velocity so the same accent
   // covers the same distance at both video and display refresh rates.
-  const tail=[.21,.13,.43,.16][i],decay=Math.exp(-t/tail);
+  const tail=[.45,.29,.72,.34][i]/rate,decay=Math.exp(-t/tail);
   a.rate+=Math.min(.85,rise/(.18+2.6*a.range))*.67;
-  a.carry+=rate*a.rate*(1-decay);a.rate*=decay;
-  a.motion=follow(a.motion,contrast,t,[.107,.078,.27,.12][i]);
+  // Adjacent attacks form a sustained gesture. Bound travel per second,
+  // not per frame or per detected peak in a dense orchestral passage.
+  const limit=[.74,.94,.64,1.05][i]*rate;
+  a.carry+=t*limit*Math.tanh(a.rate*(1-decay)/(t*limit));a.rate*=decay;
+  a.motion=follow(a.motion,contrast,t,[.36,.22,.52,.24][i]);
  }
  const [l,d,b,r]=h.lanes;
  // Relative spacing of strong attacks, independent of tempo. A run of
@@ -114,24 +117,26 @@ function musicalStroke(m,p,dt,depth,flow){
   h.offbeat=h.heard?displaced:0;
   h.heard=true;h.since=0;h.hit=true;
  }else if(attack<.24)h.hit=false;
- h.sync=follow(h.sync||0,h.since<.85?h.offbeat||0:0,t,.26);
+ h.sync=follow(h.sync||0,h.since<.85?h.offbeat||0:0,t,.38);
  const torque=unit(p.harmony)+unit(p.barLift)-unit(p.barRest);
  const speed=unit(p.bpm/210);
  // Let the balance of sustained notes and short hits choose the
  // direction and speed of the folds. A noisy break and a legato
  // passage with the same BPM must not share an orbit.
- const bias=follow(h.balance||0,Math.tanh(2.4*(bass-timbre)),t,.56);
+ const bias=follow(h.balance||0,Math.tanh(2.4*(bass-timbre)),t,.98);
  h.balance=bias;
- h.pitch+=t*rate*(.27*timbre+.89*note+.41*torque);
+ h.pitch+=t*rate*(.18*timbre+.43*note+.25*torque);
  h.drive+=t*rate*(.18*bass+.21*speed+.19*drum);
- h.bow=follow(h.bow||0,Math.tanh(1.7*l.rate+.53*d.rate)-.36,t,.066);
+ h.bow=follow(h.bow||0,Math.tanh(1.7*l.rate+.53*d.rate)-.36,t,.31);
  h.wind=follow(h.wind,b.motion+.48*torque,t,.32);
- h.lift=follow(h.lift||0,unit(p.anticipation)-2*unit(p.releaseCue),t,.13);
+ h.lift=follow(h.lift||0,unit(p.anticipation)-2*unit(p.releaseCue),t,.36);
  h.arch=h.pitch+1.14*b.carry+.43*l.carry-1.09*bias;
  h.orbit=h.drive+.64*l.carry+.37*d.carry+1.17*bias;
  h.cut=.42*h.pitch+.81*r.carry+1.06*d.carry;
  h.twist=.31*h.drive+.76*b.carry-.53*d.carry+.39*r.carry-.86*bias;
  h.swing=l.motion;
+ // Preserve articulation in the highlights without punching the camera.
+ h.glint=follow(h.glint||0,Math.max(attack,.75*hat),t,Math.max(attack,.75*hat)>(h.glint||0)?.036:.23);
  h.snare=d.motion;
  h.rim=r.motion;
 }
@@ -141,7 +146,7 @@ export class JourneyMusic{
  reset(){
   this.hand=null;
   this.bass=this.air=this.pressure=this.tempo=this.presence=0;
-  this.fast=null;this.slow=null;this.epoch=null;this.rest=0;this.cool=0;
+  this.pace=1;this.fast=null;this.slow=null;this.epoch=null;this.rest=0;this.cool=0;
   this.bassLine=this.harmonic=this.drums=this.cymbals=this.anticipation=this.releaseCue=this.barLift=this.barRest=0;
   this.melody=this.harmony=this.voiced=this.ambience=this.percussion=0;
   this.lastDrop=false;this.event=0;this.novelty=0;
@@ -154,7 +159,7 @@ export class JourneyMusic{
   const glide=(k,v,tau)=>this[k]=follow(this[k],gain*v,dt,tau);
   const pressure=active?2*meter.drive-1:0;
   glide('pressure',pressure,pressure>this.pressure?.54:1.15);
-  for(const [k,t] of [['bassLine',.29],['harmonic',.73],['drums',.05],['cymbals',.09],['barLift',.52],['barRest',.64],['anticipation',.11],['releaseCue',.22],['melody',.72],['harmony',1.8],['ambience',1.9],['voiced',.55],['percussion',.12]])glide(k,p?.[k]||0,t);
+  for(const [k,t] of [['bassLine',.29],['harmonic',.73],['drums',.28],['cymbals',.19],['barLift',.52],['barRest',.64],['anticipation',.41],['releaseCue',.51],['melody',.72],['harmony',1.8],['ambience',1.9],['voiced',.55],['percussion',.32]])glide(k,p?.[k]||0,t);
   glide('bass',clamp(p?.low||0)-clamp(p?.mid||0),.7);
   glide('air',clamp(meter.shimmer*1.7)-.52,1.2);
   glide('tempo',!externalClock&&p?.bpm?clamp((p.bpm-120)/150,-.3,.4):0,2.4);
@@ -226,7 +231,10 @@ export class JourneyMusic{
    const band=i===10?3:i%3;
    const level=this.fast?.[band]||0;
    const speed=clamp(.12+level*1.47+.71*this.novelty+.27*this.pressure,.045,2.2);
-   m.clock[i]+=step*this.presence*(speed-1);
+   // Do not compound spectral tempo with the transport and style clocks.
+   // Keep the framing and colour on long arcs, let folds travel further.
+   const response=i===7||i===8||i===11?.16:.43;
+   m.clock[i]+=step*this.presence*response*(speed-1);
    const change=step/(.63+.9*rnd(f.seed,i+395));
    m.offset[i]=follow(m.offset[i],m.goal[i],change,1);
    m.goal[i]*=Math.exp(-step/(17+31*rnd(f.seed,i+490)));

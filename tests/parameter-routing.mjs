@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import {newCreation,normalizeCreation,hasMotion} from '../creative-model.js?v=5fe8cb7d7eac';
-import {routeCatalog,routeProblem,normalizeRoutes,applyParameterRoutes,routeResponse,ROUTE_CURVES} from '../parameter-routing.js?v=5fe8cb7d7eac';
-import {routedScene,sampleFrame} from '../renderer.js?v=5fe8cb7d7eac';
-import {animationPhase} from '../animation-clock.js?v=5fe8cb7d7eac';
-import {nextSceneItemId} from '../path-meta.js?v=5fe8cb7d7eac';
-import {defaultPlayground,normalizePlayground} from '../playground-model.js?v=5fe8cb7d7eac';
+import {newCreation,normalizeCreation,hasMotion} from '../creative-model.js?v=8fe2b23e1cdc';
+import {routeCatalog,routeProblem,normalizeRoutes,applyParameterRoutes,routeResponse,ROUTE_CURVES} from '../parameter-routing.js?v=8fe2b23e1cdc';
+import {routedScene,sampleFrame} from '../renderer.js?v=8fe2b23e1cdc';
+import {animationPhase} from '../animation-clock.js?v=8fe2b23e1cdc';
+import {nextSceneItemId} from '../path-meta.js?v=8fe2b23e1cdc';
+import {defaultPlayground,normalizePlayground} from '../playground-model.js?v=8fe2b23e1cdc';
 
 const route=(source,target,depth=1,enabled=true)=>({source,target,depth,enabled});
 const s=newCreation();

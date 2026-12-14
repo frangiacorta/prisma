@@ -1,5 +1,5 @@
-import {PRESET_FAMILIES,familyName} from './preset-families.js?v=5fe8cb7d7eac';
-import {CREATION_GROUPS,REFERENCE_FAMILIES,REFERENCE_PRESETS} from './reference-presets.js?v=5fe8cb7d7eac';
+import {PRESET_FAMILIES,familyName} from './preset-families.js?v=8fe2b23e1cdc';
+import {CREATION_GROUPS,REFERENCE_FAMILIES,REFERENCE_PRESETS} from './reference-presets.js?v=8fe2b23e1cdc';
 // Browsing only: selection keeps the existing preset handlers and undo history.
 const clean=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const memory={library:{query:'',category:'',family:''},saved:{query:'',family:'',sort:'recent'}};

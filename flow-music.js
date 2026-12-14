@@ -1,10 +1,10 @@
-import {journeyDepth} from './flow-journey.js?v=5fe8cb7d7eac';
-import {evolutionPlan,evolve} from './music-evolution.js?v=5fe8cb7d7eac';
-import {flowRandom} from './flow-model.js?v=5fe8cb7d7eac';
-import {sources,stepLinks} from './music-matrix.js?v=5fe8cb7d7eac';
-import {routeTarget} from './parameter-routing.js?v=5fe8cb7d7eac';
-import {cloudBody,grainMix} from './body-layers.js?v=5fe8cb7d7eac';
-import {mediumSource} from './particle-medium.js?v=5fe8cb7d7eac';
+import {journeyDepth} from './flow-journey.js?v=8fe2b23e1cdc';
+import {evolutionPlan,evolve} from './music-evolution.js?v=8fe2b23e1cdc';
+import {flowRandom} from './flow-model.js?v=8fe2b23e1cdc';
+import {sources,stepLinks} from './music-matrix.js?v=8fe2b23e1cdc';
+import {routeTarget} from './parameter-routing.js?v=8fe2b23e1cdc';
+import {cloudBody,grainMix} from './body-layers.js?v=8fe2b23e1cdc';
+import {mediumSource} from './particle-medium.js?v=8fe2b23e1cdc';
 
 const clamp=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
 const timing={
@@ -415,7 +415,7 @@ function articulate(state,values,measure,p,dt,soft,electric,act){
 
 // The raw analyser and the user's manual links are shared; the attacks,
 // releases and rate of a particular generated scene belong only to its deck.
-import {arrangeStyle,emphasis as styleEmphasis} from './flow-style.js?v=5fe8cb7d7eac';
+import {arrangeStyle,emphasis as styleEmphasis} from './flow-style.js?v=8fe2b23e1cdc';
 // Follow a solo or breakdown even if this deck stays on screen for hours.
 // A candidate has to keep beating the previous source, so a single
 // hi-hat can never flip the assignment. Preserve all manual destinations.
@@ -552,7 +552,7 @@ export class FlowMusic{
    }
    state={voiceId:flow.musicVoice?.id,rows,scene:d.state,links:settings.links,id,mood:flow.mood,colors:flow.colors,cameraMode:flow.cameraMode,
     locks:d.state.controlLocks,routes:d.state.parameterRoutes,recipe,values:retain?state.values.slice():[],beatMs:0,profile,occupied,
-    evolution,
+    evolution,relief:retain?state.relief:null,
     motif:flowRandom(d.state.seed??flow.seed,719),gains:retain?state.gains:{}};
    this.decks.set(d,state);
   }
@@ -592,6 +592,20 @@ export class FlowMusic{
   articulate(state,values,this,p,dt,soft,electric,act);
   if(v)for(let i=0;i<values.length;i++)values[i].depth*=styleEmphasis(state.rows[i],v);
   const evolution=evolve(state.evolution,p,dt,this.dynamics,flow,settings,act,id);
+  // In Flow the same shape is also sculpted by the long gesture.
+  // Keep the secondary oscillations as relief, with inertia of their
+  // own. Leave manual links, attack lights and effect sends untouched.
+  if(!evolution||!journey)state.relief=null;
+  else{
+   const relief=state.relief??=new Map();
+   const glide=(key,x)=>{
+    const y=follow(relief.get(key)??0,x,dt,electric?.095:soft?.32:.19);
+    relief.set(key,y);
+    return y;
+   };
+   for(const v of evolution.links)v.depth=glide(v.row.target,v.depth);
+   if(evolution.shell)evolution.shell=evolution.shell.map((x,i)=>glide(i,x));
+  }
   if(journey&&flow.mode==='single'){
    const amplitude=.42+.58*journey.energy;
    for(const v of values)v.depth*=amplitude*journeyDepth(v.row.target,flow);

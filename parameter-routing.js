@@ -1,11 +1,11 @@
-import {GROUPS,META} from './model.js?v=5fe8cb7d7eac';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=5fe8cb7d7eac';
-import {LIGHT_META,lightLabel,syncMaterialControl} from './studio-model.js?v=5fe8cb7d7eac';
-import {FORCE_META} from './particle-forces.js?v=5fe8cb7d7eac';
-import {PATH_META} from './particle-paths.js?v=5fe8cb7d7eac';
-import {cloudBody,grainMix} from './body-layers.js?v=5fe8cb7d7eac';
-import {parameterUnits} from './parameter-units.js?v=5fe8cb7d7eac';
-import {smoothUnit} from './animation-clock.js?v=5fe8cb7d7eac';
+import {GROUPS,META} from './model.js?v=8fe2b23e1cdc';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=8fe2b23e1cdc';
+import {LIGHT_META,lightLabel,syncMaterialControl} from './studio-model.js?v=8fe2b23e1cdc';
+import {FORCE_META} from './particle-forces.js?v=8fe2b23e1cdc';
+import {PATH_META} from './particle-paths.js?v=8fe2b23e1cdc';
+import {cloudBody,grainMix} from './body-layers.js?v=8fe2b23e1cdc';
+import {parameterUnits} from './parameter-units.js?v=8fe2b23e1cdc';
+import {smoothUnit} from './animation-clock.js?v=8fe2b23e1cdc';
 
 export const MAX_ROUTES=64;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));

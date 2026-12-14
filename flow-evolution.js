@@ -1,11 +1,11 @@
-import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=5fe8cb7d7eac';
-import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=5fe8cb7d7eac';
-import {flowLampColors} from './flow-lighting.js?v=5fe8cb7d7eac';
-import {journeyAt,journeyDepth} from './flow-journey.js?v=5fe8cb7d7eac';
-import {swatch} from './flow-recipe.js?v=5fe8cb7d7eac';
-import {sculptTargets,isPlainBody} from './music-sculpt.js?v=5fe8cb7d7eac';
-import {routeTarget} from './parameter-routing.js?v=5fe8cb7d7eac';
-import {grainMix} from './body-layers.js?v=5fe8cb7d7eac';
+import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=8fe2b23e1cdc';
+import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=8fe2b23e1cdc';
+import {flowLampColors} from './flow-lighting.js?v=8fe2b23e1cdc';
+import {journeyAt,journeyDepth} from './flow-journey.js?v=8fe2b23e1cdc';
+import {swatch} from './flow-recipe.js?v=8fe2b23e1cdc';
+import {sculptTargets,isPlainBody} from './music-sculpt.js?v=8fe2b23e1cdc';
+import {routeTarget} from './parameter-routing.js?v=8fe2b23e1cdc';
+import {grainMix} from './body-layers.js?v=8fe2b23e1cdc';
 
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
 const ease=t=>t*t*(3-2*t);
@@ -28,7 +28,7 @@ function gesture(j,style){
 function conduct(h,f,style,j,v){
  const depth=f.intensity??.55;
  const motion=clamp(h.gain*Math.pow(depth,.62)*1.52);
- const variety=.47+.61*(f.variety??.65);
+ const variety=.24+.36*(f.variety??.65);
  const sway=(style?.swirl??1),bite=(style?.impact??1);
  const a=h.arch+variety*j.voices[1],b=h.orbit+variety*j.voices[0];
  const c=h.cut+variety*j.voices[4],w=h.twist+variety*j.voices[2];
@@ -43,10 +43,12 @@ function conduct(h,f,style,j,v){
  const split=Math.sin(.53*c-.42*b+.34*h.rim);
  const drift=Math.sin(.7*a-.51*w+.47*h.swing);
  for(const [key,x] of Object.entries({open,curl,fold,reach,split,drift})){
-  v[key]+=motion*(x-.77*v[key]);
+  // Let the score bend an existing gesture instead of replacing its
+  // silhouette on every note. Retain the autonomous contour underneath.
+  v[key]+=.64*motion*(x-v[key]);
  }
  return {motion,open,curl,fold,reach,split,drift,
-  yaw:Math.sin(.44*b+.8*lift),pitch:Math.cos(.67*a-.48*roll),spin:Math.sin(.51*w+.31*b)};
+  tint:Math.sin(.34*b+.48*lift)};
 }
 // Travel round the hue circle instead of crossing grey between complements.
 function shift(hex,degrees,wash=0,accent=0){
@@ -92,6 +94,13 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
  if(!(time>0)||!Number.isFinite(time)||flow.intensity===0)return {...s};
  const j=journey||journeyAt(flow,time,style);
  const seed=sceneSeed(flow)^(s.seed??0),v=gesture(j,style);
+ // The camera follows the broad composition even if several instruments
+ // strike at once. These voices are continuous before note articulation.
+ const view=j.strokes?.gain?gesture({pose:j.voices},style):v;
+ if(view!==v){
+  const weight=ease(clamp(j.strokes.gain*1.6));
+  for(const k in view)view[k]=v[k]+weight*(view[k]-v[k]);
+ }
  const playing=j.strokes?.gain?conduct(j.strokes,flow,style,j,v):null;
  const drive=clamp((flow.intensity??.55)/.55,0,1.82);
  const variety=clamp(flow.variety??.65);
@@ -286,15 +295,17 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
   free('pVeilRipple',.32*split);free('pVeilSpacing',.14*reach);
  }
  const orbit=s.botGrowth||s.structWeaveBranching||s.scale>1.8?.49:1;
- move('rotateX',orbit*(23*drift+13*curl));
- move('rotateY',orbit*(47*turn-16*reach));
- move('rotateZ',orbit*(23*curl-17*open));
+ const focus=playing?.motion||0;
+ const pan=orbit*(1-.28*focus);
+ move('rotateX',pan*(23*view.drift+13*view.curl));
+ move('rotateY',pan*(47*view.turn-16*view.reach));
+ move('rotateZ',pan*(23*view.curl-17*view.open));
  if(playing){
-  const {motion,open,curl,fold,reach,split,drift,yaw,pitch,spin}=playing;
-  const amount=motion*shape*(plain?.9:.61);
+  const {motion,open,curl,fold,reach,split,drift}=playing;
+  const amount=motion*shape*(plain?.64:.5);
   if(out._musicShell&&out._flowProfile&&out._flowProfile!==s._flowProfile&&amount){
    const edge=[
-    Math.tanh(1.47*split+.93*fold+.44*reach),Math.tanh(1.34*drift+.57*curl-.71*reach),
+    Math.tanh(1.23*split+.81*fold+.44*reach+.76*j.strokes.sync),Math.tanh(1.34*drift+.57*curl-.71*reach),
     .5+.5*Math.sin(.53*j.strokes.arch-.42*j.strokes.cut+.76*reach+1.66*j.strokes.sync),Math.tanh(1.44*curl-.87*drift+.36*split)
    ];
    for(let i=0;i<4;i++){
@@ -320,10 +331,6 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
    pull('stretchZ',1.02+.48*split);
    pull('volume',.74-.31*open+.13*drift);
   }
-  const angle=motion*orbit/Math.max(1,gain*.91);
-  move('rotateX',orbit*(23*v.drift+13*v.curl)+angle*30*pitch);
-  move('rotateY',orbit*(47*v.turn-16*v.reach)+angle*55*yaw);
-  move('rotateZ',orbit*(23*v.curl-17*v.open)+angle*34*spin);
  }
  move('gradientAngle',71*drift);move('gradientScale',.83*reach);
  move('gradientOffset',.24*turn);move('colorSoftness',.49*fold);
@@ -355,7 +362,7 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
  if(flow.cameraMode!=='forward'&&flow.turnDepth!==0&&!s.motions?.scale?.enabled){
   const track=clamp(j.framing?.z||0,-.55,.55);
   const widen=s.scale>1.6?.12:.29;
-  move('scale',s.scale*(track+living*widen*(.74*reach-.37*fold+.36*drift)));
+  move('scale',s.scale*(track+living*widen*(1-.37*focus)*(.74*view.reach-.37*view.fold+.36*view.drift)));
  }
  const polish=.34*((style?.impact??1)-1)+.26*((style?.fold??1)-1);
  const luster=clamp(.44+.58*shine+.12*open+polish);
@@ -367,9 +374,9 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
  if(s.cellPearl>0)move('cellFilm',143*fold);
  move('environmentAngle',83*j.lamp);move('environmentPower',.25*j.lamp+(j.assist||0));
  if(playing){
-  move('exposure',playing.motion*(.43+.16*playing.open));
-  move('roughness',(.35-.89*luster)*(1-playing.motion)+playing.motion*((.23-s.roughness)+.13*shine));
-  move('gradientAngle',71*drift+playing.motion*110*playing.yaw);
+  move('exposure',playing.motion*(.19+.11*playing.open+.21*j.strokes.glint));
+  move('roughness',(.35-.89*luster)*(1-.55*playing.motion)+.55*playing.motion*((.29-s.roughness)+.17*shine-.12*j.strokes.glint));
+  move('gradientAngle',71*drift+playing.motion*59*playing.tint);
  }
  const tint=clamp(gain*(.71+.20*(flow.variety??.65)+.18*j.wash));
  if(!locks.has('palette')&&flow.colorDepth!==0)out.palette=pigments(s,flow,j,style,tint*(flow.colorDepth??1),plain);
