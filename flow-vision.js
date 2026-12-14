@@ -1,19 +1,40 @@
 // Observe the composited output, after all live changes. The tiny probe never
-// blocks for a pixel, never persists frame data and never uses a capture device.
+// requests asynchronous reads, never persists frame data or uses a capture device.
 const width=48,height=27;
 const unit=v=>Math.min(1,Math.max(0,v));
 // Measure geometry in the composited frame even when its hue or key light
 // changes. Weight by distance from the local background, with a robust
 // white point for dim or saturated subjects. Leave full-frame shots alone.
+// A background may itself be a colour ramp. Accept a plane only if
+// all four edges support it, never infer a silhouette from just two tones.
+function backgroundPlane(pixels,corners){
+ const n=width*height;
+ const fit=[0,1,2].map(c=>{
+  const [a,b,d,e]=corners.map(i=>pixels[i+c]);
+  return [a,(b-a)/(width-1),(d-a)/(height-1),Math.abs(b+d-e-a)];
+ });
+ if(fit.some(v=>v[3]>15)||fit.every(v=>Math.abs(v[1])+Math.abs(v[2])<.17))return null;
+ let misses=0;
+ for(let i=0;i<n;i++){
+  const u=i%width,v=Math.floor(i/width);
+  if(u&&v&&v<height-1&&u<width-1)continue;
+  if(fit.some(([a,b,d],c)=>Math.abs(pixels[4*i+c]-(a+b*u+d*v))>10)&&++misses>8)return null;
+ }
+ return fit;
+}
 function contour(pixels){
  const n=width*height,mask=new Float32Array(n),levels=new Uint16Array(256);
  const corners=[0,4*(width-1),4*(n-width),4*(n-1)];
+ const plane=backgroundPlane(pixels,corners);
  const bg=[0,1,2].map(c=>{
   const a=corners.map(i=>pixels[i+c]).sort((a,b)=>a-b);
   return (a[1]+a[2])/2;
  });
  for(let i=0;i<n;i++){
-  const d=Math.round(Math.max(Math.abs(pixels[4*i]-bg[0]),Math.abs(pixels[4*i+1]-bg[1]),Math.abs(pixels[4*i+2]-bg[2])));
+  if(plane)for(let c=0;c<3;c++){
+   const [a,b,z]=plane[c];bg[c]=a+b*(i%width)+z*Math.floor(i/width);
+  }
+  const d=Math.min(255,Math.round(Math.max(Math.abs(pixels[4*i]-bg[0]),Math.abs(pixels[4*i+1]-bg[1]),Math.abs(pixels[4*i+2]-bg[2]))));
   levels[d]++;mask[i]=d;
  }
  let top=255,sum=0;
@@ -49,6 +70,13 @@ export function contourDistance(a,b){
  const rings=a.rings.reduce((d,x,i)=>d+Math.abs(x-b.rings[i]),0);
  return .48*rings+.4*Math.abs(a.stretch-b.stretch)+.42*Math.abs(a.fill-b.fill)+.22*Math.abs(Math.log(a.r/b.r));
 }
+export function motifDistance(a,b){
+ if(!a||!b)return Infinity;
+ if(!a.detailMap&&!b.detailMap)return contourDistance(a,b);
+ if(!a.detailMap||!b.detailMap)return Infinity;
+ const l1=(x,y)=>x.reduce((s,v,i)=>s+Math.abs(v-y[i]),0);
+ return .39*l1(a.detailMap,b.detailMap)+.37*l1(a.edges,b.edges)+.35*Math.abs(a.grain-b.grain);
+}
 export function inspectImage(rgba){
  const light=new Float32Array(width*height),signature=new Float32Array(24);
  let mean=0,power=0,sat=0,hot=0;
@@ -77,12 +105,16 @@ export function inspectImage(rgba){
  // Describe the frame independently of exposure. Keep a spatial
  // silhouette, a circular hue histogram and a contour direction histogram.
  const hues=new Float32Array(12),edges=new Float32Array(8);
+ // Where the subject leaves the frame, keep track of the distribution
+ // of detail. Unlike a contour this descriptor has no presumed inside.
+ const detailMap=new Float32Array(24);
  let texture=0,hueWeight=0,edgeWeight=0;
  for(let j=1;j<height-1;j++)for(let i=1;i<width-1;i++){
   const k=j*width+i,dx=light[k+1]-light[k-1],dy=light[k+width]-light[k-width];
   const grad=Math.hypot(dx,dy);
   edges[Math.floor((Math.atan2(dy,dx)/Math.PI+1)*8)%8]+=grad;
   edgeWeight+=grad;
+  detailMap[Math.floor(i*6/width)+6*Math.floor(j*4/height)]+=grad;
   texture+=Math.abs(light[k]-.25*(light[k+1]+light[k-1]+light[k-width]+light[k+width]));
   const r=rgba[k*4],g=rgba[k*4+1],b=rgba[k*4+2];
   const w=(Math.max(r,g,b)-Math.min(r,g,b))/255;
@@ -107,7 +139,13 @@ export function inspectImage(rgba){
  const bias=area>n*.018&&lit>1?Math.max(-1,Math.min(1,10*(litX/lit-x/area)/width)):0;
  let ceiling=255,total=0;
  while(ceiling>0&&(total+=levels[ceiling])<n*.012)ceiling--;
- return {contour:contour(rgba),background:bg,ceiling:ceiling/255,bias,mean,contrast,detail,fill,balance,edges,hues,entropy,texture:texture/n,saturation:sat/n,clipped:hot/n,rim:rim/146,score,signature};
+ const shape=contour(rgba);
+ let field=null;
+ if(!shape&&contrast>.035&&edgeWeight>n*.029&&hot<n*.42){
+  for(let i=0;i<24;i++)detailMap[i]/=edgeWeight;
+  field={detailMap,edges,grain:unit(texture/(edgeWeight+.001))};
+ }
+ return {field,contour:shape,background:bg,ceiling:ceiling/255,bias,mean,contrast,detail,fill,balance,edges,hues,entropy,texture:texture/n,saturation:sat/n,clipped:hot/n,rim:rim/146,score,signature};
 }
 // Same continuous channels as JourneyMusic. A nonzero sign requests a
 // specific direction; zero sends a gesture away from the current pose.
@@ -212,9 +250,13 @@ export class ArtDirection{
   this.trial=null;
   if(t-a.time>6)return;
   const before=a.q;
+  const shift=motifDistance(before.contour||before.field,q.contour||q.field);
+  // A crop crossing the frame border can change the descriptor type.
+  // Never score two incomparable samples as a perfect intervention.
+  if(a.issue==='silhouette'&&!Number.isFinite(shift))return;
   const improvement=a.issue==='hot'?before.clipped-q.clipped:
    a.issue==='dark'?q.contrast-before.contrast+.3*(q.mean-before.mean):
-   a.issue==='silhouette'?(q.contour?Math.min(.5,contourDistance(before.contour,q.contour))-.11:-.22):
+   a.issue==='silhouette'?Math.min(.5,shift)-.11:
    a.issue==='dense'?before.texture-q.texture:a.issue==='flat'?q.contrast-before.contrast:delta-.045;
   const reward=2*(q.score-before.score)+3*improvement-.16;
   this.learned.set(a.key,.52*(this.learned.get(a.key)||0)+.48*Math.max(-1,Math.min(1,reward)));
@@ -225,16 +267,16 @@ export class ArtDirection{
  // whether it would bring back a silhouette we just left.
  motifs=[];echoes=0;
  note(recipe){
-  const q=this.history.at(-1),shape=q?.contour;
+  const q=this.history.at(-1),shape=q?.contour||q?.field;
   if(!shape){this.lastContour=null;this.anchor=null;this.echoes=0;this.stuck=false;return;}
-  if(!this.anchor||contourDistance(this.anchor.shape,shape)>.105)this.anchor={shape,t:q.t};
+  if(!this.anchor||motifDistance(this.anchor.shape,shape)>.105)this.anchor={shape,t:q.t};
   this.lastContour=shape;
   const previous=this.motifs.at(-1);
-  const known=this.motifs.some(p=>p.cycle!==this.cycle&&q.t-p.t<100&&contourDistance(p.shape,shape)<.096);
+  const known=this.motifs.some(p=>p.cycle!==this.cycle&&q.t-p.t<100&&motifDistance(p.shape,shape)<.096);
   this.echoes=known?this.echoes+1:0;
   this.stuck=this.echoes>=3||q.t-this.anchor.t>=4.2;
   const item={shape,t:q.t,cycle:this.cycle,recipe};
-  if(previous?.cycle===this.cycle&&q.t-previous.t<2.6)this.motifs[this.motifs.length-1]={...item,t:previous.t};
+  if(previous&&previous.cycle===this.cycle&&q.t-previous.t<2.6)this.motifs[this.motifs.length-1]={...item,t:previous.t};
   else this.motifs.push(item);
   if(this.motifs.length>80)this.motifs.shift();
  }
@@ -249,7 +291,7 @@ export class ArtDirection{
    const matching=(r.distance===recipe.distance?1:.45)*
     (recipe.contour&&r.contour&&recipe.contour!==r.contour?.16:1);
    const w=Math.exp(-age/46)*matching;
-   cost+=w*unit(1-contourDistance(current.shape,p.shape)/.26);
+   cost+=w*unit(1-motifDistance(current.shape,p.shape)/.26);
    weight+=w;
   }
   return 2.8*cost/(.55+weight);
@@ -297,7 +339,7 @@ export class ArtDirection{
   const bias=recent.length>=3?(q.bias+recent.at(-2).bias+recent.at(-3).bias)/3:0;
   this.fillSide=clipped||Math.abs(bias)<.16?0:-bias;
   this.relief=clipped?-.65:dim?.73:q.fill>.18&&q.contrast<.14?.46:0;
-  this.label=steer&&this.stuck&&!this.level&&!this.clarify?'Vario la sagoma':this.crowding>1?'Riduco il rumore':steer&&this.recall>1?'Cambio composizione':steer?'Nuova direzione':linger?'Dettagli in evidenza':dim?'Apro le ombre':clipped?'Riduco le alte luci':'In osservazione';
+  this.label=steer&&this.stuck&&!this.level&&!this.clarify?(q.contour?'Vario la sagoma':'Vario la trama'):this.crowding>1?'Riduco il rumore':steer&&this.recall>1?'Cambio composizione':steer?'Nuova direzione':linger?'Dettagli in evidenza':dim?'Apro le ombre':clipped?'Riduco le alte luci':'In osservazione';
   if(steer){this.lastTurn=t;this.dwell=0;this.recall=0;}
   if(steer)this.anchor=null;
   return steer;

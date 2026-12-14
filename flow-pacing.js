@@ -43,6 +43,34 @@ export class FlowPacing {
    this.quick=0;this.slow=Math.max(0,this.slow-1);
   }
  }
+ cue(e,d,t){
+  // Price the incoming scene before it becomes visible. Require two
+  // separate GPU measurements so that a first-use shader hitch does
+  // not lower the quality of the current composition.
+  const r=d.renderer;
+  if(!r.gpuSample||r.gpuSample===d.cueQuery||!r.gpuMilliseconds)return false;
+  d.cueQuery=r.gpuSample;
+  const ms=Math.min(d.cueMs||0,r.gpuMilliseconds);
+  d.cueMs=r.gpuMilliseconds;
+  if(ms<31||e.scale<=.38)return false;
+  const budget=e.scale*Math.sqrt(21/ms);
+  e.scale=[.8,.65,.5,.38].find(s=>s<=budget+.04)??.38;
+  d.cueMs=0;
+  this.waitUntil=t+360;
+  this.nextRise=t+1100;
+  this.quick=this.slow=e.pressure=0;
+  for(const deck of Object.values(e.decks))if(deck)deck.dirty=true;
+  return true;
+ }
+ // Compare the cost of the pixels actually submitted to that of a
+ // proposed resolution. Ignore idle decks and old queries after a swap.
+ estimate(e,scale){
+  const d=e.decks[e.outputMix<.5?'A':'B'];
+  const ms=d?.renderer?.gpuMilliseconds,h=d?.presentedImage?.h;
+  if(!(ms>0&&h>0&&e.config?.resolution>0&&e.clock-d.lastDraw<.25))return 0;
+  const target=Math.min(scale*e.config.resolution,2048/Math.max(1,d.ratio||1));
+  return ms*(target/h)**2;
+ }
  adjust(e,t,completed){
   // Do not resize a pair of render targets just as the fader starts.
   // Stable dimensions also keep the registration field from breathing.
@@ -51,7 +79,8 @@ export class FlowPacing {
   if(t<this.waitUntil)return;
   if(hot){
    const severe=this.cost>68||this.slow>=7;
-   const scale=Math.max(severe ? .38 : Math.min(e.scale,.56),Math.round(e.scale*(severe ? .74 : .88)*100)/100);
+   const scale=severe?Math.max(.38,e.scale>.8?.65:e.scale>.6?.5:.38):
+    e.scale>.8?.8:e.scale>.65?.65:Math.min(e.scale,.5);
    const detail=Math.max(.42,Math.round(e.workload*(severe ? .68 : .84)*100)/100);
    this.slow=this.quick=e.pressure=0;
    this.waitUntil=t+(mix?850:480);this.nextRise=t+1150;
@@ -59,8 +88,12 @@ export class FlowPacing {
    e.scale=scale;e.workload=detail;
   }else if(!mix&&!preRoll&&completed&&t>=this.nextRise&&this.quick>=14&&this.cost<26&&
     (e.scale<1||e.workload<1)){
+   const next=e.scale<.49?.5:e.scale<.64?.65:e.scale<.79?.8:1;
+   // Do not pay for a larger set of HDR targets that will immediately
+   // be discarded. Keep sampling until the current motion is cheaper.
+   if(this.estimate(e,next)>21)return;
    this.quick=0;this.waitUntil=t+400;
-   e.scale=Math.min(1,Math.round(e.scale*121)/100);
+   e.scale=next;
    e.workload=Math.min(1,Math.round(e.workload*121)/100);
   }else return;
   for(const d of Object.values(e.decks))if(d)d.dirty=true;

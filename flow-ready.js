@@ -1,10 +1,10 @@
-import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=8ccbeaee5e9d';
-import {actAt} from './flow-recipe.js?v=8ccbeaee5e9d';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=8ccbeaee5e9d';
-import {composeFlowGeometry} from './flow-geometry.js?v=8ccbeaee5e9d';
-import {mixSwatches} from './material-color.js?v=8ccbeaee5e9d';
-import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=8ccbeaee5e9d';
-import {flowLampColors} from './flow-lighting.js?v=8ccbeaee5e9d';
+import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=fd2a8b8520aa';
+import {actAt} from './flow-recipe.js?v=fd2a8b8520aa';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=fd2a8b8520aa';
+import {composeFlowGeometry} from './flow-geometry.js?v=fd2a8b8520aa';
+import {mixSwatches} from './material-color.js?v=fd2a8b8520aa';
+import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=fd2a8b8520aa';
+import {flowLampColors} from './flow-lighting.js?v=fd2a8b8520aa';
 
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 // Rebuild the parts of a carrier that are data, not shader switches.
@@ -56,6 +56,20 @@ function stageVariation(s,recipe,act,r,reach,memory){
     phase:(lane.phase+index*.081)%1,z:lane.z+(extra?.31:0),direction:lane.direction};
   });
   recipe.contour=contour;recipe.structure=structure;
+  if(!recipe.passage&&!recipe.matter){
+   // Take the section of the new guide with it. An orbit folded with
+   // the old narrow sheet's cross-section collapses to a point end-on.
+   // Keep the compiled features and budgets (counts, volume, links).
+   for(const key of ['pOpening','pFill','pThickness','pTravel','pMotionSoftness','pCohesion','pOrganic','pWarp','stretchX','stretchY','stretchZ']){
+    const v=shape[key];
+    if(Number.isFinite(v)&&Number.isFinite(s[key]))put(key,s[key]+(v-s[key])*(.45+.49*reach));
+   }
+   if(s.scale<shape.scale)put('scale',Math.max(s.scale,shape.scale*.9));
+   // Leave one transverse axis open through the full turn.
+   const tilt=Math.abs(Math.sin(s.rotateY*Math.PI/180));
+   put('stretchZ',Math.max(s.stretchZ??1,.79+.33*tilt));
+   put('stretchY',Math.max(s.stretchY??1,.74));
+  }
   put('pOrbitTilt',Math.round((r(303)-.5)*125*reach));
   put('pOrbitOval',r(304)*.74*reach);
   put('pCounterflow',direction*r(305)*.6*reach);
@@ -198,7 +212,19 @@ export function liveVariation(source,flow,energy,memory=null){
  const phrases=flow.mood==='calm'?['breath','drift','sweep','unfold']:
   flow.mood==='electric'?['surge','pull','steps','ripple']:['sweep','unfold','breath','ripple','pull'];
  const pick=()=>phrases[Math.floor(r(i++)*phrases.length)];
- recipe.movement=flow.musicVoice?.phrase||liveChoice(phrases,r(i++),'movement',recipe,memory);
+ const cue=flow.musicVoice?.phrase;
+ recipe.movement=cue||liveChoice(phrases,r(i++),'movement',recipe,memory);
+ // Keep the phrase requested by the music in a responding layer. When
+ // the same cue persists, give the next lead to a related movement.
+ if(cue){
+  recipe.musicCue=cue;
+  if(memory?.recent?.[0]?.musicCue===cue&&memory.variety>0){
+   const accents=['steps','pull','surge','ripple'],lines=['unfold','sweep','drift','breath'];
+   const group=accents.includes(cue)?accents:lines;
+   const reply=group.filter(k=>k!==cue);
+   if(r(627)<memory.variety*(memory.recent[0].movement===cue?1.35:.51))recipe.movement=liveChoice(reply,r(628),'movement',recipe,memory);
+  }
+ }else delete recipe.musicCue;
  for(const [key,m] of Object.entries(s.motions||{}))if(m?.enabled){
   if(m.mode==='points'&&m.points?.length&&key!=='sceneGrains'&&!key.startsWith('finish')&&!s.controlLocks?.includes(key)){
    const offsets=m.points.map(p=>p.offset);

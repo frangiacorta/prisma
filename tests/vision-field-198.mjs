@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import {ArtDirection,inspectImage,motifDistance} from '../flow-vision.js?v=fd2a8b8520aa';
+import {FlowPacing} from '../flow-pacing.js?v=fd2a8b8520aa';
+const budget=new FlowPacing();
+const active={renderer:{gpuMilliseconds:19},presentedImage:{h:540},ratio:16/9,lastDraw:23};
+const engine={pressure:0,config:{resolution:1080},flow:{phase:'hold'},decks:{A:active},clock:23.1,outputMix:0,scale:.5,workload:.6};
+budget.quick=30;
+budget.adjust(engine,2010,1);
+assert.equal(engine.scale,.5);
+active.renderer.gpuMilliseconds=7;
+budget.adjust(engine,2030,1);
+assert.equal(engine.scale,.65);
+engine.outputMix=1;
+assert.equal(budget.estimate(engine,1),0);
+active.renderer.gpuMilliseconds=87;
+active.renderer.gpuSample=14;
+assert.equal(budget.cue(engine,active,2100),false);
+assert.equal(budget.cue(engine,active,2110),false);
+active.renderer.gpuSample++;
+assert.equal(budget.cue(engine,active,2140),true);
+assert.equal(engine.scale,.38);
+const image=fn=>Uint8Array.from({length:48*27*4},(_,i)=>i%4===3?255:Math.round(fn((i>>2)%48,Math.floor(i/192),i%4)));
+const shape=(x,y)=>(x-24)**2+(y-13)**2<72;
+const ramp=(x,y,c)=>25+x*1.6+y*.42+c*8;
+const disc=bg=>inspectImage(image((x,y,c)=>shape(x,y)?220:bg(x,y,c))).contour;
+assert(!inspectImage(image(ramp)).contour);
+assert(motifDistance(disc(ramp),disc(()=>19))<.02);
+const fabric=(angle,bias=0)=>image((x,y)=>bias+90+69*Math.sin((x*Math.cos(angle)+y*Math.sin(angle))*.82));
+const weave=fabric(0),reprise=fabric(0,39),fold=fabric(Math.PI/2);
+const measure=p=>inspectImage(p).field;
+assert(measure(weave));
+const solo=new ArtDirection();
+solo.accept(weave,0);
+assert.equal(solo.motifs.length,1);
+assert(motifDistance(measure(weave),measure(reprise))<.005);
+assert(motifDistance(measure(weave),measure(fold))>.35);
+assert(!measure(image(()=>222)));
+assert(!measure(image(x=>x%2?7:2)));
+const eye=new ArtDirection(),recipe={medium:'body',topology:'fold'};
+for(let i=0;i<5;i++){
+ eye.composition(i);eye.accept(i%2?weave:reprise,3*i,recipe);
+}
+assert(eye.penalty(recipe)>1.65);
+eye.accept(weave,13,recipe);eye.accept(reprise,14,recipe);
+assert(eye.stuck);
+eye.composition(5);eye.accept(fold,15,recipe);
+assert(!eye.stuck&&eye.penalty(recipe)<.01);
+console.log('Gradient, close-up, exposure, contour, different weave and neutral fields OK');
+
+import {liveVariation} from '../flow-ready.js?v=fd2a8b8520aa';
+import {planAutoScene,visualSignature} from '../playground-flow.js?v=fd2a8b8520aa';
+import {normalizeFlow} from '../flow-model.js?v=fd2a8b8520aa';
+const flow=normalizeFlow({enabled:true,mood:'organic',seed:417,variety:1});
+const source=planAutoScene(flow,16/9,[],1,null,new Set(),'cloud');
+assert.equal(source.score.recipe.medium,'cloud');
+const memory={recent:[],variety:1,vision:eye};
+const previous=structuredClone(source);
+for(let step=0;step<40;step++){
+ const take=liveVariation(source,{...flow,step,musicVoice:{phrase:'steps'}},null,memory);
+ const current=visualSignature(take.score,take.state);
+ assert.equal(current.musicCue,'steps');
+ if(memory.recent[0]?.movement==='steps')assert.notEqual(current.movement,'steps');
+ for(const k of ['stretchZ','stretchY','scale'])assert(Number.isFinite(take.state[k]));
+ memory.recent.unshift(current);
+}
+assert.equal(new Set(memory.recent.map(r=>r.movement)).size,4);
+assert.deepEqual(source,previous);
+console.log('40 takes with one continuous musical cue, 4 compatible leads, source untouched');

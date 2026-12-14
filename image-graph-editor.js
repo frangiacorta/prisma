@@ -1,9 +1,9 @@
-import {IMAGE_OPERATORS,MAX_IMAGE_NODES,createImageNode,canConnectImageNode,removeImageNode,imageGraphRecipe} from './image-graph.js?v=8ccbeaee5e9d';
-import {FINISH_FILTERS} from './finishing.js?v=8ccbeaee5e9d';
-import {routeCatalog} from './parameter-routing.js?v=8ccbeaee5e9d';
-import {parameterRow,fieldRaw,syncField} from './parameter-fields.js?v=8ccbeaee5e9d';
-import {automationEditor} from './automation-editor.js?v=8ccbeaee5e9d';
-import {bindDesktopMenu} from './desktop-menu.js?v=8ccbeaee5e9d';
+import {IMAGE_OPERATORS,MAX_IMAGE_NODES,createImageNode,canConnectImageNode,removeImageNode,imageGraphRecipe} from './image-graph.js?v=fd2a8b8520aa';
+import {FINISH_FILTERS} from './finishing.js?v=fd2a8b8520aa';
+import {routeCatalog} from './parameter-routing.js?v=fd2a8b8520aa';
+import {parameterRow,fieldRaw,syncField} from './parameter-fields.js?v=fd2a8b8520aa';
+import {automationEditor} from './automation-editor.js?v=fd2a8b8520aa';
+import {bindDesktopMenu} from './desktop-menu.js?v=fd2a8b8520aa';
 
 const svgNS='http://www.w3.org/2000/svg';
 const opNames={normal:'Normale',add:'Somma',screen:'Scolora',multiply:'Moltiplica',difference:'Differenza',

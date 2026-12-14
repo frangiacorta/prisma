@@ -1,5 +1,5 @@
-import {META} from './model.js?v=8ccbeaee5e9d';
-import {flowRandom} from './flow-model.js?v=8ccbeaee5e9d';
+import {META} from './model.js?v=fd2a8b8520aa';
+import {flowRandom} from './flow-model.js?v=fd2a8b8520aa';
 
 // Each phrase is a single closed envelope. Equal neighbouring heights sustain
 // a pose; different time intervals determine acceleration and release.
@@ -237,7 +237,8 @@ export function rescoreLiveScene(state,recipe,act=recipe?.act){
  const r=i=>flowRandom(recipe.seed,817+i);
  const score=motionForGeometry(state,recipe);
  const lead=PHRASES[recipe.movement]?recipe.movement:'unfold';
- const answer=['ripple','pull','surge','sweep'][Math.floor(r(9)*4)];
+ const cue=recipe.musicCue;
+ const answer=cue!==lead&&PHRASES[cue]?cue:['ripple','pull','surge','sweep'][Math.floor(r(9)*4)];
  const downbeat=wrap(flowRandom(recipe.seed,19)+.13*progress+.08*motif);
  const delay=.046+.06*motif,drive=.71+.46*energy;
  function write(track,layer,lag,sign,positive,negative){

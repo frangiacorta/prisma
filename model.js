@@ -1,19 +1,19 @@
-import {SHELL_META,shellKeys} from './phrase-shell.js?v=8ccbeaee5e9d';
-import {DYNAMICS_DEFAULTS,DYNAMICS_META} from './dynamics.js?v=8ccbeaee5e9d';
-import {DEFORM_META} from './deformation-stack.js?v=8ccbeaee5e9d';
-import {SPATIAL_META} from './spatial-field.js?v=8ccbeaee5e9d';
-import {FLOW_WARP_META} from './flow-warp-model.js?v=8ccbeaee5e9d';
-import {GROWTH_DEFAULTS} from './growth-material.js?v=8ccbeaee5e9d';
-import {FINISH_DEFAULTS} from './finishing.js?v=8ccbeaee5e9d';
-import {hasGrainLayer} from './body-layers.js?v=8ccbeaee5e9d';
-import {FIGURE_SCALE} from './base-forms.js?v=8ccbeaee5e9d';
-import {BOTANICAL_META,PETAL_APPEARANCE} from './botanical-model.js?v=8ccbeaee5e9d';
-import {STRUCTURE_GROUPS} from './structure-model.js?v=8ccbeaee5e9d';
-import {FRACTAL_KEYS} from './fractal-form.js?v=8ccbeaee5e9d';
-import {CELLULAR_SHAPE,CELLULAR_MATERIAL,CELLULAR_POSE} from './cellular-form.js?v=8ccbeaee5e9d';
-import {REFERENCE_PALETTES} from './reference-palettes.js?v=8ccbeaee5e9d';
-import {EXTRA_BASE,EXTRA_META,MORE_MOODS,legacyLights,newLight,MATERIAL_STYLES} from './studio-model.js?v=8ccbeaee5e9d';
-import {PARTICLE_META,PARTICLE_DEFAULTS,PARTICLE_GROUPS} from './particle-model.js?v=8ccbeaee5e9d';
+import {SHELL_META,shellKeys} from './phrase-shell.js?v=fd2a8b8520aa';
+import {DYNAMICS_DEFAULTS,DYNAMICS_META} from './dynamics.js?v=fd2a8b8520aa';
+import {DEFORM_META} from './deformation-stack.js?v=fd2a8b8520aa';
+import {SPATIAL_META} from './spatial-field.js?v=fd2a8b8520aa';
+import {FLOW_WARP_META} from './flow-warp-model.js?v=fd2a8b8520aa';
+import {GROWTH_DEFAULTS} from './growth-material.js?v=fd2a8b8520aa';
+import {FINISH_DEFAULTS} from './finishing.js?v=fd2a8b8520aa';
+import {hasGrainLayer} from './body-layers.js?v=fd2a8b8520aa';
+import {FIGURE_SCALE} from './base-forms.js?v=fd2a8b8520aa';
+import {BOTANICAL_META,PETAL_APPEARANCE} from './botanical-model.js?v=fd2a8b8520aa';
+import {STRUCTURE_GROUPS} from './structure-model.js?v=fd2a8b8520aa';
+import {FRACTAL_KEYS} from './fractal-form.js?v=fd2a8b8520aa';
+import {CELLULAR_SHAPE,CELLULAR_MATERIAL,CELLULAR_POSE} from './cellular-form.js?v=fd2a8b8520aa';
+import {REFERENCE_PALETTES} from './reference-palettes.js?v=fd2a8b8520aa';
+import {EXTRA_BASE,EXTRA_META,MORE_MOODS,legacyLights,newLight,MATERIAL_STYLES} from './studio-model.js?v=fd2a8b8520aa';
+import {PARTICLE_META,PARTICLE_DEFAULTS,PARTICLE_GROUPS} from './particle-model.js?v=fd2a8b8520aa';
 export const BASE = {
  ...DYNAMICS_DEFAULTS,...PARTICLE_DEFAULTS,engine:'solid',keepMotionSpeed:true,motionPeriod:0,parameterRoutes:[],
   volume:1, stretchX:1, stretchY:1, stretchZ:1, deform:.22, asymmetry:.08, twist:.3, waves:.12, waveScale:3.5,

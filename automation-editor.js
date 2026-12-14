@@ -1,10 +1,10 @@
 import {
  LIGHT_ORBIT_RANGE,MAX_MOTION_POINTS,MOTION_SEGMENTS,isMotionAngle,
  motionPointOffset,motionPointValue,normalizeMotionPoints,pointCycles
-} from './motion-keyframes.js?v=8ccbeaee5e9d';
-import {italianNumber as format,parameterUnits} from './parameter-units.js?v=8ccbeaee5e9d';
-import {updateRangeReadout} from './parameter-fields.js?v=8ccbeaee5e9d';
-import {bindDesktopMenu} from './desktop-menu.js?v=8ccbeaee5e9d';
+} from './motion-keyframes.js?v=fd2a8b8520aa';
+import {italianNumber as format,parameterUnits} from './parameter-units.js?v=fd2a8b8520aa';
+import {updateRangeReadout} from './parameter-fields.js?v=fd2a8b8520aa';
+import {bindDesktopMenu} from './desktop-menu.js?v=fd2a8b8520aa';
 
 const ns='http://www.w3.org/2000/svg';
 let nextChoiceList=0;
