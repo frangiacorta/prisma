@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {PlaygroundEngine} from '../playground-engine.js?v=b8ff1086d255';
-import {FlowDirector} from '../playground-flow.js?v=b8ff1086d255';
-import {LiveBank} from '../flow-ready.js?v=b8ff1086d255';
-import {newCreation} from '../creative-model.js?v=b8ff1086d255';
+import {PlaygroundEngine} from '../playground-engine.js?v=7411fd318a0d';
+import {FlowDirector} from '../playground-flow.js?v=7411fd318a0d';
+import {LiveBank} from '../flow-ready.js?v=7411fd318a0d';
+import {newCreation} from '../creative-model.js?v=7411fd318a0d';
 
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const deck=()=>({state:newCreation(),revision:0,phase:0,playing:true});

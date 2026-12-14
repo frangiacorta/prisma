@@ -1,25 +1,25 @@
-import {probe,picking} from './scene-pick.js?v=b8ff1086d255';
-import {gpuDeadline} from './render-guard.js?v=b8ff1086d255';
-import {canvasColorFormat,canvasColorType} from './playground-deck-buffer.js?v=b8ff1086d255';
-import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=b8ff1086d255';
-import {linearRgb as rgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=b8ff1086d255';
-import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=b8ff1086d255';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=b8ff1086d255';
-import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=b8ff1086d255';
-import {BASE_FORM_GLSL} from './base-forms.js?v=b8ff1086d255';
-import {flowWarpBound} from './flow-warp.js?v=b8ff1086d255';
-import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=b8ff1086d255';
-import {specializeLightRig,FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=b8ff1086d255';
-import {FILAMENT_DEFAULTS} from './filament-model.js?v=b8ff1086d255';
-import {materialCavity} from './particle-shading.js?v=b8ff1086d255';
-import {focusSlope} from './finishing.js?v=b8ff1086d255';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=b8ff1086d255';
-import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=b8ff1086d255';
-import {spatialFieldGLSL,spatialFieldScale,setSpatialFieldUniforms} from './spatial-field.js?v=b8ff1086d255';
+import {probe,picking} from './scene-pick.js?v=7411fd318a0d';
+import {gpuDeadline} from './render-guard.js?v=7411fd318a0d';
+import {canvasColorFormat,canvasColorType} from './playground-deck-buffer.js?v=7411fd318a0d';
+import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=7411fd318a0d';
+import {linearRgb as rgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=7411fd318a0d';
+import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=7411fd318a0d';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=7411fd318a0d';
+import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=7411fd318a0d';
+import {BASE_FORM_GLSL} from './base-forms.js?v=7411fd318a0d';
+import {flowWarpBound} from './flow-warp.js?v=7411fd318a0d';
+import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=7411fd318a0d';
+import {specializeLightRig,FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=7411fd318a0d';
+import {FILAMENT_DEFAULTS} from './filament-model.js?v=7411fd318a0d';
+import {materialCavity} from './particle-shading.js?v=7411fd318a0d';
+import {focusSlope} from './finishing.js?v=7411fd318a0d';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=7411fd318a0d';
+import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=7411fd318a0d';
+import {spatialFieldGLSL,spatialFieldScale,setSpatialFieldUniforms} from './spatial-field.js?v=7411fd318a0d';
 
 // Instanced tapered strands attached to the existing implicit surface. Geometry,
 // depth, shadows and colour share the same pass for preview and export.
-import {spatialDeformationDefines} from './spatial-deformation.js?v=b8ff1086d255';
+import {spatialDeformationDefines,SPATIAL_DEFORM_GLSL} from './spatial-deformation.js?v=7411fd318a0d';
 const HEADER='#version 300 es\nprecision highp float;precision highp int;\n';
 const QUAD=HEADER+`void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
 const SPACE=`
@@ -39,7 +39,13 @@ vec4 project(vec3 p){if(uVolumeDolly>0.)return volumeCameraProject(p,uCameraSize
  // Invert the radial camera mapping used by the solid ray tracer.
  if(abs(uLens)>.00001){vec2 target=xy;float r=length(target),x=r;for(int i=0;i<8;i++)x=max(0.,x-(x*(1.+uLens*x*x*.18)-r)/max(.1,1.+uLens*x*x*.54));xy*=x/max(.00001,r);}
  return vec4(xy/uCameraSize.xy,-dot(p,uCameraZ)/12.,1.);}
-#if FILAMENT_ELLIPSOID || FILAMENT_RIGID
+#if FILAMENT_RIGID && defined(PRISMA_FIELD_DEFORMATION)
+${SPATIAL_DEFORM_GLSL}
+vec3 deformWorld(vec3 p){return spatialFieldDeformWorld(p,false);}
+vec3 sculptMap(vec3 p,out float barrier){barrier=-1e6;return p;}
+vec3 dynamicsInverse(vec3 p){return spatialFieldDeformWorld(p,true);}
+float dynamicsBarrier(vec3 p){return -1e6;}
+#elif FILAMENT_ELLIPSOID || FILAMENT_RIGID
 vec3 deformWorld(vec3 p){return p;}
 vec3 sculptMap(vec3 p,out float barrier){barrier=-1e6;return p;}
 vec3 dynamicsInverse(vec3 p){return p;}
@@ -360,9 +366,47 @@ const RESOLVE=HEADER+`uniform sampler2D uScene,uAccum,uExtinction;uniform vec2 u
 void main(){vec2 uv=gl_FragCoord.xy/uSize;vec4 base=texture(uScene,uv),sum=texture(uAccum,uv);float alpha=1.-exp(-texture(uExtinction,uv).r);vec3 hair=sum.rgb/max(.00001,sum.a);float a=alpha+base.a*(1.-alpha);color=vec4((hair*alpha+base.rgb*base.a*(1.-alpha))/max(.00001,a),a);}`;
 const opaqueFilaments=s=>s.transparency===0&&s.filOpacity>=1;
 const norm=a=>{const l=Math.hypot(...a);return a.map(x=>x/l);},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const posePrograms=['resolveProgram','rootProgram','coreProgram','hairProgram','axisProgram','wrappedAxisProgram','wrappedHairProgram','fallbackProgram'];
 export class FilamentPass{
- constructor(gl,ellipsoid=false,spatialMotion=false,features=0){this.features=features;this.spatialMotion=spatialMotion;this.gl=gl;this.ellipsoid=ellipsoid;this.parallelExtension=gl.getExtension('KHR_parallel_shader_compile');this.pendingPrograms=new Set();if(!gl.getExtension('EXT_color_buffer_float'))throw Error('I filamenti richiedono una GPU con buffer colore float.');this.resolveProgram=this.createProgram(QUAD,RESOLVE);this.rootProgram=this.createProgram(QUAD,ROOT);this.coreProgram=this.createProgram(QUAD,CORE);this.vao=gl.createVertexArray();this.indexBuffers=new Map();this.axisCapacity=Math.min(2048,gl.getParameter(gl.MAX_TEXTURE_SIZE));this.axes=this.axisTarget();this.hairProgram=this.createProgram(hairVertex(!!this.axes),HAIR_FRAG);if(this.axes)this.axisProgram=this.createProgram(QUAD,axisFragment(false));this.roots=this.target(256,235,true);this.shadow=null;this.scene=gl.createTexture();this.rootBuilds=0;}
- createProgram(v,f){const g=this.gl,p=g.createProgram();for(const [type,source] of [[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){const s=g.createShader(type);g.shaderSource(s,specializeLightRig(source,this.features>>3).replace(HEADER,HEADER+spatialDeformationDefines(this.spatialMotion)+'#define FILAMENT_ELLIPSOID '+Number(this.ellipsoid)+'\n#define FILAMENT_RIGID '+(this.features&1)+'\n#define FILAMENT_COATING '+Number(!this.ellipsoid&&!(this.features&2))+'\n#define FILAMENT_FRACTAL '+Number(!(this.features&4))+'\n'));g.compileShader(s);g.attachShader(p,s);g.deleteShader(s);}g.linkProgram(p);const result={program:p,locations:{},ready:false};this.pendingPrograms.add(result);return result;}
+ constructor(gl,ellipsoid=false,spatialMotion=false,features=0){
+  this.gl=gl;this.features=features;this.parallelExtension=gl.getExtension('KHR_parallel_shader_compile');
+  if(!gl.getExtension('EXT_color_buffer_float'))throw Error('I filamenti richiedono una GPU con buffer colore float.');
+  this.vao=gl.createVertexArray();this.indexBuffers=new Map();this.axisCapacity=Math.min(2048,gl.getParameter(gl.MAX_TEXTURE_SIZE));
+  this.axes=this.axisTarget();
+  Object.assign(this,this.linkPose(ellipsoid,spatialMotion,features));
+  this.roots=this.target(256,235,true);this.shadow=null;this.scene=gl.createTexture();this.rootBuilds=0;
+ }
+ // Only shader programs change when the local brush touches or releases
+ // the strands. Keep a single alternate pose, without duplicating GPU targets.
+ linkPose(ellipsoid,spatialMotion,features,wrap=false){
+  const pose={ellipsoid,spatialMotion,features,pendingPrograms:new Set()};
+  const link=(v,f)=>this.createProgram(v,f,pose);
+  pose.resolveProgram=link(QUAD,RESOLVE);
+  pose.rootProgram=link(QUAD,ROOT);
+  pose.coreProgram=link(QUAD,CORE);
+  pose.hairProgram=link(hairVertex(!!this.axes),HAIR_FRAG);
+  if(this.axes)pose.axisProgram=link(QUAD,axisFragment(false));
+  if(wrap&&this.axes)pose.wrappedAxisProgram=link(QUAD,axisFragment(true));
+  if(wrap&&!this.axes)pose.wrappedHairProgram=link(hairVertex(false,true),HAIR_FRAG);
+  return pose;
+ }
+ deletePose(pose){
+  if(pose)for(const key of posePrograms)if(pose[key])this.gl.deleteProgram(pose[key].program);
+ }
+ switchPose(ellipsoid,spatialMotion,features,primeOnly=false,wrap=false){
+  if(features===this.features&&ellipsoid===this.ellipsoid&&spatialMotion===this.spatialMotion)return;
+  if(!this.spare||this.spare.features!==features||this.spare.ellipsoid!==ellipsoid||this.spare.spatialMotion!==spatialMotion){
+   this.deletePose(this.spare);
+   this.spare=this.linkPose(ellipsoid,spatialMotion,features,wrap);
+  }
+  if(primeOnly)return;
+  const previous={features:this.features,ellipsoid:this.ellipsoid,spatialMotion:this.spatialMotion,pendingPrograms:this.pendingPrograms};
+  for(const key of posePrograms){previous[key]=this[key];this[key]=this.spare[key];}
+  Object.assign(this,this.spare);
+  this.spare=previous;
+  this.rootKey=null;
+ }
+ createProgram(v,f,variant=this){const g=this.gl,p=g.createProgram();for(const [type,source] of [[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){const s=g.createShader(type);g.shaderSource(s,specializeLightRig(source,variant.features>>3).replace(HEADER,HEADER+spatialDeformationDefines(variant.spatialMotion)+'#define FILAMENT_ELLIPSOID '+Number(variant.ellipsoid)+'\n#define FILAMENT_RIGID '+(variant.features&1)+'\n#define FILAMENT_COATING '+Number(!variant.ellipsoid&&!(variant.features&2))+'\n#define FILAMENT_FRACTAL '+Number(!(variant.features&4))+'\n'));g.compileShader(s);g.attachShader(p,s);g.deleteShader(s);}g.linkProgram(p);const result={program:p,locations:{},ready:false};variant.pendingPrograms.add(result);return result;}
  finishProgram(p){if(p.ready)return;const g=this.gl;if(!g.getProgramParameter(p.program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p.program)||'Impossibile preparare i filamenti.');for(let i=0;i<g.getProgramParameter(p.program,g.ACTIVE_UNIFORMS);i++){const u=g.getActiveUniform(p.program,i);p.locations[u.name.replace('[0]','')]=g.getUniformLocation(p.program,u.name);}p.ready=true;this.pendingPrograms.delete(p);}
  prepare(wrap=false){
   if(wrap&&this.axes)this.wrappedAxisProgram??=this.createProgram(QUAD,axisFragment(true));
@@ -567,5 +611,5 @@ export class FilamentPass{
  g.bindFramebuffer(g.FRAMEBUFFER,null);g.disable(g.DEPTH_TEST);g.useProgram(this.resolveProgram.program);this.tex(this.resolveProgram,'uScene',this.scene,0);this.tex(this.resolveProgram,'uAccum',this.oit.textures[0],1);this.tex(this.resolveProgram,'uExtinction',this.oit.textures[1],2);this.u(this.resolveProgram,'uSize',w,h);g.drawArrays(g.TRIANGLES,0,3);g.bindVertexArray(null);g.activeTexture(g.TEXTURE0);
  }
  release(){const g=this.gl;if(this.oitMs){g.deleteFramebuffer(this.oitMs.fbo);for(const b of this.oitMs.buffers)g.deleteRenderbuffer(b);this.oitMs=null;}if(this.coreDepth){g.deleteFramebuffer(this.coreDepth.fbo);g.deleteTexture(this.coreDepth.depth);this.coreDepth=null;}if(this.oit){g.deleteFramebuffer(this.oit.fbo);for(const t of this.oit.textures)g.deleteTexture(t);g.deleteRenderbuffer(this.oit.depth);this.oit=null;}if(this.fbo)g.deleteFramebuffer(this.fbo);if(this.color)g.deleteRenderbuffer(this.color);if(this.depth)g.deleteRenderbuffer(this.depth);this.fbo=this.color=this.depth=null;this.width=this.height=0;}
- dispose(){const g=this.gl;this.release();for(const p of [this.rootProgram,this.coreProgram,this.hairProgram,this.axisProgram,this.wrappedAxisProgram,this.wrappedHairProgram,this.fallbackProgram,this.resolveProgram])if(p)g.deleteProgram(p.program);for(const b of this.indexBuffers.values())g.deleteBuffer(b);if(this.axes){for(const t of this.axes.pair)g.deleteTexture(t);g.deleteFramebuffer(this.axes.framebuffer);}for(const t of [this.roots,this.shadow]){if(!t)continue;g.deleteFramebuffer(t.fbo);for(const tex of t.textures)g.deleteTexture(tex);if(t.depth)g.deleteTexture(t.depth);}g.deleteTexture(this.scene);if(this.sculptTexture)g.deleteTexture(this.sculptTexture);g.deleteVertexArray(this.vao);}
+ dispose(){const g=this.gl;this.release();this.deletePose(this);this.deletePose(this.spare);this.spare=null;for(const b of this.indexBuffers.values())g.deleteBuffer(b);if(this.axes){for(const t of this.axes.pair)g.deleteTexture(t);g.deleteFramebuffer(this.axes.framebuffer);}for(const t of [this.roots,this.shadow]){if(!t)continue;g.deleteFramebuffer(t.fbo);for(const tex of t.textures)g.deleteTexture(tex);if(t.depth)g.deleteTexture(t.depth);}g.deleteTexture(this.scene);if(this.sculptTexture)g.deleteTexture(this.sculptTexture);g.deleteVertexArray(this.vao);}
 }

@@ -1,19 +1,19 @@
-import {probe,picking} from './scene-pick.js?v=b8ff1086d255';
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=b8ff1086d255';
-import {prismaPaletteGLSL,reflectedEnvironmentGLSL} from './particle-shading.js?v=b8ff1086d255';
-import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=b8ff1086d255';
-import {hasMotionPoints} from './motion-keyframes.js?v=b8ff1086d255';
-import {grainDensityFieldGLSL} from './particle-surface.js?v=b8ff1086d255';
-import {cloudBody} from './body-layers.js?v=b8ff1086d255';
-import {LIGHT_RANGE_GLSL} from './surface-light.js?v=b8ff1086d255';
-import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=b8ff1086d255';
-import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=b8ff1086d255';
-import {volumeRollGLSL} from './volume-roll.js?v=b8ff1086d255';
-import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=b8ff1086d255';
-import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=b8ff1086d255';
-import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=b8ff1086d255';
-import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=b8ff1086d255';
-import {POINT_SCULPT_GLSL,activeSculptPoints,bindPointSculpt} from './solid-forces.js?v=b8ff1086d255';
+import {probe,picking} from './scene-pick.js?v=7411fd318a0d';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=7411fd318a0d';
+import {prismaPaletteGLSL,reflectedEnvironmentGLSL} from './particle-shading.js?v=7411fd318a0d';
+import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=7411fd318a0d';
+import {hasMotionPoints} from './motion-keyframes.js?v=7411fd318a0d';
+import {grainDensityFieldGLSL} from './particle-surface.js?v=7411fd318a0d';
+import {cloudBody} from './body-layers.js?v=7411fd318a0d';
+import {LIGHT_RANGE_GLSL} from './surface-light.js?v=7411fd318a0d';
+import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=7411fd318a0d';
+import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=7411fd318a0d';
+import {volumeRollGLSL} from './volume-roll.js?v=7411fd318a0d';
+import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=7411fd318a0d';
+import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=7411fd318a0d';
+import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=7411fd318a0d';
+import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=7411fd318a0d';
+import {POINT_SCULPT_GLSL,activeSculptPoints,bindPointSculpt} from './solid-forces.js?v=7411fd318a0d';
 
 const header=`#version 300 es
 precision highp float;
@@ -382,7 +382,7 @@ void main(){
 const march=header+bounds+prismaPaletteGLSL+simplex3DGLSL+ringField+FLOW_WARP_GLSL+spatialFieldGLSL+`
 in vec2 uv;
 uniform sampler2D uDensity,uSurfaceDepth;
-uniform int uSteps,uLightCount;
+uniform int uSteps,uLightCount,uNormalProbes;
 uniform vec2 uOutputSize;
 uniform vec3 uObjectPosition,uObjectTurn,uObjectScale;
 uniform float uFogWarpExcursion;
@@ -391,7 +391,16 @@ uniform vec4 uMediumFieldFrame;
 uniform vec3 uMediumFieldAngles;
 mat3 mediumFieldBasis;
 vec3 mediumFieldOrigin;
-float mediumFieldMask(vec3 p){return spatialFieldValue(mediumFieldBasis*(p-mediumFieldOrigin));}
+float mediumFieldMask(vec3 p){
+ vec3 local=mediumFieldBasis*(p-mediumFieldOrigin);
+ #ifdef PRISMA_MEDIUM_NOISE
+ return spatialFieldValue(local);
+ #else
+ vec3 q=(local-uSpatialCenterRadius.xyz)/uSpatialCenterRadius.w;
+ float soft=max(.0001,uSpatialShape.y);
+ return uSpatialShape.x<.5?1.-smoothstep(1.-soft,1.,length(q)):smoothstep(-soft,soft,dot(q,spatialBasis()[0]));
+ #endif
+}
 mat3 fogWorldToLocal,fogLocalToWorld;
 vec3 fogWarpPadding;
 vec3 fogMaterialPoint(vec3 p){
@@ -487,9 +496,14 @@ vec3 toLocal(vec3 p){
 // resolution as the density. A soft threshold leaves diffuse gas isotropic.
 vec4 densityInterface(vec3 p,vec3 voxel,float amount){
  if(amount<=0.)return vec4(0.);
- vec3 a=vec3(1.,-1.,-1.),b=vec3(-1.,1.,-1.),c=vec3(-1.,-1.,1.),d=vec3(1.);
- vec3 grad=-(a*tileField(p+a*voxel).r+b*tileField(p+b*voxel).r+
-             c*tileField(p+c*voxel).r+d*tileField(p+d*voxel).r)/(4.*voxel);
+ // Keep one copy of the atlas lookup in ANGLE. Four taps in the original order.
+ const vec3 taps[4]=vec3[4](vec3(1.,-1.,-1.),vec3(-1.,1.,-1.),vec3(-1.,-1.,1.),vec3(1.));
+ vec3 grad=vec3(0.);
+ for(int i=0;i<uNormalProbes;++i){
+  vec3 dir=taps[i];
+  grad+=dir*tileField(p+dir*voxel).r;
+ }
+ grad=-grad/(4.*voxel);
  float magnitude=length(grad/uObjectScale);
  return vec4(grad/max(.0001,magnitude),amount*smoothstep(.35,3.8,magnitude));
 }
@@ -504,21 +518,18 @@ float lightThrough(vec3 p,vec3 toLight,float emitterDistance,float smoke){
  // Integrate to the medium boundary: short fixed taps let side lights leak
  // through the far half of a hollow or folded volume.
  float distanceToEdge=min(emitterDistance,max(0.,intersectBox(p,toLight).y));
- float stepSize=distanceToEdge/8.,mass=0.;
- if(smoke<=0.){
-  for(int i=0;i<8;i++)mass+=tileField(p+toLight*((float(i)+.5)*stepSize)).r*stepSize;
-  return exp(-mass*uFogOptics.y*uFogMaterial.x*2.1);
- }
- // Keep more taps near the sample. Folds directly in front of a lamp
- // should cast shadows even when the light ray traverses a wide domain.
- float start=0.;
+ float stepSize=distanceToEdge/8.,mass=0.,start=0.;
+ // The two distributions share one density lookup. Near-sample spacing
+ // in smoke gives close folds more weight without shortening the ray.
  for(int i=1;i<=8;i++){
   float u=float(i)/8.,end=distanceToEdge*u*(.48+.52*u);
-  vec4 bank=tileField(p+toLight*(.5*(start+end)));
+  float t=smoke<=0.?(float(i)-.5)*stepSize:.5*(start+end);
+  vec4 bank=tileField(p+toLight*t);
   float thinFold=bank.a*exp(-abs(2.*bank.g-1.)*10.);
-  mass+=(bank.r+.13*uFogWeb*thinFold)*(end-start);
+  mass+=smoke<=0.?bank.r*stepSize:(bank.r+.13*uFogWeb*thinFold)*(end-start);
   start=end;
  }
+ if(smoke<=0.)return exp(-mass*uFogOptics.y*uFogMaterial.x*2.1);
  float opticalDepth=mass*uFogOptics.y*uFogMaterial.x*(1.8+.9*uFogOptics.x);
  // Single scattering carries the directional shadows. A smaller,
  // broad multiple-scattering lobe carries the same lamp's colour into
@@ -864,7 +875,7 @@ void main(){
 const warpAtlasRead=`
 uniform sampler2D uInverseAtlas;
 uniform vec4 uFieldCube;
-bool spatialWarpActive(){return true;}
+bool spatialWarpActive(){return uFieldCube.w>0.;}
 vec3 warpSlice(vec2 xy,float z){
  vec2 at=vec2(mod(z,8.),floor(z/8.))*64.+xy+.5;
  return texture(uInverseAtlas,at/512.).xyz;
@@ -883,6 +894,10 @@ export class ParticleMedium{
   this.spatialRequested=spatialDeformationVariant(s);
   this.warpRequested=!!(s.flowWarpAmount||s.motions?.flowWarpAmount?.enabled||deformationActive(s)||this.spatialRequested);
   const cachedWarp=!!(this.spatialRequested&&this.owner.float&&options.preview&&options.quality==='fast');
+  // The field texture is only sampled for nonzero displacement. Keep
+  // the march program hot from the first frame; on initial drag only
+  // the small inverse map needs to be linked. Exports retain exact rays.
+  const shareMarch=cachedWarp||(!this.warpRequested&&this.owner.float&&options.preview&&options.quality==='fast');
   const warpBake=this.warpRequested&&mediumSource(s)==='grains';
   const mayUse=key=>!!(s[key]||s.motions?.[key]?.enabled||s._matrixMotion&&(key==='pVolumeRoll'||key==='pVolumePleat'));
   const pleats=mayUse('pVolumePleat'),roll=mayUse('pVolumeRoll'),web=mayUse('pVolumeFilaments');
@@ -891,9 +906,14 @@ export class ParticleMedium{
    const spatial=warped?this.spatialRequested:0;
    const stackOnly=warped&&!spatial&&!s.flowWarpAmount&&!s.motions?.flowWarpAmount?.enabled;
    const rows=stackOnly?deformationRows(s):[];
-   const key=[name,!!warped,spatial,stackOnly,cachedWarp,rows.map(r=>r[0]).join(''),pleats,roll,web,name==='bake'&&dense].join('/');
+   const reuse=name==='march'&&shareMarch;
+   // Avoid evaluating the eight noise corners inside every shadow and normal tap
+   // for radial or planar fields. Keep those two analytical masks immediately live.
+   const noisyMask=name==='march'&&(mayUse('fieldDensity')||mayUse('fieldTint'))&&
+    (s.fieldPattern>=1.5||s.motions?.fieldPattern?.enabled);
+   const key=[name,!!noisyMask,reuse?'atlas':!!warped,reuse?0:spatial,stackOnly,rows.map(r=>r[0]).join(''),pleats,roll,web,name==='bake'&&dense].join('/');
    if(!this.variants.has(key)){
-    if(name==='march'&&cachedWarp)source=source.replace(FLOW_WARP_GLSL,warpAtlasRead);
+    if(reuse)source=source.replace(FLOW_WARP_GLSL,warpAtlasRead);
     else if(!warped)source=source.replace(FLOW_WARP_GLSL,unwarpedDomain);
     else if(stackOnly){
      // Axis and type are discrete, while gain, width and centre stay live.
@@ -907,7 +927,7 @@ export class ParticleMedium{
     if(!web)source=source.replace('uFogPattern.y,frequency=', '0.,frequency=')
      .replace('uniform float uOrthographic,uSurface,uPerspectiveCloud,uFogWeb,uFogSourceDensity,uDensityContinuity;',
       'uniform float uOrthographic,uSurface,uPerspectiveCloud,uFogSourceDensity,uDensityContinuity;const float uFogWeb=0.;');
-    const defines='\n'+spatialDeformationDefines(spatial)+
+    const defines='\n'+spatialDeformationDefines(spatial)+(noisyMask?'\n#define PRISMA_MEDIUM_NOISE':'')+
      (pleats?'\n#define PRISMA_MEDIUM_PLEATS':'')+(dense?'\n#define PRISMA_MEDIUM_DENSE':'');
     this.variants.set(key,this.owner.program(vertex,source.replace('#version 300 es','#version 300 es'+defines)));
     if(this.variants.size>12){
@@ -1028,6 +1048,8 @@ export class ParticleMedium{
   }
   const p=this.march;o.bind(this.image);g.useProgram(p.program);common(p);
   if(this.inverse){o.tex(p,'uInverseAtlas',this.inverseAtlas.texture,7);o.u(p,'uFieldCube',...cube);}
+  else if(o.loc(p,'uInverseAtlas')!==null){o.tex(p,'uInverseAtlas',this.density.texture,7);o.u(p,'uFieldCube',0,0,0,0);}
+  g.uniform1i(o.loc(p,'uNormalProbes'),4);
   setSpatialFieldUniforms(g,p.program,s);
   if(s.fieldDensity||s.fieldTint){
    o.u(p,'uMediumFieldFrame',Math.max(.0001,s.scale),s.positionX,s.positionY,layer?.attachment?.kind?0:1);
