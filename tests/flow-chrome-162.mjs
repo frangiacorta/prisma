@@ -23,6 +23,16 @@ try{
   const app=document.querySelector('link[rel=modulepreload][href*="app.js"]');
   if(app&&!app.href.includes('regia-online'))entry.search=new URL(app.href).search;
   const {PlaygroundEngine:E}=await import(entry),original=E.prototype.captureManual;
+  const prepare=E.prototype.prepareCandidate;
+  E.prototype.prepareCandidate=async function(d,cancelled){
+   if(this.bootB&&!d.score){
+    window.bootName=d.name;
+    const candidate=await prepare.call(this,d,cancelled);
+    if(this.manual)window.cancelledB=cancelled();
+    return candidate;
+   }
+   return prepare.call(this,d,cancelled);
+  };
   E.prototype.captureManual=function(){
    window.desk=this;Object.assign(this.config.flow,{seed,speed:1.6,mood:'organic'});
    const draw=this.mixer.draw.bind(this.mixer);
@@ -40,6 +50,7 @@ try{
   };
  },Number(process.env.SEED)||417);
  await page.click('#playground-open');
+ if(process.env.PRISMA_WAIT_B)await page.waitForFunction(()=>window.bootName);
  await page.locator('[data-pg-mode=flow]').first().click();
  await page.waitForFunction(n=>window.desk&&(desk.flow.cycles>=n||desk.flow.error||desk.lastRenderError),Number(process.env.TAKES)||6,{timeout:180000});
  const data=await page.evaluate(()=>{
@@ -57,4 +68,8 @@ try{
  assert.deepEqual(data.output,[1920,1080]);
  await page.locator('[data-pg-mode=manual]').first().click();
  await page.waitForFunction(()=>!desk.config.flow.enabled&&desk.decks.A&&desk.decks.B&&!desk.restoring);
+ if(process.env.PRISMA_WAIT_B){
+  const flags=await page.evaluate(()=>[!!window.cancelledB,desk.decks.B.name===window.bootName]);
+  assert.deepEqual(flags,[true,true],'Pending B should stop and be restored on returning to Manual');
+ }
 }finally{await b.close();if(server)await new Promise(r=>server.server.close(r))}

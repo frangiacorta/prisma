@@ -1,26 +1,26 @@
-import {ArtDirection} from './flow-vision.js?v=beea9bcd80e2';
-import {journeyAt,JourneyMusic} from './flow-journey.js?v=beea9bcd80e2';
-import {FlowStyle,visualVoice} from './flow-style.js?v=beea9bcd80e2';
-import {evolveScene} from './flow-evolution.js?v=beea9bcd80e2';
-import {SetPhrasing} from './flow-set.js?v=beea9bcd80e2';
-import {actAt} from './flow-recipe.js?v=beea9bcd80e2';
-import {LiveBank} from './flow-ready.js?v=beea9bcd80e2';
-import {newCreation} from './creative-model.js?v=beea9bcd80e2';
-import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=beea9bcd80e2';
-import {composeFlowGeometry} from './flow-geometry.js?v=beea9bcd80e2';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=beea9bcd80e2';
-import {composeFlowLook} from './flow-look.js?v=beea9bcd80e2';
-import {flowLampColors} from './flow-lighting.js?v=beea9bcd80e2';
-import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=beea9bcd80e2';
-import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=beea9bcd80e2';
-import {composeFlowImageGraph} from './flow-image-graph.js?v=beea9bcd80e2';
-import {composeFlowSpatialField} from './flow-spatial-field.js?v=beea9bcd80e2';
-import {planFlowMix} from './flow-mix-style.js?v=beea9bcd80e2';
-import {FlowCamera,passageLens} from './flow-camera.js?v=beea9bcd80e2';
-import {composeFlowPassage} from './flow-passages.js?v=beea9bcd80e2';
-import {composeFlowMatter} from './flow-matter.js?v=beea9bcd80e2';
-import {FlowMusic} from './flow-music.js?v=beea9bcd80e2';
-import {musicSettings} from './pc-music.js?v=beea9bcd80e2';
+import {ArtDirection} from './flow-vision.js?v=5f241e16739a';
+import {journeyAt,JourneyMusic} from './flow-journey.js?v=5f241e16739a';
+import {FlowStyle,visualVoice} from './flow-style.js?v=5f241e16739a';
+import {evolveScene} from './flow-evolution.js?v=5f241e16739a';
+import {SetPhrasing} from './flow-set.js?v=5f241e16739a';
+import {actAt} from './flow-recipe.js?v=5f241e16739a';
+import {LiveBank} from './flow-ready.js?v=5f241e16739a';
+import {newCreation} from './creative-model.js?v=5f241e16739a';
+import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=5f241e16739a';
+import {composeFlowGeometry} from './flow-geometry.js?v=5f241e16739a';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=5f241e16739a';
+import {composeFlowLook} from './flow-look.js?v=5f241e16739a';
+import {flowLampColors} from './flow-lighting.js?v=5f241e16739a';
+import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=5f241e16739a';
+import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=5f241e16739a';
+import {composeFlowImageGraph} from './flow-image-graph.js?v=5f241e16739a';
+import {composeFlowSpatialField} from './flow-spatial-field.js?v=5f241e16739a';
+import {planFlowMix} from './flow-mix-style.js?v=5f241e16739a';
+import {FlowCamera,passageLens} from './flow-camera.js?v=5f241e16739a';
+import {composeFlowPassage} from './flow-passages.js?v=5f241e16739a';
+import {composeFlowMatter} from './flow-matter.js?v=5f241e16739a';
+import {FlowMusic} from './flow-music.js?v=5f241e16739a';
+import {musicSettings} from './pc-music.js?v=5f241e16739a';
 
 // A uniform ink ground keeps the same horizon at both rendering endpoints.
 const grainGround=palette=>flowColorMix('#070a11',palette[0],.19);
@@ -243,6 +243,13 @@ function* rankScenes(f,ratio,recent=[],pressure=0,energy=null,expensive=new Set(
   // A measured grain volume synchronously reads its bounds. Prefer a
   // complete alternative on slow live decks, without reducing particle counts.
   if(pressure>=1&&s.pVolumeSource===2&&s.pVolumeContinuity>0)cost+=9;
+  if(pressure>=1&&medium==='cloud'&&a.medium==='cloud'){
+   // A cold sheet can link the complete guide, normal and transmission
+   // pipelines several times. Warm a lighter full scene first. The sheet
+   // remains available outside startup and in explicitly selected projects.
+   if(s.pLiving===4||a.topology==='sheet'||s.pSheetRoll)cost+=13;
+   if(s.pLinks>0&&s.pTrailCount>0&&s.pTrailOpacity>0)cost+=6;
+  }
   if(pressure>=0&&a.medium==='body'&&(s.fieldTwist||s.fieldShift))cost+=pressure>=1?7:4;
   if(pressure>=0&&s.sceneGrains>0&&s.sceneGrains<1&&(s.filLength>0||s.cellMorph>0)){
    // Both renderers plus an anchored pass can compile three complete
@@ -441,10 +448,14 @@ export class FlowDirector{
   e.still.reset(id);e.installDeck(id,deck);this.scores.set(deck,slot.source.score);
   this.phase='ready';e.notify('ready',id);
  }
+ canOpenB(){
+  const e=this.engine,f=this.settings;
+  return f.enabled&&this.opening&&!this.single&&e.config.autoQuality&&e.config.mix===0&&
+   f.cameraMode!=='forward'&&!(f.grainMix>0)&&!e.config.decks.B?.state?.parameterRoutes?.length;
+ }
  async initialB(){
   const e=this.engine,f=this.settings;
-  if(!f.enabled||!this.opening||this.single||!e.config.autoQuality||e.config.mix!==0||
-   f.cameraMode==='forward'||f.grainMix>0||e.config.decks.B?.state?.parameterRoutes?.length)return false;
+  if(!this.canOpenB())return false;
   const shot=openingSculpture(this.liveSettings,e.ratio);
   if(!await e.load('B',shot)||!f.enabled||e.closed||this.single)return false;
   const d=e.decks.B;
@@ -508,7 +519,18 @@ export class FlowDirector{
   if(this.scores.has(previous))this.scores.set(replacement,this.scores.get(previous));
   if(this.camera.routes.has(previous))this.camera.routes.set(replacement,this.camera.routes.get(previous));
  }
- start(){if(this.phase!=='idle'||this.engine.restoring)return;this.hitches=0;this.lastHitch=-Infinity;this.unrestricted=false;this.engine.captureManual?.();delete this.engine.config.flowMixStyle;this.settings.enabled=true;this.engine.suspendCue?.();this.phase='settle';this.retries=0;this.error='';this.progress=0;this.opening=true;if(this.single)this.pin();const d=this.engine.decks[this.engine.config.mix<.5?'A':'B'];if(!this.settings.sourcePalette.length&&d){this.settings.sourcePalette=[...d.state.palette];if(!this.settings.palette.length)this.settings.palette=[...d.state.palette];}}
+ start(){if(this.phase!=='idle'||this.engine.restoring)return;this.hitches=0;this.lastHitch=-Infinity;this.unrestricted=false;this.engine.captureManual?.();delete this.engine.config.flowMixStyle;this.settings.enabled=true;this.engine.suspendCue?.();this.phase='settle';this.retries=0;this.error='';this.progress=0;this.opening=true;if(this.single)this.pin();const d=this.engine.decks[this.engine.config.mix<.5?'A':'B'];if(!this.settings.sourcePalette.length&&d){this.settings.sourcePalette=[...d.state.palette];if(!this.settings.palette.length)this.settings.palette=[...d.state.palette];}
+  const e=this.engine;
+  if(e.bootB&&e.pending.B&&!e.decks.B&&e.decks.A&&this.canOpenB()){
+   // load() replaces the pending B generation. The original state remains
+   // available on returning to Manual, including after a failed first draw.
+   const ticket=this.token;
+   void this.initialB().then(ok=>{
+    if(!ok&&ticket===this.token&&!e.closed&&!e.restoring&&!e.pending.B&&!e.decks.B&&this.settings.enabled&&!this.single)
+     void e.load('B',e.manual?.decks.B||e.config.decks.B);
+   });
+  }
+ }
  stop(){this.style.reset();this.phrasing.clear();this.music.clear();this.bank.close();this.requested=false;this.settings.enabled=false;this.resetJourney();delete this.engine.config.flowMixStyle;this.token++;if(this.loading){this.engine.generation[this.loading]++;this.engine.pending[this.loading]=false;}this.loading=null;this.phase='idle';this.engine.job=null;this.nextRequested=false;this.camera=new FlowCamera();this.engine.restoreManual?.();}
  next(){if(this.single){
    const f=this.settings,d=this.engine.decks[f.singleDeck];

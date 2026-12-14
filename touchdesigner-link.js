@@ -1,5 +1,5 @@
-import {resetSignals,updateSignals} from './performance-state.js?v=beea9bcd80e2';
-import {parameterCatalog, readParameter, writeParameter} from './playground-model.js?v=beea9bcd80e2';
+import {resetSignals,updateSignals} from './performance-state.js?v=5f241e16739a';
+import {parameterCatalog, readParameter, writeParameter} from './playground-model.js?v=5f241e16739a';
 
 const protocol = 'prisma-td/1';
 const rgb = ['r', 'g', 'b'];
