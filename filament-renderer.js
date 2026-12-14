@@ -1,25 +1,25 @@
-import {probe,picking} from './scene-pick.js?v=5f241e16739a';
-import {gpuDeadline} from './render-guard.js?v=5f241e16739a';
-import {canvasColorFormat,canvasColorType} from './playground-deck-buffer.js?v=5f241e16739a';
-import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=5f241e16739a';
-import {linearRgb as rgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=5f241e16739a';
-import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=5f241e16739a';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=5f241e16739a';
-import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=5f241e16739a';
-import {BASE_FORM_GLSL} from './base-forms.js?v=5f241e16739a';
-import {flowWarpBound} from './flow-warp.js?v=5f241e16739a';
-import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=5f241e16739a';
-import {specializeLightRig,FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=5f241e16739a';
-import {FILAMENT_DEFAULTS} from './filament-model.js?v=5f241e16739a';
-import {materialCavity} from './particle-shading.js?v=5f241e16739a';
-import {focusSlope} from './finishing.js?v=5f241e16739a';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=5f241e16739a';
-import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=5f241e16739a';
-import {spatialFieldGLSL,spatialFieldScale,setSpatialFieldUniforms} from './spatial-field.js?v=5f241e16739a';
+import {probe,picking} from './scene-pick.js?v=b8ff1086d255';
+import {gpuDeadline} from './render-guard.js?v=b8ff1086d255';
+import {canvasColorFormat,canvasColorType} from './playground-deck-buffer.js?v=b8ff1086d255';
+import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=b8ff1086d255';
+import {linearRgb as rgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=b8ff1086d255';
+import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=b8ff1086d255';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=b8ff1086d255';
+import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=b8ff1086d255';
+import {BASE_FORM_GLSL} from './base-forms.js?v=b8ff1086d255';
+import {flowWarpBound} from './flow-warp.js?v=b8ff1086d255';
+import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=b8ff1086d255';
+import {specializeLightRig,FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=b8ff1086d255';
+import {FILAMENT_DEFAULTS} from './filament-model.js?v=b8ff1086d255';
+import {materialCavity} from './particle-shading.js?v=b8ff1086d255';
+import {focusSlope} from './finishing.js?v=b8ff1086d255';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=b8ff1086d255';
+import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=b8ff1086d255';
+import {spatialFieldGLSL,spatialFieldScale,setSpatialFieldUniforms} from './spatial-field.js?v=b8ff1086d255';
 
 // Instanced tapered strands attached to the existing implicit surface. Geometry,
 // depth, shadows and colour share the same pass for preview and export.
-import {spatialDeformationDefines} from './spatial-deformation.js?v=5f241e16739a';
+import {spatialDeformationDefines} from './spatial-deformation.js?v=b8ff1086d255';
 const HEADER='#version 300 es\nprecision highp float;precision highp int;\n';
 const QUAD=HEADER+`void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
 const SPACE=`

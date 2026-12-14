@@ -1,8 +1,8 @@
-import {DEFORM_KINDS,DEFORM_ORDERS} from './deformation-stack.js?v=5f241e16739a';
-import {WARP_CHANNELS} from './warp-map.js?v=5f241e16739a';
-import {BASE_FORMS} from './base-forms.js?v=5f241e16739a';
-import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=5f241e16739a';
-import {sliderTransfer} from './parameter-scales.js?v=5f241e16739a';
+import {DEFORM_KINDS,DEFORM_ORDERS} from './deformation-stack.js?v=b8ff1086d255';
+import {WARP_CHANNELS} from './warp-map.js?v=b8ff1086d255';
+import {BASE_FORMS} from './base-forms.js?v=b8ff1086d255';
+import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=b8ff1086d255';
+import {sliderTransfer} from './parameter-scales.js?v=b8ff1086d255';
 
 // Renderer units and display units are deliberately separate. For example a
 // point radius lives in scene coordinates, while a sprite diameter is measured

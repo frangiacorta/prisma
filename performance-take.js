@@ -1,8 +1,8 @@
-import {FINISH_FILTERS} from './finishing.js?v=5f241e16739a';
-import {LIVE_FILTERS,normalizePlayground} from './playground-model.js?v=5f241e16739a';
-import {normalizeCreation} from './creative-model.js?v=5f241e16739a';
-import {shellVectors,shellKeys} from './phrase-shell.js?v=5f241e16739a';
-import {presetDocument,uniqueDownloadName} from './preset-files.js?v=5f241e16739a';
+import {FINISH_FILTERS} from './finishing.js?v=b8ff1086d255';
+import {LIVE_FILTERS,normalizePlayground} from './playground-model.js?v=b8ff1086d255';
+import {normalizeCreation} from './creative-model.js?v=b8ff1086d255';
+import {shellVectors,shellKeys} from './phrase-shell.js?v=b8ff1086d255';
+import {presetDocument,uniqueDownloadName} from './preset-files.js?v=b8ff1086d255';
 
 const mixerKeys='mix resolution autoQuality master transition direction duration curve unit bpm bSignal bDesaturation flowMixStyle recalledMix musicHue musicZoom musicLight flash blackout impact alphaOutput invert'.split(' ');
 const privateKeys=new Set(['audioClip','playground','bodyTracking','audioReactive','assistantHistory','_dynamics','_veilSource']);

@@ -1,9 +1,9 @@
-import {animationPhase} from './animation-clock.js?v=5f241e16739a';
-import {META} from './model.js?v=5f241e16739a';
-import {motionParameterRange, motionPointOffset, motionPointValue, pointCycles, pointTurns} from './motion-keyframes.js?v=5f241e16739a';
-import {motionClock, motionWave, sampleFrame} from './solid-renderer.js?v=5f241e16739a';
-import {italianNumber,parameterUnits} from './parameter-units.js?v=5f241e16739a';
-import {bindDesktopMenu} from './desktop-menu.js?v=5f241e16739a';
+import {animationPhase} from './animation-clock.js?v=b8ff1086d255';
+import {META} from './model.js?v=b8ff1086d255';
+import {motionParameterRange, motionPointOffset, motionPointValue, pointCycles, pointTurns} from './motion-keyframes.js?v=b8ff1086d255';
+import {motionClock, motionWave, sampleFrame} from './solid-renderer.js?v=b8ff1086d255';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=b8ff1086d255';
+import {bindDesktopMenu} from './desktop-menu.js?v=b8ff1086d255';
 
 const TAU=Math.PI*2;
 const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));

@@ -1,4 +1,4 @@
-import {projectTension} from './vendor/xpbd/distance.js?v=5f241e16739a';
+import {projectTension} from './vendor/xpbd/distance.js?v=b8ff1086d255';
 
 function contactCell(x,y,z){
  const stride=262144,limit=stride/2;

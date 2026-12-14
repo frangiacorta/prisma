@@ -5,12 +5,16 @@ const unit=v=>Math.min(1,Math.max(0,v));
 export function inspectImage(rgba){
  const light=new Float32Array(width*height),signature=new Float32Array(24);
  let mean=0,power=0,sat=0,hot=0;
+ const levels=new Uint16Array(256);
  const n=light.length;
  for(let i=0;i<n;i++){
   const r=rgba[i*4]/255,g=rgba[i*4+1]/255,b=rgba[i*4+2]/255;
   const l=.26*r+.62*g+.12*b;
   light[i]=l;mean+=l;power+=l*l;sat+=Math.max(r,g,b)-Math.min(r,g,b);
   if(l>.966)hot++;
+  // Include the dominant channel. Saturated blue and red neon should
+  // retain detail even when the average luminance is very low.
+  levels[Math.round(255*(.48*l+.52*Math.max(r,g,b)))]++;
  }
  mean/=n;
  let area=0,edge=0,rim=0,x=0,y=0,lit=0,litX=0;
@@ -54,7 +58,9 @@ export function inspectImage(rgba){
  // Direction of illumination *within* the silhouette. Off-centre
  // framing alone is not a request to move a light or recenter the subject.
  const bias=area>n*.018&&lit>1?Math.max(-1,Math.min(1,10*(litX/lit-x/area)/width)):0;
- return {bias,mean,contrast,detail,fill,balance,edges,hues,entropy,texture:texture/n,saturation:sat/n,clipped:hot/n,rim:rim/146,score,signature};
+ let ceiling=255,total=0;
+ while(ceiling>0&&(total+=levels[ceiling])<n*.012)ceiling--;
+ return {background:bg,ceiling:ceiling/255,bias,mean,contrast,detail,fill,balance,edges,hues,entropy,texture:texture/n,saturation:sat/n,clipped:hot/n,rim:rim/146,score,signature};
 }
 // Same continuous channels as JourneyMusic. A nonzero sign requests a
 // specific direction; zero sends a gesture away from the current pose.
@@ -69,6 +75,59 @@ const choices={
  repeated:['outline','curve','tilt','pigment','relight']
 };
 export class ArtDirection{
+ // Meter each live deck independently. A cue behind a dark shot must
+ // never inherit the outgoing gain. Targets are relative to the actual
+ // filtered EV, so a held frame cannot wind the controller up.
+ meters=new WeakMap();
+ meter(deck,seconds,enabled){
+  if(!deck)return 0;
+  const m=this.meters.get(deck);
+  if(!m)return 0;
+  if(!enabled)m.target=0;
+  m.ev+=(m.target-m.ev)*-Math.expm1(-seconds/(m.target<m.ev?.68:1.04));
+  return m.ev;
+ }
+ expose(deck){
+  const q=this.history.at(-1),prev=this.history.at(-2);
+  if(!prev||!deck)return;
+  const s=deck.state;
+  if(s&&(s.controlLocks?.includes('exposure')||s.motions?.exposure?.enabled||s.finishEnabled===false||s.finishTone===false||s.finishCompare)){
+   this.meters.delete(deck);return;
+  }
+  const m=this.meters.get(deck)||{ev:0,target:0};
+  this.meters.set(deck,m);
+  // Compare only after the ramp has moved. Measure the response of
+  // the material in stops instead of assuming a linear output curve.
+  const test=m.test;
+  if(test&&test.cycle!==this.cycle)m.test=null;
+  else if(test&&(m.ev-test.ev>.46||this.reads-test.start>3)){
+   m.test=null;
+   const shift=m.ev-test.ev;
+   if(shift>.32&&q.ceiling>.01&&q.clipped<.04){
+    const slope=Math.log2(q.ceiling/test.ceiling)/shift;
+    if(slope>.12&&slope<2.8){
+     const key='meter/response';
+     const base=this.learned.get(key)??.76;
+     this.learned.set(key,.65*base+.35*Math.max(.47,Math.min(1.48,slope)));
+    }
+   }
+  }
+  const a=Math.max(q.ceiling,prev.ceiling);
+  const b=Math.min(q.ceiling,prev.ceiling);
+  // Avoid chasing flashes, deliberate silhouettes or black frames.
+  const ceiling=Math.max(.035,a);
+  if(a<.37&&a>.01&&Math.min(q.contrast,prev.contrast)>.004&&Math.max(q.mean,prev.mean)<.16){
+   const response=this.learned.get('meter/response')??.76;
+   m.target=Math.min(2.65,m.ev+Math.min(1.39,Math.log2(.43/ceiling)/response));
+   if(!m.test&&m.target-m.ev>.45)m.test={start:this.reads,cycle:this.cycle,ceiling,ev:m.ev};
+  }else if(Math.min(q.clipped,prev.clipped)>.08&&Math.max(q.background,prev.background)<.94){
+   m.target=Math.max(-2.2,m.ev-.82);
+  }else if(m.ev>0&&b>.64){
+   m.target=Math.max(0,m.ev-1.42*Math.log2(b/.6));
+  }else if(m.ev<0&&a<.84){
+   m.target=Math.min(0,m.ev+.4);
+  }
+ }
  learned=new Map();lastMove='';trial=null;
  // Compare the next observations on this deck. Do not give credit for a
  // cut, a long pause, or a flash from the other deck.
@@ -118,7 +177,7 @@ export class ArtDirection{
   this.dwell=delta<.021?this.dwell+1:0;
   const repeats=recent.length>9&&recent.slice(0,-6).some(p=>distance(p)<.026);
   const losing=recent.length>=3&&recent.slice(-3).every(p=>p.score<.23);
-  const clipped=q.clipped>.19,dim=q.mean<.052&&q.contrast<.145;
+  const clipped=q.clipped>.19&&q.background<.94,dim=q.mean<.052&&q.contrast<.145&&q.ceiling<.45;
   const diff=(a,b)=>a.reduce((v,n,i)=>v+Math.abs(n-b[i]),0);
   // Keep distinct earlier compositions even when a new one is held for a
   // long time. No frame pixels or history from another performance survive.
