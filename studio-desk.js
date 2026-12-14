@@ -1,9 +1,9 @@
-import {trackSampler} from './modulation-view.js?v=f02b68a74e6b';
-import {lightLabel} from './studio-model.js?v=f02b68a74e6b';
-import {timelineGraph} from './timeline-lane.js?v=f02b68a74e6b';
-import {GROUPS} from './model.js?v=f02b68a74e6b';
-import {mountWorkspaceNavigation} from './workspace-navigation.js?v=f02b68a74e6b';
-import {bindDesktopMenu} from './desktop-menu.js?v=f02b68a74e6b';
+import {trackSampler} from './modulation-view.js?v=7094b6ca2acc';
+import {lightLabel} from './studio-model.js?v=7094b6ca2acc';
+import {timelineGraph} from './timeline-lane.js?v=7094b6ca2acc';
+import {GROUPS} from './model.js?v=7094b6ca2acc';
+import {mountWorkspaceNavigation} from './workspace-navigation.js?v=7094b6ca2acc';
+import {bindDesktopMenu} from './desktop-menu.js?v=7094b6ca2acc';
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('prisma-desk-'+key))??fallback;}catch{return fallback;}};

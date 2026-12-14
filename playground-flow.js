@@ -1,26 +1,26 @@
-import {ArtDirection} from './flow-vision.js?v=f02b68a74e6b';
-import {journeyAt,JourneyMusic} from './flow-journey.js?v=f02b68a74e6b';
-import {FlowStyle,visualVoice} from './flow-style.js?v=f02b68a74e6b';
-import {evolveScene} from './flow-evolution.js?v=f02b68a74e6b';
-import {SetPhrasing} from './flow-set.js?v=f02b68a74e6b';
-import {actAt} from './flow-recipe.js?v=f02b68a74e6b';
-import {LiveBank} from './flow-ready.js?v=f02b68a74e6b';
-import {newCreation} from './creative-model.js?v=f02b68a74e6b';
-import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=f02b68a74e6b';
-import {composeFlowGeometry} from './flow-geometry.js?v=f02b68a74e6b';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=f02b68a74e6b';
-import {composeFlowLook} from './flow-look.js?v=f02b68a74e6b';
-import {flowLampColors} from './flow-lighting.js?v=f02b68a74e6b';
-import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=f02b68a74e6b';
-import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=f02b68a74e6b';
-import {composeFlowImageGraph} from './flow-image-graph.js?v=f02b68a74e6b';
-import {composeFlowSpatialField} from './flow-spatial-field.js?v=f02b68a74e6b';
-import {planFlowMix} from './flow-mix-style.js?v=f02b68a74e6b';
-import {FlowCamera,passageLens} from './flow-camera.js?v=f02b68a74e6b';
-import {composeFlowPassage} from './flow-passages.js?v=f02b68a74e6b';
-import {composeFlowMatter} from './flow-matter.js?v=f02b68a74e6b';
-import {FlowMusic} from './flow-music.js?v=f02b68a74e6b';
-import {musicSettings} from './pc-music.js?v=f02b68a74e6b';
+import {ArtDirection} from './flow-vision.js?v=7094b6ca2acc';
+import {journeyAt,JourneyMusic} from './flow-journey.js?v=7094b6ca2acc';
+import {FlowStyle,visualVoice} from './flow-style.js?v=7094b6ca2acc';
+import {evolveScene} from './flow-evolution.js?v=7094b6ca2acc';
+import {SetPhrasing} from './flow-set.js?v=7094b6ca2acc';
+import {actAt} from './flow-recipe.js?v=7094b6ca2acc';
+import {LiveBank} from './flow-ready.js?v=7094b6ca2acc';
+import {newCreation} from './creative-model.js?v=7094b6ca2acc';
+import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=7094b6ca2acc';
+import {composeFlowGeometry} from './flow-geometry.js?v=7094b6ca2acc';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=7094b6ca2acc';
+import {composeFlowLook} from './flow-look.js?v=7094b6ca2acc';
+import {flowLampColors} from './flow-lighting.js?v=7094b6ca2acc';
+import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=7094b6ca2acc';
+import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=7094b6ca2acc';
+import {composeFlowImageGraph} from './flow-image-graph.js?v=7094b6ca2acc';
+import {composeFlowSpatialField} from './flow-spatial-field.js?v=7094b6ca2acc';
+import {planFlowMix} from './flow-mix-style.js?v=7094b6ca2acc';
+import {FlowCamera,passageLens} from './flow-camera.js?v=7094b6ca2acc';
+import {composeFlowPassage} from './flow-passages.js?v=7094b6ca2acc';
+import {composeFlowMatter} from './flow-matter.js?v=7094b6ca2acc';
+import {FlowMusic} from './flow-music.js?v=7094b6ca2acc';
+import {musicSettings} from './pc-music.js?v=7094b6ca2acc';
 
 // A uniform ink ground keeps the same horizon at both rendering endpoints.
 const grainGround=palette=>flowColorMix('#070a11',palette[0],.19);
@@ -528,10 +528,25 @@ export class FlowDirector{
    const family=automatic&&settings.cameraMode!=='forward'&&bank.slots.length<3?
     ['botanical','cloud','body'].find(x=>!bank.slots.some(slot=>slot.source.score.recipe.medium===x)):null;
    const pressure=this.retries?3:e.config.autoQuality?Math.max(e.pressure||0,tight||family?1:0):-1;
-   const opening=this.quickOpening&&automatic&&bank.slots.length===0&&settings.cameraMode!=='forward'&&!(settings.grainMix>0);
+   const lighterFourth=automatic&&settings.cameraMode!=='forward'&&!(settings.grainMix>0)&&bank.slots.length===3&&this.hitches>0&&bank.slots.some(x=>x.source.score.recipe.analyticOpening);
+   const opening=(this.quickOpening&&bank.slots.length===0||lighterFourth)&&automatic&&settings.cameraMode!=='forward'&&!(settings.grainMix>0);
    this.quickOpening=false;
    const definition=warmed||(opening?openingSculpture(settings,e.ratio):null)||await livePlan(()=>e.closed||token!==this.token,settings,e.ratio,this.recent,pressure,e.phrasePulse,this.expensive,family);
    if(!definition||e.closed||token!==this.token)return;
+   if(lighterFourth&&opening&&!warmed){
+    // When the driver visibly stalled on multiple first-use programs,
+    // use a second analytic pipeline. This one starts solid and elongated,
+    // with an independent orbit, section and light field.
+    const s=definition.state;
+    const r=i=>flowRandom(s.seed,i);
+    Object.assign(s,{shellRing:.03+r(312)*.1,shellFlute:-.43-.52*r(313),shellLobe:.7+.3*r(314),
+     shellWave:.28+.69*r(315),stretchX:1.04+.57*r(316),stretchY:.48+.32*r(317),
+     stretchZ:.4+.52*r(318),rotateX:55*r(319)-26,metal:.18+.43*r(320)});
+    Object.assign(s.motions.shellRing,{amplitude:.06});
+    Object.assign(s.motions.shellRoll,{amplitude:.8,cycles:2});
+    definition.name='Flow · Piega assiale';
+    definition.score.recipe.name='Piega assiale';
+   }
    const started=performance.now();let passStart=started;
    if(e.config.autoQuality)definition.prepareBudget=Math.max(32000,Math.round(1350*flowTiming(this.settings).hold));
    if(!warmed&&!this.unrestricted&&e.config.autoQuality&&bank.status==='off'&&bank.slots.length<4){
@@ -548,7 +563,7 @@ export class FlowDirector{
     if(bank.status==='ready'&&bank.slots.length<3)bank.close();
    }
    if(ok&&bank.status==='off'&&bank.slots.length>=4){
-    if(!this.unrestricted&&(this.hitches>=2&&e.clock-this.lastHitch<12||this.lastPrepareMs>2500)){
+    if(!this.unrestricted&&(lighterFourth||this.hitches>=2&&e.clock-this.lastHitch<12||this.lastPrepareMs>2500)){
      bank.status='ready';this.bankKey=[settings.cameraMode,settings.grainMix].join('/');
     }else{
      const index=bank.slots.findIndex(x=>x.renderer);
@@ -675,6 +690,14 @@ export class FlowDirector{
   // sustained passage wait briefly for a strong accent, then keep moving.
   const {due,drop:downbeat}=this.phrasing.cue(this.progress,this.autoMusic?signal:e.phrasePulse,f,this.autoMusic?this.journeyMusic:null);
   if(this.phase==='ready'&&(due||this.nextRequested)){
+   const pending=e.decks[this.destination];
+   if(this.cycles>0&&pending?.generated&&e.config.autoQuality&&!e.config.freeze&&!this.nextRequested&&
+      !(this.destination==='B'&&e.config.previewB)&&(!pending.cued||e.clock<pending.settleUntil)){
+    pending.waitSince??=e.clock;
+    // Keep the current material evolving while the hidden deck finishes
+    // its first full-resolution frames. Manual Next always wins.
+    if(e.clock-pending.waitSince<1.6)return;
+   }
    Object.assign(e.config,flowTransition(f));e.config.unit='seconds';e.config.duration=timing.transition;e.config.quantize=false;e.config.curve='smooth';
    const destination=this.destination,source=destination==='A'?'B':'A';
    const incoming=e.decks[destination],recipe=this.scores.get(incoming)?.recipe;
