@@ -21,7 +21,7 @@ try{
   const program=gl.createProgram();
   const vertex=`#version 300 es
 precision highp float;precision highp int;
-uniform vec4 uMusicShell,uFlowProfile;
+uniform vec4 uMusicShell,uFlowProfile,uShellEdge;
 mat2 rot(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}
 ${phraseGLSL}
 ${geometryOperatorsGLSL.slice(geometryOperatorsGLSL.indexOf('uniform vec4 uFreePose'),geometryOperatorsGLSL.indexOf('uniform vec4 uGeometryBase'))}
@@ -56,14 +56,15 @@ void main(){
   gl.uniform1f(loc('uProfileIterations'),5);
   const row={variant,count:pts.length*32,xyz:0,inverse:0,profile:0,shader:0};
   for(let i=0;i<32;i++){
-   const props=Object.fromEntries(shellKeys.map((k,j)=>[k,j===0||j===4?i/31:Math.sin(i*.32+j)]));
+   const props=Object.fromEntries(shellKeys.map((k,j)=>[k,j===0||j===4||j===10?i/31:Math.sin(i*.32+j)]));
    const fieldStrokes=Array.from({length:1+i%8},(_,j)=>({fieldX:Math.sin(j)*.4,fieldY:Math.cos(j)*.6,fieldZ:.03*j,
     fieldAngle:j*43-154,fieldTilt:60*Math.cos(j),fieldRadius:.65+.5*Math.cos(.16*j),fieldTwist:j%2?40:-70,fieldSoftness:.65,fieldShift:j%2?-.4:.63}));
    const s={...props,fieldStrokes,fieldPattern:variant===5?0:i%3,rotateX:22,rotateY:.6*i,rotateZ:-30,scale:1.75,positionX:-.3,positionY:.18,
     fieldRadius:.86,fieldSoftness:.57,fieldAngle:20,fieldTilt:18,fieldTwist:66,fieldShift:.29};
    bindSpatialDeformation(gl,program,s);
    for(const k of ['uMusicShell','uFreePose'])gl.uniform4fv(loc(k),Object.values(props).slice(0,4));
-   for(const k of ['uFlowProfile','uFreeShape'])gl.uniform4fv(loc(k),Object.values(props).slice(4));
+   for(const k of ['uFlowProfile','uFreeShape'])gl.uniform4fv(loc(k),Object.values(props).slice(4,8));
+   for(const k of ['uShellEdge','uFreeEdge'])gl.uniform4fv(loc(k),Object.values(props).slice(8));
    gl.beginTransformFeedback(gl.POINTS);gl.drawArrays(gl.POINTS,0,pts.length);gl.endTransformFeedback();
    gl.getBufferSubData(gl.TRANSFORM_FEEDBACK_BUFFER,0,gpu);
    if(gl.getError())throw Error('GPU readback');

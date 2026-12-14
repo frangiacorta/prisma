@@ -1,11 +1,11 @@
-import {phraseGLSL} from './phrase-shell.js?v=f20f6f38e7d4';
+import {phraseGLSL} from './phrase-shell.js?v=e71ee69b83e2';
 // Sample the same local distance field the surface uses, before the camera
 // transform. Sampling is deterministic at any phase, including export seeks.
-import {BASE_FORM_GLSL} from './base-forms.js?v=f20f6f38e7d4';
+import {BASE_FORM_GLSL} from './base-forms.js?v=e71ee69b83e2';
 
 export const bodyFieldGLSL = `
 uniform highp sampler2D uField;
-uniform vec4 uMusicShell,uFlowProfile;
+uniform vec4 uMusicShell,uFlowProfile,uShellEdge;
 mat2 shellRot(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}
 ${phraseGLSL.replace('rot(', 'shellRot(')}
 uniform vec4 uAtlas;
@@ -43,7 +43,7 @@ export function bindBodyField(gl,field,placeholder,loc,unit=0){
  gl.uniform4fv(loc('uAtlas'),field?.atlas||[1,1,1,1]);gl.uniform2fv(loc('uFieldWarp'),field?.warp||[0,0]);
  gl.uniform1f(loc('uFloat'),+!!field?.float);gl.uniform1f(loc('uPrimitive'),field?.shell?2:field?.sphere||field?.primitive?1:0);
  if(field?.shell){
-  gl.uniform4fv(loc('uMusicShell'),field.shell[0]);gl.uniform4fv(loc('uFlowProfile'),field.shell[1]);
+  gl.uniform4fv(loc('uMusicShell'),field.shell[0]);gl.uniform4fv(loc('uFlowProfile'),field.shell[1]);gl.uniform4fv(loc('uShellEdge'),field.shell[2]||[0,0,0,0]);
  }
  gl.uniform1f(loc('uBaseForm'),field?.form||0);gl.uniform1f(loc('uDeferred'),+!!field?.deferred);
  gl.uniform1f(loc('uCavity'),field?.inner||0);

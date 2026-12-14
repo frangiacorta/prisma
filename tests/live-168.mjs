@@ -1,16 +1,16 @@
-import {PlaygroundEngine} from '../playground-engine.js?v=f20f6f38e7d4';
+import {PlaygroundEngine} from '../playground-engine.js?v=e71ee69b83e2';
 import assert from 'node:assert/strict';
-import {newCreation,normalizeCreation} from '../creative-model.js?v=f20f6f38e7d4';
-import {readPreset} from '../preset-files.js?v=f20f6f38e7d4';
-import {sampleFrame} from '../solid-renderer.js?v=f20f6f38e7d4';
-import {normalizeFlow} from '../flow-model.js?v=f20f6f38e7d4';
-import {evolveScene} from '../flow-evolution.js?v=f20f6f38e7d4';
-import {LiveTake} from '../live-take.js?v=f20f6f38e7d4';
-import {inspectImage,ArtDirection} from '../flow-vision.js?v=f20f6f38e7d4';
-import {journeyAt} from '../flow-journey.js?v=f20f6f38e7d4';
-import {sources} from '../music-matrix.js?v=f20f6f38e7d4';
-import {shellKeys} from '../phrase-shell.js?v=f20f6f38e7d4';
-import {META} from '../model.js?v=f20f6f38e7d4';
+import {newCreation,normalizeCreation} from '../creative-model.js?v=e71ee69b83e2';
+import {readPreset} from '../preset-files.js?v=e71ee69b83e2';
+import {sampleFrame} from '../solid-renderer.js?v=e71ee69b83e2';
+import {normalizeFlow} from '../flow-model.js?v=e71ee69b83e2';
+import {evolveScene} from '../flow-evolution.js?v=e71ee69b83e2';
+import {LiveTake} from '../live-take.js?v=e71ee69b83e2';
+import {inspectImage,ArtDirection} from '../flow-vision.js?v=e71ee69b83e2';
+import {journeyAt} from '../flow-journey.js?v=e71ee69b83e2';
+import {sources} from '../music-matrix.js?v=e71ee69b83e2';
+import {shellKeys} from '../phrase-shell.js?v=e71ee69b83e2';
+import {META} from '../model.js?v=e71ee69b83e2';
 
 assert.equal(typeof PlaygroundEngine.prototype.take,'function');
 const base=newCreation(),snap=JSON.stringify(base);
@@ -34,7 +34,7 @@ assert(take.seconds>29&&take.seconds<=30);
 assert.equal(take.frames.length,120);
 const shot=readPreset(take.project(deck,16/9).doc);
 assert.equal(shot.phase,1);
-assert.deepEqual(shellKeys.map(k=>shot.state[k]),[...deck.lastScene._musicShell,...deck.lastScene._flowProfile]);
+assert.deepEqual(shellKeys.map(k=>shot.state[k]),[...deck.lastScene._musicShell,...deck.lastScene._flowProfile,...shellKeys.slice(8).map(k=>deck.lastScene[k])]);
 const {doc,lines}=take.project(deck,16/9,true),replay=readPreset(doc).state;
 assert(lines>16);assert.equal(replay.duration,30);
 for(const k of [...shellKeys,...keys]){

@@ -1,38 +1,38 @@
-import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=f20f6f38e7d4';
-import {probe,picking} from './scene-pick.js?v=f20f6f38e7d4';
-import {gpuDeadline} from './render-guard.js?v=f20f6f38e7d4';
-import {bindDynamics,DYNAMICS_GLSL} from './dynamics.js?v=f20f6f38e7d4';
-import {linearRgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=f20f6f38e7d4';
-import {ParticleShadow,shadowProgram} from './particle-shadow.js?v=f20f6f38e7d4';
-import {ParticleVolume,particleVolumeAmount,volumeResolveGLSL} from './particle-volume.js?v=f20f6f38e7d4';
-import {activeVolumeTravel} from './volume-camera.js?v=f20f6f38e7d4';
-import {ParticleMedium,mediumAmount,mediumSource} from './particle-medium.js?v=f20f6f38e7d4';
-import {knotTurns} from './structure-model.js?v=f20f6f38e7d4';
-import {nacreStrength,CELLULAR_DEFAULTS} from './cellular-form.js?v=f20f6f38e7d4';
-import {ParticleOptics,usesCloudAbsorption} from './particle-optics.js?v=f20f6f38e7d4';
-import {shadowLight} from './particle-shadow.js?v=f20f6f38e7d4';
-import {sampleFrame,FILM_SPECTRUM,uploadFractalMaterial} from './solid-renderer.js?v=f20f6f38e7d4';
-import {PARTICLE_DEFAULTS,rng,grainDiameters,migrateGrainSizes,trailLightCompensation} from './particle-model.js?v=f20f6f38e7d4';
-import {GuideField,guideGLSL} from './particle-path-field.js?v=f20f6f38e7d4';
-import {ParticleLinks,PLACEMENT_CELL_KEYS} from './particle-links.js?v=f20f6f38e7d4';
-import {SurfaceWeb} from './surface-web.js?v=f20f6f38e7d4';
-import {surfaceDecorationActive,usesCloudFilaments,cloudFilamentsMayAppear,cloudHostOpacity} from './surface-web-model.js?v=f20f6f38e7d4';
-import {geometryUniforms} from './geometry-operators.js?v=f20f6f38e7d4';
-import {deformationActive} from './deformation-stack.js?v=f20f6f38e7d4';
-import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=f20f6f38e7d4';
-import {GeometryShapeProfiles} from './geometry-shape-profiles.js?v=f20f6f38e7d4';
-import {botanicalActive} from './botanical-model.js?v=f20f6f38e7d4';
-import {livingWeights,livingOcclusionGLSL,livingAttachmentGLSL,wovenGrainGLSL} from './living-composition.js?v=f20f6f38e7d4';
-import {LayeredVeils} from './layered-veils.js?v=f20f6f38e7d4';
-import {LivingStructures} from './living-structures.js?v=f20f6f38e7d4';
-import {ParticleSurface} from './particle-surface.js?v=f20f6f38e7d4';
-import {cloudBody,grainFrame,grainPhaseRadians} from './body-layers.js?v=f20f6f38e7d4';
-import {fieldGLSL,grainSizingGLSL} from './particle-field.js?v=f20f6f38e7d4';
-import {forceBarrierGLSL,scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=f20f6f38e7d4';
-import {foldIlluminationGLSL,grainReliefGLSL,materialCavity,prismaShadingGLSL} from './particle-shading.js?v=f20f6f38e7d4';
-import {focusSlope} from './finishing.js?v=f20f6f38e7d4';
-import {fiberMaterialUniform} from './fiber-material.js?v=f20f6f38e7d4';
-import {setSpatialFieldUniforms,spatialFieldScale} from './spatial-field.js?v=f20f6f38e7d4';
+import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=e71ee69b83e2';
+import {probe,picking} from './scene-pick.js?v=e71ee69b83e2';
+import {gpuDeadline} from './render-guard.js?v=e71ee69b83e2';
+import {bindDynamics,DYNAMICS_GLSL} from './dynamics.js?v=e71ee69b83e2';
+import {linearRgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=e71ee69b83e2';
+import {ParticleShadow,shadowProgram} from './particle-shadow.js?v=e71ee69b83e2';
+import {ParticleVolume,particleVolumeAmount,volumeResolveGLSL} from './particle-volume.js?v=e71ee69b83e2';
+import {activeVolumeTravel} from './volume-camera.js?v=e71ee69b83e2';
+import {ParticleMedium,mediumAmount,mediumSource} from './particle-medium.js?v=e71ee69b83e2';
+import {knotTurns} from './structure-model.js?v=e71ee69b83e2';
+import {nacreStrength,CELLULAR_DEFAULTS} from './cellular-form.js?v=e71ee69b83e2';
+import {ParticleOptics,usesCloudAbsorption} from './particle-optics.js?v=e71ee69b83e2';
+import {shadowLight} from './particle-shadow.js?v=e71ee69b83e2';
+import {sampleFrame,FILM_SPECTRUM,uploadFractalMaterial} from './solid-renderer.js?v=e71ee69b83e2';
+import {PARTICLE_DEFAULTS,rng,grainDiameters,migrateGrainSizes,trailLightCompensation} from './particle-model.js?v=e71ee69b83e2';
+import {GuideField,guideGLSL} from './particle-path-field.js?v=e71ee69b83e2';
+import {ParticleLinks,PLACEMENT_CELL_KEYS} from './particle-links.js?v=e71ee69b83e2';
+import {SurfaceWeb} from './surface-web.js?v=e71ee69b83e2';
+import {surfaceDecorationActive,usesCloudFilaments,cloudFilamentsMayAppear,cloudHostOpacity} from './surface-web-model.js?v=e71ee69b83e2';
+import {geometryUniforms} from './geometry-operators.js?v=e71ee69b83e2';
+import {deformationActive} from './deformation-stack.js?v=e71ee69b83e2';
+import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=e71ee69b83e2';
+import {GeometryShapeProfiles} from './geometry-shape-profiles.js?v=e71ee69b83e2';
+import {botanicalActive} from './botanical-model.js?v=e71ee69b83e2';
+import {livingWeights,livingOcclusionGLSL,livingAttachmentGLSL,wovenGrainGLSL} from './living-composition.js?v=e71ee69b83e2';
+import {LayeredVeils} from './layered-veils.js?v=e71ee69b83e2';
+import {LivingStructures} from './living-structures.js?v=e71ee69b83e2';
+import {ParticleSurface} from './particle-surface.js?v=e71ee69b83e2';
+import {cloudBody,grainFrame,grainPhaseRadians} from './body-layers.js?v=e71ee69b83e2';
+import {fieldGLSL,grainSizingGLSL} from './particle-field.js?v=e71ee69b83e2';
+import {forceBarrierGLSL,scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=e71ee69b83e2';
+import {foldIlluminationGLSL,grainReliefGLSL,materialCavity,prismaShadingGLSL} from './particle-shading.js?v=e71ee69b83e2';
+import {focusSlope} from './finishing.js?v=e71ee69b83e2';
+import {fiberMaterialUniform} from './fiber-material.js?v=e71ee69b83e2';
+import {setSpatialFieldUniforms,spatialFieldScale} from './spatial-field.js?v=e71ee69b83e2';
 const common=`${prismaShadingGLSL}\n${fieldGLSL}
 uniform vec3 uFocus;
 float particleDefocus(vec3 p){
@@ -907,9 +907,17 @@ export class ParticleRenderer{
   this.lines??=this.program(this.float?trailVert.replace('uBaked?texelFetch(uPaths,ivec2(j+1,row),0).xyz:trailPosition(j,r)','texelFetch(uPaths,ivec2(j+1,row),0).xyz'):trailVert,trailFrag);
   if(this.float)this.pathProgram??=this.program(screenVert,pathFrag);
  }
+ frameState(source,phase,options){
+  const s={...PARTICLE_DEFAULTS,...grainFrame(source,phase,sampleFrame)};decorationOnly(s);migrateGrainSizes(s,source);
+  // A fully faded, unbound weave must use the exact free cloud programs,
+  // including their field coordinates and depth/occlusion path.
+  if(s.pLiving>0&&s.pLiving<4&&s.pLivingBlend<=0&&!s.pSurfaceBind&&cloudBody(s))s.pLiving=0;
+  this.configureFields(s,options);this.ensureTrails(s);
+  return s;
+ }
  prepare(source,phase=0,options={}){
   if(this.gl.isContextLost())throw Error('La GPU Ã¨ stata interrotta. Ricarica Prisma.');
-  const s={...PARTICLE_DEFAULTS,...grainFrame(source,phase,sampleFrame)};decorationOnly(s);migrateGrainSizes(s,source);this.configureFields(s,options);this.ensureTrails(s);
+  const s=this.frameState(source,phase,options);
   // Queue optional geometry programs before drawing, without blocking the UI
   // on LINK_STATUS while the driver is still compiling them.
   if(s.pLiving===4)this.veils??=new LayeredVeils(this,common);
@@ -953,7 +961,7 @@ export class ParticleRenderer{
  async prepareAsync(s,p,o={}){let slow=false;const start=performance.now();o.onStage?.('preparing');while(!o.cancelled?.()){if(this.prepare(s,p,o)){o.onStage?.('rendering');return true;}if(!slow&&performance.now()-start>30000){slow=true;o.onStage?.('preparing-slow');}await new Promise(r=>setTimeout(r,16));}return false;}
  draw(source,phase=0,w=this.canvas.width,h=this.canvas.height,options={}){
   const gl=this.gl;if(gl.isContextLost())throw Error('La GPU Ã¨ stata interrotta. Ricarica Prisma.');if(options.preview&&!this.prepare(source,phase,options))return false;
-  const s={...PARTICLE_DEFAULTS,...grainFrame(source,phase,sampleFrame)};decorationOnly(s);migrateGrainSizes(s,source);this.configureFields(s,options);this.ensureTrails(s);
+  const s=this.frameState(source,phase,options);
   this.webRestSource=options.webRest||source;
   this.liveWeb=!!options.webRest;
   this.botanicalPhase=phase/(2*Math.PI);

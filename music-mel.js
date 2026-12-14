@@ -1,5 +1,5 @@
-import {SourceLevels} from './source-levels.js?v=f20f6f38e7d4';
-import {InstrumentMasks} from './music-structure.js?v=f20f6f38e7d4';
+import {SourceLevels} from './source-levels.js?v=e71ee69b83e2';
+import {InstrumentMasks} from './music-structure.js?v=e71ee69b83e2';
 // 16 kHz, periodic Hann 25 ms, 10 ms hop, 512 point magnitude FFT.
 // Keep the original samples in the analyser. Only spectrogram patches
 // are consumed by the local worker, independently of the beat clock.
@@ -16,7 +16,7 @@ export class AudioPatch{
   this.factor=16000/hz;this.fraction=0;this.area=0;this.n=0;this.row=0;
   this.separation=new InstrumentMasks();this.magnitude=new Float32Array(241);this.floor=new Float32Array(241);
   this.hue=new Float32Array(12);this.key=new Float32Array(12);
-  this.parts={bassLine:0,drums:0,harmonic:0,cymbals:0,percussion:0,melody:0,voiced:0,harmony:0,ambience:0};this.tail=0;
+  this.parts={bassLine:0,drums:0,harmonic:0,cymbals:0,percussion:0,melody:0,voiced:0,harmony:0,ambience:0};this.tail=0;this.voiceBed=0;
   this.re=new Float32Array(512);this.im=new Float32Array(512);
   this.ring=new Float32Array(400);this.data=new Float32Array(96*64);
  }
@@ -86,9 +86,20 @@ export class AudioPatch{
   }
   const upper=register*register/(register*register+65);
   parts.bassLine+=confidence*Math.min(.31,1-parts.bassLine)*upper;
+  // Increase the travel of sustained mid-strength notes in a dense
+  // mix. Smoothstep preserves the end points and never clips a peak.
+  const bass=parts.bassLine;
+  parts.bassLine+=confidence*(bass*bass*(3-2*bass)-bass);
   parts.drums=this.raw.drums+confidence*.79*(estimated[1]-this.raw.drums);
-  parts.harmonic=this.raw.harmonic+confidence*.89*(estimated[2]-this.raw.harmonic);
+  parts.harmonic=this.raw.harmonic+confidence*.85*(estimated[2]-this.raw.harmonic);
   parts.voiced=this.raw.voiced+confidence*.86*(estimated[3]-this.raw.voiced);
+  // When a singer sustains a note, some of the accompanying
+  // spectrum belongs to that voice. Correct the bed over a few
+  // syllables, without delaying a chord or ducking it on each attack.
+  this.voiceBed+=.025*(parts.voiced-this.voiceBed);
+  const chord=parts.harmonic;
+  const backing=chord-.4*confidence*chord*(1-chord)*(this.voiceBed-.5);
+  parts.harmonic=backing+.32*confidence*backing*(1-backing)*(backing-.5);
   parts.cymbals=this.raw.cymbals;
   let dot=0,xx=0,yy=0;
   for(let i=0;i<12;i++){

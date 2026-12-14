@@ -1,11 +1,11 @@
-import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=f20f6f38e7d4';
-import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=f20f6f38e7d4';
-import {flowLampColors} from './flow-lighting.js?v=f20f6f38e7d4';
-import {journeyAt,journeyDepth} from './flow-journey.js?v=f20f6f38e7d4';
-import {swatch} from './flow-recipe.js?v=f20f6f38e7d4';
-import {sculptTargets,isPlainBody} from './music-sculpt.js?v=f20f6f38e7d4';
-import {routeTarget} from './parameter-routing.js?v=f20f6f38e7d4';
-import {grainMix} from './body-layers.js?v=f20f6f38e7d4';
+import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=e71ee69b83e2';
+import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=e71ee69b83e2';
+import {flowLampColors} from './flow-lighting.js?v=e71ee69b83e2';
+import {journeyAt,journeyDepth} from './flow-journey.js?v=e71ee69b83e2';
+import {swatch} from './flow-recipe.js?v=e71ee69b83e2';
+import {sculptTargets,isPlainBody} from './music-sculpt.js?v=e71ee69b83e2';
+import {routeTarget} from './parameter-routing.js?v=e71ee69b83e2';
+import {grainMix} from './body-layers.js?v=e71ee69b83e2';
 
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
 const ease=t=>t*t*(3-2*t);
@@ -23,8 +23,32 @@ function gesture(j,style){
  return v;
 }
 
+// Apply a single continuous musical trajectory to the native controls of
+// the current scene. Strokes share momentum across decks and after a beat.
+function conduct(h,f,style,j,v){
+ const depth=(f.intensity??.55)*(f.mode==='mix'?2:1);
+ const motion=clamp(h.gain*Math.pow(depth,.74)*1.31)*(f.mode==='mix'?.83:1);
+ const variety=.47+.61*(f.variety??.65);
+ const sway=(style?.swirl??1),bite=(style?.impact??1);
+ const a=h.arch+variety*j.voices[1],b=h.orbit+variety*j.voices[0];
+ const c=h.cut+variety*j.voices[4],w=h.twist+variety*j.voices[2];
+ const arc=Math.sin(.77*a+.6*Math.sin(b*.33));
+ const roll=Math.cos(.73*b+.6*arc);
+ const lift=Math.sin(.81*w+.63*Math.sin(.53*a));
+ const tip=Math.sin(.66*c+1.04*lift);
+ const open=Math.tanh(1.26*roll+.68*h.swing+.77*h.bow+.48*arc-.47*h.lift);
+ const curl=Math.tanh((1.38*lift+.72*h.wind+.43*tip+.56*h.snare)*sway);
+ const fold=Math.tanh((1.35*tip+.6*h.rim+.61*h.snare+.39*roll)*bite);
+ const reach=Math.tanh(1.15*arc-.52*roll-.68*h.swing+.59*h.wind);
+ const split=Math.sin(.53*c-.42*b+.34*h.rim);
+ const drift=Math.sin(.7*a-.51*w+.47*h.swing);
+ for(const [key,x] of Object.entries({open,curl,fold,reach,split,drift})){
+  v[key]+=motion*(x-.77*v[key]);
+ }
+ return {motion,open,curl,fold,reach,split,drift,
+  yaw:Math.sin(.44*b+.8*lift),pitch:Math.cos(.67*a-.48*roll),spin:Math.sin(.51*w+.31*b)};
+}
 // Travel round the hue circle instead of crossing grey between complements.
-// Keep the darkest stop as a recurring anchor while the lit rim moves farther.
 function shift(hex,degrees,wash=0,accent=0){
  const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);
  const hi=Math.max(r,g,b),lo=Math.min(r,g,b),d=hi-lo,l=(hi+lo)/2;
@@ -52,12 +76,14 @@ function pigments(s,flow,j,style,amount,plain){
 
 // Always evaluate against the unmodified deck, never against the previous
 // output. The transport supplies elapsed seconds after speed integration.
-export function evolveScene(s,flow,time,style=null,journey=null){
+export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
  if(!(time>0)||!Number.isFinite(time)||flow.intensity===0)return {...s};
  const j=journey||journeyAt(flow,time,style);
  const seed=sceneSeed(flow)^(s.seed??0),v=gesture(j,style);
+ const playing=j.strokes?.gain?conduct(j.strokes,flow,style,j,v):null;
  const gain=j.gain*ease(clamp(time/2.1))*Math.pow(clamp((flow.intensity??.55)/.55,0,1.82),.74);
  const out={...s},locks=new Set(s.controlLocks);
+ if(playing&&assigned)for(const k of assigned)locks.add(k);
  const shape=flow.shapeDepth??1;
  // Route bounds matter even between animation keys. In particular keep
  // films, roots, membrane layers and thin ribbons on their existing shader.
@@ -182,6 +208,42 @@ export function evolveScene(s,flow,time,style=null,journey=null){
  move('rotateX',orbit*(23*drift+13*curl));
  move('rotateY',orbit*(47*turn-16*reach));
  move('rotateZ',orbit*(23*curl-17*open));
+ if(playing){
+  const {motion,open,curl,fold,reach,split,drift,yaw,pitch,spin}=playing;
+  const amount=motion*shape*(plain?.9:.61);
+  if(out._musicShell&&out._flowProfile&&out._flowProfile!==s._flowProfile&&amount){
+   const edge=[
+    Math.tanh(1.47*split+.93*fold+.44*reach),Math.tanh(1.34*drift+.57*curl-.71*reach),
+    .5+.5*Math.sin(.53*j.strokes.arch-.42*j.strokes.cut+.76*reach+1.66*j.strokes.sync),Math.tanh(1.44*curl-.87*drift+.36*split)
+   ];
+   for(let i=0;i<4;i++){
+    const k=shellKeys[i+8];
+    if(!profileFixed[i+8])out[k]=(s[k]||0)+amount*(edge[i]-(s[k]||0));
+   }
+   const morph=[.51+.49*open,fold,curl,drift];
+   const rib=[.5+.49*split,reach,.89*fold+.42*drift,.76*curl-.43*split];
+   for(let i=0;i<4;i++){
+    if(!profileFixed[i])out._musicShell[i]+=amount*(clamp(morph[i],i?-1:0,1)-out._musicShell[i]);
+    if(!profileFixed[i+4])out._flowProfile[i]+=amount*(clamp(rib[i],i?-1:0,1)-out._flowProfile[i]);
+   }
+  }
+  if(plain&&amount){
+   // Leave the authored proportions visible even at full intensity.
+   const pull=(k,x)=>{
+    if(locks.has(k)||s.motions?.[k]?.enabled)return;
+    const target=routeTarget(k);
+    if(target&&Number.isFinite(out[k]))out[k]+=amount*(clamp(x,target.min,target.max)-out[k]);
+   };
+   pull('stretchX',1.09+.45*reach+.16*open);
+   pull('stretchY',1.03-.36*reach+.18*drift);
+   pull('stretchZ',1.02+.48*split);
+   pull('volume',.74-.31*open+.13*drift);
+  }
+  const angle=motion*orbit/Math.max(1,gain*.91);
+  move('rotateX',orbit*(23*v.drift+13*v.curl)+angle*30*pitch);
+  move('rotateY',orbit*(47*v.turn-16*v.reach)+angle*55*yaw);
+  move('rotateZ',orbit*(23*v.curl-17*v.open)+angle*34*spin);
+ }
  move('gradientAngle',71*drift);move('gradientScale',.83*reach);
  move('gradientOffset',.24*turn);move('colorSoftness',.49*fold);
  if(j.calm){
@@ -206,6 +268,11 @@ export function evolveScene(s,flow,time,style=null,journey=null){
  if(s.thinFilm>0||s.pFilm>0)move('filmThickness',205*curl);
  if(s.cellPearl>0)move('cellFilm',143*fold);
  move('environmentAngle',83*j.lamp);move('environmentPower',.25*j.lamp+(j.assist||0));
+ if(playing){
+  move('exposure',playing.motion*(.43+.16*playing.open));
+  move('roughness',(.35-.89*luster)*(1-playing.motion)+playing.motion*((.23-s.roughness)+.13*shine));
+  move('gradientAngle',71*drift+playing.motion*110*playing.yaw);
+ }
  const tint=clamp(gain*(.71+.20*(flow.variety??.65)+.18*j.wash));
  if(!locks.has('palette')&&flow.colorDepth!==0)out.palette=pigments(s,flow,j,style,tint*(flow.colorDepth??1),plain);
  const lamps=out.palette!==s.palette?flowLampColors(out.palette):null;

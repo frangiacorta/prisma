@@ -1,11 +1,11 @@
-import {BASE_FORM_RADIUS_GLSL} from './base-forms.js?v=f20f6f38e7d4';
-import {geometryShapeProfileActive,geometryShapeProfilesGLSL,geometryShapeProfileUniforms} from './geometry-shape-profiles.js?v=f20f6f38e7d4';
-import {knotTurns} from './structure-model.js?v=f20f6f38e7d4';
+import {BASE_FORM_RADIUS_GLSL} from './base-forms.js?v=e71ee69b83e2';
+import {geometryShapeProfileActive,geometryShapeProfilesGLSL,geometryShapeProfileUniforms} from './geometry-shape-profiles.js?v=e71ee69b83e2';
+import {knotTurns} from './structure-model.js?v=e71ee69b83e2';
 
 // Coordinates are in the scene's unit shape before scale and rotation.
 // The forward operators work on samples and curves; an implicit body applies
 // the corresponding inverse field. Cuts remove material in the same XY plane.
-import {shellVectors,profileActive} from './phrase-shell.js?v=f20f6f38e7d4';
+import {shellVectors,profileActive} from './phrase-shell.js?v=e71ee69b83e2';
 const blocks={
  uGeometryBase:[['baseForm',0],['roundness',0],['asymmetry',0],['taper',0]],
  uGeometryBend:[['bendX',0],['bendY',0],['pinch',0],['lobeAmount',0]],
@@ -29,7 +29,7 @@ const sectionKeys=['hole','cut','structSlices','structRadial','structLayers','st
 export function geometryUniforms(s,u){
  for(const [name,fields] of Object.entries(blocks))u(name,...fields.map(([key,fallback])=>s[key]??fallback));
  u('uGeometryDetail',s.holeAspect??1,s.rimRound??0,knotTurns(s),s.structWeave??0);
- const [pose,shape]=shellVectors(s);u('uFreePose',...pose);u('uFreeShape',...shape);u('uProfileIterations',5);
+ const [pose,shape,edge]=shellVectors(s);u('uFreeEdge',...edge);u('uFreePose',...pose);u('uFreeShape',...shape);u('uProfileIterations',5);
  const polar=polarKeys.some(key=>!!s[key]);
  const curves=polar||deformationKeys.some(key=>!!s[key])||geometryShapeProfileActive(s);
  u('uGeometryEnabled',Number(curves||!!s.baseForm),Number(sectionKeys.some(key=>!!s[key])),Number(polar),Number(curves||profileActive(s)));
@@ -40,12 +40,12 @@ export const geometryOperatorsGLSL=`
 ${BASE_FORM_RADIUS_GLSL}
 ${geometryShapeProfilesGLSL}
 uniform vec4 uGeometryEnabled;
-uniform vec4 uFreePose,uFreeShape;
+uniform vec4 uFreePose,uFreeShape,uFreeEdge;
 uniform float uProfileIterations;
 // Solve the radial inverse of profileCoordinates(). A true inverse keeps
 // grain tips, reflection normals and volume samples on the same lobes.
 // Distinguish point samples from continuous patches straddling the axis.
-bool freeProfileActive(){return dot(uFreePose,uFreePose)+dot(uFreeShape,uFreeShape)>1.e-12;}
+bool freeProfileActive(){return dot(uFreePose,uFreePose)+dot(uFreeShape,uFreeShape)+dot(uFreeEdge,uFreeEdge)>1.e-12;}
 vec3 profileProjection(vec3 p,bool connected){
  if(!freeProfileActive())return p;
  float radius=length(p.xy),ring=.694*uFreePose.x;
@@ -78,7 +78,11 @@ vec3 profileProjection(vec3 p,bool connected){
   r=max(0.,r-diff/max(.42,slope));
  }
  float z=p.z*wall+.29*bend*weights.x*z2.x+weights.y*(.16*uFreeShape.z*z3.x+.116*flute*z3.y);
- float a=(.86*roll+.42*uFreeShape.w)*z+.34*bend;
+ float rays=uFreeEdge.x;
+ float g=2.+.87*(rays*(rays>0.?dot(z2,vec2(z3.x,-z3.y)):z3.x)-.24*abs(rays));
+ z=z*(1.-.78*uFreeEdge.z)+.46*uFreeEdge.y*dot(z2,z3.yx)*weights.x*weights.y;
+ r=r*(1.+g*r)/(1.+2.*r);
+ float a=(.86*roll+.42*uFreeShape.w)*z+.34*bend+1.72*uFreeEdge.w*r;
  float co=cos(a),si=sin(a);
  return vec3(r*vec2(co*dir.x-si*dir.y,si*dir.x+co*dir.y),z);
 }

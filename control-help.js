@@ -1,17 +1,17 @@
-import {DEFORM_HELP} from './deformation-stack.js?v=f20f6f38e7d4';
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=f20f6f38e7d4';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=f20f6f38e7d4';
-import {AUDIO_HELP} from './audio-model.js?v=f20f6f38e7d4';
-import {EXTRA_HELP} from './control-help-extra.js?v=f20f6f38e7d4';
-import {FRACTAL_HELP} from './fractal-form.js?v=f20f6f38e7d4';
-import {CELLULAR_HELP} from './cellular-form.js?v=f20f6f38e7d4';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=f20f6f38e7d4';
-import {livingWeights} from './living-composition.js?v=f20f6f38e7d4';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=f20f6f38e7d4';
-import {trailLightCompensation} from './particle-model.js?v=f20f6f38e7d4';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=f20f6f38e7d4';
-import {META} from './model.js?v=f20f6f38e7d4';
-import {selectionSupport} from './control-help-context.js?v=f20f6f38e7d4';
+import {DEFORM_HELP} from './deformation-stack.js?v=e71ee69b83e2';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=e71ee69b83e2';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=e71ee69b83e2';
+import {AUDIO_HELP} from './audio-model.js?v=e71ee69b83e2';
+import {EXTRA_HELP} from './control-help-extra.js?v=e71ee69b83e2';
+import {FRACTAL_HELP} from './fractal-form.js?v=e71ee69b83e2';
+import {CELLULAR_HELP} from './cellular-form.js?v=e71ee69b83e2';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=e71ee69b83e2';
+import {livingWeights} from './living-composition.js?v=e71ee69b83e2';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=e71ee69b83e2';
+import {trailLightCompensation} from './particle-model.js?v=e71ee69b83e2';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=e71ee69b83e2';
+import {META} from './model.js?v=e71ee69b83e2';
+import {selectionSupport} from './control-help-context.js?v=e71ee69b83e2';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  ...DEFORM_HELP,
@@ -246,6 +246,10 @@ const HELP={
  shellLobe:'Raggruppa le scanalature in lobi più ampi. Richiede Scanalature diverso da zero.',
  shellRatio:'Varia l’asse della sezione e cambia il rapporto tra lobi doppi e tripli.',
  shellWave:'Sposta la superficie lungo la profondità. Ruota la forma per osservare la piega di lato.',
+ shellRays:'Allunga il profilo verso cinque punte a destra dello zero e tre punte a sinistra. Il centro resta ancorato.',
+ shellPleat:'Piega il bordo avanti e indietro lungo Z. Inverti il segno per scambiare le creste con gli avvallamenti.',
+ shellRibbon:'Comprime lo spessore lungo Z prima di piegare il bordo. Ruota la forma di lato per vedere la sezione.',
+ shellSweep:'Ruota di più i punti lontani dal centro. Per vedere la spirale su una sfera regolare aumenta Raggi del profilo o Pieghe del bordo.',
  shellCurl:'Avvolge il bordo della forma con una torsione che aumenta in profondità.',
  pVolumeSkin:'Concentra la densità sul contorno tridimensionale della sorgente. Al massimo lascia vuoto il centro.',
  pVolumeLattice:'Assottiglia il volume in fibre dove si incontrano due superfici curve. Varia Scala delle celle per distanziarle.',

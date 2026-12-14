@@ -1,4 +1,4 @@
-import {takeSeed} from './flow-recipe.js?v=f20f6f38e7d4';
+import {takeSeed} from './flow-recipe.js?v=e71ee69b83e2';
 
 const clamp=(x,lo=0,hi=1)=>Math.min(hi,Math.max(lo,x));
 const rnd=(seed,k)=>takeSeed(seed,k)/4294967296;
@@ -60,25 +60,89 @@ export function journeyAt(flow,time,style=null,audio=null){
  const pose=[open+.46*(audio?.bassLine||0)-.44*tension+.26*bass+.47*(audio?.voiced||0),reach-.26*bass-.53*forecast,curl+.28*air+.78*(audio?.melody||0),
   fold+.29*air+.61*(audio?.harmonic||0),split+.35*(audio?.drums||0)+.47*(audio?.percussion||0),drift+.35*tension+.37*forecast,shine- .41*forecast+.39*(audio?.cymbals||0)+.59*(audio?.ambience||0),turn];
  const motif=rnd(root,233);
- return {pose,voices,hue,air,bass,energy,lamp:lamp+.36*forecast,wash,profile:.5+.5*profile,
+ return {strokes:audio?.hand?{...audio.hand,lanes:undefined}:null,pose,voices,hue,air,bass,energy,lamp:lamp+.36*forecast,wash,profile:.5+.5*profile,
   gain:power*(.96+.12*variety),animationRate:Math.max(.28,1+pace*(.84*rate+.36*pressure-.35*tension)),
   act:{direction:motif>.5?1:-1,motif,energy,progress:.5+.5*drift,accent:pressure}};
 }
 
-// Contrast in each register is measured relative to that track. A change
-// can redirect one control even if the beat grid and genre do not change.
+// Separate the arrival of a note from its sustained loudness. A compressed
+// dance track can be near 1 for an entire set. Keep a local contrast scale
+// and transfer each new attack into travel, not a repeated scale pulse.
+function musicalStroke(m,p,dt,depth,flow){
+ const live=p?.active&&p.signal!==false&&depth>0;
+ const t=Math.min(.12,dt);
+ if(!t||!live&&!m.hand)return;
+ const h=m.hand??={gain:0,lanes:[],pitch:0,drive:0,wind:0};
+ h.gain=follow(h.gain,live?depth:0,t,live?.33:.38);
+ if(!live){if(h.gain<.001)m.hand=null;return;}
+ const rate=(flow?.speed??1)**.69*({electric:1.13,calm:.57,atmosphere:.65}[flow?.mood]??1);
+ const unit=x=>Number.isFinite(x)?clamp(x):0;
+ const bass=unit(p.bassLine??p.low),drum=unit(p.drums??p.onset),timbre=unit(p.harmonic??p.mid);
+ const air=unit(p.cymbals??p.high),note=unit(p.voiced??p.melody);
+ const kick=unit(p.kick),snare=unit(p.snare),hat=unit(p.hat);
+ const signal=[.6*bass+.4*kick,.48*drum+.31*snare+.21*unit(p.onset),.76*timbre+.24*note,.61*air+.39*hat];
+ for(let i=0;i<4;i++){
+  const x=signal[i];
+  const a=h.lanes[i]??={avg:x,range:.15,edge:x,carry:0,motion:0,rate:0};
+  const rise=Math.max(0,x-a.edge);
+  a.edge=x>=a.edge?x:follow(a.edge,x,t,.067);
+  a.avg=follow(a.avg,x,t,1.9);
+  a.range=follow(a.range,Math.abs(x-a.avg),t,1.14);
+  const contrast=Math.tanh((x-a.avg)/(.055+1.6*a.range));
+  // Integrate an exponentially decaying velocity so the same accent
+  // covers the same distance at both video and display refresh rates.
+  const tail=[.21,.13,.43,.16][i],decay=Math.exp(-t/tail);
+  a.rate+=Math.min(.85,rise/(.18+2.6*a.range))*.67;
+  a.carry+=rate*a.rate*(1-decay);a.rate*=decay;
+  a.motion=follow(a.motion,contrast,t,[.107,.078,.27,.12][i]);
+ }
+ const [l,d,b,r]=h.lanes;
+ // Relative spacing of strong attacks, independent of tempo. A run of
+ // off-beats opens a sheet, held beats let it fold back into the volume.
+ h.since=(h.since??0)+t;
+ const attack=Math.max(kick,.83*snare,unit(p.onset)*.75);
+ if(attack>.44&&!h.hit&&h.since>.105){
+  const gap=h.since*clamp((p.bpm||120)/60,.8,3.8);
+  const displaced=Math.sin(Math.PI*gap)**2;
+  h.offbeat=h.heard?displaced:0;
+  h.heard=true;h.since=0;h.hit=true;
+ }else if(attack<.24)h.hit=false;
+ h.sync=follow(h.sync||0,h.since<.85?h.offbeat||0:0,t,.26);
+ const torque=unit(p.harmony)+unit(p.barLift)-unit(p.barRest);
+ const speed=unit(p.bpm/210);
+ // Let the balance of sustained notes and short hits choose the
+ // direction and speed of the folds. A noisy break and a legato
+ // passage with the same BPM must not share an orbit.
+ const bias=follow(h.balance||0,Math.tanh(2.4*(bass-timbre)),t,.56);
+ h.balance=bias;
+ h.pitch+=t*rate*(.27*timbre+.89*note+.41*torque);
+ h.drive+=t*rate*(.18*bass+.21*speed+.19*drum);
+ h.bow=follow(h.bow||0,Math.tanh(1.7*l.rate+.53*d.rate)-.36,t,.066);
+ h.wind=follow(h.wind,b.motion+.48*torque,t,.32);
+ h.lift=follow(h.lift||0,unit(p.anticipation)-2*unit(p.releaseCue),t,.13);
+ h.arch=h.pitch+1.14*b.carry+.43*l.carry-1.09*bias;
+ h.orbit=h.drive+.64*l.carry+.37*d.carry+1.17*bias;
+ h.cut=.42*h.pitch+.81*r.carry+1.06*d.carry;
+ h.twist=.31*h.drive+.76*b.carry-.53*d.carry+.39*r.carry-.86*bias;
+ h.swing=l.motion;
+ h.snare=d.motion;
+ h.rim=r.motion;
+}
+// A change of register can redirect one tool even at a constant tempo.
 export class JourneyMusic{
  constructor(){this.reset();}
  reset(){
+  this.hand=null;
   this.bass=this.air=this.pressure=this.tempo=this.presence=0;
   this.fast=null;this.slow=null;this.epoch=null;this.rest=0;this.cool=0;
   this.bassLine=this.harmonic=this.drums=this.cymbals=this.anticipation=this.releaseCue=this.barLift=this.barRest=0;
   this.melody=this.harmony=this.voiced=this.ambience=this.percussion=0;
   this.lastDrop=false;this.event=0;this.novelty=0;
  }
- listen(meter,p,dt,depth,externalClock){
+ listen(meter,p,dt,depth,externalClock,flow){
   const active=p?.active&&p.signal!==false;
   meter.listen(active?p:null,dt);
+  musicalStroke(this,p,dt,depth,flow);
   const gain=active?depth:0;
   const glide=(k,v,tau)=>this[k]=follow(this[k],gain*v,dt,tau);
   const pressure=active?2*meter.drive-1:0;

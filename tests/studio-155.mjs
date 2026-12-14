@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {Renderer} from '../renderer.js?v=f20f6f38e7d4';
-import {PlaygroundEngine} from '../playground-engine.js?v=f20f6f38e7d4';
+import {Renderer} from '../renderer.js?v=e71ee69b83e2';
+import {PlaygroundEngine} from '../playground-engine.js?v=e71ee69b83e2';
 
 let finishes=0,fences=0;
 const e=Object.create(PlaygroundEngine.prototype);

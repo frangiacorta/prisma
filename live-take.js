@@ -1,14 +1,14 @@
-import {shellKeys,shellVectors} from './phrase-shell.js?v=f20f6f38e7d4';
-import {normalizeCreation} from './creative-model.js?v=f20f6f38e7d4';
-import {presetDocument,uniqueDownloadName} from './preset-files.js?v=f20f6f38e7d4';
+import {shellKeys,shellVectors} from './phrase-shell.js?v=e71ee69b83e2';
+import {normalizeCreation} from './creative-model.js?v=e71ee69b83e2';
+import {presetDocument,uniqueDownloadName} from './preset-files.js?v=e71ee69b83e2';
 
 // Store parameter samples only. No microphone, rendered frames or media
 // buffers enter this history. A new deck starts a new compatible take.
 function values(s,keys){
  const sample={};
  for(const k of keys)if(Number.isFinite(s[k]))sample[k]=s[k];
- const [a,b]=shellVectors(s);
- shellKeys.forEach((k,i)=>sample[k]=i<4?a[i]:b[i-4]);
+ const profile=shellVectors(s).flat();
+ shellKeys.forEach((k,i)=>sample[k]=profile[i]);
  return sample;
 }
 export class LiveTake {
