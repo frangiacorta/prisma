@@ -1,9 +1,9 @@
 // Replay only the current geometry at the clicked pixels, preserving the
 // original viewport, gl_FragCoord, instance offsets and material discards.
 // The pass exists for the duration of a click. Normal frames do no readback.
-import {flowWarpInversePoint} from './flow-warp.js?v=aa2b274c2d0f';
-import {solidForceMap} from './solid-forces.js?v=aa2b274c2d0f';
-import {poseBasis} from './spatial-deformation.js?v=aa2b274c2d0f';
+import {flowWarpInversePoint} from './flow-warp.js?v=4005c8c88867';
+import {solidForceMap} from './solid-forces.js?v=4005c8c88867';
+import {poseBasis} from './spatial-deformation.js?v=4005c8c88867';
 const queue=new WeakMap();
 export const PICK_NAMES=['','Superficie','Granello','Filamento','Ramo','Fiore','Foglia','Membrana','Nodulo','Fibra','Volume','Velo'];
 export function pickLocal(s,world,undo=true){

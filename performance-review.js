@@ -1,8 +1,8 @@
-import {recoverLattice} from './dynamics.js?v=aa2b274c2d0f';
-import {Renderer} from './renderer.js?v=aa2b274c2d0f';
-import {PlaygroundMixer} from './playground-mixer.js?v=aa2b274c2d0f';
-import {openTake,saveTake} from './performance-take.js?v=aa2b274c2d0f';
-import {enableDeckPrecision} from './playground-deck-buffer.js?v=aa2b274c2d0f';
+import {recoverLattice} from './dynamics.js?v=4005c8c88867';
+import {Renderer} from './renderer.js?v=4005c8c88867';
+import {PlaygroundMixer} from './playground-mixer.js?v=4005c8c88867';
+import {openTake,saveTake} from './performance-take.js?v=4005c8c88867';
+import {enableDeckPrecision} from './playground-deck-buffer.js?v=4005c8c88867';
 
 export function reviewPerformance(engine,file,archive){
  const session=file instanceof Blob?archive:null;
@@ -55,7 +55,7 @@ export function reviewPerformance(engine,file,archive){
   }
   valid=false;
  }
- async function paint(row,cancelled){
+ async function paint(row,cancelled,echo){
   const f=row.take.frames[row.i],out=f.output;
   const dt=out?.dt??(valid?Math.max(.001,row.time-stamp):.016);
   const jobs=['A','B'].map(async(id,i)=>{
@@ -74,7 +74,7 @@ export function reviewPerformance(engine,file,archive){
       im.samples===last.image.samples&&im.quality===last.image.quality)return;
    if(!last||last.id!==side.id)r.resetLiveDynamics();
    const {state,ratio:aspect,phase}=row.take.state(side);
-   const opts={quality:'fast',preview:true,liveDynamics:true,frameInterval:im?im.dt:Math.min(dt,.067),cooperative:false,
+   const opts={initialEcho:echo?.[id],quality:'fast',preview:true,liveDynamics:true,frameInterval:im?im.dt:Math.min(dt,.067),cooperative:false,
     alphaPreview:!!f.mix.alphaOutput,geometryBudget:im?.budget,dynamicsFrame:recoverLattice(im?.grid),liveBotany:!!im?.plant,cancelled};
    if(im?.samples)Object.assign(opts,{quality:im.quality,preview:false,liveDynamics:false,stillPreview:true,samples:im.samples,trackTiming:false,alphaPreview:false});
    if(opts.liveBotany)opts.webRest=state;
@@ -92,7 +92,7 @@ export function reviewPerformance(engine,file,archive){
   const jobsDone=await Promise.allSettled(jobs);
   for(const job of jobsDone)if(job.status==='rejected')throw job.reason;
   if(cancelled())return;
-  mix.draw(f.mix,out?.w??w,out?.h??h,f.fx,f.at+row.take.start,dt);
+  mix.draw(f.mix,out?.w??w,out?.h??h,f.fx,f.at+row.take.start,dt,echo?.mix);
   stamp=row.time;valid=true;
  }
  async function render(){
@@ -123,7 +123,9 @@ export function reviewPerformance(engine,file,archive){
      status.textContent='Ricostruisco le scie · '+(j-start+1)+' / '+(index-start+1);
      lastUpdate=performance.now();
     }
-    await paint(step,cancelled);
+    const echo=j===0&&session?.echo?await session.echo():null;
+    if(cancelled())return;
+    await paint(step,cancelled,echo);
     if(cancelled())return;
     // Leave the timeline responsive and let Chrome submit queued work.
     if(j<index&&(j-start)%6===5){

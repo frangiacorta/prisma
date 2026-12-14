@@ -26,7 +26,7 @@ try{
   mkdirSync(folder,{recursive:true});
   await page.exposeFunction('save',(name,data)=>writeFileSync(folder+'/'+name,Buffer.from(data.split(',')[1],'base64')));
  }
- const result=await page.evaluate(async()=>{
+ const result=await page.evaluate(async mid=>{
   const {Renderer}=await import('./renderer.js'),{newCreation}=await import('./creative-model.js');
   const {normalizePlayground}=await import('./playground-model.js');
   const {PerformanceTake}=await import('./performance-take.js');
@@ -37,9 +37,11 @@ try{
   const ratio=1.5,deck=(name)=>({name,ratio,r:new Renderer(document.createElement('canvas'))});
   const mix=new PlaygroundMixer(document.createElement('canvas'));
   const tape=new PerformanceTake(),A=deck('A'),B=deck('B'),w=288,h=192;
+  for(const d of [A,B])d.renderer=d.r;
   for(const d of [A,B])enableDeckPrecision(d.r.gl);
   const scene={...newCreation(),scale:.52,volume:.9,sceneGrains:0,finishEnabled:true,finishFeedback:true,
    finishFeedbackMemory:.94,finishFeedbackZoom:.034,finishFeedbackAngle:6,finishFeedbackMix:1,finishFeedbackThreshold:.02};
+  if(mid)Object.assign(scene,{finishFeedbackLumen:.4,finishPrintLife:.8,finishFeedbackInk:.3});
   const filters=Object.fromEntries(Object.entries(scene).filter(([k])=>k.startsWith('finish')));
   Object.assign(filters,{finishFeedbackMemory:.82,finishFeedbackAngle:-9,finishFeedbackZoom:.042});
   const config={...normalizePlayground({}),bpm:128,transition:'fade',direction:1,master:1,flow:{enabled:false}};
@@ -50,12 +52,15 @@ try{
    if(gl.getError()||gl.isContextLost())throw Error('Invalid readback');return p;
   };
   tape.session=new SessionRecorder(ratio);
-  let t=0;
-  for(let n=0;n<83;n++){
+  let t=0,pending=null;
+  for(let n=mid?-30:0;n<83;n++){
    const dt=n%3?.014:.032;t+=dt;
    for(const [i,d] of [A,B].entries()){
     // The decks render independently and often repeat an old frame.
     if(n%(i?5:3)!==0)continue;
+    if(n===3&&pending&&d===A){
+     mix.upload(i,d.r.canvas);Object.assign(d,pending);continue;
+    }
     const r=d.r,phase=n*.024;
     const state={...scene,dynAmount:i?0:.8,dynWind:1.6,palette:[i?'#dd8219':'#42c4ff'],positionX:Math.sin(n*.13+i*3)*.65,positionY:Math.cos(n*.16+i)*.44};
     const opts={quality:'fast',preview:true,liveDynamics:true,frameInterval:dt,cooperative:false};
@@ -65,6 +70,17 @@ try{
    }
    config.mix=.43+.31*Math.cos(.092*n);
    mix.draw(config,w,h,filters,t,dt);
+   if(n<0)continue;
+   if(mid&&n===0){
+    // A renderer has already submitted the frame the mixer will show
+    // on tick 3. Recording must start from the texture still on air.
+    const state={...A.presented,positionX:-.18},phase=.072;
+    const opts={quality:'fast',preview:true,liveDynamics:true,frameInterval:.032,cooperative:false};
+    if(!A.r.draw(state,phase,w,h,opts))throw Error('queued render');
+    A.lastImage={w,h,n:3,dt:.032};
+    pending={presentedDynamics:A.r.dynamicsFrame,lastScene:state,presented:state,presentedPhase:phase,presentedImage:A.lastImage};
+    tape.session.prime({A,B},mix);
+   }
    tape.sample(t,{A,B},config,filters,[1,1],{w,h,dt});
    if([0,5,69,72,81,82].includes(n))ref.set(n,sample(mix.canvas));
    if(window.save)await window.save('live-'+n+'.png',mix.canvas.toDataURL());
@@ -84,6 +100,7 @@ try{
   tape.sample(t,{A,B},config,filters,[1,1],{w,h,dt:.025});
   final.dispose();
   const blob=await tape.session.finish(),session=await openSession(blob);
+  if(mid&&(!session.echo||Object.keys(await session.echo()).length!==3))throw Error('Missing warm echo');
   if(window.save){
    const data=await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(blob)});
    await window.save('Scie.prisma',data);
@@ -124,8 +141,8 @@ try{
   }
   const cancelled=sample(canvas).some((v,i)=>v!==ref.get(5)[i]);
   panel.close();mix.dispose();A.r.dispose();B.r.dispose();
-  return {rows,cancelled,bytes:blob.size};
- });
+  return {mid,rows,cancelled,bytes:blob.size};
+ },!!process.env.PRISMA_MID_SET);
  console.log(JSON.stringify(result));
  assert(!result.cancelled);
  for(const row of result.rows){assert(row.lit>250);assert.equal(row.max,0,'frame '+row.n);}

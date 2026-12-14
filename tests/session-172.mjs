@@ -1,6 +1,7 @@
-import {SessionRecorder,openSession} from '../performance-session.js?v=aa2b274c2d0f';
-import {PerformanceTake} from '../performance-take.js?v=aa2b274c2d0f';
-import {newCreation} from '../creative-model.js?v=aa2b274c2d0f';
+import {echoIndex} from '../performance-echo.js?v=4005c8c88867';
+import {SessionRecorder,openSession} from '../performance-session.js?v=4005c8c88867';
+import {PerformanceTake} from '../performance-take.js?v=4005c8c88867';
+import {newCreation} from '../creative-model.js?v=4005c8c88867';
 import assert from 'node:assert/strict';
 const tape=new PerformanceTake(),ratio=16/9;
 tape.session=new SessionRecorder(ratio);
@@ -27,4 +28,17 @@ for(const index of [count-1,70,72,71,0,2345,5031,1]){
  assert(take.project(i).state.playground.decks.B);
 }
 await assert.rejects(openSession(data.slice(0,-1)));
+assert.equal(set.echo,null);
+const tiny=await new Response(new Blob([new Uint8Array(64).fill(127)]).stream().pipeThrough(new CompressionStream('gzip'))).blob();
+const item=['A',4,4,1,tiny.size];
+assert.throws(()=>echoIndex([item,item],new Blob([tiny,tiny]),0));
+assert.throws(()=>echoIndex([['B',4096,4096,1,tiny.size]],tiny,0));
+assert.throws(()=>echoIndex([['bad',4,4,1,tiny.size]],tiny,0));
+assert.throws(()=>echoIndex([item],tiny.slice(0,-1),0));
+for(const [id,n] of [['A',3],['mix',5],['B-print',4]]){
+ await assert.rejects(echoIndex([[id,n,n,1,tiny.size]],tiny,0)());
+}
+const recovered=await echoIndex([item],tiny,0)();
+assert.equal(recovered.A.base.length,64);
+assert(recovered.A.base.every(x=>x===127));
 console.log({frames:set.count,duration:set.duration,bytes:data.size,version:1});

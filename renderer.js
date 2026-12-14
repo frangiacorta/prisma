@@ -1,30 +1,30 @@
-import {profileActive} from './phrase-shell.js?v=aa2b274c2d0f';
-import {CooperativePreview} from './cooperative-preview.js?v=aa2b274c2d0f';
-import {stillRasterSize,resolveStillRaster} from './still-antialias.js?v=aa2b274c2d0f';
-import {deckCanvasIsFloat,enableDeckPrecision,readFloatCanvasBytes} from './playground-deck-buffer.js?v=aa2b274c2d0f';
-import {applyParameterRoutes,sceneSignal} from './parameter-routing.js?v=aa2b274c2d0f';
-import {sampleImageGraph} from './image-graph.js?v=aa2b274c2d0f';
-import {ImageGraphGPU} from './image-graph-gpu.js?v=aa2b274c2d0f';
-import {surfaceDecorationActive} from './surface-web-model.js?v=aa2b274c2d0f';
-import {botanicalMotion} from './botanical-model.js?v=aa2b274c2d0f';
-import {PaletteFinishPass} from './finish-palette.js?v=aa2b274c2d0f';
-import {Dynamics,disposeDynamics} from './dynamics.js?v=aa2b274c2d0f';
-import {motionPeriod} from './animation-clock.js?v=aa2b274c2d0f';
-import {animationPhase} from './animation-clock.js?v=aa2b274c2d0f';
-import {WARP_TRACK_KEYS} from './warp-map.js?v=aa2b274c2d0f';
-import {ScanlinePass} from './finish-scanlines.js?v=aa2b274c2d0f';
-import {FilamentPass} from './filament-renderer.js?v=aa2b274c2d0f';
-import {VeilTransition} from './veil-transition.js?v=aa2b274c2d0f';
-import {BodySamples} from './body-samples.js?v=aa2b274c2d0f';
-import {BodyComposite} from './body-composite.js?v=aa2b274c2d0f';
-import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=aa2b274c2d0f';
-import {spatialDeformationVariant} from './spatial-deformation.js?v=aa2b274c2d0f';
-import {hasOtherSolidForces} from './solid-forces.js?v=aa2b274c2d0f';
-import {lightRigProfile,analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=aa2b274c2d0f';
-import {ParticleRenderer} from './particle-renderer.js?v=aa2b274c2d0f';
-import {mediumAmount,mediumSource} from './particle-medium.js?v=aa2b274c2d0f';
-import {prepareFinishPrograms,disposeFinishPrograms,FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=aa2b274c2d0f';
-export {fieldAt,sampleFrame} from './solid-renderer.js?v=aa2b274c2d0f';
+import {profileActive} from './phrase-shell.js?v=4005c8c88867';
+import {CooperativePreview} from './cooperative-preview.js?v=4005c8c88867';
+import {stillRasterSize,resolveStillRaster} from './still-antialias.js?v=4005c8c88867';
+import {deckCanvasIsFloat,enableDeckPrecision,readFloatCanvasBytes} from './playground-deck-buffer.js?v=4005c8c88867';
+import {applyParameterRoutes,sceneSignal} from './parameter-routing.js?v=4005c8c88867';
+import {sampleImageGraph} from './image-graph.js?v=4005c8c88867';
+import {ImageGraphGPU} from './image-graph-gpu.js?v=4005c8c88867';
+import {surfaceDecorationActive} from './surface-web-model.js?v=4005c8c88867';
+import {botanicalMotion} from './botanical-model.js?v=4005c8c88867';
+import {PaletteFinishPass} from './finish-palette.js?v=4005c8c88867';
+import {Dynamics,disposeDynamics} from './dynamics.js?v=4005c8c88867';
+import {motionPeriod} from './animation-clock.js?v=4005c8c88867';
+import {animationPhase} from './animation-clock.js?v=4005c8c88867';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=4005c8c88867';
+import {ScanlinePass} from './finish-scanlines.js?v=4005c8c88867';
+import {FilamentPass} from './filament-renderer.js?v=4005c8c88867';
+import {VeilTransition} from './veil-transition.js?v=4005c8c88867';
+import {BodySamples} from './body-samples.js?v=4005c8c88867';
+import {BodyComposite} from './body-composite.js?v=4005c8c88867';
+import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=4005c8c88867';
+import {spatialDeformationVariant} from './spatial-deformation.js?v=4005c8c88867';
+import {hasOtherSolidForces} from './solid-forces.js?v=4005c8c88867';
+import {lightRigProfile,analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=4005c8c88867';
+import {ParticleRenderer} from './particle-renderer.js?v=4005c8c88867';
+import {mediumAmount,mediumSource} from './particle-medium.js?v=4005c8c88867';
+import {prepareFinishPrograms,disposeFinishPrograms,FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=4005c8c88867';
+export {fieldAt,sampleFrame} from './solid-renderer.js?v=4005c8c88867';
 function printPreviewOptions(s,o){
  return o.preview&&s.bgMode==='transparent'&&!finishingOff(s,o)&&s.finishFeedback&&s.finishFeedbackMix>0&&luminousPrintEnabled(s)?{...o,alphaPreview:true}:o;
 }
@@ -441,7 +441,7 @@ export class Renderer{
     const fused=kind==='mosaic'&&order[i+1]==='rgb'&&active.rgb;
     this.finishing.draw({...values,finishMosaic:kind==='mosaic',finishRgb:kind==='rgb'||fused},w,h);if(fused)i++;
    }else if(kind==='warp'||kind==='glass'){this.opticalFinishing.draw(values,w,h,phase,kind==='glass'?1:0);}
-   else if(kind==='feedback'){this.feedbackFinishing.draw(values,w,h,luminousPrintEnabled(values)?timeline:phase,!o.preview||o.liveDynamics,o.feedbackDeltaSeconds);}
+   else if(kind==='feedback'){this.feedbackFinishing.draw(values,w,h,luminousPrintEnabled(values)?timeline:phase,!o.preview||o.liveDynamics,o.feedbackDeltaSeconds,o.initialEcho);}
    else if(kind==='scan'){this.scanFinishing.draw(values,w,h,phase);}
    else if(kind==='glyph'){this.glyphFinishing.draw(values,w,h,phase);}
    else{this.detailFinishing.draw(values,w,h,phase,kind==='edge'?0:1,o.frameInterval);}

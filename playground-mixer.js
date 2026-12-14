@@ -1,9 +1,9 @@
 // Fade / DirectionalWipe adapted from gl-transitions (gre), MIT.
 // Original shaders, license and pinned provenance: vendor/gl-transitions/.
-import {transportFragment,transportComposite} from './flow-transport.js?v=aa2b274c2d0f';
-import {Renderer} from './renderer.js?v=aa2b274c2d0f';
-import {FLOW_MIX_STYLES,FLOW_GESTURES} from './flow-mix-style.js?v=aa2b274c2d0f';
-import {deckCanvasIsFloat} from './playground-deck-buffer.js?v=aa2b274c2d0f';
+import {transportFragment,transportComposite} from './flow-transport.js?v=4005c8c88867';
+import {Renderer} from './renderer.js?v=4005c8c88867';
+import {FLOW_MIX_STYLES,FLOW_GESTURES} from './flow-mix-style.js?v=4005c8c88867';
+import {deckCanvasIsFloat} from './playground-deck-buffer.js?v=4005c8c88867';
 const flowKinds=Object.fromEntries(FLOW_MIX_STYLES.map(({id},index)=>[id,index+1]));
 flowKinds.passage=9;
 const passageMedia={cavity:0,smoke:1,fibres:2,canopy:3,grains:4};
@@ -250,7 +250,7 @@ export class PlaygroundMixer{
   g.bindTexture(g.TEXTURE_2D,map.texture);
   if(!map.filter){g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);map.filter=true;}
  }
- draw(c,w,h,filters={},clock=0,dt=0){
+ draw(c,w,h,filters={},clock=0,dt=0,initialEcho){
   const g=this.gl;if(g.isContextLost())return;
   if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;}
   this.programOutput=signalTarget(g,this.programOutput,w,h,this.floating);
@@ -297,7 +297,7 @@ export class PlaygroundMixer{
   g.drawArrays(g.TRIANGLES,0,3);
   if(!c.blackout&&Object.keys(filters).length){
    this.effects??=new Renderer(this.canvas);const phase=clock*c.bpm/60*Math.PI*2;
-   this.effects.finish(filters,{preview:true,liveDynamics:true,feedbackDeltaSeconds:dt,frameInterval:Math.min(dt,.067)},phase,phase);
+   this.effects.finish(filters,{initialEcho,preview:true,liveDynamics:true,feedbackDeltaSeconds:dt,frameInterval:Math.min(dt,.067)},phase,phase);
   }else this.effects?.feedbackFinishing?.release();
   this.frames++;
  }

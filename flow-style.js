@@ -1,5 +1,5 @@
-import {MusicStyle} from './music-style.js?v=aa2b274c2d0f';
-import {mixSwatches} from './material-color.js?v=aa2b274c2d0f';
+import {MusicStyle} from './music-style.js?v=4005c8c88867';
+import {mixSwatches} from './material-color.js?v=4005c8c88867';
 
 // First preference, alternate. The decision uses the bands actually present.
 // Roles: mass, articulation, field, filigree, material, colour, light, FX, texture, return.

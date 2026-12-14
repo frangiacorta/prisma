@@ -1,6 +1,6 @@
-import {allocateCanvasColor,canvasColorFormat} from './playground-deck-buffer.js?v=aa2b274c2d0f';
-import {shadowLight} from './particle-shadow.js?v=aa2b274c2d0f';
-import {PALETTE_DEFAULTS,PALETTE_META} from './finish-palette.js?v=aa2b274c2d0f';
+import {allocateCanvasColor,canvasColorFormat} from './playground-deck-buffer.js?v=4005c8c88867';
+import {shadowLight} from './particle-shadow.js?v=4005c8c88867';
+import {PALETTE_DEFAULTS,PALETTE_META} from './finish-palette.js?v=4005c8c88867';
 // One final image pass, after the complete frame (including tiled/accumulated exports).
 export const FINISH_DEFAULTS={finishEnabled:true,finishTone:true,finishRgb:false,finishMosaic:false,finishCompare:false,finishRgbR:8,finishRgbG:0,finishRgbB:-8,finishRgbAngle:0,finishRgbMix:1,finishCellX:12,finishCellY:12,finishMosaicMix:1};
 export const FINISH_META={finishRgbR:['Spostamento rosso',-60,60,.1],finishRgbG:['Spostamento verde',-60,60,.1],finishRgbB:['Spostamento blu',-60,60,.1],finishRgbAngle:['Direzione RGB',-180,180,1],finishRgbMix:['Intensità RGB',0,1,.01],finishCellX:['Larghezza celle',1,160,1],finishCellY:['Altezza celle',1,160,1],finishMosaicMix:['Intensità mosaico',0,1,.01]};
@@ -629,7 +629,7 @@ export class FeedbackPass extends FinishingPass{
   this.brushSource=strokes;this.brushWidth=w;this.brushHeight=h;
   return true;
  }
- draw(values,w,h,phase,enabled,secondsPerFrame){
+ draw(values,w,h,phase,enabled,secondsPerFrame,initialEcho){
   const gl=this.gl,u=this.uniforms,gap=this.phase===undefined?1:Math.abs(Math.atan2(Math.sin(phase-this.phase),Math.cos(phase-this.phase)));
   if(this.width!==w||this.height!==h||(enabled&&secondsPerFrame===undefined&&gap>.7))this.release();
   if(!this.texture){
@@ -672,7 +672,35 @@ export class FeedbackPass extends FinishingPass{
    [this.printPrevious,this.printNext]=[this.printNext,this.printPrevious];
    gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,this.printPrevious);
   }
-  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.next);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  if(initialEcho){
+   if(initialEcho.w!==w||initialEcho.h!==h||!!initialEcho.print!==!!prints)throw Error('Dimensioni delle scie incompatibili.');
+   const restore=(unit,texture,pixels,floating)=>{
+    gl.activeTexture(unit);gl.bindTexture(gl.TEXTURE_2D,texture);
+    let type=pixels instanceof Uint16Array?gl.HALF_FLOAT:pixels instanceof Float32Array?gl.FLOAT:gl.UNSIGNED_BYTE;
+    // A set can move between an 8-bit browser and an HDR-capable GPU.
+    if(floating&&type===gl.UNSIGNED_BYTE){
+     const f=new Float32Array(pixels.length);
+     for(let i=0;i<f.length;i++)f[i]=pixels[i]/255;
+     type=gl.FLOAT;pixels=f;
+    }else if(!floating&&type!==gl.UNSIGNED_BYTE){
+     const bytes=new Uint8ClampedArray(pixels.length);
+     for(let i=0;i<bytes.length;i++){
+      const n=pixels[i],e=n>>>10;
+      bytes[i]=255*(type===gl.FLOAT?n:e>=32?0:e>=15?1:e?(1024+(n&1023))*2**(e-25):n*2**-24);
+     }
+     type=gl.UNSIGNED_BYTE;pixels=new Uint8Array(bytes.buffer);
+    }
+    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,w,h,gl.RGBA,type,pixels);
+   };
+   const flip=gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL);
+   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+   try{
+    if(prints)restore(gl.TEXTURE3,this.printPrevious,initialEcho.print,this.printFormat===gl.RGBA16F);
+    restore(gl.TEXTURE1,this.next,initialEcho.base,canvasColorFormat(gl)===gl.RGBA16F);
+   }finally{gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,flip);}
+  }
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.next);
   gl.uniform1i(u.uPass,1);gl.drawArrays(gl.TRIANGLES,0,3);
   [this.previous,this.next]=[this.next,this.previous];
   this.phase=enabled?phase:undefined;gl.bindVertexArray(null);gl.activeTexture(gl.TEXTURE0);

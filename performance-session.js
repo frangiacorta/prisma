@@ -1,7 +1,8 @@
-import {openTake} from './performance-take.js?v=aa2b274c2d0f';
+import {collectEcho,echoIndex} from './performance-echo.js?v=4005c8c88867';
+import {openTake} from './performance-take.js?v=4005c8c88867';
 
 // Independent compressed blocks allow a cold seek without decoding the set
-// from its beginning. Files never contain live device buffers or credentials.
+// from its beginning. Only rendered echo textures, never the audio track, can precede playback.
 const magic='PRISMA-SET-1',bytes=new TextEncoder();
 const invalid=()=>new Error('Set A/B incompleto o non valido.');
 async function readBlock(blob){
@@ -19,6 +20,11 @@ async function readBlock(blob){
 export class SessionRecorder{
  blocks=[];queue=[];pending=new Set();error=null;stopped=false;
  constructor(ratio){this.ratio=ratio;}
+ prime(decks,mixer){
+  if(this.start!==undefined||this.echoTask||this.stopped)return;
+  try{this.echoTask=collectEcho(decks,mixer).catch(e=>{this.error=e;});}
+  catch(e){this.error=e;}
+ }
  push(frame){
   if(this.stopped||this.error)return;
   this.start??=frame.time;
@@ -48,11 +54,12 @@ export class SessionRecorder{
  }
  async finish(){
   this.stopped=true;this.flush();await Promise.all(this.pending);
+  const echoes=(await this.echoTask)||[];
   if(this.error)throw this.error;
   if(!this.blocks.length)throw Error('Nessun fotogramma registrato.');
-  const index=bytes.encode(JSON.stringify({ratio:this.ratio,blocks:this.blocks.map(b=>[b.at,b.count,b.data.size])}));
+  const index=bytes.encode(JSON.stringify({ratio:this.ratio,echoes:echoes.map(x=>[x.id,x.w,x.h,x.bytes,x.data.size]),blocks:this.blocks.map(b=>[b.at,b.count,b.data.size])}));
   const length=new DataView(new ArrayBuffer(4));length.setUint32(0,index.length,true);
-  return new Blob([magic,length,index,...this.blocks.map(b=>b.data)],{type:'application/octet-stream'});
+  return new Blob([magic,length,index,...this.blocks.map(b=>b.data),...echoes.map(x=>x.data)],{type:'application/octet-stream'});
  }
 }
 
@@ -61,7 +68,7 @@ export async function openSession(file){
  if(file.size<prefix||await file.slice(0,magic.length).text()!==magic)throw invalid();
  const n=new DataView(await file.slice(magic.length,prefix).arrayBuffer()).getUint32(0,true);
  if(n>8*1024*1024||prefix+n>=file.size)throw invalid();
- const {ratio,blocks}=JSON.parse(await file.slice(prefix,prefix+n).text());
+ const {ratio,blocks,echoes=[]}=JSON.parse(await file.slice(prefix,prefix+n).text());
  if(!Number.isFinite(ratio)||ratio<.1||ratio>10||!Array.isArray(blocks)||!blocks.length||blocks.length>100000)throw invalid();
  let offset=prefix+n,count=0,time=-1;
  const table=blocks.map(([at,num,size])=>{
@@ -70,7 +77,8 @@ export async function openSession(file){
   const part={at,num,offset,size,first:count};
   count+=num;offset+=size;time=at;return part;
  });
- if(offset!==file.size||table[0].at!==0)throw invalid();
+ if(table[0].at!==0)throw invalid();
+ const echo=echoIndex(echoes,file,offset);
  const cache=new Map();
  async function load(k){
   if(cache.has(k))return cache.get(k);
@@ -86,7 +94,7 @@ export async function openSession(file){
   return promise;
  }
  const last=await load(table.length-1);
- return {ratio,count,duration:time+last.duration,async at(index){
+ return {ratio,count,echo,duration:time+last.duration,async at(index){
   if(!Number.isInteger(index)||index<0||index>=count)throw invalid();
   let lo=0,hi=table.length;
   while(lo+1<hi){const mid=(lo+hi)>>1;if(table[mid].first<=index)lo=mid;else hi=mid;}

@@ -1,6 +1,6 @@
 // Artist-drawn guides in scene space. Curves are resampled by arc length so
 // drawing slowly does not cause particles to slow down at densely sampled knots.
-import {nextSceneItemId} from './path-meta.js?v=aa2b274c2d0f';
+import {nextSceneItemId} from './path-meta.js?v=4005c8c88867';
 export const MAX_FORCE_PATHS=4,MAX_PATH_KNOTS=32,PATH_SAMPLES=128;
 export const PATH_META={
  coverage:['Particelle coinvolte · %',0,100,1],

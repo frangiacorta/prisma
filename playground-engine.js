@@ -1,12 +1,12 @@
-import {FlowPacing,paceTake} from './flow-pacing.js?v=aa2b274c2d0f';
-import {LiveTake} from './live-take.js?v=aa2b274c2d0f';
-import {PerformanceTake} from './performance-take.js?v=aa2b274c2d0f';
-import {FlowProbe} from './flow-vision.js?v=aa2b274c2d0f';
-import {LocalPulse,musicInputs,musicSettings,musicFrame,musicScene,musicClock,stopMusic,followMusicClock} from './pc-music.js?v=aa2b274c2d0f';
-import {shareProgram} from './program-output.js?v=aa2b274c2d0f';
-import {liveSignal,advanceMemory,liveClock} from './performance-state.js?v=aa2b274c2d0f';
-import {Renderer} from './renderer.js?v=aa2b274c2d0f';
-import {hasBotanicalGrowth} from './botanical-model.js?v=aa2b274c2d0f';
+import {FlowPacing,paceTake} from './flow-pacing.js?v=4005c8c88867';
+import {LiveTake} from './live-take.js?v=4005c8c88867';
+import {PerformanceTake} from './performance-take.js?v=4005c8c88867';
+import {FlowProbe} from './flow-vision.js?v=4005c8c88867';
+import {LocalPulse,musicInputs,musicSettings,musicFrame,musicScene,musicClock,stopMusic,followMusicClock} from './pc-music.js?v=4005c8c88867';
+import {shareProgram} from './program-output.js?v=4005c8c88867';
+import {liveSignal,advanceMemory,liveClock} from './performance-state.js?v=4005c8c88867';
+import {Renderer} from './renderer.js?v=4005c8c88867';
+import {hasBotanicalGrowth} from './botanical-model.js?v=4005c8c88867';
 
 // Stage a new seed without blocking the mix in the compositor's thread.
 // A blocked module worker (local file, CSP) falls back to the same builder.
@@ -16,7 +16,7 @@ function prepareLivePlant(state,cancelled){
   let worker,timer;
   const done=result=>{clearInterval(timer);worker?.terminate();resolve(result);};
   try{
-   worker=new Worker(new URL('./botanical-worker.js?v=aa2b274c2d0f',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./botanical-worker.js?v=4005c8c88867',import.meta.url),{type:'module'});
    const start=performance.now();
    timer=setInterval(()=>{if(cancelled()||performance.now()-start>6000)done(null);},80);
    worker.onmessage=e=>done(e.data);
@@ -26,20 +26,20 @@ function prepareLivePlant(state,cancelled){
   }catch{done(null);}
  });
 }
-import {enableDeckPrecision} from './playground-deck-buffer.js?v=aa2b274c2d0f';
-import {activateEditedTint} from './studio-model.js?v=aa2b274c2d0f';
-import {FlowDirector,manualFlowScene} from './playground-flow.js?v=aa2b274c2d0f';
-import {passageLens} from './flow-camera.js?v=aa2b274c2d0f';
-import {PlaygroundMixer,bDesaturationAmount} from './playground-mixer.js?v=aa2b274c2d0f';
-import {hasMotion,normalizeCreation} from './creative-model.js?v=aa2b274c2d0f';
-import {LoopResolution,stillRefinementEnabled} from './still-preview.js?v=aa2b274c2d0f';
-import {PlaygroundStill} from './playground-still.js?v=aa2b274c2d0f';
-import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=aa2b274c2d0f';
-import {filterOverlay,mutationBetween} from './playground-performance.js?v=aa2b274c2d0f';
-import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=aa2b274c2d0f';
+import {enableDeckPrecision} from './playground-deck-buffer.js?v=4005c8c88867';
+import {activateEditedTint} from './studio-model.js?v=4005c8c88867';
+import {FlowDirector,manualFlowScene} from './playground-flow.js?v=4005c8c88867';
+import {passageLens} from './flow-camera.js?v=4005c8c88867';
+import {PlaygroundMixer,bDesaturationAmount} from './playground-mixer.js?v=4005c8c88867';
+import {hasMotion,normalizeCreation} from './creative-model.js?v=4005c8c88867';
+import {LoopResolution,stillRefinementEnabled} from './still-preview.js?v=4005c8c88867';
+import {PlaygroundStill} from './playground-still.js?v=4005c8c88867';
+import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=4005c8c88867';
+import {filterOverlay,mutationBetween} from './playground-performance.js?v=4005c8c88867';
+import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=4005c8c88867';
 
-import {autoStyle} from './music-style.js?v=aa2b274c2d0f';
-import {listenForStyle} from './music-listener.js?v=aa2b274c2d0f';
+import {autoStyle} from './music-style.js?v=4005c8c88867';
+import {listenForStyle} from './music-listener.js?v=4005c8c88867';
 export class PlaygroundEngine{
  liveTake=new LiveTake();performanceTake=new PerformanceTake();
  constructor(canvas,config,notify=()=>{}){
@@ -127,7 +127,7 @@ export class PlaygroundEngine{
  async startAudio(file,host){
   stopMusic();this.stopAudio();
   const token=this.audioRevision=(this.audioRevision||0)+1;
-  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=aa2b274c2d0f');
+  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=4005c8c88867');
   if(this.closed||token!==this.audioRevision)return false;
   this.audio??=new OrbAudioInput();
   this.audio.attack=.055;this.audio.release=.2;
@@ -701,6 +701,7 @@ export class PlaygroundEngine{
    this.mixer.draw(mixState,Math.round(h*this.ratio),h,outputFx,this.clock,dt);if(live)this.mixer.markOutput();this.stats.frames++;this.mixer.canvas.dataset.frame=String(this.stats.frames);
    const f=this.config.flow;
    if(!this.config.freeze&&!this.restoring)this.liveTake.sample(this.clock,this.decks[mix<.5?'A':'B']);
+   if(!this.restoring)this.performanceTake.session?.prime(this.decks,this.mixer);
    if(!this.restoring)this.performanceTake.sample(this.clock,this.decks,mixState,outputFx,this.mixer.variantMix,{w:this.mixer.canvas.width,h:this.mixer.canvas.height,dt});
    // Never map the analysis PBO behind a queued transition or a cold
    // compile. Even a signalled fence can block on later driver work.

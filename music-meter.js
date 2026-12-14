@@ -1,6 +1,6 @@
 // Runs in the audio thread. No samples leave the analyser.
-import {PhraseMemory} from './music-structure.js?v=aa2b274c2d0f';
-import {AudioPatch} from './music-mel.js?v=aa2b274c2d0f';
+import {PhraseMemory} from './music-structure.js?v=4005c8c88867';
+import {AudioPatch} from './music-mel.js?v=4005c8c88867';
 export class PulseMeter {
  constructor(rate){
   this.memory=new PhraseMemory();this.patch=new AudioPatch(rate);this.rate=rate; this.t=0; this.n=0; this.next=0;
