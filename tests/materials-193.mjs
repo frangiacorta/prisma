@@ -50,6 +50,11 @@ try{
    for(let i=0;i<a.length;i+=4)sum+=Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]));
    return sum/(a.length/4);
   }
+  function maxDiff(a,b){
+   let delta=0;
+   for(let i=0;i<a.length;i++)if(i%4!==3)delta=Math.max(delta,Math.abs(a[i]-b[i]));
+   return delta;
+  }
   const out={};
   try{
    for(const slug of tests){
@@ -74,7 +79,18 @@ try{
        q.reactivate[k]=+mae(a,await run(k,0,{[k]:v})).toFixed(5);
       }
      }
-     q.restore=+mae(a,await run('',0)).toFixed(5);
+     const back=await run('',0);
+     q.restore=+mae(a,back).toFixed(5);
+     q.peak=maxDiff(a,back);
+     if(q.peak){
+      // Some hardware resolves multisampled translucent hairs to adjacent
+      // 8-bit values on consecutive identical frames. Measure that floor
+      // separately. Do not mask a persistent difference or a larger error.
+      const still=await run('',0);
+      q.repeat=+mae(back,still).toFixed(5);
+      q.repeatPeak=maxDiff(back,still);
+      q.returnPeak=maxDiff(a,still);
+     }
      q.range=[a,mid,b].map(img=>{
       let hi=0,lo=255;
       for(let i=0;i<img.length;i+=4){const x=bright(img,i);hi=Math.max(hi,x);lo=Math.min(lo,x);}
@@ -92,7 +108,9 @@ try{
   assert(q.steps.every(n=>n>0),name+' — material');
   if(q.reactivate)assert(Object.values(q.reactivate).every(v=>v>0),name+' — material variants');
   assert(q.gesture>0,name+' — local deformation');
-  assert(q.restore===0,name+' — restore');
+  const identical=q.peak===0;
+  const rounding=q.peak===1&&q.repeatPeak===1&&q.returnPeak<=1&&q.restore<.005&&q.repeat<.005;
+  assert(identical||rounding,name+' — restore');
   assert(Math.min(...q.range)>6,name+' — contrast');
  }
  console.log(JSON.stringify(result));
