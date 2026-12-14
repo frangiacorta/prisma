@@ -13,12 +13,12 @@ export function inspectImage(rgba){
   if(l>.966)hot++;
  }
  mean/=n;
- let area=0,edge=0,rim=0,x=0,y=0;
+ let area=0,edge=0,rim=0,x=0,y=0,lit=0,litX=0;
  const bg=(light[0]+light[width-1]+light[n-width]+light[n-1])/4;
  for(let i=0;i<n;i++){
   const u=i%width,v=Math.floor(i/width),a=light[i];
   const d=unit((Math.abs(a-bg)-.026)*6.5);
-  area+=d;x+=u*d;y+=v*d;
+  area+=d;x+=u*d;y+=v*d;lit+=a*d;litX+=a*d*u;
   if(u===0||u===width-1||v===0||v===height-1)rim+=d;
   if(u&&v)edge+=Math.abs(a-light[i-1])+Math.abs(a-light[i-width]);
   signature[Math.floor(u*6/width)+6*Math.floor(v*4/height)]+=d*24/n;
@@ -51,7 +51,10 @@ export function inspectImage(rgba){
  const detail=edge/n,fill=area/n;
  const clarity=unit(contrast*4)*unit(detail*24);
  const score=unit(.5*clarity+.3*unit(fill*6)+.2*unit(sat/n*9)-.3*balance-.4*hot/n-.6*Math.max(0,detail-.25));
- return {mean,contrast,detail,fill,balance,edges,hues,entropy,texture:texture/n,saturation:sat/n,clipped:hot/n,rim:rim/146,score,signature};
+ // Direction of illumination *within* the silhouette. Off-centre
+ // framing alone is not a request to move a light or recenter the subject.
+ const bias=area>n*.018&&lit>1?Math.max(-1,Math.min(1,10*(litX/lit-x/area)/width)):0;
+ return {bias,mean,contrast,detail,fill,balance,edges,hues,entropy,texture:texture/n,saturation:sat/n,clipped:hot/n,rim:rim/146,score,signature};
 }
 export class ArtDirection{
  archive=[];history=[];crowding=0;clarify=0;recall=0;dwell=0;lastTurn=-8;rate=1;level=0;reads=0;
@@ -83,6 +86,10 @@ export class ArtDirection{
   const linger=q.score>.61&&!tired&&!steer;
   this.rate=linger?.76:steer?1.12:1;
   this.level=clipped?-.48:dim?.42:0;
+  // Only react to persistent imbalance; ignore a flash or a passing object.
+  const bias=recent.length>=2?(q.bias+recent.at(-1).bias+recent.at(-2).bias)/3:0;
+  this.fillSide=clipped||Math.abs(bias)<.16?0:-bias;
+  this.relief=clipped?-.65:dim?.73:q.fill>.18&&q.contrast<.14?.46:0;
   this.label=this.crowding>1?'Riduco il rumore':steer&&this.recall>1?'Cambio composizione':steer?'Nuova direzione':linger?'Dettagli in evidenza':dim?'Apro le ombre':clipped?'Riduco le alte luci':'In osservazione';
   if(steer){this.lastTurn=t;this.dwell=0;this.recall=0;}
   this.reads++;recent.push(q);if(recent.length>36)recent.shift();

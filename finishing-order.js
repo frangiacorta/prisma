@@ -1,5 +1,5 @@
-import {FINISH_FILTERS,FINISH_ORDER,normalizeFinishOrder} from './finishing.js?v=7094b6ca2acc';
-import {bindDesktopMenu} from './desktop-menu.js?v=7094b6ca2acc';
+import {FINISH_FILTERS,FINISH_ORDER,normalizeFinishOrder} from './finishing.js?v=83be2f30eeda';
+import {bindDesktopMenu} from './desktop-menu.js?v=83be2f30eeda';
 
 export function finishingOrderPanel(s){
  const order=normalizeFinishOrder(s.finishOrder);

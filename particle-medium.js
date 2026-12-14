@@ -1,19 +1,19 @@
-import {probe,picking} from './scene-pick.js?v=7094b6ca2acc';
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=7094b6ca2acc';
-import {prismaPaletteGLSL,reflectedEnvironmentGLSL} from './particle-shading.js?v=7094b6ca2acc';
-import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=7094b6ca2acc';
-import {hasMotionPoints} from './motion-keyframes.js?v=7094b6ca2acc';
-import {grainDensityFieldGLSL} from './particle-surface.js?v=7094b6ca2acc';
-import {cloudBody} from './body-layers.js?v=7094b6ca2acc';
-import {LIGHT_RANGE_GLSL} from './surface-light.js?v=7094b6ca2acc';
-import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=7094b6ca2acc';
-import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=7094b6ca2acc';
-import {volumeRollGLSL} from './volume-roll.js?v=7094b6ca2acc';
-import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=7094b6ca2acc';
-import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=7094b6ca2acc';
-import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=7094b6ca2acc';
-import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=7094b6ca2acc';
-import {POINT_SCULPT_GLSL,activeSculptPoints,bindPointSculpt} from './solid-forces.js?v=7094b6ca2acc';
+import {probe,picking} from './scene-pick.js?v=83be2f30eeda';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=83be2f30eeda';
+import {prismaPaletteGLSL,reflectedEnvironmentGLSL} from './particle-shading.js?v=83be2f30eeda';
+import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=83be2f30eeda';
+import {hasMotionPoints} from './motion-keyframes.js?v=83be2f30eeda';
+import {grainDensityFieldGLSL} from './particle-surface.js?v=83be2f30eeda';
+import {cloudBody} from './body-layers.js?v=83be2f30eeda';
+import {LIGHT_RANGE_GLSL} from './surface-light.js?v=83be2f30eeda';
+import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=83be2f30eeda';
+import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=83be2f30eeda';
+import {volumeRollGLSL} from './volume-roll.js?v=83be2f30eeda';
+import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=83be2f30eeda';
+import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=83be2f30eeda';
+import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=83be2f30eeda';
+import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=83be2f30eeda';
+import {POINT_SCULPT_GLSL,activeSculptPoints,bindPointSculpt} from './solid-forces.js?v=83be2f30eeda';
 
 const header=`#version 300 es
 precision highp float;
@@ -627,7 +627,7 @@ void main(){
  vec3 normalVoxel=max(vec3(.0001),.68*(uFogMax-uFogMin)/(uFogAtlas.x-1.));
  float localStep=length(ray)*stride;
  float smoke=smoothstep(0.,.55,max(uSmokeMaterial.x,max(uSmokeMaterial.y,uSmokeMaterial.w)));
- vec3 radiance=vec3(0.);
+ vec3 radiance=vec3(0.),filterPath=vec3(1.);
  vec4 previous=tileField(origin+span.x*ray);
  for(int index=0;index<uSteps;index++){
   float t=span.x+(float(index)+rayOffset)*stride;
@@ -757,7 +757,7 @@ void main(){
    vec3 lightDir=normalize(localOffset+vec3(1e-7));
    // A local source inside the medium sees the material between the sample
    // and the emitter. Density behind it cannot cast a shadow on that ray.
-   float emitterDistance=uLightRanges[light]>0.||smoke>0.?length(localOffset):1.e20;
+   float emitterDistance=length(localOffset);
    float incidence=clamp(dot(boundary.xyz,localOffset)*inversesqrt(max(.00001,dot(offset,offset))),-1.,1.);
    float wrap=clamp((incidence+.18)/1.18,0.,1.);
    float surfaceResponse=mix(1.,.17+1.58*wrap+2.35*grazing*grazing*sqrt(wrap),boundary.w);
@@ -779,7 +779,11 @@ void main(){
    }
   }
   float depth=density.r*localStep*uFogMaterial.x;
-  vec3 tint=exp(-uFogOptics.x*depth*(1.-pigment));
+  // Absorption acts along the entire path to the eye. A per-sample
+  // tint would vanish as the step size tends to zero in a macro export.
+  vec3 differential=uFogOptics.x*(1.-clamp(pigment,0.,1.))*visible;
+  vec3 spectral=exp(-differential*(depth+smoke*localStep*density.g*.18*uFogMaterial.x));
+  vec3 tint=vec3(1.);
   float absorption=uFogOptics.x*(1.-clamp(dot(pigment,vec3(.2126,.7152,.0722)),0.,1.)*.72);
   // The atlas already includes the folded cloud. Its sub-voxel strands
   // only add optical depth missed by the coarser density samples.
@@ -811,7 +815,12 @@ void main(){
    glow+=localStep*(mix(rose,vec3(1.,.93,.83),.72)*rimEmission+rose*rimHalo);
   }
   float emissionWeight=min(1.,uFogSourceDensity);
-  radiance+=transmission*(pigment*tint*(irradiance+uFogMaterial.z)*opacity+glow*emissionWeight*visible);
+  // Integrate an internal lamp over its segment instead of placing
+  // all its radiance in front of the absorbing fold.
+  float tau=mix(depth,gasDepth,smoke);
+  float selfWeight=tau>.001?(1.-exp(-tau))/tau:1.-.5*tau;
+  radiance+=filterPath*sqrt(spectral)*transmission*(pigment*tint*(irradiance+uFogMaterial.z)*opacity+glow*emissionWeight*visible*selfWeight);
+  filterPath*=spectral;
   transmission*=1.-mix(max(opacity,min(.9,localStep*density.g*.36*emissionWeight)*visible),opacity,smoke);
   if(transmission<.009)break;
  }
@@ -972,7 +981,7 @@ export class ParticleMedium{
   const points=field?activeSculptPoints(s):[];
   if(points.length)materialWarp.push('points',s.scale,s.stretchX,s.stretchY,s.stretchZ,s.volume,s.positionX,s.positionY,s.rotateX,s.rotateY,s.rotateZ,
    ...points.flatMap(p=>[p.x,p.y,p.z,p.radius,p.strength,p.swirl]));
-  if(grainField&&spatialDeformationActive(s))materialWarp.push(s.fieldShift,s.fieldTwist,s.fieldPattern,
+  if(grainField&&spatialDeformationActive(s))materialWarp.push(s.fieldShift,s.fieldTwist,s.fieldPattern,JSON.stringify(s.fieldStrokes||[]),
    s.fieldRadius,s.fieldSoftness,s.fieldX,s.fieldY,s.fieldZ,s.fieldAngle,s.fieldTilt,s.fieldSeed,
    s.scale,s.rotateX,s.rotateY,s.rotateZ,s.positionX,s.positionY);
   const structure=[s.pVolumeSkin||0,s.pVolumeLattice||0,s.pVolumeDroplets||0,s.pVolumePitch||1];

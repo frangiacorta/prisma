@@ -1,10 +1,10 @@
-import {routeResponse,routeTarget,routeCatalog} from './parameter-routing.js?v=7094b6ca2acc';
-import {syncMaterialControl} from './studio-model.js?v=7094b6ca2acc';
-import {cloudBody,grainMix} from './body-layers.js?v=7094b6ca2acc';
+import {routeResponse,routeTarget,routeCatalog} from './parameter-routing.js?v=83be2f30eeda';
+import {syncMaterialControl} from './studio-model.js?v=83be2f30eeda';
+import {cloudBody,grainMix} from './body-layers.js?v=83be2f30eeda';
 
 // Times and envelopes belong to the transport. The editor and both decks
 // sample one signal per route, independent of how often the scene renders.
-export const sources={kick:'Cassa',snare:'Rullante',hat:'Hi-hat',bassLine:'Basso tonale',harmonic:'Strumenti armonici',drums:'Componente ritmica',cymbals:'Piatti e fruscii',anticipation:'Cambio previsto',releaseCue:'Calo previsto',percussion:'Percussioni',melody:'Registro melodico',harmony:'Cambio armonico',voiced:'Presenza vocale stimata',ambience:'Coda ambientale',onset:'Attacchi',accent:'Accenti',low:'Bassi',mid:'Medi',high:'Alti',brightness:'Brillantezza',density:'Densità',all:'Volume',rise:'Crescendo',drop:'Ripresa',phase:'Fase del beat',swing:'Onda sul beat',space:'Stereo',offbeat:'Levare'};
+export const sources={kick:'Cassa',snare:'Rullante',hat:'Hi-hat',bassLine:'Basso tonale',harmonic:'Strumenti armonici',drums:'Componente ritmica',cymbals:'Piatti e fruscii',barLift:'Crescita prevista · 4 battiti',barRest:'Pausa prevista · 4 battiti',anticipation:'Cambio previsto',releaseCue:'Calo previsto',percussion:'Percussioni',melody:'Registro melodico',harmony:'Cambio armonico',voiced:'Presenza vocale stimata',ambience:'Coda ambientale',onset:'Attacchi',accent:'Accenti',low:'Bassi',mid:'Medi',high:'Alti',brightness:'Brillantezza',density:'Densità',all:'Volume',rise:'Crescendo',drop:'Ripresa',phase:'Fase del beat',swing:'Onda sul beat',space:'Stereo',offbeat:'Levare'};
 export const curves={linear:'Lineare',smooth:'Morbida',early:'Attacco rapido',late:'Picchi',gate:'Scatto'};
 const limit=(v,min=0,max=1)=>Math.min(max,Math.max(min,v));
 const num=(v,d,min,max)=>Number.isFinite(v)?limit(v,min,max):d;

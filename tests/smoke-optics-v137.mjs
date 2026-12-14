@@ -6,7 +6,7 @@ import {chromium} from 'playwright';
 
 const locations=['../','../'].map(p=>fileURLToPath(new URL(p,import.meta.url)));
 const studio=process.env.PRISMA_STUDIO_ROOT||locations.find(p=>existsSync(path.join(p,'renderer.js')));
-const browser=await chromium.launch({channel:'chrome',headless:true});
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio','--disable-audio-input','--disable-audio-output']});
 try{
  const page=await browser.newPage(),origin='http://localhost:8417/';
  await page.route(origin+'**',route=>{

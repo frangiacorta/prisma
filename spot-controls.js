@@ -1,6 +1,6 @@
-import {pickLocal} from './scene-pick.js?v=7094b6ca2acc';
-import {screenToForce} from './particle-forces.js?v=7094b6ca2acc';
-import {parameterUnits} from './parameter-units.js?v=7094b6ca2acc';
+import {pickLocal} from './scene-pick.js?v=83be2f30eeda';
+import {screenToForce} from './particle-forces.js?v=83be2f30eeda';
+import {parameterUnits} from './parameter-units.js?v=83be2f30eeda';
 
 const make=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
 function meter(canvas,x,y){
@@ -69,6 +69,17 @@ export function spotControls(canvas,x,y,api){
  const local=make('button','Centra il campo qui'),add=make('button','+ Palette');
  add.disabled=!api.canAdd||s.palette.includes(at.hex);add.onclick=()=>{api.add(at.hex);add.disabled=true;};
  const actions=make('footer');actions.append(local,add);panel.append(actions);
+ const stack=make('div'),pin=make('button','Fissa gesto');
+ stack.className='sculpt-stack';pin.type='button';
+ pin.title='Mantieni questa deformazione e libera il campo per il prossimo gesto.';
+ pin.onclick=()=>{if(api.sculptAction('pin'))panel.close();};
+ stack.append(pin);
+ if(s.fieldStrokes?.length){
+  const edit=make('button','Riapri ultimo');
+  edit.onclick=()=>{if(api.sculptAction('edit'))panel.close();};
+  stack.append(edit);
+ }
+ info.append(stack);
  local.disabled=true;
  let hits=[],frame=s,anchored=false,active=null,lastDrag,tracking=false;
 
@@ -80,7 +91,7 @@ export function spotControls(canvas,x,y,api){
   api.set('fieldPattern',0);
   anchored=true;local.disabled=true;local.textContent='Campo centrato';
   if(!panel.querySelector('[data-spot=fieldRadius]')){
-   const keys=['fieldRadius','fieldShift','fieldTwist','fieldTint'];
+   const keys=['fieldRadius','fieldSoftness','fieldShift','fieldTwist','fieldTint'];
    if(s.filLength)keys.push('fieldFiberLength');
    if(volume)keys.push('fieldDensity');
    if(s.sceneGrains)keys.push('fieldGrainSize');

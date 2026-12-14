@@ -1,26 +1,26 @@
-import {ArtDirection} from './flow-vision.js?v=7094b6ca2acc';
-import {journeyAt,JourneyMusic} from './flow-journey.js?v=7094b6ca2acc';
-import {FlowStyle,visualVoice} from './flow-style.js?v=7094b6ca2acc';
-import {evolveScene} from './flow-evolution.js?v=7094b6ca2acc';
-import {SetPhrasing} from './flow-set.js?v=7094b6ca2acc';
-import {actAt} from './flow-recipe.js?v=7094b6ca2acc';
-import {LiveBank} from './flow-ready.js?v=7094b6ca2acc';
-import {newCreation} from './creative-model.js?v=7094b6ca2acc';
-import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=7094b6ca2acc';
-import {composeFlowGeometry} from './flow-geometry.js?v=7094b6ca2acc';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=7094b6ca2acc';
-import {composeFlowLook} from './flow-look.js?v=7094b6ca2acc';
-import {flowLampColors} from './flow-lighting.js?v=7094b6ca2acc';
-import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=7094b6ca2acc';
-import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=7094b6ca2acc';
-import {composeFlowImageGraph} from './flow-image-graph.js?v=7094b6ca2acc';
-import {composeFlowSpatialField} from './flow-spatial-field.js?v=7094b6ca2acc';
-import {planFlowMix} from './flow-mix-style.js?v=7094b6ca2acc';
-import {FlowCamera,passageLens} from './flow-camera.js?v=7094b6ca2acc';
-import {composeFlowPassage} from './flow-passages.js?v=7094b6ca2acc';
-import {composeFlowMatter} from './flow-matter.js?v=7094b6ca2acc';
-import {FlowMusic} from './flow-music.js?v=7094b6ca2acc';
-import {musicSettings} from './pc-music.js?v=7094b6ca2acc';
+import {ArtDirection} from './flow-vision.js?v=83be2f30eeda';
+import {journeyAt,JourneyMusic} from './flow-journey.js?v=83be2f30eeda';
+import {FlowStyle,visualVoice} from './flow-style.js?v=83be2f30eeda';
+import {evolveScene} from './flow-evolution.js?v=83be2f30eeda';
+import {SetPhrasing} from './flow-set.js?v=83be2f30eeda';
+import {actAt} from './flow-recipe.js?v=83be2f30eeda';
+import {LiveBank} from './flow-ready.js?v=83be2f30eeda';
+import {newCreation} from './creative-model.js?v=83be2f30eeda';
+import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=83be2f30eeda';
+import {composeFlowGeometry} from './flow-geometry.js?v=83be2f30eeda';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=83be2f30eeda';
+import {composeFlowLook} from './flow-look.js?v=83be2f30eeda';
+import {flowLampColors} from './flow-lighting.js?v=83be2f30eeda';
+import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=83be2f30eeda';
+import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=83be2f30eeda';
+import {composeFlowImageGraph} from './flow-image-graph.js?v=83be2f30eeda';
+import {composeFlowSpatialField} from './flow-spatial-field.js?v=83be2f30eeda';
+import {planFlowMix} from './flow-mix-style.js?v=83be2f30eeda';
+import {FlowCamera,passageLens} from './flow-camera.js?v=83be2f30eeda';
+import {composeFlowPassage} from './flow-passages.js?v=83be2f30eeda';
+import {composeFlowMatter} from './flow-matter.js?v=83be2f30eeda';
+import {FlowMusic} from './flow-music.js?v=83be2f30eeda';
+import {musicSettings} from './pc-music.js?v=83be2f30eeda';
 
 // A uniform ink ground keeps the same horizon at both rendering endpoints.
 const grainGround=palette=>flowColorMix('#070a11',palette[0],.19);
@@ -392,6 +392,11 @@ export class FlowDirector{
   this.journey.assist=eye.gain;
   eye.calm=(eye.calm||0)+((f.vision?eye.clarify:0)-(eye.calm||0))*-Math.expm1(-dt/1.8);
   this.journey.calm=eye.calm;
+  for(const name of ['fillSide','relief']){
+   const key=name+'Smooth';
+   eye[key]=(eye[key]||0)+((f.vision?eye[name]||0:0)-(eye[key]||0))*-Math.expm1(-dt/2.6);
+   this.journey[name]=eye[key];
+  }
  }
  singleTick(dt,signal){
   const e=this.engine,f=this.settings,id=f.singleDeck,d=e.decks[id];

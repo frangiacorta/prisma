@@ -1,11 +1,11 @@
-import {BASE_FORM_RADIUS_GLSL} from './base-forms.js?v=7094b6ca2acc';
-import {geometryShapeProfileActive,geometryShapeProfilesGLSL,geometryShapeProfileUniforms} from './geometry-shape-profiles.js?v=7094b6ca2acc';
-import {knotTurns} from './structure-model.js?v=7094b6ca2acc';
+import {BASE_FORM_RADIUS_GLSL} from './base-forms.js?v=83be2f30eeda';
+import {geometryShapeProfileActive,geometryShapeProfilesGLSL,geometryShapeProfileUniforms} from './geometry-shape-profiles.js?v=83be2f30eeda';
+import {knotTurns} from './structure-model.js?v=83be2f30eeda';
 
 // Coordinates are in the scene's unit shape before scale and rotation.
 // The forward operators work on samples and curves; an implicit body applies
 // the corresponding inverse field. Cuts remove material in the same XY plane.
-import {shellVectors,profileActive} from './phrase-shell.js?v=7094b6ca2acc';
+import {shellVectors,profileActive} from './phrase-shell.js?v=83be2f30eeda';
 const blocks={
  uGeometryBase:[['baseForm',0],['roundness',0],['asymmetry',0],['taper',0]],
  uGeometryBend:[['bendX',0],['bendY',0],['pinch',0],['lobeAmount',0]],
@@ -29,7 +29,7 @@ const sectionKeys=['hole','cut','structSlices','structRadial','structLayers','st
 export function geometryUniforms(s,u){
  for(const [name,fields] of Object.entries(blocks))u(name,...fields.map(([key,fallback])=>s[key]??fallback));
  u('uGeometryDetail',s.holeAspect??1,s.rimRound??0,knotTurns(s),s.structWeave??0);
- const [pose,shape]=shellVectors(s);u('uFreePose',...pose);u('uFreeShape',...shape);
+ const [pose,shape]=shellVectors(s);u('uFreePose',...pose);u('uFreeShape',...shape);u('uProfileIterations',5);
  const polar=polarKeys.some(key=>!!s[key]);
  const curves=polar||deformationKeys.some(key=>!!s[key])||geometryShapeProfileActive(s);
  u('uGeometryEnabled',Number(curves||!!s.baseForm),Number(sectionKeys.some(key=>!!s[key])),Number(polar),Number(curves||profileActive(s)));
@@ -41,21 +41,43 @@ ${BASE_FORM_RADIUS_GLSL}
 ${geometryShapeProfilesGLSL}
 uniform vec4 uGeometryEnabled;
 uniform vec4 uFreePose,uFreeShape;
-// Free material has no underlying scalar field. Carry its actual points
-// along the profile, preserving relative offsets and the original seed.
+uniform float uProfileIterations;
+// Solve the radial inverse of profileCoordinates(). A true inverse keeps
+// grain tips, reflection normals and volume samples on the same lobes.
+// Collapse only the polar seam where the annular map is not one to one.
+bool freeProfileActive(){return dot(uFreePose,uFreePose)+dot(uFreeShape,uFreeShape)>1.e-12;}
 vec3 freeProfile(vec3 p){
- if(dot(uFreePose,uFreePose)+dot(uFreeShape,uFreeShape)<1.e-7)return p;
- float radius=length(p.xy),angle=atan(p.y,p.x+1.e-8);
- float ring=.694*uFreePose.x,t=smoothstep(.0,.32,radius);
- float bend=uFreePose.w,roll=uFreePose.z;
- float lobes=mix(mix(cos(5.*angle),cos(6.*angle),.5+.47*bend),
-  mix(cos(2.*angle),sin(3.*angle),.5+.48*uFreeShape.y),uFreeShape.x);
- float wall=max(.115,1.-.94*ring+t*(.247*uFreePose.y*lobes+.068*roll*sin(3.*angle)));
- p.z=wall*p.z+t*(.16*uFreeShape.z*cos(3.*angle)+.29*bend*cos(2.*angle)+.116*uFreePose.y*sin(3.*angle));
- float r=(radius*wall+ring*smoothstep(0.,.16,radius))/
-  (1.+t*(.118*uFreeShape.y*sin(2.*angle)+.075*uFreeShape.w*cos(3.*angle)));
- angle+=(.86*roll+.42*uFreeShape.w)*p.z+.34*bend;
- return vec3(r*vec2(cos(angle),sin(angle)),p.z);
+ if(!freeProfileActive())return p;
+ float radius=length(p.xy),ring=.694*uFreePose.x;
+ vec2 dir=radius>1.e-7?p.xy/radius:vec2(1.,0.);
+ vec2 z2=vec2(dir.x*dir.x-dir.y*dir.y,2.*dir.x*dir.y);
+ vec2 z3=vec2(dot(z2,vec2(dir.x,-dir.y)),dot(z2,dir.yx));
+ float bend=uFreePose.w,roll=uFreePose.z,flute=uFreePose.y;
+ float lobe=uFreeShape.x,balance=.5+.48*uFreeShape.y,mode=.5+.47*bend;
+ vec2 skew=vec2(.118*uFreeShape.y*z2.y,.075*uFreeShape.w*z3.x);
+ vec4 flutes=vec4(.247*flute*lobe*(1.-balance)*z2.x,
+  (.247*flute*lobe*balance+.068*roll)*z3.y,
+  .247*flute*(1.-lobe)*(1.-mode)*dot(z2,vec2(z3.x,-z3.y)),
+  .247*flute*(1.-lobe)*mode*dot(z3,vec2(z3.x,-z3.y)));
+ float base=1.-.94*ring,offset=ring*smoothstep(0.,.018,radius);
+ float r=radius*base+offset,wall=base;
+ vec2 weights=vec2(0.);
+ for(int i=0;i<int(uProfileIterations);i++){
+  float f=inversesqrt(r*r+.045),k=r*f,b2=k*k,b3=b2*k;
+  weights=vec2(b2,b3);
+  vec4 harmonics=flutes*vec4(b2,b3,b2*b3,b3*b3);
+  float thick=base+dot(harmonics,vec4(1.));
+  wall=max(.115,thick);
+  float scale=1.+dot(weights,skew);
+  float diff=r*scale-radius*wall-offset;
+  float slope=scale+(1.-b2)*dot(vec2(2.,3.),weights*skew);
+  if(thick>.115)slope-=radius*(1.-b2)/max(.000001,r)*dot(harmonics,vec4(2.,3.,5.,6.));
+  r=max(0.,r-diff/max(.42,slope));
+ }
+ float z=p.z*wall+.29*bend*weights.x*z2.x+weights.y*(.16*uFreeShape.z*z3.x+.116*flute*z3.y);
+ float a=(.86*roll+.42*uFreeShape.w)*z+.34*bend;
+ float co=cos(a),si=sin(a);
+ return vec3(r*vec2(co*dir.x-si*dir.y,si*dir.x+co*dir.y),z);
 }
 uniform vec4 uGeometryBase,uGeometryBend,uGeometryFold,uGeometryFlow,uGeometrySwirl,uGeometryFan;
 uniform vec4 uGeometryRing,uGeometryRibbon,uGeometryHole,uGeometryCut,uGeometrySlice,uGeometryLayer,uGeometryFibre,uGeometryDetail;

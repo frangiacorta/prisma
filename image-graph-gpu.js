@@ -1,4 +1,4 @@
-import {canvasColorFormat} from './playground-deck-buffer.js?v=7094b6ca2acc';
+import {canvasColorFormat} from './playground-deck-buffer.js?v=83be2f30eeda';
 // All intermediate images contain premultiplied color. This also makes GPU
 // linear filtering correct across transparent edges. Prisma's canvas is straight RGBA.
 const vertex=`#version 300 es
@@ -203,7 +203,7 @@ export class ImageGraphGPU{
  // Size the first scratch pool before submitting the scene. Creating an
  // attachment and querying its status afterwards can stall the entire live
  // mixer until all preceding draws, including the driver's first JIT, finish.
- reserve(graph,w,h){
+ reserve(graph,w,h,deferCheck=false){
   if(!graph?.nodes.length||!w||!h||this.width===w&&this.height===h)return;
   this.ready(true);
   this.release();this.width=w;this.height=h;
@@ -220,7 +220,7 @@ export class ImageGraphGPU{
     if(!left&&!wanted.has(entries.get(input)?.stamp))live--;
    }
   }
-  try{for(let i=0;i<peak;i++)this.acquire();}
+  try{for(let i=0;i<peak;i++)this.acquire(deferCheck);}
   finally{
    for(const item of this.pool)item.refs=0;
    g.bindFramebuffer(g.DRAW_FRAMEBUFFER,draw);g.bindTexture(g.TEXTURE_2D,tex);
@@ -233,15 +233,15 @@ export class ImageGraphGPU{
   for(const key of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,key,g.CLAMP_TO_EDGE);
   return t;
  }
- acquire(){
+ acquire(deferCheck=false){
   const free=this.pool.find(t=>!t.pinned&&t.refs===0);
   if(free){free.refs=1;free.used=true;return free;}
   const g=this.gl,texture=this.texture(this.format),fbo=g.createFramebuffer();
   g.bindFramebuffer(g.DRAW_FRAMEBUFFER,fbo);g.framebufferTexture2D(g.DRAW_FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,texture,0);
-  if(g.checkFramebufferStatus(g.DRAW_FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE){
+  if(!deferCheck&&g.checkFramebufferStatus(g.DRAW_FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE){
    g.deleteTexture(texture);g.deleteFramebuffer(fbo);throw Error('Buffer del compositore GPU non disponibile.');
   }
-  const result={texture,fbo,refs:1,used:true};this.pool.push(result);return result;
+  const result={texture,fbo,refs:1,used:true,unchecked:deferCheck};this.pool.push(result);return result;
  }
  pass(op,a,b,target,params=[0,0,0,0],mode=0){
   const g=this.gl,u=this.u;
@@ -271,6 +271,16 @@ export class ImageGraphGPU{
   }
   try{
    if(this.width!==w||this.height!==h){this.release();this.width=w;this.height=h;}
+   // A live reserve can overlap the other bank's first draw. Resolve
+   // status at the scene fence, before the first graph pass or publication.
+   for(const t of this.pool)if(t.unchecked){
+    g.bindFramebuffer(g.DRAW_FRAMEBUFFER,t.fbo);
+    if(g.checkFramebufferStatus(g.DRAW_FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE){
+     this.release();throw Error('Buffer del compositore GPU non disponibile.');
+    }
+    t.unchecked=false;
+   }
+   g.bindFramebuffer(g.DRAW_FRAMEBUFFER,draw);
    this.black??=this.texture(g.RGBA8,1,1);
    const bytesPerTarget=w*h*(this.format===g.RGBA16F?8:4);
    const slots=Math.max(0,Math.min(4,Math.floor(this.cacheBytes/bytesPerTarget)));

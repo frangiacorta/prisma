@@ -1,11 +1,11 @@
-import {shellKeys,shellVectors} from './phrase-shell.js?v=7094b6ca2acc';
-import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=7094b6ca2acc';
-import {flowLampColors} from './flow-lighting.js?v=7094b6ca2acc';
-import {journeyAt,journeyDepth} from './flow-journey.js?v=7094b6ca2acc';
-import {swatch} from './flow-recipe.js?v=7094b6ca2acc';
-import {sculptTargets,isPlainBody} from './music-sculpt.js?v=7094b6ca2acc';
-import {routeTarget} from './parameter-routing.js?v=7094b6ca2acc';
-import {grainMix} from './body-layers.js?v=7094b6ca2acc';
+import {shellKeys,shellVectors} from './phrase-shell.js?v=83be2f30eeda';
+import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=83be2f30eeda';
+import {flowLampColors} from './flow-lighting.js?v=83be2f30eeda';
+import {journeyAt,journeyDepth} from './flow-journey.js?v=83be2f30eeda';
+import {swatch} from './flow-recipe.js?v=83be2f30eeda';
+import {sculptTargets,isPlainBody} from './music-sculpt.js?v=83be2f30eeda';
+import {routeTarget} from './parameter-routing.js?v=83be2f30eeda';
+import {grainMix} from './body-layers.js?v=83be2f30eeda';
 
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
 const ease=t=>t*t*(3-2*t);
@@ -180,6 +180,13 @@ export function evolveScene(s,flow,time,style=null,journey=null){
   }
   if(!s.motions?.saturation?.enabled)move('saturation',-.23*j.calm);
  }
+ // A saturated cloud needs less returned flux and a stronger extinction
+ // gradient. Preserve explicit animation, locks and the light depth control.
+ const relief=(j.relief||0)*(flow.lightDepth??1);
+ if(relief&&s.pVolumeContinuity>0){
+  if(s.pVolumeBounce>0&&!s.motions?.pVolumeBounce?.enabled)move('pVolumeBounce',.38*relief);
+  if(s.pVolumeShadow>0&&!s.motions?.pVolumeShadow?.enabled)move('pVolumeShadow',-.32*relief);
+ }
  const polish=.34*((style?.impact??1)-1)+.26*((style?.fold??1)-1);
  const luster=clamp(.44+.58*shine+.12*open+polish);
  move('metal',.88*luster-.52*s.metal);move('roughness',.35-.89*luster);
@@ -197,7 +204,8 @@ export function evolveScene(s,flow,time,style=null,journey=null){
   const path='lights.'+l.id+'.',key=i%2===0;
   const a=(key?.54:-.74)*(j.lamp+.21*shine),sn=Math.sin(a),cs=Math.cos(a);
   move(path+'x',l.x*(cs-1)-l.z*sn);move(path+'z',l.z*(cs-1)+l.x*sn);
-  move(path+'power',l.power*(key?.36*j.lamp:-.34*j.lamp+.19*split)+(l.power*(j.assist||0)));
+  const fill=(j.fillSide||0)*Math.tanh(l.x)*.46;
+  move(path+'power',l.power*((key?.36*j.lamp:-.34*j.lamp+.19*split)+(j.assist||0)+fill));
   if(lamps&&l.color&&!locks.has(path+'color')){
    if(out.lights===s.lights)out.lights=s.lights.map(light=>({...light}));
    out.lights[i].color=mix(l.color,lamps[i%lamps.length],.78*tint*(flow.lightDepth??1));

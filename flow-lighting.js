@@ -1,5 +1,5 @@
-import {newLight} from './studio-model.js?v=7094b6ca2acc';
-import {mixSwatches as mix} from './material-color.js?v=7094b6ca2acc';
+import {newLight} from './studio-model.js?v=83be2f30eeda';
+import {mixSwatches as mix} from './material-color.js?v=83be2f30eeda';
 
 // Width and length are independent. A long reflected strip describes curvature;
 // a broad front source instead reveals relief without breaking up translucent layers.

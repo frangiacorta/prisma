@@ -1,5 +1,5 @@
-import {DEFORM_STACK_GLSL,deformPoint,deformationRows,deformationBound,deformationStretch} from './deformation-stack.js?v=7094b6ca2acc';
-import {SPATIAL_DEFORM_GLSL,spatialDeformationActive,spatialDeformationBound,spatialDeformWorld} from './spatial-deformation.js?v=7094b6ca2acc';
+import {DEFORM_STACK_GLSL,deformPoint,deformationRows,deformationBound,deformationStretch} from './deformation-stack.js?v=83be2f30eeda';
+import {SPATIAL_DEFORM_GLSL,spatialGroups,spatialDeformationActive,spatialDeformationBound,spatialDeformWorld} from './spatial-deformation.js?v=83be2f30eeda';
 // Three transverse shears have unit Jacobian determinant. Each offset depends
 // only on the two coordinates it leaves intact, so reversing their order gives
 // an exact inverse even when the finest bands are enabled.
@@ -16,8 +16,12 @@ export function flowWarpBound(s){
  return stages+2*Math.abs(distance)*(1+.26*detail+.09*detail*detail);
 }
 export function flowWarpSlope(s){
- const shift=Math.abs(s.fieldShift||0),turn=Math.abs(s.fieldTwist||0)*Math.PI/180;
- const stages=deformationStretch(s)*(s._undeformedSource?1:Math.exp(2*shift)*(1+turn*1.5));
+ const gain=p=>Math.exp(2*Math.abs(p.fieldShift||0))*(1+Math.abs(p.fieldTwist||0)*Math.PI/120);
+ const stretch=Math.max(1,...spatialGroups(s).map(group=>group.reduce((v,p)=>v*gain(p),1)));
+ // Marching the entire scene with the product of local gradients exhausts
+ // the ray budget even on unobstructed rays. Refine near hits by bisection.
+ const local=s.fieldPattern&&!s._undeformedSource?gain(s):1;
+ const stages=deformationStretch(s)*Math.min(5,stretch)*local;
  if(!s.flowWarpAmount)return stages-1;
  const [distance,frequency,detail]=flowWarpUniforms(s);
  // The spectral norm of one shear with gradient length g is

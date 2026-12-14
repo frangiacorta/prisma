@@ -1,8 +1,8 @@
-import {FINISH_FILTERS} from './finishing.js?v=7094b6ca2acc';
-import {LIVE_FILTERS,normalizePlayground} from './playground-model.js?v=7094b6ca2acc';
-import {normalizeCreation} from './creative-model.js?v=7094b6ca2acc';
-import {shellVectors,shellKeys} from './phrase-shell.js?v=7094b6ca2acc';
-import {presetDocument,uniqueDownloadName} from './preset-files.js?v=7094b6ca2acc';
+import {FINISH_FILTERS} from './finishing.js?v=83be2f30eeda';
+import {LIVE_FILTERS,normalizePlayground} from './playground-model.js?v=83be2f30eeda';
+import {normalizeCreation} from './creative-model.js?v=83be2f30eeda';
+import {shellVectors,shellKeys} from './phrase-shell.js?v=83be2f30eeda';
+import {presetDocument,uniqueDownloadName} from './preset-files.js?v=83be2f30eeda';
 
 const mixerKeys='mix resolution autoQuality master transition direction duration curve unit bpm bSignal bDesaturation flowMixStyle recalledMix musicHue musicZoom musicLight flash blackout impact alphaOutput invert'.split(' ');
 const privateKeys=new Set(['audioClip','playground','bodyTracking','audioReactive','assistantHistory','_dynamics','_veilSource']);
@@ -12,8 +12,8 @@ const parts=(s,keys)=>Object.fromEntries(keys.filter(k=>s?.[k]!==undefined).map(
 const copy=x=>JSON.parse(JSON.stringify(x));
 export function saveTake(data,name){
  const link=document.createElement('a');
- link.download=uniqueDownloadName(name,'json');
- link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+ link.download=uniqueDownloadName(name,data instanceof Blob?'prisma':'json');
+ link.href=URL.createObjectURL(data instanceof Blob?data:new Blob([JSON.stringify(data)],{type:'application/json'}));
  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 }
 // A frame references two independent scene versions. The ring stores deltas
@@ -46,13 +46,17 @@ export class PerformanceTake{
  }
  sample(time,decks,mix,filters,variants){
   if(time<(this.frames.at(-1)?.time??-1))this.frames=[];
-  if(time-(this.frames.at(-1)?.time??-1)<1/20-.001)return;
+  const rolling=time-(this.frames.at(-1)?.time??-1)>=1/20-.001;
+  if(!rolling&&!this.session)return;
   const control=parts(mix,mixerKeys);
   control.flow=parts(mix.flow,['enabled','mixForce']);
   control.flowSignal=parts(mix.flowSignal,['low','kick','high','hat','accent','onset','drop']);
   const A=this.scene(decks.A),B=this.scene(decks.B);
   if(!A&&!B)return;
-  this.frames.push({time,A,B,mix:copy(control),fx:copy(filters||{}),variants:Array.from(variants)});
+  const frame={time,A,B,mix:copy(control),fx:copy(filters||{}),variants:Array.from(variants)};
+  this.session?.push(frame);
+  if(!rolling)return;
+  this.frames.push(frame);
   while(time-this.frames[0].time>30)this.frames.shift();
  }
  document(ratio){
@@ -69,8 +73,8 @@ export class PerformanceTake{
 }
 const valid=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const within=(n,min,max)=>Number.isFinite(n)&&n>=min&&n<=max;
-export function openTake(file){
- if(file?.prismaPerformance!==1||!valid(file.bases)||!within(file.ratio,.1,10)||!Array.isArray(file.frames)||!within(file.frames.length,2,1000)||Object.keys(file.bases).length>160)throw Error('Scegli una performance Prisma A/B.');
+export function openTake(file,fragment=false){
+ if(file?.prismaPerformance!==1||!valid(file.bases)||!within(file.ratio,.1,10)||!Array.isArray(file.frames)||!within(file.frames.length,fragment?1:2,1000)||Object.keys(file.bases).length>160)throw Error('Scegli una performance Prisma A/B.');
  const bases=new Map();
  for(const [id,b] of Object.entries(file.bases)){
   if(!valid(b?.state)||!within(b.ratio,.1,10))throw Error('Scena mancante.');

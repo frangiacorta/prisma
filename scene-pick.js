@@ -1,15 +1,18 @@
 // Replay only the current geometry at the clicked pixels, preserving the
 // original viewport, gl_FragCoord, instance offsets and material discards.
 // The pass exists for the duration of a click. Normal frames do no readback.
-import {flowWarpInversePoint} from './flow-warp.js?v=7094b6ca2acc';
-import {solidForceMap} from './solid-forces.js?v=7094b6ca2acc';
-import {poseBasis} from './spatial-deformation.js?v=7094b6ca2acc';
+import {flowWarpInversePoint} from './flow-warp.js?v=83be2f30eeda';
+import {solidForceMap} from './solid-forces.js?v=83be2f30eeda';
+import {poseBasis} from './spatial-deformation.js?v=83be2f30eeda';
 const queue=new WeakMap();
 export const PICK_NAMES=['','Superficie','Granello','Filamento','Ramo','Fiore','Foglia','Membrana','Nodulo','Fibra','Volume','Velo'];
 export function pickLocal(s,world,undo=true){
  const cloud=s.grainSource==='cloud'||(!s.grainSource&&s.engine==='particles');
  const basis=poseBasis(s,cloud);
- const [x,y,z]=undo?flowWarpInversePoint(s,solidForceMap(s,world).point):world;
+ // Strokes precede the live field in the point map. Pick the deformed
+ // point visible now, rather than moving the new gesture back to rest.
+ const local=s.fieldStrokes?.length?{...s,fieldStrokes:null}:s;
+ const [x,y,z]=undo?flowWarpInversePoint(local,solidForceMap(s,world).point):world;
  const d=[x-(s.positionX||0),y-(s.positionY||0),z];
  return d.map((_,i)=>basis.reduce((n,column,j)=>n+column[i]*d[j],0)/Math.max(.0001,s.scale||1));
 }

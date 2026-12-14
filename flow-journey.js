@@ -1,4 +1,4 @@
-import {takeSeed} from './flow-recipe.js?v=7094b6ca2acc';
+import {takeSeed} from './flow-recipe.js?v=83be2f30eeda';
 
 const clamp=(x,lo=0,hi=1)=>Math.min(hi,Math.max(lo,x));
 const rnd=(seed,k)=>takeSeed(seed,k)/4294967296;
@@ -55,11 +55,12 @@ export function journeyAt(flow,time,style=null,audio=null){
  const energy=clamp(.51+.24*rate+.13*reach+.12*shine+.22*pressure);
  const pace=clamp(flow.intensity??.55)*clamp(flow.turnDepth??1);
  const hue=(151*tint+87*wash)*(.47+.79*variety)+37*air+92*(audio?.harmony||0);
+ const forecast=(audio?.barLift||0)-(audio?.barRest||0);
  const tension=(audio?.anticipation||0)-2*(audio?.releaseCue||0);
- const pose=[open+.46*(audio?.bassLine||0)-.44*tension+.26*bass+.47*(audio?.voiced||0),reach-.26*bass,curl+.28*air+.78*(audio?.melody||0),
-  fold+.29*air+.61*(audio?.harmonic||0),split+.35*(audio?.drums||0)+.47*(audio?.percussion||0),drift+.35*tension,shine+.39*(audio?.cymbals||0)+.59*(audio?.ambience||0),turn];
+ const pose=[open+.46*(audio?.bassLine||0)-.44*tension+.26*bass+.47*(audio?.voiced||0),reach-.26*bass-.53*forecast,curl+.28*air+.78*(audio?.melody||0),
+  fold+.29*air+.61*(audio?.harmonic||0),split+.35*(audio?.drums||0)+.47*(audio?.percussion||0),drift+.35*tension+.37*forecast,shine- .41*forecast+.39*(audio?.cymbals||0)+.59*(audio?.ambience||0),turn];
  const motif=rnd(root,233);
- return {pose,voices,hue,air,bass,energy,lamp,wash,profile:.5+.5*profile,
+ return {pose,voices,hue,air,bass,energy,lamp:lamp+.36*forecast,wash,profile:.5+.5*profile,
   gain:power*(.96+.12*variety),animationRate:Math.max(.28,1+pace*(.84*rate+.36*pressure-.35*tension)),
   act:{direction:motif>.5?1:-1,motif,energy,progress:.5+.5*drift,accent:pressure}};
 }
@@ -71,7 +72,7 @@ export class JourneyMusic{
  reset(){
   this.bass=this.air=this.pressure=this.tempo=this.presence=0;
   this.fast=null;this.slow=null;this.epoch=null;this.rest=0;this.cool=0;
-  this.bassLine=this.harmonic=this.drums=this.cymbals=this.anticipation=this.releaseCue=0;
+  this.bassLine=this.harmonic=this.drums=this.cymbals=this.anticipation=this.releaseCue=this.barLift=this.barRest=0;
   this.melody=this.harmony=this.voiced=this.ambience=this.percussion=0;
   this.lastDrop=false;this.event=0;this.novelty=0;
  }
@@ -82,7 +83,7 @@ export class JourneyMusic{
   const glide=(k,v,tau)=>this[k]=follow(this[k],gain*v,dt,tau);
   const pressure=active?2*meter.drive-1:0;
   glide('pressure',pressure,pressure>this.pressure?.54:1.15);
-  for(const [k,t] of [['bassLine',.29],['harmonic',.73],['drums',.05],['cymbals',.09],['anticipation',.11],['releaseCue',.22],['melody',.72],['harmony',1.8],['ambience',1.9],['voiced',.55],['percussion',.12]])glide(k,p?.[k]||0,t);
+  for(const [k,t] of [['bassLine',.29],['harmonic',.73],['drums',.05],['cymbals',.09],['barLift',.52],['barRest',.64],['anticipation',.11],['releaseCue',.22],['melody',.72],['harmony',1.8],['ambience',1.9],['voiced',.55],['percussion',.12]])glide(k,p?.[k]||0,t);
   glide('bass',clamp(p?.low||0)-clamp(p?.mid||0),.7);
   glide('air',clamp(meter.shimmer*1.7)-.52,1.2);
   glide('tempo',!externalClock&&p?.bpm?clamp((p.bpm-120)/150,-.3,.4):0,2.4);

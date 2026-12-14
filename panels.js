@@ -1,32 +1,32 @@
-import {SHELL_META,shellKeys} from './phrase-shell.js?v=7094b6ca2acc';
-import {PARTICLE_VOLUME_TRACKS} from './particle-model.js?v=7094b6ca2acc';
-import {parameterRow,escapeMarkup} from './parameter-fields.js?v=7094b6ca2acc';
-import {botanicalPanel,petalColorPanel,BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth,sceneSeedButton} from './botanical-model.js?v=7094b6ca2acc';
-import {sharedVeilControls} from './veil-panel.js?v=7094b6ca2acc';
-import {FIBER_TARGETS} from './control-vocabulary.js?v=7094b6ca2acc';
-import {paletteTonePanel} from './finish-palette-panel.js?v=7094b6ca2acc';
-import {dynamicsPanel} from './dynamics-panel.js?v=7094b6ca2acc';
-import {deformationPanel} from './deformation-panel.js?v=7094b6ca2acc';
-import {spatialFieldPanel} from './spatial-field-panel.js?v=7094b6ca2acc';
-import {SPATIAL_TRACKS} from './studio-model.js?v=7094b6ca2acc';
-import {FLOW_WARP_META,FLOW_WARP_TRACKS} from './flow-warp-model.js?v=7094b6ca2acc';
-import {trackSeconds} from './animation-clock.js?v=7094b6ca2acc';
-import {pathValue,pathMeta} from './path-meta.js?v=7094b6ca2acc';
+import {SHELL_META,shellKeys} from './phrase-shell.js?v=83be2f30eeda';
+import {PARTICLE_VOLUME_TRACKS} from './particle-model.js?v=83be2f30eeda';
+import {parameterRow,escapeMarkup} from './parameter-fields.js?v=83be2f30eeda';
+import {botanicalPanel,petalColorPanel,BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth,sceneSeedButton} from './botanical-model.js?v=83be2f30eeda';
+import {sharedVeilControls} from './veil-panel.js?v=83be2f30eeda';
+import {FIBER_TARGETS} from './control-vocabulary.js?v=83be2f30eeda';
+import {paletteTonePanel} from './finish-palette-panel.js?v=83be2f30eeda';
+import {dynamicsPanel} from './dynamics-panel.js?v=83be2f30eeda';
+import {deformationPanel} from './deformation-panel.js?v=83be2f30eeda';
+import {spatialFieldPanel} from './spatial-field-panel.js?v=83be2f30eeda';
+import {SPATIAL_TRACKS} from './studio-model.js?v=83be2f30eeda';
+import {FLOW_WARP_META,FLOW_WARP_TRACKS} from './flow-warp-model.js?v=83be2f30eeda';
+import {trackSeconds} from './animation-clock.js?v=83be2f30eeda';
+import {pathValue,pathMeta} from './path-meta.js?v=83be2f30eeda';
 export {pathValue,pathMeta};
-import {GROWTH_STUDIES} from './growth-material.js?v=7094b6ca2acc';
-import {GLYPH_FONTS} from './finishing.js?v=7094b6ca2acc';
-import {WARP_CHANNELS} from './warp-map.js?v=7094b6ca2acc';
-import {BASE_FORMS} from './base-forms.js?v=7094b6ca2acc';
-import {structurePanel,weavePanel,STRUCTURE_TRACKS,WEAVE_TRACKS} from './structure-model.js?v=7094b6ca2acc';
-import {FRACTAL_FORMULAS,FRACTAL_TRACKS} from './fractal-form.js?v=7094b6ca2acc';
-import {CELLULAR_TRACKS,CELLULAR_PHASES} from './cellular-form.js?v=7094b6ca2acc';
-import {finishingOrderPanel} from './finishing-order.js?v=7094b6ca2acc';
-import {rootMotionSuspended} from './solid-renderer.js?v=7094b6ca2acc';
-import {MAX_LIGHTS,lightLabel,LIGHT_TYPES,TRACK_META,MATERIAL_STYLES,LEGACY_MATERIAL_STYLES,ENVIRONMENTS,BACKDROPS,LIGHT_SOURCES,LIGHT_RIGS,TEXTURE_STYLES} from './studio-model.js?v=7094b6ca2acc';
-import {META} from './model.js?v=7094b6ca2acc';
-import {paletteWorkbench} from './palette-workbench.js?v=7094b6ca2acc';
-import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=7094b6ca2acc';
-import {MOTION_PRESETS,SCULPT_EXAMPLES} from './creative-model.js?v=7094b6ca2acc';
+import {GROWTH_STUDIES} from './growth-material.js?v=83be2f30eeda';
+import {GLYPH_FONTS} from './finishing.js?v=83be2f30eeda';
+import {WARP_CHANNELS} from './warp-map.js?v=83be2f30eeda';
+import {BASE_FORMS} from './base-forms.js?v=83be2f30eeda';
+import {structurePanel,weavePanel,STRUCTURE_TRACKS,WEAVE_TRACKS} from './structure-model.js?v=83be2f30eeda';
+import {FRACTAL_FORMULAS,FRACTAL_TRACKS} from './fractal-form.js?v=83be2f30eeda';
+import {CELLULAR_TRACKS,CELLULAR_PHASES} from './cellular-form.js?v=83be2f30eeda';
+import {finishingOrderPanel} from './finishing-order.js?v=83be2f30eeda';
+import {rootMotionSuspended} from './solid-renderer.js?v=83be2f30eeda';
+import {MAX_LIGHTS,lightLabel,LIGHT_TYPES,TRACK_META,MATERIAL_STYLES,LEGACY_MATERIAL_STYLES,ENVIRONMENTS,BACKDROPS,LIGHT_SOURCES,LIGHT_RIGS,TEXTURE_STYLES} from './studio-model.js?v=83be2f30eeda';
+import {META} from './model.js?v=83be2f30eeda';
+import {paletteWorkbench} from './palette-workbench.js?v=83be2f30eeda';
+import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=83be2f30eeda';
+import {MOTION_PRESETS,SCULPT_EXAMPLES} from './creative-model.js?v=83be2f30eeda';
 export function writePath(s,path,value){
  const parts=path.split('.');let object=s;
  for(let i=0;i<parts.length-1;i++){
@@ -38,8 +38,8 @@ export function writePath(s,path,value){
  if(key==='enabled'&&(parts[0]==='motions'||parts[0]==='lights'&&parts.length===4)&&object.enabled!==value)object.inTimeline=true;
  object[key]=value;
 }
-import {livingChooser} from './living-panel.js?v=7094b6ca2acc';
-import {particlePanel} from './particle-panel.js?v=7094b6ca2acc';
+import {livingChooser} from './living-panel.js?v=83be2f30eeda';
+import {particlePanel} from './particle-panel.js?v=83be2f30eeda';
 function uniqueControls(primary,extra){
  const main=document.createElement('div'),addition=document.createElement('div');
  main.innerHTML=primary;addition.innerHTML=extra;
@@ -59,7 +59,7 @@ function uniqueControls(primary,extra){
  for(const p of addition.querySelectorAll(':scope > p.help,:scope > p.control-intro'))p.remove();
  return main.innerHTML+addition.innerHTML;
 }
-import {cloudBody,grainMix} from './body-layers.js?v=7094b6ca2acc';
+import {cloudBody,grainMix} from './body-layers.js?v=83be2f30eeda';
 export function buildPanel(tab,s,h,selectedLight){
  const cloud=cloudBody(s),base=(id=tab)=>sharedPanel(id,s,h,selectedLight),particles=(id=tab)=>particlePanel(id,s,{...h,cloud,grainMix:grainMix(s)},sharedPanel,selectedLight);
  if(tab==='shape'){

@@ -1,11 +1,11 @@
-import {bodySampleGLSL} from './body-samples.js?v=7094b6ca2acc';
-import {DYNAMICS_GLSL} from './dynamics.js?v=7094b6ca2acc';
+import {bodySampleGLSL} from './body-samples.js?v=83be2f30eeda';
+import {DYNAMICS_GLSL} from './dynamics.js?v=83be2f30eeda';
 // Analytic periodic fields, not an accumulating particle simulation: any frame is seekable.
-import {guideGLSL} from './particle-path-field.js?v=7094b6ca2acc';
-import {forceBarrierGLSL} from './particle-forces.js?v=7094b6ca2acc';
-import {geometryOperatorsGLSL} from './geometry-operators.js?v=7094b6ca2acc';
-import {grainSheetGLSL} from './grain-sheet.js?v=7094b6ca2acc';
-import {spatialFieldGLSL} from './spatial-field.js?v=7094b6ca2acc';
+import {guideGLSL} from './particle-path-field.js?v=83be2f30eeda';
+import {forceBarrierGLSL} from './particle-forces.js?v=83be2f30eeda';
+import {geometryOperatorsGLSL} from './geometry-operators.js?v=83be2f30eeda';
+import {grainSheetGLSL} from './grain-sheet.js?v=83be2f30eeda';
+import {spatialFieldGLSL} from './spatial-field.js?v=83be2f30eeda';
 export const grainSizingGLSL=`
 uniform vec2 uNodeStyle,uLargeGrains,uGrainDistribution;
 float grainDiameter(vec4 seed,int index,vec3 world){
@@ -415,7 +415,23 @@ vec3 positionUnconstrained(vec4 r,float phase){
    float shell=max(.02,uGeometrySkin.y*(1.-uGeometrySkin.z*.85*min(1.,length(p.xy))));
    if(length(p)<uGeometrySkin.x*max(0.,uShape.w*2.-shell))return vec3(0.,0.,-1200.);
   }
-  p=freeProfile(geometryProfile(p));
+  vec3 originalProfile=geometryProfile(p);
+  p=freeProfile(originalProfile);
+#ifdef RETURN_FLOW_NORMAL
+  if(freeProfileActive()&&(returnFlowWeight>0.||uGrainSheet.x>0.)){
+   vec3 n=returnFlowNormal;
+   if(length(n)<1.e-6)n=vec3(0.,0.,1.);else n=normalize(n);
+   vec3 u=cross(abs(n.z)>.94?vec3(0.,1.,0.):vec3(0.,0.,1.),n);
+   if(uGrainSheet.x>0.&&length(grainSheetTangent)>.0001)u=grainSheetTangent;
+   u=normalize(u);
+   vec3 v=cross(n,u);
+   vec3 du=freeProfile(originalProfile+.001*u)-p;
+   vec3 dv=freeProfile(originalProfile+.001*v)-p;
+   vec3 updated=cross(du,dv);
+   if(returnFlowWeight>0.&&dot(updated,updated)>1.e-20)returnFlowNormal=normalize(updated);
+   if(uGrainSheet.x>0.&&dot(du,du)>1.e-16)grainSheetTangent=normalize(du)*length(grainSheetTangent);
+  }
+#endif
   p*=vec3(uForm.xy,uForm.z*uForm.w);p.xz=rot(uWarp.y*p.y)*p.xz;
 #ifdef RETURN_FLOW_NORMAL
   if(returnFlowWeight>0.){

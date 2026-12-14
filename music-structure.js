@@ -35,10 +35,10 @@ export class InstrumentMasks{
 // Compare the last two bars to the track's own past. Use the best matching
 // successors as a one-beat forecast, with a confidence gate on disagreement.
 export class PhraseMemory{
- history=[];last=-1;pending=null;level=0;direction=0;
+ history=[];last=-1;pending=null;level=0;direction=0;lift=0;rest=0;
  feed(time,bpm,density,parts,treble){
   if(!bpm||bpm<54||bpm>280||!density||time<this.last||this.last>=0&&time-this.last>1.8){
-   this.level=this.direction=0;this.pending=null;
+   this.level=this.direction=this.lift=this.rest=0;this.pending=null;
    if(time<this.last||this.last>=0&&time-this.last>1.8){this.history=[];this.last=-1;}
    return;
   }
@@ -62,11 +62,20 @@ export class PhraseMemory{
    if(distance>.16)continue;
    const now=history[end],next=history[end+1];
    const change=1.6*(next[0]-now[0])+.8*(next[1]-now[1])+.42*(next[3]-now[3]);
-   matches.push({distance,change});
+   // Four completed beats *after* a similar passage. No samples
+   // from beyond the present are required, even when the tempo changes.
+   const score=v=>1.6*v[0]+.8*v[1]+.42*v[3];
+   const bar=.25*(score(next)+score(history[end+2])+score(history[end+3])+score(history[end+4])
+     -score(now)-score(history[end-1])-score(history[end-2])-score(history[end-3]));
+   matches.push({distance,change,bar});
   }
   const best=matches.sort((a,b)=>a.distance-b.distance).slice(0,3);
   const average=best.reduce((n,x)=>n+x.change,0)/Math.max(1,best.length);
   const confidence=best.length<2?0:clamp(1-7*best[0].distance)*clamp(1-best.reduce((n,x)=>n+Math.abs(average-x.change),0));
+  const trend=best.reduce((sum,m)=>sum+m.bar,0)/Math.max(1,best.length);
+  const agree=best.length>=2?clamp(1-best.reduce((v,m)=>v+Math.abs(m.bar-trend),0))*clamp(1-7*best[0].distance):0;
+  this.lift=clamp(4.5*(trend-.018))*agree;
+  this.rest=clamp(4.5*(-trend-.018))*agree;
   this.direction=Math.sign(average);
   this.level=clamp(Math.abs(average)*2.1)*confidence;
  }
