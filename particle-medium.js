@@ -1,21 +1,21 @@
-import {plantMedium} from './surface-web-model.js?v=ad642f2f2be4';
-import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=ad642f2f2be4';
-import {probe,picking} from './scene-pick.js?v=ad642f2f2be4';
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=ad642f2f2be4';
-import {prismaPaletteGLSL,reflectedEnvironmentGLSL} from './particle-shading.js?v=ad642f2f2be4';
-import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=ad642f2f2be4';
-import {hasMotionPoints} from './motion-keyframes.js?v=ad642f2f2be4';
-import {grainDensityFieldGLSL} from './particle-surface.js?v=ad642f2f2be4';
-import {cloudBody} from './body-layers.js?v=ad642f2f2be4';
-import {LIGHT_RANGE_GLSL} from './surface-light.js?v=ad642f2f2be4';
-import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=ad642f2f2be4';
-import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=ad642f2f2be4';
-import {volumeRollGLSL} from './volume-roll.js?v=ad642f2f2be4';
-import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=ad642f2f2be4';
-import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=ad642f2f2be4';
-import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=ad642f2f2be4';
-import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=ad642f2f2be4';
-import {POINT_SCULPT_GLSL,activeSculptPoints,bindPointSculpt} from './solid-forces.js?v=ad642f2f2be4';
+import {plantMedium} from './surface-web-model.js?v=5122460bb209';
+import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=5122460bb209';
+import {probe,picking} from './scene-pick.js?v=5122460bb209';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=5122460bb209';
+import {prismaPaletteGLSL,reflectedEnvironmentGLSL} from './particle-shading.js?v=5122460bb209';
+import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=5122460bb209';
+import {hasMotionPoints} from './motion-keyframes.js?v=5122460bb209';
+import {grainDensityFieldGLSL} from './particle-surface.js?v=5122460bb209';
+import {cloudBody} from './body-layers.js?v=5122460bb209';
+import {LIGHT_RANGE_GLSL} from './surface-light.js?v=5122460bb209';
+import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=5122460bb209';
+import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=5122460bb209';
+import {volumeRollGLSL} from './volume-roll.js?v=5122460bb209';
+import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=5122460bb209';
+import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=5122460bb209';
+import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=5122460bb209';
+import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=5122460bb209';
+import {POINT_SCULPT_GLSL,activeSculptPoints,bindPointSculpt} from './solid-forces.js?v=5122460bb209';
 
 const header=`#version 300 es
 precision highp float;
@@ -51,6 +51,9 @@ uniform vec4 uSmokeMaterial,uGrainDomain;
 uniform float uFogSeed;
 uniform vec4 uMatrixShape;
 uniform vec2 uMatrixFlow;
+// Keep eight taps in a real loop on ANGLE. Unrolling every voxel lookup
+// inside the integrator stalls the D3D driver on first use.
+uniform int uVolumeTaps;
 // Evaluate a continuous network in material space. Its centre lines are
 // where three cells meet. The fourth neighbour locates a junction.
 // Voxel footprint softens the isosurfaces at low interactive resolutions.
@@ -73,7 +76,7 @@ float scaffold(vec3 bend,float d,float occupancy,float old){
  vec4 near4=vec4(80.);
  for(int grid=0;grid<2;grid++){
   vec3 base=floor(q-.5*float(grid))+.5*float(grid);
-  for(int j=0;j<8;j++){
+  for(int j=0;j<uVolumeTaps;j++){
    vec3 cell=base+vec3(j&1,(j>>1)&1,(j>>2)&1);
    vec3 hash=fract(cell*vec3(.1031,.11369,.13787)+.37);
    hash+=dot(hash,hash.yzx+19.19);
@@ -396,7 +399,7 @@ void main(){
 const march=header+bounds+prismaPaletteGLSL+simplex3DGLSL+ringField+FLOW_WARP_GLSL+spatialFieldGLSL+`
 in vec2 uv;
 uniform sampler2D uDensity,uSurfaceDepth;
-uniform int uSteps,uLightCount,uNormalProbes;
+uniform int uSteps,uLightCount,uNormalProbes,uVolumeTaps;
 uniform vec2 uOutputSize;
 uniform vec3 uObjectPosition,uObjectTurn,uObjectScale;
 uniform float uFogWarpExcursion;
@@ -492,7 +495,7 @@ vec4 organSample(vec3 p,vec4 center){
  if(!uOrganDye||center.r<=.00005)return center;
  vec3 h=.62*(uFogMax-uFogMin)/(uFogAtlas.x-1.);
  vec4 sum=center*.20;
- for(int i=0;i<8;i++){
+ for(int i=0;i<uVolumeTaps;i++){
   vec3 direction=vec3(float(i&1),float((i>>1)&1),float((i>>2)&1))*2.-1.;
   sum+=.1*tileField(p+h*direction);
  }
@@ -552,7 +555,7 @@ float lightThrough(vec3 p,vec3 toLight,float emitterDistance,float smoke){
  float stepSize=distanceToEdge/8.,mass=0.,start=0.;
  // The two distributions share one density lookup. Near-sample spacing
  // in smoke gives close folds more weight without shortening the ray.
- for(int i=1;i<=8;i++){
+ for(int i=1;i<=uVolumeTaps;i++){
   float u=float(i)/8.,end=distanceToEdge*u*(.48+.52*u);
   float t=smoke<=0.?(float(i)-.5)*stepSize:.5*(start+end);
   vec4 bank=tileField(p+toLight*t);
@@ -968,10 +971,13 @@ export class ParticleMedium{
   // the march program hot from the first frame; on initial drag only
   // the small inverse map needs to be linked. Exports retain exact rays.
   const shareMarch=cachedWarp||(!this.warpRequested&&this.owner.float&&options.preview&&options.quality==='fast');
-  const warpBake=this.warpRequested&&['grains','plant','veil'].includes(mediumSource(s));
+  const deposited=['grains','plant','veil'].includes(mediumSource(s));
+  const warpBake=this.warpRequested&&deposited;
   const mayUse=key=>!!(s[key]||s.motions?.[key]?.enabled||s._matrixMotion&&(key==='pVolumeRoll'||key==='pVolumePleat'));
   const pleats=mayUse('pVolumePleat'),roll=mayUse('pVolumeRoll'),web=mayUse('pVolumeFilaments');
-  const dense=s.pVolumePorosity>=.55&&!s.motions?.pVolumePorosity?.enabled;
+  // The dense bake only omits the fallback for a fully porous field.
+  // Live matrix automation crosses .55, so retain both branches throughout.
+  const dense=!s._matrixMotion&&s.pVolumePorosity>=.55&&!s.motions?.pVolumePorosity?.enabled;
   const variant=(name,source,warped)=>{
    const spatial=warped?this.spatialRequested:0;
    const stackOnly=warped&&!spatial&&!s.flowWarpAmount&&!s.motions?.flowWarpAmount?.enabled;
@@ -982,8 +988,12 @@ export class ParticleMedium{
    const noisyMask=name==='march'&&(mayUse('fieldDensity')||mayUse('fieldTint'))&&
     (s.fieldPattern>=1.5||s.motions?.fieldPattern?.enabled);
    const organs=mediumSource(s)==='plant';
-   const key=[name,organs,!!noisyMask,reuse?'atlas':!!warped,reuse?0:spatial,stackOnly,rows.map(r=>r[0]).join(''),pleats,roll,web,name==='bake'&&dense].join('/');
+   const key=[name,deposited,organs,!!noisyMask,reuse?'atlas':!!warped,reuse?0:spatial,stackOnly,rows.map(r=>r[0]).join(''),pleats,roll,web,name==='bake'&&dense].join('/');
    if(!this.variants.has(key)){
+    // A deposited pass is only drawn when the grain field exists. Drop
+    // the unrelated analytic SDF and camera paths before ANGLE inlines them.
+    if(deposited)source=source.replaceAll('uGrainWeight>0.','true')
+     .replace('uniform bool uFogGrains,uOrganDye;','const bool uFogGrains=true;uniform bool uOrganDye;');
     if(!organs)source=source.replace('uniform bool uOrganDye;','const bool uOrganDye=false;')
      .replace('uniform bool uFogGrains,uOrganDye;','uniform bool uFogGrains;const bool uOrganDye=false;');
     if(reuse)source=source.replace(FLOW_WARP_GLSL,warpAtlasRead);
@@ -1084,6 +1094,7 @@ export class ParticleMedium{
    s.pOpening,s.pFill,s.pClumps,s.pBreath,contraction,contraction>=0?s.pCounterflow:0,s.pVolumeTurbulence,s.pVolumeFilaments,frequency,s.pPulse,s.pSignal,s.pSpeedSpread,s.pRhythm,s.structCoreDark,s.structCoreRadius].join('|');
   g.disable(g.DEPTH_TEST);g.disable(g.BLEND);g.disable(g.SCISSOR_TEST);g.bindVertexArray(o.empty);
   const common=p=>{
+   g.uniform1i(o.loc(p,'uVolumeTaps'),8);
    g.uniform1i(o.loc(p,'uOrganDye'),+organDye);
    o.u(p,'uFogAtlas',...atlas);o.u(p,'uFogMin',...low);o.u(p,'uFogMax',...high);
    bindDeformationStack(g,p.program,s,deformations);o.u(p,'uFlowWarp',...warp);o.u(p,'uFlowWarpCenter',s.positionX||0,s.positionY||0,0);

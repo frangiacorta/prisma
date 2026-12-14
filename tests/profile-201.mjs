@@ -19,7 +19,7 @@ try{
  });
  await page.goto(process.env.PRISMA_URL||server.url);
  await page.waitForFunction(()=>window.prismaReady,null,{timeout:60000});
- await page.evaluate(async seed=>{
+ await page.evaluate(async ({seed,matrix})=>{
   const entry=new URL('./playground-engine.js',document.baseURI);
   const app=document.querySelector('link[rel=modulepreload][href*="app.js"]');
   if(app&&!app.href.includes('regia-online'))entry.search=new URL(app.href).search;
@@ -53,7 +53,17 @@ try{
    return prepare.call(this,d,cancelled);
   };
   E.prototype.captureManual=function(){
-   window.desk=this;measure(this.mixer,["upload","draw"]);Object.assign(this.config.flow,{seed,speed:1.6,mood:'organic'});
+   window.desk=this;measure(this.mixer,["upload","draw"]);
+   window.originalB=this.config.decks.B.name;
+   Object.assign(this.config.flow,matrix?
+    {seed,step:26,speed:2.1,mood:'calm',mixLength:1.25,mixForce:.087,intensity:.254,matrix:.558,variety:.939}:
+    {seed,speed:1.6,mood:'organic'});
+   window.liveLinks=0;
+   const gl=WebGL2RenderingContext.prototype,link=gl.linkProgram;
+   gl.linkProgram=function(...args){
+    if(desk.flow.cycles)window.liveLinks++;
+    return link.apply(this,args);
+   };
    const draw=this.mixer.draw.bind(this.mixer);
    window.perScene=[];window.drift=[];window.preparedAt=null;
    // Compare compositor intervals with the event loop, including periods
@@ -82,7 +92,7 @@ try{
    };
    return original.call(this);
   };
- },Number(process.env.SEED)||417);
+ },{seed:Number(process.env.SEED)||417,matrix:!!process.env.PRISMA_MATRIX});
  await page.click('#playground-open');
  if(process.env.PRISMA_WAIT_B)await page.waitForFunction(()=>window.bootName);
  await page.locator('[data-pg-mode=flow]').first().click();
@@ -105,7 +115,7 @@ try{
   const eye=desk.flow.vision;
   const vision={reads:eye.reads,valid:eye.motifs?.length,cycles:new Set(eye.motifs?.map(s=>s.cycle)).size,corrections:[...eye.learned.keys()]};
   clearInterval(window.arm);
-  return {timings,slow,perScene,vision,drift,preparedAt,startupOver120:slow.filter(x=>!x.step&&x.gap>120).length,mix:summary(transitions.map(x=>x.gap)),hold:summary(holds),jump:Math.max(...transitions.map(x=>x.delta)),
+  return {liveLinks,bank:desk.flow.bank.status,timings,slow,perScene,vision,drift,preparedAt,startupOver120:slow.filter(x=>!x.step&&x.gap>120).length,mix:summary(transitions.map(x=>x.gap)),hold:summary(holds),jump:Math.max(...transitions.map(x=>x.delta)),
     secondsToFirst:transitions[0]?.time/1000,directions:new Set(transitions.map(x=>x.step%2)).size,
     error:desk.lastRenderError||desk.flow.error,cycles:desk.flow.cycles,uses,losses,output:[desk.mixer.canvas.width,desk.mixer.canvas.height]};
  });
@@ -113,8 +123,10 @@ try{
  assert.deepEqual(errors,[]);assert(!data.error);assert.equal(data.uses,0);assert.equal(data.losses,0);
  assert.equal(data.directions,2);assert(data.mix.frames>=30&&data.jump<.15,'skipped too much of a transition');
  assert.deepEqual(data.output,[1920,1080]);
+ if(process.env.PRISMA_MATRIX&&data.bank==='ready')assert.equal(data.liveLinks,0,'unexpected link after preflight');
  await page.locator('[data-pg-mode=manual]').first().click();
  await page.waitForFunction(()=>!desk.config.flow.enabled&&desk.decks.A&&desk.decks.B&&!desk.restoring);
+ assert(await page.evaluate(()=>desk.decks.B.name===originalB),'Manual B was replaced');
  if(process.env.PRISMA_WAIT_B){
   const flags=await page.evaluate(()=>[!!window.cancelledB,desk.decks.B.name===window.bootName]);
   assert.deepEqual(flags,[true,true],'Pending B should stop and be restored on returning to Manual');

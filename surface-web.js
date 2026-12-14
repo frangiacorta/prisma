@@ -1,14 +1,14 @@
-import {strandSitesGLSL,strandSites} from './hosted-grains.js?v=ad642f2f2be4';
-import {probe,picking} from './scene-pick.js?v=ad642f2f2be4';
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=ad642f2f2be4';
-import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=ad642f2f2be4';
-import {plantMedium,surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsMayAppear,trailTips} from './surface-web-model.js?v=ad642f2f2be4';
-import {grainSizingGLSL} from './particle-field.js?v=ad642f2f2be4';
-import {BotanicalPass} from './botanical-renderer.js?v=ad642f2f2be4';
-import {botanicalActive} from './botanical-model.js?v=ad642f2f2be4';
-import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=ad642f2f2be4';
-import {AnchoredFilaments} from './anchored-filaments.js?v=ad642f2f2be4';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace,botanicalRootCount} from './botanical-space.js?v=ad642f2f2be4';
+import {strandSitesGLSL,strandSites} from './hosted-grains.js?v=5122460bb209';
+import {probe,picking} from './scene-pick.js?v=5122460bb209';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=5122460bb209';
+import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=5122460bb209';
+import {plantMedium,surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsMayAppear,trailTips} from './surface-web-model.js?v=5122460bb209';
+import {grainSizingGLSL} from './particle-field.js?v=5122460bb209';
+import {BotanicalPass} from './botanical-renderer.js?v=5122460bb209';
+import {botanicalActive} from './botanical-model.js?v=5122460bb209';
+import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=5122460bb209';
+import {AnchoredFilaments} from './anchored-filaments.js?v=5122460bb209';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace,botanicalRootCount} from './botanical-space.js?v=5122460bb209';
 
 // Three fibres meet on one actual surface patch. Sampling the same stable
 // anchor IDs for membranes, stalks and fruit keeps the junctions sewn in motion.

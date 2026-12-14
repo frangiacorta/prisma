@@ -1,7 +1,7 @@
-import {parameterRow,fieldRaw,syncField} from './parameter-fields.js?v=ad642f2f2be4';
-import {icon} from './studio-icons.js?v=ad642f2f2be4';
-import {BODY_META,BODY_LABELS,normalizeBodyTracking,BodyTrackingState,bodyPreviewState} from './body-tracking-model.js?v=ad642f2f2be4';
-import {BodyCamera} from './body-camera.js?v=ad642f2f2be4';
+import {parameterRow,fieldRaw,syncField} from './parameter-fields.js?v=5122460bb209';
+import {icon} from './studio-icons.js?v=5122460bb209';
+import {BODY_META,BODY_LABELS,normalizeBodyTracking,BodyTrackingState,bodyPreviewState} from './body-tracking-model.js?v=5122460bb209';
+import {BodyCamera} from './body-camera.js?v=5122460bb209';
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function mountBodyTracking({board,getState,remember,mark,renderControls,showTab,toast,invalidate}){
  const runtime=new BodyTrackingState(),overlay=document.createElement('div');

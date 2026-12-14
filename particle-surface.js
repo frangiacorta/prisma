@@ -1,4 +1,4 @@
-import {veilDomainGLSL} from './veil-domain.js?v=ad642f2f2be4';
+import {veilDomainGLSL} from './veil-domain.js?v=5122460bb209';
 // Reconstruct a surface from the actual, immutable grain IDs. This is a finite
 // 128^3 density reconstruction, not a UV envelope or a second procedural shape.
 // The only GPU readback is the final min/max pair (32 bytes) used to bound the
@@ -41,13 +41,11 @@ void main(){
  surfacePosition=vec4(point,uHostRadius*.56);
  surfaceColor=vec4(1.);
 }`;
-const sampleFragment=grainGLSL=>`#version 300 es
+const plantFragment=`#version 300 es
 ${precision}
-${grainGLSL}
 uniform sampler2D uSurfaceSeeds;
 uniform ivec2 uSurfaceSampleSize;
 uniform int uSurfaceCount;
-uniform bool uSurfaceDensityOnly;
 uniform float uHostRadius;
 layout(location=0) out vec4 surfacePosition;
 layout(location=1) out vec4 surfaceColor;
@@ -64,6 +62,21 @@ void main(){
   surfaceColor=vec4(texelFetch(uSurfaceSeeds,at+ivec2(1,0),0).rgb,1.);
   return;
  }
+}`;
+const sampleFragment=grainGLSL=>`#version 300 es
+${precision}
+${grainGLSL}
+uniform sampler2D uSurfaceSeeds;
+uniform ivec2 uSurfaceSampleSize;
+uniform int uSurfaceCount;
+uniform bool uSurfaceDensityOnly;
+uniform float uHostRadius;
+layout(location=0) out vec4 surfacePosition;
+layout(location=1) out vec4 surfaceColor;
+void main(){
+ ivec2 pixel=ivec2(gl_FragCoord.xy);int id=pixel.x+pixel.y*uSurfaceSampleSize.x;
+ surfacePosition=vec4(0.);surfaceColor=vec4(0.);
+ if(id>=uSurfaceCount)return;
  vec4 seed=grainSeed(uSurfaceSeeds,id);
  vec3 p;
  if(seed.w<uWovenGrains.x){
@@ -344,14 +357,16 @@ export class ParticleSurface{
   // deposition and iso value together, avoiding overflow without removing IDs.
   // Its lower precision is reported in stats instead of pretending to be32F.
   this.linear=this.floatBlend?!!g.getExtension('OES_texture_float_linear'):true;
-  this.sampleProgram=owner.program(screen,sampleFragment(grainGLSL));
   this.reduceProgram=owner.program(screen,reduceFragment);
   this.splatProgram=owner.program(splatVertex,splatFragment);
   this.densityFilterProgram=owner.program(screen,densityFilterFragment);
   this.grainGLSL=grainGLSL;
  }
  get sheetProgram(){return this.sheetDensity??=this.owner.program(screen,veilDensityFragment(this.grainGLSL));}
- get densityPrograms(){return [this.sampleProgram,this.reduceProgram,this.splatProgram,this.densityFilterProgram];}
+ get sampleProgram(){return this.pointDensity??=this.owner.program(screen,sampleFragment(this.grainGLSL));}
+ get plantProgram(){return this.plantDensity??=this.owner.program(screen,plantFragment);}
+ densityPasses(kind){return [kind==='plant'?this.plantProgram:kind==='veil'?this.sheetProgram:this.sampleProgram,this.reduceProgram,this.splatProgram,this.densityFilterProgram];}
+ get densityPrograms(){return this.densityPasses('grains');}
  get marchProgram(){return this.surfaceMarch??=this.owner.program(screen,marchFragment(this.grainGLSL,this.linear),null,true);}
  get programs(){return [...this.densityPrograms,this.marchProgram];}
  prepare(){return this.programs;}
@@ -427,6 +442,48 @@ export class ParticleSurface{
   if(field){this.cachedVolume.inputKey=key;this.cachedVolume.seeds=o.seedTexture;this.cachedVolume.attachmentTexture=attachment?.texture;}
   return field;
  }
+ // A live deck has a GPU completion fence. Collect the 32-byte grid
+ // bounds behind that fence, before the next submission. Only the padded
+ // grid follows by one frame, never the positions, colour or density.
+ collectBounds(){
+  const g=this.gl;
+  if(!this.boundsBuffer||!this.pendingPose)return;
+  g.bindBuffer(g.PIXEL_PACK_BUFFER,this.boundsBuffer);
+  try{
+   const values=new Float32Array(8);
+   g.getBufferSubData(g.PIXEL_PACK_BUFFER,0,values);
+   this.lastBounds={pose:this.pendingPose,values};
+  }finally{g.bindBuffer(g.PIXEL_PACK_BUFFER,null);this.pendingPose=null;}
+ }
+ readGrid(s,phase,count,options,low,high){
+  const g=this.gl,pose=[s.seed,count,phase,s.scale,s.positionX,s.positionY,s.rotateX,s.rotateY,s.rotateZ,s.flowCameraDepth??0],
+   previous=this.lastBounds,prior=previous?.pose,v=previous?.values;
+  const continuous=options?.queueBounds&&prior&&prior[0]===pose[0]&&prior[1]===count&&
+   Math.abs(phase-prior[2])<.08&&Math.abs(s.scale-prior[3])<.065*s.scale&&
+   Math.hypot(s.positionX-prior[4],s.positionY-prior[5])<.05*s.scale&&
+   Math.hypot(s.rotateX-prior[6],s.rotateY-prior[7],s.rotateZ-prior[8])<5&&
+   Math.abs(pose[9]-prior[9])<.05&&v[7]>0&&v.every(Number.isFinite)&&v[0]<=v[4];
+  this.lastBounds=null;this.pendingPose=null;
+  if(continuous){
+   const fresh=!this.boundsBuffer;
+   this.boundsBuffer??=g.createBuffer();
+   if(this.boundsBuffer){
+    g.bindBuffer(g.PIXEL_PACK_BUFFER,this.boundsBuffer);
+    try{
+     if(fresh)g.bufferData(g.PIXEL_PACK_BUFFER,32,g.STREAM_READ);
+     g.readBuffer(g.COLOR_ATTACHMENT0);g.readPixels(0,0,1,1,g.RGBA,g.FLOAT,0);
+     g.readBuffer(g.COLOR_ATTACHMENT1);g.readPixels(0,0,1,1,g.RGBA,g.FLOAT,16);
+    }finally{g.bindBuffer(g.PIXEL_PACK_BUFFER,null);}
+    this.pendingPose=pose;options.queueBounds(this);
+    low.set(v.subarray(0,4));high.set(v.subarray(4));
+    low[3]=0; // the equality flag belongs to the preceding frame
+    return;
+   }
+  }
+  g.readBuffer(g.COLOR_ATTACHMENT0);g.readPixels(0,0,1,1,g.RGBA,g.FLOAT,low);
+  g.readBuffer(g.COLOR_ATTACHMENT1);g.readPixels(0,0,1,1,g.RGBA,g.FLOAT,high);
+  if(options?.queueBounds)this.lastBounds={pose,values:new Float32Array([...low,...high])};
+ }
  draw(s,phase,amount,options={},drawGrains,densityOnly=false){
   const count=Math.max(0,Math.round(s.pCount||0));
   if(!(amount>0)||!count)return false;
@@ -455,14 +512,17 @@ export class ParticleSurface{
     [this.sampleTarget,this.sampleSpare]=[this.sampleSpare,last];
    }
    const sheet=options.densityHost?.sheet;
-   const sample=sheet?this.sheetProgram:this.sampleProgram;o.bind(this.sampleTarget);o.settings(sample,s,phase);
+   const plant=options.densityHost&&!sheet;
+   const sample=sheet?this.sheetProgram:plant?this.plantProgram:this.sampleProgram;
+   o.bind(this.sampleTarget);
+   if(plant)g.useProgram(sample.program);else o.settings(sample,s,phase);
    if(sheet){
     o.u(sample,'uSheetShape',sheet.columns,sheet.rows,sheet.layers);
     o.u(sample,'uVeilMorph',s.pVeilFromForm?s.pVeilMorph:1);
     o.u(sample,'uVeilFromForm',+!!s.pVeilFromForm);
     o.u(sample,'uVeilSourceKind',s.pVeilSourceKind||0);
    }
-   o.wovenSettings(sample,s);
+   if(!plant)o.wovenSettings(sample,s);
    const host=options.densityHost;
    o.tex(sample,'uSurfaceSeeds',host?.texture||o.seedTexture,2);
    o.u(sample,'uHostRadius',host?Math.max(.0005,(s.scale||1)*.052):0);
@@ -480,7 +540,7 @@ export class ParticleSurface{
    }
    options?.beforeRead?.(g,'density');
    const low=new Float32Array(4),high=new Float32Array(4),readStart=performance.now();
-   g.bindFramebuffer(g.READ_FRAMEBUFFER,input.fbo);g.readBuffer(g.COLOR_ATTACHMENT0);g.readPixels(0,0,1,1,g.RGBA,g.FLOAT,low);g.readBuffer(g.COLOR_ATTACHMENT1);g.readPixels(0,0,1,1,g.RGBA,g.FLOAT,high);
+   g.bindFramebuffer(g.READ_FRAMEBUFFER,input.fbo);this.readGrid(s,phase,count,densityOnly?options:null,low,high);
    const boundsReadbackMs=performance.now()-readStart;
    this.samples={positionTexture:this.sampleTarget.textures[0],colorTexture:this.sampleTarget.textures[1],width:this.sampleTarget.w,height:this.sampleTarget.h,count,bounds:null};
    if(!low.every(Number.isFinite)||!high.every(Number.isFinite))throw Error('Coordinate non finite nella superficie dei granelli.');
@@ -534,6 +594,9 @@ export class ParticleSurface{
    g.bindFramebuffer(g.DRAW_FRAMEBUFFER,previous.draw);g.bindFramebuffer(g.READ_FRAMEBUFFER,previous.read);g.readBuffer(previous.readBuffer);g.viewport(...previous.viewport);g.bindVertexArray(previous.vao);g.useProgram(previous.program);toggle(g.DEPTH_TEST,previous.depth);g.depthFunc(previous.depthFunc);g.depthMask(previous.depthMask);toggle(g.BLEND,previous.blend);g.blendFuncSeparate(previous.srcRGB,previous.dstRGB,previous.srcAlpha,previous.dstAlpha);g.blendEquationSeparate(previous.equationRGB,previous.equationAlpha);toggle(g.CULL_FACE,previous.cull);toggle(g.SCISSOR_TEST,previous.scissor);g.colorMask(...previous.mask);g.activeTexture(previous.activeTexture);
   }
  }
- release(){const g=this.gl;for(const target of this.targets){for(const t of target.textures)g.deleteTexture(t);g.deleteFramebuffer(target.fbo);}this.targets=[];this.reductions=[];this.sampleTarget=this.sampleSpare=this.density=this.densityScratch=this.samples=this.grainImage=this.cachedVolume=null;}
- dispose(){this.release();for(const p of [...this.densityPrograms,this.surfaceMarch,this.sheetDensity].filter(Boolean)){this.owner.pendingPrograms.delete(p);this.gl.deleteProgram(p.program);}}
+ release(){const g=this.gl;
+  if(this.boundsBuffer)g.deleteBuffer(this.boundsBuffer);
+  this.boundsBuffer=this.pendingPose=this.lastBounds=null;
+  for(const target of this.targets){for(const t of target.textures)g.deleteTexture(t);g.deleteFramebuffer(target.fbo);}this.targets=[];this.reductions=[];this.sampleTarget=this.sampleSpare=this.density=this.densityScratch=this.samples=this.grainImage=this.cachedVolume=null;}
+ dispose(){this.release();for(const p of [this.pointDensity,this.plantDensity,this.reduceProgram,this.splatProgram,this.densityFilterProgram,this.surfaceMarch,this.sheetDensity].filter(Boolean)){this.owner.pendingPrograms.delete(p);this.gl.deleteProgram(p.program);}}
 }
