@@ -1,4 +1,4 @@
-import {takeSeed} from './flow-recipe.js?v=4bcfaf33c8ab';
+import {takeSeed} from './flow-recipe.js?v=91a41501cf56';
 
 const clamp=(x,lo=0,hi=1)=>Math.min(hi,Math.max(lo,x));
 const rnd=(seed,k)=>takeSeed(seed,k)/4294967296;
@@ -229,8 +229,8 @@ export class JourneyMusic{
 // The same parameter can be addressed by the long trajectory, a generated
 // hit or a musical phrase. Its group depends only on the destination.
 export function journeyDepth(key,flow){
- if(/^rotate[XYZ]/.test(key))return flow.turnDepth??1;
- if(/^(pVolumeBounce|lights?\.|environment|light[A-Z]|exposure|glow|pLighting|structWeaveCupLight)/.test(key))return flow.lightDepth??1;
+ if(/^(rotate[XYZ]|position[XY]|scale)$/.test(key))return flow.turnDepth??1;
+ if(/^(pVolumeBounce|lightBounce|lights?\.|environment|light[A-Z]|exposure|glow|pLighting|structWeaveCupLight)/.test(key))return flow.lightDepth??1;
  if(/^(gradient|color|temperature|saturation|contrast|photoTint|brightness|pColor|cellColor|botPetalColor|pVeilLayerColor|growthColor)/.test(key))return flow.colorDepth??1;
  if(/^(roughness|metal|gloss|coat|film|thinFilm|irid|transparency|cellFilm|pFilm|finish|texture|absorption|refraction|tintStrength|pLumaVar|pSoftness|filRootShade|filRibbon|pVeilOpacity|botPetalOpacity|growthContrast|pTrailFade)/.test(key))return flow.finishDepth??1;
  return flow.shapeDepth??1;

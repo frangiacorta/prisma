@@ -1,38 +1,38 @@
-import {reviewPerformance} from './performance-review.js?v=4bcfaf33c8ab';
-import {SessionRecorder,openSession} from './performance-session.js?v=4bcfaf33c8ab';
-import {saveTake} from './performance-take.js?v=4bcfaf33c8ab';
-import {makeFlowRecorder} from './flow-record.js?v=4bcfaf33c8ab';
-import {MUSIC_MODES,autoStyle} from './music-style.js?v=4bcfaf33c8ab';
-import {prepareMixer} from './playground-mixer.js?v=4bcfaf33c8ab';
-import {stopMusic,startMusic,musicStatus,musicSettings} from './pc-music.js?v=4bcfaf33c8ab';
-import {musicRowLabel} from './flow-music.js?v=4bcfaf33c8ab';
-import {mountMusic} from './music-panel.js?v=4bcfaf33c8ab';
-import {readPerformance,recallMemory} from './performance-state.js?v=4bcfaf33c8ab';
-import {FIBER_TARGETS} from './control-vocabulary.js?v=4bcfaf33c8ab';
-import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=4bcfaf33c8ab';
-import {openPCHandoff} from './assistant-handoff.js?v=4bcfaf33c8ab';
-import {PlaygroundDirector} from './playground-director.js?v=4bcfaf33c8ab';
-import {FLOW_DEPTHS,FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,FLOW_CAMERA_MODES,flowPalette} from './flow-model.js?v=4bcfaf33c8ab';
-import {familyName,presetFamily} from './preset-families.js?v=4bcfaf33c8ab';
-import {CREATION_GROUPS} from './reference-presets.js?v=4bcfaf33c8ab';
-import {bindDesktopMenu} from './desktop-menu.js?v=4bcfaf33c8ab';
-import {parameterEditor} from './playground-values.js?v=4bcfaf33c8ab';
-import {closeLivingSkin} from './living-panel.js?v=4bcfaf33c8ab';
-import {PlaygroundEngine} from './playground-engine.js?v=4bcfaf33c8ab';
-import {bindStillButton} from './still-preview.js?v=4bcfaf33c8ab';
-import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=4bcfaf33c8ab';
-import {PlaygroundInputs} from './playground-inputs.js?v=4bcfaf33c8ab';
-import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=4bcfaf33c8ab';
-import {drawMappingDialog} from './playground-mapping-view.js?v=4bcfaf33c8ab';
-import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=4bcfaf33c8ab';
-import {particleCreation} from './particle-model.js?v=4bcfaf33c8ab';
-import {readPreset} from './preset-files.js?v=4bcfaf33c8ab';
-import {controlHelp,controlCondition} from './control-help.js?v=4bcfaf33c8ab';
-import {MUTATIONS} from './playground-performance.js?v=4bcfaf33c8ab';
-import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=4bcfaf33c8ab';
-import {FINISH_ORDER} from './finishing.js?v=4bcfaf33c8ab';
-import {mixPads} from './mix-pads.js?v=4bcfaf33c8ab';
-import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,MIX_CHOICES,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=4bcfaf33c8ab';
+import {reviewPerformance} from './performance-review.js?v=91a41501cf56';
+import {SessionRecorder,openSession} from './performance-session.js?v=91a41501cf56';
+import {saveTake} from './performance-take.js?v=91a41501cf56';
+import {makeFlowRecorder} from './flow-record.js?v=91a41501cf56';
+import {MUSIC_MODES,autoStyle} from './music-style.js?v=91a41501cf56';
+import {prepareMixer} from './playground-mixer.js?v=91a41501cf56';
+import {stopMusic,startMusic,musicStatus,musicSettings} from './pc-music.js?v=91a41501cf56';
+import {musicRowLabel} from './flow-music.js?v=91a41501cf56';
+import {mountMusic} from './music-panel.js?v=91a41501cf56';
+import {readPerformance,recallMemory} from './performance-state.js?v=91a41501cf56';
+import {FIBER_TARGETS} from './control-vocabulary.js?v=91a41501cf56';
+import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=91a41501cf56';
+import {openPCHandoff} from './assistant-handoff.js?v=91a41501cf56';
+import {PlaygroundDirector} from './playground-director.js?v=91a41501cf56';
+import {FLOW_DEPTHS,FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,FLOW_CAMERA_MODES,flowPalette} from './flow-model.js?v=91a41501cf56';
+import {familyName,presetFamily} from './preset-families.js?v=91a41501cf56';
+import {CREATION_GROUPS} from './reference-presets.js?v=91a41501cf56';
+import {bindDesktopMenu} from './desktop-menu.js?v=91a41501cf56';
+import {parameterEditor} from './playground-values.js?v=91a41501cf56';
+import {closeLivingSkin} from './living-panel.js?v=91a41501cf56';
+import {PlaygroundEngine} from './playground-engine.js?v=91a41501cf56';
+import {bindStillButton} from './still-preview.js?v=91a41501cf56';
+import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=91a41501cf56';
+import {PlaygroundInputs} from './playground-inputs.js?v=91a41501cf56';
+import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=91a41501cf56';
+import {drawMappingDialog} from './playground-mapping-view.js?v=91a41501cf56';
+import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=91a41501cf56';
+import {particleCreation} from './particle-model.js?v=91a41501cf56';
+import {readPreset} from './preset-files.js?v=91a41501cf56';
+import {controlHelp,controlCondition} from './control-help.js?v=91a41501cf56';
+import {MUTATIONS} from './playground-performance.js?v=91a41501cf56';
+import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=91a41501cf56';
+import {FINISH_ORDER} from './finishing.js?v=91a41501cf56';
+import {mixPads} from './mix-pads.js?v=91a41501cf56';
+import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,MIX_CHOICES,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=91a41501cf56';
 
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const button=(text,fn,cls='outline')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b;};
@@ -297,7 +297,7 @@ export function mountPlayground(api){
  function performancePad(flow){
   const fold=el('details','pg-live-take'),bar=el('summary','','Gesti live'),info=el('span');info.dataset.takeStatus='';bar.append(info);
   const opts=flow?[['flow.intensity','Intensità'],['flow.speed','Velocità'],['flow.matrix','Materia 3D'],['flow.fxAmount','Effetti'],['flow.variety','Varietà'],
-   ...(engine.flow.single?FLOW_DEPTHS.map(([k,label])=>['flow.'+k,label]):[['flow.mixForce','Deformazione'],['flow.mixLength','Durata mix']])]:
+   ...FLOW_DEPTHS.map(([k,label])=>['flow.'+k,label]),...(engine.flow.single?[]:[['flow.mixForce','Deformazione'],['flow.mixLength','Durata mix']])]:
    [['mix','Mix A/B'],...config.macros.map((m,i)=>['macro:'+i,m.name]),['bSignal','Segnale B'],['master','Uscita']];
   const pad=el('div','pg-pad-xy'),dot=el('i'),axes=el('div','pg-axes');
   const keys=flow?'flowPad':'livePad';
@@ -567,9 +567,9 @@ export function mountPlayground(api){
   morph.querySelector('input').title='Moltiplica la durata delle prossime transizioni. Il tempo della scena resta invariato.';
   flowPanel.append(motion);
   if(!single)flowPanel.append(morph);
-  else{
+  {
    const ranges=el('details','pg-evolution-depths');
-   ranges.append(el('summary','','Ampiezza per gruppo'),el('p','pg-help','A zero Flow lascia invariato il gruppo, anche con la musica. Le tue automazioni e assegnazioni manuali restano attive.'));
+   ranges.append(el('summary','','Ampiezza per gruppo'),el('p','pg-help',single?'A zero Flow lascia invariato il gruppo, anche con la musica. Le tue automazioni e assegnazioni manuali restano attive.':'A zero le variazioni di Flow si fermano per il gruppo. Ogni nuova scena conserva i propri valori e le sue automazioni.'));
    for(const [key,name] of FLOW_DEPTHS)ranges.append(slider(name,'flow.'+key));
    motion.append(ranges);
   }
@@ -591,7 +591,14 @@ export function mountPlayground(api){
   group.append(toggle,fx.querySelector('input[type=range]'));
   fx.firstElementChild.replaceWith(group);
   motion.insertBefore(fx,motion.querySelector('details'));
-  motion.append(vision);
+  const votes=el('div','pg-votes');
+  votes.setAttribute('role','group');votes.setAttribute('aria-label','Preferenze visive del progetto');
+  for(const [sign,name,title] of [[1,'Più così','Privilegia questa combinazione di forma, materia, luce e movimento'],[-1,'Meno così','Riduci la frequenza di combinazioni simili'],[0,'Annulla','Rimuovi l’ultima preferenza dal progetto']]){
+   const b=button(name,()=>{engine.flow.vote(sign);changed();});
+   b.title=title;b.dataset.flowVote=sign;votes.append(b);
+  }
+  const tally=el('output');tally.title='Ultime 16 preferenze salvate nel progetto';votes.append(tally);
+  motion.append(vision,votes);
   const recording=el('div','pg-flow-record');
   const rec=button('Registra video',()=>{capture.toggle();capture.update(rec);});
   rec.dataset.flowRecord='';rec.disabled=!engine.decks[config.mix<.5?'A':'B'];
@@ -1221,6 +1228,13 @@ export function mountPlayground(api){
    const eye=flowPanel.querySelector('[data-vision]');
    if(eye){
     eye.checked=f.vision;
+    const panel=flowPanel.querySelector('.pg-votes');
+    if(panel){
+     panel.hidden=!f.vision;
+     const n=f.votes?.length||0,counter=panel.querySelector('output');
+     if(counter.value!==String(n))counter.value=String(n);
+     for(const b of panel.querySelectorAll('button'))b.disabled=b.dataset.flowVote==='0'?!n:!f.enabled||!engine.flow.journey||!!engine.job;
+    }
     const label=flowPanel.querySelector('[data-vision-status]'),text=!f.vision?'Spenta':f.paused?'In pausa':engine.flow.vision.label||'In osservazione';
     if(label.textContent!==text)label.textContent=text;
    }

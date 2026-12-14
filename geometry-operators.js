@@ -1,11 +1,11 @@
-import {BASE_FORM_RADIUS_GLSL} from './base-forms.js?v=4bcfaf33c8ab';
-import {geometryShapeProfileActive,geometryShapeProfilesGLSL,geometryShapeProfileUniforms} from './geometry-shape-profiles.js?v=4bcfaf33c8ab';
-import {knotTurns} from './structure-model.js?v=4bcfaf33c8ab';
+import {BASE_FORM_RADIUS_GLSL} from './base-forms.js?v=91a41501cf56';
+import {geometryShapeProfileActive,geometryShapeProfilesGLSL,geometryShapeProfileUniforms} from './geometry-shape-profiles.js?v=91a41501cf56';
+import {knotTurns} from './structure-model.js?v=91a41501cf56';
 
 // Coordinates are in the scene's unit shape before scale and rotation.
 // The forward operators work on samples and curves; an implicit body applies
 // the corresponding inverse field. Cuts remove material in the same XY plane.
-import {shellVectors,profileActive} from './phrase-shell.js?v=4bcfaf33c8ab';
+import {shellVectors,profileActive} from './phrase-shell.js?v=91a41501cf56';
 const blocks={
  uGeometryBase:[['baseForm',0],['roundness',0],['asymmetry',0],['taper',0]],
  uGeometryBend:[['bendX',0],['bendY',0],['pinch',0],['lobeAmount',0]],
@@ -35,6 +35,48 @@ export function geometryUniforms(s,u){
  u('uGeometryEnabled',Number(curves||!!s.baseForm),Number(sectionKeys.some(key=>!!s[key])),Number(polar),Number(curves||profileActive(s)));
  geometryShapeProfileUniforms(s,u);
 }
+
+const sectionFunctionGLSL=`float geometrySection(vec3 p){
+ if(uGeometryEnabled.y<.5)return -1.;
+ float d=-1.;
+ if(uGeometryHole.x>.001){
+  vec2 q=abs((p.xy-uGeometryHole.yz)/vec2(max(.01,uGeometryDetail.x),1.));
+  float exponent=2.+5.*uGeometryHole.w;
+  d=uGeometryHole.x-pow(pow(q.x,exponent)+pow(q.y,exponent),1./exponent);
+ }
+ if(uGeometryCut.x>.001){
+  float cut=uGeometryCut.x-length((p.xy-uGeometryCut.yz)/vec2(max(.01,uGeometryCut.w),1.));
+  float soft=max(0.,uGeometryDetail.y-abs(d-cut));
+  d=max(d,cut)+soft*soft/(4.*max(.0001,uGeometryDetail.y));
+ }
+ if(uGeometrySlice.x>0.){
+  float width=mix(1.,uGeometrySlice.z,uGeometrySlice.x);
+  float angle=3.14159265*uGeometrySlice.y;
+  d=max(d,(abs(sin(p.z*angle))-width)/angle);
+ }
+ if(uGeometrySlice.w>0.){
+  float width=mix(1.,uGeometryLayer.x,uGeometrySlice.w);
+  d=max(d,(abs(sin(atan(p.y,p.x)*uGeometryFan.z*.5))-width)*length(p.xy)/uGeometryFan.z);
+ }
+ if(uGeometryLayer.y>0.){
+  float width=mix(1.,uGeometryLayer.w,uGeometryLayer.y),angle=3.14159265*uGeometryLayer.z;
+  d=max(d,(abs(sin(length(p)*angle))-width)/angle);
+ }
+ if(uGeometryFibre.x>0.){
+  float width=mix(1.,uGeometryFibre.w,uGeometryFibre.x);
+  float density=uGeometryFibre.z,r=max(.001,length(p));
+  float longitude=atan(p.y,p.x)*density,latitude=acos(clamp(p.z/r,-1.,1.))*density;
+  float warp=(abs(sin(longitude*.5+uGeometryDetail.w*cos(latitude)))-width)*r/density;
+  float weft=(abs(sin(latitude*.5-uGeometryDetail.w*cos(longitude)))-width*uGeometryFibre.y)*r/density;
+  d=max(d,uGeometryFibre.y>0.?min(warp,weft):warp);
+ }
+ return d;
+}
+`;
+export const sectionOnlyGLSL=`
+uniform vec4 uGeometryEnabled,uGeometryHole,uGeometryCut,uGeometryDetail;
+uniform vec4 uGeometrySlice,uGeometryLayer,uGeometryFibre,uGeometryFan;
+${sectionFunctionGLSL}`;
 
 export const geometryOperatorsGLSL=`
 ${BASE_FORM_RADIUS_GLSL}
@@ -151,40 +193,4 @@ vec3 geometryWarp(vec3 p,vec4 warp,float seed){
  }
  return p;
 }
-float geometrySection(vec3 p){
- if(uGeometryEnabled.y<.5)return -1.;
- float d=-1.;
- if(uGeometryHole.x>.001){
-  vec2 q=abs((p.xy-uGeometryHole.yz)/vec2(max(.01,uGeometryDetail.x),1.));
-  float exponent=2.+5.*uGeometryHole.w;
-  d=uGeometryHole.x-pow(pow(q.x,exponent)+pow(q.y,exponent),1./exponent);
- }
- if(uGeometryCut.x>.001){
-  float cut=uGeometryCut.x-length((p.xy-uGeometryCut.yz)/vec2(max(.01,uGeometryCut.w),1.));
-  float soft=max(0.,uGeometryDetail.y-abs(d-cut));
-  d=max(d,cut)+soft*soft/(4.*max(.0001,uGeometryDetail.y));
- }
- if(uGeometrySlice.x>0.){
-  float width=mix(1.,uGeometrySlice.z,uGeometrySlice.x);
-  float angle=3.14159265*uGeometrySlice.y;
-  d=max(d,(abs(sin(p.z*angle))-width)/angle);
- }
- if(uGeometrySlice.w>0.){
-  float width=mix(1.,uGeometryLayer.x,uGeometrySlice.w);
-  d=max(d,(abs(sin(atan(p.y,p.x)*uGeometryFan.z*.5))-width)*length(p.xy)/uGeometryFan.z);
- }
- if(uGeometryLayer.y>0.){
-  float width=mix(1.,uGeometryLayer.w,uGeometryLayer.y),angle=3.14159265*uGeometryLayer.z;
-  d=max(d,(abs(sin(length(p)*angle))-width)/angle);
- }
- if(uGeometryFibre.x>0.){
-  float width=mix(1.,uGeometryFibre.w,uGeometryFibre.x);
-  float density=uGeometryFibre.z,r=max(.001,length(p));
-  float longitude=atan(p.y,p.x)*density,latitude=acos(clamp(p.z/r,-1.,1.))*density;
-  float warp=(abs(sin(longitude*.5+uGeometryDetail.w*cos(latitude)))-width)*r/density;
-  float weft=(abs(sin(latitude*.5-uGeometryDetail.w*cos(longitude)))-width*uGeometryFibre.y)*r/density;
-  d=max(d,uGeometryFibre.y>0.?min(warp,weft):warp);
- }
- return d;
-}
-`;
+${sectionFunctionGLSL}`;

@@ -1,10 +1,10 @@
-import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=4bcfaf33c8ab';
-import {actAt} from './flow-recipe.js?v=4bcfaf33c8ab';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=4bcfaf33c8ab';
-import {composeFlowGeometry} from './flow-geometry.js?v=4bcfaf33c8ab';
-import {mixSwatches} from './material-color.js?v=4bcfaf33c8ab';
-import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=4bcfaf33c8ab';
-import {flowLampColors} from './flow-lighting.js?v=4bcfaf33c8ab';
+import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=91a41501cf56';
+import {actAt} from './flow-recipe.js?v=91a41501cf56';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=91a41501cf56';
+import {composeFlowGeometry} from './flow-geometry.js?v=91a41501cf56';
+import {mixSwatches} from './material-color.js?v=91a41501cf56';
+import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=91a41501cf56';
+import {flowLampColors} from './flow-lighting.js?v=91a41501cf56';
 
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 // Rebuild the parts of a carrier that are data, not shader switches.
@@ -28,7 +28,7 @@ export function liveChoice(list,u,key,recipe,memory){
    // every time (which would turn three alternatives into ABCABC).
    if(i>0&&recent[i+1]?.[key]===recent[0][key])repeats+=.34;
   }
-  const penalty=key==='contour'&&vision?.penalty?vision.penalty({...recipe,contour:value}):0;
+  const penalty=(key==='contour'||key==='movement'&&vision?.votes?.length)&&vision?.penalty?vision.penalty({...recipe,[key]:value}):0;
   const draw=j===0?0:.08+.86*flowRandom(Math.floor(u*2147483647),j);
   const rank=draw+variety*(repeats+.6*penalty);
   if(rank<cost){best=value;cost=rank;}

@@ -1,10 +1,11 @@
-import {readSteering} from './flow-journey.js?v=4bcfaf33c8ab';
-import {MUSIC_MODES} from './music-style.js?v=4bcfaf33c8ab';
-import {actAt,flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=4bcfaf33c8ab';
-import {mixSwatches as flowColorMix} from './material-color.js?v=4bcfaf33c8ab';
+import {readVotes} from './flow-preferences.js?v=91a41501cf56';
+import {readSteering} from './flow-journey.js?v=91a41501cf56';
+import {MUSIC_MODES} from './music-style.js?v=91a41501cf56';
+import {actAt,flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=91a41501cf56';
+import {mixSwatches as flowColorMix} from './material-color.js?v=91a41501cf56';
 export {flowColorMix};
 
-export const FLOW_DEPTHS=[['shapeDepth','Forma'],['turnDepth','Rotazione'],['finishDepth','Materia'],['colorDepth','Colore'],['lightDepth','Luci']];
+export const FLOW_DEPTHS=[['shapeDepth','Forma'],['turnDepth','Camera e rotazione'],['finishDepth','Materia'],['colorDepth','Colore'],['lightDepth','Luci']];
 export const FLOW_MOODS=[['calm','Calmo'],['organic','Organico'],['electric','Elettrico'],['atmosphere','Atmosferico']];
 export const FLOW_CAMERA_MODES=[['auto','Inquadrature variabili'],['forward','Avanti infinito']];
 export const FLOW_COLORS=[['auto','Colori in evoluzione'],['current','Palette iniziale'],['custom','Personalizzata'],['pearl','Perla'],['ocean','Oceano'],['warm','Caldi'],['neon','Neon'],['mono','Bianco e nero']];
@@ -31,7 +32,7 @@ export function normalizeFlow(raw={}){
  raw=raw&&typeof raw==='object'?raw:{};
  const history=(arr,n)=>Array.isArray(arr)?arr.filter(id=>typeof id==='string'&&id.length<20).slice(-n):[];
  const axes=list=>Array.isArray(list)?[...new Set(list.filter(k=>typeof k==='string'&&k.length<48))].slice(0,2):[];
- return {flowPad:axes(raw.flowPad),livePad:axes(raw.livePad),vision:raw.vision!==false,
+ return {votes:readVotes(raw.votes),flowPad:axes(raw.flowPad),livePad:axes(raw.livePad),vision:raw.vision!==false,
   fxEnabled:raw.fxEnabled!==false,fxAmount:n(raw.fxAmount,1,0,1),matrix:n(raw.matrix,0,0,1),enabled:raw.enabled===true,paused:raw.paused===true,musicAuto:raw.musicAuto!==false,
   mode:raw.mode==='single'?'single':'mix',singleDeck:raw.singleDeck==='B'?'B':'A',
   ...Object.fromEntries(FLOW_DEPTHS.map(([key])=>[key,n(raw[key],1,0,1)])),

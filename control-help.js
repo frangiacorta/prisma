@@ -1,17 +1,17 @@
-import {DEFORM_HELP} from './deformation-stack.js?v=4bcfaf33c8ab';
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=4bcfaf33c8ab';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=4bcfaf33c8ab';
-import {AUDIO_HELP} from './audio-model.js?v=4bcfaf33c8ab';
-import {EXTRA_HELP} from './control-help-extra.js?v=4bcfaf33c8ab';
-import {FRACTAL_HELP} from './fractal-form.js?v=4bcfaf33c8ab';
-import {CELLULAR_HELP} from './cellular-form.js?v=4bcfaf33c8ab';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=4bcfaf33c8ab';
-import {livingWeights} from './living-composition.js?v=4bcfaf33c8ab';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=4bcfaf33c8ab';
-import {trailLightCompensation} from './particle-model.js?v=4bcfaf33c8ab';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=4bcfaf33c8ab';
-import {META} from './model.js?v=4bcfaf33c8ab';
-import {selectionSupport} from './control-help-context.js?v=4bcfaf33c8ab';
+import {DEFORM_HELP} from './deformation-stack.js?v=91a41501cf56';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=91a41501cf56';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=91a41501cf56';
+import {AUDIO_HELP} from './audio-model.js?v=91a41501cf56';
+import {EXTRA_HELP} from './control-help-extra.js?v=91a41501cf56';
+import {FRACTAL_HELP} from './fractal-form.js?v=91a41501cf56';
+import {CELLULAR_HELP} from './cellular-form.js?v=91a41501cf56';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=91a41501cf56';
+import {livingWeights} from './living-composition.js?v=91a41501cf56';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=91a41501cf56';
+import {trailLightCompensation} from './particle-model.js?v=91a41501cf56';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=91a41501cf56';
+import {META} from './model.js?v=91a41501cf56';
+import {selectionSupport} from './control-help-context.js?v=91a41501cf56';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  ...DEFORM_HELP,
@@ -232,7 +232,7 @@ const HELP={
  pCellLight:'Gradua la luminosità delle cellule lungo l’angolo del gradiente in Colori. Cambia segno per invertire i lati chiaro e scuro. La stessa cellula conserva il suo valore mentre si muove.',
  pVolumeShadow:'Passa dall’ombra della prima superficie all’assorbimento della luce da parte dei granelli a diverse profondità. Nel volume continuo regola direttamente le ombre. Per la nube di singoli granelli servono Ombre reciproche, Risposta alle luci e buffer colore float.',
  pVolumeContinuity:'Aumentalo per far apparire il fumo sulla sorgente scelta. A zero vedi la scena di partenza.',
- pVolumeSource:'Corpo usa la forma 3D con le sue deformazioni. Granelli segue la distribuzione delle particelle. Scena attuale segue la rappresentazione del progetto.',
+ pVolumeSource:'Corpo usa la forma 3D con le sue deformazioni. Granelli segue la distribuzione delle particelle. Scena attuale segue la geometria visibile. Su una pianta indipendente il fumo nasce da steli, foglie e fiori e segue la loro crescita. Su un velo segue le pieghe dei singoli strati.',
  pVolumeDolly:'La rotella sposta la camera in profondità. A 0% vedi la scena da fuori, a 100% raggiungi il piano centrale. Continuando attraversi la parte posteriore. Alt + rotella cambia la dimensione della forma.',
  pVolumeDensity:'A 0× il fumo scompare. Fino a 1× puoi dosare una foschia sottile. Sopra 1× gli strati si coprono progressivamente e la luce penetra meno nei banchi più spessi.',
  pVolumePorosity:'Scava vuoti fra gli addensamenti. Aumentala per far passare la luce attraverso aperture più ampie.',

@@ -1,20 +1,21 @@
-import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=4bcfaf33c8ab';
-import {probe,picking} from './scene-pick.js?v=4bcfaf33c8ab';
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=4bcfaf33c8ab';
-import {prismaPaletteGLSL,reflectedEnvironmentGLSL} from './particle-shading.js?v=4bcfaf33c8ab';
-import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=4bcfaf33c8ab';
-import {hasMotionPoints} from './motion-keyframes.js?v=4bcfaf33c8ab';
-import {grainDensityFieldGLSL} from './particle-surface.js?v=4bcfaf33c8ab';
-import {cloudBody} from './body-layers.js?v=4bcfaf33c8ab';
-import {LIGHT_RANGE_GLSL} from './surface-light.js?v=4bcfaf33c8ab';
-import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=4bcfaf33c8ab';
-import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=4bcfaf33c8ab';
-import {volumeRollGLSL} from './volume-roll.js?v=4bcfaf33c8ab';
-import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=4bcfaf33c8ab';
-import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=4bcfaf33c8ab';
-import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=4bcfaf33c8ab';
-import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=4bcfaf33c8ab';
-import {POINT_SCULPT_GLSL,activeSculptPoints,bindPointSculpt} from './solid-forces.js?v=4bcfaf33c8ab';
+import {plantMedium} from './surface-web-model.js?v=91a41501cf56';
+import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=91a41501cf56';
+import {probe,picking} from './scene-pick.js?v=91a41501cf56';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=91a41501cf56';
+import {prismaPaletteGLSL,reflectedEnvironmentGLSL} from './particle-shading.js?v=91a41501cf56';
+import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=91a41501cf56';
+import {hasMotionPoints} from './motion-keyframes.js?v=91a41501cf56';
+import {grainDensityFieldGLSL} from './particle-surface.js?v=91a41501cf56';
+import {cloudBody} from './body-layers.js?v=91a41501cf56';
+import {LIGHT_RANGE_GLSL} from './surface-light.js?v=91a41501cf56';
+import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=91a41501cf56';
+import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=91a41501cf56';
+import {volumeRollGLSL} from './volume-roll.js?v=91a41501cf56';
+import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=91a41501cf56';
+import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=91a41501cf56';
+import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=91a41501cf56';
+import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=91a41501cf56';
+import {POINT_SCULPT_GLSL,activeSculptPoints,bindPointSculpt} from './solid-forces.js?v=91a41501cf56';
 
 const header=`#version 300 es
 precision highp float;
@@ -209,7 +210,9 @@ vec4 smokeDensity(vec3 p,vec3 bend,float sourceDistance,float occupancy){
 }
 ${volumePleatsGLSL}
 ${volumeRollGLSL}
-void main(){
+uniform bool uOrganDye;
+vec3 organDye=vec3(0.);
+void bakeMaterial(){
  float n=uFogAtlas.x,cell=n+2.;
  vec2 pixel=floor(gl_FragCoord.xy),tile=floor(pixel/cell);
  float layer=tile.x+tile.y*uFogAtlas.y;
@@ -231,7 +234,13 @@ void main(){
  float occupancy=1.;
  float d;
  if(uGrainWeight>0.){
-  float deposited=surfaceField(p).a*uGrainWeight;
+  if(uOrganDye&&uSmokeMaterial.w>.001){
+   vec3 q=(p-uGrainDomain.xyz)*uGrainDomain.w*8.;
+   p+=(.7+.9*uFogPattern.x)*uSmokeMaterial.w*uSurfaceVoxel*vec3(snoise(q),snoise(q.yzx+17.),snoise(q.zxy-7.));
+  }
+  vec4 source=surfaceField(p);
+  organDye=source.rgb/max(1.e-12,source.a);
+  float deposited=source.a*uGrainWeight;
   if(deposited<.00015){color=vec4(0.,.5,.5,0.);return;}
   occupancy=1.-exp(-deposited*2.7);
   // The atlas stores world-space grains. Shape edits and field paths have
@@ -378,6 +387,10 @@ void main(){
  color=mix(color,advected,shaped);
  if(uFogPleat>0.)color=mix(color,pleated,uFogPleat);
  #endif
+}
+void main(){
+ bakeMaterial();
+ if(uOrganDye)color.gba=organDye*color.r;
 }`;
 
 const march=header+bounds+prismaPaletteGLSL+simplex3DGLSL+ringField+FLOW_WARP_GLSL+spatialFieldGLSL+`
@@ -387,7 +400,7 @@ uniform int uSteps,uLightCount,uNormalProbes;
 uniform vec2 uOutputSize;
 uniform vec3 uObjectPosition,uObjectTurn,uObjectScale;
 uniform float uFogWarpExcursion;
-uniform bool uFogGrains;
+uniform bool uFogGrains,uOrganDye;
 uniform vec4 uMediumFieldFrame;
 uniform vec3 uMediumFieldAngles;
 mat3 mediumFieldBasis;
@@ -467,8 +480,23 @@ vec4 tileField(vec3 p){
  bank.r=mix(bank.r,bank.r*(1.9-.9*bank.r),uDensityContinuity);
  // Camera, shadow and normal probes see the same extinction. Green and blue
  // store signed distances to strand centres and must keep their zero crossings.
- if(uSpatialAmounts.z!=0.)bank.ra*=spatialFieldScale(mediumFieldMask(fieldPoint),uSpatialAmounts.z);
+ if(uSpatialAmounts.z!=0.){
+  float factor=spatialFieldScale(mediumFieldMask(fieldPoint),uSpatialAmounts.z);
+  if(uOrganDye)bank*=factor;else bank.ra*=factor;
+ }
  return bank;
+}
+// Integrate a voxel footprint when the camera is inside a plant or zoomed
+// past the source atlas. Only the primary, occupied ray samples need this.
+vec4 organSample(vec3 p,vec4 center){
+ if(!uOrganDye||center.r<=.00005)return center;
+ vec3 h=.62*(uFogMax-uFogMin)/(uFogAtlas.x-1.);
+ vec4 sum=center*.20;
+ for(int i=0;i<8;i++){
+  vec3 direction=vec3(float(i&1),float((i>>1)&1),float((i>>2)&1))*2.-1.;
+  sum+=.1*tileField(p+h*direction);
+ }
+ return sum;
 }
 float erfApprox(float value){
  float x=abs(value),t=1./(1.+.3275911*x);
@@ -573,7 +601,7 @@ vec4 scatterCell(){
  vec3 stepSize=(uFogMax-uFogMin)*uObjectScale/(uIllumSize-1.);
  float depth=1.-exp(-bank.r*uFogMaterial.x*length(stepSize));
  vec3 outgoing=vec3(0.);
- if(depth>.0001||bank.b>.0001){
+ if(depth>.0001||(!uOrganDye&&bank.b>.0001)){
   mat3 basis=mat3(toLocal(vec3(1,0,0)),toLocal(vec3(0,1,0)),toLocal(vec3(0,0,1)));
   vec3 world=uObjectPosition+inverse(basis)*p;
   for(int l=0;l<uLightCount;l++){
@@ -585,7 +613,7 @@ vec4 scatterCell(){
    float trans=lightThrough(p,local/dist,dist,uSmokeMaterial.x);
    outgoing+=uLightColors[l]*atten*trans/(.24+r*r+dot(d,d));
   }
-  outgoing=outgoing*depth+bank.b*uPalette[uPaletteCount/2]*(.15*uFogOptics.w+uFogCoreLight.x*.014);
+  outgoing=uOrganDye?outgoing*depth*mix(vec3(1.),bank.gba/max(.001,bank.r),.7):outgoing*depth+bank.b*uPalette[uPaletteCount/2]*(.15*uFogOptics.w+uFogCoreLight.x*.014);
  }
  return vec4(outgoing,depth);
 }
@@ -649,7 +677,7 @@ void main(){
  for(int index=0;index<uSteps;index++){
   float t=span.x+(float(index)+rayOffset)*stride;
   vec3 p=origin+t*ray;
-  vec3 density;
+  vec3 density,organTint=vec3(0.);
   vec2 fold=vec2(0.);
   float coreEmission=0.,rimEmission=0.,rimHalo=0.,sheet=0.,grain=1.,stratum=0.;
   if(uFogWeb>.001){
@@ -678,7 +706,11 @@ void main(){
     }
    }
    previous=next;
-  }else density=vec3(tileField(p).r,0.,0.);
+  }else{
+   vec4 layer=organSample(p,tileField(p));
+   density=vec3(layer.r,0.,0.);
+   if(uOrganDye)organTint=layer.gba/max(layer.r,.0001);
+  }
   if(density.r<.001&&density.g<.001&&coreEmission+rimEmission+rimHalo<.001)continue;
   vec3 restPoint=fogMaterialPoint(p);
   if(uSmokeMaterial.y>.001){
@@ -768,6 +800,10 @@ void main(){
    dye=mix(world,warped,uColorLayers.x);
   }
   vec3 pigment=siteDye*prismaKnotBands(world,prismaColorLayersAt(dye,prismaPaletteBase(dye,uPalette[0]),restPoint,uOrthographic>.5));
+  if(uOrganDye){
+   vec3 tint=prismaKnotBands(world,prismaColorLayersAt(dye,organTint,restPoint,false));
+   pigment=mix(pigment,siteDye*tint,.68);
+  }
   if(uSpatialAmounts.w!=0.)pigment=spatialFieldColor(pigment,mediumFieldMask(p));
   vec3 irradiance=vec3(.045*(1.-smoke)+.28*uFogMaterial.y);
   if(uDiffusion.x>0.){
@@ -886,8 +922,10 @@ export function mediumPointBasis(s){
  return result;
 }
 const unwarpedDomain='bool spatialWarpActive(){return false;} vec3 flowWarpInverse(vec3 p){return p;}';
-export const mediumAmount=s=>s.pLiving===4&&!s.pVolumeSource?0:s.pVolumeContinuity||0;
+export const mediumAmount=s=>s.pVolumeContinuity||0;
 export function mediumSource(s){
+ if(s.pLiving===4&&!s.pVolumeSource)return 'veil';
+ if(plantMedium(s))return 'plant';
  if(s.pVolumeSource===1)return 'body';
  if(s.pVolumeSource===2)return 'grains';
  if(!cloudBody(s))return 'body';
@@ -930,7 +968,7 @@ export class ParticleMedium{
   // the march program hot from the first frame; on initial drag only
   // the small inverse map needs to be linked. Exports retain exact rays.
   const shareMarch=cachedWarp||(!this.warpRequested&&this.owner.float&&options.preview&&options.quality==='fast');
-  const warpBake=this.warpRequested&&mediumSource(s)==='grains';
+  const warpBake=this.warpRequested&&['grains','plant','veil'].includes(mediumSource(s));
   const mayUse=key=>!!(s[key]||s.motions?.[key]?.enabled||s._matrixMotion&&(key==='pVolumeRoll'||key==='pVolumePleat'));
   const pleats=mayUse('pVolumePleat'),roll=mayUse('pVolumeRoll'),web=mayUse('pVolumeFilaments');
   const dense=s.pVolumePorosity>=.55&&!s.motions?.pVolumePorosity?.enabled;
@@ -943,8 +981,11 @@ export class ParticleMedium{
    // for radial or planar fields. Keep those two analytical masks immediately live.
    const noisyMask=name==='march'&&(mayUse('fieldDensity')||mayUse('fieldTint'))&&
     (s.fieldPattern>=1.5||s.motions?.fieldPattern?.enabled);
-   const key=[name,!!noisyMask,reuse?'atlas':!!warped,reuse?0:spatial,stackOnly,rows.map(r=>r[0]).join(''),pleats,roll,web,name==='bake'&&dense].join('/');
+   const organs=mediumSource(s)==='plant';
+   const key=[name,organs,!!noisyMask,reuse?'atlas':!!warped,reuse?0:spatial,stackOnly,rows.map(r=>r[0]).join(''),pleats,roll,web,name==='bake'&&dense].join('/');
    if(!this.variants.has(key)){
+    if(!organs)source=source.replace('uniform bool uOrganDye;','const bool uOrganDye=false;')
+     .replace('uniform bool uFogGrains,uOrganDye;','uniform bool uFogGrains;const bool uOrganDye=false;');
     if(reuse)source=source.replace(FLOW_WARP_GLSL,warpAtlasRead);
     else if(!warped)source=source.replace(FLOW_WARP_GLSL,unwarpedDomain);
     else if(stackOnly){
@@ -1037,11 +1078,13 @@ export class ParticleMedium{
    s.fieldRadius,s.fieldSoftness,s.fieldX,s.fieldY,s.fieldZ,s.fieldAngle,s.fieldTilt,s.fieldSeed,
    s.scale,s.rotateX,s.rotateY,s.rotateZ,s.positionX,s.positionY);
   const structure=[s.pVolumeSkin||0,s.pVolumeLattice||0,s.pVolumeDroplets||0,s.pVolumePitch||1];
-  const key=[...structure,s.pVolumeCohesion,s.pVolumeViscosity,resolution,!!field,field?.key,field?.inner,field?.atlas,field?.warp,field?.float,field?.sphere,field?.primitive,field?.form,field?.deferred,
+  const organDye=!!grainField&&mediumSource(s)==='plant'&&web<=.001;
+  const key=[organDye,...structure,s.pVolumeCohesion,s.pVolumeViscosity,resolution,!!field,field?.key,field?.inner,field?.atlas,field?.warp,field?.float,field?.sphere,field?.primitive,field?.form,field?.deferred,
    !!grainField,grainField?.revision,grainField?.voxel,grainField?.depositScale,...materialWarp,...low,...high,extent,s.seed,...motion,...smoke,pleat,roll,smoke[3]?smokeAngle:0,
    s.pOpening,s.pFill,s.pClumps,s.pBreath,contraction,contraction>=0?s.pCounterflow:0,s.pVolumeTurbulence,s.pVolumeFilaments,frequency,s.pPulse,s.pSignal,s.pSpeedSpread,s.pRhythm,s.structCoreDark,s.structCoreRadius].join('|');
   g.disable(g.DEPTH_TEST);g.disable(g.BLEND);g.disable(g.SCISSOR_TEST);g.bindVertexArray(o.empty);
   const common=p=>{
+   g.uniform1i(o.loc(p,'uOrganDye'),+organDye);
    o.u(p,'uFogAtlas',...atlas);o.u(p,'uFogMin',...low);o.u(p,'uFogMax',...high);
    bindDeformationStack(g,p.program,s,deformations);o.u(p,'uFlowWarp',...warp);o.u(p,'uFlowWarpCenter',s.positionX||0,s.positionY||0,0);
    if(this.spatialRequested)bindSpatialDeformation(g,p.program,s,grainField?cloudBody(s):!field&&!layer?.attachment);

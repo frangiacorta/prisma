@@ -1,38 +1,38 @@
-import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=4bcfaf33c8ab';
-import {probe,picking} from './scene-pick.js?v=4bcfaf33c8ab';
-import {gpuDeadline} from './render-guard.js?v=4bcfaf33c8ab';
-import {bindDynamics,DYNAMICS_GLSL} from './dynamics.js?v=4bcfaf33c8ab';
-import {linearRgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=4bcfaf33c8ab';
-import {ParticleShadow,shadowProgram} from './particle-shadow.js?v=4bcfaf33c8ab';
-import {ParticleVolume,particleVolumeAmount,volumeResolveGLSL} from './particle-volume.js?v=4bcfaf33c8ab';
-import {activeVolumeTravel} from './volume-camera.js?v=4bcfaf33c8ab';
-import {ParticleMedium,mediumAmount,mediumSource} from './particle-medium.js?v=4bcfaf33c8ab';
-import {knotTurns} from './structure-model.js?v=4bcfaf33c8ab';
-import {nacreStrength,CELLULAR_DEFAULTS} from './cellular-form.js?v=4bcfaf33c8ab';
-import {ParticleOptics,usesCloudAbsorption} from './particle-optics.js?v=4bcfaf33c8ab';
-import {shadowLight} from './particle-shadow.js?v=4bcfaf33c8ab';
-import {sampleFrame,FILM_SPECTRUM,uploadFractalMaterial} from './solid-renderer.js?v=4bcfaf33c8ab';
-import {PARTICLE_DEFAULTS,rng,grainDiameters,migrateGrainSizes,trailLightCompensation} from './particle-model.js?v=4bcfaf33c8ab';
-import {GuideField,guideGLSL} from './particle-path-field.js?v=4bcfaf33c8ab';
-import {ParticleLinks,PLACEMENT_CELL_KEYS} from './particle-links.js?v=4bcfaf33c8ab';
-import {SurfaceWeb} from './surface-web.js?v=4bcfaf33c8ab';
-import {surfaceDecorationActive,usesCloudFilaments,cloudFilamentsMayAppear,cloudHostOpacity} from './surface-web-model.js?v=4bcfaf33c8ab';
-import {geometryUniforms} from './geometry-operators.js?v=4bcfaf33c8ab';
-import {deformationActive} from './deformation-stack.js?v=4bcfaf33c8ab';
-import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=4bcfaf33c8ab';
-import {GeometryShapeProfiles} from './geometry-shape-profiles.js?v=4bcfaf33c8ab';
-import {botanicalActive} from './botanical-model.js?v=4bcfaf33c8ab';
-import {livingWeights,livingOcclusionGLSL,livingAttachmentGLSL,wovenGrainGLSL} from './living-composition.js?v=4bcfaf33c8ab';
-import {LayeredVeils} from './layered-veils.js?v=4bcfaf33c8ab';
-import {LivingStructures} from './living-structures.js?v=4bcfaf33c8ab';
-import {ParticleSurface} from './particle-surface.js?v=4bcfaf33c8ab';
-import {cloudBody,grainFrame,grainPhaseRadians} from './body-layers.js?v=4bcfaf33c8ab';
-import {fieldGLSL,grainSizingGLSL} from './particle-field.js?v=4bcfaf33c8ab';
-import {forceBarrierGLSL,scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=4bcfaf33c8ab';
-import {foldIlluminationGLSL,grainReliefGLSL,materialCavity,prismaShadingGLSL} from './particle-shading.js?v=4bcfaf33c8ab';
-import {focusSlope} from './finishing.js?v=4bcfaf33c8ab';
-import {fiberMaterialUniform} from './fiber-material.js?v=4bcfaf33c8ab';
-import {setSpatialFieldUniforms,spatialFieldScale} from './spatial-field.js?v=4bcfaf33c8ab';
+import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=91a41501cf56';
+import {probe,picking} from './scene-pick.js?v=91a41501cf56';
+import {gpuDeadline} from './render-guard.js?v=91a41501cf56';
+import {bindDynamics,DYNAMICS_GLSL} from './dynamics.js?v=91a41501cf56';
+import {linearRgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=91a41501cf56';
+import {ParticleShadow,shadowProgram} from './particle-shadow.js?v=91a41501cf56';
+import {ParticleVolume,particleVolumeAmount,volumeResolveGLSL} from './particle-volume.js?v=91a41501cf56';
+import {activeVolumeTravel} from './volume-camera.js?v=91a41501cf56';
+import {ParticleMedium,mediumAmount,mediumSource} from './particle-medium.js?v=91a41501cf56';
+import {knotTurns} from './structure-model.js?v=91a41501cf56';
+import {nacreStrength,CELLULAR_DEFAULTS} from './cellular-form.js?v=91a41501cf56';
+import {ParticleOptics,usesCloudAbsorption} from './particle-optics.js?v=91a41501cf56';
+import {shadowLight} from './particle-shadow.js?v=91a41501cf56';
+import {sampleFrame,FILM_SPECTRUM,uploadFractalMaterial} from './solid-renderer.js?v=91a41501cf56';
+import {PARTICLE_DEFAULTS,rng,grainDiameters,migrateGrainSizes,trailLightCompensation} from './particle-model.js?v=91a41501cf56';
+import {GuideField,guideGLSL} from './particle-path-field.js?v=91a41501cf56';
+import {ParticleLinks,PLACEMENT_CELL_KEYS} from './particle-links.js?v=91a41501cf56';
+import {SurfaceWeb} from './surface-web.js?v=91a41501cf56';
+import {surfaceDecorationActive,usesCloudFilaments,cloudFilamentsMayAppear,cloudHostOpacity} from './surface-web-model.js?v=91a41501cf56';
+import {geometryUniforms} from './geometry-operators.js?v=91a41501cf56';
+import {deformationActive} from './deformation-stack.js?v=91a41501cf56';
+import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=91a41501cf56';
+import {GeometryShapeProfiles} from './geometry-shape-profiles.js?v=91a41501cf56';
+import {botanicalActive} from './botanical-model.js?v=91a41501cf56';
+import {livingWeights,livingOcclusionGLSL,livingAttachmentGLSL,wovenGrainGLSL} from './living-composition.js?v=91a41501cf56';
+import {LayeredVeils} from './layered-veils.js?v=91a41501cf56';
+import {LivingStructures} from './living-structures.js?v=91a41501cf56';
+import {ParticleSurface} from './particle-surface.js?v=91a41501cf56';
+import {cloudBody,grainFrame,grainPhaseRadians} from './body-layers.js?v=91a41501cf56';
+import {fieldGLSL,grainSizingGLSL} from './particle-field.js?v=91a41501cf56';
+import {forceBarrierGLSL,scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=91a41501cf56';
+import {foldIlluminationGLSL,grainReliefGLSL,materialCavity,prismaShadingGLSL} from './particle-shading.js?v=91a41501cf56';
+import {focusSlope} from './finishing.js?v=91a41501cf56';
+import {fiberMaterialUniform} from './fiber-material.js?v=91a41501cf56';
+import {setSpatialFieldUniforms,spatialFieldScale} from './spatial-field.js?v=91a41501cf56';
 const common=`${prismaShadingGLSL}\n${fieldGLSL}
 uniform vec3 uFocus;
 float particleDefocus(vec3 p){
@@ -482,12 +482,12 @@ precision highp float;in vec2 uv;out vec4 color;uniform sampler2D uImage,uBloom,
 uniform vec4 uGrade,uPhoto,uTone,uLens,uBg;uniform vec3 uBackground,uBackground2;
 uniform float uBgShade;uniform vec2 uOutputSize;
 uniform highp sampler2D uStudioSurface;
-uniform float uStudioComposite,uStudioCamera,uWebActive;
+uniform float uStudioComposite,uStudioCamera,uWebActive,uWebWeight;
 uniform highp sampler2D uWebLayer;
 uniform highp sampler2D uSheetLayer;uniform float uSheetResolve,uSheetPortion;
 uniform vec4 uSheetPrism;
 uniform highp sampler2D uMedium;
-uniform vec2 uMediumMix;uniform float uSmokeExtinction;
+uniform float uSheetFade;uniform vec2 uMediumMix;uniform float uSmokeExtinction;
 ${volumeResolveGLSL}
 ${PHOTO_GAMMA_GLSL}
 vec3 grade(vec3 c){c=(c*exp2(uGrade.x)+uGrade.y-.5)*uGrade.z+.5;float grey=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(grey),c,uGrade.w);c*=vec3(1.+uPhoto.x*.25,1.+uPhoto.y*.2,1.-uPhoto.x*.25);c+=uTone.x*pow(1.-clamp(c,0.,1.),vec3(2.))+uTone.y*pow(clamp(c,0.,1.),vec3(2.));return photoGamma(c,uPhoto.z,uTone.z);}
@@ -550,6 +550,8 @@ void main(){vec2 p=uv-.5,world=p*uOutputSize/min(uOutputSize.x,uOutputSize.y)*3.
  // used to wash different palettes into the same pink/white highlights.
  vec4 mist=viewVolume(q);
  if(uMediumMix.x>0.)mist=mix(mist,texture(uMedium,q)*uMediumMix.y,uMediumMix.x);
+ src*=1.-uSheetFade;
+ bloom*=1.-uSheetFade;
  float particleGain=1.7-mist.a*.95;
  vec3 radiance=max(vec3(0.),src.rgb+bloom.rgb*uGlow*2.2)*particleGain+mist.rgb;
  if(uSmokeExtinction>0.&&mist.a>.001){
@@ -575,7 +577,10 @@ void main(){vec2 p=uv-.5,world=p*uOutputSize/min(uOutputSize.x,uOutputSize.y)*3.
  }
  if(uSheetPrism.x>0.)radiance=splitFoldLight(q,radiance);
  float veilCoverage=1.-(1.-clamp(src.a,0.,1.))*(1.-mist.a);
- if(uVeilCompose>.5)radiance/=max(.00001,veilCoverage);
+ // The veil is premultiplied. The ray marcher already integrates radiance
+ // through the medium, so its contribution must not be multiplied twice.
+ float coverageWeight=mix(veilCoverage,1.,uSheetFade);
+ if(uVeilCompose>.5)radiance/=max(.00001,coverageWeight);
  vec3 linear=radiance/(1.+max(radiance.r,max(radiance.g,radiance.b)));
  vec3 c=mix(linear*12.92,1.055*pow(linear,vec3(1./2.4))-.055,step(vec3(.0031308),linear));
  float bgT=dot(uv-.5,vec2(cos(uBg.x),sin(uBg.x)))+.5;
@@ -586,7 +591,7 @@ void main(){vec2 p=uv-.5,world=p*uOutputSize/min(uOutputSize.x,uOutputSize.y)*3.
  // studio background before compositing particles, shadows and caustics.
  if(uBgMode>1.5&&uBgMode<2.5){vec2 world=p*uOutputSize/min(uOutputSize.x,uOutputSize.y)*3.4;bg*=1.-uBgShade*smoothstep(.8,3.2,length(world/vec2(1.,1.3)));}
  float alpha=clamp(1.-exp(-(src.a+bloom.a*uGlow))*(1.-mist.a),0.,1.);
- if(uVeilCompose>.5){alpha=veilCoverage;c*=alpha;}
+ if(uVeilCompose>.5){alpha=veilCoverage;c*=coverageWeight;}
  float shadow=clamp(texture(uShadow,q).a*uShadowStrength,0.,1.);
  bg*=1.-shadow;
  if(uBgMode>2.5)bg=vec3(0.);
@@ -614,7 +619,7 @@ void main(){vec2 p=uv-.5,world=p*uOutputSize/min(uOutputSize.x,uOutputSize.y)*3.
  // A translucent woven material covers the scene in front of it. Emissive
  // grains and trails use accumulated optical density in their own pass.
  if(uWebActive>.5){
-  vec4 web=texture(uWebLayer,q);
+  vec4 web=texture(uWebLayer,q)*uWebWeight;
   if(web.a>.00001){
    vec3 light=max(vec3(0.),web.rgb/web.a);
    vec3 mapped=light/(1.+max(light.r,max(light.g,light.b)));
@@ -939,9 +944,10 @@ export class ParticleRenderer{
   if(s.pLiving!==4&&mediumAmount(s)<1&&particleVolumeAmount(s)>0){this.volume??=new ParticleVolume(this,common);required.add(this.volume.program);}
   if(mediumAmount(s)>0&&s.pVolumeDensity!==0){
    this.medium??=new ParticleMedium(this);for(const p of this.medium.prepare(s,options))required.add(p);
-   if(mediumSource(s)==='grains'&&s.pCount>0){
+   if(['plant','veil'].includes(mediumSource(s))||mediumSource(s)==='grains'&&s.pCount>0){
     this.cloudSurface??=new ParticleSurface(this,grainGLSL+wovenGrainGLSL);
     for(const p of this.cloudSurface.densityPrograms)required.add(p);
+    if(mediumSource(s)==='veil')required.add(this.cloudSurface.sheetProgram);
    }
   }
   if(usesCloudAbsorption(s,this.float)&&shadowLight(s,false)){
@@ -1057,9 +1063,20 @@ export class ParticleRenderer{
   const continuum=mediumAmount(s);
   if(s.pLiving!==4&&continuum<1&&particleVolumeAmount(s)>0){this.volume??=new ParticleVolume(this,common);mist=this.volume.draw(s,phase*s.pDirection,w,h,options);}
   if(continuum>0&&s.pVolumeDensity!==0){
-   const sampled=mediumSource(s)==='grains';
+   const sourceKind=mediumSource(s),sheet=sourceKind==='veil',plant=sourceKind==='plant',sampled=plant||sheet||sourceKind==='grains';
    let grainField=null;
-   if(sampled&&volumeSeedCount>0){
+   if(plant||sheet){
+    let densityHost;
+    if(sheet&&this.veils?.mesh){
+     this.veils.bindGrid();
+     const mesh=this.veils.mesh;
+     densityHost={sheet:mesh,texture:this.veils.grid,count:Math.min(65536,Math.max(16384,mesh.layers*4096))};
+    }else if(plant&&botanicalActive(s))densityHost=this.surfaceWeb?.volumeAnchors(s,phase*s.pDirection);
+    if(densityHost){
+     this.cloudSurface??=new ParticleSurface(this,grainGLSL+wovenGrainGLSL);
+     grainField=this.cloudSurface.draw({...s,pCount:densityHost.count,pFill:0},phase,1,{...options,densityHost},null,true);
+    }
+   }else if(sampled&&volumeSeedCount>0){
     this.cloudSurface??=new ParticleSurface(this,grainGLSL+wovenGrainGLSL);
     const storedLayer=this.studioLayer;
     try{
@@ -1084,6 +1101,7 @@ export class ParticleRenderer{
   this.u(c,'uBackground',...rgb(s.background));this.u(c,'uBackground2',...rgb(s.background2));this.u(c,'uBgMode',['solid','gradient','studio','transparent'].indexOf(s.bgMode));this.u(c,'uBg',s.bgAngle*rad,s.bgHeight,s.bgSoftness,s.bgWash);
   this.tex(c,'uStudioSurface',this.studioLayer?.color||scene.texture,13);this.u(c,'uStudioComposite',this.studioLayer?.color?1:0);this.u(c,'uStudioCamera',+(!!this.studioLayer?.attachment||!!this.studioLayer?.ortho));
   this.tex(c,'uWebLayer',this.webLayer||scene.texture,7);this.u(c,'uWebActive',this.webLayer?1:0);
+  this.u(c,'uWebWeight',continuum&&mediumSource(s)==='plant'?1-continuum:1);
   this.tex(c,'uSheetLayer',this.sheetResolve||scene.texture,2);this.u(c,'uSheetResolve',this.sheetResolve?Math.max(0,Math.min(1,(s.absorption-.015)/.055)):0);this.u(c,'uSheetPortion',this.sheetPortion??1);
   const dispersion=this.sheetResolve&&s.refraction>1?s.dispersion||0:0;
   let sourceX=0,sourceY=0,power=0;
@@ -1095,6 +1113,7 @@ export class ParticleRenderer{
   const split=power>0?dispersion*Math.min(1,(s.refraction-1)/.30)*this.sheetPortion:0;
   this.u(c,'uSheetPrism',split,Math.min(20.7,2.95+4.72*s.thickness)*dispersion,.5+.5*sourceX/Math.max(.001,power),.5+.5*sourceY/Math.max(.001,power));
   this.tex(c,'uMedium',medium||scene.texture,14);
+  this.u(c,'uSheetFade',mediumSource(s)==='veil'&&(medium||s.pVolumeDensity===0)?continuum:0);
   this.u(c,'uMediumMix',medium||s.pVolumeDensity===0?continuum:0,medium?mediumLayer:0);
   this.u(c,'uSmokeExtinction',medium?continuum*mediumLayer*Math.max(s.pVolumeGrain||0,s.pVolumePorosity||0,s.pVolumeSmoke||0):0);
   this.tex(c,'uViewDensity',mist?.texture||scene.texture,10);this.u(c,'uViewVolume',mist?mist.amount*(1+s.transparency*.6):0,mist?mist.amount*2.3:0,mist?.width||1,mist?.height||1);

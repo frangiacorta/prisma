@@ -1,11 +1,11 @@
-import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=4bcfaf33c8ab';
-import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=4bcfaf33c8ab';
-import {flowLampColors} from './flow-lighting.js?v=4bcfaf33c8ab';
-import {journeyAt,journeyDepth} from './flow-journey.js?v=4bcfaf33c8ab';
-import {swatch} from './flow-recipe.js?v=4bcfaf33c8ab';
-import {sculptTargets,isPlainBody} from './music-sculpt.js?v=4bcfaf33c8ab';
-import {routeTarget} from './parameter-routing.js?v=4bcfaf33c8ab';
-import {grainMix} from './body-layers.js?v=4bcfaf33c8ab';
+import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=91a41501cf56';
+import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=91a41501cf56';
+import {flowLampColors} from './flow-lighting.js?v=91a41501cf56';
+import {journeyAt,journeyDepth} from './flow-journey.js?v=91a41501cf56';
+import {swatch} from './flow-recipe.js?v=91a41501cf56';
+import {sculptTargets,isPlainBody} from './music-sculpt.js?v=91a41501cf56';
+import {routeTarget} from './parameter-routing.js?v=91a41501cf56';
+import {grainMix} from './body-layers.js?v=91a41501cf56';
 
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
 const ease=t=>t*t*(3-2*t);
@@ -83,7 +83,7 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
  const playing=j.strokes?.gain?conduct(j.strokes,flow,style,j,v):null;
  const gain=j.gain*ease(clamp(time/2.1))*Math.pow(clamp((flow.intensity??.55)/.55,0,1.82),.74);
  const out={...s},locks=new Set(s.controlLocks);
- if(playing&&assigned)for(const k of assigned)locks.add(k);
+ if(assigned)for(const k of assigned)locks.add(k);
  const shape=flow.shapeDepth??1;
  // Route bounds matter even between animation keys. In particular keep
  // films, roots, membrane layers and thin ribbons on their existing shader.
@@ -143,7 +143,7 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
  // Continuous volume transport. No scene/reload, no timed targets.
  // Keep a stable shader family and constant atlas size throughout a take.
  const depth=clamp(flow.matrix||0)*shape;
- if(depth>0&&!locks.has('pVolumeContinuity')&&(s.pLiving!==4||s.pVolumeSource)){
+ if(depth>0&&!locks.has('pVolumeContinuity')&&!s.motions?.pVolumeContinuity?.enabled){
   const a=clamp(depth*gain);out._matrixMotion=true;
   if(plain&&s.volume>=.62&&!locks.has('volume')&&!s.motions?.volume?.enabled)out.volume=Math.max(out.volume,.64*a);
   const set=(k,x)=>{if(!locks.has(k)&&!s.motions?.[k]?.enabled)out[k]=(s[k]||0)*(1-a)+x*a;};
@@ -202,8 +202,49 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
   if(s.pLinks>0)move('pLinkWidth',s.pLinkWidth*.48*open);
   if(s.pTrailLength>0)move('pTrailTaper',.47*curl);
  }
- // Roll the subject gently, letting the relative light motion describe
- // the contour. Keep zoom, frame, background and camera depth user-owned.
+ // Respond to actual visual stagnation on the current material. Use
+ // the resident program. No switch of primitive, layer or transparency.
+ if(j.redraw&&shape){
+  const d=j.redraw;
+  const sculpt=(k,v)=>{
+   if(!s.motions?.[k]?.enabled)move(k,d*v);
+  };
+  if(out._flowProfile&&out._flowProfile!==s._flowProfile){
+   const edge=[Math.tanh(1.7*curl-.67*fold),Math.tanh(1.46*reach+.75*open),
+    .5+.5*Math.tanh(1.54*split+.93*drift),Math.tanh(1.1*turn-1.28*curl)];
+   for(let i=0;i<4;i++){
+    const k=shellKeys[i+8];
+    if(!profileFixed[i+8])sculpt(k,1.56*(edge[i]-(s[k]||0)));
+   }
+  }
+  if(s.botGrowth||s.botFlowerGrowth){
+   sculpt('botStemDirection',.78*drift);
+   sculpt('botBranchBend',.67*curl);
+   sculpt('botBloom',.72*open);
+   sculpt('botPetalWidth',.46*reach);
+  }
+  if(s.pLiving===4||s.veilAmount>0){
+   sculpt('pVeilSpread',.64*open);sculpt('pVeilTwist',1.25*curl);
+   sculpt('pVeilCrease',.53*fold);sculpt('pVeilStyle',1.12*reach);
+  }
+  if(s.filLength>0){
+   sculpt('filComb',.77*turn);sculpt('filWrap',.76*fold);
+   sculpt('filCurl',.61*curl);sculpt('filBend',.9*reach);
+  }
+  if(s.pVolumeContinuity>0&&!depth){
+   sculpt('pVolumeRoll',.52*turn);sculpt('pVolumePleat',.37*fold);
+   sculpt('pVolumeTurbulence',.42*split);sculpt('pVolumeViscosity',.71*drift);
+  }
+  if(grainMix(s)>0&&s.grainSource==='cloud'){
+   sculpt('pLobeDepth',.54*open);sculpt('pWarp',1.2*curl);
+   sculpt('pGroupSpacing',.88*split);sculpt('pOrbitTilt',43*turn);
+  }
+  if(s.structWeaveBranching>0){
+   sculpt('structWeaveReach',.63*reach);sculpt('structWeaveSpread',.56*split);
+   sculpt('structWeaveCup',.43*open);
+  }
+ }
+ // Keep the relative motion of the subject and lighting legible.
  const orbit=s.botGrowth||s.structWeaveBranching||s.scale>1.8?.29:1;
  move('rotateX',orbit*(23*drift+13*curl));
  move('rotateY',orbit*(47*turn-16*reach));
@@ -254,7 +295,20 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
  }
  // A saturated cloud needs less returned flux and a stronger extinction
  // gradient. Preserve explicit animation, locks and the light depth control.
+ if(j.framing&&flow.cameraMode!=='forward'&&flow.turnDepth!==0){
+  const frame=j.framing;
+  const camera=(k,v)=>{
+   if(!s.motions?.[k]?.enabled&&!assigned?.has?.(k))move(k,v);
+  };
+  camera('scale',s.scale*frame.z);
+  camera('positionX',frame.x);
+  camera('positionY',frame.y);
+ }
  const relief=(j.relief||0)*(flow.lightDepth??1);
+ if(j.framing&&!s.motions?.lightBounce?.enabled&&!assigned?.has?.('lightBounce')){
+  const lift=.108+.065*shine+.075*j.lamp+.32*relief;
+  move('lightBounce',lift*j.framing.light);
+ }
  if(relief&&s.pVolumeContinuity>0){
   if(s.pVolumeBounce>0&&!s.motions?.pVolumeBounce?.enabled)move('pVolumeBounce',.38*relief);
   if(s.pVolumeShadow>0&&!s.motions?.pVolumeShadow?.enabled)move('pVolumeShadow',-.32*relief);

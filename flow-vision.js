@@ -1,3 +1,4 @@
+import {preferenceCost} from './flow-preferences.js?v=91a41501cf56';
 // Observe the composited output, after all live changes. The tiny probe never
 // requests asynchronous reads, never persists frame data or uses a capture device.
 const width=48,height=27;
@@ -50,9 +51,11 @@ function contour(pixels){
  if(mass<n*.024||mass>n*.65||rim>12)return null;
  x/=mass;y/=mass;
  let xx=0,yy=0,xy=0;
+ const columns=new Float32Array(width),rows=new Float32Array(height);
  for(let i=0;i<n;i++){
   const u=i%width-x,v=Math.floor(i/width)-y,a=mask[i];
   xx+=a*u*u;yy+=a*v*v;xy+=a*u*v;
+  columns[i%width]+=a;rows[Math.floor(i/width)]+=a;
  }
  const r=Math.sqrt((xx+yy)/mass),rings=new Float32Array(9);
  const stretch=Math.hypot(xx-yy,2*xy)/(xx+yy);
@@ -63,7 +66,16 @@ function contour(pixels){
   rings[a]+=mask[i]*(1+a-j)/mass;
   if(a<8)rings[a+1]+=mask[i]*(j-a)/mass;
  }
- return {r,rings,stretch,fill:mass/(2*Math.PI*r*r)};
+ // Trim isolated sparks rather than chasing each bright pixel at the edges.
+ const extent=axis=>{
+  let low=0,high=axis.length-1,tail=.004*mass;
+  while(low<high&&axis[low]<=tail)tail-=axis[low++];
+  tail=.004*mass;
+  while(high>low&&axis[high]<=tail)tail-=axis[high--];
+  return [(low+high+1)/axis.length-1,(high-low+1)/axis.length];
+ };
+ const [ox,sx]=extent(columns),[oy,sy]=extent(rows);
+ return {r,rings,stretch,ox,sx,oy,sy,cx:(x+.5)/width-.5,cy:(y+.5)/height-.5,fill:mass/(2*Math.PI*r*r)};
 }
 export function contourDistance(a,b){
  if(!a||!b)return Infinity;
@@ -274,14 +286,22 @@ export class ArtDirection{
   const previous=this.motifs.at(-1);
   const known=this.motifs.some(p=>p.cycle!==this.cycle&&q.t-p.t<100&&motifDistance(p.shape,shape)<.096);
   this.echoes=known?this.echoes+1:0;
-  this.stuck=this.echoes>=3||q.t-this.anchor.t>=4.2;
+  // Compare radial mass independently of zoom, rotation and hue. A large
+  // smooth disc moving through the frame is still the same simple disc.
+  const comparable=this.history.filter(item=>item.contour&&q.t-item.t<=7);
+  const plain=q.contour&&q.contour.fill>.88&&q.contour.stretch<.21&&q.texture<.023;
+  const unchanged=q.contour&&comparable.length>=4&&q.t-comparable[0].t>3.1&&comparable.every(({contour:r})=>
+   Math.abs(r.stretch-shape.stretch)<.095&&Math.abs(r.fill-shape.fill)<.081&&
+   r.rings.reduce((n,x,i)=>n+Math.abs(x-shape.rings[i]),0)<.16);
+  this.stuck=this.echoes>=3||q.t-this.anchor.t>=4.2||!!(unchanged&&(plain||q.t-comparable[0].t>5.4));
   const item={shape,t:q.t,cycle:this.cycle,recipe};
   if(previous&&previous.cycle===this.cycle&&q.t-previous.t<2.6)this.motifs[this.motifs.length-1]={...item,t:previous.t};
   else this.motifs.push(item);
   if(this.motifs.length>80)this.motifs.shift();
  }
  penalty(recipe){
-  if(!recipe||!this.motifs.length||!this.lastContour)return 0;
+  const vote=preferenceCost(this.votes,recipe);
+  if(!recipe||!this.motifs.length||!this.lastContour)return vote;
   const current=this.motifs.at(-1);
   let cost=0,weight=0;
   for(let i=this.motifs.length-2;i>=0;i--){
@@ -294,7 +314,7 @@ export class ArtDirection{
    cost+=w*unit(1-motifDistance(current.shape,p.shape)/.26);
    weight+=w;
   }
-  return 2.8*cost/(.55+weight);
+  return vote+2.8*cost/(.55+weight);
  }
  archive=[];history=[];crowding=0;clarify=0;recall=0;dwell=0;lastTurn=-8;rate=1;level=0;reads=0;
  accept(pixels,t,recipe){

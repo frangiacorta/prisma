@@ -1,8 +1,8 @@
-import {FILAMENT_TRACKS} from './filament-model.js?v=4bcfaf33c8ab';
-import {WEAVE_TRACKS} from './structure-model.js?v=4bcfaf33c8ab';
-import {GROUPS,META} from './model.js?v=4bcfaf33c8ab';
-import {TRACK_META} from './studio-model.js?v=4bcfaf33c8ab';
-import {BOTANICAL_META} from './botanical-model.js?v=4bcfaf33c8ab';
+import {FILAMENT_TRACKS} from './filament-model.js?v=91a41501cf56';
+import {WEAVE_TRACKS} from './structure-model.js?v=91a41501cf56';
+import {GROUPS,META} from './model.js?v=91a41501cf56';
+import {TRACK_META} from './studio-model.js?v=91a41501cf56';
+import {BOTANICAL_META} from './botanical-model.js?v=91a41501cf56';
 
 export const AUDIO_BANDS = {all:'Volume',low:'Bassi',mid:'Medi',high:'Alti',peak:'Picchi',onset:'Impulsi',brightness:'Brillantezza',texture:'Rumorosità',beat:'Ritmo'};
 export const AUDIO_META = {
@@ -28,7 +28,7 @@ const groups={
  'Botanica':[...Object.keys(BOTANICAL_META),'stemRadius','stemBend'],
  'Petali e radici':['petalAmount','petalOpen','petalCurl','petalInflate','petalGrowth','petalWander','petalCoil','petalReentry','petalDisorder','bendX','bendY'],
  'Materia':['fiberPile','fiberLength','fiberGrowth','pFiberSheen','roughness','iridescence','metal','transparency'],
- 'Luce':['lightWrap','pSelfShadow','structWeaveCupLight','glow','emission'],
+ 'Luce':['lightWrap','lightBounce','pSelfShadow','structWeaveCupLight','glow','emission'],
  'Colore':['gradientOffset']
 };
 // Keep one destination per parameter. Timeline targets follow their inspector category.

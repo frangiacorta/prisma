@@ -1,3 +1,4 @@
+import {veilDomainGLSL} from './veil-domain.js?v=91a41501cf56';
 // Reconstruct a surface from the actual, immutable grain IDs. This is a finite
 // 128^3 density reconstruction, not a UV envelope or a second procedural shape.
 // The only GPU readback is the final min/max pair (32 bytes) used to bound the
@@ -7,6 +8,39 @@ const screen=`#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`;
 const precision=`precision highp float;precision highp int;precision highp sampler2D;`;
 
+// Read the live veil mesh before transparency sorting. Interpolate the same
+// triangle as the visible layer, with the same forces, orientation and cuts.
+const veilDensityFragment=common=>`#version 300 es
+${precision}
+${common}
+uniform float uVeilMorph,uVeilSourceKind,uVeilFromForm,uHostRadius;
+uniform sampler2D uSurfaceSeeds;
+uniform ivec2 uSurfaceSampleSize;
+uniform int uSurfaceCount;
+uniform vec3 uSheetShape;
+${veilDomainGLSL}
+layout(location=0) out vec4 surfacePosition;
+layout(location=1) out vec4 surfaceColor;
+void main(){
+ ivec2 pixel=ivec2(gl_FragCoord.xy);int id=pixel.x+pixel.y*uSurfaceSampleSize.x;
+ surfacePosition=surfaceColor=vec4(0.);
+ if(id>=uSurfaceCount)return;
+ vec2 coords=fract((float(id)+.5)*vec2(.754877666,.569840296))*uSheetShape.xy;
+ ivec2 a=ivec2(min(floor(coords),uSheetShape.xy-1.));
+ vec2 f=coords-vec2(a);
+ int layer=id%int(uSheetShape.z);
+ a.y+=layer*(int(uSheetShape.y)+1);
+ vec3 weights=vec3(1.-max(f.x,f.y),abs(f.x-f.y),min(f.x,f.y)),point=vec3(0.),local=vec3(0.);
+ for(int i=0;i<3;i++){
+  ivec2 cell=a+(i==0?ivec2(0):i==2?ivec2(1):f.x>f.y?ivec2(1,0):ivec2(0,1));
+  vec3 p=texelFetch(uSurfaceSeeds,ivec2(3*cell.x,cell.y),0).xyz,section;
+  point+=weights[i]*veilPoint(p,section);
+  local+=weights[i]*section;
+ }
+ if(any(isnan(point))||any(isinf(point))||geometrySection(local)>0.)return;
+ surfacePosition=vec4(point,uHostRadius*.56);
+ surfaceColor=vec4(1.);
+}`;
 const sampleFragment=grainGLSL=>`#version 300 es
 ${precision}
 ${grainGLSL}
@@ -14,12 +48,22 @@ uniform sampler2D uSurfaceSeeds;
 uniform ivec2 uSurfaceSampleSize;
 uniform int uSurfaceCount;
 uniform bool uSurfaceDensityOnly;
+uniform float uHostRadius;
 layout(location=0) out vec4 surfacePosition;
 layout(location=1) out vec4 surfaceColor;
 void main(){
  ivec2 pixel=ivec2(gl_FragCoord.xy);int id=pixel.x+pixel.y*uSurfaceSampleSize.x;
  surfacePosition=vec4(0.);surfaceColor=vec4(0.);
  if(id>=uSurfaceCount)return;
+ if(uHostRadius>0.){
+  int pitch=textureSize(uSurfaceSeeds,0).x;
+  ivec2 at=ivec2((2*id)%pitch,(2*id)/pitch);
+  vec4 host=texelFetch(uSurfaceSeeds,at,0);
+  if(host.w<=1.||any(isnan(host))||any(isinf(host)))return;
+  surfacePosition=vec4(host.xyz,clamp(host.w-1.,uHostRadius*.12,uHostRadius*1.6));
+  surfaceColor=vec4(texelFetch(uSurfaceSeeds,at+ivec2(1,0),0).rgb,1.);
+  return;
+ }
  vec4 seed=grainSeed(uSurfaceSeeds,id);
  vec3 p;
  if(seed.w<uWovenGrains.x){
@@ -306,6 +350,7 @@ export class ParticleSurface{
   this.densityFilterProgram=owner.program(screen,densityFilterFragment);
   this.grainGLSL=grainGLSL;
  }
+ get sheetProgram(){return this.sheetDensity??=this.owner.program(screen,veilDensityFragment(this.grainGLSL));}
  get densityPrograms(){return [this.sampleProgram,this.reduceProgram,this.splatProgram,this.densityFilterProgram];}
  get marchProgram(){return this.surfaceMarch??=this.owner.program(screen,marchFragment(this.grainGLSL,this.linear),null,true);}
  get programs(){return [...this.densityPrograms,this.marchProgram];}
@@ -409,9 +454,18 @@ export class ParticleSurface{
     this.sampleSpare??=this.target(last.w,last.h,[g.RGBA32F,g.RGBA16F]);
     [this.sampleTarget,this.sampleSpare]=[this.sampleSpare,last];
    }
-   const sample=this.sampleProgram;o.bind(this.sampleTarget);o.settings(sample,s,phase);
+   const sheet=options.densityHost?.sheet;
+   const sample=sheet?this.sheetProgram:this.sampleProgram;o.bind(this.sampleTarget);o.settings(sample,s,phase);
+   if(sheet){
+    o.u(sample,'uSheetShape',sheet.columns,sheet.rows,sheet.layers);
+    o.u(sample,'uVeilMorph',s.pVeilFromForm?s.pVeilMorph:1);
+    o.u(sample,'uVeilFromForm',+!!s.pVeilFromForm);
+    o.u(sample,'uVeilSourceKind',s.pVeilSourceKind||0);
+   }
    o.wovenSettings(sample,s);
-   o.tex(sample,'uSurfaceSeeds',o.seedTexture,2);
+   const host=options.densityHost;
+   o.tex(sample,'uSurfaceSeeds',host?.texture||o.seedTexture,2);
+   o.u(sample,'uHostRadius',host?Math.max(.0005,(s.scale||1)*.052):0);
    g.uniform1i(o.loc(sample,'uSurfaceDensityOnly'),+densityOnly);
    g.uniform2i(o.loc(sample,'uSurfaceSampleSize'),this.sampleTarget.w,this.sampleTarget.h);g.uniform1i(o.loc(sample,'uSurfaceCount'),count);g.drawArrays(g.TRIANGLES,0,3);
    let input=this.sampleTarget;
@@ -481,5 +535,5 @@ export class ParticleSurface{
   }
  }
  release(){const g=this.gl;for(const target of this.targets){for(const t of target.textures)g.deleteTexture(t);g.deleteFramebuffer(target.fbo);}this.targets=[];this.reductions=[];this.sampleTarget=this.sampleSpare=this.density=this.densityScratch=this.samples=this.grainImage=this.cachedVolume=null;}
- dispose(){this.release();for(const p of [...this.densityPrograms,this.surfaceMarch].filter(Boolean)){this.owner.pendingPrograms.delete(p);this.gl.deleteProgram(p.program);}}
+ dispose(){this.release();for(const p of [...this.densityPrograms,this.surfaceMarch,this.sheetDensity].filter(Boolean)){this.owner.pendingPrograms.delete(p);this.gl.deleteProgram(p.program);}}
 }

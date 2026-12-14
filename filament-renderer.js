@@ -1,25 +1,27 @@
-import {probe,picking} from './scene-pick.js?v=4bcfaf33c8ab';
-import {gpuDeadline} from './render-guard.js?v=4bcfaf33c8ab';
-import {canvasColorFormat,canvasColorType} from './playground-deck-buffer.js?v=4bcfaf33c8ab';
-import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=4bcfaf33c8ab';
-import {linearRgb as rgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=4bcfaf33c8ab';
-import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=4bcfaf33c8ab';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=4bcfaf33c8ab';
-import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=4bcfaf33c8ab';
-import {BASE_FORM_GLSL} from './base-forms.js?v=4bcfaf33c8ab';
-import {flowWarpBound} from './flow-warp.js?v=4bcfaf33c8ab';
-import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=4bcfaf33c8ab';
-import {specializeLightRig,FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=4bcfaf33c8ab';
-import {FILAMENT_DEFAULTS} from './filament-model.js?v=4bcfaf33c8ab';
-import {materialCavity} from './particle-shading.js?v=4bcfaf33c8ab';
-import {focusSlope} from './finishing.js?v=4bcfaf33c8ab';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=4bcfaf33c8ab';
-import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=4bcfaf33c8ab';
-import {spatialFieldGLSL,spatialFieldScale,setSpatialFieldUniforms} from './spatial-field.js?v=4bcfaf33c8ab';
+import {sectionOnlyGLSL,geometryUniforms} from './geometry-operators.js?v=91a41501cf56';
+import {strandSitesGLSL,strandSites} from './hosted-grains.js?v=91a41501cf56';
+import {probe,picking} from './scene-pick.js?v=91a41501cf56';
+import {gpuDeadline} from './render-guard.js?v=91a41501cf56';
+import {canvasColorFormat,canvasColorType} from './playground-deck-buffer.js?v=91a41501cf56';
+import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=91a41501cf56';
+import {linearRgb as rgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=91a41501cf56';
+import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=91a41501cf56';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=91a41501cf56';
+import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=91a41501cf56';
+import {BASE_FORM_GLSL} from './base-forms.js?v=91a41501cf56';
+import {flowWarpBound} from './flow-warp.js?v=91a41501cf56';
+import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=91a41501cf56';
+import {specializeLightRig,FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=91a41501cf56';
+import {FILAMENT_DEFAULTS} from './filament-model.js?v=91a41501cf56';
+import {materialCavity} from './particle-shading.js?v=91a41501cf56';
+import {focusSlope} from './finishing.js?v=91a41501cf56';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=91a41501cf56';
+import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=91a41501cf56';
+import {spatialFieldGLSL,spatialFieldScale,setSpatialFieldUniforms} from './spatial-field.js?v=91a41501cf56';
 
 // Instanced tapered strands attached to the existing implicit surface. Geometry,
 // depth, shadows and colour share the same pass for preview and export.
-import {spatialDeformationDefines,SPATIAL_DEFORM_GLSL} from './spatial-deformation.js?v=4bcfaf33c8ab';
+import {spatialDeformationDefines,SPATIAL_DEFORM_GLSL} from './spatial-deformation.js?v=91a41501cf56';
 const HEADER='#version 300 es\nprecision highp float;precision highp int;\n';
 const QUAD=HEADER+`void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
 const SPACE=`
@@ -200,7 +202,7 @@ void main(){
   vNormal=normalize(bx*cos(angle)+by*sin(angle)/thin-tangent*slope);vec3 front=normalize(cross(right,tangent));vec3 offset=radial*radius;if(defocus>0.){float extent=radius+3.*sigma,filtered=smoothstep(0.,pixel*.15,sigma);offset=radial*extent;offset-=front*dot(offset,front)*(1.-uTubeDepth*radius/max(.000001,extent));vAcross=vec2(dot(offset,right)/max(.000001,extent),radius);vCoverage=radius/max(.000001,radius+(1.-filtered)*3.*sigma);}else{offset-=front*dot(offset,front)*(1.-uTubeDepth);vAcross=vec2(0.,radius);vCoverage=1.;}vWorld=p+offset;if(defocus>0.){vec3 physicalOffset=radial*radius;physicalOffset-=front*dot(physicalOffset,front)*(1.-uTubeDepth);vWorld=p+physicalOffset;}gl_Position=project(p+offset);
  }else gl_Position=project(p+right*side*aa);}
 `;
-const HAIR_FRAG=HEADER+PHOTO_GAMMA_GLSL+`
+const HAIR_FRAG=HEADER+PHOTO_GAMMA_GLSL+strandSitesGLSL+sectionOnlyGLSL+`
 flat in float vSpatialMask;
 uniform bool uStudioPick;in vec3 vWorld,vTangent,vNormal,vRootLocal,vRootNormal,vCoatingLocal;uniform float uTube,uRepOpacity;in vec2 vAcross;in float vAlong,vRandom,vCoverage,vJoin,vBlur;
 uniform sampler2D uCoreDepth;uniform vec2 uViewSize;
@@ -328,8 +330,19 @@ float focusCoverage(){
 // shading normals, keeps defocus coverage continuous across segment triangles.
 void main(){gl_FragDepth=gl_FragCoord.z;float barrier;sculptMap(vWorld,barrier);if(max(barrier,dynamicsBarrier(vWorld))>.0001)discard;float edge=focusCoverage(),backWeight=uTube>.5&&gl_FrontFacing?1.-smoothstep(0.,.35,vBlur/max(.000001,vAcross.y)):1.,baseAlpha=edge*vCoverage*backWeight,alpha=1.-pow(max(.0001,1.-baseAlpha),uRepOpacity);
  if(alpha<.001)discard;
- bool opaqueMaterial=uHairColor.w<=0.&&uHairOpacity>=1.;
- bool solidCoverage=vCoverage>=.999&&(vBlur<=0.||baseAlpha>=.999);
+ if(uGeometryEnabled.y>0.){
+  float section=geometrySection(toLocal(vWorld));
+  float feather=max(.0001,fwidth(section))+.24*uGeometryDetail.y;
+  if(section>=feather)discard;
+  float fraction=1.-smoothstep(0.,feather,section);
+  alpha*=fraction;baseAlpha*=fraction;
+ }
+ vec3 grainDye=vec3(1.);
+ float sites=yarnSites(vAlong,vRandom,grainDye);
+ if(sites<=.001)discard;
+ baseAlpha*=sites;alpha*=sites;
+ bool opaqueMaterial=uHairColor.w<=0.&&uHairOpacity>=1.&&uStrandSites.x<=0.;
+ bool solidCoverage=baseAlpha>=.999&&vCoverage>=.999&&(vBlur<=0.||baseAlpha>=.999);
  if(uOpaquePass>.5&&!(opaqueMaterial&&solidCoverage))discard;
  if(uOpaquePass<.5&&uShadowPass<.5&&opaqueMaterial&&solidCoverage)discard;
  if(uShadowPass>.5){
@@ -353,7 +366,7 @@ void main(){gl_FragDepth=gl_FragCoord.z;float barrier;sculptMap(vWorld,barrier);
  float visibility=gl_FragCoord.z>texture(uCoreDepth,gl_FragCoord.xy/uViewSize).r+.00004?1.-uRootCore:1.;
  alpha=1.-pow(max(.0001,1.-baseAlpha*material.a*visibility*uHairOpacity),uRepOpacity);if(alpha<.0001)discard;
  if(uStudioPick){gl_FragDepth=gl_FragCoord.z;color=vec4(vWorld,3.);extinction=vec4(0);return;}
- vec3 lit=material.rgb;
+ vec3 lit=material.rgb*grainDye;
  if(uHairPulse.x>0.){
   float distanceToPulse=abs(fract(vAlong-uHairPulse.y+vRandom*.1+.5)-.5);
   lit+=tintedFilament(along,tint,uHairColor.y,vRandom)*uHairPulse.x*(1.-smoothstep(0.,uHairPulse.z,distanceToPulse))*strandCoreVisibility(vWorld);
@@ -364,7 +377,7 @@ void main(){gl_FragDepth=gl_FragCoord.z;float barrier;sculptMap(vWorld,barrier);
 `;
 const RESOLVE=HEADER+`uniform sampler2D uScene,uAccum,uExtinction;uniform vec2 uSize;out vec4 color;
 void main(){vec2 uv=gl_FragCoord.xy/uSize;vec4 base=texture(uScene,uv),sum=texture(uAccum,uv);float alpha=1.-exp(-texture(uExtinction,uv).r);vec3 hair=sum.rgb/max(.00001,sum.a);float a=alpha+base.a*(1.-alpha);color=vec4((hair*alpha+base.rgb*base.a*(1.-alpha))/max(.00001,a),a);}`;
-const opaqueFilaments=s=>s.transparency===0&&s.filOpacity>=1;
+const opaqueFilaments=s=>s.transparency===0&&s.filOpacity>=1&&!(s.pCount>0&&s.sceneGrains>0);
 const norm=a=>{const l=Math.hypot(...a);return a.map(x=>x/l);},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const posePrograms=['resolveProgram','rootProgram','coreProgram','hairProgram','axisProgram','wrappedAxisProgram','wrappedHairProgram','fallbackProgram'];
 export class FilamentPass{
@@ -516,6 +529,8 @@ export class FilamentPass{
  const curvature=.08+Math.abs(s.filBend)*.3+Math.abs(s.filComb)*.25+Math.abs(s.filWrap)*3+s.filClump*.5+s.filCurl*s.filCurlTurns**2+s.filFrizz*6+s.filWind;
  const maxLength=s.filLength*spatialFieldScale(1,Math.max(0,s.fieldFiberLength||0));
  const segments=Math.max(24,Math.min(112,Math.ceil(Math.sqrt(maxLength*pixelsPerUnit*curvature)*2.2/4)*4));
+ geometryUniforms(s,(k,...v)=>this.u(p,k,...v));
+ strandSites(s,(k,...v)=>this.u(p,k,...v));
  this.u(p,'uHairOpacity',s.filOpacity);this.u(p,'uHairTint',...rgb(s.filTintColor),s.filTintAmount);
  this.tex(p,'uCoreDepth',this.coreDepth.depth,6);this.u(p,'uViewSize',w,h);this.u(p,'uRootCore',s.filCore*(1-s.transparency));this.u(p,'uRepOpacity',opacity);this.u(p,'uTubeDepth',tubeDepth);this.u(p,'uSides',sides);this.u(p,'uOpaquePass',camera.opaque?1:0);this.u(p,'uHairColor',s.filColor,s.filColorScatter,s.filRootShade,s.transparency);this.u(p,'uHairCavity',materialCavity(s));this.u(p,'uHairDarkCore',s.structCoreDark||0,s.structCoreRadius??.3,s.structFan||0);this.u(p,'uHairPulse',s.filPulse,phase*Math.round(s.filPulseCycles)/(2*Math.PI),s.filPulseWidth,0);this.u(p,'uShadowX',...this.lightCamera.x);this.u(p,'uShadowY',...this.lightCamera.y);this.u(p,'uShadowZ',...this.lightCamera.z);this.u(p,'uShadowExtent',this.lightCamera.ex);
  const rad=Math.PI/180;this.u(p,'uMat',s.transparency,s.refraction,s.metal,Math.min(1,s.roughness+(1-s.gloss)*.35));this.u(p,'uSurface',s.iridescence,s.thickness,s.gloss,s.emission);this.u(p,'uCoat',s.coat||0,s.coatRoughness||.1,s.fresnel??1,s.iridShift||0);this.u(p,'uOptics',s.iridScale||1,s.dispersion||0,s.absorption||0,s.tintStrength??.15);this.u(p,'uTexture',s.anisotropy||0,(s.anisotropyAngle||0)*rad,s.surfaceTexture||0,0);this.u(p,'uScatter',s.scatterDirection??.25,0,s.thinFilm||0,s.filmThickness??420);this.u(p,'uModern',s.thinShell||0,0,0,0);

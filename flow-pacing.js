@@ -2,7 +2,7 @@
 export class FlowPacing {
  constructor(){
   this.next=0;this.samples=0;this.cost=0;this.slow=0;this.quick=0;
-  this.waitUntil=0;this.lastPressure=-Infinity;this.nextRise=0;
+  this.reserveUntil=0;this.waitUntil=0;this.lastPressure=-Infinity;this.nextRise=0;
  }
  // Both music callbacks and RAF can request the same image. Never queue
  // duplicate passes at 120+ Hz. At 60 Hz one entire refresh remains available.
@@ -28,6 +28,15 @@ export class FlowPacing {
   // A display stall can interrupt a fast sequence more than once.
   // Ignore only isolated gaps separated by actual fast frames. If frames
   // are consecutively slow or the GPU stays saturated, fall back as usual.
+  // Two missed presentations in a row can happen while GPU queues drain.
+  // Leave the output at full size and avoid resizing both decks immediately.
+  if(dt>.092||cpu>86){
+   const burst=t-this.lastDelay<2400;
+   this.lastDelay=t;
+   this.reserveUntil=t+(burst?3800:1250);
+   this.nextRise=Math.max(this.nextRise,this.reserveUntil);
+   this.quick=0;
+  }
   const interrupted=dt>.12&&this.cost<28&&this.samples>8&&this.slow===0&&
    (this.lastGap==null||this.quick>=3||t-this.lastGap>1900);
   // A queued deck may complete one tick *after* the long interruption.

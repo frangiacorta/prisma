@@ -1,11 +1,11 @@
-import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=4bcfaf33c8ab';
-import {probe,picking} from './scene-pick.js?v=4bcfaf33c8ab';
-import {rng} from './particle-model.js?v=4bcfaf33c8ab';
-import {livingOcclusionGLSL} from './living-composition.js?v=4bcfaf33c8ab';
-import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=4bcfaf33c8ab';
-import {botanicalAges} from './botanical-model.js?v=4bcfaf33c8ab';
-import {linearRgb} from './material-color.js?v=4bcfaf33c8ab';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=4bcfaf33c8ab';
+import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=91a41501cf56';
+import {probe,picking} from './scene-pick.js?v=91a41501cf56';
+import {rng} from './particle-model.js?v=91a41501cf56';
+import {livingOcclusionGLSL} from './living-composition.js?v=91a41501cf56';
+import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=91a41501cf56';
+import {botanicalAges} from './botanical-model.js?v=91a41501cf56';
+import {linearRgb} from './material-color.js?v=91a41501cf56';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=91a41501cf56';
 
 const TAU=Math.PI*2;
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -381,6 +381,7 @@ flat out float vTilt;out vec4 vRest;
 flat out vec3 vPetalRight,vPetalView;
 flat out vec4 vTransmissionA,vTransmissionB;
 #ifdef BOTANICAL_ANCHORS
+uniform bool uMistAnchors;
 out vec4 point,pigment;
 #endif
 // The rachis is the longitudinal axis. Explicit profile details change the
@@ -658,9 +659,29 @@ void main(){
  float radius=aShape.x*physical*organSize*sqrt(smoothstep(0.,vKind>1.5?.090:.077,visible));
  if(vKind<.5){
   vec3 end=positions[1];
-  float at=.5*clamp(visible/max(.00001,aEnd.w-aStart.w),0.,1.);
+  float at=(uMistAnchors?(float(gl_VertexID)+.5)*.25:.5)*clamp(visible/max(.00001,aEnd.w-aStart.w),0.,1.);
   radius=mix(aShape.x,aShape.y,at)*woodWidth;
   start=mix(start,end,at);
+ }
+ if(uMistAnchors&&vKind>.5){
+  // Sample the blade arc or the opened cup in its own moving frame.
+  float a=fract(float(gl_InstanceID)*.75487766+float(gl_VertexID)*.56984);
+  float b=fract(float(gl_InstanceID)*.381966+float(gl_VertexID)*.23607);
+  if(vKind>1.5){
+   float turn=a*uBotBend.y*2.82;
+   vec3 blade=tangent*a;
+   if(abs(turn)>.0001)blade=a*(tangent*sin(turn)+cross(meridian,tangent)*(1.-cos(turn)))/turn;
+   start+=radius*(blade+aroundAxis(bladeSide,meridian,turn)*(.17*(2.*b-1.)*uBotDimensions.w*sin(a*3.141593)));
+   radius*=.095;
+  }else{
+   float petals=max(1.,uPetalShape.x>0.?uPetalShape.x:5.);
+   float theta=6.283185*(aOrgan.w+(floor(a*petals)+(fract(a*petals)-.5)*uPetalShape.y)/petals);
+   float open=clamp(smoothstep(0.,.077,visible)-.32*uBotBend.z,0.,1.);
+   vec3 axis=cos(theta)*bladeSide+sin(theta)*cross(tangent,bladeSide);
+   float radial=sqrt(b)*mix(.19,.89,open)*mix(.28,1.,uPetalOpacity);
+   start+=radius*(axis*radial+tangent*uBotOrganShape.z*(.07+b*(.94-.5*open)));
+   radius*=.12;
+  }
  }
  if(geometrySection(plantLocal(start))<=0.){
   vec2 octant=tangent.xy/dot(abs(tangent),vec3(1.));

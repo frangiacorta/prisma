@@ -1,8 +1,8 @@
-import {DEFORM_KINDS,DEFORM_ORDERS} from './deformation-stack.js?v=4bcfaf33c8ab';
-import {WARP_CHANNELS} from './warp-map.js?v=4bcfaf33c8ab';
-import {BASE_FORMS} from './base-forms.js?v=4bcfaf33c8ab';
-import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=4bcfaf33c8ab';
-import {sliderTransfer} from './parameter-scales.js?v=4bcfaf33c8ab';
+import {DEFORM_KINDS,DEFORM_ORDERS} from './deformation-stack.js?v=91a41501cf56';
+import {WARP_CHANNELS} from './warp-map.js?v=91a41501cf56';
+import {BASE_FORMS} from './base-forms.js?v=91a41501cf56';
+import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=91a41501cf56';
+import {sliderTransfer} from './parameter-scales.js?v=91a41501cf56';
 
 // Renderer units and display units are deliberately separate. For example a
 // point radius lives in scene coordinates, while a sprite diameter is measured
@@ -32,7 +32,7 @@ register('percent','%',100,`
  pTrailCoherence pTrailDensity pColorScatter pLumaVar pDepthFade pLighting
  botGrowth botBranchGrowth botLeafGrowth botFlowerGrowth botAttach botStemVariation botBranching
  botSpread botBranchVariation botLeaves botLeafVariation botBloom botBloomDelay botFlowerVariation
- botPetalColorVariation botPetalTintAmount botPetalOpacity fiberPile fiberGrowth lightWrap
+ botPetalColorVariation botPetalTintAmount botPetalOpacity fiberPile fiberGrowth lightWrap lightBounce
  filTintAmount filOpacity filCore filTaper filVariation filScatter filFrizz filClump filBaseCurve
  filBaseBlend filRibbon filBranchAmount filPulseWidth filColor filColorScatter filRootShade
  loopBands loopBandAxis loopAmount loopKnot loopFlat structShell structFibres structWeft

@@ -1,19 +1,19 @@
-import {SHELL_META,shellKeys} from './phrase-shell.js?v=4bcfaf33c8ab';
-import {LAST_BASE_FORM} from './base-forms.js?v=4bcfaf33c8ab';
-import {BOTANICAL_META,BOTANICAL_TRACKS,BOTANICAL_DEFAULTS} from './botanical-model.js?v=4bcfaf33c8ab';
-import {DEFORM_DEFAULTS,DEFORM_META,DEFORM_TRACKS} from './deformation-stack.js?v=4bcfaf33c8ab';
-import {SPATIAL_DEFAULTS,SPATIAL_META} from './spatial-field.js?v=4bcfaf33c8ab';
-import {FLOW_WARP_DEFAULTS,FLOW_WARP_META,FLOW_WARP_TRACKS} from './flow-warp-model.js?v=4bcfaf33c8ab';
-import {VEIL_META,VEIL_TRACK_KEYS} from './veil-model.js?v=4bcfaf33c8ab';
-import {WARP_TRACK_KEYS} from './warp-map.js?v=4bcfaf33c8ab';
-import {PALETTE_TRACKS} from './finish-palette.js?v=4bcfaf33c8ab';
-import {GROWTH_DEFAULTS,GROWTH_META,GROWTH_TRACKS} from './growth-material.js?v=4bcfaf33c8ab';
-import {STRUCTURE_DEFAULTS,STRUCTURE_META,STRUCTURE_TRACKS} from './structure-model.js?v=4bcfaf33c8ab';
-import {FRACTAL_DEFAULTS,FRACTAL_META,FRACTAL_TRACKS} from './fractal-form.js?v=4bcfaf33c8ab';
-import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META,CELLULAR_TRACKS} from './cellular-form.js?v=4bcfaf33c8ab';
-import {FINISH_DEFAULTS,FINISH_META} from './finishing.js?v=4bcfaf33c8ab';
-import {PARTICLE_CELL_TRACKS,PARTICLE_META,PARTICLE_VOLUME_TRACKS,PARTICLE_SHEET_TRACKS,PARTICLE_TRAIL_TRACKS} from './particle-model.js?v=4bcfaf33c8ab';
-import {BODY_LAYER_META,GRAIN_MOTION_DEFAULTS} from './body-layers.js?v=4bcfaf33c8ab';
+import {SHELL_META,shellKeys} from './phrase-shell.js?v=91a41501cf56';
+import {LAST_BASE_FORM} from './base-forms.js?v=91a41501cf56';
+import {BOTANICAL_META,BOTANICAL_TRACKS,BOTANICAL_DEFAULTS} from './botanical-model.js?v=91a41501cf56';
+import {DEFORM_DEFAULTS,DEFORM_META,DEFORM_TRACKS} from './deformation-stack.js?v=91a41501cf56';
+import {SPATIAL_DEFAULTS,SPATIAL_META} from './spatial-field.js?v=91a41501cf56';
+import {FLOW_WARP_DEFAULTS,FLOW_WARP_META,FLOW_WARP_TRACKS} from './flow-warp-model.js?v=91a41501cf56';
+import {VEIL_META,VEIL_TRACK_KEYS} from './veil-model.js?v=91a41501cf56';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=91a41501cf56';
+import {PALETTE_TRACKS} from './finish-palette.js?v=91a41501cf56';
+import {GROWTH_DEFAULTS,GROWTH_META,GROWTH_TRACKS} from './growth-material.js?v=91a41501cf56';
+import {STRUCTURE_DEFAULTS,STRUCTURE_META,STRUCTURE_TRACKS} from './structure-model.js?v=91a41501cf56';
+import {FRACTAL_DEFAULTS,FRACTAL_META,FRACTAL_TRACKS} from './fractal-form.js?v=91a41501cf56';
+import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META,CELLULAR_TRACKS} from './cellular-form.js?v=91a41501cf56';
+import {FINISH_DEFAULTS,FINISH_META} from './finishing.js?v=91a41501cf56';
+import {PARTICLE_CELL_TRACKS,PARTICLE_META,PARTICLE_VOLUME_TRACKS,PARTICLE_SHEET_TRACKS,PARTICLE_TRAIL_TRACKS} from './particle-model.js?v=91a41501cf56';
+import {BODY_LAYER_META,GRAIN_MOTION_DEFAULTS} from './body-layers.js?v=91a41501cf56';
 export const MAX_COLORS=12,MAX_LIGHTS=8;
 export const LIGHT_TYPES=[['circle','Circolare'],['bar','Barra'],['spot','Faro'],['diffuser','Diffusore'],['grid','Griglia'],['ring','Anello luminoso'],['orb','Sfera omnidirezionale']];
 export const LIGHT_META={x:['X · destra / sinistra',-5,5,.01],y:['Y · alto / basso',-5,5,.01],z:['Z · davanti / dietro',-5,5,.01],power:['Intensità',0,6,.01],range:['Raggio di illuminazione',0,8,.01],size:['Larghezza sorgente',.05,3,.01],length:['Altezza sorgente',.05,3,.01],roll:['Rotazione sorgente',-180,180,1],softness:['Diffusione',.01,1,.01],cone:['Apertura faro',5,85,1],grid:['Divisioni griglia',2,12,1]};
@@ -23,6 +23,7 @@ const FIBRE_LIGHT_META={
  fiberPile:['Peluria',0,1,.01],
  fiberLength:['Lunghezza del pelo',0,1,.01],
  fiberGrowth:['Peluria legata alla crescita',0,1,.01],
+ lightBounce:['Rimbalzo tra superfici',0,1,.01],
  lightWrap:['Luce avvolgente',0,1,.01]
 };
 export const SPATIAL_TRACKS=Object.fromEntries(Object.entries(SPATIAL_META)
@@ -63,7 +64,7 @@ export const EXTRA_BASE={
  ...FLOW_WARP_DEFAULTS,...DEFORM_DEFAULTS,
  ...SPATIAL_DEFAULTS,...Object.fromEntries(shellKeys.map(k=>[k,0])),
  ...BOTANICAL_DEFAULTS,
- fiberPile:0,fiberLength:.35,fiberGrowth:0,fiberTarget:'all',lightWrap:0,
+ fiberPile:0,fiberLength:.35,fiberGrowth:0,fiberTarget:'all',lightWrap:0,lightBounce:0,
  baseForm:0,
  grainDispersal:0,
  ...GRAIN_MOTION_DEFAULTS,

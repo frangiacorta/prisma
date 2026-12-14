@@ -1,4 +1,4 @@
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=4bcfaf33c8ab';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=91a41501cf56';
 
 // Public wording and search aliases share one source. State/preset keys stay stable.
 export const FIBER_TARGETS={all:'Tutta la superficie',nodes:'Solo noduli'};
@@ -188,7 +188,7 @@ export const ESSENTIALS={
   particles:['pColorScatter']
  },
  light:{
-  environment:['environmentPower','lightWrap','pSelfShadow','structWeaveCupLight'],
+  environment:['environmentPower','lightWrap','lightBounce','pSelfShadow','structWeaveCupLight'],
   source:['power','size'],
   motion:['environmentCycles'],
   particles:['pLighting','pCellLight']

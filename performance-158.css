@@ -266,3 +266,8 @@
 #playground .pg-fx-strip .pg-fx-toggle:hover{color:white}
 #playground .pg-fx-strip .pg-fx-toggle:focus-visible{outline:2px solid var(--pg-b);outline-offset:2px}
 #playground .pg-flow-fx input:disabled{opacity:.52;cursor:not-allowed}
+
+#playground .pg-votes:not([hidden]){display:flex;align-items:center;gap:4px;margin:2px 0 7px}
+#playground .pg-votes button{padding:4px 7px;min-height:26px;font-size:12px;flex:1;white-space:nowrap}
+#playground .pg-votes button:last-of-type{background:transparent;border-color:transparent}
+#playground .pg-votes output{font:12px ui-monospace,monospace;color:#a5b4c3;min-width:16px;text-align:right}

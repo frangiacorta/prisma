@@ -1,26 +1,27 @@
-import {ArtDirection} from './flow-vision.js?v=4bcfaf33c8ab';
-import {journeyAt,JourneyMusic} from './flow-journey.js?v=4bcfaf33c8ab';
-import {FlowStyle,visualVoice} from './flow-style.js?v=4bcfaf33c8ab';
-import {evolveScene} from './flow-evolution.js?v=4bcfaf33c8ab';
-import {SetPhrasing} from './flow-set.js?v=4bcfaf33c8ab';
-import {actAt} from './flow-recipe.js?v=4bcfaf33c8ab';
-import {LiveBank} from './flow-ready.js?v=4bcfaf33c8ab';
-import {newCreation} from './creative-model.js?v=4bcfaf33c8ab';
-import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=4bcfaf33c8ab';
-import {composeFlowGeometry} from './flow-geometry.js?v=4bcfaf33c8ab';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=4bcfaf33c8ab';
-import {composeFlowLook} from './flow-look.js?v=4bcfaf33c8ab';
-import {flowLampColors} from './flow-lighting.js?v=4bcfaf33c8ab';
-import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=4bcfaf33c8ab';
-import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=4bcfaf33c8ab';
-import {composeFlowImageGraph} from './flow-image-graph.js?v=4bcfaf33c8ab';
-import {composeFlowSpatialField} from './flow-spatial-field.js?v=4bcfaf33c8ab';
-import {planFlowMix} from './flow-mix-style.js?v=4bcfaf33c8ab';
-import {FlowCamera,passageLens} from './flow-camera.js?v=4bcfaf33c8ab';
-import {composeFlowPassage} from './flow-passages.js?v=4bcfaf33c8ab';
-import {composeFlowMatter} from './flow-matter.js?v=4bcfaf33c8ab';
-import {FlowMusic} from './flow-music.js?v=4bcfaf33c8ab';
-import {musicSettings} from './pc-music.js?v=4bcfaf33c8ab';
+import {directGesture,frameSubject,recordVote} from './flow-preferences.js?v=91a41501cf56';
+import {ArtDirection} from './flow-vision.js?v=91a41501cf56';
+import {journeyAt,JourneyMusic} from './flow-journey.js?v=91a41501cf56';
+import {FlowStyle,visualVoice} from './flow-style.js?v=91a41501cf56';
+import {evolveScene} from './flow-evolution.js?v=91a41501cf56';
+import {SetPhrasing} from './flow-set.js?v=91a41501cf56';
+import {actAt} from './flow-recipe.js?v=91a41501cf56';
+import {LiveBank} from './flow-ready.js?v=91a41501cf56';
+import {newCreation} from './creative-model.js?v=91a41501cf56';
+import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=91a41501cf56';
+import {composeFlowGeometry} from './flow-geometry.js?v=91a41501cf56';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=91a41501cf56';
+import {composeFlowLook} from './flow-look.js?v=91a41501cf56';
+import {flowLampColors} from './flow-lighting.js?v=91a41501cf56';
+import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=91a41501cf56';
+import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=91a41501cf56';
+import {composeFlowImageGraph} from './flow-image-graph.js?v=91a41501cf56';
+import {composeFlowSpatialField} from './flow-spatial-field.js?v=91a41501cf56';
+import {planFlowMix} from './flow-mix-style.js?v=91a41501cf56';
+import {FlowCamera,passageLens} from './flow-camera.js?v=91a41501cf56';
+import {composeFlowPassage} from './flow-passages.js?v=91a41501cf56';
+import {composeFlowMatter} from './flow-matter.js?v=91a41501cf56';
+import {FlowMusic} from './flow-music.js?v=91a41501cf56';
+import {musicSettings} from './pc-music.js?v=91a41501cf56';
 
 // A uniform ink ground keeps the same horizon at both rendering endpoints.
 const grainGround=palette=>flowColorMix('#070a11',palette[0],.19);
@@ -358,7 +359,7 @@ export class FlowDirector{
   if(e.mixer?.variantMix)e.mixer.variantMix[e.config.mix]=1;
  }
  resetJourney(){
-  this.vision=new ArtDirection();
+  this.vision=new ArtDirection();this.vision.votes=this.settings.votes;
   this.journeyMusic.reset();
   this.phrasing.clear();
   this.journeyVoice=null;
@@ -377,9 +378,18 @@ export class FlowDirector{
   if(!this.journey)return this.style.tint(s,f);
   // One continuous gesture spans both decks, even while the next shader
   // is preparing. Each deck keeps its own geometry and native automation.
-  const blend={...f,intensity:.49*f.intensity,shapeDepth:1,turnDepth:1,
-   finishDepth:1,colorDepth:1,lightDepth:1};
+  const blend={...f,intensity:.49*f.intensity};
   return evolveScene(s,blend,f.elapsed,this.journeyVoice,this.journey,assigned);
+ }
+ vote(sign){
+  const f=this.settings,eye=this.vision,e=this.engine;
+  if(!sign)f.votes=f.votes.slice(0,-1);
+  else{
+   const deck=e.decks[e.config.mix<.5?'A':'B'];
+   recordVote(f,sign,this.scores.get(deck)?.recipe,this.journey,eye.history.at(-1));
+  }
+  eye.votes=f.votes;
+  eye.label=!sign?'Preferenza rimossa':sign>0?'Direzione favorita':'Cerco altre direzioni';
  }
  observe(){
   const f=this.settings;
@@ -409,6 +419,9 @@ export class FlowDirector{
   m.advance(f,step);
   f.elapsed+=step;
   this.journey=journeyAt(f,f.elapsed,this.journeyVoice,m);
+  eye.votes=f.vision?f.votes:null;
+  directGesture(eye,f,this.journey,dt);
+  frameSubject(eye,f,this.journey,dt);
   this.journey.assist=eye.gain;
   eye.calm=(eye.calm||0)+((f.vision?eye.clarify:0)-(eye.calm||0))*-Math.expm1(-dt/1.8);
   this.journey.calm=eye.calm;
@@ -525,7 +538,7 @@ export class FlowDirector{
   if(!deck||!this.autoMusic)return null;
   return this.music.state(deck,id,this.liveSettings,musicSettings,this.scores.get(deck)?.recipe);
  }
- constructor(engine){this.expensive=new Set();this.recent=[];this.engine=engine;engine.config.flow=normalizeFlow(engine.config.flow);this.phase='idle';this.token=0;this.nextRequested=false;this.models=new WeakMap();this.scores=new WeakMap();this.camera=new FlowCamera();this.progress=0;this.cycles=0;this.error='';}
+ constructor(engine){this.expensive=new Set();this.recent=[];this.engine=engine;engine.config.flow=normalizeFlow(engine.config.flow);this.vision.votes=this.settings.votes;this.phase='idle';this.token=0;this.nextRequested=false;this.models=new WeakMap();this.scores=new WeakMap();this.camera=new FlowCamera();this.progress=0;this.cycles=0;this.error='';}
  get settings(){return this.engine.config.flow;}
  cameraDepth(deck){return this.settings.enabled&&!this.single?this.camera.depth(deck):null;}
  recover(previous,replacement){

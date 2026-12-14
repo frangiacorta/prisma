@@ -1,4 +1,4 @@
-import {botanicalActive,botanicalMotion} from './botanical-model.js?v=4bcfaf33c8ab';
+import {botanicalActive,botanicalMotion} from './botanical-model.js?v=91a41501cf56';
 
 export const cloudHostOpacity=s=>s._filamentHostOpacity??s._cloudGrainOpacity??s.pOpacity??0;
 const cloudFilamentSource=s=>(s.grainSource??(s.engine==='particles'?'cloud':'body'))==='cloud'&&!(s.pLiving>0)&&s.pCount>0;
@@ -13,6 +13,9 @@ export function usesBotanicalWeb(s){
  const lines=(s._cloudGrainLinks??s.pLinks)>0||s.pTrailCount>0&&(s._cloudTrailOpacity??s.pTrailOpacity)>0&&s.pTrailLength>0;
  return !cloud&&!lines;
 }
+
+// A stand-alone plant is its own host. Explicit sources remain independent.
+export const plantMedium=s=>!s.pVolumeSource&&s.pVolumeContinuity>0&&usesBotanicalWeb(s);
 
 // The integrated tissue already owns its knots, cradles and membranes. As it
 // dissolves, the same controls dress the remaining authored body or cloud.

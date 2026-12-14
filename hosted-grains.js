@@ -48,3 +48,29 @@ float hostRelief(vec3 at,float base,float footprint,float amount,inout vec3 ligh
  return mix(1.,mix(area,cover,detail),amount);
 }
 `;
+
+// The site coordinates follow strand length, not camera position or time.
+// Integrate the unresolved intervals at low magnification to avoid shimmer.
+export const strandSitesGLSL=hostedGrainGLSL+`
+uniform vec3 uStrandSites;
+float yarnSites(float t,float seed,inout vec3 dye){
+ if(uStrandSites.x<=0.)return 1.;
+ float along=t*uStrandSites.y+seed*17.;
+ vec3 h=hostHash(vec3(floor(along),seed*71.,13.515));
+ float radius=min(.67,hostRadius(h,uStrandSites.z));
+ float d=abs(fract(along)-.5-(h.x-.5)*.24);
+ float footprint=fwidth(along);
+ float aa=clamp(.035+.07*uHostSize.w+.36*footprint,.025,.32);
+ float detail=1.-smoothstep(.38,1.42,footprint);
+ float coverage=mix(min(.98,2.*uStrandSites.z),1.-smoothstep(radius-aa,radius+aa,d),detail);
+ float relief=.62+.65*sqrt(max(0.,1.-pow(min(1.,d/max(.001,radius)),2.)));
+ dye*=mix(vec3(1.),hostTint(h)*relief,uStrandSites.x*detail);
+ return mix(1.,coverage,uStrandSites.x);
+}
+`;
+export function strandSites(s,write){
+ const [sizes,dyes]=hostedGrainSettings(s);
+ write('uHostSize',...sizes);write('uHostDye',...dyes);
+ write('uStrandSites',s.pCount>0?s.sceneGrains??0:0,Math.sqrt(Math.max(0,s.pCount||0))*.19,
+  Math.min(.72,.263*Math.pow(Math.max(.001,s.pSize??1.1)/1.1,.39)));
+}

@@ -45,6 +45,7 @@ export const EXTRA_HELP={
  fiberTarget:'Tutta la superficie comprende figura, granelli e giunzioni. Solo noduli limita il pelo ai noduli del reticolo e ai granelli che connettono i fili.',
  fiberGrowth:'A zero la peluria mantiene la densità scelta. Al massimo segue lo sviluppo locale dei noduli. I granelli collegati da fili, privi di crescita, restano lisci a questo estremo.',
  veilAmount:'Apre gradualmente la forma corrente in strati. A zero ritrovi la forma di partenza. Disposizione, pieghe e distanza regolano i veli.',
+ lightBounce:'Le parti illuminate colorano le superfici vicine visibili in camera. Aumenta il valore per far passare il colore fra pieghe e fibre. Il risultato dipende dall’inquadratura, dalla trasparenza e dalla rugosità. A zero resta la luce originale.',
  lightWrap:'Estende gradualmente la luce verso il lato in ombra. Posizione, colore e intensità seguono le sorgenti della scena.',
  pSelfShadow:'Scurisce le parti che si coprono a vicenda. Sulla forma usa la profondità visibile, sui granelli anche la distribuzione vista dalla luce.',
  surfaceTexture:'Regola le irregolarità fini della superficie. Per rivestirla di pelo usa Peluria, in Materiale.',

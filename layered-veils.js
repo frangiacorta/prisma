@@ -1,8 +1,9 @@
-import {grainSizingGLSL} from './particle-field.js?v=4bcfaf33c8ab';
-import {LivingStructures} from './living-structures.js?v=4bcfaf33c8ab';
-import {veilFieldVertex,veilFieldFragment,readVeilField,VEIL_SOURCE_KEYS,extractVeilSource,makeSourceVeilMesh,updateSourceVeilMesh,sampleLivingVeilSource} from './veil-source.js?v=4bcfaf33c8ab';
-import {makeVeilMesh,updateVeilMesh} from './veil-geometry.js?v=4bcfaf33c8ab';
-import {probe,picking} from './scene-pick.js?v=4bcfaf33c8ab';
+import {veilDomainGLSL} from './veil-domain.js?v=91a41501cf56';
+import {grainSizingGLSL} from './particle-field.js?v=91a41501cf56';
+import {LivingStructures} from './living-structures.js?v=91a41501cf56';
+import {veilFieldVertex,veilFieldFragment,readVeilField,VEIL_SOURCE_KEYS,extractVeilSource,makeSourceVeilMesh,updateSourceVeilMesh,sampleLivingVeilSource} from './veil-source.js?v=91a41501cf56';
+import {makeVeilMesh,updateVeilMesh} from './veil-geometry.js?v=91a41501cf56';
+import {probe,picking} from './scene-pick.js?v=91a41501cf56';
 // Weighted transparency on the actual warped fragments. Accumulate colour
 // and transmittance separately so an intersecting fold never swaps an
 // entire triangle's opacity when its centroid passes another triangle.
@@ -31,35 +32,7 @@ ${grainSizingGLSL}
 layout(location=0) in vec3 aPosition;layout(location=1) in vec3 aNormal;layout(location=2) in vec3 aUV;layout(location=3) in float aValid;
 out vec3 vPosition,vNormal,vUV;out float vValid;uniform float uVeilMorph;uniform float uVeilSourceKind;
 uniform float uVeilFromForm;out vec3 vSection;
-// The generated sheets and their source use different Euler conventions.
-// Undo the convention that actually generated each grid, in reverse order.
-vec3 veilLocal(vec3 p){
- vec3 q=(p-vec3(uFrame.yz,0.))/max(.001,uFrame.x);
- q.xy=rot(uRotation.z)*q.xy;
- q.xz=rot((uVeilSourceKind>0.||uVeilFromForm<.5?-1.:1.)*uRotation.y)*q.xz;
- q.yz=rot(uRotation.x)*q.yz;
- vec3 size=vec3(uForm.xy,max(.06,uForm.z*uForm.w));
- if(uVeilSourceKind>0.||uVeilFromForm<.5)size=vec3(uForm.xy,uForm.z)*pow(max(.001,uForm.w),1./3.);
- return q/max(size,vec3(.001));
-}
-vec3 veilPoint(vec3 p,out vec3 local){
- float morph=uVeilSourceKind>0.?smoothstep(0.,1.,uVeilMorph):uVeilMorph;
- bool world=uVeilSourceKind>0.||uVeilFromForm<.5;
- local=veilLocal(p);
- vec3 target=connectedProfile(geometryWarp(geometryProfile(local),uWarp,uSeed));
- vec3 size=world?vec3(uForm.xy,uForm.z)*pow(max(.001,uForm.w),1./3.):vec3(uForm.xy,max(.06,uForm.z*uForm.w));
- vec3 delta=(target-local)*size*uFrame.x;
- delta.yz=rot(-uRotation.x)*delta.yz;
- delta.xz=rot((world?1.:-1.)*uRotation.y)*delta.xz;
- delta.xy=rot(-uRotation.z)*delta.xy;
- local=mix(local,target,morph);
- vec3 moved=p+morph*delta;
- // The projected source already includes its own displacement. Hand over
- // to the live field in the same proportion as the new sheet unfolds.
- vec4 guideSeed=vec4(.5);
- vec3 field=guidePosition(moved+scenePointOffset(moved),guideSeed,uPhase);
- return constrainedDynamics(mix(moved,field,morph),guideSeed,uPhase);
-}
+${veilDomainGLSL}
 // Shade the same triangular patch in both representations. Coordinates
 // are independent of mesh resolution, animation time and triangle sorting.
 uniform highp sampler2D uVeilMesh;

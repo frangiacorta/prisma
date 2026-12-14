@@ -1,22 +1,22 @@
-import {trackSeconds} from './animation-clock.js?v=4bcfaf33c8ab';
-import {organizeWorkspace} from './workspace-layout.js?v=4bcfaf33c8ab';
-import {mountPresetLibrary} from './preset-library.js?v=4bcfaf33c8ab';
-import {newCreation,material} from './creative-model.js?v=4bcfaf33c8ab';
-import {addHelp} from './inspector-ui.js?v=4bcfaf33c8ab';
-import {META} from './model.js?v=4bcfaf33c8ab';
-import {EXTRA_BASE,newLight} from './studio-model.js?v=4bcfaf33c8ab';
-import {bindDesktopMenu} from './desktop-menu.js?v=4bcfaf33c8ab';
-import {automationEditor} from './automation-editor.js?v=4bcfaf33c8ab';
-import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=4bcfaf33c8ab';
-import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=4bcfaf33c8ab';
-import {pathValue} from './panels.js?v=4bcfaf33c8ab';
-import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=4bcfaf33c8ab';
-import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=4bcfaf33c8ab';
-import {createParameterShelf} from './inspector-shelf.js?v=4bcfaf33c8ab';
-import {installParameterActions} from './inspector-actions.js?v=4bcfaf33c8ab';
-import {mountParameterRoutes,canRouteParameter} from './parameter-route-editor.js?v=4bcfaf33c8ab';
-import {mountImageGraphEditor} from './image-graph-editor.js?v=4bcfaf33c8ab';
-import {mountSpatialSlice} from './spatial-field-panel.js?v=4bcfaf33c8ab';
+import {trackSeconds} from './animation-clock.js?v=91a41501cf56';
+import {organizeWorkspace} from './workspace-layout.js?v=91a41501cf56';
+import {mountPresetLibrary} from './preset-library.js?v=91a41501cf56';
+import {newCreation,material} from './creative-model.js?v=91a41501cf56';
+import {addHelp} from './inspector-ui.js?v=91a41501cf56';
+import {META} from './model.js?v=91a41501cf56';
+import {EXTRA_BASE,newLight} from './studio-model.js?v=91a41501cf56';
+import {bindDesktopMenu} from './desktop-menu.js?v=91a41501cf56';
+import {automationEditor} from './automation-editor.js?v=91a41501cf56';
+import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=91a41501cf56';
+import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=91a41501cf56';
+import {pathValue} from './panels.js?v=91a41501cf56';
+import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=91a41501cf56';
+import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=91a41501cf56';
+import {createParameterShelf} from './inspector-shelf.js?v=91a41501cf56';
+import {installParameterActions} from './inspector-actions.js?v=91a41501cf56';
+import {mountParameterRoutes,canRouteParameter} from './parameter-route-editor.js?v=91a41501cf56';
+import {mountImageGraphEditor} from './image-graph-editor.js?v=91a41501cf56';
+import {mountSpatialSlice} from './spatial-field-panel.js?v=91a41501cf56';
 const get=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 const put=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
 export function mountWorkflowTools(api){
@@ -246,7 +246,7 @@ export function mountWorkflowTools(api){
   const overview=panel.querySelector('.inspector-overview');
   if(overview){shelf.attach(overview);panel.refreshParameterShelf=shelf.refresh;}
   parameterActions.decorate();
-  if(api.getTab()==='library'){
+  if(api.getTab()==='library'&&!panel.classList.contains('has-selection')){
    panel.querySelector('#complete-presets-slot')?.append(presets);
    thumbnailObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const card=entry.target;thumbnailObserver?.unobserve(card);const id=card.dataset.material;const img=document.createElement('img');img.className='library-thumb';img.alt='';card.prepend(img);if(materialThumbs.has(id)){img.src=materialThumbs.get(id);continue;}const state=newCreation();material(state,Number(id));api.thumbnail(state,0,1,()=>!card.isConnected).then(url=>{if(url&&card.isConnected){materialThumbs.set(id,url);img.src=url;}else img.remove();}).catch(()=>img.remove());}},{root:panel});for(const card of panel.querySelectorAll('button[data-material]'))thumbnailObserver.observe(card);
    mountPresetLibrary(panel,WORK_TABS);

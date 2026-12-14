@@ -1,5 +1,5 @@
-import {collectEcho,echoIndex} from './performance-echo.js?v=4bcfaf33c8ab';
-import {openTake} from './performance-take.js?v=4bcfaf33c8ab';
+import {collectEcho,echoIndex} from './performance-echo.js?v=91a41501cf56';
+import {openTake} from './performance-take.js?v=91a41501cf56';
 
 // Independent compressed blocks allow a cold seek without decoding the set
 // from its beginning. Only rendered echo textures, never the audio track, can precede playback.

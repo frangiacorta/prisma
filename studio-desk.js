@@ -1,9 +1,9 @@
-import {trackSampler} from './modulation-view.js?v=4bcfaf33c8ab';
-import {lightLabel} from './studio-model.js?v=4bcfaf33c8ab';
-import {timelineGraph} from './timeline-lane.js?v=4bcfaf33c8ab';
-import {GROUPS} from './model.js?v=4bcfaf33c8ab';
-import {mountWorkspaceNavigation} from './workspace-navigation.js?v=4bcfaf33c8ab';
-import {bindDesktopMenu} from './desktop-menu.js?v=4bcfaf33c8ab';
+import {trackSampler} from './modulation-view.js?v=91a41501cf56';
+import {lightLabel} from './studio-model.js?v=91a41501cf56';
+import {timelineGraph} from './timeline-lane.js?v=91a41501cf56';
+import {GROUPS} from './model.js?v=91a41501cf56';
+import {mountWorkspaceNavigation} from './workspace-navigation.js?v=91a41501cf56';
+import {bindDesktopMenu} from './desktop-menu.js?v=91a41501cf56';
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('prisma-desk-'+key))??fallback;}catch{return fallback;}};
@@ -81,7 +81,7 @@ export function mountDesk({getState,showTab,openTrack,removeTrack,seek,getPositi
  const deskNavigation=mountWorkspaceNavigation({workspace,tabs,head,controls,showTab,openPanel:()=>setPanel(true)});
  function navigation(){
   const active=tabs.querySelector('[aria-pressed=true]');
-  navLabel.textContent=tabs.querySelector('.nav-subtabs [aria-pressed=true]')?.textContent||active?.textContent||'Parametri';
+  navLabel.textContent=controls.classList.contains('has-selection')?'Selezione':tabs.querySelector('.nav-subtabs [aria-pressed=true]')?.textContent||active?.textContent||'Parametri';
   for(const el of tabs.querySelectorAll('.nav-group,.library-entry')){
    const label=el.dataset.tab==='library'?'Libreria':el.textContent;
    el.innerHTML=icon(icons[el.dataset.tab]);el.append(document.createTextNode(label));

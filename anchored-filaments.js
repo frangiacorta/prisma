@@ -1,10 +1,12 @@
-import {FILAMENT_DEFAULTS} from './filament-model.js?v=4bcfaf33c8ab';
-import {linearRgb} from './material-color.js?v=4bcfaf33c8ab';
-import {FILAMENT_GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=4bcfaf33c8ab';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace} from './botanical-space.js?v=4bcfaf33c8ab';
-import {cloudHostOpacity} from './surface-web-model.js?v=4bcfaf33c8ab';
-import {PARTICLE_DEFAULTS} from './particle-model.js?v=4bcfaf33c8ab';
-import {livingOcclusionGLSL} from './living-composition.js?v=4bcfaf33c8ab';
+import {strandSitesGLSL,strandSites} from './hosted-grains.js?v=91a41501cf56';
+import {picking,probe} from './scene-pick.js?v=91a41501cf56';
+import {FILAMENT_DEFAULTS} from './filament-model.js?v=91a41501cf56';
+import {linearRgb} from './material-color.js?v=91a41501cf56';
+import {FILAMENT_GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=91a41501cf56';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace} from './botanical-space.js?v=91a41501cf56';
+import {cloudHostOpacity} from './surface-web-model.js?v=91a41501cf56';
+import {PARTICLE_DEFAULTS} from './particle-model.js?v=91a41501cf56';
+import {livingOcclusionGLSL} from './living-composition.js?v=91a41501cf56';
 
 const vertex=common=>`#version 300 es
 precision highp float;precision highp int;
@@ -94,7 +96,8 @@ ${BOTANICAL_SECTION_GLSL}
 uniform vec4 uFilamentColor,uFilamentPulse;
 ${FILAMENT_TINT_GLSL}
 uniform bool uPlantFilamentSource;
-uniform float uFilamentOpacity;
+${strandSitesGLSL}
+uniform float uFilamentOpacity;uniform bool uStudioPick;
 in vec3 vPosition,vDye,vViewNormal,vTangent;
 in float vAlong,vAcross,vCoverage,vRadius;
 flat in float vStrandRandom;
@@ -138,6 +141,8 @@ void main(){
  vec3 light=shadeFibre(dye,vPosition,n,tangent);
  float pulse=abs(fract(vAlong-uFilamentPulse.y+.5)-.5);
  light+=dye*uFilamentPulse.x*(1.-smoothstep(0.,uFilamentPulse.z,pulse));
+ alpha*=yarnSites(vAlong,vStrandRandom,light);
+ if(uStudioPick){if(alpha<.001)discard;color=vec4(vPosition,3.);return;}
  color=vec4(light*alpha,alpha);
 }`;
 
@@ -169,12 +174,18 @@ export class AnchoredFilaments{
   gl.enable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);o.opticalDrawState();
   if(!o.shadowPass){gl.enable(gl.DEPTH_TEST);gl.depthMask(false);gl.depthFunc(gl.LEQUAL);}
   const write=(key,...values)=>o.u(p,key,...values);
+  strandSites(s,write);
   bindFilamentGroom(write,s,-1);
-  gl.drawArraysInstanced(gl.TRIANGLES,0,6*segments,count);
+  const draw=n=>{
+   const run=()=>gl.drawArraysInstanced(gl.TRIANGLES,0,6*segments,n);
+   if(!o.shadowPass&&picking(gl))probe(gl,run);
+   run();
+  };
+  draw(count);
   const branches=s.filBranchAmount*count;
   if(branches>0){
    bindFilamentGroom(write,s,branches);
-   gl.drawArraysInstanced(gl.TRIANGLES,0,6*segments,Math.ceil(branches));
+   draw(Math.ceil(branches));
   }
   if(!o.shadowPass)gl.disable(gl.DEPTH_TEST);
   gl.bindVertexArray(null);
