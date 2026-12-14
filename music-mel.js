@@ -1,4 +1,5 @@
-import {InstrumentMasks} from './music-structure.js?v=3b33b713c314';
+import {SourceLevels} from './source-levels.js?v=4b97e201d915';
+import {InstrumentMasks} from './music-structure.js?v=4b97e201d915';
 // 16 kHz, periodic Hann 25 ms, 10 ms hop, 512 point magnitude FFT.
 // Keep the original samples in the analyser. Only spectrogram patches
 // are consumed by the local worker, independently of the beat clock.
@@ -11,10 +12,11 @@ const mel=hz=>Math.log1p(hz/700);
 const bins=table(241,i=>65*(mel(i*16000/512)-mel(125))/(mel(7500)-mel(125)));
 export class AudioPatch{
  constructor(hz){
+  this.instruments=new SourceLevels();this.raw={bassLine:0,drums:0,harmonic:0,harmony:0};
   this.factor=16000/hz;this.fraction=0;this.area=0;this.n=0;this.row=0;
   this.separation=new InstrumentMasks();this.magnitude=new Float32Array(241);this.floor=new Float32Array(241);
   this.hue=new Float32Array(12);this.key=new Float32Array(12);
-  this.parts={percussion:0,melody:0,voiced:0,harmony:0,ambience:0};this.tail=0;
+  this.parts={bassLine:0,drums:0,harmonic:0,cymbals:0,percussion:0,melody:0,voiced:0,harmony:0,ambience:0};this.tail=0;
   this.re=new Float32Array(512);this.im=new Float32Array(512);
   this.ring=new Float32Array(400);this.data=new Float32Array(96*64);
  }
@@ -66,7 +68,17 @@ export class AudioPatch{
    peaks+=peak;
    if(k<27){lead+=peak;weighted+=peak*(bin-6)/21;}
   }
-  this.separation.split(mag,this.parts);
+  this.separation.split(mag,this.raw);
+  const estimated=this.instruments.sample(mag);
+  // The transient mask reacts on the first hop. Use more of that
+  // attack for drums and more of the spectral estimate for sustained
+  // notes. The clock still receives the unmodified spectral flux.
+  const parts=this.parts,confidence=this.instruments.confidence;
+  parts.bassLine=this.raw.bassLine+confidence*.68*(estimated[0]-this.raw.bassLine);
+  parts.drums=this.raw.drums+confidence*.79*(estimated[1]-this.raw.drums);
+  parts.harmonic=this.raw.harmonic+confidence*.89*(estimated[2]-this.raw.harmonic);
+  parts.voiced=this.raw.voiced+confidence*.86*(estimated[3]-this.raw.voiced);
+  parts.cymbals=this.raw.cymbals;
   let dot=0,xx=0,yy=0;
   for(let i=0;i<12;i++){
    const v=notes[i]/(peaks+.001);
@@ -80,6 +92,8 @@ export class AudioPatch{
   smooth('percussion',attack,.58);
   smooth('melody',tone*weighted/(lead+.001),.13);
   smooth('harmony',tone*novelty*1.7,.095);
+  // Compare phrases using unsmoothed attacks, independently of timbre.
+  this.raw.harmony=parts.harmony;
   smooth('ambience',Math.sqrt(Math.max(0,energy/(this.tail+.001)))*(1-attack)*(1-.6*tone),.035);
   for(let k=5;k<240;k++){
    const m=bins[k],n=Math.floor(m),f=m-n,p=mag[k];

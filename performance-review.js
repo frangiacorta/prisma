@@ -1,8 +1,8 @@
-import {recoverLattice} from './dynamics.js?v=3b33b713c314';
-import {Renderer} from './renderer.js?v=3b33b713c314';
-import {PlaygroundMixer} from './playground-mixer.js?v=3b33b713c314';
-import {openTake,saveTake} from './performance-take.js?v=3b33b713c314';
-import {enableDeckPrecision} from './playground-deck-buffer.js?v=3b33b713c314';
+import {recoverLattice} from './dynamics.js?v=4b97e201d915';
+import {Renderer} from './renderer.js?v=4b97e201d915';
+import {PlaygroundMixer} from './playground-mixer.js?v=4b97e201d915';
+import {openTake,saveTake} from './performance-take.js?v=4b97e201d915';
+import {enableDeckPrecision} from './playground-deck-buffer.js?v=4b97e201d915';
 
 export function reviewPerformance(engine,file,archive){
  const session=file instanceof Blob?archive:null;

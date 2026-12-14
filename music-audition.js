@@ -1,7 +1,7 @@
 // Dry control data, sampled directly in the same envelope follower as live
 // music. These patterns contain no samples and never touch audio devices.
-import {FlowMusic} from './flow-music.js?v=3b33b713c314';
-import {normalizeFlow} from './flow-model.js?v=3b33b713c314';
+import {FlowMusic} from './flow-music.js?v=4b97e201d915';
+import {normalizeFlow} from './flow-model.js?v=4b97e201d915';
 export const rhythms=[['Battito',126],['Sincopi',94],['Onda',72]];
 export function rhythmFrame(index,seconds){
  const bpm=rhythms[index][1],q=seconds*bpm/60,t=q%1,b=Math.floor(q)%16;

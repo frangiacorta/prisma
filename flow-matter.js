@@ -1,6 +1,6 @@
-import {rng} from './particle-model.js?v=3b33b713c314';
-import {pointTrack} from './flow-motion.js?v=3b33b713c314';
-import {mixSwatches} from './material-color.js?v=3b33b713c314';
+import {rng} from './particle-model.js?v=4b97e201d915';
+import {pointTrack} from './flow-motion.js?v=4b97e201d915';
+import {mixSwatches} from './material-color.js?v=4b97e201d915';
 
 export function composeFlowMatter(state,recipe,palette,{fixedGround=false}={}){
  const {matter,seed,movement,intensity}=recipe;

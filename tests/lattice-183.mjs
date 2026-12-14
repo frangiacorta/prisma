@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {DynamicsSolver,recordLattice,recoverLattice} from '../dynamics.js?v=3b33b713c314';
-import {PerformanceTake,openTake} from '../performance-take.js?v=3b33b713c314';
-import {newCreation} from '../creative-model.js?v=3b33b713c314';
+import {DynamicsSolver,recordLattice,recoverLattice} from '../dynamics.js?v=4b97e201d915';
+import {PerformanceTake,openTake} from '../performance-take.js?v=4b97e201d915';
+import {newCreation} from '../creative-model.js?v=4b97e201d915';
 
 const s={...newCreation(),dynAmount:.76,dynWind:1.75,dynTurbulence:.45,dynFloor:1,dynGravity:1.22};
 const tape=new PerformanceTake(),ratio=16/9;
