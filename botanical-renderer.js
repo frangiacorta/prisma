@@ -1,10 +1,11 @@
-import {probe,picking} from './scene-pick.js?v=5fb4680435c4';
-import {rng} from './particle-model.js?v=5fb4680435c4';
-import {livingOcclusionGLSL} from './living-composition.js?v=5fb4680435c4';
-import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=5fb4680435c4';
-import {botanicalAges} from './botanical-model.js?v=5fb4680435c4';
-import {linearRgb} from './material-color.js?v=5fb4680435c4';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=5fb4680435c4';
+import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=3b33b713c314';
+import {probe,picking} from './scene-pick.js?v=3b33b713c314';
+import {rng} from './particle-model.js?v=3b33b713c314';
+import {livingOcclusionGLSL} from './living-composition.js?v=3b33b713c314';
+import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=3b33b713c314';
+import {botanicalAges} from './botanical-model.js?v=3b33b713c314';
+import {linearRgb} from './material-color.js?v=3b33b713c314';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=3b33b713c314';
 
 const TAU=Math.PI*2;
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -376,7 +377,7 @@ ${flowerDensityGLSL}
 uniform int uShootCount;
 out vec3 vPosition,vDye,vViewNormal,vPetalLight,vSectionPoint;
 out vec2 vUV;out float vKind,vAlpha,vOpen,vFilter,vDepthWeight;
-flat out float vTilt;
+flat out float vTilt;out vec4 vRest;
 flat out vec3 vPetalRight,vPetalView;
 flat out vec4 vTransmissionA,vTransmissionB;
 #ifdef BOTANICAL_ANCHORS
@@ -698,6 +699,9 @@ void main(){
  }
  vDepthWeight=exp(clamp((start.z-center.z)/max(.25,physical)*2.6,-4.,4.));
  vec3 dye=mix(rootPigment,uPalette[0],smoothstep(0.,2.2,aStart.y));vec4 clip;
+ // Carry the undeformed coordinates of each organ through wind,
+ // bending and brush displacements. Zoom must not change its grain count.
+ vRest=vec4(aStart.xyz+shoot*vec3(.673,.189,.341),aShape.x*organSize);
  vec2 sectionOffset=vec2(0.);
  if(vKind<.5){
   float t=uv.x*clamp(visible/max(.00001,aEnd.w-aStart.w),0.,1.);
@@ -707,6 +711,7 @@ void main(){
   vec2 normal=normalize(vec2(-direction.y,direction.x)+vec2(1e-8));
   float worldRadius=mix(aShape.x,aShape.y,t)*woodWidth;
   sectionOffset=normal*uv.y*worldRadius;
+  vRest.xyz+=t*(aEnd.xyz-aStart.xyz)+vec3(uv.y*mix(aShape.x,aShape.y,t),0.,0.);
   float px=.5*abs(clipNdc(plantProject(vPosition+vec3(worldRadius,0,0))).x-clipNdc(clip).x)*uResolution.x;
   float coc=.5*particleDefocus(vPosition);
   // Keep a bead readable even when its supporting branch is subpixel.
@@ -722,6 +727,7 @@ void main(){
   float radius=aShape.x*physical*organSize*sqrt(open);
   if(vKind>1.5){
    float turn=uv.x*uBotBend.y*2.82;
+   vRest.xy+=vec2(uv.x,.17*uv.y*uBotDimensions.w)*vRest.w;
    vec3 blade=tangent*uv.x;
    if(abs(turn)>.0001)blade=uv.x*(tangent*sin(turn)+cross(meridian,tangent)*(1.-cos(turn)))/turn;
    vec3 across=aroundAxis(bladeSide,meridian,turn);
@@ -783,7 +789,8 @@ in vec3 vPosition,vDye,vViewNormal,vPetalLight,vSectionPoint;
 flat in vec3 vPetalRight,vPetalView;
 in vec2 vUV;in float vKind,vAlpha,vOpen,vFilter,vDepthWeight;
 // This stable per-flower seed must not pick up fragment interpolation error.
-flat in float vTilt;
+flat in float vTilt;in vec4 vRest;
+${hostedGrainGLSL}
 uniform bool uStudioPick;uniform bool uGatherBloom;
 uniform float uBotCore,uContourSoftness;uniform vec3 uBotSeeds;
 uniform vec3 uBotOrganShape,uBotBend;
@@ -806,6 +813,7 @@ vec3 petalPigment(vec3 base,float id){
  return dye;
 }
 void main(){
+ vec3 materialPoint=vRest.xyz;
  float coverage=vAlpha*uBotCore;vec3 dye=vDye,n=vViewNormal;
  coverage*=botanicalSectionOpacity(vSectionPoint);
  if(uGeometrySkin.x>0.){
@@ -846,6 +854,9 @@ void main(){
    BloomHit core,petals;vec2 transmission;
    float petalEdge=clamp(fwidth(vUV.x)*.55,.007,.28)+.2*uContourSoftness;
    corolla(plane,normalize(vPetalView*invScale),vTilt,vOpen,uBotBend.z,petalEdge,core,petals,transmission);
+   // Recover the visible 3D hit in the flower frame, not its billboard.
+   float travel=max(core.nearest,petals.nearest);
+   materialPoint+=(plane+normalize(vPetalView*invScale)*max(-3.,travel))*vRest.w;
    float silhouette=max(core.coverage,petals.coverage),petalShare=petals.nearest>core.nearest?1.:0.;
    if(uPetalOpacity<1.){
     silhouette=1.-(1.-core.coverage)*transmission.x;
@@ -867,21 +878,12 @@ void main(){
  }
  coverage*=uFinish.z*livingVisibility(vPosition.z);
  if(coverage<.0002||dynamicsBarrier(vPosition)>.0001)discard;
- float reliefGain=1.;
+ vec3 reliefGain=vec3(1.);
  if(uBotSeeds.x>0.){
-  vec3 q=vSectionPoint*uBotSeeds.y;
-  vec3 cell=fract(q)-.5;
-  float d=length(cell);
-  // Project a soft rim onto the same stem, leaf or petal. Fade the
-  // microrelief continuously when several cells fit inside one pixel.
-  float footprint=max(length(dFdx(q)),length(dFdy(q)));
-  float detail=1.-smoothstep(.38,1.3,footprint);
-  float aa=clamp(.42*footprint,.075,.22);
-  float grain=1.-smoothstep(uBotSeeds.z-aa,uBotSeeds.z+aa,d);
-  float radius=clamp(d/max(.01,uBotSeeds.z),0.,1.);
-  float relief=.56+.6*sqrt(max(0.,1.-radius*radius))+.15*dot(cell,vec3(-1.,1.,.35));
-  reliefGain=mix(1.,relief,uBotSeeds.x*detail);
-  coverage*=mix(1.,grain,uBotSeeds.x);
+  vec3 q;float edge;
+  vec3 coord=materialPoint*uBotSeeds.y+vec3(2.83,6.17,8.52);
+  float footprint=max(length(dFdx(coord)),length(dFdy(coord)));
+  coverage*=hostRelief(coord,uBotSeeds.z,footprint,uBotSeeds.x,reliefGain,q,edge);
  }
  coverage=clamp(coverage,0.,1.);
  if(uStudioPick){if(coverage<.012)discard;color=vec4(vPosition,vKind<.5?4.:vKind>1.5?6.:5.);flowerExtinction=0.;return;}
@@ -1176,7 +1178,9 @@ export class BotanicalPass{
   const layer=!o.shadowPass&&o.surfaceWeb?.layer,gather=!!(this.resolve&&layer&&this.beginGather(layer));
   const development=bindBotanicalPose(o,p,s,phase,texture);
   o.u(p,'uBotCore',core);
-  o.u(p,'uBotSeeds',s.sceneGrains??1,Math.max(14,Math.sqrt(s.pCount||2400)*1.6)/Math.max(.05,s.scale||1),Math.min(.88,.49*Math.pow((s.pSize||1.1)/1.1,.3)));
+  const [size,dye]=hostedGrainSettings(s);
+  o.u(p,'uHostSize',...size);o.u(p,'uHostDye',...dye);
+  o.u(p,'uBotSeeds',s.pCount>0?(s.sceneGrains??1):0,Math.sqrt(Math.max(0,s.pCount||0))*.78,Math.min(.89,.405*Math.pow((s.pSize??1.1)/1.1,.32)));
   o.u(p,'uContourSoftness',s.edge??0);
   gl.uniform1i(o.loc(p,'uGatherBloom'),gather?1:0);
   // Column shadows are independent of sprout density. Preserve close-up

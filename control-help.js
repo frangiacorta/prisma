@@ -1,17 +1,17 @@
-import {DEFORM_HELP} from './deformation-stack.js?v=5fb4680435c4';
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=5fb4680435c4';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=5fb4680435c4';
-import {AUDIO_HELP} from './audio-model.js?v=5fb4680435c4';
-import {EXTRA_HELP} from './control-help-extra.js?v=5fb4680435c4';
-import {FRACTAL_HELP} from './fractal-form.js?v=5fb4680435c4';
-import {CELLULAR_HELP} from './cellular-form.js?v=5fb4680435c4';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=5fb4680435c4';
-import {livingWeights} from './living-composition.js?v=5fb4680435c4';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=5fb4680435c4';
-import {trailLightCompensation} from './particle-model.js?v=5fb4680435c4';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=5fb4680435c4';
-import {META} from './model.js?v=5fb4680435c4';
-import {selectionSupport} from './control-help-context.js?v=5fb4680435c4';
+import {DEFORM_HELP} from './deformation-stack.js?v=3b33b713c314';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=3b33b713c314';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=3b33b713c314';
+import {AUDIO_HELP} from './audio-model.js?v=3b33b713c314';
+import {EXTRA_HELP} from './control-help-extra.js?v=3b33b713c314';
+import {FRACTAL_HELP} from './fractal-form.js?v=3b33b713c314';
+import {CELLULAR_HELP} from './cellular-form.js?v=3b33b713c314';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=3b33b713c314';
+import {livingWeights} from './living-composition.js?v=3b33b713c314';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=3b33b713c314';
+import {trailLightCompensation} from './particle-model.js?v=3b33b713c314';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=3b33b713c314';
+import {META} from './model.js?v=3b33b713c314';
+import {selectionSupport} from './control-help-context.js?v=3b33b713c314';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  ...DEFORM_HELP,
@@ -392,10 +392,19 @@ function shapeSupport(s,key){
 
 // Conditions are explanatory: controls remain editable so a disabled effect can
 // be prepared without altering the user's composition or enabling it silently.
+function trailMaterial(s){
+ return cloudBody(s)&&!s.pLiving&&!s.pVolumeContinuity&&s.pTrailCount>0&&s.pTrailLength>0&&s.pTrailOpacity>0;
+}
+function hasHostedGrains(s){
+ return hasBotanicalGrowth(s)||trailMaterial(s)||
+  (!cloudBody(s)&&s.thinShell>=.999&&!s.grainDispersal)||
+  (s.pVolumeContinuity>0&&s.pVolumeSource!==2&&(!cloudBody(s)||s.pVolumeSource===1||!s.volumeSourceVersion));
+}
+const grainMaterialKeys=['pCount','pSize','pSizeVar','pSizeSpread','pSizeBias','pSoftness','pLargeCount','pSizeRatio','pColorScatter','pLumaVar'];
 function missingTrailSetup(s,key){
  if(!/^pTrail[A-Z]/.test(key))return;
  const patch={};
- if(!hasGrainLayer(s))patch.sceneGrains=.65;
+ if(!hasGrainLayer(s)&&!trailMaterial(s))patch.sceneGrains=.65;
  if(!cloudBody(s)&&!parameterHasSignal(s,'grainDispersal'))patch.grainDispersal=.35;
  if(key!=='pTrailCount'&&!s.pTrailCount)patch.pTrailCount=1600;
  if(key!=='pTrailLength'&&!s.pTrailLength)patch.pTrailLength=.15;
@@ -403,6 +412,17 @@ function missingTrailSetup(s,key){
  if(Object.keys(patch).length)return patch;
 }
 export function controlCondition(s,key,selection){
+ if(hasHostedGrains(s)){
+  if(key==='sceneGrains'&&!parameterHasSignal(s,'pCount'))return 'Imposta un numero di granelli maggiore di zero.';
+  if(key==='pTrailCount'&&trailMaterial(s))return '';
+  if(grainMaterialKeys.includes(key)){
+   if(!hasGrainLayer(s))return 'Porta Superficie ↔ granelli sopra zero in Forma.';
+   if(key!=='pCount'&&!parameterHasSignal(s,'pCount'))return 'Imposta un numero di granelli maggiore di zero.';
+   if(key==='pSizeBias'&&!parameterHasSignal(s,'pSizeSpread'))return 'Aumenta Escursione dei diametri sopra zero.';
+   if(key==='pSizeRatio'&&!parameterHasSignal(s,'pLargeCount'))return 'Scegli quanti granelli usano una misura diversa, in Distribuzione dimensioni.';
+   return '';
+  }
+ }
  const grainsOnly=/^p(?:Link[A-Z]|NodeRatio|SizeBias|Cell[A-Z]|DistributionCells|Organic|Frequency|Detail|Rough|Warp|Travel|Orbit|Tentacle|Wander|SpaceWarp|Vortex|Counterflow|Reentry|Breath|Life|Random|Jitter)/.test(key);
  if(grainsOnly&&!hasGrainLayer(s)&&!s.pLiving&&!s.pVolumeContinuity&&!cloudBody(s))
   return 'Mostra i granelli in Forma per vedere questo controllo.';
@@ -691,6 +711,13 @@ export function conditionActivation(s,key,condition=controlCondition(s,key),sele
  return null;
 }
 export function controlHelp(key,engine,state){
+ if(state&&hasHostedGrains(state)){
+  if(key==='pCount')return 'Regola la densità della grana sul materiale. A zero resta la superficie continua. Il numero è esatto solo per i punti liberi.';
+  if(key==='pOpacity')return 'Regola i punti liberi. La grana sulla materia segue la trasparenza del suo supporto.';
+  if(key==='pSize')return 'Allarga la grana sulla materia. Sui punti liberi il valore corrisponde al diametro in pixel a 1080p.';
+  if(key==='pColorScatter')return 'Varia la tinta dei singoli granelli anche su un solo colore. A zero conservano il colore locale.';
+  if(key==='sceneGrains'&&trailMaterial(state))return 'A sinistra la scia è continua. A destra si divide in granelli lungo il percorso e lungo ogni biforcazione.';
+ }
  if(key==='structWeaveCupLight')return 'Porta la luce sul bordo interno dei noduli. Per distinguere la cavità aumenta crescita, apertura e dimensione delle coppe. Una luce laterale e un materiale poco lucido rendono il rilievo più leggibile.';
  if(key==='stemBend'&&state&&hasBotanicalGrowth(state))return 'Piega il fusto in due sensi opposti. Zero conserva il profilo originale. Oltre ±1 l’arco si accentua fino a ±3. Azimut dello stelo orienta il piano di piega.';
  if(key==='stemRadius'&&state&&hasBotanicalGrowth(state))return 'Allarga insieme fusto e rami. Per agire su uno soltanto usa il suo spessore.';

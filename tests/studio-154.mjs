@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import {LoopResolution,refinedPlans} from '../still-preview.js?v=5fb4680435c4';
-import {PreviewQuality} from '../preview-quality.js?v=5fb4680435c4';
-import {junctionUniforms} from '../weave-junction.js?v=5fb4680435c4';
-import {SLING_COUNT,FACING_COUNT} from '../weave-sling.js?v=5fb4680435c4';
-import {implicitSurfaceSource} from '../solid-renderer.js?v=5fb4680435c4';
-import {newCreation} from '../creative-model.js?v=5fb4680435c4';
+import {LoopResolution,refinedPlans} from '../still-preview.js?v=3b33b713c314';
+import {PreviewQuality} from '../preview-quality.js?v=3b33b713c314';
+import {junctionUniforms} from '../weave-junction.js?v=3b33b713c314';
+import {SLING_COUNT,FACING_COUNT} from '../weave-sling.js?v=3b33b713c314';
+import {implicitSurfaceSource} from '../solid-renderer.js?v=3b33b713c314';
+import {newCreation} from '../creative-model.js?v=3b33b713c314';
 
 const q=new LoopResolution();
 for(let i=0;i<13;i++)assert.equal(q.update('a',16*i,5,20),1);

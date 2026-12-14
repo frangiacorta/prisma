@@ -1,19 +1,20 @@
-import {probe,picking} from './scene-pick.js?v=5fb4680435c4';
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=5fb4680435c4';
-import {prismaPaletteGLSL,reflectedEnvironmentGLSL} from './particle-shading.js?v=5fb4680435c4';
-import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=5fb4680435c4';
-import {hasMotionPoints} from './motion-keyframes.js?v=5fb4680435c4';
-import {grainDensityFieldGLSL} from './particle-surface.js?v=5fb4680435c4';
-import {cloudBody} from './body-layers.js?v=5fb4680435c4';
-import {LIGHT_RANGE_GLSL} from './surface-light.js?v=5fb4680435c4';
-import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=5fb4680435c4';
-import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=5fb4680435c4';
-import {volumeRollGLSL} from './volume-roll.js?v=5fb4680435c4';
-import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=5fb4680435c4';
-import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=5fb4680435c4';
-import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=5fb4680435c4';
-import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=5fb4680435c4';
-import {POINT_SCULPT_GLSL,activeSculptPoints,bindPointSculpt} from './solid-forces.js?v=5fb4680435c4';
+import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=3b33b713c314';
+import {probe,picking} from './scene-pick.js?v=3b33b713c314';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=3b33b713c314';
+import {prismaPaletteGLSL,reflectedEnvironmentGLSL} from './particle-shading.js?v=3b33b713c314';
+import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=3b33b713c314';
+import {hasMotionPoints} from './motion-keyframes.js?v=3b33b713c314';
+import {grainDensityFieldGLSL} from './particle-surface.js?v=3b33b713c314';
+import {cloudBody} from './body-layers.js?v=3b33b713c314';
+import {LIGHT_RANGE_GLSL} from './surface-light.js?v=3b33b713c314';
+import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=3b33b713c314';
+import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=3b33b713c314';
+import {volumeRollGLSL} from './volume-roll.js?v=3b33b713c314';
+import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=3b33b713c314';
+import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=3b33b713c314';
+import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=3b33b713c314';
+import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=3b33b713c314';
+import {POINT_SCULPT_GLSL,activeSculptPoints,bindPointSculpt} from './solid-forces.js?v=3b33b713c314';
 
 const header=`#version 300 es
 precision highp float;
@@ -425,6 +426,8 @@ ${volumeCameraGLSL}
 uniform vec4 uFogFlare;uniform vec2 uFogWave,uFogCoreLight;
 uniform vec3 uFogClosure;
 uniform vec4 uSmokeDomain;
+${hostedGrainGLSL}
+uniform vec3 uMistSites;
 uniform float uSmokeAngle;
 float grainCoverage(vec3 p,vec2 fold,float segment){
  // Evaluate the fine material in true object coordinates, even inside one
@@ -705,6 +708,31 @@ void main(){
   }
   // Resolve narrower folds within the bank represented by the bake. Vary
   // both extinction and albedo, so details disappear with the incident light.
+  // The atlas describes the large folds. Resolve their granular
+  // scattering in material space, without baking the atlas again or
+  // depositing an unrelated free point cloud through its empty regions.
+  vec3 siteDye=vec3(1.);
+  if(uMistSites.x>0.){
+   vec3 c=(restPoint-uSmokeDomain.xyz)*uSmokeDomain.w*uMistSites.y+vec3(8.37,11.27,5.83);
+   // Rotate the basis and bend it through the moving folds. Centring
+   // the modulation on a soft kernel prevents cubic seams in macro.
+   c=mat3(.8,.36,-.48,-.6,.48,-.64,0.,.8,.6)*c;
+   c+=.36*sin(1.48*c.yzx+vec3(fold,.5)*1.17);
+   vec3 site=hostHash(floor(c));
+   float r=hostRadius(site,uMistSites.z);
+   vec3 delta=fract(c)-.5-(site-.5)*.24;
+   float footprint=localStep*uSmokeDomain.w*uMistSites.y;
+   float aa=clamp(.06+.08*uHostSize.w+.18*footprint,.05,.33);
+   float solid=1.-smoothstep(r-aa,r+aa,length(delta));
+   float detail=inversesqrt(1.+.38*footprint*footprint);
+   float cover=mix(clamp(3.75*r*r*r,.03,1.),solid,detail);
+   vec3 cellDistance=abs(fract(c)-.5);
+   float mask=1.-smoothstep(.26,.50,max(cellDistance.x,max(cellDistance.y,cellDistance.z)));
+   float gain=mask*(cover-.29)*.88;
+   float deposit=1.+uMistSites.x*gain;
+   density*=deposit;
+   siteDye=mix(vec3(1.),hostTint(site)*(.71+.55*cover),mask*uMistSites.x*detail);
+  }
   float layers=uFogWeb*uSmokeMaterial.x;
   if(layers>0.){
    vec3 q=(restPoint-uSmokeDomain.xyz)*uSmokeDomain.w*(5.2*uSmokeMaterial.z);
@@ -739,7 +767,7 @@ void main(){
                   +.29*anchor.yzx*anchor.zxy+.08*n*boundary.w;
    dye=mix(world,warped,uColorLayers.x);
   }
-  vec3 pigment=prismaKnotBands(world,prismaColorLayersAt(dye,prismaPaletteBase(dye,uPalette[0]),restPoint,uOrthographic>.5));
+  vec3 pigment=siteDye*prismaKnotBands(world,prismaColorLayersAt(dye,prismaPaletteBase(dye,uPalette[0]),restPoint,uOrthographic>.5));
   if(uSpatialAmounts.w!=0.)pigment=spatialFieldColor(pigment,mediumFieldMask(p));
   vec3 irradiance=vec3(.045*(1.-smoke)+.28*uFogMaterial.y);
   if(uDiffusion.x>0.){
@@ -1060,6 +1088,11 @@ export class ParticleMedium{
    if(grainField)o.u(p,'uMediumFieldAngles',s.rotateX*degrees,s.rotateY*degrees,s.rotateZ*degrees);
   }
   o.u(p,'uSmokeMaterial',...smoke);
+  // A deposited point field already has its own distribution.
+  const [sizes,dyes]=hostedGrainSettings(s);
+  o.u(p,'uHostSize',...sizes);o.u(p,'uHostDye',...dyes);
+  o.u(p,'uMistSites',grainField||!s.pCount?0:(s.sceneGrains??0),
+   9+Math.cbrt(Math.max(0,s.pCount||0))*.56,Math.min(.92,.48*Math.pow(Math.max(.01,s.pSize??1.1)/1.1,.30)));
   const materialCenter=grainField?domainCenter:[0,0,0];
   o.u(p,'uSmokeDomain',...materialCenter,grainField?domainScale:1);
   o.u(p,'uVolumeRoll',roll);o.u(p,'uRollDomain',...domainCenter,domainScale);

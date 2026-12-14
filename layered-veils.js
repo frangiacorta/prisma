@@ -1,8 +1,8 @@
-import {grainSizingGLSL} from './particle-field.js?v=5fb4680435c4';
-import {LivingStructures} from './living-structures.js?v=5fb4680435c4';
-import {veilFieldVertex,veilFieldFragment,readVeilField,VEIL_SOURCE_KEYS,extractVeilSource,makeSourceVeilMesh,updateSourceVeilMesh,sampleLivingVeilSource} from './veil-source.js?v=5fb4680435c4';
-import {makeVeilMesh,updateVeilMesh} from './veil-geometry.js?v=5fb4680435c4';
-import {probe,picking} from './scene-pick.js?v=5fb4680435c4';
+import {grainSizingGLSL} from './particle-field.js?v=3b33b713c314';
+import {LivingStructures} from './living-structures.js?v=3b33b713c314';
+import {veilFieldVertex,veilFieldFragment,readVeilField,VEIL_SOURCE_KEYS,extractVeilSource,makeSourceVeilMesh,updateSourceVeilMesh,sampleLivingVeilSource} from './veil-source.js?v=3b33b713c314';
+import {makeVeilMesh,updateVeilMesh} from './veil-geometry.js?v=3b33b713c314';
+import {probe,picking} from './scene-pick.js?v=3b33b713c314';
 // Weighted transparency on the actual warped fragments. Accumulate colour
 // and transmittance separately so an intersecting fold never swaps an
 // entire triangle's opacity when its centroid passes another triangle.

@@ -1,37 +1,38 @@
-import {probe,picking} from './scene-pick.js?v=5fb4680435c4';
-import {gpuDeadline} from './render-guard.js?v=5fb4680435c4';
-import {bindDynamics,DYNAMICS_GLSL} from './dynamics.js?v=5fb4680435c4';
-import {linearRgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=5fb4680435c4';
-import {ParticleShadow,shadowProgram} from './particle-shadow.js?v=5fb4680435c4';
-import {ParticleVolume,particleVolumeAmount,volumeResolveGLSL} from './particle-volume.js?v=5fb4680435c4';
-import {activeVolumeTravel} from './volume-camera.js?v=5fb4680435c4';
-import {ParticleMedium,mediumAmount,mediumSource} from './particle-medium.js?v=5fb4680435c4';
-import {knotTurns} from './structure-model.js?v=5fb4680435c4';
-import {nacreStrength,CELLULAR_DEFAULTS} from './cellular-form.js?v=5fb4680435c4';
-import {ParticleOptics,usesCloudAbsorption} from './particle-optics.js?v=5fb4680435c4';
-import {shadowLight} from './particle-shadow.js?v=5fb4680435c4';
-import {sampleFrame,FILM_SPECTRUM,uploadFractalMaterial} from './solid-renderer.js?v=5fb4680435c4';
-import {PARTICLE_DEFAULTS,rng,grainDiameters,migrateGrainSizes,trailLightCompensation} from './particle-model.js?v=5fb4680435c4';
-import {GuideField,guideGLSL} from './particle-path-field.js?v=5fb4680435c4';
-import {ParticleLinks,PLACEMENT_CELL_KEYS} from './particle-links.js?v=5fb4680435c4';
-import {SurfaceWeb} from './surface-web.js?v=5fb4680435c4';
-import {surfaceDecorationActive,usesCloudFilaments,cloudFilamentsMayAppear,cloudHostOpacity} from './surface-web-model.js?v=5fb4680435c4';
-import {geometryUniforms} from './geometry-operators.js?v=5fb4680435c4';
-import {deformationActive} from './deformation-stack.js?v=5fb4680435c4';
-import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=5fb4680435c4';
-import {GeometryShapeProfiles} from './geometry-shape-profiles.js?v=5fb4680435c4';
-import {botanicalActive} from './botanical-model.js?v=5fb4680435c4';
-import {livingWeights,livingOcclusionGLSL,livingAttachmentGLSL,wovenGrainGLSL} from './living-composition.js?v=5fb4680435c4';
-import {LayeredVeils} from './layered-veils.js?v=5fb4680435c4';
-import {LivingStructures} from './living-structures.js?v=5fb4680435c4';
-import {ParticleSurface} from './particle-surface.js?v=5fb4680435c4';
-import {cloudBody,grainFrame,grainPhaseRadians} from './body-layers.js?v=5fb4680435c4';
-import {fieldGLSL,grainSizingGLSL} from './particle-field.js?v=5fb4680435c4';
-import {forceBarrierGLSL,scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=5fb4680435c4';
-import {foldIlluminationGLSL,grainReliefGLSL,materialCavity,prismaShadingGLSL} from './particle-shading.js?v=5fb4680435c4';
-import {focusSlope} from './finishing.js?v=5fb4680435c4';
-import {fiberMaterialUniform} from './fiber-material.js?v=5fb4680435c4';
-import {setSpatialFieldUniforms,spatialFieldScale} from './spatial-field.js?v=5fb4680435c4';
+import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=3b33b713c314';
+import {probe,picking} from './scene-pick.js?v=3b33b713c314';
+import {gpuDeadline} from './render-guard.js?v=3b33b713c314';
+import {bindDynamics,DYNAMICS_GLSL} from './dynamics.js?v=3b33b713c314';
+import {linearRgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=3b33b713c314';
+import {ParticleShadow,shadowProgram} from './particle-shadow.js?v=3b33b713c314';
+import {ParticleVolume,particleVolumeAmount,volumeResolveGLSL} from './particle-volume.js?v=3b33b713c314';
+import {activeVolumeTravel} from './volume-camera.js?v=3b33b713c314';
+import {ParticleMedium,mediumAmount,mediumSource} from './particle-medium.js?v=3b33b713c314';
+import {knotTurns} from './structure-model.js?v=3b33b713c314';
+import {nacreStrength,CELLULAR_DEFAULTS} from './cellular-form.js?v=3b33b713c314';
+import {ParticleOptics,usesCloudAbsorption} from './particle-optics.js?v=3b33b713c314';
+import {shadowLight} from './particle-shadow.js?v=3b33b713c314';
+import {sampleFrame,FILM_SPECTRUM,uploadFractalMaterial} from './solid-renderer.js?v=3b33b713c314';
+import {PARTICLE_DEFAULTS,rng,grainDiameters,migrateGrainSizes,trailLightCompensation} from './particle-model.js?v=3b33b713c314';
+import {GuideField,guideGLSL} from './particle-path-field.js?v=3b33b713c314';
+import {ParticleLinks,PLACEMENT_CELL_KEYS} from './particle-links.js?v=3b33b713c314';
+import {SurfaceWeb} from './surface-web.js?v=3b33b713c314';
+import {surfaceDecorationActive,usesCloudFilaments,cloudFilamentsMayAppear,cloudHostOpacity} from './surface-web-model.js?v=3b33b713c314';
+import {geometryUniforms} from './geometry-operators.js?v=3b33b713c314';
+import {deformationActive} from './deformation-stack.js?v=3b33b713c314';
+import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=3b33b713c314';
+import {GeometryShapeProfiles} from './geometry-shape-profiles.js?v=3b33b713c314';
+import {botanicalActive} from './botanical-model.js?v=3b33b713c314';
+import {livingWeights,livingOcclusionGLSL,livingAttachmentGLSL,wovenGrainGLSL} from './living-composition.js?v=3b33b713c314';
+import {LayeredVeils} from './layered-veils.js?v=3b33b713c314';
+import {LivingStructures} from './living-structures.js?v=3b33b713c314';
+import {ParticleSurface} from './particle-surface.js?v=3b33b713c314';
+import {cloudBody,grainFrame,grainPhaseRadians} from './body-layers.js?v=3b33b713c314';
+import {fieldGLSL,grainSizingGLSL} from './particle-field.js?v=3b33b713c314';
+import {forceBarrierGLSL,scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=3b33b713c314';
+import {foldIlluminationGLSL,grainReliefGLSL,materialCavity,prismaShadingGLSL} from './particle-shading.js?v=3b33b713c314';
+import {focusSlope} from './finishing.js?v=3b33b713c314';
+import {fiberMaterialUniform} from './fiber-material.js?v=3b33b713c314';
+import {setSpatialFieldUniforms,spatialFieldScale} from './spatial-field.js?v=3b33b713c314';
 const common=`${prismaShadingGLSL}\n${fieldGLSL}
 uniform vec3 uFocus;
 float particleDefocus(vec3 p){
@@ -380,7 +381,7 @@ ${trailSampling}
 ${grainReliefGLSL}
 uniform sampler2D uPaths;uniform bool uBaked;uniform vec3 uShadeOrigin;
 out vec3 vColor,vPosition;flat out vec4 vForceSeed;out float vForcePhase;out float vOpacity,vSide;
-uniform vec2 uTrailPulse;
+uniform vec2 uTrailPulse;uniform vec3 uTrailDots;out float vBead;
 uniform vec2 uTrailFork;
 uniform ivec2 uForkOrder;
 vec3 pathAt(int j,vec4 r,int row){return uBaked?texelFetch(uPaths,ivec2(j+1,row),0).xyz:trailPosition(j,r);}
@@ -410,6 +411,8 @@ void main(){
  vec2 tangent=(clipNdc(a)-clipNdc(b))*uResolution;
  vec2 normal=vec2(-tangent.y,tangent.x)/max(.00001,length(tangent));
  float width=uTrails.y*mix(1.,pow(max(.001,1.-materialAge),.7),uTail.y)*uResolution.y/1080.*forkWidth;
+ vBead=age*uTrailDots.y+original.w;
+ width=mix(width,max(width,uTrailDots.z*uResolution.y/1080.),uTrailDots.x);
  float defocus=particleDefocus(p),drawWidth=width+defocus;
  clip.xy+=normal*side*max(1.,drawWidth)*clip.w/uResolution;
  gl_Position=clip;vSide=side;vPosition=p;vForceSeed=r;vForcePhase=uPhase-materialAge*uTrails.x;
@@ -428,12 +431,33 @@ void main(){
  vOpacity*=mix(1.,.045+appearance*1.5,uTrailLine*uLife.z);
 }`;
 const trailFrag=`#version 300 es
+precision highp float;
+uniform bool uStudioPick;
+in float vBead;uniform vec3 uTrailDots;
+${hostedGrainGLSL}
 precision highp float;in vec3 vColor,vPosition;flat in vec4 vForceSeed;in float vForcePhase;in float vOpacity,vSide;out vec4 color;uniform vec4 uFiber;
 ${forceBarrierGLSL}
 ${guideGLSL}
 ${DYNAMICS_GLSL}
 ${livingOcclusionGLSL}
-void main(){vec3 barrierPoint=guidePixelPosition(gl_FragCoord.xy,vPosition);if(dynamicsBarrier(barrierPoint)>.0001||insideForceCore(barrierPoint)||insideGuideCore(barrierPoint,vForceSeed,vForcePhase)||outsideGuidePixel(gl_FragCoord.xy,vPosition,vForceSeed,vForcePhase))discard;float a=livingVisibility(vPosition.z)*vOpacity*(1.-smoothstep(mix(.85,.05,uFiber.y),1.,abs(vSide)));color=vec4(vColor*a,a);}`;
+void main(){vec3 barrierPoint=guidePixelPosition(gl_FragCoord.xy,vPosition);if(dynamicsBarrier(barrierPoint)>.0001||insideForceCore(barrierPoint)||insideGuideCore(barrierPoint,vForceSeed,vForcePhase)||outsideGuidePixel(gl_FragCoord.xy,vPosition,vForceSeed,vForcePhase))discard;float a=livingVisibility(vPosition.z)*vOpacity*(1.-smoothstep(mix(.85,.05,uFiber.y),1.,abs(vSide)));vec3 light=vColor;
+ if(uTrailDots.x>0.){
+  // Place the grain on the interpolated path, including every daughter
+  // branch. Its longitudinal coordinate is independent of preview LOD.
+  vec3 seed=hostHash(vec3(vForceSeed.xy*91.,floor(vBead)));
+  float r=hostRadius(seed,.396*pow(uTrailDots.z/2.5,.28));
+  vec2 q=vec2(fract(vBead)-.5-(seed.y-.5)*.24,vSide*.45);
+  float aa=clamp(.05+.27*fwidth(vBead)+.06*uHostSize.w,.04,.32);
+  float rim=length(q)/max(.001,r);
+  float cover=1.-smoothstep(r-aa,r+aa,length(q));
+  float detail=1.-smoothstep(.45,1.3,fwidth(vBead));
+  a*=mix(1.,mix(min(1.,1.62*r),cover,detail),uTrailDots.x);
+  float diffuse=.57+.65*sqrt(max(0.,1.-rim*rim))-.28*q.y;
+  light*=mix(vec3(1.),hostTint(seed)*diffuse,detail*uTrailDots.x);
+ }
+ if(uStudioPick){if(a<.0005)discard;color=vec4(barrierPoint,12.);return;}
+ color=vec4(light*a,a);
+}`;
 const screenVert=`#version 300 es
 precision highp float;out vec2 uv;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);uv=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
 // Bake each trajectory sample once, in bounded batches. Triangle vertices reuse the samples.
@@ -973,14 +997,13 @@ export class ParticleRenderer{
    s._cloudTrailOpacity=s.pTrailOpacity;
    s._visibleCloudSurfaceMix=visibleCloudSurfaceMix(s);
    if(mediumAmount(s)>0&&mediumSource(s)!=='legacy')s._visibleCloudSurfaceMix*=1-mediumAmount(s);
-   const tracesOnly=s.pCount===0&&s.pTrailCount>0&&s.pTrailLength>0;
+   const traced=cloudBody(s)&&!s.pLiving&&!mediumAmount(s)&&s.pTrailCount>0&&s.pTrailLength>0;
    // Annular cells have an authored hollow centre. Close each membrane
    // locally, keeping the space between neighbouring cells open.
    if(s.pSprite===2&&cloudBody(s)&&s.pLiving!==4)s._cellClosure=s._cloudSurfaceMix;
    else s.pOpacity*=mix;
    s.pLinks*=mix;
-   if(tracesOnly)s.pTrailWidth*=1+2.5*s._cloudSurfaceMix;
-   else s.pTrailOpacity*=mix;
+   if(!traced)s.pTrailOpacity*=mix;
   }
   // Keep the density support, vary the 3D grains inside the medium.
   if(mediumAmount(s)>0&&s.sceneGrains!==undefined){
@@ -1107,15 +1130,22 @@ export class ParticleRenderer{
     this.bind(scene);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);setup(this.lines);gl.uniform1i(this.loc(this.lines,'uBatchStart'),start);gl.uniform1i(this.loc(this.lines,'uBaked'),this.float?1:0);this.tex(this.lines,'uPaths',this.pathTarget?.texture||this.seedTexture,3);
     // Preview uses a representative subset; compensate coverage so density remains readable.
     this.u(this.lines,'uFiber',s.pTrailPersistence,s.pTrailSoftness,s.pTrailCoherence,Math.pow(trailLightCompensation(s),s.pTrailDensity*.8)*total/count);
+    const dots=cloudBody(s)&&!s.pLiving&&!mediumAmount(s)&&s.pCount>0;
+    const [size,dye]=hostedGrainSettings(s);
+    this.u(this.lines,'uHostSize',...size);this.u(this.lines,'uHostDye',...dye);
+    this.u(this.lines,'uTrailDots',dots?(s.sceneGrains??0):0,
+     Math.min(256,Math.sqrt(Math.max(0,s.pCount)/total)*4.5),Math.max(.05,s.pSize*2.35));
     gl.bindVertexArray(this.lineVAO);this.opticalDrawState();
     this.u(this.lines,'uTrailFork',-1,s.pTrailForkSpread);
     gl.drawElementsInstanced(gl.TRIANGLES,segments*6,gl.UNSIGNED_SHORT,0,batch);
+    if(!this.shadowPass&&picking(gl))probe(gl,()=>gl.drawElementsInstanced(gl.TRIANGLES,segments*6,gl.UNSIGNED_SHORT,0,batch));
     const forks=batch*s.pTrailFork;
     if(forks>0){
      const gcd=(a,b)=>b?gcd(b,a%b):a;
      let stride=Math.max(1,Math.floor(batch*.618));while(gcd(batch,stride)!==1)stride++;
      gl.uniform2i(this.loc(this.lines,'uForkOrder'),batch,stride);this.u(this.lines,'uTrailFork',forks,s.pTrailForkSpread);
      gl.drawElementsInstanced(gl.TRIANGLES,segments*6,gl.UNSIGNED_SHORT,0,Math.ceil(forks));
+     if(!this.shadowPass&&picking(gl))probe(gl,()=>gl.drawElementsInstanced(gl.TRIANGLES,segments*6,gl.UNSIGNED_SHORT,0,Math.ceil(forks)));
     }
    }
   }else this.previewTrailCount=0;
