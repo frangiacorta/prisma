@@ -1,11 +1,11 @@
-import {shellKeys,shellVectors} from './phrase-shell.js?v=83be2f30eeda';
-import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=83be2f30eeda';
-import {flowLampColors} from './flow-lighting.js?v=83be2f30eeda';
-import {journeyAt,journeyDepth} from './flow-journey.js?v=83be2f30eeda';
-import {swatch} from './flow-recipe.js?v=83be2f30eeda';
-import {sculptTargets,isPlainBody} from './music-sculpt.js?v=83be2f30eeda';
-import {routeTarget} from './parameter-routing.js?v=83be2f30eeda';
-import {grainMix} from './body-layers.js?v=83be2f30eeda';
+import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=beea9bcd80e2';
+import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=beea9bcd80e2';
+import {flowLampColors} from './flow-lighting.js?v=beea9bcd80e2';
+import {journeyAt,journeyDepth} from './flow-journey.js?v=beea9bcd80e2';
+import {swatch} from './flow-recipe.js?v=beea9bcd80e2';
+import {sculptTargets,isPlainBody} from './music-sculpt.js?v=beea9bcd80e2';
+import {routeTarget} from './parameter-routing.js?v=beea9bcd80e2';
+import {grainMix} from './body-layers.js?v=beea9bcd80e2';
 
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
 const ease=t=>t*t*(3-2*t);
@@ -89,7 +89,7 @@ export function evolveScene(s,flow,time,style=null,journey=null){
   }else move(key,span*v[axis]*strength,min,max);
  }
  const profileFixed=shellKeys.map(k=>locks.has(k)||s.motions?.[k]?.enabled);
- if(shape&&(plain||flow.matrix>0)&&!profileFixed.every(Boolean)&&!['hole','lobeAmount','twist','waves','structFold'].some(k=>locks.has(k))){
+ if(shape&&(plain||flow.matrix>0||profileActive(s))&&!profileFixed.every(Boolean)&&!['hole','lobeAmount','twist','waves','structFold'].some(k=>locks.has(k))){
   // The analytic sphere can close, open a throat and grow flutes in the
   // same program. Keep the audible gesture when both inputs are active.
   const [shell,initialProfile]=shellVectors(s);

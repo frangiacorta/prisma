@@ -56,7 +56,60 @@ export function inspectImage(rgba){
  const bias=area>n*.018&&lit>1?Math.max(-1,Math.min(1,10*(litX/lit-x/area)/width)):0;
  return {bias,mean,contrast,detail,fill,balance,edges,hues,entropy,texture:texture/n,saturation:sat/n,clipped:hot/n,rim:rim/146,score,signature};
 }
+// Same continuous channels as JourneyMusic. A nonzero sign requests a
+// specific direction; zero sends a gesture away from the current pose.
+const moves={
+ fill:[[11,1],[6,-.65]],shade:[[11,-1],[6,-.8]],
+ soften:[[4,-.9],[3,-.6]],outline:[[0,0],[9,0]],curve:[[2,0],[1,0]],
+ tilt:[[7,0],[5,0]],pigment:[[8,0],[12,0]],relight:[[6,0],[11,0]]
+};
+const choices={
+ dark:['fill','relight','curve'],hot:['shade','soften','tilt'],
+ dense:['soften','outline','tilt'],flat:['relight','curve','pigment'],
+ repeated:['outline','curve','tilt','pigment','relight']
+};
 export class ArtDirection{
+ learned=new Map();lastMove='';trial=null;
+ // Compare the next observations on this deck. Do not give credit for a
+ // cut, a long pause, or a flash from the other deck.
+ composition(cycle){
+  if(this.cycle===cycle)return;
+  this.cycle=cycle;this.trial=null;this.history.length=0;
+  this.crowding=this.dwell=this.recall=0;
+ }
+ intervention(f){
+  const q=this.history.at(-1);
+  if(!q)return [];
+  const issue=q.clipped>.19?'hot':this.level>0?'dark':this.clarify?'dense':q.contrast<.14?'flat':'repeated';
+  const usable=([index])=>{
+   const channel=index===11?'lightDepth':index===6?'finishDepth':index===7?'turnDepth':index===8||index===12?'colorDepth':'shapeDepth';
+   return (channel!=='colorDepth'||f.colors!=='current')&&(f.mode!=='single'||f[channel]!==0);
+  };
+  let best=-Infinity,action;
+  for(const [rank,key] of choices[issue].entries()){
+   const plan=moves[key].filter(usable);
+   if(!plan.length)continue;
+   const score=(this.learned.get(issue+'/'+key)||0)-rank*.075-(this.lastMove===key?.55:0)+plan.length*.06;
+   if(score>best){best=score;action={key,plan};}
+  }
+  if(!action)return [];
+  this.lastMove=action.key;
+  this.trial={key:issue+'/'+action.key,time:this.lastTurn,q,issue};
+  return action.plan;
+ }
+ assess(q,t,delta){
+  const a=this.trial;
+  if(!a||t-a.time<2.3)return;
+  this.trial=null;
+  if(t-a.time>6)return;
+  const before=a.q;
+  const improvement=a.issue==='hot'?before.clipped-q.clipped:
+   a.issue==='dark'?q.contrast-before.contrast+.3*(q.mean-before.mean):
+   a.issue==='dense'?before.texture-q.texture:a.issue==='flat'?q.contrast-before.contrast:delta-.045;
+  const reward=2*(q.score-before.score)+3*improvement-.16;
+  this.learned.set(a.key,.52*(this.learned.get(a.key)||0)+.48*Math.max(-1,Math.min(1,reward)));
+ }
+
  archive=[];history=[];crowding=0;clarify=0;recall=0;dwell=0;lastTurn=-8;rate=1;level=0;reads=0;
  accept(pixels,t){
   const q=inspectImage(pixels),recent=this.history;
@@ -72,6 +125,7 @@ export class ArtDirection{
   const archive=this.archive;
   const similarity=other=>diff(other.signature,q.signature)/24+
     .13*diff(other.edges,q.edges)+.11*diff(other.hues,q.hues)+.8*Math.abs(other.texture-q.texture);
+  if(this.trial)this.assess(q,t,similarity(this.trial.q));
   const known=archive.some(a=>t-a.time>42&&similarity(a)<.053);
   this.recall=known?this.recall+1:Math.max(0,this.recall-1);
   if(!archive.some(a=>similarity(a)<.048)){
@@ -107,20 +161,24 @@ export class FlowProbe{
   this.buffer=g.createBuffer();
   g.bindBuffer(g.PIXEL_PACK_BUFFER,this.buffer);g.bufferData(g.PIXEL_PACK_BUFFER,this.pixels.byteLength,g.STREAM_READ);g.bindBuffer(g.PIXEL_PACK_BUFFER,null);
  }
- poll(t,watch){
+ poll(t,watch,cycle=0){
   const g=this.g;
   if(!watch){this.owner=null;return false;}
   if(this.sync){
    const ready=g.clientWaitSync(this.sync,0,0);
    if(ready===g.TIMEOUT_EXPIRED)return false;
    g.deleteSync(this.sync);this.sync=null;
-   if(ready===g.WAIT_FAILED||this.owner!==watch)return false;
+   if(ready===g.WAIT_FAILED||this.owner!==watch||cycle!==this.cycle)return false;
    g.bindBuffer(g.PIXEL_PACK_BUFFER,this.buffer);g.getBufferSubData(g.PIXEL_PACK_BUFFER,0,this.pixels);
    g.bindBuffer(g.PIXEL_PACK_BUFFER,null);
+   watch.composition(cycle);
    return watch.accept(this.pixels,t);
   }
   if(t<this.next||g.isContextLost())return false;
-  this.owner=watch;this.next=t+1.23;
+  // Take enough readings to check the correction before a short hold
+  // ends. A waiting fence or a busy mixer still suppresses new requests.
+  const settling=watch.cycle!==cycle||watch.history.length<4||watch.trial;
+  this.cycle=cycle;this.owner=watch;this.next=t+(settling?.61:1.23);
   g.bindFramebuffer(g.READ_FRAMEBUFFER,null);g.bindFramebuffer(g.DRAW_FRAMEBUFFER,this.fb);
   g.blitFramebuffer(0,0,g.drawingBufferWidth,g.drawingBufferHeight,0,0,width,height,g.COLOR_BUFFER_BIT,g.LINEAR);
   g.bindFramebuffer(g.FRAMEBUFFER,this.fb);g.bindBuffer(g.PIXEL_PACK_BUFFER,this.buffer);

@@ -1,7 +1,7 @@
 // Coordinates are in the same stretched, object-local space as material fields.
 // Integrate a piecewise-linear velocity exactly on each interval. Reversing
 // time traverses the same intervals without folding a hard-edged mask.
-import {SPATIAL_META,SPATIAL_DEFAULTS,spatialFieldGLSL,spatialFieldValue,setSpatialFieldUniforms} from './spatial-field.js?v=83be2f30eeda';
+import {SPATIAL_META,SPATIAL_DEFAULTS,spatialFieldGLSL,spatialFieldValue,setSpatialFieldUniforms} from './spatial-field.js?v=beea9bcd80e2';
 
 const rad=Math.PI/180,TAU=2*Math.PI;
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];

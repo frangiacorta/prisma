@@ -1,10 +1,10 @@
-import {probe,picking} from './scene-pick.js?v=83be2f30eeda';
-import {rng} from './particle-model.js?v=83be2f30eeda';
-import {livingOcclusionGLSL} from './living-composition.js?v=83be2f30eeda';
-import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=83be2f30eeda';
-import {botanicalAges} from './botanical-model.js?v=83be2f30eeda';
-import {linearRgb} from './material-color.js?v=83be2f30eeda';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=83be2f30eeda';
+import {probe,picking} from './scene-pick.js?v=beea9bcd80e2';
+import {rng} from './particle-model.js?v=beea9bcd80e2';
+import {livingOcclusionGLSL} from './living-composition.js?v=beea9bcd80e2';
+import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=beea9bcd80e2';
+import {botanicalAges} from './botanical-model.js?v=beea9bcd80e2';
+import {linearRgb} from './material-color.js?v=beea9bcd80e2';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=beea9bcd80e2';
 
 const TAU=Math.PI*2;
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -370,7 +370,7 @@ uniform vec3 uBotOrganShape,uBotBend;
 uniform vec4 uPetalShape,uPetalTint;
 uniform float uPetalOpacity,uPetalArea;
 uniform vec3 uTrunkSpine[25];
-uniform bool uSculptWood,uLeafMesh;
+uniform bool uSculptWood,uLeafMesh,uGatherExtinction;
 ${BOTANICAL_SPACE_GLSL}
 ${flowerDensityGLSL}
 uniform int uShootCount;
@@ -680,8 +680,8 @@ void main(){
  vec3 eye=normalize(mix(vec3(0,0,7.5)-start,vec3(0,0,7.5),uStudioPerspective));
  if(uVolumeDolly>0.)eye=volumeViewDirection(start,uResolution,uVolumeCameraProjection,uVolumeDolly);
  vec3 towardNegative=vec3(0),towardPositive=vec3(0);
- if(uFastBloom)sampleColumns(aStart.xyz,shadowAge,towardNegative,towardPositive);
- if(cover>.001&&uFinish.y>0.){
+ if(!uGatherExtinction&&uFastBloom)sampleColumns(aStart.xyz,shadowAge,towardNegative,towardPositive);
+ if(!uGatherExtinction&&cover>.001&&uFinish.y>0.){
   float energy=0.,passed=0.;
   for(int k=0;k<uLightCount;k++){
    vec3 delta=uLights[k].xyz-start;
@@ -789,6 +789,7 @@ uniform float uBotCore,uContourSoftness;uniform vec3 uBotSeeds;
 uniform vec3 uBotOrganShape,uBotBend;
 layout(location=0) out vec4 color;
 layout(location=1) out float flowerExtinction;
+uniform bool uGatherExtinction;
 vec3 petalPigment(vec3 base,float id){
  vec3 dye=mix(base,uPetalTint.rgb,uPetalTint.a);
  if(uPetalVariation.z>0.){
@@ -866,11 +867,7 @@ void main(){
  }
  coverage*=uFinish.z*livingVisibility(vPosition.z);
  if(coverage<.0002||dynamicsBarrier(vPosition)>.0001)discard;
- if(uSpatialAmounts.w!=0.){
-  vec3 local=vSectionPoint*max(vec3(.06),vec3(uForm.xy,uForm.z*uForm.w))*uPlant.y;
-  dye=spatialFieldColor(dye,spatialFieldValue(local));
- }
- vec3 lit=shadeParticle(dye,vPosition,normalize(n))*mix(vec3(1),vPetalLight,clamp(uFinish.y,0.,1.));
+ float reliefGain=1.;
  if(uBotSeeds.x>0.){
   vec3 q=vSectionPoint*uBotSeeds.y;
   vec3 cell=fract(q)-.5;
@@ -883,11 +880,21 @@ void main(){
   float grain=1.-smoothstep(uBotSeeds.z-aa,uBotSeeds.z+aa,d);
   float radius=clamp(d/max(.01,uBotSeeds.z),0.,1.);
   float relief=.56+.6*sqrt(max(0.,1.-radius*radius))+.15*dot(cell,vec3(-1.,1.,.35));
-  lit*=mix(1.,relief,uBotSeeds.x*detail);
+  reliefGain=mix(1.,relief,uBotSeeds.x*detail);
   coverage*=mix(1.,grain,uBotSeeds.x);
  }
  coverage=clamp(coverage,0.,1.);
  if(uStudioPick){if(coverage<.012)discard;color=vec4(vPosition,vKind<.5?4.:vKind>1.5?6.:5.);flowerExtinction=0.;return;}
+ if(uGatherExtinction){
+  flowerExtinction=-log(max(.0002,1.-coverage));
+  color=vec4(flowerExtinction,0.,0.,0.);return;
+ }
+ if(uSpatialAmounts.w!=0.){
+  vec3 local=vSectionPoint*max(vec3(.06),vec3(uForm.xy,uForm.z*uForm.w))*uPlant.y;
+  dye=spatialFieldColor(dye,spatialFieldValue(local));
+ }
+ vec3 lit=shadeParticle(dye,vPosition,normalize(n))*mix(vec3(1),vPetalLight,clamp(uFinish.y,0.,1.));
+ lit*=reliefGain;
  flowerExtinction=0.;color=vec4(lit*coverage,coverage);
  if(uGatherBloom){
   flowerExtinction=-log(max(.0002,1.-coverage));
@@ -1039,6 +1046,10 @@ export function prepareBotanicalGeometry({seed,shoots,order}){
 export class BotanicalPass{
  constructor(owner,common){
   this.owner=owner;this.gl=owner.gl;this.program=owner.program(botanicalVertex(common),fragment(common),null,true);
+  // On D3D11 switching to a second colour attachment can trigger an
+  // extra synchronous compile even after COMPLETION_STATUS_KHR. Keep
+  // location 0 for both optical integrals in the live mixer.
+  this.split=!!owner.featureVariant?.liveColumns;
   this.resolve=owner.float?owner.program(resolveVertex,resolveFragment):null;
   const gl=this.gl;
   this.buffers=Array.from({length:3},()=>gl.createBuffer());
@@ -1063,6 +1074,8 @@ export class BotanicalPass{
   if(!this.gather)return;
   const gl=this.gl;
   gl.deleteTexture(this.gather.texture);gl.deleteTexture(this.gather.tau);
+  this.owner.pendingTargets?.delete(this.gather.fbo);
+  if(this.gather.tauFbo)gl.deleteFramebuffer(this.gather.tauFbo);
   gl.deleteFramebuffer(this.gather.fbo);
   this.gather=null;
  }
@@ -1075,9 +1088,16 @@ export class BotanicalPass{
    gl.bindTexture(gl.TEXTURE_2D,tau);
    gl.texStorage2D(gl.TEXTURE_2D,1,gl.R16F,layer.w,layer.h);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
-   gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,gl.TEXTURE_2D,tau,0);
    gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,layer.depth);
-   gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]);
+   if(this.split){
+    this.gather.tauFbo=gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER,this.gather.tauFbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tau,0);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,layer.depth);
+   }else{
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,gl.TEXTURE_2D,tau,0);
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]);
+   }
    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){
     this.releaseLayer();this.gatherUnsupported=true;o.bind(layer);return false;
    }
@@ -1118,12 +1138,15 @@ export class BotanicalPass{
   }
   gl.bindVertexArray(null);this.seed=seed;this.shoots=shoots;this.stride=stride;
  }
- selectFlowerDensity(depth){
+ selectFlowerDensity(depth,columnsOnly=false){
   const order=Math.min(3,Math.max(0,Math.round(depth)));
   if(!this.fields.has(order))this.fields.set(order,flowerDensity(this.graph.organs,this.graph.organForks,order));
   const field=this.fields.get(order);
-  if(field===this.field)return;
   this.field=field;this.origin=field.origin;this.inverseSize=field.inverseSize;
+  // The column integrator never samples the original volume. Defer the
+  // second 3D texture and mip chain until a full-resolution draw needs it.
+  if(columnsOnly||this.uploadedField===field)return;
+  this.uploadedField=field;
   const gl=this.gl;
   this.density??=gl.createTexture();gl.activeTexture(gl.TEXTURE13);gl.bindTexture(gl.TEXTURE_3D,this.density);
   gl.texImage3D(gl.TEXTURE_3D,0,gl.RGBA8,...field.dimensions,0,gl.RGBA,gl.UNSIGNED_BYTE,field.pixels);
@@ -1148,17 +1171,19 @@ export class BotanicalPass{
   const o=this.owner,gl=this.gl,p=this.program,shoots=Math.max(1,Math.min(12,Math.round(s.botShoots??1)));
   this.update(s.seed,shoots,liveBotanicalStride(o,s,shoots));
   if(core<=0)return;
-  this.selectFlowerDensity(s.botBranchDepth??0);
+  const columnsOnly=this.stride>1||o.botanicalPreview&&o.geometryBudget<=.5;
+  this.selectFlowerDensity(s.botBranchDepth??0,columnsOnly);
   const layer=!o.shadowPass&&o.surfaceWeb?.layer,gather=!!(this.resolve&&layer&&this.beginGather(layer));
   const development=bindBotanicalPose(o,p,s,phase,texture);
   o.u(p,'uBotCore',core);
   o.u(p,'uBotSeeds',s.sceneGrains??1,Math.max(14,Math.sqrt(s.pCount||2400)*1.6)/Math.max(.05,s.scale||1),Math.min(.88,.49*Math.pow((s.pSize||1.1)/1.1,.3)));
   o.u(p,'uContourSoftness',s.edge??0);
   gl.uniform1i(o.loc(p,'uGatherBloom'),gather?1:0);
-  gl.activeTexture(gl.TEXTURE13);gl.bindTexture(gl.TEXTURE_3D,this.density);gl.uniform1i(o.loc(p,'uFlowerVolume'),13);
   // Column shadows are independent of sprout density. Preserve close-up
   // silhouettes even when the live budget calls for faster light integration.
-  this.bindColumns(p,this.stride>1||o.botanicalPreview&&o.geometryBudget<=.5);
+  this.bindColumns(p,columnsOnly);
+  gl.activeTexture(gl.TEXTURE13);gl.bindTexture(gl.TEXTURE_3D,columnsOnly?this.columns:this.density);gl.uniform1i(o.loc(p,'uFlowerVolume'),13);
+  gl.activeTexture(gl.TEXTURE14);
   gl.uniform3fv(o.loc(p,'uFlowerOrigin'),this.origin);gl.uniform3fv(o.loc(p,'uFlowerInvSize'),this.inverseSize);
   gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);o.opticalDrawState();
   if(!o.shadowPass){
@@ -1166,13 +1191,21 @@ export class BotanicalPass{
    if(gather)gl.blendFunc(gl.ONE,gl.ONE);
   }
   const batchAges=[Math.max(development[0],development[1]),development[3],development[2]];
-  for(let i=0;i<3;i++){
-   const count=batchAges[i]>0?this.counts[i][ageBin(batchAges[i])]*shoots:0;
-   if(count){
-    gl.uniform1i(o.loc(p,'uLeafMesh'),i===2?1:0);
-    gl.bindVertexArray(this.vaos[i]);
-    if(picking(gl)&&!o.shadowPass)probe(gl,()=>gl.drawArraysInstanced(i===2?gl.TRIANGLES:gl.TRIANGLE_STRIP,0,i===2?6*bladeSections:4,count));
-    gl.drawArraysInstanced(i===2?gl.TRIANGLES:gl.TRIANGLE_STRIP,0,i===2?6*bladeSections:4,count);
+  const split=gather&&this.split;
+  for(let pass=0;pass<(split?2:1);pass++){
+   if(pass){
+    gl.bindFramebuffer(gl.FRAMEBUFFER,this.gather.tauFbo);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+   }
+   gl.uniform1i(o.loc(p,'uGatherExtinction'),pass);
+   for(let i=0;i<3;i++){
+    const count=batchAges[i]>0?this.counts[i][ageBin(batchAges[i])]*shoots:0;
+    if(count){
+     gl.uniform1i(o.loc(p,'uLeafMesh'),i===2?1:0);
+     gl.bindVertexArray(this.vaos[i]);
+     if(!pass&&picking(gl)&&!o.shadowPass)probe(gl,()=>gl.drawArraysInstanced(i===2?gl.TRIANGLES:gl.TRIANGLE_STRIP,0,i===2?6*bladeSections:4,count));
+     gl.drawArraysInstanced(i===2?gl.TRIANGLES:gl.TRIANGLE_STRIP,0,i===2?6*bladeSections:4,count);
+    }
    }
   }
   if(!o.shadowPass){gl.disable(gl.DEPTH_TEST);gl.depthMask(false);}

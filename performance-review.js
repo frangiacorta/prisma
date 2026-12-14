@@ -1,7 +1,7 @@
-import {Renderer} from './renderer.js?v=83be2f30eeda';
-import {PlaygroundMixer} from './playground-mixer.js?v=83be2f30eeda';
-import {openTake,saveTake} from './performance-take.js?v=83be2f30eeda';
-import {enableDeckPrecision} from './playground-deck-buffer.js?v=83be2f30eeda';
+import {Renderer} from './renderer.js?v=beea9bcd80e2';
+import {PlaygroundMixer} from './playground-mixer.js?v=beea9bcd80e2';
+import {openTake,saveTake} from './performance-take.js?v=beea9bcd80e2';
+import {enableDeckPrecision} from './playground-deck-buffer.js?v=beea9bcd80e2';
 
 export function reviewPerformance(engine,file,archive){
  const session=file instanceof Blob?archive:null;

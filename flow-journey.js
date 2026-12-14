@@ -1,4 +1,4 @@
-import {takeSeed} from './flow-recipe.js?v=83be2f30eeda';
+import {takeSeed} from './flow-recipe.js?v=beea9bcd80e2';
 
 const clamp=(x,lo=0,hi=1)=>Math.min(hi,Math.max(lo,x));
 const rnd=(seed,k)=>takeSeed(seed,k)/4294967296;
@@ -116,6 +116,16 @@ export class JourneyMusic{
    // Consume this difference. A held chord cannot continually retrigger.
    this.slow=this.fast.slice();
   }
+ }
+ redirect(f,plan){
+  if(!plan.length)return;
+  const m=f.steering??=readSteering({});
+  const before=journeyAt(f,f.elapsed).voices;
+  for(const [i,direction] of plan){
+   const push=direction||(before[i]>0?-1:1);
+   m.goal[i]=clamp(.24*m.offset[i]+1.37*push,-1.85,1.85);
+  }
+  m.last=plan[0][0];m.count=(m.count+1)>>>0;
  }
  steer(f,manual=false){
   const m=f.steering??=readSteering({});

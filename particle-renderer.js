@@ -1,37 +1,37 @@
-import {probe,picking} from './scene-pick.js?v=83be2f30eeda';
-import {gpuDeadline} from './render-guard.js?v=83be2f30eeda';
-import {bindDynamics,DYNAMICS_GLSL} from './dynamics.js?v=83be2f30eeda';
-import {linearRgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=83be2f30eeda';
-import {ParticleShadow,shadowProgram} from './particle-shadow.js?v=83be2f30eeda';
-import {ParticleVolume,particleVolumeAmount,volumeResolveGLSL} from './particle-volume.js?v=83be2f30eeda';
-import {activeVolumeTravel} from './volume-camera.js?v=83be2f30eeda';
-import {ParticleMedium,mediumAmount,mediumSource} from './particle-medium.js?v=83be2f30eeda';
-import {knotTurns} from './structure-model.js?v=83be2f30eeda';
-import {nacreStrength,CELLULAR_DEFAULTS} from './cellular-form.js?v=83be2f30eeda';
-import {ParticleOptics,usesCloudAbsorption} from './particle-optics.js?v=83be2f30eeda';
-import {shadowLight} from './particle-shadow.js?v=83be2f30eeda';
-import {sampleFrame,FILM_SPECTRUM,uploadFractalMaterial} from './solid-renderer.js?v=83be2f30eeda';
-import {PARTICLE_DEFAULTS,rng,grainDiameters,migrateGrainSizes,trailLightCompensation} from './particle-model.js?v=83be2f30eeda';
-import {GuideField,guideGLSL} from './particle-path-field.js?v=83be2f30eeda';
-import {ParticleLinks,PLACEMENT_CELL_KEYS} from './particle-links.js?v=83be2f30eeda';
-import {SurfaceWeb} from './surface-web.js?v=83be2f30eeda';
-import {surfaceDecorationActive,usesCloudFilaments,cloudFilamentsMayAppear,cloudHostOpacity} from './surface-web-model.js?v=83be2f30eeda';
-import {geometryUniforms} from './geometry-operators.js?v=83be2f30eeda';
-import {deformationActive} from './deformation-stack.js?v=83be2f30eeda';
-import {spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=83be2f30eeda';
-import {GeometryShapeProfiles} from './geometry-shape-profiles.js?v=83be2f30eeda';
-import {botanicalActive} from './botanical-model.js?v=83be2f30eeda';
-import {livingWeights,livingOcclusionGLSL,livingAttachmentGLSL} from './living-composition.js?v=83be2f30eeda';
-import {LayeredVeils} from './layered-veils.js?v=83be2f30eeda';
-import {LivingStructures} from './living-structures.js?v=83be2f30eeda';
-import {ParticleSurface} from './particle-surface.js?v=83be2f30eeda';
-import {cloudBody,grainFrame,grainPhaseRadians} from './body-layers.js?v=83be2f30eeda';
-import {fieldGLSL,grainSizingGLSL} from './particle-field.js?v=83be2f30eeda';
-import {forceBarrierGLSL,scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=83be2f30eeda';
-import {foldIlluminationGLSL,grainReliefGLSL,materialCavity,prismaShadingGLSL} from './particle-shading.js?v=83be2f30eeda';
-import {focusSlope} from './finishing.js?v=83be2f30eeda';
-import {fiberMaterialUniform} from './fiber-material.js?v=83be2f30eeda';
-import {setSpatialFieldUniforms,spatialFieldScale} from './spatial-field.js?v=83be2f30eeda';
+import {probe,picking} from './scene-pick.js?v=beea9bcd80e2';
+import {gpuDeadline} from './render-guard.js?v=beea9bcd80e2';
+import {bindDynamics,DYNAMICS_GLSL} from './dynamics.js?v=beea9bcd80e2';
+import {linearRgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=beea9bcd80e2';
+import {ParticleShadow,shadowProgram} from './particle-shadow.js?v=beea9bcd80e2';
+import {ParticleVolume,particleVolumeAmount,volumeResolveGLSL} from './particle-volume.js?v=beea9bcd80e2';
+import {activeVolumeTravel} from './volume-camera.js?v=beea9bcd80e2';
+import {ParticleMedium,mediumAmount,mediumSource} from './particle-medium.js?v=beea9bcd80e2';
+import {knotTurns} from './structure-model.js?v=beea9bcd80e2';
+import {nacreStrength,CELLULAR_DEFAULTS} from './cellular-form.js?v=beea9bcd80e2';
+import {ParticleOptics,usesCloudAbsorption} from './particle-optics.js?v=beea9bcd80e2';
+import {shadowLight} from './particle-shadow.js?v=beea9bcd80e2';
+import {sampleFrame,FILM_SPECTRUM,uploadFractalMaterial} from './solid-renderer.js?v=beea9bcd80e2';
+import {PARTICLE_DEFAULTS,rng,grainDiameters,migrateGrainSizes,trailLightCompensation} from './particle-model.js?v=beea9bcd80e2';
+import {GuideField,guideGLSL} from './particle-path-field.js?v=beea9bcd80e2';
+import {ParticleLinks,PLACEMENT_CELL_KEYS} from './particle-links.js?v=beea9bcd80e2';
+import {SurfaceWeb} from './surface-web.js?v=beea9bcd80e2';
+import {surfaceDecorationActive,usesCloudFilaments,cloudFilamentsMayAppear,cloudHostOpacity} from './surface-web-model.js?v=beea9bcd80e2';
+import {geometryUniforms} from './geometry-operators.js?v=beea9bcd80e2';
+import {deformationActive} from './deformation-stack.js?v=beea9bcd80e2';
+import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=beea9bcd80e2';
+import {GeometryShapeProfiles} from './geometry-shape-profiles.js?v=beea9bcd80e2';
+import {botanicalActive} from './botanical-model.js?v=beea9bcd80e2';
+import {livingWeights,livingOcclusionGLSL,livingAttachmentGLSL} from './living-composition.js?v=beea9bcd80e2';
+import {LayeredVeils} from './layered-veils.js?v=beea9bcd80e2';
+import {LivingStructures} from './living-structures.js?v=beea9bcd80e2';
+import {ParticleSurface} from './particle-surface.js?v=beea9bcd80e2';
+import {cloudBody,grainFrame,grainPhaseRadians} from './body-layers.js?v=beea9bcd80e2';
+import {fieldGLSL,grainSizingGLSL} from './particle-field.js?v=beea9bcd80e2';
+import {forceBarrierGLSL,scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=beea9bcd80e2';
+import {foldIlluminationGLSL,grainReliefGLSL,materialCavity,prismaShadingGLSL} from './particle-shading.js?v=beea9bcd80e2';
+import {focusSlope} from './finishing.js?v=beea9bcd80e2';
+import {fiberMaterialUniform} from './fiber-material.js?v=beea9bcd80e2';
+import {setSpatialFieldUniforms,spatialFieldScale} from './spatial-field.js?v=beea9bcd80e2';
 const common=`${prismaShadingGLSL}\n${fieldGLSL}
 uniform vec3 uFocus;
 float particleDefocus(vec3 p){
@@ -644,6 +644,8 @@ export class ParticleRenderer{
    if(!this.featureVariant)return source;
    if(this.featureVariant.spatialMotion&&source.includes('#ifdef PRISMA_FIELD_DEFORMATION')&&!source.includes('#define PRISMA_FIELD_DEFORMATION'))source=source.replace('#version 300 es','#version 300 es\n'+spatialDeformationDefines(this.featureVariant.spatialMotion));
    if(this.featureVariant.fixedBody)source=source.replace('#version 300 es','#version 300 es\n#define PRISMA_FIXED_BODY_GRAINS');
+   if(this.featureVariant.standalonePlant)source=source.replace('if(uPlant.x>0.){','if(false){');
+   if(this.featureVariant.liveColumns)source=source.replace('uniform bool uFastBloom;','const bool uFastBloom=true;');
    if(!this.featureVariant.cells)source=source.replace('uniform vec4 uCloudShape,uCloudCells;','uniform vec4 uCloudShape;const vec4 uCloudCells=vec4(0.);');
    if(!this.featureVariant.spacing)source=source.replace('uniform vec2 uResolution;uniform vec3 uSpacing;','uniform vec2 uResolution;const vec3 uSpacing=vec3(1.,1.,4.);');
    if(!this.featureVariant.film)source=source.replace('uniform vec4 uFilmLayer,uParticleFilmMotion,uFilmObject;','uniform vec4 uParticleFilmMotion,uFilmObject;const vec4 uFilmLayer=vec4(0.);');
@@ -679,8 +681,10 @@ export class ParticleRenderer{
   // Refraction samples are only submitted when return flow exceeds one.
   // Once a live deck crosses it keep the full kernel, even at the next trough.
   this.returnSeen||=!!(s.pReentry>1||mayChange('pReentry')||old?.values?.pReentry>1||old?.motions?.pReentry?.enabled);
-  const feature={returnFlow:this.returnSeen,spatialMotion:spatialDeformationVariant(s),fixedBody:!!attached&&!cloud&&!s.pLiving&&!options.volumeLayer&&!s.grainDispersal&&!mayChange('grainDispersal'),
-   warp:!!(s.flowWarpAmount||mayChange('flowWarpAmount')||deformationActive(s)||spatialDeformationActive(s)),
+  const liveColumns=!!(options.preview&&options.quality==='fast'&&options.liveBotany&&options.botanicalPreview!==false&&botanicalActive(s));
+  const standalonePlant=botanicalActive(s)&&s.botAttach===0&&!mayChange('botAttach');
+  const feature={standalonePlant,liveColumns,returnFlow:this.returnSeen,spatialMotion:spatialDeformationVariant(s),fixedBody:!!attached&&!cloud&&!s.pLiving&&!options.volumeLayer&&!s.grainDispersal&&!mayChange('grainDispersal'),
+   warp:!!(s.flowWarpAmount||mayChange('flowWarpAmount')||deformationActive(s)),
    dynamics:!!(s.dynAmount||mayChange('dynAmount')),sheet:!!(s.pSheetRoll||mayChange('pSheetRoll')),fractal:!!(s.fractalAmount||mayChange('fractalAmount')),
    cells:!!(cells||old?.values?.pCellAmount||old?.motions?.pCellAmount?.enabled),spacing:!!(spacing||legacySpacing),placement:!cloud&&s.grainPlacementVersion===1&&(cells||spacing),film:s.pFilm>0||mayChange('pFilm')||mayChange('thinFilm'),
    body:!!attached||!cloud||(s.pLiving===4&&s.pVolumeSource===2&&!s.pVeilSourceKind&&mediumAmount(s)>0),attachment:(living>0&&living!==4)||mayChange('pLiving'),knots:(s.loopAmount>0&&s.loopBands>0)||mayChange('loopAmount')||mayChange('loopBands')};

@@ -1,11 +1,11 @@
-import {META,MOODS,GROUPS} from './model.js?v=83be2f30eeda';
-import {isBotanicalAzimuth} from './motion-keyframes.js?v=83be2f30eeda';
-import {BASE_FORMS} from './base-forms.js?v=83be2f30eeda';
-import {particleSphere} from './particle-model.js?v=83be2f30eeda';
-import {cloudBody,grainMix} from './body-layers.js?v=83be2f30eeda';
-import {PATH_META} from './particle-paths.js?v=83be2f30eeda';
-import {newLight,MAX_LIGHTS,MAX_COLORS,LIGHT_META,LIGHT_TYPES,MATERIAL_STYLES,SHAPE_TRACKS,TRACK_META,track,TEXTURE_STYLES,syncMaterialControl} from './studio-model.js?v=83be2f30eeda';
-import {material,sculpt,motionPreset,upgrade,SCULPT_EXAMPLES,MOTION_PRESETS,textureStyle} from './creative-model.js?v=83be2f30eeda';
+import {META,MOODS,GROUPS} from './model.js?v=beea9bcd80e2';
+import {isBotanicalAzimuth} from './motion-keyframes.js?v=beea9bcd80e2';
+import {BASE_FORMS} from './base-forms.js?v=beea9bcd80e2';
+import {particleSphere} from './particle-model.js?v=beea9bcd80e2';
+import {cloudBody,grainMix} from './body-layers.js?v=beea9bcd80e2';
+import {PATH_META} from './particle-paths.js?v=beea9bcd80e2';
+import {newLight,MAX_LIGHTS,MAX_COLORS,LIGHT_META,LIGHT_TYPES,MATERIAL_STYLES,SHAPE_TRACKS,TRACK_META,track,TEXTURE_STYLES,syncMaterialControl} from './studio-model.js?v=beea9bcd80e2';
+import {material,sculpt,motionPreset,upgrade,SCULPT_EXAMPLES,MOTION_PRESETS,textureStyle} from './creative-model.js?v=beea9bcd80e2';
 
 const normalize=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').trim();
 const primitiveNames=BASE_FORMS.map(normalize);
