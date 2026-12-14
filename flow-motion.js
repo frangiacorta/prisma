@@ -1,5 +1,5 @@
-import {META} from './model.js?v=b0291345b2a4';
-import {flowRandom} from './flow-model.js?v=b0291345b2a4';
+import {META} from './model.js?v=0ec7672f633c';
+import {flowRandom} from './flow-model.js?v=0ec7672f633c';
 
 // Each phrase is a single closed envelope. Equal neighbouring heights sustain
 // a pose; different time intervals determine acceleration and release.

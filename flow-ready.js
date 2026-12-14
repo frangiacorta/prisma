@@ -1,16 +1,42 @@
-import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=b0291345b2a4';
-import {actAt} from './flow-recipe.js?v=b0291345b2a4';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=b0291345b2a4';
-import {composeFlowGeometry} from './flow-geometry.js?v=b0291345b2a4';
-import {mixSwatches} from './material-color.js?v=b0291345b2a4';
-import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=b0291345b2a4';
-import {flowLampColors} from './flow-lighting.js?v=b0291345b2a4';
+import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=0ec7672f633c';
+import {actAt} from './flow-recipe.js?v=0ec7672f633c';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=0ec7672f633c';
+import {composeFlowGeometry} from './flow-geometry.js?v=0ec7672f633c';
+import {mixSwatches} from './material-color.js?v=0ec7672f633c';
+import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=0ec7672f633c';
+import {flowLampColors} from './flow-lighting.js?v=0ec7672f633c';
 
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 // Rebuild the parts of a carrier that are data, not shader switches.
 // Never accumulate warps over successive returns or change texture budgets.
-function stageVariation(s,recipe,act,r,reach){
- const pick=(list,i)=>list[Math.floor(r(i)*list.length)];
+// Choose inside the warm shader family. Keep the score, palette and
+// musical cue intact. Only vary contours and gestures that have a choice.
+export function liveChoice(list,u,key,recipe,memory){
+ const at=Math.floor(u*list.length);
+ if(!memory||!memory.recent.length||list.length<2)return list[at];
+ const {recent,vision,variety}=memory;
+ let best=list[at],cost=Infinity;
+ for(let j=0;j<list.length;j++){
+  const value=list[(at+j)%list.length];
+  let repeats=0;
+  for(let i=0;i<recent.length;i++){
+   const prev=recent[i];
+   if((prev[key]??(key==='contour'?prev.topology:null))!==value)continue;
+   const same=prev.medium===recipe.medium;
+   repeats+=(i===0?1.8:.35*Math.pow(.68,i))*(same?1:.65);
+   // Detect recurring pairs rather than picking the least recent shape
+   // every time (which would turn three alternatives into ABCABC).
+   if(i>0&&recent[i+1]?.[key]===recent[0][key])repeats+=.34;
+  }
+  const penalty=key==='contour'&&vision?.penalty?vision.penalty({...recipe,contour:value}):0;
+  const draw=j===0?0:.08+.86*flowRandom(Math.floor(u*2147483647),j);
+  const rank=draw+variety*(repeats+.6*penalty);
+  if(rank<cost){best=value;cost=rank;}
+ }
+ return best;
+}
+function stageVariation(s,recipe,act,r,reach,memory){
+ const pick=(list,i)=>liveChoice(list,r(i),i===302?'structure':'contour',recipe,memory);
  const put=(key,value)=>{if(!s.controlLocks?.includes(key))s[key]=value;};
  const {energy:e,direction}=act;
  const close=!!recipe.passage||recipe.distance==='close';
@@ -29,7 +55,7 @@ function stageVariation(s,recipe,act,r,reach){
    return {...path,points,closed:lane.closed,orbitRadius:lane.orbitRadius,orbitTurns:lane.orbitTurns,
     phase:(lane.phase+index*.081)%1,z:lane.z+(extra?.31:0),direction:lane.direction};
   });
-  recipe.contour=contour;
+  recipe.contour=contour;recipe.structure=structure;
   put('pOrbitTilt',Math.round((r(303)-.5)*125*reach));
   put('pOrbitOval',r(304)*.74*reach);
   put('pCounterflow',direction*r(305)*.6*reach);
@@ -113,7 +139,7 @@ function stageVariation(s,recipe,act,r,reach){
 }
 // Keep the compiled passes, not the image. Every return changes geometry,
 // motion, light and pigment within the same GPU feature set.
-export function liveVariation(source,flow,energy){
+export function liveVariation(source,flow,energy,memory=null){
  const take=structuredClone(source),s=take.state,recipe=take.score.recipe;
  const seed=sceneSeed(flow),r=i=>flowRandom(seed,i),reach=.18+.82*flow.variety;
  const drive=clamp(energy?.density??.5,0,1);
@@ -172,7 +198,7 @@ export function liveVariation(source,flow,energy){
  const phrases=flow.mood==='calm'?['breath','drift','sweep','unfold']:
   flow.mood==='electric'?['surge','pull','steps','ripple']:['sweep','unfold','breath','ripple','pull'];
  const pick=()=>phrases[Math.floor(r(i++)*phrases.length)];
- recipe.movement=flow.musicVoice?.phrase||pick();
+ recipe.movement=flow.musicVoice?.phrase||liveChoice(phrases,r(i++),'movement',recipe,memory);
  for(const [key,m] of Object.entries(s.motions||{}))if(m?.enabled){
   if(m.mode==='points'&&m.points?.length&&key!=='sceneGrains'&&!key.startsWith('finish')&&!s.controlLocks?.includes(key)){
    const offsets=m.points.map(p=>p.offset);
@@ -186,7 +212,7 @@ export function liveVariation(source,flow,energy){
   if(r(i++)>.55)m.direction=-(m.direction||1);
   if(m.mode==='wave'&&Number.isFinite(m.amplitude))m.amplitude*=.62+.72*r(i++);
  }
- stageVariation(s,recipe,act,r,reach);
+ stageVariation(s,recipe,act,r,reach,memory);
  rescoreLiveScene(s,recipe,act);
  return take;
 }
@@ -277,7 +303,7 @@ export class LiveBank{
   if(!best)return null;
   const origin=best.source.score.recipe;
   const scene=flow.musicVoice||best.uses||origin.act?.index!==(flow.act||actAt(flow)).index||flow.mood!==origin.mood?
-   liveVariation(best.source,flow,energy):structuredClone(best.source);
+   liveVariation(best.source,flow,energy,vision&&flow.variety>0?{vision,recent,variety:flow.variety}:null):structuredClone(best.source);
   scene.score.recipe.act=flow.act||actAt(flow);
   best.stamp=flow.step;best.uses++;
   return {...scene,slot:best};

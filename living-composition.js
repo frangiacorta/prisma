@@ -1,6 +1,6 @@
 // Shared by Forme and Particelle. Changing workspace never changes the geometry.
 export const usesParticleSurface=s=>s?.engine==='particles'||s?.pLiving>0;
-export const supportsParticleFields=s=>usesParticleSurface(s)&&s.pLiving!==4;
+export const supportsParticleFields=usesParticleSurface;
 export function livingWeights(s){
  if(!(s.pLiving>0))return {core:1,structure:0};
  const x=Math.max(0,Math.min(1,s.pLivingBlend??.5));
@@ -49,4 +49,65 @@ vec3 attachedPosition(vec4 seed,float phase){
  return sceneBarriers(mix(p,surface,uSurfaceBind),seed,phase);
 }`;
 
-export const supportsManualFields=s=>!usesParticleSurface(s)||supportsParticleFields(s);
+export const supportsManualFields=s=>!!s;
+
+
+// Material coordinates of a connected mesh. Sample the final relaxed grid
+// after contact, not position(seed) on the unrelated free cloud.
+export const wovenGrainGLSL=`
+uniform vec4 uWovenGrains; // attached fraction, skin, warp, weft
+uniform float uWovenWidth;
+uniform vec4 uWovenGrid; // strand count, thickness, pore radius, pore count
+vec3 wovenColumn(ivec2 cell,float t){
+ vec3 a=attachedAt(cell-ivec2(0,1)),b=attachedAt(cell);
+ vec3 c=attachedAt(cell+ivec2(0,1)),d=attachedAt(cell+ivec2(0,2));
+ return .5*((2.*b)+(-a+c)*t+(2.*a-5.*b+4.*c-d)*t*t+(-a+3.*b-3.*c+d)*t*t*t);
+}
+vec3 wovenCorner(ivec2 cell,float side,out vec3 n){
+ vec3 dx=attachedAt(cell+ivec2(1,0))-attachedAt(cell-ivec2(1,0));
+ vec3 dy=attachedAt(cell+ivec2(0,1))-attachedAt(cell-ivec2(0,1));
+ n=normalize(cross(dx,dy)+vec3(.000001))*side;
+ return attachedAt(cell)+n*(uWovenGrid.y*.5*uFrame.x);
+}
+vec3 wovenGrain(inout vec4 seed,out vec3 normal,out float density,out vec2 offset){
+ offset=vec2(0.);
+ vec2 uv=seed.xy;
+ float skin=uWovenGrains.y,warp=uWovenGrains.z,weft=uWovenGrains.w;
+ float choice=seed.z*(skin+warp+weft);
+ bool thread=choice>=skin,transverse=choice>=skin+warp;
+ if(thread){
+  float strands=transverse?max(1.,floor(.65*uWovenGrid.x+.5)):max(1.,uWovenGrid.x);
+  float strand=(floor(uv.x*strands)+.5)/strands;
+  uv=transverse?vec2(uv.y,strand):vec2(strand,uv.y);
+ }
+ vec2 grid=uv*vec2(uAttachedSize-ivec2(0,1));
+ ivec2 ij=ivec2(floor(grid));vec2 f=fract(grid);
+ vec3 p;
+ if(thread){
+  // Identical periodic spline and lock to individual longitudinal/cross threads.
+  p=mix(wovenColumn(ij,f.y),wovenColumn(ij+ivec2(1,0),f.y),f.x);
+  vec3 dx=attachedAt(ij+ivec2(1,0))-attachedAt(ij-ivec2(1,0));
+  vec3 dy=attachedAt(ij+ivec2(0,1))-attachedAt(ij-ivec2(0,1));
+  normal=normalize(cross(dx,dy)+vec3(.000001));
+  vec3 tangent=(transverse?dx:dy)*.5;
+  vec2 line=(clipNdc(project(p+tangent))-clipNdc(project(p-tangent)))*uResolution;
+  float side=fract(seed.x*(transverse?max(1.,floor(.65*uWovenGrid.x+.5)):max(1.,uWovenGrid.x)))*2.-1.;
+  offset=vec2(-line.y,line.x)/max(.00001,length(line))*side*max(0.,uWovenWidth*uResolution.y/1080.-1.);
+ }else{
+  // Use the diagonal from makeLivingTopology, including both faces of
+  // a thick membrane. Bilinear interpolation would bridge sharp folds.
+  float side=uWovenGrid.y>0.&&fract(seed.z+seed.w*13.)<.5?-1.:1.;
+  vec3 na,nb,nc;
+  vec3 a=wovenCorner(ij,side,na);
+  vec3 b=wovenCorner(ij+(f.x>f.y?ivec2(1,0):ivec2(0,1)),side,nb);
+  vec3 c=wovenCorner(ij+ivec2(1),side,nc);
+  vec3 weights=vec3(1.-max(f.x,f.y),abs(f.x-f.y),min(f.x,f.y));
+  p=mat3(a,b,c)*weights;
+  normal=normalize(mat3(na,nb,nc)*weights+vec3(.000001));
+ }
+ seed=vec4(uv,.5,.5);
+ float hole=length((fract(uv*vec2(uWovenGrid.w,uWovenGrid.w*.65))-.5)*2.);
+ density=!thread&&uWovenGrid.z>0.&&hole<uWovenGrid.z?0.:min(1.,skin+warp+weft);
+ return dynamicsContact(sceneBarriers(p,seed,uPhase));
+}
+`;

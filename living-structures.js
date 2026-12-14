@@ -1,8 +1,8 @@
-import {probe,picking} from './scene-pick.js?v=b0291345b2a4';
-import {spatialDeformationActive} from './spatial-deformation.js?v=b0291345b2a4';
-import {deformationActive} from './deformation-stack.js?v=b0291345b2a4';
-import {makeLivingTopology,setLivingRest,relaxLiving,preserveLivingVolume,separateLivingContacts,separateLivingFaces,separateLivingSurfaceEdges} from './living-topology.js?v=b0291345b2a4';
-import {excludeForcePositions,scenePointFields} from './particle-forces.js?v=b0291345b2a4';
+import {probe,picking} from './scene-pick.js?v=0ec7672f633c';
+import {spatialDeformationActive} from './spatial-deformation.js?v=0ec7672f633c';
+import {deformationActive} from './deformation-stack.js?v=0ec7672f633c';
+import {makeLivingTopology,setLivingRest,relaxLiving,preserveLivingVolume,separateLivingContacts,separateLivingFaces,separateLivingSurfaceEdges} from './living-topology.js?v=0ec7672f633c';
+import {excludeForcePositions,scenePointFields} from './particle-forces.js?v=0ec7672f633c';
 
 const controls=`uniform vec4 uLivingShape,uLivingFold;uniform float uLivingMode;
 uniform float uBundleAmount;uniform vec3 uLivingMotion,uSkinFit;uniform int uSkinSamples;`;
@@ -145,11 +145,11 @@ void main(){vec3 barrierPoint=guidePixelPosition(gl_FragCoord.xy,vPosition);if(d
   }
   this.prepareAnchors(s);
   // Rest geometry changes only when its controls change, never with elapsed time.
-  const key=JSON.stringify(Object.entries(s).filter(([k])=>k.startsWith('p')&&!['pSelfContact','pContactClearance','pTrailFork','pTrailForkSpread'].includes(k)||['seed','volume','stretchX','stretchY','stretchZ','deform','twist','waves','waveScale','scale','rotateX','rotateY','rotateZ'].includes(k)));
+  const key=JSON.stringify(Object.entries(s).filter(([k])=>k.startsWith('p')&&!['pSelfContact','pContactClearance','pSize','pSizeVar','pOpacity','pThreadOpacity','pThreadWidth','pLivingBlend','pPores','pPoreCount','pSkin','pSkinThickness','pTrailFork','pTrailForkSpread'].includes(k)||['seed','volume','stretchX','stretchY','stretchZ','deform','twist','waves','waveScale','scale','rotateX','rotateY','rotateZ'].includes(k)));
   if(key!==this.key){const paths=this.owner.guides.paths;this.owner.guides.paths=[];try{setLivingRest(this.topology,this.capturePositions({...s,forcePoints:[],bodyForces:[],forcePaths:[],dynAmount:0,flowWarpAmount:0,_undeformedSource:true,_dynamics:null},0));}finally{this.owner.guides.paths=paths;}this.key=key;}
  }
  prepareAnchors(s){
-  const t=this.topology,random=this.owner.random,n=Math.max(0,Math.min(300000,Math.round(s.pCount))),key=s.seed+':'+n;
+  const t=this.topology,random=this.owner.random,n=Math.max(0,Math.min(300000,Math.round(s.pSkinFollow>0?s.pCount:0))),key=s.seed+':'+n;
   if(this.anchorKey===key)return;
   // Stable material-coordinate anchors, chosen from the actual visible grains.
   // Prefer outer grains within each patch; never rebuild the binding with time.
@@ -184,15 +184,24 @@ void main(){vec3 barrierPoint=guidePixelPosition(gl_FragCoord.xy,vPosition);if(d
  draw(s,phase){const start=performance.now();this.programs(s);if(!this.owner.shadowPass&&!this.owner.reuseGeometry)this.sample(s,phase);const gl=this.gl,o=this.owner,t=this.topology;
   const setup=p=>{o.settings(p,s,phase);o.tex(p,'uLivingPositions',this.texture,6);gl.uniform2i(o.loc(p,'uLivingSize'),t.columns,t.rows);};
   if(o.shadowPass)gl.disable(gl.DEPTH_TEST);else gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-  if(s.pSkin>0){
-   setup(this.skin);o.u(this.skin,'uLivingSurface',s.pSkin,s.pPores,s.pPoreCount,s.pLiving===3?(s.sceneGrains??1):0);o.u(this.skin,'uSkinThickness',s.pSkinThickness||0);gl.bindVertexArray(this.vao);const layers=s.pSkinThickness>0?2:1;
+  const continuous=1-(s._woven?.amount||0);
+  // The grain pass samples this depth buffer even at 100% grains. Keep
+  // occlusion continuous through the endpoint without drawing a solid coat.
+  if(s.pSkin>0&&(continuous>0||!o.shadowPass&&s.pLivingOcclusion>0)){
+   setup(this.skin);o.u(this.skin,'uLivingSurface',s.pSkin*continuous,s.pPores,s.pPoreCount,s.pLiving===3&&!s._woven?1:0);o.u(this.skin,'uSkinThickness',s.pSkinThickness||0);gl.bindVertexArray(this.vao);const layers=s.pSkinThickness>0?2:1;
    // Nearest-surface prepass avoids accumulating the back of translucent folds.
-   if(!o.shadowPass){gl.depthMask(true);gl.colorMask(false,false,false,false);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);gl.drawElementsInstanced(gl.TRIANGLES,t.triangles.length,gl.UNSIGNED_INT,0,layers);gl.disable(gl.POLYGON_OFFSET_FILL);gl.colorMask(true,true,true,true);}gl.depthMask(false);o.opticalDrawState?.();if(!o.shadowPass&&picking(gl))probe(gl,()=>gl.drawElementsInstanced(gl.TRIANGLES,t.triangles.length,gl.UNSIGNED_INT,0,layers));gl.drawElementsInstanced(gl.TRIANGLES,t.triangles.length,gl.UNSIGNED_INT,0,layers);
+   if(!o.shadowPass){gl.depthMask(true);gl.colorMask(false,false,false,false);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);gl.drawElementsInstanced(gl.TRIANGLES,t.triangles.length,gl.UNSIGNED_INT,0,layers);gl.disable(gl.POLYGON_OFFSET_FILL);gl.colorMask(true,true,true,true);}
+   if(continuous>0){
+    gl.depthMask(false);o.opticalDrawState?.();
+    const sheet=()=>gl.drawElementsInstanced(gl.TRIANGLES,t.triangles.length,gl.UNSIGNED_INT,0,layers);
+    if(!o.shadowPass&&picking(gl))probe(gl,sheet);
+    sheet();
+   }
   }
-  if(s.pThreadOpacity>0){
+  if(s.pThreadOpacity>0&&continuous>0){
    setup(this.fibres);gl.bindVertexArray(o.empty);gl.depthMask(s.pSkin===0);
-   o.u(this.fibres,'uLivingThread',s.pStrands,s.pThreadWidth,s.pThreadOpacity,(s.pBundleAmount??(s.pLiving===1?1:0))>0?s.pBundles:0);o.u(this.fibres,'uWeft',0);o.opticalDrawState?.();gl.drawArraysInstanced(gl.TRIANGLES,0,(t.rows-1)*18,s.pStrands);if(!o.shadowPass&&picking(gl))probe(gl,()=>gl.drawArraysInstanced(gl.TRIANGLES,0,(t.rows-1)*18,s.pStrands));
-   if(s.pWeft>0){o.u(this.fibres,'uLivingThread',Math.round(s.pStrands*.65),s.pThreadWidth,s.pThreadOpacity*s.pWeft,0);o.u(this.fibres,'uWeft',1);gl.drawArraysInstanced(gl.TRIANGLES,0,t.columns*18,Math.round(s.pStrands*.65));if(!o.shadowPass&&picking(gl))probe(gl,()=>gl.drawArraysInstanced(gl.TRIANGLES,0,t.columns*18,Math.round(s.pStrands*.65)));}
+   o.u(this.fibres,'uLivingThread',s.pStrands,s.pThreadWidth,s.pThreadOpacity*continuous,(s.pBundleAmount??(s.pLiving===1?1:0))>0?s.pBundles:0);o.u(this.fibres,'uWeft',0);o.opticalDrawState?.();gl.drawArraysInstanced(gl.TRIANGLES,0,(t.rows-1)*18,s.pStrands);if(!o.shadowPass&&picking(gl))probe(gl,()=>gl.drawArraysInstanced(gl.TRIANGLES,0,(t.rows-1)*18,s.pStrands));
+   if(s.pWeft>0){o.u(this.fibres,'uLivingThread',Math.round(s.pStrands*.65),s.pThreadWidth,s.pThreadOpacity*continuous*s.pWeft,0);o.u(this.fibres,'uWeft',1);gl.drawArraysInstanced(gl.TRIANGLES,0,t.columns*18,Math.round(s.pStrands*.65));if(!o.shadowPass&&picking(gl))probe(gl,()=>gl.drawArraysInstanced(gl.TRIANGLES,0,t.columns*18,Math.round(s.pStrands*.65)));}
   }
   gl.depthMask(true);gl.disable(gl.DEPTH_TEST);gl.blendFunc(gl.ONE,o.shadowPass?gl.ONE_MINUS_SRC_ALPHA:gl.ONE);this.milliseconds=performance.now()-start;
  }

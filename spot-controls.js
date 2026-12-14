@@ -1,7 +1,7 @@
-import {shiftForDistance} from './spatial-deformation.js?v=b0291345b2a4';
-import {pickLocal} from './scene-pick.js?v=b0291345b2a4';
-import {screenToForce} from './particle-forces.js?v=b0291345b2a4';
-import {parameterUnits} from './parameter-units.js?v=b0291345b2a4';
+import {shiftForDistance} from './spatial-deformation.js?v=0ec7672f633c';
+import {pickLocal} from './scene-pick.js?v=0ec7672f633c';
+import {screenToForce} from './particle-forces.js?v=0ec7672f633c';
+import {parameterUnits} from './parameter-units.js?v=0ec7672f633c';
 
 const make=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
 function meter(canvas,x,y){

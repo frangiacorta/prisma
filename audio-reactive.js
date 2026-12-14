@@ -1,13 +1,13 @@
-import {stopMusic,musicActive,musicSettings,subscribeMusic} from './pc-music.js?v=b0291345b2a4';
-import {parameterRow,fieldRaw,syncField} from './parameter-fields.js?v=b0291345b2a4';
-import {parameterUnits} from './parameter-units.js?v=b0291345b2a4';
-import {icon} from './studio-icons.js?v=b0291345b2a4';
-import {SignalRecorder,sampleAudioClip,emptySignals} from './audio-recording.js?v=b0291345b2a4';
-import {RhythmClock,TapTempo} from './audio-rhythm.js?v=b0291345b2a4';
-import {OrbAudioInput,silentBands} from './vendor/orb/orb-audio.js?v=b0291345b2a4';
-import {AUDIO_BANDS,AUDIO_META,normalizeAudio,audioPreset,audioTargets,audioTargetGroups,audioMappingHint,audioPreviewState} from './audio-model.js?v=b0291345b2a4';
-import {META} from './model.js?v=b0291345b2a4';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=b0291345b2a4';
+import {stopMusic,musicActive,musicSettings,subscribeMusic} from './pc-music.js?v=0ec7672f633c';
+import {parameterRow,fieldRaw,syncField} from './parameter-fields.js?v=0ec7672f633c';
+import {parameterUnits} from './parameter-units.js?v=0ec7672f633c';
+import {icon} from './studio-icons.js?v=0ec7672f633c';
+import {SignalRecorder,sampleAudioClip,emptySignals} from './audio-recording.js?v=0ec7672f633c';
+import {RhythmClock,TapTempo} from './audio-rhythm.js?v=0ec7672f633c';
+import {OrbAudioInput,silentBands} from './vendor/orb/orb-audio.js?v=0ec7672f633c';
+import {AUDIO_BANDS,AUDIO_META,normalizeAudio,audioPreset,audioTargets,audioTargetGroups,audioMappingHint,audioPreviewState} from './audio-model.js?v=0ec7672f633c';
+import {META} from './model.js?v=0ec7672f633c';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=0ec7672f633c';
 const targetName=key=>CONTROL_NAMES[key]||META[key][0];
 const targetUnits=new Map();
 function audioTargetUnits(key){if(!targetUnits.has(key))targetUnits.set(key,parameterUnits(key,META[key]));return targetUnits.get(key);}

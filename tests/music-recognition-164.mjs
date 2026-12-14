@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {makeMusicNet} from '../music-net.js?v=b0291345b2a4';
-import {TimbreWindow} from '../music-timbre.js?v=b0291345b2a4';
-import {MusicStyle} from '../music-style.js?v=b0291345b2a4';
-import {PulseMeter} from '../music-meter.js?v=b0291345b2a4';
-import {fileGenre,genreTag} from '../music-genre.js?v=b0291345b2a4';
-import {listenForStyle,analyzeTimbre,styleAt,forgetStyle} from '../music-listener.js?v=b0291345b2a4';
+import {makeMusicNet} from '../music-net.js?v=0ec7672f633c';
+import {TimbreWindow} from '../music-timbre.js?v=0ec7672f633c';
+import {MusicStyle} from '../music-style.js?v=0ec7672f633c';
+import {PulseMeter} from '../music-meter.js?v=0ec7672f633c';
+import {fileGenre,genreTag} from '../music-genre.js?v=0ec7672f633c';
+import {listenForStyle,analyzeTimbre,styleAt,forgetStyle} from '../music-listener.js?v=0ec7672f633c';
 
 const dir=new URL('../vendor/yamnet/',import.meta.url);
 const params=await readFile(new URL('music-v1.bin',dir));

@@ -1,17 +1,17 @@
-import {DEFORM_HELP} from './deformation-stack.js?v=b0291345b2a4';
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=b0291345b2a4';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=b0291345b2a4';
-import {AUDIO_HELP} from './audio-model.js?v=b0291345b2a4';
-import {EXTRA_HELP} from './control-help-extra.js?v=b0291345b2a4';
-import {FRACTAL_HELP} from './fractal-form.js?v=b0291345b2a4';
-import {CELLULAR_HELP} from './cellular-form.js?v=b0291345b2a4';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=b0291345b2a4';
-import {livingWeights} from './living-composition.js?v=b0291345b2a4';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=b0291345b2a4';
-import {trailLightCompensation} from './particle-model.js?v=b0291345b2a4';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=b0291345b2a4';
-import {META} from './model.js?v=b0291345b2a4';
-import {selectionSupport} from './control-help-context.js?v=b0291345b2a4';
+import {DEFORM_HELP} from './deformation-stack.js?v=0ec7672f633c';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=0ec7672f633c';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=0ec7672f633c';
+import {AUDIO_HELP} from './audio-model.js?v=0ec7672f633c';
+import {EXTRA_HELP} from './control-help-extra.js?v=0ec7672f633c';
+import {FRACTAL_HELP} from './fractal-form.js?v=0ec7672f633c';
+import {CELLULAR_HELP} from './cellular-form.js?v=0ec7672f633c';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=0ec7672f633c';
+import {livingWeights} from './living-composition.js?v=0ec7672f633c';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=0ec7672f633c';
+import {trailLightCompensation} from './particle-model.js?v=0ec7672f633c';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=0ec7672f633c';
+import {META} from './model.js?v=0ec7672f633c';
+import {selectionSupport} from './control-help-context.js?v=0ec7672f633c';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  ...DEFORM_HELP,
@@ -146,7 +146,7 @@ const HELP={
  petalFlowPhase:'Sposta la materia lungo la radice. Da 0 a 1 compie un ciclo chiuso; Movimento permette un avanzamento continuo o inverso.',
  petalOrbitPhase:'Sposta i fili lungo i loro percorsi attorno alla sfera. Zero e uno coincidono; non cambia il grado di avvolgimento.',
 
- pLivingBlend:'Allo 0% vedi granelli, scie e connessioni. Al 50% si mescolano a fibre e pelle. Al 100% vedi soltanto la struttura connessa.',
+ pLivingBlend:'A sinistra vedi la nuvola libera. Al centro si aggiungono pelle e fili. Verso destra trasferisci i granelli sulla struttura. Al 100% il cursore Superficie ↔ granelli trasforma direttamente la trama e le pieghe.',
  pSurfaceBind:'Avvicina granelli e nodi dei collegamenti alla pelle. Al 100% seguono l’apertura e le pieghe della superficie.',
  pLivingOcclusion:'Attenua la materia dietro la pelle, rispettando pori, continuità e trasparenza. A 0 il nucleo resta visibile attraverso la struttura.',
  finishRegionsEnabled:'Limita mosaico, RGB e/o segni ai riquadri disegnati. Disattivalo per trattare di nuovo tutta l’immagine, conservando le aree.',
@@ -427,7 +427,7 @@ export function controlCondition(s,key,selection){
  const positive=k=>parameterHasSignal(s,k);
  const need=(k,text)=>positive(k)?'':text;
  const particles=hasGrainLayer(s),surface=grainMix(s)<1||s.motions?.sceneGrains?.enabled;
- if(key==='sceneGrains'&&(s.pLiving===4||s.veilAmount>0||s.motions?.veilAmount?.enabled)&&!positive('pCount'))return 'Imposta un numero di granelli maggiore di zero.';
+ if(key==='sceneGrains'&&(s.pLiving>0||s.veilAmount>0||s.motions?.veilAmount?.enabled)&&!positive('pCount'))return 'Imposta un numero di granelli maggiore di zero.';
  if(key==='fieldGrainSize'&&!particles)return 'Porta Superficie ↔ granelli sopra zero in Forma.';
  if(key==='fieldDensity'&&!positive('pVolumeContinuity'))return 'Aumenta Continuità del volume.';
  if(key==='fieldTint'&&s.palette?.length<2)return 'Aggiungi un secondo colore nella palette.';

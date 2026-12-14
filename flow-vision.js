@@ -246,7 +246,8 @@ export class ArtDirection{
    const p=this.motifs[i],r=p.recipe,age=current.t-p.t;
    if(age>100)break;
    if(!r||p.cycle===current.cycle||r.topology!==recipe.topology||r.medium!==recipe.medium)continue;
-   const matching=r.distance===recipe.distance?1:.45;
+   const matching=(r.distance===recipe.distance?1:.45)*
+    (recipe.contour&&r.contour&&recipe.contour!==r.contour?.16:1);
    const w=Math.exp(-age/46)*matching;
    cost+=w*unit(1-contourDistance(current.shape,p.shape)/.26);
    weight+=w;
@@ -293,7 +294,7 @@ export class ArtDirection{
   this.rate=linger?.76:steer?1.12:1;
   this.level=clipped?-.48:dim?.42:0;
   // Only react to persistent imbalance; ignore a flash or a passing object.
-  const bias=recent.length>=2?(q.bias+recent.at(-1).bias+recent.at(-2).bias)/3:0;
+  const bias=recent.length>=3?(q.bias+recent.at(-2).bias+recent.at(-3).bias)/3:0;
   this.fillSide=clipped||Math.abs(bias)<.16?0:-bias;
   this.relief=clipped?-.65:dim?.73:q.fill>.18&&q.contrast<.14?.46:0;
   this.label=steer&&this.stuck&&!this.level&&!this.clarify?'Vario la sagoma':this.crowding>1?'Riduco il rumore':steer&&this.recall>1?'Cambio composizione':steer?'Nuova direzione':linger?'Dettagli in evidenza':dim?'Apro le ombre':clipped?'Riduco le alte luci':'In osservazione';

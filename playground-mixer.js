@@ -1,9 +1,9 @@
 // Fade / DirectionalWipe adapted from gl-transitions (gre), MIT.
 // Original shaders, license and pinned provenance: vendor/gl-transitions/.
-import {transportFragment,transportComposite} from './flow-transport.js?v=b0291345b2a4';
-import {Renderer} from './renderer.js?v=b0291345b2a4';
-import {FLOW_MIX_STYLES,FLOW_GESTURES} from './flow-mix-style.js?v=b0291345b2a4';
-import {deckCanvasIsFloat} from './playground-deck-buffer.js?v=b0291345b2a4';
+import {transportFragment,transportComposite} from './flow-transport.js?v=0ec7672f633c';
+import {Renderer} from './renderer.js?v=0ec7672f633c';
+import {FLOW_MIX_STYLES,FLOW_GESTURES} from './flow-mix-style.js?v=0ec7672f633c';
+import {deckCanvasIsFloat} from './playground-deck-buffer.js?v=0ec7672f633c';
 const flowKinds=Object.fromEntries(FLOW_MIX_STYLES.map(({id},index)=>[id,index+1]));
 flowKinds.passage=9;
 const passageMedia={cavity:0,smoke:1,fibres:2,canopy:3,grains:4};
@@ -208,7 +208,9 @@ export class PlaygroundMixer{
   if(!q||g.isContextLost())return false;
   while(q.length){
    const fence=q[0];
-   if(g.getSyncParameter(fence,g.SYNC_STATUS)===g.UNSIGNALED)break;
+   // Poll without waiting for the driver. markOutput already flushed.
+   // WAIT_FAILED must retire the fence too, or a stale pair freezes the desk.
+   if(g.clientWaitSync(fence,0,0)===g.TIMEOUT_EXPIRED)break;
    g.deleteSync(fence);q.shift();
   }
   return q.length>=2;

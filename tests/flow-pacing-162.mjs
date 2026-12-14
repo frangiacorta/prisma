@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import {FlowPacing,paceTake} from '../flow-pacing.js?v=b0291345b2a4';
-import {PlaygroundMixer} from '../playground-mixer.js?v=b0291345b2a4';
-import {transitionValue} from '../playground-model.js?v=b0291345b2a4';
-import {Renderer} from '../renderer.js?v=b0291345b2a4';
-import {newCreation} from '../creative-model.js?v=b0291345b2a4';
+import {FlowPacing,paceTake} from '../flow-pacing.js?v=0ec7672f633c';
+import {PlaygroundMixer} from '../playground-mixer.js?v=0ec7672f633c';
+import {transitionValue} from '../playground-model.js?v=0ec7672f633c';
+import {Renderer} from '../renderer.js?v=0ec7672f633c';
+import {newCreation} from '../creative-model.js?v=0ec7672f633c';
 
 for(const hz of [60,120,144,165,240]){
  const frame=new FlowPacing();
@@ -40,7 +40,9 @@ assert.equal(e.scale,1,'restore on stable hold');
 let current=0,finished=0;
 const deleted=[];
 const m=Object.assign(Object.create(PlaygroundMixer.prototype),{gl:{
- isContextLost:()=>false,UNSIGNALED:0,getSyncParameter:i=>+(i<=finished),
+ isContextLost:()=>false,TIMEOUT_EXPIRED:0,clientWaitSync(i,flags,timeout){
+  assert.equal(flags,0);assert.equal(timeout,0);return +(i<=finished);
+ },
  fenceSync:()=>++current,deleteSync:i=>deleted.push(i),flush(){}
 }});
 assert(!m.saturated());m.markOutput();assert(!m.saturated());m.markOutput();
