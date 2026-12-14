@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {ArtDirection,inspectImage,contourDistance} from '../flow-vision.js?v=d1ddca73f1d7';
-import {LiveBank} from '../flow-ready.js?v=d1ddca73f1d7';
-import {normalizeFlow} from '../flow-model.js?v=d1ddca73f1d7';
-import {planAutoScene} from '../playground-flow.js?v=d1ddca73f1d7';
+import {ArtDirection,inspectImage,contourDistance} from '../flow-vision.js?v=9b69f34cc148';
+import {LiveBank} from '../flow-ready.js?v=9b69f34cc148';
+import {normalizeFlow} from '../flow-model.js?v=9b69f34cc148';
+import {planAutoScene,FlowDirector} from '../playground-flow.js?v=9b69f34cc148';
 
 function picture(shape,color=[240,80,40],bg=[0,0,0]){
  const a=new Uint8Array(48*27*4);
@@ -53,3 +53,22 @@ assert(!eye.stuck);assert.equal(eye.penalty(r),0);
 for(let i=0;i<120;i++){eye.composition(90+i);eye.accept(ring,200+i,r);}
 assert(eye.motifs.length<=80);
 console.log({cool:[key(r),key(visionChoice)],warmDecisionsChanged:changed});
+
+for(const [enabled,intensity,aim] of [[true,.8,true],[false,.8,false],[true,0,false]]){
+ const engine={config:{flow:{vision:enabled,enabled:true,intensity,seed:44},autoQuality:false},ratio:16/9,
+  notify(){},closed:false,decks:{},async prepareScene(){return {renderer:{dispose(){}}}},
+  async load(id,def){this.decks[id]={state:def.state};return true;}};
+ const director=new FlowDirector(engine);
+ let queries=0;
+ director.vision.penalty=()=>{queries++;return 0;};
+ await director.prime();
+ assert.equal(director.bank.status,'ready');
+ assert.equal(director.bank.slots.length,4);
+ assert.equal(queries>0,aim);
+ director.bank.close();
+ queries=0;
+ await director.prepare('B');
+ assert(engine.decks.B);
+ assert.equal(queries>0,aim);
+}
+console.log('Preflight, free generation, disabled analysis and zero intensity OK');

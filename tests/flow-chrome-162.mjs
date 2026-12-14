@@ -52,6 +52,16 @@ try{
  await page.click('#playground-open');
  if(process.env.PRISMA_WAIT_B)await page.waitForFunction(()=>window.bootName);
  await page.locator('[data-pg-mode=flow]').first().click();
+ if(process.env.PRISMA_PREFLIGHT){
+  const button=page.locator('[data-flow-preflight]').first();
+  await page.waitForFunction(()=>window.desk&&desk.decks.A&&desk.decks.B&&!desk.flow.requested&&!desk.flow.bank.active,null,{timeout:60000});
+  await button.click();
+  await page.waitForFunction(()=>desk.flow.bank.status==='ready'||!!desk.flow.error,null,{timeout:160000});
+  const result=await page.evaluate(()=>({status:desk.flow.bank.status,count:desk.flow.bank.slots.length,done:desk.flow.bank.done,cycles:desk.flow.cycles,error:desk.flow.error}));
+  console.log(result);
+  assert.equal(result.status,'ready');assert(result.count>=3);assert.equal(result.done,4);
+  assert.equal(await button.textContent(),'Generazione libera');
+ }
  await page.waitForFunction(n=>window.desk&&(desk.flow.cycles>=n||desk.flow.error||desk.lastRenderError),Number(process.env.TAKES)||6,{timeout:180000});
  const data=await page.evaluate(()=>{
   const summary=values=>{

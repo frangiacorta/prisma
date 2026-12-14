@@ -1,6 +1,6 @@
-import {routeResponse,routeTarget,routeCatalog} from './parameter-routing.js?v=d1ddca73f1d7';
-import {syncMaterialControl} from './studio-model.js?v=d1ddca73f1d7';
-import {cloudBody,grainMix} from './body-layers.js?v=d1ddca73f1d7';
+import {routeResponse,routeTarget,routeCatalog} from './parameter-routing.js?v=9b69f34cc148';
+import {syncMaterialControl} from './studio-model.js?v=9b69f34cc148';
+import {cloudBody,grainMix} from './body-layers.js?v=9b69f34cc148';
 
 // Times and envelopes belong to the transport. The editor and both decks
 // sample one signal per route, independent of how often the scene renders.

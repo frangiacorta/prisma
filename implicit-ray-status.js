@@ -1,4 +1,4 @@
-import {gpuDeadline} from './render-guard.js?v=d1ddca73f1d7';
+import {gpuDeadline} from './render-guard.js?v=9b69f34cc148';
 // Exact termination of a batch of implicit rays. No depth or color is reduced.
 const VERTEX=`#version 300 es
 void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(p*2.-1.,0.,1.);}`;

@@ -1,5 +1,5 @@
-import {MOODS} from './model.js?v=d1ddca73f1d7';
-import {MAX_COLORS} from './studio-model.js?v=d1ddca73f1d7';
+import {MOODS} from './model.js?v=9b69f34cc148';
+import {MAX_COLORS} from './studio-model.js?v=9b69f34cc148';
 
 const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const signature = colors => colors.join('/').toLowerCase();

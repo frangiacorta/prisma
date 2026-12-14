@@ -1,26 +1,26 @@
-import {ArtDirection} from './flow-vision.js?v=d1ddca73f1d7';
-import {journeyAt,JourneyMusic} from './flow-journey.js?v=d1ddca73f1d7';
-import {FlowStyle,visualVoice} from './flow-style.js?v=d1ddca73f1d7';
-import {evolveScene} from './flow-evolution.js?v=d1ddca73f1d7';
-import {SetPhrasing} from './flow-set.js?v=d1ddca73f1d7';
-import {actAt} from './flow-recipe.js?v=d1ddca73f1d7';
-import {LiveBank} from './flow-ready.js?v=d1ddca73f1d7';
-import {newCreation} from './creative-model.js?v=d1ddca73f1d7';
-import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=d1ddca73f1d7';
-import {composeFlowGeometry} from './flow-geometry.js?v=d1ddca73f1d7';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=d1ddca73f1d7';
-import {composeFlowLook} from './flow-look.js?v=d1ddca73f1d7';
-import {flowLampColors} from './flow-lighting.js?v=d1ddca73f1d7';
-import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=d1ddca73f1d7';
-import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=d1ddca73f1d7';
-import {composeFlowImageGraph} from './flow-image-graph.js?v=d1ddca73f1d7';
-import {composeFlowSpatialField} from './flow-spatial-field.js?v=d1ddca73f1d7';
-import {planFlowMix} from './flow-mix-style.js?v=d1ddca73f1d7';
-import {FlowCamera,passageLens} from './flow-camera.js?v=d1ddca73f1d7';
-import {composeFlowPassage} from './flow-passages.js?v=d1ddca73f1d7';
-import {composeFlowMatter} from './flow-matter.js?v=d1ddca73f1d7';
-import {FlowMusic} from './flow-music.js?v=d1ddca73f1d7';
-import {musicSettings} from './pc-music.js?v=d1ddca73f1d7';
+import {ArtDirection} from './flow-vision.js?v=9b69f34cc148';
+import {journeyAt,JourneyMusic} from './flow-journey.js?v=9b69f34cc148';
+import {FlowStyle,visualVoice} from './flow-style.js?v=9b69f34cc148';
+import {evolveScene} from './flow-evolution.js?v=9b69f34cc148';
+import {SetPhrasing} from './flow-set.js?v=9b69f34cc148';
+import {actAt} from './flow-recipe.js?v=9b69f34cc148';
+import {LiveBank} from './flow-ready.js?v=9b69f34cc148';
+import {newCreation} from './creative-model.js?v=9b69f34cc148';
+import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=9b69f34cc148';
+import {composeFlowGeometry} from './flow-geometry.js?v=9b69f34cc148';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=9b69f34cc148';
+import {composeFlowLook} from './flow-look.js?v=9b69f34cc148';
+import {flowLampColors} from './flow-lighting.js?v=9b69f34cc148';
+import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=9b69f34cc148';
+import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=9b69f34cc148';
+import {composeFlowImageGraph} from './flow-image-graph.js?v=9b69f34cc148';
+import {composeFlowSpatialField} from './flow-spatial-field.js?v=9b69f34cc148';
+import {planFlowMix} from './flow-mix-style.js?v=9b69f34cc148';
+import {FlowCamera,passageLens} from './flow-camera.js?v=9b69f34cc148';
+import {composeFlowPassage} from './flow-passages.js?v=9b69f34cc148';
+import {composeFlowMatter} from './flow-matter.js?v=9b69f34cc148';
+import {FlowMusic} from './flow-music.js?v=9b69f34cc148';
+import {musicSettings} from './pc-music.js?v=9b69f34cc148';
 
 // A uniform ink ground keeps the same horizon at both rendering endpoints.
 const grainGround=palette=>flowColorMix('#070a11',palette[0],.19);
@@ -476,6 +476,7 @@ export class FlowDirector{
  }
  async prime(){
   const e=this.engine,f=this.settings,defs=[],previous=[...this.recent];
+  const vision=f.vision&&f.intensity>0?this.vision:null;
   this.requested=false;this.bankKey=[f.cameraMode,f.grainMix].join('/');
   const epoch=this.bank.begin();this.openPlan=scenePlan(f);
   for(let i=0;i<4;i++){
@@ -571,7 +572,7 @@ export class FlowDirector{
    const lighterFourth=automatic&&settings.cameraMode!=='forward'&&!(settings.grainMix>0)&&bank.slots.length===3&&this.hitches>0&&bank.slots.some(x=>x.source.score.recipe.analyticOpening);
    const opening=(this.quickOpening&&bank.slots.length===0||lighterFourth)&&automatic&&settings.cameraMode!=='forward'&&!(settings.grainMix>0);
    this.quickOpening=false;
-   const definition=warmed||(opening?openingSculpture(settings,e.ratio):null)||await livePlan(()=>e.closed||token!==this.token,settings,e.ratio,this.recent,pressure,e.phrasePulse,this.expensive,family);
+   const definition=warmed||(opening?openingSculpture(settings,e.ratio):null)||await livePlan(()=>e.closed||token!==this.token,settings,e.ratio,this.recent,pressure,e.phrasePulse,this.expensive,family,vision);
    if(!definition||e.closed||token!==this.token)return;
    if(lighterFourth&&opening&&!warmed){
     // When the driver visibly stalled on multiple first-use programs,
@@ -615,7 +616,7 @@ export class FlowDirector{
     // with an unrelated recipe, without touching either manual scene.
     const avoid=visualSignature(definition.score,definition.state);
     remember(avoid);passStart=performance.now();
-    const alt=planAutoScene({...settings,seed:(settings.seed^0xb59f61)>>>0},e.ratio,[...this.recent,avoid],3,e.phrasePulse,this.expensive);
+    const alt=planAutoScene({...settings,seed:(settings.seed^0xb59f61)>>>0},e.ratio,[...this.recent,avoid],3,e.phrasePulse,this.expensive,null,vision);
     if(e.config.autoQuality)alt.prepareBudget=32000;
     if(routes?.length)alt.state.parameterRoutes=structuredClone(routes);
     Object.assign(definition,alt);ok=await e.load(id,definition);
