@@ -1,4 +1,4 @@
-import {LIGHT_FALLOFF_GLSL} from './surface-light.js?v=ddb5d2ec33e8';
+import {LIGHT_FALLOFF_GLSL} from './surface-light.js?v=b0291345b2a4';
 // Planar projection of the actual animated geometry, with optical coverage.
 // This is a receiver shadow, not self-shadowing or a caustic simulation.
 export function shadowProgram(vertex,fragment,varyings){
@@ -58,7 +58,7 @@ export class ParticleShadow{
   gl.depthMask(true);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.bindVertexArray(o.empty);gl.useProgram(o.blur.program);
   // Source size widens the penumbra; the user can add an artistic softness.
   const radius=state.pShadowSoftness*(1+Math.max(0,light.size)*.5)/1080;
-  for(const [dst,src,step]of [[a,mask,[radius,0]],[b,a,[0,radius]]]){o.bind(dst);o.tex(o.blur,'uImage',src.texture,0);o.u(o.blur,'uStep',...step);gl.drawArrays(gl.TRIANGLES,0,3);}
+  for(const [dst,src,step]of [[a,mask,[radius,0]],[b,a,[0,radius]]]){o.bind(dst);o.tex(o.blur,'uImage',src.texture,0);o.tex(o.blur,'uMedium',src.texture,0);o.u(o.blur,'uMediumBloom',0);o.u(o.blur,'uStep',...step);gl.drawArrays(gl.TRIANGLES,0,3);}
   this.strength=state.pShadow*(1-Math.exp(-light.power));this.frames++;return b.texture;
  }
 }

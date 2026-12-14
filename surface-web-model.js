@@ -1,4 +1,4 @@
-import {botanicalActive,botanicalMotion} from './botanical-model.js?v=ddb5d2ec33e8';
+import {botanicalActive,botanicalMotion} from './botanical-model.js?v=b0291345b2a4';
 
 export const cloudHostOpacity=s=>s._filamentHostOpacity??s._cloudGrainOpacity??s.pOpacity??0;
 const cloudFilamentSource=s=>(s.grainSource??(s.engine==='particles'?'cloud':'body'))==='cloud'&&!(s.pLiving>0)&&s.pCount>0;

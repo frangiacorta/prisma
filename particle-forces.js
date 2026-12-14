@@ -1,6 +1,6 @@
-import {activeVolumeTravel,planeAtDepth} from './volume-camera.js?v=ddb5d2ec33e8';
-import {parameterRow} from './parameter-fields.js?v=ddb5d2ec33e8';
-import {nextSceneItemId} from './path-meta.js?v=ddb5d2ec33e8';
+import {activeVolumeTravel,planeAtDepth} from './volume-camera.js?v=b0291345b2a4';
+import {parameterRow} from './parameter-fields.js?v=b0291345b2a4';
+import {nextSceneItemId} from './path-meta.js?v=b0291345b2a4';
 // Scene-space artistic fields. Coordinates match the particle camera at every aspect ratio.
 export const MAX_FORCE_POINTS=8;
 export const MAX_LIVE_FIELDS=MAX_FORCE_POINTS+4;
@@ -66,6 +66,17 @@ function usesSurfaceProjection(state){
 function interactionPlane(state,aspect,z){
  const studio=usesSurfaceProjection(state);
  const travel=state?activeVolumeTravel(state):0;
+ // The sheet mixes projected coordinates, not distances from the camera.
+ // Interpolate inverse film gates just like the veil vertex shader.
+ const legacy=state?.pLiving===4;
+ const amount=legacy?(state.pVeilFromForm?state.pVeilMorph:1):state?.veilAmount;
+ if(amount>0){
+  const cloud=legacy?state.pVeilSourceKind>0:(state.grainSource??(state.engine==='particles'?'cloud':'body'))==='cloud';
+  const [pw,ph]=planeAtDepth(aspect,z,cloud&&state.pVolumeSource===1?-1:0,travel);
+  if(cloud||amount>=1||travel>0)return {w:pw,h:ph,lens:0};
+  const [sw,sh]=planeAtDepth(aspect,z,1,0);
+  return {w:1/((1-amount)/sw+amount/pw),h:1/((1-amount)/sh+amount/ph),lens:0};
+ }
  const projection=studio?1:state?.grainSource==='cloud'&&state.pVolumeSource===1?-1:0;
  const [w,h]=planeAtDepth(aspect,z,projection,travel);
  return {w,h,lens:studio?state.lensDistortion||0:0};

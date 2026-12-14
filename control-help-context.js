@@ -1,6 +1,6 @@
-import {FINISH_FILTERS,TONE_NEUTRAL} from './finishing.js?v=ddb5d2ec33e8';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=ddb5d2ec33e8';
-import {META} from './model.js?v=ddb5d2ec33e8';
+import {FINISH_FILTERS,TONE_NEUTRAL} from './finishing.js?v=b0291345b2a4';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=b0291345b2a4';
+import {META} from './model.js?v=b0291345b2a4';
 
 const name=key=>CONTROL_NAMES[key]||META[key]?.[0]||key;
 const bodyPart={'hand-a':'Mano A','hand-b':'Mano B','arm-a':'Braccio A','arm-b':'Braccio B'};

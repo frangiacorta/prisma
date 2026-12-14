@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import {newCreation} from '../creative-model.js?v=ddb5d2ec33e8';
-import {normalizeFlow,FLOW_DEPTHS} from '../flow-model.js?v=ddb5d2ec33e8';
-import {FlowDirector} from '../playground-flow.js?v=ddb5d2ec33e8';
-import {defaultPlayground,normalizePlayground} from '../playground-model.js?v=ddb5d2ec33e8';
-import {FlowStyle} from '../flow-style.js?v=ddb5d2ec33e8';
-import {evolveScene} from '../flow-evolution.js?v=ddb5d2ec33e8';
-import {MUSIC_STYLES} from '../music-style.js?v=ddb5d2ec33e8';
-import {FlowMusic} from '../flow-music.js?v=ddb5d2ec33e8';
+import {newCreation} from '../creative-model.js?v=b0291345b2a4';
+import {normalizeFlow,FLOW_DEPTHS} from '../flow-model.js?v=b0291345b2a4';
+import {FlowDirector} from '../playground-flow.js?v=b0291345b2a4';
+import {defaultPlayground,normalizePlayground} from '../playground-model.js?v=b0291345b2a4';
+import {FlowStyle} from '../flow-style.js?v=b0291345b2a4';
+import {evolveScene} from '../flow-evolution.js?v=b0291345b2a4';
+import {MUSIC_STYLES} from '../music-style.js?v=b0291345b2a4';
+import {FlowMusic} from '../flow-music.js?v=b0291345b2a4';
 
 const s=newCreation(),snapshot={name:'Q',state:s,phase:1.75,ratio:16/9};
 const config=defaultPlayground(snapshot);

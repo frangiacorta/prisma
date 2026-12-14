@@ -1,4 +1,4 @@
-import {parameterUnits} from './parameter-units.js?v=ddb5d2ec33e8';
+import {parameterUnits} from './parameter-units.js?v=b0291345b2a4';
 
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 export {escape as escapeMarkup};

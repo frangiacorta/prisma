@@ -1,4 +1,4 @@
-import {LIGHT_FALLOFF_GLSL} from './surface-light.js?v=ddb5d2ec33e8';
+import {LIGHT_FALLOFF_GLSL} from './surface-light.js?v=b0291345b2a4';
 // Light-space projections for surfaces and for the mass of a cloud in four depth slices.
 export const opticalGLSL=`
 uniform highp sampler2D uOpticalMap,uVolumeMap;
@@ -176,7 +176,7 @@ export class ParticleOptics{
   o.u(this.photons,'uOutputSize',w,h);o.u(this.photons,'uPlane',s.pShadowHeight);const palette=s.palette.map(rgb),tint=[0,1,2].map(i=>palette.reduce((v,c)=>v+c[i],0)/palette.length),peak=Math.max(.01,...tint);o.u(this.photons,'uCausticColor',...rgb(this.light.color).map((v,i)=>v*(.15+.85*tint[i]/peak)));
   g.drawArrays(g.POINTS,0,384*384);g.depthMask(true);this.causticActive=true;
   g.disable(g.BLEND);g.useProgram(o.blur.program);let src=this.caustic;const radius=s.pCausticSoftness/512;
-  for(const [dst,step]of [[this.softTargets[0],[radius,0]],[this.softTargets[1],[0,radius]]]){o.bind(dst);o.tex(o.blur,'uImage',src.texture,0);o.u(o.blur,'uStep',...step);g.drawArrays(g.TRIANGLES,0,3);src=dst;}return src.texture;
+  for(const [dst,step]of [[this.softTargets[0],[radius,0]],[this.softTargets[1],[0,radius]]]){o.bind(dst);o.tex(o.blur,'uImage',src.texture,0);o.tex(o.blur,'uMedium',src.texture,0);o.u(o.blur,'uMediumBloom',0);o.u(o.blur,'uStep',...step);g.drawArrays(g.TRIANGLES,0,3);src=dst;}return src.texture;
  }
 }
 

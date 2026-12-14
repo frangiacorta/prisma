@@ -1,30 +1,30 @@
-import {profileActive} from './phrase-shell.js?v=ddb5d2ec33e8';
-import {CooperativePreview} from './cooperative-preview.js?v=ddb5d2ec33e8';
-import {stillRasterSize,resolveStillRaster} from './still-antialias.js?v=ddb5d2ec33e8';
-import {deckCanvasIsFloat,enableDeckPrecision,readFloatCanvasBytes} from './playground-deck-buffer.js?v=ddb5d2ec33e8';
-import {applyParameterRoutes,sceneSignal} from './parameter-routing.js?v=ddb5d2ec33e8';
-import {sampleImageGraph} from './image-graph.js?v=ddb5d2ec33e8';
-import {ImageGraphGPU} from './image-graph-gpu.js?v=ddb5d2ec33e8';
-import {surfaceDecorationActive} from './surface-web-model.js?v=ddb5d2ec33e8';
-import {botanicalMotion} from './botanical-model.js?v=ddb5d2ec33e8';
-import {PaletteFinishPass} from './finish-palette.js?v=ddb5d2ec33e8';
-import {Dynamics,disposeDynamics} from './dynamics.js?v=ddb5d2ec33e8';
-import {motionPeriod} from './animation-clock.js?v=ddb5d2ec33e8';
-import {animationPhase} from './animation-clock.js?v=ddb5d2ec33e8';
-import {WARP_TRACK_KEYS} from './warp-map.js?v=ddb5d2ec33e8';
-import {ScanlinePass} from './finish-scanlines.js?v=ddb5d2ec33e8';
-import {FilamentPass} from './filament-renderer.js?v=ddb5d2ec33e8';
-import {VeilTransition} from './veil-transition.js?v=ddb5d2ec33e8';
-import {BodySamples} from './body-samples.js?v=ddb5d2ec33e8';
-import {BodyComposite} from './body-composite.js?v=ddb5d2ec33e8';
-import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=ddb5d2ec33e8';
-import {spatialDeformationVariant} from './spatial-deformation.js?v=ddb5d2ec33e8';
-import {hasOtherSolidForces} from './solid-forces.js?v=ddb5d2ec33e8';
-import {lightRigProfile,analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=ddb5d2ec33e8';
-import {ParticleRenderer} from './particle-renderer.js?v=ddb5d2ec33e8';
-import {mediumAmount,mediumSource} from './particle-medium.js?v=ddb5d2ec33e8';
-import {prepareFinishPrograms,disposeFinishPrograms,FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=ddb5d2ec33e8';
-export {fieldAt,sampleFrame} from './solid-renderer.js?v=ddb5d2ec33e8';
+import {profileActive} from './phrase-shell.js?v=b0291345b2a4';
+import {CooperativePreview} from './cooperative-preview.js?v=b0291345b2a4';
+import {stillRasterSize,resolveStillRaster} from './still-antialias.js?v=b0291345b2a4';
+import {deckCanvasIsFloat,enableDeckPrecision,readFloatCanvasBytes} from './playground-deck-buffer.js?v=b0291345b2a4';
+import {applyParameterRoutes,sceneSignal} from './parameter-routing.js?v=b0291345b2a4';
+import {sampleImageGraph} from './image-graph.js?v=b0291345b2a4';
+import {ImageGraphGPU} from './image-graph-gpu.js?v=b0291345b2a4';
+import {surfaceDecorationActive} from './surface-web-model.js?v=b0291345b2a4';
+import {botanicalMotion} from './botanical-model.js?v=b0291345b2a4';
+import {PaletteFinishPass} from './finish-palette.js?v=b0291345b2a4';
+import {Dynamics,disposeDynamics} from './dynamics.js?v=b0291345b2a4';
+import {motionPeriod} from './animation-clock.js?v=b0291345b2a4';
+import {animationPhase} from './animation-clock.js?v=b0291345b2a4';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=b0291345b2a4';
+import {ScanlinePass} from './finish-scanlines.js?v=b0291345b2a4';
+import {FilamentPass} from './filament-renderer.js?v=b0291345b2a4';
+import {VeilTransition} from './veil-transition.js?v=b0291345b2a4';
+import {BodySamples} from './body-samples.js?v=b0291345b2a4';
+import {BodyComposite} from './body-composite.js?v=b0291345b2a4';
+import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=b0291345b2a4';
+import {spatialDeformationVariant} from './spatial-deformation.js?v=b0291345b2a4';
+import {hasOtherSolidForces} from './solid-forces.js?v=b0291345b2a4';
+import {lightRigProfile,analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=b0291345b2a4';
+import {ParticleRenderer} from './particle-renderer.js?v=b0291345b2a4';
+import {mediumAmount,mediumSource} from './particle-medium.js?v=b0291345b2a4';
+import {prepareFinishPrograms,disposeFinishPrograms,FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=b0291345b2a4';
+export {fieldAt,sampleFrame} from './solid-renderer.js?v=b0291345b2a4';
 function printPreviewOptions(s,o){
  return o.preview&&s.bgMode==='transparent'&&!finishingOff(s,o)&&s.finishFeedback&&s.finishFeedbackMix>0&&luminousPrintEnabled(s)?{...o,alphaPreview:true}:o;
 }
@@ -65,11 +65,16 @@ export class Renderer{
   const motions=s.motions?.pVeilMorph?.enabled?{...s.motions,pVeilMorph:{...s.motions.pVeilMorph,enabled:false}}:s.motions;
   return {...s,motions,_veilSource:s,_veilPhase:phase/(Math.PI*2),pFilm:cloud?s.pFilm:s.thinFilm,pLiving:4,pLivingBlend:1,pVeilFromForm:1,pVeilMorph:amount,pVeilSourceKind:kind};
  }
+ veilNeedsBody(s,p){
+  if(!s._veilSource||s.pVeilSourceKind!==0)return false;
+  const frame=sampleFrame(s,p);
+  return frame.pVeilMorph<1||frame.pVeilMemory>0;
+ }
  veilSourceOptions(s,p,o){
   // Project the same sampled field used by grains. No CPU isosurface extraction
   // is needed on a live transform, even when its source is animated.
   if(s.pLiving!==4)return o;
-  const projectBody=!!s._veilSource&&s.pVeilSourceKind===0;
+  const projectBody=this.veilNeedsBody(s,p);
   const volume=mediumAmount(sampleFrame(s,p))>0,fromBody=volume&&s.pVolumeSource===1;
   const fromSeeds=volume&&s.pVolumeSource===2&&s.pVeilSourceKind===0;
   if(!projectBody&&!fromBody&&!fromSeeds)return o;
@@ -328,6 +333,10 @@ export class Renderer{
   s=this.veilFrame(s,p);const graphReady=this.prepareImageGraph(s,o),focusReady=this.prepareFocus(s,p,o)&&graphReady,plan=this.layerPlan(s,p,o);
   if(plan)return this.prepareLayers(plan,p,o)&&focusReady;
   s=this.endpoint(s,p);
+  if(this.veilNeedsBody(s,p)){
+   const body=solidBody(s._veilSource);
+   if(!this.select(body).prepareBodyField(body,p))return false;
+  }
   if(s.pLiving===4&&s.pVolumeSource&&mediumAmount(s)){
    o=this.veilSourceOptions(s,p,o);if(!o)return false;
   }
@@ -350,6 +359,24 @@ export class Renderer{
   if(!await this.prepareFocus(s,p,o,true))return false;
   const plan=this.layerPlan(s,p);if(plan)return this.prepareLayersAsync(plan,p,o);
   s=this.endpoint(s,p);
+  if(s.pLiving===4&&this.transitionAmount(s,p)<1){
+   const base=this.sourceState(s),basePlan=this.layerPlan(base,p);
+   if(!await this.prepareFocus(base,p,o,true))return false;
+   if(basePlan){
+    if(!await this.prepareLayersAsync(basePlan,p,o))return false;
+   }else{
+    if(!await this.select(base).prepareAsync(base,p,o))return false;
+    this.prepareFilaments(base,p);
+    if(this.needsFilaments(base,p)&&!await this.filamentPass.prepareAsync(o))return false;
+   }
+  }
+  if(this.veilNeedsBody(s,p)){
+   const body=solidBody(s._veilSource);
+   while(!this.select(body).prepareBodyField(body,p)){
+    if(o.cancelled?.()||this.gl.isContextLost())return false;
+    await new Promise(resolve=>setTimeout(resolve,12));
+   }
+  }
   if(s.pLiving===4&&s.pVolumeSource&&mediumAmount(s)){
    let options;
    while(!(options=this.veilSourceOptions(s,p,o))){

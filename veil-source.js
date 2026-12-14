@@ -1,13 +1,13 @@
-import {prepareFieldQuery,geometryRadius} from './solid-renderer.js?v=ddb5d2ec33e8';
-import {extractVeilSurface} from './veil-surface.js?v=ddb5d2ec33e8';
-import {makeVeilMesh,veilPoint} from './veil-geometry.js?v=ddb5d2ec33e8';
+import {prepareFieldQuery,geometryRadius} from './solid-renderer.js?v=b0291345b2a4';
+import {extractVeilSurface} from './veil-surface.js?v=b0291345b2a4';
+import {makeVeilMesh,veilPoint} from './veil-geometry.js?v=b0291345b2a4';
 // A regular sheet atlas receives the full source surface during opening.
 // The atlas alone retains the outer profile at the completely open endpoint.
-import {STRUCTURE_FIELD_KEYS} from './structure-model.js?v=ddb5d2ec33e8';
-import {CELLULAR_FIELD_KEYS} from './cellular-form.js?v=ddb5d2ec33e8';
-import {FRACTAL_KEYS} from './fractal-form.js?v=ddb5d2ec33e8';
-import {GROWTH_GEOMETRY_KEYS} from './growth-material.js?v=ddb5d2ec33e8';
-import {bindBodyField,bodyFieldGLSL} from './body-samples.js?v=ddb5d2ec33e8';
+import {STRUCTURE_FIELD_KEYS} from './structure-model.js?v=b0291345b2a4';
+import {CELLULAR_FIELD_KEYS} from './cellular-form.js?v=b0291345b2a4';
+import {FRACTAL_KEYS} from './fractal-form.js?v=b0291345b2a4';
+import {GROWTH_GEOMETRY_KEYS} from './growth-material.js?v=b0291345b2a4';
+import {bindBodyField,bodyFieldGLSL} from './body-samples.js?v=b0291345b2a4';
 export const VEIL_SOURCE_KEYS=['baseForm','forcePoints','forcePaths','bodyForces',...STRUCTURE_FIELD_KEYS,...CELLULAR_FIELD_KEYS,...FRACTAL_KEYS,...GROWTH_GEOMETRY_KEYS,'seed','renderVersion','deform','asymmetry','twist','waves','waveScale','hole','holeX','holeY','holeShape','holeAspect','cut','cutX','cutY','cutAspect','rimRound','roundness','taper','bendX','bendY','lobeAmount','lobes','pinch','petalAmount','petalCount','petalOpen','petalCurl','petalLength','petalWidth','petalInflate','petalSharp','petalCoverage','petalRows','petalPhase','petalBlend','petalRoot','petalRandom','petalGrowth','petalWander','petalCoil','petalReentry','petalKnots','petalRidges','petalDisorder','petalDirectionSpread','petalWeave','petalWeaveTurns','petalFlow','petalFlowPhase','petalOrbitPhase','petalCollision','petalSphereCollision','petalContactGap','petalContactStiffness','petalContactPasses','stemAmount','stemRadius','stemBend'];
 const TAU=Math.PI*2;
 const localState=s=>({...s,flowWarpAmount:0,_undeformedSource:true,scale:1,volume:1,stretchX:1,stretchY:1,stretchZ:1,positionX:0,positionY:0,rotateX:0,rotateY:0,rotateZ:0});
@@ -88,7 +88,7 @@ export function makeSourceVeilMesh(source,layers,style,columns=64,rows=32,detail
  if(details){source.surface??=extractVeilSurface(source.local,source.radius,(source.resolution<=24?6:7)+(source.radius>3.5?1:0));attachSurface(mesh,source.surface);}
  return mesh;
 }
-export function updateSourceVeilMesh(mesh,s,phase){
+export function updateSourceVeilMesh(mesh,s,phase,sort=true){
  const {vertices,origins,coords,triangles,order,depths,indices}=mesh,m=Math.max(0,Math.min(1,s.pVeilMorph)),smooth=m*m*(3-2*m),local=localState(s);
  const world=s.pVeilSourceKind>0;
  const rad=Math.PI/180,cx=Math.cos(s.rotateX*rad),sx=Math.sin(s.rotateX*rad),cy=Math.cos(s.rotateY*rad),sy=Math.sin(s.rotateY*rad),cz=Math.cos(s.rotateZ*rad),sz=Math.sin(s.rotateZ*rad);
@@ -116,6 +116,7 @@ export function updateSourceVeilMesh(mesh,s,phase){
    let x=mesh.sourceNormals[i*3]/s.stretchX,y=mesh.sourceNormals[i*3+1]/s.stretchY,z=mesh.sourceNormals[i*3+2]/Math.max(.06,s.volume*s.stretchZ),a=y*cx-z*sx;z=y*sx+z*cx;y=a;a=x*cy-z*sy;z=x*sy+z*cy;x=a;a=x*cz-y*sz;y=x*sz+y*cz;x=a;const originalLength=Math.hypot(x,y,z)||1;
    const original=[x/originalLength,y/originalLength,z/originalLength];for(let k=0;k<3;k++)vertices[j+3+k]=original[k]*(1-smooth)+vertices[j+3+k]*smooth;const mixedLength=Math.hypot(vertices[j+3],vertices[j+4],vertices[j+5])||1;for(let k=0;k<3;k++)vertices[j+3+k]/=mixedLength;}
  }
+ if(!sort)return mesh;
  for(let i=0;i<order.length;i++)depths[i]=(vertices[triangles[i*3]*9+2]+vertices[triangles[i*3+1]*9+2]+vertices[triangles[i*3+2]*9+2])/3;
  order.sort((a,b)=>depths[a]-depths[b]||a-b);for(let i=0;i<order.length;i++)for(let j=0;j<3;j++)indices[i*3+j]=triangles[order[i]*3+j];return mesh;
 }

@@ -1,5 +1,5 @@
-import {MAX_ROUTES,ROUTE_CURVES,routeResponse,routeCatalog,routeProblem} from './parameter-routing.js?v=ddb5d2ec33e8';
-import {parameterRow,fieldRaw,schemaFor,syncField} from './parameter-fields.js?v=ddb5d2ec33e8';
+import {MAX_ROUTES,ROUTE_CURVES,routeResponse,routeCatalog,routeProblem} from './parameter-routing.js?v=b0291345b2a4';
+import {parameterRow,fieldRaw,schemaFor,syncField} from './parameter-fields.js?v=b0291345b2a4';
 
 const element=(tag,cls,text)=>{
  const node=document.createElement(tag);

@@ -1,17 +1,17 @@
-import {DEFORM_HELP} from './deformation-stack.js?v=ddb5d2ec33e8';
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=ddb5d2ec33e8';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=ddb5d2ec33e8';
-import {AUDIO_HELP} from './audio-model.js?v=ddb5d2ec33e8';
-import {EXTRA_HELP} from './control-help-extra.js?v=ddb5d2ec33e8';
-import {FRACTAL_HELP} from './fractal-form.js?v=ddb5d2ec33e8';
-import {CELLULAR_HELP} from './cellular-form.js?v=ddb5d2ec33e8';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=ddb5d2ec33e8';
-import {livingWeights} from './living-composition.js?v=ddb5d2ec33e8';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=ddb5d2ec33e8';
-import {trailLightCompensation} from './particle-model.js?v=ddb5d2ec33e8';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=ddb5d2ec33e8';
-import {META} from './model.js?v=ddb5d2ec33e8';
-import {selectionSupport} from './control-help-context.js?v=ddb5d2ec33e8';
+import {DEFORM_HELP} from './deformation-stack.js?v=b0291345b2a4';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=b0291345b2a4';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=b0291345b2a4';
+import {AUDIO_HELP} from './audio-model.js?v=b0291345b2a4';
+import {EXTRA_HELP} from './control-help-extra.js?v=b0291345b2a4';
+import {FRACTAL_HELP} from './fractal-form.js?v=b0291345b2a4';
+import {CELLULAR_HELP} from './cellular-form.js?v=b0291345b2a4';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=b0291345b2a4';
+import {livingWeights} from './living-composition.js?v=b0291345b2a4';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=b0291345b2a4';
+import {trailLightCompensation} from './particle-model.js?v=b0291345b2a4';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=b0291345b2a4';
+import {META} from './model.js?v=b0291345b2a4';
+import {selectionSupport} from './control-help-context.js?v=b0291345b2a4';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  ...DEFORM_HELP,
@@ -427,6 +427,7 @@ export function controlCondition(s,key,selection){
  const positive=k=>parameterHasSignal(s,k);
  const need=(k,text)=>positive(k)?'':text;
  const particles=hasGrainLayer(s),surface=grainMix(s)<1||s.motions?.sceneGrains?.enabled;
+ if(key==='sceneGrains'&&(s.pLiving===4||s.veilAmount>0||s.motions?.veilAmount?.enabled)&&!positive('pCount'))return 'Imposta un numero di granelli maggiore di zero.';
  if(key==='fieldGrainSize'&&!particles)return 'Porta Superficie ↔ granelli sopra zero in Forma.';
  if(key==='fieldDensity'&&!positive('pVolumeContinuity'))return 'Aumenta Continuità del volume.';
  if(key==='fieldTint'&&s.palette?.length<2)return 'Aggiungi un secondo colore nella palette.';

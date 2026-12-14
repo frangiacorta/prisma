@@ -38,7 +38,7 @@ export function veilPoint(s,u,v,layer,phase,style=Math.max(0,Math.min(2,s.pVeilS
  c=Math.cos(s.rotateZ*rad);n=Math.sin(s.rotateZ*rad);q=x*c-y*n;y=x*n+y*c;x=q;
  return [x+s.positionX,y+s.positionY,z];
 }
-export function updateVeilMesh(mesh,s,phase){
+export function updateVeilMesh(mesh,s,phase,sort=true){
  const {coords,vertices,triangles,indices,order,depths}=mesh;
  const n=mesh.columns,m=mesh.rows,stride=n+1,perLayer=stride*(m+1);
  for(let i=0;i<coords.length/3;i++){const u=coords[i*3],v=coords[i*3+1],l=coords[i*3+2],p=veilPoint(s,u,v,l,phase),j=i*9;vertices[j]=p[0];vertices[j+1]=p[1];vertices[j+2]=p[2];vertices[j+6]=u;vertices[j+7]=v;vertices[j+8]=l/Math.max(1,mesh.layers-1);}
@@ -46,6 +46,7 @@ export function updateVeilMesh(mesh,s,phase){
   const start=l*perLayer,at=(a,b)=>(start+b*stride+a)*9,i=at(x,y),left=at(s.pVeilStyle===1?(x===0?n-1:x-1):Math.max(0,x-1),y),right=at(s.pVeilStyle===1?(x===n?1:x+1):Math.min(n,x+1),y),down=at(x,Math.max(0,y-1)),up=at(x,Math.min(m,y+1));
   const ax=vertices[right]-vertices[left],ay=vertices[right+1]-vertices[left+1],az=vertices[right+2]-vertices[left+2],bx=vertices[up]-vertices[down],by=vertices[up+1]-vertices[down+1],bz=vertices[up+2]-vertices[down+2];const nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx,len=Math.hypot(nx,ny,nz)||1;vertices[i+3]=nx/len;vertices[i+4]=ny/len;vertices[i+5]=nz/len;
  }
+ if(!sort)return mesh;
  for(let i=0;i<order.length;i++)depths[i]=(vertices[triangles[i*3]*9+2]+vertices[triangles[i*3+1]*9+2]+vertices[triangles[i*3+2]*9+2])/3;
  // Back-to-front triangle sorting (not only sheet centres), stable at equal depth.
  order.sort((a,b)=>depths[a]-depths[b]||a-b);for(let i=0;i<order.length;i++){const j=order[i]*3;indices[i*3]=triangles[j];indices[i*3+1]=triangles[j+1];indices[i*3+2]=triangles[j+2];}
