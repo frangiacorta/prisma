@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {ArtDirection,inspectImage} from '../flow-vision.js?v=7411fd318a0d';
-import {FlowDirector} from '../playground-flow.js?v=7411fd318a0d';
-import {defaultPlayground} from '../playground-model.js?v=7411fd318a0d';
-import {newCreation} from '../creative-model.js?v=7411fd318a0d';
+import {ArtDirection,inspectImage} from '../flow-vision.js?v=f051f6df3d6a';
+import {FlowDirector} from '../playground-flow.js?v=f051f6df3d6a';
+import {defaultPlayground} from '../playground-model.js?v=f051f6df3d6a';
+import {newCreation} from '../creative-model.js?v=f051f6df3d6a';
 
 const s=newCreation(),snapshot=JSON.stringify(s);
 const engine={config:defaultPlayground({state:s,phase:0,ratio:1}),decks:{A:{},B:{}}};

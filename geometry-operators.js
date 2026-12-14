@@ -1,11 +1,11 @@
-import {BASE_FORM_RADIUS_GLSL} from './base-forms.js?v=7411fd318a0d';
-import {geometryShapeProfileActive,geometryShapeProfilesGLSL,geometryShapeProfileUniforms} from './geometry-shape-profiles.js?v=7411fd318a0d';
-import {knotTurns} from './structure-model.js?v=7411fd318a0d';
+import {BASE_FORM_RADIUS_GLSL} from './base-forms.js?v=f051f6df3d6a';
+import {geometryShapeProfileActive,geometryShapeProfilesGLSL,geometryShapeProfileUniforms} from './geometry-shape-profiles.js?v=f051f6df3d6a';
+import {knotTurns} from './structure-model.js?v=f051f6df3d6a';
 
 // Coordinates are in the scene's unit shape before scale and rotation.
 // The forward operators work on samples and curves; an implicit body applies
 // the corresponding inverse field. Cuts remove material in the same XY plane.
-import {shellVectors,profileActive} from './phrase-shell.js?v=7411fd318a0d';
+import {shellVectors,profileActive} from './phrase-shell.js?v=f051f6df3d6a';
 const blocks={
  uGeometryBase:[['baseForm',0],['roundness',0],['asymmetry',0],['taper',0]],
  uGeometryBend:[['bendX',0],['bendY',0],['pinch',0],['lobeAmount',0]],
@@ -44,9 +44,9 @@ uniform vec4 uFreePose,uFreeShape;
 uniform float uProfileIterations;
 // Solve the radial inverse of profileCoordinates(). A true inverse keeps
 // grain tips, reflection normals and volume samples on the same lobes.
-// Collapse only the polar seam where the annular map is not one to one.
+// Distinguish point samples from continuous patches straddling the axis.
 bool freeProfileActive(){return dot(uFreePose,uFreePose)+dot(uFreeShape,uFreeShape)>1.e-12;}
-vec3 freeProfile(vec3 p){
+vec3 profileProjection(vec3 p,bool connected){
  if(!freeProfileActive())return p;
  float radius=length(p.xy),ring=.694*uFreePose.x;
  vec2 dir=radius>1.e-7?p.xy/radius:vec2(1.,0.);
@@ -59,7 +59,10 @@ vec3 freeProfile(vec3 p){
   (.247*flute*lobe*balance+.068*roll)*z3.y,
   .247*flute*(1.-lobe)*(1.-mode)*dot(z2,vec2(z3.x,-z3.y)),
   .247*flute*(1.-lobe)*mode*dot(z3,vec2(z3.x,-z3.y)));
- float base=1.-.94*ring,offset=ring*smoothstep(0.,.018,radius);
+ // Even a point at zero radius belongs on the lip. The positive X
+ // meridian above is the deterministic tie-breaker at the axis. Only
+ // connected triangles need a cap to prevent a jump across the diameter.
+ float base=1.-.94*ring,offset=connected?ring*smoothstep(0.,.018,radius):ring;
  float r=radius*base+offset,wall=base;
  vec2 weights=vec2(0.);
  for(int i=0;i<int(uProfileIterations);i++){
@@ -79,6 +82,8 @@ vec3 freeProfile(vec3 p){
  float co=cos(a),si=sin(a);
  return vec3(r*vec2(co*dir.x-si*dir.y,si*dir.x+co*dir.y),z);
 }
+vec3 freeProfile(vec3 p){return profileProjection(p,false);}
+vec3 connectedProfile(vec3 p){return profileProjection(p,true);}
 uniform vec4 uGeometryBase,uGeometryBend,uGeometryFold,uGeometryFlow,uGeometrySwirl,uGeometryFan;
 uniform vec4 uGeometryRing,uGeometryRibbon,uGeometryHole,uGeometryCut,uGeometrySlice,uGeometryLayer,uGeometryFibre,uGeometryDetail;
 uniform vec3 uGeometrySkin;

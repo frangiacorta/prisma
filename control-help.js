@@ -1,17 +1,17 @@
-import {DEFORM_HELP} from './deformation-stack.js?v=7411fd318a0d';
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=7411fd318a0d';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=7411fd318a0d';
-import {AUDIO_HELP} from './audio-model.js?v=7411fd318a0d';
-import {EXTRA_HELP} from './control-help-extra.js?v=7411fd318a0d';
-import {FRACTAL_HELP} from './fractal-form.js?v=7411fd318a0d';
-import {CELLULAR_HELP} from './cellular-form.js?v=7411fd318a0d';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=7411fd318a0d';
-import {livingWeights} from './living-composition.js?v=7411fd318a0d';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=7411fd318a0d';
-import {trailLightCompensation} from './particle-model.js?v=7411fd318a0d';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=7411fd318a0d';
-import {META} from './model.js?v=7411fd318a0d';
-import {selectionSupport} from './control-help-context.js?v=7411fd318a0d';
+import {DEFORM_HELP} from './deformation-stack.js?v=f051f6df3d6a';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=f051f6df3d6a';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=f051f6df3d6a';
+import {AUDIO_HELP} from './audio-model.js?v=f051f6df3d6a';
+import {EXTRA_HELP} from './control-help-extra.js?v=f051f6df3d6a';
+import {FRACTAL_HELP} from './fractal-form.js?v=f051f6df3d6a';
+import {CELLULAR_HELP} from './cellular-form.js?v=f051f6df3d6a';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=f051f6df3d6a';
+import {livingWeights} from './living-composition.js?v=f051f6df3d6a';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=f051f6df3d6a';
+import {trailLightCompensation} from './particle-model.js?v=f051f6df3d6a';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=f051f6df3d6a';
+import {META} from './model.js?v=f051f6df3d6a';
+import {selectionSupport} from './control-help-context.js?v=f051f6df3d6a';
 // Short explanations shared by hover, keyboard focus and touch.
 const HELP={
  ...DEFORM_HELP,

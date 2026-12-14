@@ -1,7 +1,7 @@
-import {LivingStructures} from './living-structures.js?v=7411fd318a0d';
-import {veilFieldVertex,veilFieldFragment,readVeilField,VEIL_SOURCE_KEYS,extractVeilSource,makeSourceVeilMesh,updateSourceVeilMesh,sampleLivingVeilSource} from './veil-source.js?v=7411fd318a0d';
-import {makeVeilMesh,updateVeilMesh} from './veil-geometry.js?v=7411fd318a0d';
-import {probe,picking} from './scene-pick.js?v=7411fd318a0d';
+import {LivingStructures} from './living-structures.js?v=f051f6df3d6a';
+import {veilFieldVertex,veilFieldFragment,readVeilField,VEIL_SOURCE_KEYS,extractVeilSource,makeSourceVeilMesh,updateSourceVeilMesh,sampleLivingVeilSource} from './veil-source.js?v=f051f6df3d6a';
+import {makeVeilMesh,updateVeilMesh} from './veil-geometry.js?v=f051f6df3d6a';
+import {probe,picking} from './scene-pick.js?v=f051f6df3d6a';
 export class LayeredVeils{
  constructor(owner,common){this.common=common;this.owner=owner;const gl=this.gl=owner.gl;this.program=owner.program(`#version 300 es
 precision highp float;precision highp int;
@@ -12,7 +12,7 @@ vec3 veilPoint(vec3 p){
  float morph=uVeilSourceKind>0.?smoothstep(0.,1.,uVeilMorph):uVeilMorph;
  vec3 q=(p-vec3(uFrame.yz,0.))/max(.001,uFrame.x);
  q.xz=rot(-uRotation.y)*q.xz;q.yz=rot(-uRotation.x)*q.yz;q.xy=rot(-uRotation.z)*q.xy;
- vec3 delta=(freeProfile(q)-q)*uFrame.x;
+ vec3 delta=(connectedProfile(q)-q)*uFrame.x;
  delta.xy=rot(uRotation.z)*delta.xy;delta.yz=rot(uRotation.x)*delta.yz;delta.xz=rot(uRotation.y)*delta.xz;
  return dynamicsForward(p+morph*delta);
 }

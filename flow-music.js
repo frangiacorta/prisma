@@ -1,10 +1,10 @@
-import {journeyDepth} from './flow-journey.js?v=7411fd318a0d';
-import {evolutionPlan,evolve} from './music-evolution.js?v=7411fd318a0d';
-import {flowRandom} from './flow-model.js?v=7411fd318a0d';
-import {sources,stepLinks} from './music-matrix.js?v=7411fd318a0d';
-import {routeTarget} from './parameter-routing.js?v=7411fd318a0d';
-import {cloudBody,grainMix} from './body-layers.js?v=7411fd318a0d';
-import {mediumSource} from './particle-medium.js?v=7411fd318a0d';
+import {journeyDepth} from './flow-journey.js?v=f051f6df3d6a';
+import {evolutionPlan,evolve} from './music-evolution.js?v=f051f6df3d6a';
+import {flowRandom} from './flow-model.js?v=f051f6df3d6a';
+import {sources,stepLinks} from './music-matrix.js?v=f051f6df3d6a';
+import {routeTarget} from './parameter-routing.js?v=f051f6df3d6a';
+import {cloudBody,grainMix} from './body-layers.js?v=f051f6df3d6a';
+import {mediumSource} from './particle-medium.js?v=f051f6df3d6a';
 
 const clamp=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
 const timing={
@@ -415,7 +415,7 @@ function articulate(state,values,measure,p,dt,soft,electric,act){
 
 // The raw analyser and the user's manual links are shared; the attacks,
 // releases and rate of a particular generated scene belong only to its deck.
-import {arrangeStyle,emphasis as styleEmphasis} from './flow-style.js?v=7411fd318a0d';
+import {arrangeStyle,emphasis as styleEmphasis} from './flow-style.js?v=f051f6df3d6a';
 export class FlowMusic{
  constructor(){this.clear();}
  clear(){

@@ -42,6 +42,11 @@ void main(){
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
   const pts=Array.from({length:2048},(_,i)=>[Math.sin(i*.736)*1.6,Math.cos(i*.311)*1.7,Math.sin(i*.953)*1.3].map(Math.fround));
+  // Include samples on the axis itself, and inside the former polar blend.
+  for(let i=0;i<256;i++){
+   const r=[0,1e-8,1e-6,.0001,.001,.004,.01,.01799][i%8];
+   pts.push([r*Math.cos(i),r*Math.sin(i),Math.cos(i*.127)].map(Math.fround));
+  }
   const input=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,input);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pts.flat()),gl.STATIC_DRAW);
   gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(0);
   const output=gl.createBuffer();gl.bindBuffer(gl.TRANSFORM_FEEDBACK_BUFFER,output);
@@ -49,7 +54,7 @@ void main(){
   gl.enable(gl.RASTERIZER_DISCARD);
   const loc=n=>gl.getUniformLocation(program,n);
   gl.uniform1f(loc('uProfileIterations'),5);
-  const row={variant,xyz:0,inverse:0,profile:0,shader:0};
+  const row={variant,count:pts.length*32,xyz:0,inverse:0,profile:0,shader:0};
   for(let i=0;i<32;i++){
    const props=Object.fromEntries(shellKeys.map((k,j)=>[k,j===0||j===4?i/31:Math.sin(i*.32+j)]));
    const fieldStrokes=Array.from({length:1+i%8},(_,j)=>({fieldX:Math.sin(j)*.4,fieldY:Math.cos(j)*.6,fieldZ:.03*j,
@@ -68,7 +73,7 @@ void main(){
     for(let k=0;k<3;k++){
      row.xyz=Math.max(row.xyz,Math.abs(q[k]-gpu[o+k]));
      row.inverse=Math.max(row.inverse,Math.abs(p[k]-gpu[o+k+3]));
-     if(Math.hypot(p[0],p[1])>=.018)row.profile=Math.max(row.profile,Math.abs(p[k]-back[k]));
+     row.profile=Math.max(row.profile,Math.abs(p[k]-back[k]));
      row.shader=Math.max(row.shader,Math.abs(back[k]-gpu[o+k+9]));
     }
    }

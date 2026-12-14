@@ -1,5 +1,5 @@
-import {GUIDED_STUDIO_STEPS,createGuidedProject,readGuidedControl,applyGuidedControl} from './guided-studio.js?v=7411fd318a0d';
-import {GUIDED_LIVE_STEPS} from './guided-live.js?v=7411fd318a0d';
+import {GUIDED_STUDIO_STEPS,createGuidedProject,readGuidedControl,applyGuidedControl} from './guided-studio.js?v=f051f6df3d6a';
+import {GUIDED_LIVE_STEPS} from './guided-live.js?v=f051f6df3d6a';
 
 const steps=[...GUIDED_STUDIO_STEPS.map(step=>({...step,section:'Studio'})),{
  id:'desktop',section:'TouchDesigner',title:'Collega una rete sul PC',

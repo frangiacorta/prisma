@@ -1,4 +1,4 @@
-import {openTake} from './performance-take.js?v=7411fd318a0d';
+import {openTake} from './performance-take.js?v=f051f6df3d6a';
 
 // Independent compressed blocks allow a cold seek without decoding the set
 // from its beginning. Files never contain live device buffers or credentials.

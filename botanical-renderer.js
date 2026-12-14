@@ -1,10 +1,10 @@
-import {probe,picking} from './scene-pick.js?v=7411fd318a0d';
-import {rng} from './particle-model.js?v=7411fd318a0d';
-import {livingOcclusionGLSL} from './living-composition.js?v=7411fd318a0d';
-import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=7411fd318a0d';
-import {botanicalAges} from './botanical-model.js?v=7411fd318a0d';
-import {linearRgb} from './material-color.js?v=7411fd318a0d';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=7411fd318a0d';
+import {probe,picking} from './scene-pick.js?v=f051f6df3d6a';
+import {rng} from './particle-model.js?v=f051f6df3d6a';
+import {livingOcclusionGLSL} from './living-composition.js?v=f051f6df3d6a';
+import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=f051f6df3d6a';
+import {botanicalAges} from './botanical-model.js?v=f051f6df3d6a';
+import {linearRgb} from './material-color.js?v=f051f6df3d6a';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=f051f6df3d6a';
 
 const TAU=Math.PI*2;
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -401,7 +401,7 @@ vec3 plantCurveOffset(vec3 local){
   }
   p.xz*=reach;
  }
- return freeProfile(geometryWarp(geometryBendAndFold(p),uWarp,uSeed))-centered;
+ return connectedProfile(geometryWarp(geometryBendAndFold(p),uWarp,uSeed))-centered;
 }
 vec3 plantField(vec3 point){return dynamicsForward(point+scenePointOffset(point));}
 vec4 plantProject(vec3 p){

@@ -1,9 +1,9 @@
-import {META} from './model.js?v=7411fd318a0d';
-import {grainMix} from './body-layers.js?v=7411fd318a0d';
-import {PATH_META} from './particle-paths.js?v=7411fd318a0d';
-import {LIGHT_META} from './studio-model.js?v=7411fd318a0d';
-import {descriptionCatalog,applyDescriptionPlan} from './description.js?v=7411fd318a0d';
-import {BASE_FORMS} from './base-forms.js?v=7411fd318a0d';
+import {META} from './model.js?v=f051f6df3d6a';
+import {grainMix} from './body-layers.js?v=f051f6df3d6a';
+import {PATH_META} from './particle-paths.js?v=f051f6df3d6a';
+import {LIGHT_META} from './studio-model.js?v=f051f6df3d6a';
+import {descriptionCatalog,applyDescriptionPlan} from './description.js?v=f051f6df3d6a';
+import {BASE_FORMS} from './base-forms.js?v=f051f6df3d6a';
 
 // Shared by the local assistant and browser. Generated text can only propose these controls.
 export function assistantCatalog(s){
