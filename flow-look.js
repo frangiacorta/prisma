@@ -1,6 +1,6 @@
-import {mixSwatches} from './material-color.js?v=66d46fc88ddb';
-import {rng} from './particle-model.js?v=66d46fc88ddb';
-import {lightFlowStudy} from './flow-lighting.js?v=66d46fc88ddb';
+import {mixSwatches} from './material-color.js?v=f20f6f38e7d4';
+import {rng} from './particle-model.js?v=f20f6f38e7d4';
+import {lightFlowStudy} from './flow-lighting.js?v=f20f6f38e7d4';
 
 // Keep the physical lobe and the particle response together. A satin jet
 // needs directional fibre sheen even when it has no solid surface.

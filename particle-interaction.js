@@ -1,8 +1,8 @@
-import {bindDesktopMenu} from './desktop-menu.js?v=66d46fc88ddb';
-import {syncField,fieldRaw} from './parameter-fields.js?v=66d46fc88ddb';
-import {sphereOverlay} from './force-sphere-overlay.js?v=66d46fc88ddb';
-import {supportsManualFields as usesParticleSurface} from './living-composition.js?v=66d46fc88ddb';
-import {MAX_FORCE_POINTS,FORCE_META,addForcePoint,screenToForce,forceToScreen,forcePanel} from './particle-forces.js?v=66d46fc88ddb';
+import {bindDesktopMenu} from './desktop-menu.js?v=f20f6f38e7d4';
+import {syncField,fieldRaw} from './parameter-fields.js?v=f20f6f38e7d4';
+import {sphereOverlay} from './force-sphere-overlay.js?v=f20f6f38e7d4';
+import {supportsManualFields as usesParticleSurface} from './living-composition.js?v=f20f6f38e7d4';
+import {MAX_FORCE_POINTS,FORCE_META,addForcePoint,screenToForce,forceToScreen,forcePanel} from './particle-forces.js?v=f20f6f38e7d4';
 
 
 

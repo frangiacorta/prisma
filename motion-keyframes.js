@@ -1,4 +1,4 @@
-import {motionPeriod,trackPeriod} from './animation-clock.js?v=66d46fc88ddb';
+import {motionPeriod,trackPeriod} from './animation-clock.js?v=f20f6f38e7d4';
 
 export const MAX_MOTION_POINTS = 128;
 

@@ -1,5 +1,5 @@
-import {SourceLevels} from './source-levels.js?v=66d46fc88ddb';
-import {InstrumentMasks} from './music-structure.js?v=66d46fc88ddb';
+import {SourceLevels} from './source-levels.js?v=f20f6f38e7d4';
+import {InstrumentMasks} from './music-structure.js?v=f20f6f38e7d4';
 // 16 kHz, periodic Hann 25 ms, 10 ms hop, 512 point magnitude FFT.
 // Keep the original samples in the analyser. Only spectrogram patches
 // are consumed by the local worker, independently of the beat clock.
@@ -69,12 +69,23 @@ export class AudioPatch{
    if(k<27){lead+=peak;weighted+=peak*(bin-6)/21;}
   }
   this.separation.split(mag,this.raw);
-  const estimated=this.instruments.sample(mag);
+  const estimated=this.instruments.sample(mag,re,im);
   // The transient mask reacts on the first hop. Use more of that
   // attack for drums and more of the spectral estimate for sustained
   // notes. The clock still receives the unmodified spectral flux.
   const parts=this.parts,confidence=this.instruments.confidence;
   parts.bassLine=this.raw.bassLine+confidence*.68*(estimated[0]-this.raw.bassLine);
+  // The broad mask rolls off at 156 Hz. Track a stable pitched peak
+  // through the upper bass register, but reject noisy kick transients.
+  let register=0;
+  const phase=this.instruments.phase,partials=this.separation.peaks;
+  for(let k=5;k<=7;k++){
+   const coherent=Math.max(0,phase[5*k-1]);
+   const isolated=Math.max(0,mag[k]-.32*(mag[k-2]+mag[k+2]));
+   register=Math.max(register,Math.min(isolated,partials[k]*2.5)*coherent);
+  }
+  const upper=register*register/(register*register+65);
+  parts.bassLine+=confidence*Math.min(.31,1-parts.bassLine)*upper;
   parts.drums=this.raw.drums+confidence*.79*(estimated[1]-this.raw.drums);
   parts.harmonic=this.raw.harmonic+confidence*.89*(estimated[2]-this.raw.harmonic);
   parts.voiced=this.raw.voiced+confidence*.86*(estimated[3]-this.raw.voiced);

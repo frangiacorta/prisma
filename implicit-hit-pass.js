@@ -174,7 +174,10 @@ const VERTEX=`#version 300 es
 void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(p*2.-1.,0.,1.);}`;
 
 export class ImplicitHitPass{
- constructor(gl,source){
+ constructor(gl,source,single=false){
+  this.layers=single?1:4;
+  if(single)source=source.replace(/layout\(location=[123]\) out vec4 hitLayer[123];/g,'')
+   .replace('hitLayer1=hits[1];hitLayer2=hits[2];hitLayer3=hits[3];','');
   this.gl=gl;this.source=source.replace(/(?:layout\s*\(\s*location\s*=\s*0\s*\)\s*)?out vec4 fragColor;/,'layout(location=0) out vec4 fragColor;');this.extension=gl.getExtension('KHR_parallel_shader_compile');
   if(!gl.getExtension('EXT_color_buffer_float'))throw new Error('Le superfici esatte richiedono destinazioni colore in virgola mobile.');
   const shader=(kind,text)=>{const handle=gl.createShader(kind);gl.shaderSource(handle,text);gl.compileShader(handle);return handle;};
@@ -201,14 +204,14 @@ export class ImplicitHitPass{
    if(width!==bank.width||height!==bank.height||!bank.textures.length){
     for(const texture of bank.textures)g.deleteTexture(texture);
     bank.textures=[];bank.width=0;bank.height=0;
-    for(let layer=0;layer<4;layer++){
+    for(let layer=0;layer<this.layers;layer++){
      const texture=g.createTexture();g.bindTexture(g.TEXTURE_2D,texture);g.texStorage2D(g.TEXTURE_2D,1,g.RGBA32F,width,height);
      g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.NEAREST);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);
      g.framebufferTexture2D(g.DRAW_FRAMEBUFFER,g.COLOR_ATTACHMENT0+layer,g.TEXTURE_2D,texture,0);bank.textures.push(texture);
     }
     // Draw buffer routing is stored on the framebuffer. Only a change to
     // these attachments requires revalidating it with a synchronous GL query.
-    g.drawBuffers([g.COLOR_ATTACHMENT0,g.COLOR_ATTACHMENT1,g.COLOR_ATTACHMENT2,g.COLOR_ATTACHMENT3]);
+    g.drawBuffers(this.layers===1?[g.COLOR_ATTACHMENT0]:[g.COLOR_ATTACHMENT0,g.COLOR_ATTACHMENT1,g.COLOR_ATTACHMENT2,g.COLOR_ATTACHMENT3]);
     if(g.checkFramebufferStatus(g.DRAW_FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)throw new Error('Impossibile preparare gli strati della superficie.');
     bank.width=width;bank.height=height;
    }
@@ -234,11 +237,11 @@ export class ImplicitHitPass{
    g.viewport(0,0,width,height);g.disable(g.SCISSOR_TEST);g.disable(g.BLEND);g.disable(g.DITHER);g.bindVertexArray(this.vao);g.useProgram(this.program);
    upload?.(g,this.locations,this.program);
    g.uniform4fv(this.locations.uHitBudget,[budget,safety,epsilon,normalOffset]);g.uniform2fv(this.locations.uHitJitter,jitter);
-   g.uniform1i(this.locations.uHitCount,Math.max(1,Math.min(4,Math.round(maxLayers))));
+   g.uniform1i(this.locations.uHitCount,Math.max(1,Math.min(this.layers,Math.round(maxLayers))));
    g.activeTexture(g.TEXTURE13);
    if(!startTexture&&!this.emptyTexture){this.emptyTexture=g.createTexture();g.bindTexture(g.TEXTURE_2D,this.emptyTexture);g.texImage2D(g.TEXTURE_2D,0,g.RGBA32F,1,1,0,g.RGBA,g.FLOAT,new Float32Array([0,0,1,-1]));g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.NEAREST);}
    g.bindTexture(g.TEXTURE_2D,startTexture||this.emptyTexture);g.uniform1i(this.locations.uHitPrevious,13);g.uniform1f(this.locations.uHitContinue,startTexture?1:0);g.activeTexture(g.TEXTURE0);
-   g.drawArrays(g.TRIANGLES,0,3);return {textures:this.textures,width,height,layers:4};
+   g.drawArrays(g.TRIANGLES,0,3);return {textures:this.textures,width,height,layers:this.layers};
   }finally{
    g.bindFramebuffer(g.DRAW_FRAMEBUFFER,previous.framebuffer);g.viewport(...previous.viewport);g.bindVertexArray(previous.vao);g.useProgram(previous.program);g.activeTexture(previous.active);
    for(const key of ['blend','scissor','dither'])g[previous[key]?'enable':'disable'](g[key.toUpperCase()==='SCISSOR'?'SCISSOR_TEST':key.toUpperCase()]);

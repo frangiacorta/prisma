@@ -1,4 +1,4 @@
-import profiles from './weave-strain-profiles.js?v=66d46fc88ddb';
+import profiles from './weave-strain-profiles.js?v=f20f6f38e7d4';
 
 // Cubic deformation of the material coordinates on the near and far sides
 // of a growing tissue. The surface still lives on the underlying 3D form.

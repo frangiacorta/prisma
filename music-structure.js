@@ -1,3 +1,4 @@
+import {anticipate} from './cue-contour.js?v=f20f6f38e7d4';
 // Causal time/frequency masks. Preserve absolute energy per source:
 // a louder snare must not suppress a held bass note just by changing
 // the denominator. One shared reference tracks the recording level.
@@ -208,10 +209,11 @@ export class PhraseMemory{
   const trend=best.reduce((sum,m)=>sum+m.bar,0)/Math.max(1,best.length);
   const agree=best.length>=2?clamp(1-best.reduce((v,m)=>v+Math.abs(m.bar-trend),0))*clamp(1-7*best[0].distance):0;
   const cue=Math.sign(trend)*clamp(4.5*(Math.abs(trend)-.018))*agree;
-  const bar=barContour(history,cue);
+  const rawBar=barContour(history,cue);
+  const step=shortCue(history,clamp(Math.abs(average)*2.1)*confidence*Math.sign(average));
+  const [ahead,bar]=anticipate(history,step,rawBar);
   this.lift=Math.max(0,bar);
   this.rest=Math.max(0,-bar);
-  const ahead=shortCue(history,clamp(Math.abs(average)*2.1)*confidence*Math.sign(average));
   this.direction=Math.sign(ahead);this.level=Math.abs(ahead);
  }
 }

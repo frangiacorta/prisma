@@ -1,10 +1,10 @@
-import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=66d46fc88ddb';
-import {actAt} from './flow-recipe.js?v=66d46fc88ddb';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=66d46fc88ddb';
-import {composeFlowGeometry} from './flow-geometry.js?v=66d46fc88ddb';
-import {mixSwatches} from './material-color.js?v=66d46fc88ddb';
-import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=66d46fc88ddb';
-import {flowLampColors} from './flow-lighting.js?v=66d46fc88ddb';
+import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=f20f6f38e7d4';
+import {actAt} from './flow-recipe.js?v=f20f6f38e7d4';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=f20f6f38e7d4';
+import {composeFlowGeometry} from './flow-geometry.js?v=f20f6f38e7d4';
+import {mixSwatches} from './material-color.js?v=f20f6f38e7d4';
+import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=f20f6f38e7d4';
+import {flowLampColors} from './flow-lighting.js?v=f20f6f38e7d4';
 
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 // Rebuild the parts of a carrier that are data, not shader switches.
@@ -264,23 +264,31 @@ export class LiveBank{
    }catch{if(stale())return;}
    this.done++;engine.notify('flow');
   };
-  // Keep the two preparation lanes busy during a cold preflight.
+  // Reserve extra parallel work for desktop GPUs with async linking.
   // Never wait on the slowest member of a pair to start another job.
   // One queue ticket owns both lanes, including cancellation and disposal.
   if(engine.scheduleGpu&&!engine.flow.cycles&&!engine.job){
    const prepare=engine.prepareCandidate.bind(engine);
    const firstSolo=definitions[0]?.score?.recipe?.analyticOpening;
+   const caps=globalThis.navigator;
+   const gl=engine.decks.A?.renderer?.gl;
+   const parallel=caps?.hardwareConcurrency>=8&&(caps.deviceMemory??8)>=8&&gl?.getExtension?.('KHR_parallel_shader_compile');
+   // Start the high shader-cost passes first. Preserve the opening,
+   // the musical order of candidates and all their generated parameters.
+   const cost=s=>s.score?.recipe?.medium==='body'?4:s.score?.recipe?.medium==='cloud'?3:1;
+   const work=definitions.slice(firstSolo?1:0);
+   if(parallel)work.sort((a,b)=>cost(b)-cost(a));
    let next=0;
-   if(firstSolo)await engine.scheduleGpu(stale,true,()=>one(definitions[next++],prepare));
+   if(firstSolo)await engine.scheduleGpu(stale,true,()=>one(definitions[0],prepare));
    const lane=async()=>{
-    while(!stale()&&next<definitions.length){
+    while(!stale()&&next<work.length){
      while(!stale()&&['ready','transition'].includes(engine.flow.phase))
       await new Promise(resolve=>setTimeout(resolve,48));
-     if(stale()||next>=definitions.length)return;
-     await one(definitions[next++],prepare);
+     if(stale()||next>=work.length)return;
+     await one(work[next++],prepare);
     }
    };
-   if(!stale())await engine.scheduleGpu(stale,true,()=>Promise.all([lane(),lane()]));
+   if(!stale())await engine.scheduleGpu(stale,true,()=>Promise.all(Array.from({length:parallel?3:2},lane)));
   }else for(const source of definitions){
    if(stale())return;
    await one(source,engine.prepareScene.bind(engine));
