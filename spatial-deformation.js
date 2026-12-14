@@ -1,7 +1,7 @@
 // Coordinates are in the same stretched, object-local space as material fields.
 // Integrate a piecewise-linear velocity exactly on each interval. Reversing
 // time traverses the same intervals without folding a hard-edged mask.
-import {SPATIAL_META,SPATIAL_DEFAULTS,spatialFieldGLSL,spatialFieldValue,setSpatialFieldUniforms} from './spatial-field.js?v=f051f6df3d6a';
+import {SPATIAL_META,SPATIAL_DEFAULTS,spatialFieldGLSL,spatialFieldValue,setSpatialFieldUniforms} from './spatial-field.js?v=024aff200093';
 
 const rad=Math.PI/180,TAU=2*Math.PI;
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -98,6 +98,14 @@ function chordMotion(x,rho,soft,amount){
  const y=(x*(1+k*Math.abs(x)/gap)+amount*u*u*(3-2*u))/b;
  const t=Math.abs(y);
  return b*2*y/(1+t+Math.sqrt((1-t)*(1-t)+4*k*t));
+}
+// Exact inverse of chordMotion at the brush centre. For a fixed radius,
+// the soft boundary limits displacement before the edge can fold over.
+export function shiftForDistance(distance,radius,softness=.65){
+ const x=Math.max(0,distance)/Math.max(.02,radius);
+ if(x>=1)return 1;
+ const k=.04+.36*Math.max(.18,softness)**2;
+ return Math.min(1,x*(1+k*x/(1-x)));
 }
 function axes(s){
  const a=(s.fieldAngle??0)*rad,e=(s.fieldTilt??0)*rad,ca=Math.cos(a),sa=Math.sin(a),ce=Math.cos(e),se=Math.sin(e);

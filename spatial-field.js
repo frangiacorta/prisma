@@ -1,4 +1,4 @@
-import {linearRgb} from './material-color.js?v=f051f6df3d6a';
+import {linearRgb} from './material-color.js?v=024aff200093';
 
 // Coordinates are object-relative distances after stretching, before the final
 // rotation, translation and uniform scene scale. The same point receives the
@@ -8,12 +8,12 @@ export const SPATIAL_DEFAULTS={
  fieldAngle:0,fieldTilt:0,fieldSeed:42,fieldGrainSize:0,fieldFiberLength:0,fieldDensity:0,fieldTint:0,fieldShift:0,fieldTwist:0
 };
 export const SPATIAL_META={
- fieldPattern:['Profilo del campo',0,2,1],fieldX:['Centro X del campo',-6,6,.01],fieldY:['Centro Y del campo',-6,6,.01],
- fieldZ:['Centro Z del campo',-6,6,.01],fieldRadius:['Estensione del campo 3D',.02,8,.01],fieldSoftness:['Sfumatura del campo',0,1,.01],
+ fieldPattern:['Profilo del campo',0,2,1],fieldX:['Centro X del campo',-6,6,.001],fieldY:['Centro Y del campo',-6,6,.001],
+ fieldZ:['Centro Z del campo',-6,6,.001],fieldRadius:['Estensione del campo 3D',.02,8,.001],fieldSoftness:['Sfumatura del campo',0,1,.01],
  fieldAngle:['Azimut del campo',-180,180,.1],fieldTilt:['Elevazione del campo',-90,90,.1],fieldSeed:['Seme del campo',0,9999,1],
  fieldGrainSize:['Diametro locale dei granelli',-1,1,.01],fieldFiberLength:['Lunghezza locale dei filamenti',-1,1,.01],
  fieldDensity:['Densità locale del volume',-1,1,.01],fieldTint:['Tinta locale dalla palette',-1,1,.01],
- fieldShift:['Spostamento lungo il campo',-1,1,.01],fieldTwist:['Torsione nel campo',-180,180,1]
+ fieldShift:['Spostamento lungo il campo',-1,1,.001],fieldTwist:['Torsione nel campo',-180,180,1]
 };
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function smooth(a,b,x){

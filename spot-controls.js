@@ -1,6 +1,7 @@
-import {pickLocal} from './scene-pick.js?v=f051f6df3d6a';
-import {screenToForce} from './particle-forces.js?v=f051f6df3d6a';
-import {parameterUnits} from './parameter-units.js?v=f051f6df3d6a';
+import {shiftForDistance} from './spatial-deformation.js?v=024aff200093';
+import {pickLocal} from './scene-pick.js?v=024aff200093';
+import {screenToForce} from './particle-forces.js?v=024aff200093';
+import {parameterUnits} from './parameter-units.js?v=024aff200093';
 
 const make=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
 function meter(canvas,x,y){
@@ -104,7 +105,7 @@ export function spotControls(canvas,x,y,api){
  function choose(){
   active=hits[target.selectedIndex];if(!active)return;
   const point=pickLocal(frame,active.world);
-  coordinates.textContent=point.map((v,i)=>'XYZ'[i]+' '+v.toFixed(2)).join('   ');
+  coordinates.textContent=point.map((v,i)=>'XYZ'[i]+' '+v.toFixed(3)).join('   ');
   local.disabled=false;local.textContent='Centra il campo qui';
   hint.textContent=active.id===0?'Sfondo · posizionamento sul piano Z = 0':'Alt + trascina sulla scena per deformare qui.';
   if(anchored)center();
@@ -121,7 +122,9 @@ export function spotControls(canvas,x,y,api){
   const [u,v,w]=a.map((n,i)=>b[i]-n);
   api.set('fieldAngle',Math.atan2(v,u)*180/Math.PI);
   api.set('fieldTilt',Math.atan2(w,Math.hypot(u,v))*180/Math.PI);
-  api.set('fieldShift',Math.min(1,Math.hypot(u,v,w)/Math.max(.02,s.fieldRadius)));
+  const shift=shiftForDistance(Math.hypot(u,v,w),s.fieldRadius,s.fieldSoftness);
+  api.set('fieldShift',shift);
+  hint.textContent=shift>=1?'Limite del campo. Aumenta il raggio per spostare di più.':'Alt + trascina sulla scena per deformare qui.';
   refreshers.forEach(f=>f());
  }
  if(api.gesture){

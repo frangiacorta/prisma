@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import {FlowDirector,flowScene} from '../playground-flow.js?v=f051f6df3d6a';
-import {normalizeFlow,FLOW_MOODS} from '../flow-model.js?v=f051f6df3d6a';
-import {FlowMusic,scoreFlowMusic,musicRowLabel} from '../flow-music.js?v=f051f6df3d6a';
-import {musicScene,musicSettings,normalizeMusic} from '../pc-music.js?v=f051f6df3d6a';
-import {stepLinks,sources} from '../music-matrix.js?v=f051f6df3d6a';
-import {routeTarget} from '../parameter-routing.js?v=f051f6df3d6a';
-import {readPreset,presetDocument} from '../preset-files.js?v=f051f6df3d6a';
-import {newCreation} from '../creative-model.js?v=f051f6df3d6a';
+import {FlowDirector,flowScene} from '../playground-flow.js?v=024aff200093';
+import {normalizeFlow,FLOW_MOODS} from '../flow-model.js?v=024aff200093';
+import {FlowMusic,scoreFlowMusic,musicRowLabel} from '../flow-music.js?v=024aff200093';
+import {musicScene,musicSettings,normalizeMusic} from '../pc-music.js?v=024aff200093';
+import {stepLinks,sources} from '../music-matrix.js?v=024aff200093';
+import {routeTarget} from '../parameter-routing.js?v=024aff200093';
+import {readPreset,presetDocument} from '../preset-files.js?v=024aff200093';
+import {newCreation} from '../creative-model.js?v=024aff200093';
 
 const pole={active:true,bpm:120,links:[],motion:1,routes:{body:.48,orbit:.4,speedUp:.3}};
 for(const name of Object.keys(sources))pole[name]=.87;
@@ -101,11 +101,11 @@ console.log({scenes:count,assignments,signals:inputs.size,destinations:controls.
 // Run the same score against the complete gallery. Inspect the renderers'
 // variant selectors and medium dimensions without allocating a WebGL context.
 import {readFileSync} from 'node:fs';
-import {REFERENCE_PRESETS} from '../reference-presets.js?v=f051f6df3d6a';
-import {Renderer} from '../renderer.js?v=f051f6df3d6a';
-import {ParticleMedium,mediumSource} from '../particle-medium.js?v=f051f6df3d6a';
-import {ParticleRenderer} from '../particle-renderer.js?v=f051f6df3d6a';
-import {Renderer as SolidRenderer,implicitGeometryKey,analyticShape,sampleFrame,lightRigProfile,weaveLayerProfile} from '../solid-renderer.js?v=f051f6df3d6a';
+import {REFERENCE_PRESETS} from '../reference-presets.js?v=024aff200093';
+import {Renderer} from '../renderer.js?v=024aff200093';
+import {ParticleMedium,mediumSource} from '../particle-medium.js?v=024aff200093';
+import {ParticleRenderer} from '../particle-renderer.js?v=024aff200093';
+import {Renderer as SolidRenderer,implicitGeometryKey,analyticShape,sampleFrame,lightRigProfile,weaveLayerProfile} from '../solid-renderer.js?v=024aff200093';
 const compositor=Object.create(Renderer.prototype);
 const solid=Object.assign(Object.create(SolidRenderer.prototype),{gl:{getExtension:()=>true}});
 const opts={preview:true,quality:'fast',liveDynamics:true};

@@ -1,8 +1,8 @@
-import {slingPose,slingDistance,SLING_BASE_COUNT,SLING_COUNT,SLING_GLSL,FACING_GLSL,FACING_COUNT} from './weave-sling.js?v=f051f6df3d6a';
-import whorlAnatomy from './weave-whorl.js?v=f051f6df3d6a';
-import {strainPoint,strainPose,STRAIN_GLSL} from './weave-strain.js?v=f051f6df3d6a';
-import {pouchBuds,pouchWeight,pouchPosition} from './weave-pouch.js?v=f051f6df3d6a';
-import {fiberMaterialUniform} from './fiber-material.js?v=f051f6df3d6a';
+import {slingPose,slingDistance,SLING_BASE_COUNT,SLING_COUNT,SLING_GLSL,FACING_GLSL,FACING_COUNT} from './weave-sling.js?v=024aff200093';
+import whorlAnatomy from './weave-whorl.js?v=024aff200093';
+import {strainPoint,strainPose,STRAIN_GLSL} from './weave-strain.js?v=024aff200093';
+import {pouchBuds,pouchWeight,pouchPosition} from './weave-pouch.js?v=024aff200093';
+import {fiberMaterialUniform} from './fiber-material.js?v=024aff200093';
 
 // Attachment coordinates on one repeat of the tissue. Each bud keeps its identity
 // as the transverse bridges withdraw and the same bud becomes a hollow calyx.

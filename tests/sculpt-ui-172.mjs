@@ -26,6 +26,17 @@ try{
  console.log({hit});assert(hit[0]>.7);
  
  const panel=p.locator('#prisma-spot');
+ const errorPx=await panel.evaluate(async(e,{dx,dy})=>{
+  const [{spatialDeformWorld,poseBasis},{forceToScreen}]=await Promise.all([import('./spatial-deformation.js'),import('./particle-forces.js')]);
+  const s=e.snapshot,rect=document.querySelector('#art').getBoundingClientRect(),aspect=rect.width/rect.height;
+  const local=[s.fieldX,s.fieldY,s.fieldZ];
+  const world=poseBasis(s,false).map((col,i)=>[s.positionX,s.positionY,0][i]+s.scale*col.reduce((n,k,j)=>n+k*local[j],0));
+  const start=forceToScreen({x:world[0],y:world[1],z:world[2],radius:0},aspect,s);
+  const [x,y,z]=spatialDeformWorld(world,s);
+  const end=forceToScreen({x,y,z,radius:0},aspect,s);
+  return Math.hypot((end.x-start.x)*rect.width-dx,(end.y-start.y)*rect.height-dy);
+ }, {dx:-43,dy:13});
+ console.log({errorPx});assert(errorPx<1);
  const pin=async()=>{await panel.getByText('Fissa gesto',{exact:true}).click();await panel.waitFor({state:'detached'})};
  const drag=async offset=>{
   await p.mouse.move(x+offset,y);await p.keyboard.down('Alt');await p.mouse.down();

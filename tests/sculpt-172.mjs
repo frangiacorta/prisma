@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import {newCreation,normalizeCreation} from '../creative-model.js?v=f051f6df3d6a';
-import {presetDocument,readPreset} from '../preset-files.js?v=f051f6df3d6a';
-import {changeStrokes,spatialDeformWorld,spatialDeformLocal,normalizeStrokes,strokeIssue} from '../spatial-deformation.js?v=f051f6df3d6a';
-import {pickLocal} from '../scene-pick.js?v=f051f6df3d6a';
-import {PerformanceTake,openTake} from '../performance-take.js?v=f051f6df3d6a';
-import {flowWarpBound,flowWarpSlope} from '../flow-warp.js?v=f051f6df3d6a';
+import {newCreation,normalizeCreation} from '../creative-model.js?v=024aff200093';
+import {presetDocument,readPreset} from '../preset-files.js?v=024aff200093';
+import {changeStrokes,spatialDeformWorld,spatialDeformLocal,normalizeStrokes,strokeIssue} from '../spatial-deformation.js?v=024aff200093';
+import {pickLocal} from '../scene-pick.js?v=024aff200093';
+import {PerformanceTake,openTake} from '../performance-take.js?v=024aff200093';
+import {flowWarpBound,flowWarpSlope} from '../flow-warp.js?v=024aff200093';
 const s=Object.assign(newCreation(),{rotateX:22,rotateY:18,rotateZ:-30,scale:1.75,positionX:-.3,positionY:.18});
 const deck={lastScene:s,name:'Test',phase:.25,ratio:1};
 const tape=new PerformanceTake();

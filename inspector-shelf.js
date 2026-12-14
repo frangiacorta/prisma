@@ -1,14 +1,14 @@
-import {lightLabel} from './studio-model.js?v=f051f6df3d6a';
-import {DEFORM_KINDS,deformationOrder} from './deformation-stack.js?v=f051f6df3d6a';
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=f051f6df3d6a';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=f051f6df3d6a';
-import {controlCondition} from './control-help.js?v=f051f6df3d6a';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=f051f6df3d6a';
-import {META} from './model.js?v=f051f6df3d6a';
-import {syncMaterialControl} from './studio-model.js?v=f051f6df3d6a';
-import {italianNumber,parameterUnits} from './parameter-units.js?v=f051f6df3d6a';
-import {pathMeta} from './path-meta.js?v=f051f6df3d6a';
-import {icon} from './studio-icons.js?v=f051f6df3d6a';
+import {lightLabel} from './studio-model.js?v=024aff200093';
+import {DEFORM_KINDS,deformationOrder} from './deformation-stack.js?v=024aff200093';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=024aff200093';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=024aff200093';
+import {controlCondition} from './control-help.js?v=024aff200093';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=024aff200093';
+import {META} from './model.js?v=024aff200093';
+import {syncMaterialControl} from './studio-model.js?v=024aff200093';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=024aff200093';
+import {pathMeta} from './path-meta.js?v=024aff200093';
+import {icon} from './studio-icons.js?v=024aff200093';
 
 const groups={
  shape:['sceneGrains','deform','asymmetry','twist','bendX','bendY','taper','roundness','pinch','hole','cut','lobeAmount','waves','filLength','petalAmount','stemAmount','veilAmount','cellMorph','fractalAmount','loopAmount','structShell','structFibres','structWeft','structRadial','structSlices','structLayers','structWeaveCradle','structWeaveNodes','structWeaveMembrane',...BOTANICAL_GROWTH_KEYS,'pCloudCore','pCloudHalo','pCellAmount','pClumps','pNeural','pLiving','pLinks','pTrailCount'],

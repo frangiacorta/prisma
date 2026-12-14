@@ -1,7 +1,7 @@
 // Adapted from OrbAudioInput, copyright (c) 2026 LerSent001, MIT.
 // Upstream, changes and original source: NOTICE.txt; full license: LICENSE.txt.
-import {SpectralFluxDetector} from '../sound-to-light/spectral-flux.js?v=f051f6df3d6a';
-import {timbreFeatures} from '../meyda/timbre.js?v=f051f6df3d6a';
+import {SpectralFluxDetector} from '../sound-to-light/spectral-flux.js?v=024aff200093';
+import {timbreFeatures} from '../meyda/timbre.js?v=024aff200093';
 export const silentBands = () => ({ low: 0, mid: 0, high: 0, all: 0, peak: 0, onset: 0, brightness:0, texture:0 });
 
 /** Independent local input; microphone is never connected to the speakers. */

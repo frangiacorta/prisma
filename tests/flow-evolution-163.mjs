@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {newCreation} from '../creative-model.js?v=f051f6df3d6a';
-import {evolveScene} from '../flow-evolution.js?v=f051f6df3d6a';
-import {flowScene} from '../playground-flow.js?v=f051f6df3d6a';
-import {normalizeFlow} from '../flow-model.js?v=f051f6df3d6a';
-import {MUSIC_STYLES,musicStyleProfile} from '../music-style.js?v=f051f6df3d6a';
-import {readPreset} from '../preset-files.js?v=f051f6df3d6a';
-import {REFERENCE_PRESETS} from '../reference-presets.js?v=f051f6df3d6a';
-import {Renderer} from '../renderer.js?v=f051f6df3d6a';
-import {ParticleMedium,mediumSource} from '../particle-medium.js?v=f051f6df3d6a';
-import {ParticleRenderer} from '../particle-renderer.js?v=f051f6df3d6a';
-import {Renderer as SolidRenderer,implicitGeometryKey,analyticShape,sampleFrame,lightRigProfile,weaveLayerProfile} from '../solid-renderer.js?v=f051f6df3d6a';
+import {newCreation} from '../creative-model.js?v=024aff200093';
+import {evolveScene} from '../flow-evolution.js?v=024aff200093';
+import {flowScene} from '../playground-flow.js?v=024aff200093';
+import {normalizeFlow} from '../flow-model.js?v=024aff200093';
+import {MUSIC_STYLES,musicStyleProfile} from '../music-style.js?v=024aff200093';
+import {readPreset} from '../preset-files.js?v=024aff200093';
+import {REFERENCE_PRESETS} from '../reference-presets.js?v=024aff200093';
+import {Renderer} from '../renderer.js?v=024aff200093';
+import {ParticleMedium,mediumSource} from '../particle-medium.js?v=024aff200093';
+import {ParticleRenderer} from '../particle-renderer.js?v=024aff200093';
+import {Renderer as SolidRenderer,implicitGeometryKey,analyticShape,sampleFrame,lightRigProfile,weaveLayerProfile} from '../solid-renderer.js?v=024aff200093';
 
 const compositor=Object.create(Renderer.prototype);
 const solid=Object.assign(Object.create(SolidRenderer.prototype),{

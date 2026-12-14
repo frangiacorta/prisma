@@ -1,5 +1,6 @@
-import {parameterRow} from './parameter-fields.js?v=f051f6df3d6a';
-import {nextSceneItemId} from './path-meta.js?v=f051f6df3d6a';
+import {activeVolumeTravel,planeAtDepth} from './volume-camera.js?v=024aff200093';
+import {parameterRow} from './parameter-fields.js?v=024aff200093';
+import {nextSceneItemId} from './path-meta.js?v=024aff200093';
 // Scene-space artistic fields. Coordinates match the particle camera at every aspect ratio.
 export const MAX_FORCE_POINTS=8;
 export const MAX_LIVE_FIELDS=MAX_FORCE_POINTS+4;
@@ -62,8 +63,29 @@ function usesSurfaceProjection(state){
  if((state.sceneGrains!==undefined||state.motions?.sceneGrains?.enabled)&&state.grainSource)return state.grainSource==='body';
  return state.engine!=='particles'&&!(state.pLiving>0);
 }
-export function screenToForce(x,y,aspect,z=0,state=null){if(usesSurfaceProjection(state)){let px=(x-.5)*3.4*Math.max(1,aspect),py=(.5-y)*3.4*Math.max(1,1/aspect);const lens=1+(state.lensDistortion||0)*(px*px+py*py)*.18;return{x:px*lens,y:py*lens};}const depth=Math.max(2,7.5-z);return {x:(2*x-1)*aspect*depth/2.6,y:(1-2*y)*depth/2.6};}
-export function forceToScreen(p,aspect,state=null){if(usesSurfaceProjection(state)){let factor=1;for(let i=0;i<12;i++){const r2=(p.x*p.x+p.y*p.y)/(factor*factor);factor=Math.max(.15,1+(state.lensDistortion||0)*r2*.18);}return{x:.5+p.x/factor/(3.4*Math.max(1,aspect)),y:.5-p.y/factor/(3.4*Math.max(1,1/aspect)),radius:p.radius/(3.4*Math.max(1,1/aspect))};}const depth=Math.max(2,7.5-p.z);return {x:.5+p.x*2.6/depth/aspect*.5,y:.5-p.y*2.6/depth*.5,radius:p.radius*2.6/depth*.5};}
+function interactionPlane(state,aspect,z){
+ const studio=usesSurfaceProjection(state);
+ const travel=state?activeVolumeTravel(state):0;
+ const projection=studio?1:state?.grainSource==='cloud'&&state.pVolumeSource===1?-1:0;
+ const [w,h]=planeAtDepth(aspect,z,projection,travel);
+ return {w,h,lens:studio?state.lensDistortion||0:0};
+}
+export function screenToForce(x,y,aspect,z=0,state=null){
+ const {w,h,lens}=interactionPlane(state,aspect,z);
+ const u=2*x-1,v=1-2*y;
+ const distortion=1+.18*lens*1.7**2*((u*Math.max(1,aspect))**2+(v*Math.max(1,1/aspect))**2);
+ return {x:u*w*distortion,y:v*h*distortion};
+}
+export function forceToScreen(p,aspect,state=null){
+ const {w,h,lens}=interactionPlane(state,aspect,p.z??0);
+ const u=p.x/w,v=p.y/h;
+ let factor=1;
+ if(lens){
+  const k=.18*lens*1.7**2*((u*Math.max(1,aspect))**2+(v*Math.max(1,1/aspect))**2);
+  for(let i=0;i<12;i++)factor=Math.max(.15,1+k/(factor*factor));
+ }
+ return {x:.5+u*.5/factor,y:.5-v*.5/factor,radius:p.radius/(2*h)};
+}
 export function addForcePoint(state,kind,x=.5,y=.5,aspect=1){
  const points=state.forcePoints||(state.forcePoints=[]);if(points.length>=MAX_FORCE_POINTS)return null;
  const p={id:nextSceneItemId(state,'forcePoints'),enabled:true,...screenToForce(x,y,aspect,0,state),z:0,strength:kind==='repel'?-1.2:1.2,radius:1.2,swirl:0};points.push(p);return p;

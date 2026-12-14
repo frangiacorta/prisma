@@ -10,6 +10,22 @@ export function activeVolumeTravel(s){
  return Math.min(2,Math.max(0,depth));
 }
 
+// World-space half-frame on a plane of constant depth. The extra ray
+// segment used in volumeCameraRay cancels when intersecting the plane.
+// Gate -1 follows the particle camera into a studio volume.
+export function planeAtDepth(aspect,z,ortho,travel){
+ const a=Math.max(1,aspect),b=Math.max(1,1/aspect);
+ if(!(travel>0)){
+  const scale=Math.max(2,7.5-z)/2.6;
+  return ortho>0?[1.7*a,1.7*b]:[aspect*scale,scale];
+ }
+ const u=Math.min(1,travel/.42),convergence=u*u*(3-2*u);
+ const gate=ortho<0?convergence:ortho,perspective=ortho>0?convergence:1;
+ const focal=7.5-3.08*gate,aperture=Math.max(.002,focal*(1-perspective*travel)-perspective*z)/focal;
+ const cloud=7.5/2.6*(1-gate),studio=1.7*gate;
+ return [aperture*(aspect*cloud+a*studio),aperture*(cloud+b*studio)];
+}
+
 export const volumeCameraGLSL=`
 vec4 volumeCameraLens(vec2 size,float ortho,float travel){
  float studio=step(.5,ortho);
