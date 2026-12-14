@@ -1,4 +1,4 @@
-import {botanicalSupportCount} from './botanical-model.js?v=d005e4a1d5ec';
+import {botanicalSupportCount} from './botanical-model.js?v=4bcfaf33c8ab';
 
 export const BOTANICAL_SPACE_GLSL=`
 uniform vec4 uPlant;

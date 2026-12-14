@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {newCreation} from '../creative-model.js?v=d005e4a1d5ec';
-import {FlowDirector} from '../playground-flow.js?v=d005e4a1d5ec';
-import {musicScene} from '../pc-music.js?v=d005e4a1d5ec';
-import {shellVectors} from '../phrase-shell.js?v=d005e4a1d5ec';
+import {newCreation} from '../creative-model.js?v=4bcfaf33c8ab';
+import {FlowDirector} from '../playground-flow.js?v=4bcfaf33c8ab';
+import {musicScene} from '../pc-music.js?v=4bcfaf33c8ab';
+import {shellVectors} from '../phrase-shell.js?v=4bcfaf33c8ab';
 
 const keys=['shellRays','shellPleat','shellRibbon','shellSweep'];
 function take(pattern,config={},patch={}){

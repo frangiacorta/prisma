@@ -1,4 +1,4 @@
-import {allocateCanvasColor} from './playground-deck-buffer.js?v=d005e4a1d5ec';
+import {allocateCanvasColor} from './playground-deck-buffer.js?v=4bcfaf33c8ab';
 // Only the first 12% bridges the two optical materials. Vertex positions still
 // follow the geometric morph. The zero endpoint retains the exact solid shader.
 export class VeilTransition{

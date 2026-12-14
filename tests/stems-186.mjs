@@ -6,8 +6,8 @@
 import assert from 'node:assert/strict';
 import {readFileSync as read,readdirSync} from 'node:fs';
 import {join} from 'node:path';
-import {AudioPatch} from '../music-mel.js?v=d005e4a1d5ec';
-import {PhraseMemory} from '../music-structure.js?v=d005e4a1d5ec';
+import {AudioPatch} from '../music-mel.js?v=4bcfaf33c8ab';
+import {PhraseMemory} from '../music-structure.js?v=4bcfaf33c8ab';
 const rhythm=new PhraseMemory();
 for(let i=0;i<13;i++){
  rhythm.feed(i*.5,120,i%2?.15:.85,{},0);

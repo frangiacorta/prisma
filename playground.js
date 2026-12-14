@@ -1,38 +1,38 @@
-import {reviewPerformance} from './performance-review.js?v=d005e4a1d5ec';
-import {SessionRecorder,openSession} from './performance-session.js?v=d005e4a1d5ec';
-import {saveTake} from './performance-take.js?v=d005e4a1d5ec';
-import {makeFlowRecorder} from './flow-record.js?v=d005e4a1d5ec';
-import {MUSIC_MODES,autoStyle} from './music-style.js?v=d005e4a1d5ec';
-import {prepareMixer} from './playground-mixer.js?v=d005e4a1d5ec';
-import {stopMusic,startMusic,musicStatus,musicSettings} from './pc-music.js?v=d005e4a1d5ec';
-import {musicRowLabel} from './flow-music.js?v=d005e4a1d5ec';
-import {mountMusic} from './music-panel.js?v=d005e4a1d5ec';
-import {readPerformance,recallMemory} from './performance-state.js?v=d005e4a1d5ec';
-import {FIBER_TARGETS} from './control-vocabulary.js?v=d005e4a1d5ec';
-import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=d005e4a1d5ec';
-import {openPCHandoff} from './assistant-handoff.js?v=d005e4a1d5ec';
-import {PlaygroundDirector} from './playground-director.js?v=d005e4a1d5ec';
-import {FLOW_DEPTHS,FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,FLOW_CAMERA_MODES,flowPalette} from './flow-model.js?v=d005e4a1d5ec';
-import {familyName,presetFamily} from './preset-families.js?v=d005e4a1d5ec';
-import {CREATION_GROUPS} from './reference-presets.js?v=d005e4a1d5ec';
-import {bindDesktopMenu} from './desktop-menu.js?v=d005e4a1d5ec';
-import {parameterEditor} from './playground-values.js?v=d005e4a1d5ec';
-import {closeLivingSkin} from './living-panel.js?v=d005e4a1d5ec';
-import {PlaygroundEngine} from './playground-engine.js?v=d005e4a1d5ec';
-import {bindStillButton} from './still-preview.js?v=d005e4a1d5ec';
-import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=d005e4a1d5ec';
-import {PlaygroundInputs} from './playground-inputs.js?v=d005e4a1d5ec';
-import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=d005e4a1d5ec';
-import {drawMappingDialog} from './playground-mapping-view.js?v=d005e4a1d5ec';
-import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=d005e4a1d5ec';
-import {particleCreation} from './particle-model.js?v=d005e4a1d5ec';
-import {readPreset} from './preset-files.js?v=d005e4a1d5ec';
-import {controlHelp,controlCondition} from './control-help.js?v=d005e4a1d5ec';
-import {MUTATIONS} from './playground-performance.js?v=d005e4a1d5ec';
-import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=d005e4a1d5ec';
-import {FINISH_ORDER} from './finishing.js?v=d005e4a1d5ec';
-import {mixPads} from './mix-pads.js?v=d005e4a1d5ec';
-import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,MIX_CHOICES,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=d005e4a1d5ec';
+import {reviewPerformance} from './performance-review.js?v=4bcfaf33c8ab';
+import {SessionRecorder,openSession} from './performance-session.js?v=4bcfaf33c8ab';
+import {saveTake} from './performance-take.js?v=4bcfaf33c8ab';
+import {makeFlowRecorder} from './flow-record.js?v=4bcfaf33c8ab';
+import {MUSIC_MODES,autoStyle} from './music-style.js?v=4bcfaf33c8ab';
+import {prepareMixer} from './playground-mixer.js?v=4bcfaf33c8ab';
+import {stopMusic,startMusic,musicStatus,musicSettings} from './pc-music.js?v=4bcfaf33c8ab';
+import {musicRowLabel} from './flow-music.js?v=4bcfaf33c8ab';
+import {mountMusic} from './music-panel.js?v=4bcfaf33c8ab';
+import {readPerformance,recallMemory} from './performance-state.js?v=4bcfaf33c8ab';
+import {FIBER_TARGETS} from './control-vocabulary.js?v=4bcfaf33c8ab';
+import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=4bcfaf33c8ab';
+import {openPCHandoff} from './assistant-handoff.js?v=4bcfaf33c8ab';
+import {PlaygroundDirector} from './playground-director.js?v=4bcfaf33c8ab';
+import {FLOW_DEPTHS,FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,FLOW_CAMERA_MODES,flowPalette} from './flow-model.js?v=4bcfaf33c8ab';
+import {familyName,presetFamily} from './preset-families.js?v=4bcfaf33c8ab';
+import {CREATION_GROUPS} from './reference-presets.js?v=4bcfaf33c8ab';
+import {bindDesktopMenu} from './desktop-menu.js?v=4bcfaf33c8ab';
+import {parameterEditor} from './playground-values.js?v=4bcfaf33c8ab';
+import {closeLivingSkin} from './living-panel.js?v=4bcfaf33c8ab';
+import {PlaygroundEngine} from './playground-engine.js?v=4bcfaf33c8ab';
+import {bindStillButton} from './still-preview.js?v=4bcfaf33c8ab';
+import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=4bcfaf33c8ab';
+import {PlaygroundInputs} from './playground-inputs.js?v=4bcfaf33c8ab';
+import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=4bcfaf33c8ab';
+import {drawMappingDialog} from './playground-mapping-view.js?v=4bcfaf33c8ab';
+import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=4bcfaf33c8ab';
+import {particleCreation} from './particle-model.js?v=4bcfaf33c8ab';
+import {readPreset} from './preset-files.js?v=4bcfaf33c8ab';
+import {controlHelp,controlCondition} from './control-help.js?v=4bcfaf33c8ab';
+import {MUTATIONS} from './playground-performance.js?v=4bcfaf33c8ab';
+import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=4bcfaf33c8ab';
+import {FINISH_ORDER} from './finishing.js?v=4bcfaf33c8ab';
+import {mixPads} from './mix-pads.js?v=4bcfaf33c8ab';
+import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,MIX_CHOICES,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=4bcfaf33c8ab';
 
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const button=(text,fn,cls='outline')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b;};
@@ -209,7 +209,7 @@ export function mountPlayground(api){
    if(k==='steer')return {kind:'action',get:()=>0,set:v=>{if(v>.5)engine.flow.steer();changed();}};
    if(k==='next')return {kind:'action',get:()=>0,set:v=>{if(v>.5)engine.flow.next();changed();}};
    if(k==='paused')return {kind:'value',get:()=>+f.paused,set:v=>{f.paused=v>=.5;changed();}};
-   if(k==='vision')return {kind:'value',steps:2,get:()=>+f.vision,set:v=>{f.vision=v>=.5;changed();}};
+   if(k==='vision'||k==='fxEnabled')return {kind:'value',steps:2,get:()=>+f[k],set:v=>{f[k]=v>=.5;changed();}};
    if(k==='musicAuto')return {kind:'value',get:()=>+f.musicAuto,set:v=>{f.musicAuto=v>=.5;changed();}};
    // Earlier controller profiles mapped three engine choices. Preserve their
    // endpoint gestures as a representation preference on the shared scene.
@@ -217,7 +217,7 @@ export function mountPlayground(api){
    if(k==='grainMix')return {kind:'value',get:()=>f.grainMix??.5,set:v=>{f.grainMix=clamp(v);changed();}};
    const choices={style:MUSIC_MODES.map(x=>x[0]),cameraMode:FLOW_CAMERA_MODES.map(x=>x[0]),mood:FLOW_MOODS.map(x=>x[0]),colors:FLOW_COLORS.map(x=>x[0])};
    if(choices[k]){const list=choices[k];return {kind:'value',steps:list.length,get:()=>list.indexOf(f[k])/(list.length-1),set:v=>{f[k]=list[Math.round(clamp(v)*(list.length-1))];changed();}};}
-   if(k==='matrix'||FLOW_DEPTHS.some(([id])=>id===k))return {kind:'value',get:()=>f[k],set:v=>{f[k]=clamp(v);changed();}};
+   if(k==='matrix'||k==='fxAmount'||FLOW_DEPTHS.some(([id])=>id===k))return {kind:'value',get:()=>f[k],set:v=>{f[k]=clamp(v);changed();}};
    if(['speed','intensity','variety','mixLength','mixForce'].includes(k)){const min=k==='speed'||k==='mixLength'?.25:0,max=k==='speed'?3:k==='mixLength'?2:1;return {kind:'value',get:()=>(f[k]-min)/(max-min),set:v=>{f[k]=min+clamp(v)*(max-min);changed();}};}
   }
   if(config.flow.enabled&&!flowControlAllowed(key)&&!(engine.flow.single&&key.startsWith('param:'+config.flow.singleDeck+':')))return null;
@@ -296,7 +296,7 @@ export function mountPlayground(api){
  }
  function performancePad(flow){
   const fold=el('details','pg-live-take'),bar=el('summary','','Gesti live'),info=el('span');info.dataset.takeStatus='';bar.append(info);
-  const opts=flow?[['flow.intensity','Intensità'],['flow.speed','Velocità'],['flow.matrix','Materia 3D'],['flow.variety','Varietà'],
+  const opts=flow?[['flow.intensity','Intensità'],['flow.speed','Velocità'],['flow.matrix','Materia 3D'],['flow.fxAmount','Effetti'],['flow.variety','Varietà'],
    ...(engine.flow.single?FLOW_DEPTHS.map(([k,label])=>['flow.'+k,label]):[['flow.mixForce','Deformazione'],['flow.mixLength','Durata mix']])]:
    [['mix','Mix A/B'],...config.macros.map((m,i)=>['macro:'+i,m.name]),['bSignal','Segnale B'],['master','Uscita']];
   const pad=el('div','pg-pad-xy'),dot=el('i'),axes=el('div','pg-axes');
@@ -580,6 +580,17 @@ export function mountPlayground(api){
   const matrix=slider('Materia 3D','flow.matrix');
   matrix.title='Passa fra superficie, membrana, reticolo, granuli e fumo. A zero conserva la materia del progetto.';
   motion.insertBefore(matrix,motion.querySelector('details'));
+  const fx=slider('Intensità effetti','flow.fxAmount',0,100,1);
+  fx.classList.add('pg-flow-fx');
+  fx.title='Regola glitch, mosaico, ASCII e gli altri filtri delle scene e dell’uscita, anche con audio automatico. Al 100% ogni filtro mantiene il proprio livello.';
+  const group=el('div','pg-fx-strip'),toggle=button('Effetti',()=>touch('flow.fxEnabled',+!f.fxEnabled),'pg-fx-toggle');
+  toggle.dataset.control='flow.fxEnabled';
+  toggle.setAttribute('role','switch');
+  toggle.setAttribute('aria-checked',String(f.fxEnabled));
+  toggle.title='Attiva o escludi i filtri. Quando li riattivi ritrovi la stessa intensità.';
+  group.append(toggle,fx.querySelector('input[type=range]'));
+  fx.firstElementChild.replaceWith(group);
+  motion.insertBefore(fx,motion.querySelector('details'));
   motion.append(vision);
   const recording=el('div','pg-flow-record');
   const rec=button('Registra video',()=>{capture.toggle();capture.update(rec);});
@@ -1201,6 +1212,12 @@ export function mountPlayground(api){
    if(node.textContent!==text)node.textContent=text;
   }
   if(flowReadout){
+   const toggle=flowPanel.querySelector('.pg-fx-toggle');
+   if(toggle){
+    toggle.setAttribute('aria-checked',String(f.fxEnabled));
+    const level=controlNodes.get('flow.fxAmount');
+    if(level)level.range.disabled=level.num.disabled=!f.fxEnabled;
+   }
    const eye=flowPanel.querySelector('[data-vision]');
    if(eye){
     eye.checked=f.vision;
@@ -1310,7 +1327,7 @@ export function mountPlayground(api){
    ];
   });
  }
- function mappingCatalog(){const fixed=[...FLOW_DEPTHS.map(([k,label])=>['flow.'+k,'Flow · ampiezza · '+label]),['flow.mode','Flow · mix o scena unica'],['flow.style','Flow · stile musicale'],['preview.B','Monitor B'],['bDesaturation','Desaturazione massima di B'],['bSignal','Segnale di modulazione di B'],['cue.generate','Prossima scena · genera'],['cue.load','Prossima scena · carica nel banco libero'],['cue.mood','Prossima scena · mood'],['cue.colors','Prossima scena · palette'],['cue.intensity','Prossima scena · intensità'],['cue.variety','Prossima scena · varietà'],['flow.enabled','Modalità Flow'],['flow.vision','Flow · analisi visiva'],['flow.matrix','Flow · materia 3D'],['flow.musicAuto','Flow · audio automatico'],['flow.cameraMode','Flow · camera'],['flow.mood','Flow · mood'],['flow.colors','Flow · palette'],['flow.speed','Flow · velocità'],['flow.mixLength','Flow · durata del mix'],['flow.mixForce','Flow · deformazione del mix'],['flow.intensity','Flow · intensità'],['flow.variety','Flow · varietà'],['flow.grainMix','Flow · granelli nella prossima scena'],['flow.paused','Flow · mantieni scena'],['flow.steer','Flow · evolvi'],['flow.next','Flow · prossima scena'],['mix','Mix A/B'],['take.A','Transizione verso A'],['take.B','Transizione verso B'],['cut.A','A subito'],['cut.B','B subito'],['transition','Tipo transizione'],['direction','Direzione tendina'],['curve','Andamento'],['duration','Durata'],['unit','Secondi / battiti'],['bpm','BPM'],['quantize','Partenza sul battito'],['master','Livello uscita'],['blackout','Nero'],['close.A','Chiudi pelle A'],['close.B','Chiudi pelle B'],['play:A','Riproduzione A'],['play:B','Riproduzione B'],...config.macros.map((m,i)=>['macro:'+i,'Macro · '+m.name]),['freeze','Fermo'],['invert','Inverti'],['flash','Lampo'],['rewind','Riavvolgi'],['strobe','Strobo'],['impact','Colpo'],['random','Casuale'],['sequence','Sequencer'],['sequence.division','Sequencer · divisione'],...[1,2].flatMap(n=>[['enabled','Attivo'],['rate','Frequenza'],['depth','Profondità']].map(([key,label])=>['lfo.'+n+'.'+key,'LFO '+n+' · '+label])),...sequenceMappingOptions(),...LIVE_BUSES.flatMap(([id,name])=>LIVE_FILTERS.map(([key,label])=>['fx.'+id+'.'+key,name+' · '+label])),...['A','B'].flatMap(id=>[['variant.'+id,'Inizio ↔ variante '+id],...MUTATIONS.map(([k,n])=>['mutate.'+id+'.'+k,'Varia '+id+' · '+n])])];for(const id of ['A','B'])for(const [p,n]of catalogOptions(id,false))fixed.push([`param:${id}:${p}`,id+' · '+n]);return fixed;}
+ function mappingCatalog(){const fixed=[...FLOW_DEPTHS.map(([k,label])=>['flow.'+k,'Flow · ampiezza · '+label]),['flow.mode','Flow · mix o scena unica'],['flow.style','Flow · stile musicale'],['preview.B','Monitor B'],['bDesaturation','Desaturazione massima di B'],['bSignal','Segnale di modulazione di B'],['cue.generate','Prossima scena · genera'],['cue.load','Prossima scena · carica nel banco libero'],['cue.mood','Prossima scena · mood'],['cue.colors','Prossima scena · palette'],['cue.intensity','Prossima scena · intensità'],['cue.variety','Prossima scena · varietà'],['flow.enabled','Modalità Flow'],['flow.fxEnabled','Flow · attiva effetti'],['flow.fxAmount','Flow · intensità effetti'],['flow.vision','Flow · analisi visiva'],['flow.matrix','Flow · materia 3D'],['flow.musicAuto','Flow · audio automatico'],['flow.cameraMode','Flow · camera'],['flow.mood','Flow · mood'],['flow.colors','Flow · palette'],['flow.speed','Flow · velocità'],['flow.mixLength','Flow · durata del mix'],['flow.mixForce','Flow · deformazione del mix'],['flow.intensity','Flow · intensità'],['flow.variety','Flow · varietà'],['flow.grainMix','Flow · granelli nella prossima scena'],['flow.paused','Flow · mantieni scena'],['flow.steer','Flow · evolvi'],['flow.next','Flow · prossima scena'],['mix','Mix A/B'],['take.A','Transizione verso A'],['take.B','Transizione verso B'],['cut.A','A subito'],['cut.B','B subito'],['transition','Tipo transizione'],['direction','Direzione tendina'],['curve','Andamento'],['duration','Durata'],['unit','Secondi / battiti'],['bpm','BPM'],['quantize','Partenza sul battito'],['master','Livello uscita'],['blackout','Nero'],['close.A','Chiudi pelle A'],['close.B','Chiudi pelle B'],['play:A','Riproduzione A'],['play:B','Riproduzione B'],...config.macros.map((m,i)=>['macro:'+i,'Macro · '+m.name]),['freeze','Fermo'],['invert','Inverti'],['flash','Lampo'],['rewind','Riavvolgi'],['strobe','Strobo'],['impact','Colpo'],['random','Casuale'],['sequence','Sequencer'],['sequence.division','Sequencer · divisione'],...[1,2].flatMap(n=>[['enabled','Attivo'],['rate','Frequenza'],['depth','Profondità']].map(([key,label])=>['lfo.'+n+'.'+key,'LFO '+n+' · '+label])),...sequenceMappingOptions(),...LIVE_BUSES.flatMap(([id,name])=>LIVE_FILTERS.map(([key,label])=>['fx.'+id+'.'+key,name+' · '+label])),...['A','B'].flatMap(id=>[['variant.'+id,'Inizio ↔ variante '+id],...MUTATIONS.map(([k,n])=>['mutate.'+id+'.'+k,'Varia '+id+' · '+n])])];for(const id of ['A','B'])for(const [p,n]of catalogOptions(id,false))fixed.push([`param:${id}:${p}`,id+' · '+n]);return fixed;}
  function openMapping(key,notice=''){
   targetKey=key;inputs.learning=null;
   if(!mapDialog.open)inputs.release();
