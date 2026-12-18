@@ -1,6 +1,6 @@
-import {rhythms} from './music-audition.js?v=90919c9b7dae';
-import {rehearse,musicInputs,musicRoutes,subscribeMusic,musicStatus,startMusic,changeMusicSource,musicSettings,changeMusic} from './pc-music.js?v=90919c9b7dae';
-import {mountLinks} from './music-links-view.js?v=90919c9b7dae';
+import {rhythms} from './music-audition.js?v=64c7086cd82c';
+import {rehearse,musicInputs,musicRoutes,subscribeMusic,musicStatus,startMusic,changeMusicSource,musicSettings,changeMusic} from './pc-music.js?v=64c7086cd82c';
+import {mountLinks} from './music-links-view.js?v=64c7086cd82c';
 export function mountMusic(editor=false,getStates=()=>[],enable,flowAuto=()=>false){
  const wrap=document.createElement('div');wrap.className='pc-music';
  wrap.innerHTML='<button type="button" class="pc-listen" aria-pressed="false"><span class="pc-meter" aria-hidden="true"><i></i><i></i><i></i></span><span>Audio PC</span></button><button type="button" class="pc-options" aria-label="Regola risposta alla musica" title="Regola risposta alla musica">⌄</button>';

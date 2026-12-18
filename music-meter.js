@@ -1,9 +1,70 @@
 // Runs in the audio thread. No samples leave the analyser.
-import {PhraseMemory} from './music-structure.js?v=90919c9b7dae';
-import {AudioPatch} from './music-mel.js?v=90919c9b7dae';
+import {PhraseMemory} from './music-structure.js?v=64c7086cd82c';
+import {AudioPatch} from './music-mel.js?v=64c7086cd82c';
+// Integrate once per audio packet, not once per deck or video frame.
+// A driven, damped column feeds a slower tip and lateral capillary mode.
+// Keep velocities as well as positions, so reversing the field never
+// teleports the surface. Substeps also bound the media-reader fallback.
+class LiquidModes {
+ constructor(){
+  this.level=0;this.drive=0;this.bias=0;this.swing=1;this.hit=-1;
+  this.p=0;this.v=0;this.tip=0;this.speed=0;this.side=0;this.turn=0;
+  this.waveAngle=0;this.column=0;this.slip=0;this.anchor=0;this.crest=0;this.wave=0;this.press=0;
+ }
+ step(m,dt,lo,mid,hi,total){
+  const unit=x=>Math.max(0,Math.min(1,x));
+  const rms=m.env[0],bass=lo/total,bright=(mid+.8*hi)/total;
+  // Absolute floor during the first quiet notes, relative headroom after
+  // a sustained input. Relative-only AGC overdrives quiet introductions.
+  const floor=.009+.205*Math.exp(-this.level*1.35);
+  this.level+=dt*(unit(rms*25)-this.level*.37);
+  const energy=unit((rms-.003)/Math.max(floor,m.ref[0]*.63));
+  const s=m.strike;
+  if(s&&s.time!==this.hit&&energy>.075){
+   this.hit=s.time;
+   const blow=energy*s.power;
+   if(blow>.19){
+    this.swing=-this.swing;
+    this.bias=this.swing*(.33+.67*bright);
+    this.turn+=this.swing*blow*16;
+   }
+   this.v+=blow*(bass*12-bright*9);
+   this.wave+=blow*(bright*23+5);
+  }
+  const input=energy*energy;
+  const force=unit(input*(.25+1.9*bass))*1.18-unit(input*(bright-.4)*2.5)*.81;
+  this.drive=force<-.09?force:Math.max(force,this.drive*Math.exp(-dt/.088));
+  this.press=Math.max(input,this.press*Math.exp(-dt/.34));
+  // Once a jet reaches the upper pole, capillarity resists the next
+  // pressure drop. A drum fill can pull the whole mass off its seat.
+  this.anchor+=(unit((this.p-.53)*2.2)-this.anchor)*(1-Math.exp(-dt/(this.p>.64?.126:.27)));
+  const n=Math.max(1,Math.ceil(Math.min(.15,dt)*240)),h=Math.min(.15,dt)/n;
+  for(let i=0;i<n;i++){
+   const k=this.drive>this.p?27:16;
+   this.v+=h*(k*k*(this.drive-this.p)-1.21*k*this.v);
+   this.p+=this.v*h;
+   const hold=unit((this.anchor-.24)*2.2)*unit((this.press-.36)*4.8);
+   const target=this.p*.52+this.tip*.34+.14*this.anchor;
+   this.column+=h*((target>this.column?34:17)*(target-this.column)+hold*7*(1-this.column));
+   this.slip+=h*(19*(unit((this.anchor-.09)*2.65)*unit((.79-this.column)*2.4)-this.slip));
+   this.speed+=h*(355*(this.p-this.tip)-21*this.speed);
+   this.tip+=h*this.speed;
+   this.turn+=h*(244*(this.bias*this.press-this.side)-17*this.turn);
+   this.side+=h*this.turn;
+   this.wave+=h*(1250*(input*bright-this.crest)-34*this.wave);
+   this.crest+=h*this.wave;
+  }
+  // Integrated pressure excites a transverse wave. Its phase only
+  // advances while the upper pole is loaded, never from a beat counter.
+  this.waveAngle=(this.waveAngle+Math.min(dt,.1)*this.anchor*(2.08+input*(1.55+2.55*bright)))%(2*Math.PI);
+  const cross=unit((.32-Math.cos(this.waveAngle))*.96);
+  return {cross,arc:Math.sin(this.waveAngle)*this.anchor,column:this.column,slip:this.slip,anchor:this.anchor,jet:this.p,tip:this.tip,side:this.side,ripple:this.crest,
+   velocity:this.v*.055,pressure:this.press,drain:unit((this.tip-this.p)*1.6)};
+ }
+}
 export class PulseMeter {
  constructor(rate){
-  this.memory=new PhraseMemory();this.patch=new AudioPatch(rate);this.rate=rate; this.t=0; this.n=0; this.next=0;
+  this.liquid=new LiquidModes();this.memory=new PhraseMemory();this.patch=new AudioPatch(rate);this.rate=rate; this.t=0; this.n=0; this.next=0;
   this.k1=1-Math.exp(-2*Math.PI*165/rate);this.k2=1-Math.exp(-2*Math.PI*2450/rate);
   this.l=[0,0];this.m=[0,0];this.sum=[0,0,0,0];
   this.level=[0,0,0,0];this.env=[0,0,0,0];this.ref=[.004,.004,.004,.004];this.prev=[0,0,0,0];
@@ -80,7 +141,7 @@ export class PulseMeter {
    this.nextLearn=this.t+.02;
    this.memory.feed(this.t,this.confidence>.53?this.bpm:0,this.env[0]>.0008?this.slow:0,this.patch.raw,hi/total);
   }
-  return {strike:this.strike,parts:{...this.patch.parts,barLift:this.memory.lift,barRest:this.memory.rest,anticipation:this.memory.level,releaseCue:this.memory.direction<0?this.memory.level:0},patch:this.patch.take(),bass:lo/total,treble:hi/total,space:this.width,rise:Math.max(0,Math.min(1,(this.slow-this.background)*3)),drop:this.drop,levels:this.level,kick:this.events[0],snare:this.events[1],hat:this.events[2],tone:this.tone,density:this.slow,accent:Math.min(1,Math.max(0,this.fast-this.slow)*1.8),t:this.t,last:this.last,bpm:this.bpm,anchor:this.anchor,confidence:this.confidence,hit};
+  return {liquid:this.liquid.step(this,elapsed,lo,mid,hi,total),strike:this.strike,parts:{...this.patch.parts,barLift:this.memory.lift,barRest:this.memory.rest,anticipation:this.memory.level,releaseCue:this.memory.direction<0?this.memory.level:0},patch:this.patch.take(),bass:lo/total,treble:hi/total,space:this.width,rise:Math.max(0,Math.min(1,(this.slow-this.background)*3)),drop:this.drop,levels:this.level,kick:this.events[0],snare:this.events[1],hat:this.events[2],tone:this.tone,density:this.slow,accent:Math.min(1,Math.max(0,this.fast-this.slow)*1.8),t:this.t,last:this.last,bpm:this.bpm,anchor:this.anchor,confidence:this.confidence,hit};
  }
  tempo(){
   // Compare recent onset pairs on several grids. Prefer adjacent beats,

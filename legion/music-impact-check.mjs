@@ -50,3 +50,25 @@ for(const {file,slug} of REFERENCE_PRESETS){
 }
 console.log({tested,failed,firstMs:(first.time-.16)*1000});
 assert.equal(failed.length,0);
+
+const modes=new PulseMeter(48000);
+const pull=[],energy=[],quiet=[];
+for(let i=0;i<1300;i++){
+ const t=i*128/48000;
+ for(let j=0;j<128;j++){
+  const u=t+j/48000;
+  block[j]=(u<.22?.0004:u<1.6?.4:0)*Math.sin(2*Math.PI*72*u);
+ }
+ const m=modes.block([block]);
+ if(!m)continue;
+ const impulse=impactPose({liquid:m.liquid});
+ const view=impactScene(fluid,impulse,1);
+ for(const x of Object.values(m.liquid))assert.ok(Number.isFinite(x));
+ if(t<.22)quiet.push(view.cellPull);
+ if(t>.22&&t<1.6)pull.push(view.cellPull);
+ if(t>3.1)energy.push(Math.abs(view.cellPull)+Math.abs(view.cellLean));
+}
+assert.ok(Math.max(...quiet)<.02);
+assert.ok(Math.max(...pull)>.75&&Math.min(...pull)<-.12);
+assert.ok(Math.max(...energy)<.02);
+console.log('Liquid attack, transverse response and rest verified');

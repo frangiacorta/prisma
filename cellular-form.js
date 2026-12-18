@@ -13,6 +13,7 @@ export const CELLULAR_SHAPE={
  cellExposure:['Sporgenza delle cellule',0,1,.01,.51],
  cellMagnet:['Polarizzazione',0,1,.01,0],
  cellPull:['Trazione del campo',-1,1,.01,0],
+ cellLean:['Deviazione del getto',-1,1,.01,0],
  cellStretch:['Allungamento radiale',0,1,.01,.15],
  cellSpread:['Distribuzione sulla sfera',0,1,.01,1],
  cellJoin:['Fusione alla base',0,.24,.005,.085],
@@ -42,7 +43,7 @@ export const CELLULAR_DEFAULTS=Object.fromEntries(Object.entries(parameters).map
 export const CELLULAR_META=Object.fromEntries(Object.entries(parameters).map(([key,m])=>[key,m.slice(0,4)]));
 export const CELLULAR_FIELD_KEYS=[...Object.keys(CELLULAR_SHAPE),...Object.keys(CELLULAR_POSE)];
 export const CELLULAR_TRACKS=Object.fromEntries([
- 'cellMorph','cellCore','cellBubbles','cellMagnet','cellPull','cellExposure','cellSpines','cellSpineLength','cellSpineBend','cellBreathPhase','cellSpinePhase','cellPearl','cellFilm','cellColorSpread',
+ 'cellMorph','cellCore','cellBubbles','cellMagnet','cellPull','cellLean','cellExposure','cellSpines','cellSpineLength','cellSpineBend','cellBreathPhase','cellSpinePhase','cellPearl','cellFilm','cellColorSpread',
 ].map(key=>[key,[CELLULAR_META[key][0],0,...CELLULAR_META[key].slice(2)]]));
 export const CELLULAR_PHASES=['cellBreathPhase','cellSpinePhase'];
 
@@ -89,11 +90,15 @@ const mix=(a,b,t)=>a+(b-a)*t;
 const smoothMin=(a,b,k)=>Math.min(a,b)-Math.max(k-Math.abs(a-b),0)**2/Math.max(.00001,4*k);
 let cachedKey,cachedGeometry;
 
+function cellCoreRadius(s,morph){
+ const size=s.cellCore??CELLULAR_DEFAULTS.cellCore;
+ return mix(1,size*(1-(s.cellMagnet||0)*(s.cellBubbles??1)*.43),morph);
+}
 function cellularGeometry(s){
  const key=CELLULAR_FIELD_KEYS.map(key=>s[key]??CELLULAR_DEFAULTS[key]).join('|');
  if(key===cachedKey)return cachedGeometry;
  const v={...CELLULAR_DEFAULTS,...s},seed=v.cellSeed>>>0;
- const morph=v.cellMorph,core=mix(1,v.cellCore,morph);
+ const morph=v.cellMorph,core=cellCoreRadius(v,morph);
  const growth=v.cellBubbles*morph,spineGrowth=v.cellSpines*morph;
  const cells=[],spines=[];
  let radius=core;
@@ -106,28 +111,67 @@ function cellularGeometry(s){
    const width=rest*growth*breathing,elongation=1+v.cellStretch*(.66+offset*1.85)*growth;
    const center=core+rest*growth*(mix(-.88,.49,v.cellExposure)+(offset-.5)*.62*v.cellSizeVariation);
    if(v.cellMagnet>0){
-    // Redistribute the existing implicit cells between two poles. The neck
-    // thins under load. Small satellites lag the jet, then rejoin the body.
-    const blend=v.cellMagnet,force=v.cellPull,lift=Math.max(0,force),split=Math.max(0,-force);
-    const side=i%2?1:-1,lean=.36*Math.sin(phase)+.12*Math.cos(phase*2);
-    const rank=i%6,tip=rank===2,neck=rank===3,foot=rank<2,bead=!tip&&!neck&&!foot;
-    const t=tip?1:neck?.49:foot?.09:.18+.88*offset;
-    const lag=bead?Math.sin(phase+i)*.15:0;
-    const y=core*(foot?-.18:.08)+t*lift*(.95+v.cellStretch*.68)+lag*lift;
-    const base=foot?.4:tip?.12:neck?.06:.32;
-    const x=side*(base*(1.-.6*lift)+split*(foot?.79:.53+offset*.54)+
-      (bead?.67*lift*noise:0))+lean*y+axis[0]*.15*v.cellSpread;
-    const pulse=foot?1-.38*lift-.13*split:tip?.75+.24*lift:neck?.64-.26*lift:1;
-    const size=(bead?.10+.17*noise:1)*pulse*(1-.18*Math.floor(i/6)/Math.ceil(count/6));
-    const w=rest*growth*breathing*size;
-    const stretch=1+v.cellStretch*(neck?2.45*lift:foot?.42-.28*split:bead?.62*lift:.25*lift);
-    const dir=foot?[1,.12*side,0]:[lean+side*split*.75,1,axis[2]*.15];
-    const polar=[x,y,axis[2]*(.15+.34*v.cellSpread)*(bead?1:.45)];
-    const c=axis.map((a,j)=>mix(a*center,polar[j]*growth*(.58+.84*v.cellExposure),blend));
+    // Share the same field on CPU and GPU. Two pools feed a stretched
+    // column. Its centre bends less than its ends, and the back lobe lags.
+    const blend=v.cellMagnet,force=v.cellPull;
+    const rise=Math.max(0,force),split=Math.max(0,-force),bend=v.cellLean;
+    const sway=Math.sin(phase),turn=Math.cos(phase);
+    const h=rise*(1.55+v.cellStretch*.86)*(.65+.62*v.cellExposure);
+    const span=.64+.73*v.cellSpread,waist=rise*(1-.56*sway);
+    const side=i%2?1:-1;
+    const root=1-rise*(.93-.88*v.cellSpread);
+    const prominence=Math.max(rise,split);
+    const seat=side*(.56*root+split*(.04+.23*turn))*span;
+    const tip=h*(bend*.36+.069*sway);
+    let x,y,z=axis[2]*.115*span,dx=0,dy=1,size,length;
+    if(i<2){
+     // The pools narrow as liquid migrates into the jet.
+     x=seat-.10*bend;y=-.04+(.095+.82*split)*side*bend+.075*split+.11*rise*(1+side*sway);
+     dx=1;dy=-.15*side+(.46+.76*split)*bend-.84*rise*side*(.91+.26*turn);
+     size=(.89+.065*side)*(1-.29*rise-.16*split+.44*side*split*sway);
+     length=1.33+(.89*v.cellSpread-.28)*rise+.14*split;
+    }else if(i===2){
+     x=tip+.28*split*turn;y=h+.06*rise+.76*split*sway;z*=.2;
+     size=.37+.58*rise+.29*split+.17*sway*rise;
+     dx=1;dy=.28*bend;length=1+.26*rise*Math.max(0,sway);
+    }else if(i===3||i===4){
+     // Overlapping tapered segments form a liquid bridge instead of a
+     // chain of discrete balls. Width and axial extension trade volume.
+     const t=i===3?.28:.74;
+     x=t*tip+(i===3?-.3:.3)*split+(.09+.07*sway)*rise*turn-.052*bend;
+     y=h*t+split*.12*turn;z*=.25;dx=split*1.1+bend*.36+.069*sway+(1-2*t)*turn*.18;
+     size=.52+.17*rise-.19*waist+.10*sway*(i===3?1:-1);
+     length=1+(.325*h)/(Math.max(.09,rest*size));
+    }else if(i===5||i===6){
+     x=seat*(.55-.42*split)+.2*tip+side*rise*.11*sway;
+     y=-.055+rise*(.38+.1*side*sway)+split*(.49*side+.26*turn);
+     dx=side;dy=side*bend+.25*turn-rise*1.35+split*2;z+=.12;
+     size=.37+.25*rise+.08*turn;length=1.2+.42*split+.54*rise;
+    }else{
+     // Meniscus, lobes and droplets share an anchor on the moving
+     // column. Vary their separation continuously through pinch-off.
+     const w=phase+i*GOLDEN_ANGLE+.8*bend;
+     const t=offset**1.5+.12*Math.cos(w);
+     const zeta=Math.min(1,Math.max(0,t));
+     const lag=Math.sin(w),jet=i%4===0,bead=i%4===1;
+     const radial=jet?.07+.18*lag:bead?.44+.29*lag:.039+.032*lag;
+     const foot=1-zeta,head=zeta*zeta;
+     const rim=.09*foot*foot+.1*head;
+     x=tip*t+side*(.46*(1-rise)*(1-prominence)+span*(split*(.2+.22*t)+rise*(radial+rim)))+.06*turn*rise;
+     y=h*t-.08+.055*lag+prominence*(.09*sway+.14*lag)+.97*split*lag;
+     z+=.12*Math.cos(w);
+     dx=side*.28+bend;dy=lag+.91;
+     size=(bead?.066+.097*noise:jet?.12+.11*noise:.21+.16*noise)*(.56+.44*prominence);
+     length=1+prominence*(bead?.23:jet?.93:.45);
+    }
+    const scale=rest*growth*breathing;
+    const dirLen=Math.hypot(dx,dy,.08),dir=[dx/dirLen,dy/dirLen,.08/dirLen];
+    const polar=[x,y,z];
+    const c=axis.map((a,j)=>mix(a*center,polar[j]*growth,blend));
     const u=axis.map((a,j)=>mix(a,dir[j],blend)),len=Math.hypot(...u)||1;
-    const W=mix(width,w,blend),E=mix(elongation,stretch,blend);
+    const W=mix(width,scale*size,blend),E=mix(elongation,length,blend);
     cells.push({axis:u.map(a=>a/len),center:c,width:W,elongation:E});
-    radius=Math.max(radius,Math.hypot(...c)+W*E);
+    radius=Math.max(radius,Math.hypot(...c)+W*Math.max(1,E));
     continue;
    }
    cells.push({axis,center:axis.map(n=>n*center),width,elongation});
@@ -201,7 +245,7 @@ export function uploadCellular(s,gl,locations,geometry){
   nacreStrength(s),s.cellFilm??CELLULAR_DEFAULTS.cellFilm,
   s.cellColorSpread??CELLULAR_DEFAULTS.cellColorSpread,morph*(s.cellClarity??CELLULAR_DEFAULTS.cellClarity),
  ]);
- if(locations.uCellCore)gl.uniform1f(locations.uCellCore,mix(1,s.cellCore??CELLULAR_DEFAULTS.cellCore,morph));
+ if(locations.uCellCore)gl.uniform1f(locations.uCellCore,cellCoreRadius(s,morph));
  if(locations.uCellMorph)gl.uniform1f(locations.uCellMorph,morph);
  if(!locations.uCellBubbles&&!locations.uCellGeometry)return;
  if(!morph){
@@ -307,6 +351,7 @@ export const CELLULAR_HELP={
  cellSize:'Dimensione media delle cellule rispetto al raggio della forma di partenza.',
  cellSizeVariation:'Distribuisce cellule piccole e grandi nella stessa struttura.',
  cellExposure:'Sposta le cellule verso l’esterno e rende più leggibili i loro profili.',
+ cellLean:'Inclina il getto verso sinistra o destra. Attiva Polarizzazione e aumenta Trazione del campo.',
  cellStretch:'Allunga le cellule nella direzione in cui crescono, verso l’esterno.',
  cellSpread:'A zero concentra le cellule e le spine in una corona; al massimo le distribuisce su tutto il volume.',
  cellJoin:'Arrotonda l’incontro fra nucleo, cellule e radici delle spine.',

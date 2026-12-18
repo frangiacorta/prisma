@@ -1,12 +1,12 @@
-import {rhythms,rhythmFrame} from './music-audition.js?v=90919c9b7dae';
-import {impactPose,impactScene} from './music-impact.js?v=90919c9b7dae';
-import {FlowMusic} from './flow-music.js?v=90919c9b7dae';
-import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=90919c9b7dae';
+import {rhythms,rhythmFrame} from './music-audition.js?v=64c7086cd82c';
+import {impactPose,impactScene} from './music-impact.js?v=64c7086cd82c';
+import {FlowMusic} from './flow-music.js?v=64c7086cd82c';
+import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=64c7086cd82c';
 // A single live source for Studio, both decks and Flow. Capture is always opt-in.
-import {fileGenre} from './music-genre.js?v=90919c9b7dae';
-import {analyzeTimbre,styleAt,forgetStyle} from './music-listener.js?v=90919c9b7dae';
-import {PulseMeter} from './music-meter.js?v=90919c9b7dae';
-import {audioPreviewState} from './audio-model.js?v=90919c9b7dae';
+import {fileGenre} from './music-genre.js?v=64c7086cd82c';
+import {analyzeTimbre,styleAt,forgetStyle} from './music-listener.js?v=64c7086cd82c';
+import {PulseMeter} from './music-meter.js?v=64c7086cd82c';
+import {audioPreviewState} from './audio-model.js?v=64c7086cd82c';
 const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x));
 let capture=null,opening=null,epoch=0,offline='idle',message='',source='',packet,stamp=0,queue=[],frame,previous=null;
 export const musicSettings={strength:75,impact:100,evolution:100,zoom:65,light:55,motion:60,release:160,delay:0,tempo:true,sceneScore:true,custom:false,links:[],quick:true,followSections:false};
@@ -242,7 +242,7 @@ export async function changeMusicSource(){
    c.input=c.ctx.createMediaStreamSource(new MediaStream([track]));
    if(c.ctx.audioWorklet){
     try{
-     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=90919c9b7dae',import.meta.url));
+     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=64c7086cd82c',import.meta.url));
      if(opening!==c){dispose(c);return;}
      c.node=new AudioWorkletNode(c.ctx,'prisma-pulse',{outputChannelCount:[1]});
      c.node.port.onmessage=e=>{
@@ -371,6 +371,7 @@ export function pulseFromPacket(packet,stamp,now,dt,frame,epoch,fresh=true,timbr
  out.drop=audible&&age('drop')<1700?Math.exp(-age('drop')/250):0;
  out.swing=out.bpm?.5-.5*Math.cos(out.phase*2*Math.PI):0;
  out.offbeat=out.bpm?Math.exp(-((out.phase+.5)%1)*11):0;
+ out.liquid=fresh?packet.liquid:null;
  out.strike=fresh?packet.strike:null;
  out.strikeAge=out.strike?Math.max(0,packet.t-out.strike.time+(now-stamp)*.001):Infinity;
  out.hit=audible?packet.last:-2;
@@ -412,7 +413,7 @@ export class LocalPulse{
  async attach(){
   try{
    if(!this.ctx?.audioWorklet)return;
-   await this.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=90919c9b7dae',import.meta.url));
+   await this.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=64c7086cd82c',import.meta.url));
    if(this.events.signal.aborted||this.ctx.state==='closed')return;
    const node=this.node=new AudioWorkletNode(this.ctx,'prisma-pulse',{outputChannelCount:[1]});
    if(this.generation)node.port.postMessage({reset:this.generation});

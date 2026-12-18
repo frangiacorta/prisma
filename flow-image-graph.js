@@ -1,4 +1,4 @@
-import {createImageNode} from './image-graph.js?v=90919c9b7dae';
+import {createImageNode} from './image-graph.js?v=64c7086cd82c';
 
 // Generate the branches together so the image treatment follows the material.
 // The seed channels are independent of shape, camera, palette and timeline.
