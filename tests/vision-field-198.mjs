@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {ArtDirection,inspectImage,motifDistance} from '../flow-vision.js?v=4b73ff7e7dbb';
-import {FlowPacing} from '../flow-pacing.js?v=4b73ff7e7dbb';
+import {ArtDirection,inspectImage,motifDistance} from '../flow-vision.js?v=83d1e9538365';
+import {FlowPacing} from '../flow-pacing.js?v=83d1e9538365';
 const budget=new FlowPacing();
 const active={renderer:{gpuMilliseconds:19},presentedImage:{h:540},ratio:16/9,lastDraw:23};
 const engine={pressure:0,config:{resolution:1080},flow:{phase:'hold'},decks:{A:active},clock:23.1,outputMix:0,scale:.5,workload:.6};
@@ -47,9 +47,9 @@ eye.composition(5);eye.accept(fold,15,recipe);
 assert(!eye.stuck&&eye.penalty(recipe)<.01);
 console.log('Gradient, close-up, exposure, contour, different weave and neutral fields OK');
 
-import {liveVariation} from '../flow-ready.js?v=4b73ff7e7dbb';
-import {planAutoScene,visualSignature} from '../playground-flow.js?v=4b73ff7e7dbb';
-import {normalizeFlow} from '../flow-model.js?v=4b73ff7e7dbb';
+import {liveVariation} from '../flow-ready.js?v=83d1e9538365';
+import {planAutoScene,visualSignature} from '../playground-flow.js?v=83d1e9538365';
+import {normalizeFlow} from '../flow-model.js?v=83d1e9538365';
 const flow=normalizeFlow({enabled:true,mood:'organic',seed:417,variety:1});
 const source=planAutoScene(flow,16/9,[],1,null,new Set(),'cloud');
 assert.equal(source.score.recipe.medium,'cloud');

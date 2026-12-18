@@ -1,5 +1,5 @@
-import {SPATIAL_META,spatialFieldValue} from './spatial-field.js?v=4b73ff7e7dbb';
-import {spatialDeformLocal} from './spatial-deformation.js?v=4b73ff7e7dbb';
+import {SPATIAL_META,spatialFieldValue} from './spatial-field.js?v=83d1e9538365';
+import {spatialDeformLocal} from './spatial-deformation.js?v=83d1e9538365';
 
 const patterns=['Sfera','Gradiente','Rumore 3D'];
 const localPoseKeys=['fieldShift','fieldTwist'];

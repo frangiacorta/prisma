@@ -150,7 +150,7 @@ export class UltraPass{
  }
  async request(d){
   if(d.backend==='webgpu'){
-   if(!this.gpu){const {Colony}=await import('./ultra-webgpu.js?v=4b73ff7e7dbb');this.gpu=new Colony()}
+   if(!this.gpu){const {Colony}=await import('./ultra-webgpu.js?v=83d1e9538365');this.gpu=new Colony()}
    return this.gpu.render(d);
   }
   return nativeFrame(d,this.abort.signal);
