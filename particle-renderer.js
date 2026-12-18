@@ -1,39 +1,40 @@
-import {flowing,injectField,useField,currentColony} from './colony.js?v=c90d562441ee';
-import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=c90d562441ee';
-import {probe,picking} from './scene-pick.js?v=c90d562441ee';
-import {gpuDeadline} from './render-guard.js?v=c90d562441ee';
-import {bindDynamics,DYNAMICS_GLSL} from './dynamics.js?v=c90d562441ee';
-import {linearRgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=c90d562441ee';
-import {ParticleShadow,shadowProgram} from './particle-shadow.js?v=c90d562441ee';
-import {ParticleVolume,particleVolumeAmount,volumeResolveGLSL} from './particle-volume.js?v=c90d562441ee';
-import {activeVolumeTravel} from './volume-camera.js?v=c90d562441ee';
-import {ParticleMedium,mediumAmount,mediumSource} from './particle-medium.js?v=c90d562441ee';
-import {knotTurns} from './structure-model.js?v=c90d562441ee';
-import {nacreStrength,CELLULAR_DEFAULTS} from './cellular-form.js?v=c90d562441ee';
-import {ParticleOptics,usesCloudAbsorption} from './particle-optics.js?v=c90d562441ee';
-import {shadowLight} from './particle-shadow.js?v=c90d562441ee';
-import {sampleFrame,FILM_SPECTRUM,uploadFractalMaterial} from './solid-renderer.js?v=c90d562441ee';
-import {PARTICLE_DEFAULTS,rng,grainDiameters,migrateGrainSizes,trailLightCompensation} from './particle-model.js?v=c90d562441ee';
-import {GuideField,guideGLSL} from './particle-path-field.js?v=c90d562441ee';
-import {ParticleLinks,PLACEMENT_CELL_KEYS} from './particle-links.js?v=c90d562441ee';
-import {SurfaceWeb} from './surface-web.js?v=c90d562441ee';
-import {surfaceDecorationActive,usesCloudFilaments,cloudFilamentsMayAppear,cloudHostOpacity,trailTips} from './surface-web-model.js?v=c90d562441ee';
-import {geometryUniforms} from './geometry-operators.js?v=c90d562441ee';
-import {deformationActive} from './deformation-stack.js?v=c90d562441ee';
-import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=c90d562441ee';
-import {GeometryShapeProfiles} from './geometry-shape-profiles.js?v=c90d562441ee';
-import {botanicalActive} from './botanical-model.js?v=c90d562441ee';
-import {livingWeights,livingOcclusionGLSL,livingAttachmentGLSL,wovenGrainGLSL} from './living-composition.js?v=c90d562441ee';
-import {LayeredVeils} from './layered-veils.js?v=c90d562441ee';
-import {LivingStructures} from './living-structures.js?v=c90d562441ee';
-import {ParticleSurface} from './particle-surface.js?v=c90d562441ee';
-import {cloudBody,grainFrame,grainPhaseRadians} from './body-layers.js?v=c90d562441ee';
-import {fieldGLSL,grainSizingGLSL} from './particle-field.js?v=c90d562441ee';
-import {forceBarrierGLSL,scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=c90d562441ee';
-import {foldIlluminationGLSL,grainReliefGLSL,materialCavity,prismaShadingGLSL} from './particle-shading.js?v=c90d562441ee';
-import {focusSlope} from './finishing.js?v=c90d562441ee';
-import {fiberMaterialUniform} from './fiber-material.js?v=c90d562441ee';
-import {setSpatialFieldUniforms,spatialFieldScale} from './spatial-field.js?v=c90d562441ee';
+import {bindGrowth} from './growth-material.js?v=45764d7bce75';
+import {flowing,injectField,useField,currentColony} from './colony.js?v=45764d7bce75';
+import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=45764d7bce75';
+import {probe,picking} from './scene-pick.js?v=45764d7bce75';
+import {gpuDeadline} from './render-guard.js?v=45764d7bce75';
+import {bindDynamics,DYNAMICS_GLSL} from './dynamics.js?v=45764d7bce75';
+import {linearRgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=45764d7bce75';
+import {ParticleShadow,shadowProgram} from './particle-shadow.js?v=45764d7bce75';
+import {ParticleVolume,particleVolumeAmount,volumeResolveGLSL} from './particle-volume.js?v=45764d7bce75';
+import {activeVolumeTravel} from './volume-camera.js?v=45764d7bce75';
+import {ParticleMedium,mediumAmount,mediumSource} from './particle-medium.js?v=45764d7bce75';
+import {knotTurns} from './structure-model.js?v=45764d7bce75';
+import {nacreStrength,CELLULAR_DEFAULTS} from './cellular-form.js?v=45764d7bce75';
+import {ParticleOptics,usesCloudAbsorption} from './particle-optics.js?v=45764d7bce75';
+import {shadowLight} from './particle-shadow.js?v=45764d7bce75';
+import {sampleFrame,FILM_SPECTRUM,uploadFractalMaterial} from './solid-renderer.js?v=45764d7bce75';
+import {PARTICLE_DEFAULTS,rng,grainDiameters,migrateGrainSizes,trailLightCompensation} from './particle-model.js?v=45764d7bce75';
+import {GuideField,guideGLSL} from './particle-path-field.js?v=45764d7bce75';
+import {ParticleLinks,PLACEMENT_CELL_KEYS} from './particle-links.js?v=45764d7bce75';
+import {SurfaceWeb} from './surface-web.js?v=45764d7bce75';
+import {surfaceDecorationActive,usesCloudFilaments,cloudFilamentsMayAppear,cloudHostOpacity,trailTips} from './surface-web-model.js?v=45764d7bce75';
+import {geometryUniforms} from './geometry-operators.js?v=45764d7bce75';
+import {deformationActive} from './deformation-stack.js?v=45764d7bce75';
+import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=45764d7bce75';
+import {GeometryShapeProfiles} from './geometry-shape-profiles.js?v=45764d7bce75';
+import {botanicalActive} from './botanical-model.js?v=45764d7bce75';
+import {livingWeights,livingOcclusionGLSL,livingAttachmentGLSL,wovenGrainGLSL} from './living-composition.js?v=45764d7bce75';
+import {LayeredVeils} from './layered-veils.js?v=45764d7bce75';
+import {LivingStructures} from './living-structures.js?v=45764d7bce75';
+import {ParticleSurface} from './particle-surface.js?v=45764d7bce75';
+import {cloudBody,grainFrame,grainPhaseRadians} from './body-layers.js?v=45764d7bce75';
+import {fieldGLSL,grainSizingGLSL} from './particle-field.js?v=45764d7bce75';
+import {forceBarrierGLSL,scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=45764d7bce75';
+import {foldIlluminationGLSL,grainReliefGLSL,materialCavity,prismaShadingGLSL} from './particle-shading.js?v=45764d7bce75';
+import {focusSlope} from './finishing.js?v=45764d7bce75';
+import {fiberMaterialUniform} from './fiber-material.js?v=45764d7bce75';
+import {setSpatialFieldUniforms,spatialFieldScale} from './spatial-field.js?v=45764d7bce75';
 const common=`${prismaShadingGLSL}\n${fieldGLSL}
 uniform vec3 uFocus;
 float particleDefocus(vec3 p){
@@ -314,6 +315,7 @@ void main(){vec2 xy=(uPointQuad>.5?vSpriteUV:gl_PointCoord)*2.-1.;
   signal=mix(signal,3.58*kernel.x*kernel.y,smoothstep(1.,1.45,uPoints.w));
  }
  float opticalDepth=vOpacity*livingVisibility(vPosition.z)*particleWallCoverage(d);
+ if(uGrainCoat.w>0.)opticalDepth*=1.-smoothstep(1.-2.*uGrainCoat.w,1.,d);
  float a=signal*opticalDepth;
  vec3 micro=vec3(xy.x,-xy.y,sqrt(max(.01,1.-d*d)));
  vec3 n=normalize(normalize(vPosition-uShadeOrigin+vec3(0.,0.,.0001))+micro*.28);
@@ -696,7 +698,7 @@ export class ParticleRenderer{
   // calls. Enabled animation tracks retain the graph across every phase.
   const specialize=source=>{
    if(!this.featureVariant)return source;
-   if(this.featureVariant.colony)source=injectField(source);
+   if(this.featureVariant.colony)source=injectField(source,this.featureVariant.colonyGrowth);
    if(this.guideVariant&&source.includes(guideGLSL)){
     if(this.guideVariant==='follow')source=source.replace('#version 300 es','#version 300 es\n#define PRISMA_FOLLOW_ONLY');
     if(this.guides?.program)source=source.replace('uniform bool uGuideBaked;','const bool uGuideBaked=true;');
@@ -761,7 +763,7 @@ export class ParticleRenderer{
   // Grain passes evaluate motion once per vertex. Zero strokes are
   // an identity on the same program, including a return to the base pose.
   const allowBrush=!s._undeformedSource&&s.pLiving!==4&&!s.pLinks&&!botanicalActive(s)&&!surfaceDecorationActive(s)&&!mediumAmount(s);
-  const feature={colony:flowing(s),etched:this.etchedSeen,polish:this.polishSeen,strand:this.strandSeen,standalonePlant,liveColumns,spatialMotion:spatialDeformationVariant(s)||(allowBrush?5:0),fixedBody:!!attached&&!cloud&&!s.pLiving&&!options.volumeLayer&&!s.grainDispersal&&!mayChange('grainDispersal'),
+  const feature={colony:flowing(s),colonyGrowth:flowing(s)&&!!(s.growthAmount||mayChange('growthAmount')),etched:this.etchedSeen,polish:this.polishSeen,strand:this.strandSeen,standalonePlant,liveColumns,spatialMotion:spatialDeformationVariant(s)||(allowBrush?5:0),fixedBody:!!attached&&!cloud&&!s.pLiving&&!options.volumeLayer&&!s.grainDispersal&&!mayChange('grainDispersal'),
    warp:!!(s.flowWarpAmount||mayChange('flowWarpAmount')||deformationActive(s)),
    dynamics:!!(s.dynAmount||mayChange('dynAmount')),sheet:!!(s.pSheetRoll||mayChange('pSheetRoll')),fractal:!!(s.fractalAmount||mayChange('fractalAmount')),
    cells:!!(cells||old?.values?.pCellAmount||old?.motions?.pCellAmount?.enabled),spacing:!!(spacing||legacySpacing),placement:!cloud&&s.grainPlacementVersion===1&&(cells||spacing),film:s.pFilm>0||mayChange('pFilm')||mayChange('thinFilm'),
@@ -842,6 +844,7 @@ export class ParticleRenderer{
  tex(p,key,texture,unit){const gl=this.gl;gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,texture);gl.uniform1i(this.loc(p,key),unit);}
  settings(p,s,phase){const gl=this.gl;gl.useProgram(p.program);bindDynamics(gl,p.program,s);setSpatialFieldUniforms(gl,p.program,s);this.guides.bind(p);gl.uniform1ui(this.loc(p,'uGrainSeed'),s.seed>>>0);
   if(this.featureVariant?.colony)useField(this,p,s);
+  if(this.featureVariant?.colonyGrowth&&this.loc(p,'uGrowthVolume'))bindGrowth(gl,p.program,s,phase,22);
   this.u(p,'uFiberPile',...fiberMaterialUniform(s));
   this.u(p,'uFocus',this.shadowPass?0:s.focusBlur||0,s.focusDepth||0,this.shadowPass?0:focusSlope(s.focusTilt));
   this.u(p,'uShadowPass',this.shadowPass?(this.shadowPass.mode||1):0);if(this.optics)this.optics.uniforms(p,s);else{this.u(p,'uOpticalShadow',0,0,0,0);this.tex(p,'uOpticalMap',this.seedTexture,8);this.tex(p,'uVolumeMap',this.seedTexture,9);}this.u(p,'uShadowHeight',s.pShadowHeight??-1.6);this.u(p,'uShadowRange',this.shadowPass?.light?.range||0);this.u(p,'uShadowOpacity',p.materialAlpha?1:Math.max(0,1-s.transparency));if(this.shadowPass)this.u(p,'uShadowLight',this.shadowPass.light.x,this.shadowPass.light.y,this.shadowPass.light.z);
@@ -895,7 +898,7 @@ export class ParticleRenderer{
    this.shapeProfiles.bind(s,profileLocation,this.seedTexture);
   }
   this.u(p,'uGrainSatin',s.anisotropy||0,Math.cos(satinAngle),Math.sin(satinAngle));
-  this.u(p,'uGrainCoat',s.coat||0,s.coatRoughness??.06,s.fresnel??1,0);
+  this.u(p,'uGrainCoat',s.coat||0,s.coatRoughness??.06,s.fresnel??1,s.edge||0);
   this.u(p,'uGrainMicrotexture',s.surfaceTexture||0,s.textureWear||0,s.textureRipples||0,0);
   this.u(p,'uMaterial',s.metal,s.roughness,s.gloss,s.iridescence);this.u(p,'uFinish',s.emission,s.pLighting,1-s.transparency,1.-Math.min(1,s.pSize/8));
   this.u(p,'uParticleOptical',s.refraction??1.5,s.thickness??1,s.dispersion||0,materialCavity(s));
@@ -911,7 +914,7 @@ export class ParticleRenderer{
   gl.uniform3fv(this.loc(p,'uFilmResponse'),FILM_SPECTRUM.data);gl.uniform3fv(this.loc(p,'uFilmWhite'),FILM_SPECTRUM.white);
   this.u(p,'uNacre',nacreStrength(s),s.cellFilm??CELLULAR_DEFAULTS.cellFilm,s.cellColorSpread??CELLULAR_DEFAULTS.cellColorSpread);
   this.u(p,'uPearl',s.iridShift??0,s.filmThickness??420,s.iridScale??1);this.u(p,'uShadeOrigin',s.positionX,s.positionY,0);
-  this.u(p,'uEnvironment',environments.indexOf(s.environment),s.environmentAngle*rad,s.environmentPower,0);
+  this.u(p,'uEnvironment',environments.indexOf(s.environment),s.environmentAngle*rad,s.environmentPower,s.environmentRefraction||0);
   this.colorUniforms(p,s);
  }
  colorUniforms(p,s){const gl=this.gl;uploadFractalMaterial(s,(name,values)=>this.u(p,name,...values));

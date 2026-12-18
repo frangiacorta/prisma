@@ -1,4 +1,4 @@
-import {DEFAULTS,mutate} from './ultra.js?v=c90d562441ee';
+import {DEFAULTS,mutate} from './ultra.js?v=45764d7bce75';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const labels=['Spinta assiale','Spinta laterale','Sensibilità','Mutazione','Attrito','Scarto laterale','Angolo sensori','Forza','Distanza sensori','Persistenza','Diffusione','Ricambio'];
 const physics=['axial_force','lateral_force','sensor_gain','mutation_scale','drag','strafe_power','sensor_angle','global_force_mult','sensor_distance','trail_persistence','trail_diffusion','hazard_rate'];
@@ -45,7 +45,7 @@ export function mountUltra({parent,before,read,write,getPass,variants,play,readS
    const input=el=>{if(!Number.isFinite(el.valueAsNumber))return;obj[key]=Math.max(min,Math.min(max,el.valueAsNumber));(el===r?n:r).value=obj[key];if(obj===shared){editScene(deck,{[key]:obj[key]},performance.now()-history>350);history=performance.now();return}if(reset)u.seed++;flush(false,true)};
    const fill=()=>r.style.setProperty('--pct',(r.valueAsNumber-min)/(max-min)*100+'%');fill();
    r.oninput=()=>{input(r);fill()};n.onchange=()=>{input(n);fill();if(obj===shared)build()};
-   if(obj===shared&&['pTrailOpacity','pVolumeContinuity'].includes(key))r.onchange=()=>build();l.append(r,n);main.append(l);
+   if(obj===shared&&['pTrailOpacity','pTrailLength','pVolumeContinuity'].includes(key))r.onchange=()=>build();l.append(r,n);main.append(l);
   }
   const opts=items=>Object.fromEntries(items.map(x=>[x,x]));
   const top=row();
@@ -78,7 +78,7 @@ export function mountUltra({parent,before,read,write,getPass,variants,play,readS
    slider('Lunghezza scie','pTrailLength',0,1,.005,shared);
    slider('Opacit\u00e0 scie','pTrailOpacity',0,1,.01,shared);
    if(shared.pTrailOpacity)slider('Spessore (px)','pTrailWidth',.015,64,.005,shared);
-   if(shared.pTrailOpacity){slider('Curvatura delle scie','bend',-2,2);slider('Estensione del moto','length',.01,60)}
+   if(shared.pTrailOpacity&&shared.pTrailLength&&shared.pTrailCount){slider('Curvatura delle scie','bend',-2,2);slider('Estensione del moto','length',.01,60)}
    slider('Torsione sagoma','turn',-12,12);
    slider('Passi / s','rate',1,120,1);slider('Passi iniziali','warm',0,120,1,u,true);
    select('Griglia scie',{128:'128\u00b3',256:'256\u00b3'},u.res,v=>change('res',+v,true));
@@ -160,7 +160,7 @@ export function mountUltra({parent,before,read,write,getPass,variants,play,readS
    slider('Scia di movimento','shutter',0,1);
   }
  }
- entry.addEventListener('click',async()=>{if(!rules)({RULES:rules}=await import('./ultra-rules.js?v=c90d562441ee'));load()});
+ entry.addEventListener('click',async()=>{if(!rules)({RULES:rules}=await import('./ultra-rules.js?v=45764d7bce75'));load()});
  window.addEventListener('prisma-ultra-frame',e=>{if(panel.matches(':popover-open')&&getPass(deck)===e.detail.pass)message(e.detail.msg)});
  return panel;
 }

@@ -1,6 +1,6 @@
-# Prisma 208 · Movimento Fluoddity
+# Prisma 209 · Movimento Fluoddity
 
-[Apri Prisma](https://frangiacorta.github.io/prisma/?v=208) · [Guarda il passaggio da punti a superficie](https://frangiacorta.github.io/prisma/previews/fluoddity-208.mp4) · [Scarica il progetto modificabile](https://frangiacorta.github.io/prisma/previews/fluoddity-208.prisma.json)
+[Apri Prisma](https://frangiacorta.github.io/prisma/?v=209) · [Guarda il passaggio da punti a superficie](https://frangiacorta.github.io/prisma/previews/fluoddity-208.mp4) · [Scarica il progetto modificabile](https://frangiacorta.github.io/prisma/previews/fluoddity-208.prisma.json)
 
 ## Come provarlo
 
@@ -14,7 +14,7 @@ Dalla Libreria apri **Ultime creazioni → Corteccia · Fluoddity**. Il filmato 
 
 ## Dove avviene il calcolo
 
-La simulazione gira nel contesto WebGL2 di ciascun banco. Il codice in `colony-kernels.js` adatta il calcolo a sei componenti e le 151 regole di [Fluoddity3D](https://github.com/aphid91/Fluoddity3D/tree/3d0ab24630c56c3e7c65267ea7637c7646c48d78). Due coppie di texture contengono posizioni e velocità. Le scie usano un campo tridimensionale con deposito additivo. La deposizione, le condizioni iniziali, i campionamenti e le collisioni sono adattati a WebGL2. La riproduzione può differire dall'originale.
+La simulazione gira nel contesto WebGL2 di ciascun banco. Il file `fluoddity-core.js` contiene il codice GLSL del progetto originale per Fourier, regole, simmetria, mutazioni, riflessioni e comportamento delle particelle, con conversioni numeriche esplicite per GLSL ES. `colony-kernels.js` lo esegue con le 151 regole di [Fluoddity3D](https://github.com/aphid91/Fluoddity3D/tree/3d0ab24630c56c3e7c65267ea7637c7646c48d78). WebGL2 non espone i compute shader OpenGL 4.5, i buffer SSBO e le somme atomiche NVIDIA usate dal programma desktop. Due coppie di texture contengono posizioni e velocità. Le scie usano un campo tridimensionale con deposito additivo. La deposizione, le condizioni iniziali, i campionamenti e le collisioni sono adattati a WebGL2. La riproduzione può differire dall'originale.
 
 Il renderer di Prisma usa le coordinate come ingresso della geometria. La superficie in movimento deriva dalla densità dei campioni e può arrotondare i dettagli più piccoli. I veli usano un campo interpolato per mantenere connesse le facce. I peli spostano le radici. Il volume segue il percorso di Prisma. Il vecchio endpoint `/frame` è stato rimosso.
 
@@ -36,8 +36,11 @@ Il risultato deve indicare versione 2. Il servizio della 207 va sostituito per p
 
 ## Prove
 
+- `node legion/compatibility.mjs` verifica gli estremi numerici di ogni scena della libreria e confronta i fotogrammi della stessa scena a due impostazioni di Fluoddity in editor e Flow. Per un sottoinsieme usa per esempio `node legion/compatibility.mjs reticolo`. Il controllo dei valori da solo non prova una differenza visiva.
+- `node legion/motion-check.mjs` modifica il numero di particelle durante 218 fotogrammi e verifica che la simulazione prosegua con lo stesso stato iniziale. I tempi includono una lettura GPU, escludono il disegno finale e non sono i fotogrammi al secondo di Flow.
+
 - `node legion/check.mjs` controlla regole, salvataggi, banchi, assegnazioni, audio e loop.
 - Con il servizio acceso, esegui `verify.py` e `quality.py` con il Python di bultra-env per provare 24 cambi di geometria e misurare la risposta alla luce su sfere e fibre.
 - `node legion/render-check.mjs` usa Playwright e Google Chrome installati e il servizio locale opzionale per una prova di rendering. Usa una sessione di prova e un server locale su 127.0.0.1:8242. Aggiungi `--rules` per provare le 151 regole e `--large` per includere un milione di particelle su griglia 256³ e quattro milioni su 128³. L'opzione `--rtx` include le due prove di luce locale.
 
-Regole, adattamento di Fourier e codice del tracciatore derivano dal lavoro di Jesse Gelders, © 2026, [licenza MIT](LICENSE).
+Regole, codice di Fourier e codice del tracciatore derivano dal lavoro di Jesse Gelders, © 2026, [licenza MIT](LICENSE).

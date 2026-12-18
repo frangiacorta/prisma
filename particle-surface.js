@@ -1,4 +1,4 @@
-import {veilDomainGLSL} from './veil-domain.js?v=c90d562441ee';
+import {veilDomainGLSL} from './veil-domain.js?v=45764d7bce75';
 // Reconstruct a surface from the actual, immutable grain IDs. This is a finite
 // 128^3 density reconstruction, not a UV envelope or a second procedural shape.
 // The only GPU readback is the final min/max pair (32 bytes) used to bound the
@@ -304,6 +304,9 @@ void main(){
  vec3 gradient=vec3(surfaceField(hit+e.xyy).a-surfaceField(hit-e.xyy).a,surfaceField(hit+e.yxy).a-surfaceField(hit-e.yxy).a,surfaceField(hit+e.yyx).a-surfaceField(hit-e.yyx).a);
  vec3 normal=-gradient/max(1.e-10,length(gradient));
  vec4 field=surfaceField(hit);vec3 base=field.rgb/max(1.e-20,field.a);
+ float facing=abs(dot(normal,normalize(vec3(0.,0.,7.5)-hit)));
+ if(uGrainCoat.w>0.)alpha*=smoothstep(0.,2.*uGrainCoat.w,facing);
+ alpha*=particleWallCoverage(sqrt(max(0.,1.-facing*facing)));
  vec3 shaded=shadeParticle(base,hit,normal);
  // Restore shading at real concave joins without lighting the old grain bumps.
  float nearby=surfaceField(hit+normal*uSurfaceVoxel*3.).a;

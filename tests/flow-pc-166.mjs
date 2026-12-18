@@ -2,13 +2,13 @@
 // fixtures. Exercise PC packet handling, style, clock, score and single deck together.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {readPreset} from '../preset-files.js?v=c90d562441ee';
-import {REFERENCE_PRESETS} from '../reference-presets.js?v=c90d562441ee';
-import {newCreation} from '../creative-model.js?v=c90d562441ee';
-import {defaultPlayground} from '../playground-model.js?v=c90d562441ee';
-import {FlowDirector} from '../playground-flow.js?v=c90d562441ee';
-import {FLOW_DEPTHS} from '../flow-model.js?v=c90d562441ee';
-import {listenForStyle} from '../music-listener.js?v=c90d562441ee';
+import {readPreset} from '../preset-files.js?v=45764d7bce75';
+import {REFERENCE_PRESETS} from '../reference-presets.js?v=45764d7bce75';
+import {newCreation} from '../creative-model.js?v=45764d7bce75';
+import {defaultPlayground} from '../playground-model.js?v=45764d7bce75';
+import {FlowDirector} from '../playground-flow.js?v=45764d7bce75';
+import {FLOW_DEPTHS} from '../flow-model.js?v=45764d7bce75';
+import {listenForStyle} from '../music-listener.js?v=45764d7bce75';
 
 let now=20,stream,node,voice;
 const stub=(key,value)=>Object.defineProperty(globalThis,key,{value,configurable:true});
@@ -55,7 +55,7 @@ stub('Worker',class{
  postMessage({revision,t,scope}){this.onmessage({data:{revision,t,voice:{...voice,scope}}});}
  terminate(){}
 });
-const {startMusic,stopMusic,musicClock,musicStatus,musicFrame,musicScene,changeMusic}=await import('../pc-music.js?v=c90d562441ee');
+const {startMusic,stopMusic,musicClock,musicStatus,musicFrame,musicScene,changeMusic}=await import('../pc-music.js?v=45764d7bce75');
 const hard={id:'hardtek',family:'club',clock:180,energy:0,confidence:.95,anchor:0};
 const psy={...hard,id:'psytrance',clock:148};
 for(const id of ['A','B']){

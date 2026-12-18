@@ -1,4 +1,4 @@
-import {hasGrainLayer} from './body-layers.js?v=c90d562441ee';
+import {hasGrainLayer} from './body-layers.js?v=45764d7bce75';
 
 // Shape the local contrast of a material while its overall colour and pose
 // remain under the live deck's controls. Each destination is independent.

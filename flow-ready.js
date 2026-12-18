@@ -1,10 +1,10 @@
-import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=c90d562441ee';
-import {actAt} from './flow-recipe.js?v=c90d562441ee';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=c90d562441ee';
-import {composeFlowGeometry} from './flow-geometry.js?v=c90d562441ee';
-import {mixSwatches} from './material-color.js?v=c90d562441ee';
-import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=c90d562441ee';
-import {flowLampColors} from './flow-lighting.js?v=c90d562441ee';
+import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=45764d7bce75';
+import {actAt} from './flow-recipe.js?v=45764d7bce75';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=45764d7bce75';
+import {composeFlowGeometry} from './flow-geometry.js?v=45764d7bce75';
+import {mixSwatches} from './material-color.js?v=45764d7bce75';
+import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=45764d7bce75';
+import {flowLampColors} from './flow-lighting.js?v=45764d7bce75';
 
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 // Rebuild the parts of a carrier that are data, not shader switches.

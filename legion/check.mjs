@@ -37,3 +37,17 @@ assert.notEqual(plain.length,beat.length);
 s.ultra.freeze=12;
 assert.equal(parameters(s,2).tick,parameters(s,1).tick);
 console.log('151 regole, '+ultraParameters(u).length+' destinazioni, progetto, banchi, audio e loop verificati');
+
+// Regression: the cost of one bank must not force a permanent reduction.
+const {liveBankHeight}=await import('../playground-engine.js');
+const deck={state:{},ratio:16/9,canvas:{height:410},renderer:{timerExtension:true,gpuSample:1,gpuMilliseconds:152}};
+assert.equal(liveBankHeight(deck,true,true,0),Infinity);
+deck.renderer.gpuSample++;
+const lower=liveBankHeight(deck,true,true,50);
+assert(lower>=120&&lower<410);
+deck.canvas.height=lower;deck.renderer.gpuMilliseconds=9;
+for(let i=1;i<=9;i++){deck.renderer.gpuSample++;liveBankHeight(deck,true,true,500+i*16);}
+assert(deck.liveBudget.height>lower);
+assert.equal(liveBankHeight(deck,false,true,800),Infinity);
+assert(!parameterCatalog(newCreation()).some(e=>e.path.endsWith('.pulse.mode')));
+assert.deepEqual(parameterCatalog(newCreation()).find(e=>e.path==='lights.0.orbit.curve').values,['sine','triangle','soft']);

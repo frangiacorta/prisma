@@ -1,10 +1,10 @@
-import {FILM_PATTERN_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,FRACTAL_PARTICLE_PALETTE_GLSL} from './solid-renderer.js?v=c90d562441ee';
-import {LOOP_PALETTE_GLSL} from './structure-model.js?v=c90d562441ee';
-import {opticalGLSL} from './particle-optics.js?v=c90d562441ee';
-import {FIBER_MATERIAL_GLSL} from './fiber-material.js?v=c90d562441ee';
-import {NACRE_GLSL} from './cellular-form.js?v=c90d562441ee';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=c90d562441ee';
-import {volumeCameraGLSL} from './volume-camera.js?v=c90d562441ee';
+import {FILM_PATTERN_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,FRACTAL_PARTICLE_PALETTE_GLSL} from './solid-renderer.js?v=45764d7bce75';
+import {LOOP_PALETTE_GLSL} from './structure-model.js?v=45764d7bce75';
+import {opticalGLSL} from './particle-optics.js?v=45764d7bce75';
+import {FIBER_MATERIAL_GLSL} from './fiber-material.js?v=45764d7bce75';
+import {NACRE_GLSL} from './cellular-form.js?v=45764d7bce75';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=45764d7bce75';
+import {volumeCameraGLSL} from './volume-camera.js?v=45764d7bce75';
 export const materialCavity=s=>Math.max(0,Math.min(1,(s.hollow||0)*(1-(s.wallThickness??.08))));
 
 // Directional transmission through a folded sheet, evaluated once per grain.
@@ -328,6 +328,12 @@ vec3 shadeFiberMaterial(vec3 base,vec3 p,vec3 n,vec3 tangent,float silk,float fi
    fresnel=vec3(1.);
  }
  vec3 pigment=base*mix(vec3(1.),exp(-max(0.,uParticleOptical.y-1.)*(1.-clamp(base,0.,1.))),crystal*.8);
+ // Integrate transmitted colour over the thickness of the visible shell.
+ if(crystal>0.){
+  float depth=crystal*uParticleOptical.y*(1.-.85*uParticleOptical.w)/max(.35,facing);
+  pigment*=exp(-depth*uGrainAbsorption.x*uGrainAbsorption.y*(1.-clamp(pigment,0.,1.)));
+  if(uEnvironment.w>0.)pigment+=uEnvironment.w*crystal*(1.-metal)*reflectedEnvironment(refract(-view,n,1./spectrum.g),rough);
+ }
  firstSurface=reflection*fresnel*gloss;
  float grazing=pow(1.-facing,3.);
  firstSurface*=max(0.,1.+(uGrainCoat.z-1.)*grazing);

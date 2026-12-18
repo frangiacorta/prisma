@@ -16,9 +16,9 @@ export const ULTRA_PARAMS=Object.entries({
  'config.physics.axial_force':['Spinta assiale',-1,1],'config.physics.lateral_force':['Spinta laterale',-1,1],
  'config.physics.mutation_scale':['Mutazione',0,1],'config.physics.drag':['Attrito',-1,1]
 }).map(([key,[name,min,max]])=>({path:'ultra.'+key,name:'Fluoddity / '+name,ultra:key.split('.'),min,max,step:.001,group:'shape'}));
-export function ultraParameters(u){
+export function ultraParameters(u,scene){
  if(!u?.enabled)return [];
- const kind=u.mode;
+ const kind=scene?hasFibres(scene)?'curves':'points':u.mode;
  return ULTRA_PARAMS.filter(({ultra:[k]})=>{
   if(['length','tip','bend'].includes(k))return kind==='curves'&&(k!=='tip'||!!u.rtx);
 
@@ -51,6 +51,7 @@ export function brain(rule,t){
  }
  return a.map(x=>Math.tanh(x*.38));
 }
+const hasFibres=s=>s.filLength>0||s.pTrailCount>0&&s.pTrailLength>0&&s.pTrailOpacity>0;
 export function parameters(s,timeline){
  const u={...DEFAULTS,...s.ultra},f=u.config?.physics;
  u.n=Math.min(4000000,Math.max(1,Math.round(s.pCount??u.n)));if(!Number.isSafeInteger(u.n)||u.n<1||u.n>4000000||![128,256].includes(u.res))throw Error('Dimensione della simulazione non valida');
@@ -65,7 +66,7 @@ export function parameters(s,timeline){
  const light=s.lights?.find(v=>v.enabled),field=s.forcePoints?.find(x=>x.enabled!==false);
  const q=u.loop==='return'?clamp((t-.65)/.35):0;
  const p=q*q*q*(10.+q*(-15.+6.*q));
- return {...u,hasFibres:s.filLength>0||s.pTrailLength>0&&s.pTrailOpacity>0,fit:u.fit&&u.config.settings.initial_conditions===0?-.85:0,config:{...u.config,physics:{...f,
+ return {...u,hasFibres:hasFibres(s),mode:hasFibres(s)?'curves':u.mode==='curves'?'points':u.mode,fit:u.fit&&u.config.settings.initial_conditions===0?-.85:0,config:{...u.config,physics:{...f,
   axial_force:f.axial_force+m*glow[0]*.37+b*((s.deform||0)*.4+.5*sound[0]),
   lateral_force:f.lateral_force+m*glow[1]*.45+b*((s.twist||0)*.17+.56*sound[1]),
   sensor_gain:clamp(f.sensor_gain*(1+m*.8*glow[2])+b*((s.waves||0)*3+sound[2]*2),0,30)}},
