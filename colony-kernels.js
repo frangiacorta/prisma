@@ -1,4 +1,6 @@
-import {behaviour} from './fluoddity-core.js?v=dbe1adb38f51';
+import {GROWTH_GLSL} from './growth-material.js?v=ba0b5b100d2c';
+import {BASE_FORM_GLSL} from './base-forms.js?v=ba0b5b100d2c';
+import {behaviour} from './fluoddity-core.js?v=ba0b5b100d2c';
 // Fluoddity3D, Jesse Gelders, MIT (legion/LICENSE). GLSL ES port of
 // entity_update, fourier6_6 and canvas_update_3d. Each invocation writes one
 // particle. A separate additive raster pass replaces CUDA/GL image atomics.
@@ -23,7 +25,7 @@ ivec2 cell(ivec3 p){
  p=clamp(p,ivec3(0),ivec3(res-1));
  return p.xy+res*ivec2(p.z%16,p.z/16);
 }
-vec3 readCell(ivec3 p){return texelFetch(field,cell(p),0).xyz;}
+vec4 readCell(ivec3 p){return texelFetch(field,cell(p),0);}
 vec3 sense(vec3 pos){
  vec3 f=clamp((pos*.5+.5)*float(res)-.5,vec3(0.),vec3(float(res-1)));
  int z=int(f.z);
@@ -40,25 +42,48 @@ void main(){
  vec3 t=vec3(vec2(p.xy)/float(res),0.);
  float d=clamp(param(10,t),.001,1.),k=4./max(.000001,pow(5.,d*d)-1.);
  ivec3 x=ivec3(1,0,0),y=x.zxy,z=x.yzx;
- vec3 avg=(readCell(p)*k+readCell(p+x)+readCell(p-x)+readCell(p+y)+readCell(p-y)+readCell(p+z)+readCell(p-z))/(6.+k);
- outV=vec4(avg*clamp(param(9,t),0.,.999),0.);
+ vec4 avg=(readCell(p)*k+readCell(p+x)+readCell(p-x)+readCell(p+y)+readCell(p-y)+readCell(p+z)+readCell(p-z))/(6.+k);
+ outV=clamp(avg,vec4(-100.),vec4(100.))*clamp(param(9,t),0.,.999);
 }`;
 export const deposit=shared+`
-out vec3 flux;
+out vec4 flux;
 void main(){
  int i=gl_VertexID;ivec2 q=ivec2(i%1024,i/1024);
  vec3 p=texelFetch(xyz,q,0).xyz;
  float a=clamp(param(9,vec3(p.xy*.5+.5,floor(cohorts*float(i)/float(count))/cohorts)),.001,.999);
- flux=clamp(texelFetch(speed,q,0).xyz*((1.-a)/a),vec3(-2.),vec3(2.));
+ flux=vec4(clamp(texelFetch(speed,q,0).xyz*((1.-a)/a),vec3(-2.),vec3(2.)),min(.2,1.-a));
  vec2 uv=vec2(cell(ivec3((p*.5+.5)*float(res))))+.5;
  gl_Position=vec4(uv*2./vec2(16*res,res*res/16)-1.,0.,1.);gl_PointSize=1.;
 }`;
 export const add=`#version 300 es
-precision highp float;in vec3 flux;out vec4 value;
-void main(){value=vec4(flux,0.);}`;
+precision highp float;in vec4 flux;out vec4 value;
+void main(){value=flux;}`;
 export const update=shared+`
 uniform vec4 uRule[30],birth,env,flags,forcePt[8],strength[8];
 uniform vec2 colour;
+${GROWTH_GLSL}
+uniform vec4 envelope,sculpt,boundary;
+${BASE_FORM_GLSL}
+float signedBody(vec3 p){
+ vec3 q=p/max(envelope.xyz,vec3(.02));
+ float a=sculpt.x*q.y;
+ q.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*q.xz;
+ float d=baseFormField(q);
+ if(sculpt.y!=0.)d+=sculpt.y*.18*sin(q.x*sculpt.z)*sin(q.y*sculpt.z)*cos(q.z*sculpt.z);
+ if(sculpt.w>0.)d=mix(d,length(vec2(length(q.xz)-.71,q.y))-.23,sculpt.w);
+ if(boundary.x>0.)d=max(d,boundary.x-length(q.xy-boundary.yz));
+ return d*min(envelope.x,min(envelope.y,envelope.z));
+}
+void contact(inout vec3 p,inout vec3 v){
+ if(envelope.w<=0.)return;
+ float sd=signedBody(p);
+ if(sd<=0.)return;
+ vec2 h=vec2(.001,0.);
+ vec3 n=normalize(vec3(signedBody(p+h.xyy)-signedBody(p-h.xyy),
+ signedBody(p+h.yxy)-signedBody(p-h.yxy),signedBody(p+h.yyx)-signedBody(p-h.yyx))+vec3(.0000001));
+ p-=n*min(.1,sd)*envelope.w;
+ v-=(1.+boundary.w)*max(0.,dot(n,v))*n*envelope.w;
+}
 uniform int forceCount,initialized;
 layout(location=0)out vec4 nextP;
 layout(location=1)out vec4 nextV;
@@ -124,6 +149,12 @@ void main(){
   float k=1.-smoothstep(0.,forcePt[j].w,length(d));
   v+=.002*k*(normal(d)*strength[j].x+vec3(d.y,-d.x,0.)*strength[j].y);
  }
+ if(uGrowthShape.x>0.){
+  vec4 tissue=organicGrowth(p*1.28);
+  vec3 grad=tissue.yzw/(1.+length(tissue.yzw));
+  v+=.006*uGrowthShape.x*grad*(.25+uGrowthShape.z);
+ }
+ contact(p,v);
  if(flags.z>.5&&length(p)>.97){vec3 n=normal(p);p=n*.97;v-=1.85*max(dot(v,n),0.)*n;}
  if(any(greaterThan(abs(p),vec3(1.)))){
   if(birth.z==1.){p=initial(group,i+float(stepNo),sc);v=randomBall(i)*.00005;}

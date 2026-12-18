@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {newCreation} from '../creative-model.js?v=dbe1adb38f51';
-import {implicitSurfaceSource,weaveLayerProfile} from '../solid-renderer.js?v=dbe1adb38f51';
+import {newCreation} from '../creative-model.js?v=ba0b5b100d2c';
+import {implicitSurfaceSource,weaveLayerProfile} from '../solid-renderer.js?v=ba0b5b100d2c';
 
 const start=newCreation();
 const s={...start,structShell:1,structFibres:1,structWeft:1,structWeaveBranching:1,

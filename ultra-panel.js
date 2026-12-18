@@ -1,4 +1,4 @@
-import {DEFAULTS,mutate} from './ultra.js?v=dbe1adb38f51';
+import {DEFAULTS,mutate} from './ultra.js?v=ba0b5b100d2c';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const labels=['Spinta assiale','Spinta laterale','Sensibilità','Mutazione','Attrito','Scarto laterale','Angolo sensori','Forza','Distanza sensori','Persistenza','Diffusione','Ricambio'];
 const physics=['axial_force','lateral_force','sensor_gain','mutation_scale','drag','strafe_power','sensor_angle','global_force_mult','sensor_distance','trail_persistence','trail_diffusion','hazard_rate'];
@@ -92,6 +92,7 @@ export function mountUltra({parent,before,read,write,getPass,variants,play,readS
     slider('Gruppi','num_cohorts',1,16384,1,c.settings,true);slider('Spaziatura','init_spacing',0,1,.01,c.settings,true);
     slider('Seme della regola','rule_seed',0,1,.0001,c.settings,true);
    }
+   slider('Vincolo alla superficie','contain',0,1,.001);
    select('Confini',{0:'Rimbalzo',1:'Rigenera',2:'Avvolgi'},c.settings.boundary_conditions,v=>{c.settings.boundary_conditions=+v;flush()});
    for(const [i,k] of physics.entries())slider(labels[i],k,...limits[i],.001,c.physics);
    slider('Gravità','gravity_force',-2,2,.001,c.settings);
@@ -160,7 +161,7 @@ export function mountUltra({parent,before,read,write,getPass,variants,play,readS
    slider('Scia di movimento','shutter',0,1);
   }
  }
- entry.addEventListener('click',async()=>{if(!rules)({RULES:rules}=await import('./ultra-rules.js?v=dbe1adb38f51'));load()});
+ entry.addEventListener('click',async()=>{if(!rules)({RULES:rules}=await import('./ultra-rules.js?v=ba0b5b100d2c'));load()});
  window.addEventListener('prisma-ultra-frame',e=>{if(panel.matches(':popover-open')&&getPass(deck)===e.detail.pass)message(e.detail.msg)});
  return panel;
 }

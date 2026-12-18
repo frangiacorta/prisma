@@ -1,5 +1,5 @@
-import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,cellularBounds,prepareCellularField} from './cellular-form.js?v=dbe1adb38f51';
-import {FRACTAL_DEFAULTS,FRACTAL_KEYS,fractalBounds,fractalField} from './fractal-form.js?v=dbe1adb38f51';
+import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,cellularBounds,prepareCellularField} from './cellular-form.js?v=ba0b5b100d2c';
+import {FRACTAL_DEFAULTS,FRACTAL_KEYS,fractalBounds,fractalField} from './fractal-form.js?v=ba0b5b100d2c';
 
 const width=48,height=24,maxRadius=4,textureUnit=16;
 const tau=Math.PI*2;

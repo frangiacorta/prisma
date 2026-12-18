@@ -4,9 +4,9 @@ export const DEFAULTS={integrated:1,enabled:false,rtx:false,mode:'points',name:'
  rate:60,warm:56,freeze:null,bind:.055,turn:0,follow:.45,fit:true,dist:2.8,x:0,y:0,z:0,pitch:-18,yaw:0,
  radius:2.8,length:8,bend:.32,tip:.22,material:0,power:6,sky:.72,gain:2.15,jitter:0,denoise:true,fast:false,
  aperture:0,focus:2.8,emit:0,samples:3,bounces:2,density:4,scatter:.15,stereo:'off',mix:1,add:false,
- loop:'return',shutter:0,mod:0,dish:false,sat:.85,value:1,sunExp:15};
+ loop:'return',shutter:0,mod:0,contain:0,dish:false,sat:.85,value:1,sunExp:15};
 export const ULTRA_PARAMS=Object.entries({
- mix:['Mix',0,1],bind:['Segui forma',0,1],follow:['Legame con Prisma',0,1],mod:['Modulazione Fourier',0,1],
+ contain:['Vincolo alla superficie',0,1],mix:['Influenza',0,1],bind:['Adesione alla forma',0,1],follow:['Risposta alla scena',0,1],mod:['Modulazione Fourier',0,1],
  turn:['Torsione',-12,12],radius:['Diametro',.05,16],length:['Lunghezza',.01,60],bend:['Curvatura',-2,2],tip:['Punta',.01,2],
  power:['Luce principale',0,12],sky:['Cielo',0,4],emit:['Emissione',0,12],gain:['Contributo OptiX',.01,12],shutter:['Scia di movimento',0,1],
  'config.physics.strafe_power':['Scorrimento',0,.5],'config.physics.global_force_mult':['Forza globale',0,2],
@@ -63,7 +63,7 @@ export function parameters(s,timeline){
  const t=(timeline/tau%1+1)%1,sec=(u.loop==='swing'?.25-.25*Math.cos(t*tau):t)*(s.duration||12),step=Math.round(sec*u.rate);
  const sound=s._ultraAudio||[0,0,0,0];
  const glow=brain(u.config.rule,t*tau),m=u.mod,b=u.follow;
- const light=s.lights?.find(v=>v.enabled),field=s.forcePoints?.find(x=>x.enabled!==false);
+ const lights=(s.lights||[]).filter(l=>l.enabled&&l.power>0).slice(0,8),light=lights[0],field=s.forcePoints?.find(x=>x.enabled!==false);
  // The simulation takes eight fields. Tracked hands and arms come first:
  // they are the performer's live gesture, and Prisma's own grains feel them too.
  const live=f=>f.enabled!==false,body=(s.bodyForces||[]).filter(live).slice(0,4);
@@ -74,6 +74,10 @@ export function parameters(s,timeline){
   axial_force:f.axial_force+m*glow[0]*.37+b*((s.deform||0)*.4+.5*sound[0]),
   lateral_force:f.lateral_force+m*glow[1]*.45+b*((s.twist||0)*.17+.56*sound[1]),
   sensor_gain:clamp(f.sensor_gain*(1+m*.8*glow[2])+b*((s.waves||0)*3+sound[2]*2),0,30)}},
+  envelope:[s.stretchX||1,s.stretchY||1,(s.stretchZ||1)*(s.volume||.75)/.75].map(x=>clamp(.8*x,.03,2)).concat(clamp(u.contain||0)),
+  baseForm:s.baseForm||0,sculpt:[s.twist||0,s.waves||0,s.waveScale||1,s.loopAmount||0],
+  boundary:[s.hole||0,s.holeX||0,s.holeY||0,s.dynBounce??.15],
+  lamps:lights.map(l=>({light:[l.x,l.y,l.z],color:rgb(l.color),power:clamp(u.power*l.power/1.8,0,40)})),
   tick:u.freeze??step,reverse:u.loop==='swing'&&t>.5&&u.freeze==null,span:Math.ceil(.5*(s.duration||12)*u.rate),back:u.freeze==null?p:u.freezeReturn||0,forcePoints:fields,turn:u.turn+b*(s.twist||0),
   light:light?[light.x,light.y,light.z]:[-1,2,1],color:rgb(light?.color),power:u.power*(light?light.power/1.8:0),
   yaw:u.yaw+(s.rotateY||0),pitch:u.pitch+(s.rotateX||0),x:u.x-(s.positionX||0),y:u.y-(s.positionY||0),

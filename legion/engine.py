@@ -109,8 +109,17 @@ class Lighting:
         r.reset_accumulation()
         r.build_accel(**geo)
         args=_camera_basis_from_vectors(eye,-z,up,fov,w/h)
+        # Each light gets at least one path. Weight uneven sample counts so
+        # that direct energy adds while the environment is integrated just once.
+        lamps=d.get('lamps') or [d]
+        samples=max(samples,len(lamps))
         for j in range(samples):
-            tex=r.render(w,h,*args,**geo,sun_direction=tuple(light),sun_color=tuple(d['color']),sun_intensity=d['power'],
+            i=j%len(lamps)
+            lamp=lamps[i]
+            direction=np.array(lamp['light'],float)
+            direction/=max(1e-5,np.linalg.norm(direction))
+            repetitions=1+(samples-1-i)//len(lamps)
+            tex=r.render(w,h,*args,**geo,sun_direction=tuple(direction),sun_color=tuple(lamp['color']),sun_intensity=lamp['power']*samples/repetitions,
                 max_bounces=int(d['bounces']),global_material=int(d['material']),rasterize=bool(d['fast']),ao_enabled=bool(d['fast']),
                 sky_color_top=tuple(i*d['sky'] for i in (.14,.18,.26)),sky_color_bottom=(.002,)*3,
                 emission_intensity=d['emit'],aperture=d['aperture'],focal_plane_depth=dist*d['focus']/2.8,
@@ -144,6 +153,13 @@ def trace(raw):
     for k in ('color','light'):
         if len(d[k])!=3:raise ValueError(k)
         d[k]=[num(i,-20,20) for i in d[k]]
+    lamps=d.get('lamps') or []
+    if not isinstance(lamps,list) or len(lamps)>8:raise ValueError('Luci')
+    for lamp in lamps:
+        lamp['power']=num(lamp['power'],0,40)
+        for k in ('color','light'):
+            if len(lamp[k])!=3:raise ValueError(k)
+            lamp[k]=[num(i,-20,20) for i in lamp[k]]
     data=np.frombuffer(raw,offset=h+4,dtype='<f4').reshape(n,8)
     if not np.isfinite(data).all() or np.max(np.abs(data))>10000:raise ValueError('Vertice invalido')
     cap=262144 if n<=262144 else 1048576 if n<=1048576 else 4000000

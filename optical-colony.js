@@ -1,20 +1,46 @@
-// Compress a lattice of live trajectories once per frame. Bilinear taps
-// then interpolate each pair of Z slices even on WebGL2 without float32 filtering.
+// Filter the live velocity and mass atlas once, before rendering the layers.
+// Every slice is a separate tile. No sampling across tile boundaries.
 export const sampleWarp=`#version 300 es
 precision highp float;precision highp int;
-uniform sampler2D agents,origin;
+uniform sampler2D agents,origin,flux;
 uniform vec4 shape;
 uniform vec2 influence;
 out vec4 displacement;
 void main(){
- vec3 i=vec3(mod(floor(gl_FragCoord.x),8.),floor(gl_FragCoord.y),floor(gl_FragCoord.x/8.))-4.;
- float h=fract(dot(i,vec3(.12363,.72631,.36783))+.4712);
- int id=min(int(h*shape.x),int(shape.x)-1);
- ivec2 at=ivec2(id%1024,id/1024);
- vec3 q=mix(texelFetch(agents,at,0).xyz,texelFetch(origin,at,0).xyz,shape.y);
- float angle=shape.w*q.y;float c=cos(angle),s=sin(angle);q.xz=mat2(c,-s,s,c)*q.xz;
- vec3 offset=q-vec3(0.,shape.z,0.);
- displacement=vec4(influence.x*(1.-.85*influence.y)*.65*offset/(1.+length(offset)),1.);
+ ivec2 id=ivec2(gl_FragCoord.xy);
+ vec3 i=vec3(id.x%64,id.y%64,id.x/64+8*(id.y/64));
+ vec3 p=(i-31.5)/24.;
+ float fit=abs(shape.z)>.1?3.9:1.28;
+ vec3 q=p/fit+vec3(0.,shape.z,0.);
+ float angle=q.y*shape.w;float c=cos(angle),s=sin(angle);
+ q.xz=mat2(c,s,-s,c)*q.xz;
+ float res=float(textureSize(flux,0).x)/16.;
+ vec3 at=clamp((q*.5+.5)*res-.5,vec3(0.),vec3(res-1.));
+ vec4 field=vec4(0.);
+ float stride=res/128.;
+ for(int j=0;j<8;j++){
+  vec3 b=vec3(j&1,(j>>1)&1,j>>2);
+  vec3 tap=clamp(at+(b-.5)*stride,vec3(0.),vec3(res-1.));
+  float z=floor(tap.z+.5);
+  vec2 uv=tap.xy+.5+res*vec2(mod(z,16.),floor(z/16.));
+  field+=textureLod(flux,uv/vec2(textureSize(flux,0)),0.)*.125;
+ }
+ field.xz=mat2(c,-s,s,c)*field.xz;
+ float density=field.w/(.08+field.w);
+ vec3 drift=field.xyz/(.015+field.w);
+ vec3 vector=.25*drift/(.014+length(drift))+.082*density*p;
+ float edge=1.-smoothstep(.90,1.,max(max(abs(q.x),abs(q.y)),abs(q.z)));
+ // A low frequency component follows continuous trajectories even between streams.
+ vec3 local=p*1.6,cell=floor(local),t=smoothstep(vec3(0.),vec3(1.),fract(local)),sway=vec3(0.);
+ for(int j=0;j<8;j++){
+  vec3 b=vec3(j&1,(j>>1)&1,j>>2);
+  int index=int(fract(dot(cell+b,vec3(.12363,.72631,.36783))+.4712)*shape.x);
+  ivec2 pixel=ivec2(index%1024,index/1024);
+  vec3 a=mix(texelFetch(agents,pixel,0).xyz,texelFetch(origin,pixel,0).xyz,shape.y);
+  vec3 w=mix(1.-t,t,b);
+  sway+=w.x*w.y*w.z*(a-vec3(0.,shape.z,0.));
+ }
+ displacement=vec4(influence.x*(1.-.85*influence.y)*(.43*sway+vector*edge*(1.-shape.y)),density*edge);
 }`;
 export function advectOpticalSurface(shader,source){
  if(!source._colonySurface)return shader;
@@ -25,11 +51,12 @@ const warpTextures=new WeakMap();
 export const opticalField=g=>warpTextures.get(g);
 export function warpField(f,compile,screen){
  const g=f.g,d=f.frame,prog=f.warpProgram??=compile(g,screen,sampleWarp);
- if(!f.warp){if(!f.compiled)prog.check();f.warp=f.target(64,8);warpTextures.set(g,f.warp[0]);}
+ if(!f.warp){if(!f.compiled)prog.check();f.warp=f.target(512,512);warpTextures.set(g,f.warp[0]);}
  g.disable(g.BLEND);g.disable(g.SCISSOR_TEST);g.disable(g.DEPTH_TEST);g.disable(g.CULL_FACE);
- g.bindVertexArray(f.empty);g.bindFramebuffer(g.FRAMEBUFFER,f.warp.fb);g.viewport(0,0,64,8);g.useProgram(prog.p);
+ g.bindVertexArray(f.empty);g.bindFramebuffer(g.FRAMEBUFFER,f.warp.fb);g.viewport(0,0,512,512);g.useProgram(prog.p);
  g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,(f.replay?.a||f.particles[f.index])[0]);
  g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,(f.replay?.b||f.start)[0]);
+ g.activeTexture(g.TEXTURE2);g.bindTexture(g.TEXTURE_2D,f.volume[0]);g.uniform1i(prog.at('flux'),2);
  g.uniform1i(prog.at('agents'),0);g.uniform1i(prog.at('origin'),1);
  g.uniform4f(prog.at('shape'),d.n,d.back,d.fit,d.turn);
  g.uniform2f(prog.at('influence'),d.mix,d.bind);
@@ -37,10 +64,15 @@ export function warpField(f,compile,screen){
  g.bindFramebuffer(g.FRAMEBUFFER,null);g.bindVertexArray(null);g.activeTexture(g.TEXTURE0);
  return f.warp[0];
 }
-export const advectGLSL=`uniform highp sampler2D uAgentWarp;
-vec3 advectCoordinates(vec3 p){
- vec3 f=clamp(1.6*p+4.,0.,7.),cell=floor(f);
- vec3 q=cell+smoothstep(vec3(0.),vec3(1.),fract(f));
- vec2 uv=(q.xy+.5+vec2(cell.z*8.,0.))/vec2(64.,8.);
- return p-mix(textureLod(uAgentWarp,uv,0.).xyz,textureLod(uAgentWarp,uv+vec2(.125,0.),0.).xyz,q.z-cell.z);
-}`;
+export const sharedWarpGLSL=`
+uniform highp sampler2D uAgentWarp;
+vec4 colonyTransport(vec3 p){
+ vec3 f=clamp(24.*p+31.5,0.,63.);
+ vec2 uv=f.xy+.5;
+ float z=floor(f.z),k=min(63.,z+1.);
+ vec2 a=uv+64.*vec2(mod(z,8.),floor(z/8.));
+ vec2 b=uv+64.*vec2(mod(k,8.),floor(k/8.));
+ return mix(textureLod(uAgentWarp,a/512.,0.),textureLod(uAgentWarp,b/512.,0.),fract(f.z));
+}
+`;
+export const advectGLSL=sharedWarpGLSL+'\nvec3 advectCoordinates(vec3 p){return p-colonyTransport(p).xyz;}\n';

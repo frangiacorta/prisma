@@ -1,4 +1,4 @@
-import {endpoint} from './ultra.js?v=dbe1adb38f51';
+import {endpoint} from './ultra.js?v=ba0b5b100d2c';
 const valid=['https://frangiacorta.github.io','https://prisma-regia.francesco-gioia.chatgpt.site','http://127.0.0.1:8242','http://127.0.0.1:8749'];
 const failure='OptiX non risponde. Avvia Prisma RTX sul Legion.';
 async function permission(){
@@ -26,7 +26,7 @@ export class TraceLight{
   const g=this.g,d=f.frame;
   const picker=f.picker;
   if(this.pending||!picker&&(this.skip||!this.active||!f.offline&&performance.now()<this.retry))return;
-  const stamp=!f.offline&&!picker?JSON.stringify([f.key,f.step,phase,s.scale,s.rotateX,s.rotateY,s.rotateZ,s.positionX,s.positionY,s.deform,s.twist,s.waves,s.stretchX,s.stretchY,s.stretchZ,s.baseForm,s.pSize,s.hole,s.cut,d.back,d.light,d.color,d.power,d.gain,d.sky,d.bind,d.mix,d.material,d.mode,d.radius,d.hasFibres,d.length,d.emit,d.fast,d.denoise,d.bounces,d.aperture,d.focus,d.ior,d.tip]):null;
+  const stamp=!f.offline&&!picker?JSON.stringify([f.key,f.step,phase,s.scale,s.rotateX,s.rotateY,s.rotateZ,s.positionX,s.positionY,s.deform,s.twist,s.waves,s.stretchX,s.stretchY,s.stretchZ,s.baseForm,s.pSize,s.hole,s.cut,d.back,d.lamps,d.light,d.color,d.power,d.gain,d.sky,d.bind,d.mix,d.material,d.mode,d.radius,d.hasFibres,d.length,d.emit,d.fast,d.denoise,d.bounces,d.aperture,d.focus,d.ior,d.tip]):null;
   if(stamp&&this.last===stamp&&!this.error)return;
   this.last=stamp;
   const n=Math.max(1,Math.min(d.n,f.offline?4000000:262144));
@@ -69,7 +69,7 @@ export class TraceLight{
    }
   }finally{g.deleteSync(fence)}
   if(signal.aborted)return;
-  const meta={mode:d.mode==='curves'||d.hasFibres?'curves':'spheres',samples:f.offline?d.samples:1};
+  const meta={lamps:d.lamps,mode:d.mode==='curves'||d.hasFibres?'curves':'spheres',samples:f.offline?d.samples:1};
   for(const key of ['radius','length','tip','power','light','color','bounces','denoise','fast','material','sky','emit','aperture','focus','ior','sat','value','jitter','sunExp','gain'])meta[key]=d[key];
   const header=new TextEncoder().encode(JSON.stringify(meta)),start=4+header.length;
   // A bank has only one in-flight request. Keep its live staging buffer

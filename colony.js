@@ -1,8 +1,8 @@
-import {screen,add,deposit,diffuse,update} from './colony-kernels.js?v=dbe1adb38f51';
-import {parameters} from './ultra.js?v=dbe1adb38f51';
-import {sampleWarp,warpField} from './optical-colony.js?v=dbe1adb38f51';
-import {GROWTH_GLSL} from './growth-material.js?v=dbe1adb38f51';
-import {TraceLight} from './trace-light.js?v=dbe1adb38f51';
+import {screen,add,deposit,diffuse,update} from './colony-kernels.js?v=ba0b5b100d2c';
+import {parameters} from './ultra.js?v=ba0b5b100d2c';
+import {sampleWarp,warpField,sharedWarpGLSL} from './optical-colony.js?v=ba0b5b100d2c';
+import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=ba0b5b100d2c';
+import {TraceLight} from './trace-light.js?v=ba0b5b100d2c';
 
 const fields=new WeakMap();
 export const currentColony=g=>fields.get(g);
@@ -19,6 +19,7 @@ export function useField(owner,program,s){
  owner.u(program,'uColonyStyle',d.length,d.radius,2.15,d.power);
  owner.u(program,'uColonyReturn',d.back,d.shutter,d.stereo==='off'?0:d.stereo==='cross'?-1:1,d.mode==='curves'?1:0);
  owner.tex(program,'uColonyStart',start[0],19);owner.tex(program,'uInitialMotion',start[1],21);
+ if(f.warp)owner.tex(program,'uAgentWarp',f.warp[0],23);
  f.light.bind(owner,program,d);
 }
 export const colonyGLSL=`
@@ -67,22 +68,7 @@ vec3 colonyPigment(vec3 base,vec4 r,vec3 p){
 `;
 // The mesh samples a continuous lattice of trajectories, so neighbouring
 // vertices share their motion (using a random agent per vertex tears sheets).
-const lattice=`
-vec3 colonyMesh(vec3 p){
- vec3 cell=1.6*p;
- vec3 i=floor(cell),a=smoothstep(vec3(0.),vec3(1.),fract(cell)),flow=vec3(0.);
- for(int j=0;j<8;j++){
-  vec3 b=vec3(j&1,(j>>1)&1,j>>2);
-  float h=fract(dot(i+b,vec3(.12363,.72631,.36783))+.4712);
-  ivec2 at=organism(vec4(h));
-  vec3 q=mix(texelFetch(uColony,at,0).xyz,texelFetch(uColonyStart,at,0).xyz,uColonyReturn.x);
-  float angle=q.y*uColonyGain.w;float c=cos(angle),s=sin(angle);q.xz=mat2(c,-s,s,c)*q.xz;
-  vec3 w=mix(1.-a,a,b);
-  flow+=w.x*w.y*w.z*(q-vec3(0.,uColonyLook.x,0.));
- }
- return p+flow*uColonyGain.x*(1.-.85*uColonyGain.y)*.65;
-}
-`;
+const lattice=sharedWarpGLSL+'\nvec3 colonyMesh(vec3 p){return p+colonyTransport(p).xyz;}\n';
 export const filamentField=colonyGLSL.slice(0,colonyGLSL.indexOf('vec3 colonyPoint'))+lattice;
 export function injectField(src,growth=false){
  if(!src.includes('vec3 positionUnconstrained(vec4 r,float phase)'))return src;
@@ -189,6 +175,8 @@ export class Colony{
    g.uniform4fv(at('uRule'),config.rule);
    g.uniform1f(at('cohorts'),Math.max(1,c.num_cohorts));g.uniform1f(at('ruleSeed'),c.rule_seed);
    g.uniform1f(at('randomSeed'),(d.seed%65536)*.618);
+   g.uniform1f(at('uBaseForm'),d.baseForm);
+   for(const k of ['envelope','sculpt','boundary'])g.uniform4fv(at(k),d[k]);
    g.uniform4f(at('birth'),c.initial_conditions,c.init_spacing,c.boundary_conditions,0);
    g.uniform4f(at('env'),c.gravity_force,c.gravity_strafe,0,0);
    g.uniform4f(at('flags'),+!!c.disable_symmetry,+!!config.appearance.color_by_cohort,+!!d.dish,0);
@@ -287,7 +275,7 @@ export class Colony{
   // A paused edit changes the trajectory too. Recompute the same tick instead
   // of reusing a stale simulation or advancing time to fake a response.
   const key=[liveCount?'live':d.n,d.res,d.seed,d.warm,d.name,d.loop,d.loop==='swing'?d.span:0,
-   d.freeze!=null?JSON.stringify([d.config,d.forcePoints,d.dish]):''].join('/');
+   d.freeze!=null?JSON.stringify([d.config,d.forcePoints,d.dish,d.envelope,d.sculpt,d.boundary,d.baseForm]):''].join('/');
   if(this.fence){
    const status=g.clientWaitSync(this.fence,0,0);
    if(!offline&&status===g.TIMEOUT_EXPIRED&&key===this.key&&d.n===this.count){
@@ -362,7 +350,7 @@ export class Colony{
   this.previous=d.tick;
   const end=Math.min(target,this.step+maxSteps);
   if(this.step<end){
-   this.configure(d);
+   this.configure(d);g.useProgram(this.programs[0].p);bindGrowth(g,this.programs[0].p,s,t,4);
    while(this.step<end)this.advance();
    if(!offline){this.fence=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);g.flush();}
   }
