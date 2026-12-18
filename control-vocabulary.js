@@ -1,4 +1,4 @@
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=75fe088eaca1';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=970cbfa3be5f';
 
 // Public wording and search aliases share one source. State/preset keys stay stable.
 export const FIBER_TARGETS={all:'Tutta la superficie',nodes:'Solo noduli'};
@@ -74,6 +74,14 @@ export function recipeKey(element){
 }
 export const CONTROL_NAMES={
  petalWidth:'Larghezza delle appendici',
+ sceneGrains:'Quota di granelli',finishPrintLife:'Dimezzamento della luce',dynFrequency:'Frequenza delle raffiche',edge:'Sfumatura del contorno',pRadius:'Distanza dei poli dal centro',
+ pTrailSoftness:'Sfumatura delle scie',pTrailWidth:'Larghezza delle scie',pLinkWidth:'Spessore dei collegamenti',
+ filWidth:'Diametro alla radice',pSize:'Diametro dei granelli',pCount:'Numero di granelli',
+ botBloom:'Densità dei fiori',lobeAmount:'Rilievo dei lobi',botGrowth:'Crescita dello stelo',
+ botLeafGrowth:'Sviluppo delle foglie',botFlowerGrowth:'Sviluppo dei fiori',botBranchGrowth:'Sviluppo dei rami',
+ pOrbitOval:'Orbita ellittica',pWarpCycles:'Cicli di distorsione',pWarpScale:'Scala delle pieghe orbitali',
+ bioAngle:'Angolo tra ramo e tronco',textureFolds:'Rilievo delle pieghe',textureWrinkles:'Rilievo delle grinze',
+ finishGlyphVariation:'Variazione dei caratteri',
  botPetalTintColor:'Tinta dei petali',filTintColor:'Tinta dei filamenti',
  stemRadius:'Spessore comune di steli e rami',stemBend:'Curvatura degli steli',structWeaveReach:'Scala della pianta e degli steli del reticolo',filWind:'Oscillazione al vento',
  fiberTarget:'Peluria · applica a',veilAmount:'Trasformazione in veli',
@@ -82,7 +90,7 @@ export const CONTROL_NAMES={
  grainDispersal:'Ampiezza del movimento',
  hollow:'Svuotamento degli elementi',wallThickness:'Spessore della parete',scattering:'Diffusione interna',translucency:'Luce in controluce',thinFilm:'Intensità della pellicola',coat:'Vernice trasparente',coatRoughness:'Rugosità della vernice',
  pSizeVar:'Variazione del diametro',filVariation:'Variazione della lunghezza',botStemVariation:'Variazione degli steli',botBranchVariation:'Variazione dei rami',botFlowerVariation:'Variazione dei fiori',botLeafVariation:'Variazione delle foglie',cellSizeVariation:'Variazione delle dimensioni',cellSpineVariation:'Variazione delle spine',
- volume:'Profondità della forma',deform:'Irregolarità della forma',scale:'Dimensione della figura',positionX:'Posizione orizzontale',positionY:'Posizione verticale',
+ volume:'Profondità della forma',stretchZ:'Scala sull’asse Z',deform:'Irregolarità',scale:'Scala della scena',positionX:'Posizione orizzontale',positionY:'Posizione verticale',
  structShell:'Svuotamento',structThickness:'Spessore del guscio',structWeave:'Intreccio della trama',petalWeave:'Intreccio delle appendici',filLength:'Lunghezza dei filamenti',petalLength:'Lunghezza delle appendici',
  pFilm:'Intensità della pellicola',pTrailLength:'Lunghezza della scia',pBundles:'Fasci di fibre',pBranches:'Rami esterni',filmThickness:'Colore dell’iridescenza',pCellDensity:'Suddivisione delle cellule',
  subsurface:'Luce sotto la superficie',sssRadius:'Profondità della diffusione',textureDepth:'Intensità del rilievo',growthFeed:'Alimentazione',growthKill:'Rimozione',growthAge:'Iterazioni di crescita',fractalLevels:'Iterazioni del frattale',
@@ -95,6 +103,13 @@ export const SECTION_NAMES={'Ombra e caustica':'Ombre e caustiche','Materia':'Su
 export const FILTER_NAMES={scan:'Linee modulate',warp:'Distorsione ricorsiva',glass:'Vetro ottico',glyph:'Segni e caratteri',rgb:'Separazione dei colori',edge:'Contorni',mosaic:'Mosaico',glitch:'Glitch'};
 // Keep original identifiers and local labels for saved projects and search.
 const familyOrder=[
+ ['sceneGrains','volume','deform','edge'],
+ ['hole','holeShape','holeAspect','holeX','holeY'],['cut','cutAspect','cutX','cutY'],
+ ['pCount','pSize','pSizeVar','pSizeSpread','pSizeBias','pOpacity','pSoftness'],
+ ['textureDepth','textureScale','textureAngle','textureWrinkles','textureFolds','textureRipples','textureWear'],
+ ['focusBlur','focusDepth','focusTilt'],['finishGlitchAmount','finishGlitchCoverage','finishGlitchBand','finishGlitchWidth'],
+ ['botPetalCount','botPetalTip','botPetalSizeVariation','botPetalFoldVariation','botPetalOpacity'],
+ ['pOrbitOval','pOrbitTilt','pOrbitPrecession','pOrbitSpread','pOrbitDrift'],
  ['pLinks','pLinkNodes','pLinkNeighbors','pLinkMinReach','pLinkReach','pLinkWidth','pLinkCurve','pLinkTurns'],
  ['pTrailCount','pTrailLength','pTrailWidth','pTrailTaper','pTrailScatter','pTrailOpacity'],
  ['filCount','filLength','filWidth','filTaper','filVariation','filScatter','filBend'],
@@ -127,7 +142,7 @@ function orderFamilies(root){
 }
 export function nameControls(root){
  orderFamilies(root);
- for(const el of root.querySelectorAll('[data-param]')){const name=CONTROL_NAMES[el.dataset.param];if(!name)continue;const row=el.closest('.param'),label=row?.querySelector('label');if(label){el.dataset.searchAliases=label.textContent;label.textContent=name;row.querySelector('.number')?.setAttribute('aria-label',name+': valore');}}
+ for(const el of root.querySelectorAll('[data-param]')){const name=CONTROL_NAMES[el.dataset.param];if(!name)continue;const row=el.closest('.param'),label=row?.querySelector('label');if(label){el.dataset.searchAliases=[el.dataset.searchAliases,label.textContent,({volume:'Profondità della forma',deform:'Irregolarità della forma',scale:'Dimensione della figura'})[el.dataset.param]].filter(Boolean).join(' ');label.textContent=name;row.querySelector('.number')?.setAttribute('aria-label',name+': valore');}}
  for(const el of root.querySelectorAll('[data-path$=".softness"]')){const label=el.closest('.param')?.querySelector('label');if(label)label.textContent='Morbidezza della luce';}
  for(const el of root.querySelectorAll('summary,h2')){const name=SECTION_NAMES[el.textContent.trim()];if(name){el.dataset.searchAliases=el.textContent;el.textContent=name;}}
  for(const [key,name] of Object.entries(FILTER_NAMES)){

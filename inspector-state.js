@@ -1,13 +1,13 @@
-import {mountBaseSelector} from './base-form-selector.js?v=75fe088eaca1';
-import {schemaFor,syncField} from './parameter-fields.js?v=75fe088eaca1';
-import {sceneEffects,formatControl} from './inspector-shelf.js?v=75fe088eaca1';
-import {controlCondition,conditionActivation} from './control-help.js?v=75fe088eaca1';
-import {cloudBody,grainMix} from './body-layers.js?v=75fe088eaca1';
-import {syncMaterialControl} from './studio-model.js?v=75fe088eaca1';
-import {hasMotionPoints} from './motion-keyframes.js?v=75fe088eaca1';
-import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=75fe088eaca1';
+import {mountBaseSelector} from './base-form-selector.js?v=970cbfa3be5f';
+import {schemaFor,syncField} from './parameter-fields.js?v=970cbfa3be5f';
+import {sceneEffects,formatControl} from './inspector-shelf.js?v=970cbfa3be5f';
+import {controlCondition,conditionActivation} from './control-help.js?v=970cbfa3be5f';
+import {cloudBody,grainMix} from './body-layers.js?v=970cbfa3be5f';
+import {syncMaterialControl} from './studio-model.js?v=970cbfa3be5f';
+import {hasMotionPoints} from './motion-keyframes.js?v=970cbfa3be5f';
+import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=970cbfa3be5f';
 // Inspector actions are explicit state edits, recorded by the app's undo history.
-import {sources} from './growth-model.js?v=75fe088eaca1';
+import {sources} from './growth-model.js?v=970cbfa3be5f';
 export const SHAPE_ZERO=[...sources,'flowWarpAmount',...BOTANICAL_GROWTH_KEYS,'deform','asymmetry','twist','waves','hole','cut','roundness','taper','bendX','bendY','lobeAmount','pinch','rimRound','petalAmount','stemAmount','loopAmount','veilAmount','structWeaveCradle','structWeaveNodes','structWeaveMembrane','structShell','structFibres','structWeft','structSlices','structRadial','structLayers','structGrowth','structCurl','structFold','structBreath','structFlap','structScallop','structSpiral','structStagger','structRuffle','structTaper','filLength'];
 const PARTICLE_ZERO=['pOpening','pCloudCore','pCloudHalo','pCellAmount','pClumps','pLobeDepth','pOrganic','pWarp','pNeural','pTentacle','pOuter','pBundleAmount','pFoldDepth','pInflate','pContract','pPores','pSkinOpening'];
 export const MOTION_ZERO=['bioFlow','filWind','structWeaveFlex','pVeilFlow','pVeilBreath','dynAmount','growthFlow','filmFlow','filmSwirl','pTravel','pVortex','pReentry','pLife','pSignal','pBreath','pRandom','pJitter','pWander','pSpaceWarp','pOrbitPrecession','pOrbitDrift','pTentacleWave','pInflate','pContract','finishWarpMotion','finishGlassMotion','finishGlyphVariation'];

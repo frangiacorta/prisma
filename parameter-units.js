@@ -1,8 +1,8 @@
-import {DEFORM_KINDS,DEFORM_ORDERS} from './deformation-stack.js?v=75fe088eaca1';
-import {WARP_CHANNELS} from './warp-map.js?v=75fe088eaca1';
-import {BASE_FORMS} from './base-forms.js?v=75fe088eaca1';
-import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=75fe088eaca1';
-import {sliderTransfer} from './parameter-scales.js?v=75fe088eaca1';
+import {DEFORM_KINDS,DEFORM_ORDERS} from './deformation-stack.js?v=970cbfa3be5f';
+import {WARP_CHANNELS} from './warp-map.js?v=970cbfa3be5f';
+import {BASE_FORMS} from './base-forms.js?v=970cbfa3be5f';
+import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=970cbfa3be5f';
+import {sliderTransfer} from './parameter-scales.js?v=970cbfa3be5f';
 
 // Renderer units and display units are deliberately separate. For example a
 // point radius lives in scene coordinates, while a sprite diameter is measured
@@ -60,6 +60,11 @@ register('percent','%',100,`
  dynCoupling dynGust dynTurbulence dynPin dynBounce dynFriction
  path.adherence path.softness body.deadzone body.offsetX body.offsetY audio.threshold audio.rhythmSoftness
  motion.hold motion.pace light.softness light.pulse.amplitude playground.mix`);
+register('percent','%',100,'bioTree bioFan bioSmoke bioCoral bioLenia bioWater bioSwarm bioTransfer bioTrails bioSupport bioAttach bioFlow bioFlex bioLeaves bioFold bioRepel bioLift bioNet bioCompetition bioIso');
+register('count','',1,'bioSites bioBranches bioLevels bioLaminae bioLayers');
+register('angle','°',1,'bioTurn bioAngle');
+register('distance','u',1,'bioCubes');
+register('multiplier','×',1,'bioScale');
 register('percent','%',100,'flowWarpAmount flowWarpDetail');
 register('percent','%',100,'deform1Gain deform2Gain deform3Gain');
 register('percent','%',100,'fieldSoftness fieldGrainSize fieldFiberLength fieldDensity fieldTint fieldShift');

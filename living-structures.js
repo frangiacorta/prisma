@@ -1,8 +1,8 @@
-import {probe,picking} from './scene-pick.js?v=75fe088eaca1';
-import {spatialDeformationActive} from './spatial-deformation.js?v=75fe088eaca1';
-import {deformationActive} from './deformation-stack.js?v=75fe088eaca1';
-import {makeLivingTopology,setLivingRest,relaxLiving,preserveLivingVolume,separateLivingContacts,separateLivingFaces,separateLivingSurfaceEdges} from './living-topology.js?v=75fe088eaca1';
-import {excludeForcePositions,scenePointFields} from './particle-forces.js?v=75fe088eaca1';
+import {probe,picking} from './scene-pick.js?v=970cbfa3be5f';
+import {spatialDeformationActive} from './spatial-deformation.js?v=970cbfa3be5f';
+import {deformationActive} from './deformation-stack.js?v=970cbfa3be5f';
+import {makeLivingTopology,setLivingRest,relaxLiving,preserveLivingVolume,separateLivingContacts,separateLivingFaces,separateLivingSurfaceEdges} from './living-topology.js?v=970cbfa3be5f';
+import {excludeForcePositions,scenePointFields} from './particle-forces.js?v=970cbfa3be5f';
 
 const controls=`uniform vec4 uLivingShape,uLivingFold;uniform float uLivingMode;
 uniform float uBundleAmount;uniform vec3 uLivingMotion,uSkinFit;uniform int uSkinSamples;`;

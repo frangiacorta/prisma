@@ -1,4 +1,4 @@
-import {icon} from './studio-icons.js?v=75fe088eaca1';
+import {icon} from './studio-icons.js?v=970cbfa3be5f';
 // Index the sections that are actually editable in this scene and detail level.
 const normalized=text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('it');
 const sectionSelector='details[data-disclosure-key]';
@@ -31,7 +31,7 @@ export function mountWorkspaceNavigation({workspace,tabs,head,controls,showTab,o
  const desktop=matchMedia('(min-width:901px)');
  const header=document.querySelector('.topbar'),headerActions=header.querySelector('.header-actions');
  const panelName=head.querySelector('span');
- const back=makeButton('‹','desk-go-back'),trigger=makeButton('Sezioni','desk-section-index');
+ const back=makeButton('‹','desk-go-back'),trigger=makeButton('Indice','desk-section-index');
  back.setAttribute('aria-label','Torna alla vista precedente');back.title='Torna alla vista precedente';
  back.innerHTML=icon('chevronLeft');trigger.insertAdjacentHTML('afterbegin',icon('sections'));
  trigger.id='desk-section-index';trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-expanded','false');
@@ -41,12 +41,12 @@ export function mountWorkspaceNavigation({workspace,tabs,head,controls,showTab,o
  picker.setAttribute('popover','auto');picker.setAttribute('role','dialog');picker.setAttribute('aria-labelledby','desk-section-caption');
  picker.innerHTML='<header><h2 id="desk-section-caption">Sezioni</h2><button type="button" class="desk-picker-close" aria-label="Chiudi indice delle sezioni">'+icon('close')+'</button></header>'+
   '<label class="desk-index-search">'+icon('search')+'<input id="desk-section-filter" type="search" aria-label="Cerca una sezione" placeholder="Cerca una sezione" autocomplete="off"></label>'+
-  '<div class="desk-index-columns"><nav class="desk-index-groups" aria-label="Gruppi di sezioni"></nav><div class="desk-index-list" id="desk-section-results" aria-label="Sezioni disponibili"></div></div>'+
+  '<div class="desk-index-columns"><div class="desk-index-list" id="desk-section-results" aria-label="Sezioni disponibili"></div></div>'+
   '<p class="desk-index-empty" role="status" hidden>Nessuna sezione trovata.</p>';
  document.body.append(picker);
  const filter=picker.querySelector('input'),list=picker.querySelector('.desk-index-list'),empty=picker.querySelector('.desk-index-empty');
  let currentTab='',entries=[],returning=false;
- const groupList=picker.querySelector('.desk-index-groups'),chosenGroups=new Map();
+
  const history=[];
  const positions=new Map();
  const interactionChoices=workspace.querySelector('.scene-interaction-options');
@@ -112,23 +112,10 @@ export function mountWorkspaceNavigation({workspace,tabs,head,controls,showTab,o
    const name=entry.path[0];if(!families.has(name))families.set(name,[]);
    families.get(name).push(entry);
   }
-  const browsing=!words.length&&families.size>1;
-  let active=chosenGroups.get(currentTab);
-  if(!families.has(active))active=[...families.keys()][0];
-  const headings=document.createDocumentFragment(),rows=document.createDocumentFragment();
+  const rows=document.createDocumentFragment();
   for(const [name,items] of families){
-   if(browsing){
-    const select=makeButton(name,'desk-index-group');select.dataset.indexGroup=name;
-    select.setAttribute('aria-pressed',String(name===active));select.setAttribute('aria-controls','desk-section-results');
-    select.onclick=()=>{
-     if(items.length===1){goToSection(items[0]);return;}
-     chosenGroups.set(currentTab,name);renderIndex();
-     [...groupList.children].find(button=>button.dataset.indexGroup===name)?.focus({preventScroll:true});
-    };
-    headings.append(select);if(name!==active)continue;
-   }
    const group=document.createElement('section');group.setAttribute('aria-label',name);
-   if(!browsing&&items.every(entry=>entry.path.length>1)){
+   if(items.every(entry=>entry.path.length>1)){
     const title=document.createElement('h3');title.textContent=name;group.append(title);
    }
    for(const entry of items){
@@ -138,14 +125,14 @@ export function mountWorkspaceNavigation({workspace,tabs,head,controls,showTab,o
    }
    rows.append(group);
   }
-  groupList.replaceChildren(headings);groupList.hidden=!browsing;
+
   list.replaceChildren(rows);list.scrollTop=0;list.hidden=!families.size;
-  empty.hidden=!!families.size;picker.classList.toggle('index-browsing',browsing);
+  empty.hidden=!!families.size;
  }
  trigger.onclick=()=>{
   if(picker.matches(':popover-open')){closePicker(true);return;}
   entries=sectionsIn(controls);
-  picker.querySelector('h2').textContent='Sezioni · '+panelName.textContent;
+  picker.querySelector('h2').textContent=panelName.textContent+' · Indice';
   filter.value='';renderIndex();picker.showPopover({source:trigger});placePicker();filter.focus({preventScroll:true});
  };
  picker.addEventListener('toggle',()=>trigger.setAttribute('aria-expanded',String(picker.matches(':popover-open'))));
@@ -153,16 +140,13 @@ export function mountWorkspaceNavigation({workspace,tabs,head,controls,showTab,o
  filter.oninput=renderIndex;
  picker.addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closePicker(true);return;}
-  const family=groupList.contains(e.target);
-  const options=[...(family?groupList:list).querySelectorAll('button')],i=options.indexOf(document.activeElement);
+
+  const options=[...list.querySelectorAll('button')],i=options.indexOf(document.activeElement);
   if(e.key==='Enter'&&e.target===filter&&options.length){e.preventDefault();options[0].click();return;}
   if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)&&!(e.target===filter&&['Home','End'].includes(e.key))){
    e.preventDefault();const n=e.key==='Home'?0:e.key==='End'?options.length-1:i+(e.key==='ArrowDown'?1:-1);
    options[Math.min(options.length-1,Math.max(0,n))]?.focus();
-  }else if(e.key==='ArrowRight'&&family){
-   e.preventDefault();e.target.click();if(picker.matches(':popover-open'))list.querySelector('button')?.focus();
-  }else if(e.key==='ArrowLeft'&&list.contains(e.target)&&!groupList.hidden){
-   e.preventDefault();groupList.querySelector('[aria-pressed=true]')?.focus();
+
   }
   e.stopPropagation();
  });

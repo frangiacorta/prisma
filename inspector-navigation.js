@@ -1,9 +1,10 @@
-import {controlCondition} from './control-help.js?v=75fe088eaca1';
-import {controlValue,formatControl} from './inspector-shelf.js?v=75fe088eaca1';
-import {PANEL_GUIDES} from './workspace-layout.js?v=75fe088eaca1';
-import {referenceCards} from './preset-library.js?v=75fe088eaca1';
-import {hasBotanicalGrowth} from './botanical-model.js?v=75fe088eaca1';
-import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=75fe088eaca1';
+import {META} from './model.js?v=970cbfa3be5f';
+import {controlCondition} from './control-help.js?v=970cbfa3be5f';
+import {controlValue,formatControl} from './inspector-shelf.js?v=970cbfa3be5f';
+import {PANEL_GUIDES} from './workspace-layout.js?v=970cbfa3be5f';
+import {referenceCards} from './preset-library.js?v=970cbfa3be5f';
+import {hasBotanicalGrowth} from './botanical-model.js?v=970cbfa3be5f';
+import {CONTROL_NAMES,BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=970cbfa3be5f';
 // Navigation only: the creation and its renderer are never changed here.
 export const NAV_GROUPS=[
  {id:'shape',label:'Forma',tabs:[['shape','Forma','shape']]},
@@ -229,14 +230,14 @@ export function mountControlSearch({assets=()=>[],getState=()=>null,getEngine,ge
     // The rack mirrors controls already indexed in their editable sections.
     // Moving a slot and toggling a slot would otherwise fill effect searches.
     if(el.closest('[data-finish-row]'))continue;
-    const selector=address(el),label=entryLabel(el);if(!selector||!label)continue;
+    const selector=address(el),label=CONTROL_NAMES[el.dataset.param]||entryLabel(el);if(!selector||!label)continue;
     const ancestors=[],legacy=[];let d=el.closest('details,section.control-section');while(d){const h=d.querySelector(':scope > summary,:scope > h2');ancestors.unshift(h?.textContent||'');if(h?.dataset.searchAliases)legacy.push(h.dataset.searchAliases);d=d.parentElement?.closest('details,section.control-section');}
     const aliases={tone:'esposizione luminosita saturazione correzione colore fotografia',photo:'filtri effetti finitura post processing',motion:'moto animazione animare muovere movimento ritmo velocita',fields:'attrazione repulsione magneti poli interazione',body:'webcam tracking mani braccia'};
     const oldNames=PROCEDURES.filter(t=>ancestors.some(a=>a.includes(t.label)||a.includes(SECTION_NAMES[t.label]||t.label))).flatMap(t=>[t.label,...t.aliases]);
     const parameterAliases={...BOTANICAL_SEARCH_ALIASES,structWeaveReach:['altezza dei rami','lunghezza dei germogli'],cellPearl:['cellule madreperlacee','madreperla','riflessi perlacei'],cellFilm:['spessore madreperla'],pAttract:['attrazione','campo orbitale','poli'],pRepel:['repulsione','campo orbitale','poli'],veilAmount:['veli','aureola','ventaglio','lamine','sfera in veli'],fiberGrowth:['peluria durante la crescita','pelo dei germogli'],fiberPile:['pelo','pelosità','cotone','lana','velluto'],fiberLength:['lunghezza peluria','fibrille'],structWeaveCradle:['ragnatele','tela','rete','fili'],structWeaveNodes:['palline','nodulo','giunzioni'],structWeaveCupSize:['grandezza delle palline'],structWeaveCupLight:['controluce','coppe illuminate'],lightBounce:['luce indiretta','riflessi vicini','rimbalzi','luce riflessa'],lightWrap:['luce morbida','ombra morbida'],pSelfShadow:['ombra di contatto','ombre reciproche'],hole:['buco','foro','buca','apertura'],rotateX:['gira','giro','ruota'],rotateY:['gira','giro','ruota'],rotateZ:['gira','giro','ruota'],transparency:['trasparente','vetro','opaco'],sceneGrains:['passaggio','morph','dissolvi','particelle','superficie'],pSize:['dimensione','grandezza','ingrandisci','spessore granelli'],pNodeRatio:['dimensione dei nodi'],structWeaveBranching:['ramificazione del reticolo','rami del reticolo'],pVeilTwist:['avvolgimento'],structDelay:['ritardo','sfasamento'],pReentry:['ricircolo','membrana particellare','ripiegamento','rivoltare','cavità'],growthFeed:['Nutrimento'],growthKill:['Consumo'],growthAge:['Sviluppo della trama'],growthDepth:['Incisione / rilievo'],filPhase:['Scorrimento'],filWind:['Oscillazione delle punte'],structBreath:['Dilatazione del respiro'],structFlap:['Apertura del battito'],glow:['Diffusione alone'],emission:['Luce propria']};
     const parameter=el.dataset.param||el.dataset.path||el.dataset.color;
     oldNames.push(...legacy,...(parameterAliases[parameter]||[]),...(FORM_SEARCH_ALIASES[parameter]||[]),everydayNames[parameter]||'');
-    const haystack=clean([label,...ancestors,...oldNames,el.dataset.searchAliases||'',tab.label,({structure:'geometria forma',look:'materiale luce aspetto',post:'post processing filtri',interaction:'modulazione interazione'})[tab.group]||'',aliases[tab.id]||''].join(' '));
+    const haystack=clean([label,parameter,META[parameter]?.[0],entryLabel(el),...ancestors,...oldNames,el.dataset.searchAliases||'',tab.label,({structure:'geometria forma',look:'materiale luce aspetto',post:'post processing filtri',interaction:'modulazione interazione'})[tab.group]||'',aliases[tab.id]||''].join(' '));
     const key=recipeKey(el);
     if(key&&recipes.has(key)){recipes.get(key).haystack+=' '+haystack;continue;}
     const entry={tab:tab.id,label,key:parameter,parameter:el.matches('input,select'),path:[...(tab.groupLabel===tab.label?[tab.label]:[tab.groupLabel,tab.label]),...ancestors].join(' › '),selector,haystack};
@@ -270,14 +271,14 @@ export function mountControlSearch({assets=()=>[],getState=()=>null,getEngine,ge
   const full=words.join(' '),score=entry=>{
    const label=clean(entry.label),tokens=entry.haystack.split(' ');
    if(!full)return 1;
-   if(label===full)return entry.run?105:entry.tab==='library'?84:100;
+   if(label===full)return entry.key?110:entry.run?105:entry.tab==='library'?84:100;
    if(entry.parameter&&words.every(word=>label.split(' ').includes(word)))return 90;
    if(label.startsWith(full))return 70;
    if(words.every(w=>tokens.includes(w)))return 50;
    if(words.every(w=>tokens.some(t=>t.startsWith(w))))return 30;
    return 0;
   };
-  const actions=[['Audio PC','.pc-options','suono musica modula audio pc spotify ritardo tempo cassa'],['Esporta','#export-open','scarica video video mp4 immagine png'],['Playground','#playground-open','live performance consolle'],['Preset','#gallery-open','reference dalla moodboard i miei preset importa json apri salva'],['Annulla','#undo','indietro annulla undo'],['Variazione casuale','#randomize','varia casuale'],['Schermo intero','#fullscreen','grande fullscreen']].map(([label,selector,aliases])=>({label,selector,path:'Comando',haystack:clean(label+' '+aliases),action:true}));
+  const actions=[['Flow','#single-flow-open','evoluzione scena unica mix'],['Nuova creazione','#reset','ricomincia sfera semplice'],['Salva preset','#favorite','aggiungi alla libreria'],['Fluoddity','.topbar .ultra-open','simulazione particelle'],['TouchDesigner','#td-open','connessione td'],['Rifai','#redo','ripeti redo'],['Guida pratica','#guide-open','tutorial'],['Prestazioni','#performance-open','gpu qualità risoluzione'],['Audio PC','.pc-options','suono musica modula audio pc spotify ritardo tempo cassa'],['Esporta','#export-open','scarica video video mp4 immagine png'],['Playground','#playground-open','live performance consolle'],['Preset','#gallery-open','reference dalla moodboard i miei preset importa json apri salva'],['Annulla','#undo','indietro annulla undo'],['Variazione casuale','#randomize','varia casuale'],['Schermo intero','#fullscreen','grande fullscreen']].map(([label,selector,aliases])=>({label,selector,path:'Comando',haystack:clean(label+' '+aliases),action:true}));
   const found=[...entries.filter(e=>!e.selector.includes('data-recipe-file')&&!e.selector.includes('data-mood=')),...actions,...resources]
    .filter(e=>!group||group===(e.group||'parameter')).map(entry=>({entry,rank:score(entry)})).filter(x=>x.rank>0).sort((a,b)=>b.rank-a.rank).map(x=>x.entry);
   const top=results.scrollTop;
@@ -285,7 +286,7 @@ export function mountControlSearch({assets=()=>[],getState=()=>null,getEngine,ge
   drawTabs();
   if(!found.length){const empty=document.createElement('p');empty.className='search-empty';empty.textContent=group==='saved'&&!words.length?'Non hai ancora salvato preset.':'Nessun risultato. Cambia la ricerca o la categoria.';results.append(empty);}
   for(const entry of found.slice(0,limit)){
-   const b=document.createElement('button');b.type='button';b.className='control-search-result';const title=document.createElement('strong'),path=document.createElement('small');title.textContent=entry.label;path.textContent=entry.path;b.append(title,path);
+   const b=document.createElement('button');b.type='button';b.className='control-search-result';if(entry.key)b.dataset.resultKey=entry.key;const title=document.createElement('strong'),path=document.createElement('small');title.textContent=entry.label;path.textContent=entry.path;b.append(title,path);
    if(entry.key&&snapshot){
     const value=controlValue(snapshot,entry.key);
     if(typeof value==='number'||typeof value==='boolean'){

@@ -1,10 +1,10 @@
-import {conditionActivation,controlCondition,controlHelp} from './control-help.js?v=75fe088eaca1';
-import {controlContext} from './control-help-context.js?v=75fe088eaca1';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=75fe088eaca1';
-import {META} from './model.js?v=75fe088eaca1';
-import {FINISH_FILTERS} from './finishing.js?v=75fe088eaca1';
-import {fieldRaw,schemaFor} from './parameter-fields.js?v=75fe088eaca1';
-import {italianNumber,parameterUnits} from './parameter-units.js?v=75fe088eaca1';
+import {conditionActivation,controlCondition,controlHelp} from './control-help.js?v=970cbfa3be5f';
+import {controlContext} from './control-help-context.js?v=970cbfa3be5f';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=970cbfa3be5f';
+import {META} from './model.js?v=970cbfa3be5f';
+import {FINISH_FILTERS} from './finishing.js?v=970cbfa3be5f';
+import {fieldRaw,schemaFor} from './parameter-fields.js?v=970cbfa3be5f';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=970cbfa3be5f';
 
 let api={},tip,owner,pinned=false,queued=false;
 let sequence=0;
@@ -109,13 +109,16 @@ function open(button,pin=false,focus=false){
   if(!el.matches('.automation-transport input,.mod-ruler input')){
    pair('Valore',format(fieldRaw(field)));
    if(units?.unitName)pair('Unità',units.unitName);
+   if(units?.displayStep>0&&!units.choices)pair('Passo',italianNumber(units.displayStep,units.precision));
+   if(units?.bipolar)pair('Centro','0');
+   else if(['log','log1p'].includes(units?.curve))pair('Scala','Più precisa sui valori bassi');
    if(field.hasAttribute('min')&&field.hasAttribute('max'))pair('Intervallo',units?[units.displayMin,units.displayMax].map(n=>units.format(units.raw(n))).join(' – '):[field.min,field.max].map(Number).map(format).join(' – '));
    content.push(values);
   }
  }
  if(condition)content.push(build('p','parameter-help-condition',condition));
  else if(context)content.push(build('p','help-context',context));
- else if(!text.match(/(attiva|richiede|aumenta anche|con .* sopra zero)/i))content.push(build('small','help-available','Regolabile direttamente nella scena attuale.'));
+ else if(pin&&row?.querySelector('[data-animate-path],[data-animate-open]'))content.push(build('small','help-available','Puoi animare questo valore nella timeline.'));
  let buttonToFocus;
  if(pin){
   const close=build('button','help-dismiss','×');close.type='button';close.setAttribute('aria-label','Chiudi informazioni');close.onclick=event=>{event.stopPropagation();hideControlHelp(true);};header.append(close);buttonToFocus=close;
