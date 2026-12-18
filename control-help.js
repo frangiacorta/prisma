@@ -1,23 +1,23 @@
-import {DEFORM_HELP} from './deformation-stack.js?v=5d53bcb22216';
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=5d53bcb22216';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=5d53bcb22216';
-import {AUDIO_HELP} from './audio-model.js?v=5d53bcb22216';
-import {EXTRA_HELP} from './control-help-extra.js?v=5d53bcb22216';
-import {FRACTAL_HELP} from './fractal-form.js?v=5d53bcb22216';
-import {CELLULAR_HELP} from './cellular-form.js?v=5d53bcb22216';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=5d53bcb22216';
-import {livingWeights} from './living-composition.js?v=5d53bcb22216';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=5d53bcb22216';
-import {trailLightCompensation} from './particle-model.js?v=5d53bcb22216';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=5d53bcb22216';
-import {META} from './model.js?v=5d53bcb22216';
-import {selectionSupport} from './control-help-context.js?v=5d53bcb22216';
-import {pathValue} from './path-meta.js?v=5d53bcb22216';
-import {syncMaterialControl} from './studio-model.js?v=5d53bcb22216';
-import {FINISH_FILTERS} from './finishing.js?v=5d53bcb22216';
-import {italianNumber,parameterUnits} from './parameter-units.js?v=5d53bcb22216';
+import {DEFORM_HELP} from './deformation-stack.js?v=1761fc660e50';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=1761fc660e50';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=1761fc660e50';
+import {AUDIO_HELP} from './audio-model.js?v=1761fc660e50';
+import {EXTRA_HELP} from './control-help-extra.js?v=1761fc660e50';
+import {FRACTAL_HELP} from './fractal-form.js?v=1761fc660e50';
+import {CELLULAR_HELP} from './cellular-form.js?v=1761fc660e50';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=1761fc660e50';
+import {livingWeights} from './living-composition.js?v=1761fc660e50';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=1761fc660e50';
+import {trailLightCompensation} from './particle-model.js?v=1761fc660e50';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=1761fc660e50';
+import {META} from './model.js?v=1761fc660e50';
+import {selectionSupport} from './control-help-context.js?v=1761fc660e50';
+import {pathValue} from './path-meta.js?v=1761fc660e50';
+import {syncMaterialControl} from './studio-model.js?v=1761fc660e50';
+import {FINISH_FILTERS} from './finishing.js?v=1761fc660e50';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=1761fc660e50';
 // Short explanations shared by hover, keyboard focus and touch.
-import {BIO_HELP,growing,sources as bioSources,hasSource} from './growth-model.js?v=5d53bcb22216';
+import {BIO_HELP,growing,sources as bioSources,hasSource} from './growth-model.js?v=1761fc660e50';
 const HELP={...BIO_HELP,
  ...DEFORM_HELP,
  finishWarpChannelX:'Sceglie il segnale che sposta i pixel in orizzontale. Con Spostamento X a zero la scelta non ha effetto.',
@@ -318,7 +318,8 @@ Object.assign(HELP,{
 const shapeDependencies=[
  [['lobes'],['lobeAmount',.18]],
  [['pLobes'],['pLobeDepth',.24]],
- [['pFrequency','pDetail','pRough','pWarp'],['pOrganic',.38]],
+ [['pFrequency','pDetail','pRough','pWarp','pCohesion'],['pOrganic',.38]],
+ [['pCohesion','pDetail'],['pRough',.42]],
  [['pOrganic','pFrequency','pDetail','pRough','pWarp','pTentacle','pTentacleCount','pTentacleLength','pTentacleTaper','pTentacleCurl'],['grainDispersal',.4]],
  [['holeX','holeY','holeShape','holeAspect'],['hole',.24]],
  [['cutX','cutY','cutAspect'],['cut',.25]],
@@ -389,7 +390,21 @@ function shapeSupport(s,key){
  }
  if(cellularGeometry.has(key))needs.push([['cellMorph',.8]]);
  if(key==='cellPull'||key==='cellLean')needs.push([['cellMagnet',1]]);
- if(key.startsWith('petal')&&key!=='petalAmount')needs.push([['petalAmount',.62]]);
+ if(key.startsWith('petal')){
+  // The cloud samples petalEnvelope on the grains. Botanical petals and
+  // their opacity are a separate layer and should stay as the artist set them.
+  if(cloudBody(s)&&(s.sceneGrains!=null||s.grainSource==='cloud'||s.pCount>0)){
+   if(/^petal(?:Collision|SphereCollision|Contact)/.test(key)){
+    return {message:'Il contatto fra radici richiede il corpo solido. Parti dalla sfera e attiva Petali e punte.',patch:null};
+   }
+   if(!s.pLiving&&!trailMaterial(s)&&!s.pLinks&&!s.pVolumeContinuity){
+    if(!parameterHasSignal(s,'pCount'))needs.push([['pCount',2400]]);
+    if(!parameterHasSignal(s,'pOpacity'))needs.push([['pOpacity',.65]]);
+   }
+  }
+  if(key!=='petalAmount')needs.push([['petalAmount',.62]]);
+  if(key!=='petalGrowth'&&s.petalGrowth===0)needs.push([['petalGrowth',1]]);
+ }
  if(filament&&key!=='filLength'&&!botanicalWind)needs.push([['filLength',.28]]);
  needs.push(...(shapeDependenciesByKey.get(key)||[]));
  if(!needs.length)return null;
@@ -411,11 +426,48 @@ function hasHostedGrains(s){
   (s.pVolumeContinuity>0&&s.pVolumeSource!==2&&(!cloudBody(s)||s.pVolumeSource===1||!s.volumeSourceVersion));
 }
 const grainMaterialKeys=['pCount','pSize','pSizeVar','pSizeSpread','pSizeBias','pSoftness','pLargeCount','pSizeRatio','pColorScatter','pLumaVar'];
+const poleControls=new Set(['pAttract','pRepel','pMagnet','pField','pRadius','pPoles']);
+const organicControls=new Set(['pOrganic','pFrequency','pDetail','pRough','pWarp','pCohesion']);
+const livingControls=new Set('pSkin pSkinScale pSkinThickness pSkinFollow pSkinOpening pSkinOffset pSurfaceBind pLivingOcclusion pInflate pContract pBundleDelay pElastic pBend pVolumeHold pSelfContact pContactClearance pThreadOpacity pThreadWidth pStrands pWeft pBundleAmount pBundles pBundleSpread pFray pFoldCount pFoldDepth pFoldPhase pPores pPoreCount'.split(' '));
+const driven=(s,key)=>s.motions?.[key]?.enabled||s.parameterRoutes?.some(r=>r.enabled!==false&&r.target===key&&r.depth!==0);
+function freeGrainSupport(s,key){
+ const link=/^pLink(?:s|[A-Z])/.test(key)||key==='pNodeRatio';
+ const trail=/^pTrail[A-Z]/.test(key);
+ const moving=organicControls.has(key)||poleControls.has(key);
+ if(!link&&!trail&&!moving)return;
+ // Woven points can still be visible at "Solo struttura". Independent
+ // connections and trails have already been multiplied by weights.core.
+ if(s.pLiving===4)return 'Le lamine sostituiscono la nuvola libera. In Forma scegli Fibre, Tessuto o Superficie per usare i granelli indipendenti.';
+ if(s.pLiving>0&&livingWeights(s).core===0&&!driven(s,'pLivingBlend')){
+  return {message:'In Forma, porta Integrazione con la struttura al centro per mostrare anche la nuvola libera.',patch:{pLivingBlend:.5}};
+ }
+ if(s.pLiving>0&&(moving||trail)&&s.pSurfaceBind>=1&&!driven(s,'pSurfaceBind')){
+  return {message:'Riduci Adesione dei granelli alla struttura per lasciare liberi i percorsi.',patch:{pSurfaceBind:.5}};
+ }
+ if(link&&!hasGrainLayer(s))return needs.sceneGrains2;
+ if(link&&!cloudBody(s)&&!parameterHasSignal(s,'grainDispersal')&&!parameterHasSignal(s,'pVolumeContinuity')&&
+    (s.thinShell>=.999||s.structWeave>0||s.growthExtrusion>0||s.growthAmount>0||s.pCount===0||s.finishFeedback&&s.finishFeedbackMix>0)){
+  return {message:'Aumenta Ampiezza del movimento per collegare i granelli della superficie.',patch:{grainDispersal:.35}};
+ }
+ if(key==='pNodeRatio'||moving&&hasGrainLayer(s)&&!trailMaterial(s)&&!parameterHasSignal(s,'pLinks')&&!s.pVolumeContinuity){
+  if(!parameterHasSignal(s,'pCount'))return needs.pCount2;
+  if(!parameterHasSignal(s,'pOpacity'))return needs.pOpacity;
+ }
+ if(moving&&!parameterHasSignal(s,'grainDispersal'))return needs.grainDispersal;
+ if(['pField','pRadius','pPoles'].includes(key)&&!parameterHasSignal(s,'pMagnet')&&
+    (s.pRepel||0)===(s.pAttract||0)&&!['pAttract','pRepel','pMagnet'].some(k=>driven(s,k))){
+  return s.pAttract?{message:'Attrazione e repulsione si annullano. Aggiungi avvolgimento magnetico.',patch:{pMagnet:.4}}:
+   {message:'Attiva attrazione, repulsione o avvolgimento magnetico per dare forza ai poli.',patch:{pAttract:.4}};
+ }
+ if(key==='pRough'&&s.pDetail<=1&&s.pReentry<=1&&!driven(s,'pDetail')){
+  return {message:'Aumenta il numero di ottave per dare peso al dettaglio fine.',patch:{pDetail:3}};
+ }
+}
 function missingTrailSetup(s,key){
  if(!/^pTrail[A-Z]/.test(key))return;
  const patch={};
  if(!hasGrainLayer(s)&&!trailMaterial(s))patch.sceneGrains=.65;
- if(!cloudBody(s)&&!parameterHasSignal(s,'grainDispersal'))patch.grainDispersal=.35;
+ if(!parameterHasSignal(s,'grainDispersal'))patch.grainDispersal=.35;
  if(key!=='pTrailCount'&&!s.pTrailCount)patch.pTrailCount=key==='pTrailDensity'?trailCountForCompensation(s):1600;
  if(key!=='pTrailLength'&&!s.pTrailLength)patch.pTrailLength=.15;
  if(key!=='pTrailOpacity'&&!s.pTrailOpacity)patch.pTrailOpacity=.58;
@@ -568,16 +620,23 @@ export function controlRequirement(s,key,selection){
    return '';
   }
  }
- const grainsOnly=/^p(?:Link[A-Z]|NodeRatio|SizeBias|Cell[A-Z]|DistributionCells|Organic|Frequency|Detail|Rough|Warp|Travel|Orbit|Tentacle|Wander|SpaceWarp|Vortex|Counterflow|Reentry|Breath|Life|Random|Jitter)/.test(key);
+ const grainsOnly=/^p(?:SizeBias|Cell[A-Z]|DistributionCells|Organic|Frequency|Detail|Rough|Warp|Travel|Orbit|Tentacle|Wander|SpaceWarp|Vortex|Counterflow|Reentry|Breath|Life|Random|Jitter)/.test(key);
  if(grainsOnly&&!s.pLiving&&!s.pVolumeContinuity&&(!hasGrainLayer(s)&&!cloudBody(s)||botanicalActive(s)&&!s.pCount&&key==='pWarp'))
   return needs.grains;
+ const free=freeGrainSupport(s,key);
+ if(free)return free;
  const trails=missingTrailSetup(s,key);
  if(trails){
   const names={sceneGrains:'granelli',grainDispersal:'ampiezza del movimento',pTrailCount:'quantità',pTrailLength:'lunghezza',pTrailOpacity:'opacità'};
   return {message:'Per le scie aumenta '+Object.keys(trails).map(k=>names[k]).join(', ')+'.',patch:trails};
  }
- if(['fieldX','fieldY','fieldZ','fieldRadius','fieldSoftness','fieldAngle','fieldTilt','fieldSeed'].includes(key)&&
-  !['fieldShift','fieldTwist','fieldTint','fieldDensity','fieldFiberLength','fieldGrainSize'].some(k=>parameterHasSignal(s,k)))return needs.fieldTarget;
+ if(['fieldX','fieldY','fieldZ','fieldRadius','fieldSoftness','fieldAngle','fieldTilt','fieldSeed'].includes(key)){
+  const active=k=>parameterHasSignal(s,k)||s.parameterRoutes?.some(r=>r.enabled!==false&&r.target===k&&r.depth!==0);
+  if((key==='fieldAngle'||key==='fieldTilt')&&!s.fieldPattern&&!['fieldShift','fieldTwist'].some(active)){
+   return {message:'Sul campo sferico, attiva lo spostamento o la torsione per orientare la deformazione.',patch:{fieldShift:.38}};
+  }
+  if(!['fieldShift','fieldTwist','fieldTint','fieldDensity','fieldFiberLength','fieldGrainSize'].some(active))return needs.fieldTarget;
+ }
  if(['filmDuo','filmChroma'].includes(key)&&!parameterHasSignal(s,'thinFilm')&&!parameterHasSignal(s,'pFilm'))return needs.thinFilm;
 
  if(key==='structWeaveCupLight'){
@@ -605,6 +664,9 @@ export function controlRequirement(s,key,selection){
  if(key==='dynFields'&&![...s.forcePoints||[],...s.forcePaths||[]].some(f=>f.enabled&&Math.abs(f.strength||0)>1e-6))return 'Posiziona un campo attivo in Interazione → Campi.';
  if(key==='thickness'&&!particles&&!['transparency','translucency','scattering','subsurface','iridescence'].some(positive))return needs.transparency3;
  if(key==='botLeafGrowth'&&!positive('botLeaves'))return needs.botLeaves;
+ if(key==='hollow'&&s.wallThickness>=1&&!driven(s,'wallThickness')){
+  return {message:'La parete occupa tutto il corpo. Riducila per fare spazio alla cavità.',patch:{wallThickness:.2}};
+ }
  if(key==='wallThickness'&&!positive('hollow'))return needs.hollow;
  if(key==='coatRoughness'&&!positive('coat'))return needs.coat;
  if(key==='anisotropyAngle'&&!positive('anisotropy'))return needs.anisotropy;
@@ -616,8 +678,34 @@ export function controlRequirement(s,key,selection){
  if(['gradientScale','gradientAngle','gradientOffset','colorSoftness','colorWaveAmount','colorLayers','colorLayerScale','colorLayerShift','colorLayerMix','colorWaveHeight','colorWaveRadius','colorWaveSwirl','colorWaveBands','colorWaveWarp','colorWavePhase'].includes(key)&&s.palette?.length<2)return needs.palettePair;
  if(['hollow','wallThickness','fullness'].includes(key)&&!['transparency','scattering','translucency','subsurface'].some(positive))return needs.transparency6;
  if(['dispersion','absorption','tintStrength','environmentRefraction'].includes(key)&&!positive('transparency'))return needs.transparency4;
- if(['pVolumeSkin','pVolumeLattice','pVolumeDroplets','pVolumePitch','pVolumeCohesion','pVolumeViscosity','pVolumeBounce','pVolumeDensity','pVolumePorosity','pVolumeScale','pVolumeGrain','pVolumeSmoke','pVolumePleat','pVolumeRoll','pVolumeTurbulence','pVolumeFilaments'].includes(key)&&!positive('pVolumeContinuity'))return needs.pVolumeContinuity;
- if(key==='scatterDirection'&&!positive('scattering')&&!positive('translucency')&&!positive('subsurface'))return needs.scattering;
+ if(['pVolumeSkin','pVolumeLattice','pVolumeDroplets','pVolumePitch','pVolumeCohesion','pVolumeViscosity','pVolumeBounce','pVolumeDensity','pVolumePorosity','pVolumeScale','pVolumeGrain','pVolumeSmoke','pVolumePleat','pVolumeRoll','pVolumeTurbulence','pVolumeFilaments'].includes(key)){
+  if(!positive('pVolumeContinuity'))return needs.pVolumeContinuity;
+  if(key!=='pVolumeDensity'&&s.pVolumeDensity===0&&!positive('pVolumeDensity'))return {message:'Aumenta Densità del fumo per rendere visibile il volume.',patch:{pVolumeDensity:1}};
+  // scaffold() skips cell shape without wires or droplets. Viscosity
+  // affects the delayed samples of an existing flow only.
+  if((key==='pVolumePitch'||key==='pVolumeCohesion')&&!positive('pVolumeLattice')&&!positive('pVolumeDroplets')){
+   return {message:'Attiva Reticolo interno o Condensazione in noduli per formare le celle.',patch:{pVolumeLattice:.7}};
+  }
+  if(key==='pVolumeViscosity'&&!positive('pVolumeSmoke'))return {message:'Aumenta Moto interno del fumo e avvia la riproduzione.',patch:{pVolumeSmoke:.6}};
+ }
+ if(key==='scatterDirection'){
+  // The fog and the grain deposit each have a phase function of their
+  // own. Only the modern solid uses transmission and the thin film flag.
+  if(positive('pVolumeContinuity')){
+   if(s.pVolumeDensity===0&&!positive('pVolumeDensity'))return {message:'Aumenta Densità del fumo per diffondere la luce.',patch:{pVolumeDensity:1}};
+   return '';
+  }
+  if(!['scattering','translucency','subsurface'].some(positive))return needs.scattering;
+  if(s.pLiving===4)return needs.pVolumeContinuity;
+  if(cloudBody(s)||!surface||particles&&positive('grainDispersal')){
+   if(!particles)return needs.sceneGrains2;
+   if(!positive('pCount'))return needs.pCount2;
+   if(!positive('pOpacity'))return needs.pOpacity;
+  }else if(s.renderVersion>=2){
+   if(!(s.transparency>.0001)&&!driven(s,'transparency'))return needs.transparency;
+   if(s.thinShell>=.999&&!driven(s,'thinShell'))return {message:'Disattiva Lamine trasparenti per diffondere la luce dentro la materia.',patch:{thinShell:0}};
+  }
+ }
  if(['groundShadow','pShadow','grounding'].includes(key)&&s.bgMode==='solid'&&s.background==='#000000')return needs.background;
  if(key==='filmIslands'&&!positive('filmPattern'))return needs.filmPattern;
  if(['filmIslands','filmThickness','iridShift','iridScale','filmPattern','pFilmScale','pFilmVariation'].includes(key)&&!positive('thinFilm')&&!positive('pFilm')&&!positive('iridescence'))return needs.thinFilm;
@@ -666,7 +754,16 @@ export function controlRequirement(s,key,selection){
  if(/^pLink[A-Z]/.test(key)&&!positive('pLinks'))return needs.pLinks;
  if(['pSheetTurns','pSheetFray'].includes(key)&&!positive('pSheetRoll'))return needs.pSheetRoll;
  if(key==='pLinkTurns'&&!positive('pLinkSurface'))return needs.pLinkSurface;
- if(cloudBody(s)&&!s.pLiving&&['pSkin','pSkinScale','pSkinThickness','pSkinFollow','pSkinOpening','pSkinOffset','pLivingBlend','pSurfaceBind','pLivingOcclusion','pInflate','pContract','pBundleDelay','pElastic','pBend','pVolumeHold','pSelfContact','pContactClearance','pThreadOpacity','pThreadWidth','pStrands','pWeft','pBundleAmount','pBundles','pBundleSpread','pFray','pFoldCount','pFoldDepth','pPores','pPoreCount'].includes(key))return needs.pLiving;
+ if(cloudBody(s)&&(livingControls.has(key)||key==='pLivingBlend')){
+  if(!s.pLiving)return needs.pLiving;
+  if(s.pLiving===4)return 'Le lamine hanno una trama propria. In Forma scegli Fibre, Tessuto o Superficie per regolare la pelle.';
+  if(key!=='pLivingBlend'&&!livingWeights(s).structure&&!driven(s,'pLivingBlend')){
+   return {message:'In Forma, porta Integrazione con la struttura al centro per mostrare anche la struttura.',patch:{pLivingBlend:.5}};
+  }
+  if(!['pSkin','pThreadOpacity'].includes(key)&&!positive('pSkin')&&!positive('pThreadOpacity')){
+   return ['pThreadWidth','pStrands','pWeft'].includes(key)?needs.pThreadOpacity:needs.pSkin2;
+  }
+ }
  if(['pSkinThickness','pPores','pPoreCount'].includes(key)&&!positive('pSkin'))return needs.pSkin;
  if(['pSkinScale','pSkinFollow','pSkinOpening','pSkinOffset','pBundleAmount','pBundles','pBundleSpread','pFray','pFoldCount','pFoldDepth'].includes(key)&&!positive('pSkin')&&!positive('pThreadOpacity'))return needs.pSkin2;
  if(key==='pSkinFollow'&&!positive('pCount'))return needs.pCount;
@@ -723,7 +820,12 @@ export function controlRequirement(s,key,selection){
  if(key==='finishGlitchDuty'&&s.finishGlitchFlash)return needs.finishGlitchFlash2;
  if(['finishGlitchHorizontal','finishGlitchCross'].includes(key)&&s.finishGlitchShape!==3)return needs.finishGlitchShape;
  if(/^finishRegion(?:[A-Z]|sEnabled)/.test(key)&&key!=='finishRegionsEnabled'&&(!s.finishRegionsEnabled||!s.finishRegions?.length))return 'Attiva Aree e disegna almeno un riquadro.';
- if(key==='finishGlyphSeed'&&!['finishGlyphRandom','finishGlyphFontRandom','finishGlyphSizeRandom','finishGlyphRotation','finishGlyphJitter'].some(positive))return needs.glyphVariance;
+ if(key==='finishGlyphSeed'){
+  const style=Math.round(s.finishGlyphStyle||0);
+  const randomShape=positive('finishGlyphSizeRandom')||positive('finishGlyphJitter')||style!==2&&positive('finishGlyphRotation');
+  const randomText=!style&&(positive('finishGlyphRandom')||positive('finishGlyphFontRandom'));
+  if(!randomShape&&!randomText&&!(positive('finishGlyphRhythm')&&positive('finishGlyphVariation')))return needs.glyphVariance;
+ }
  if(/^finishGlitch(Cycles|FlashMs|Duty|Softness|Rhythm|Scatter|Renew)$/.test(key)&&!s.finishGlitchAnimate)return needs.finishGlitchAnimate;
  if(key==='environmentRefraction'&&!positive('transparency'))return 'Aumenta Trasparenza per vedere l’ambiente rifratto.';
  if(key==='environmentCycles'&&!s.environmentRotate)return needs.environmentRotate;
@@ -756,7 +858,7 @@ function activationStep(s,key,requirement){
   if(!s.pOpacity)setup.pOpacity=.7;
   return setup;
  }
- if(key==='finishGlyphSeed'&&requirement===needs.glyphVariance)return {finishGlyphRandom:.65};
+ if(key==='finishGlyphSeed'&&requirement===needs.glyphVariance)return s.finishGlyphStyle?{finishGlyphSizeRandom:.55}:{finishGlyphRandom:.65};
  if(key==='fractalFold'&&requirement===needs.fold)return {fractalKind:1};
  if(requirement===needs.cupLighting)return {pLighting:.8};
  if(requirement===needs.cupWalls)return {transparency:.52};
@@ -811,6 +913,7 @@ export function applyConditionPatch(state,patch){
 }
 
 export function conditionChangeTitle(key,value,fallback){
+ if(key==='thinShell'&&value===0)return 'Disattiva Lamine trasparenti';
  if(key==='palette')return 'Aggiungi il colore '+value.at(-1);
  if(key==='background')return 'Sfondo → '+value;
  if(key==='pFilm')return 'Pellicola sui granelli → '+italianNumber(value*100)+'%';

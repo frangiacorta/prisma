@@ -1,27 +1,28 @@
-import {ultraParameters,ULTRA_PARAMS} from './ultra.js?v=5d53bcb22216';
-import {tdSources,cleanMemory} from './performance-state.js?v=5d53bcb22216';
+import {ultraParameters,ULTRA_PARAMS} from './ultra.js?v=1761fc660e50';
+import {tdSources,cleanMemory} from './performance-state.js?v=1761fc660e50';
 // Project-only data: never retain devices, canvases or a nested performance.
-import {META,GROUPS} from './model.js?v=5d53bcb22216';
-import {cloudBody,grainMix} from './body-layers.js?v=5d53bcb22216';
-import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=5d53bcb22216';
-import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=5d53bcb22216';
-import {migrateFiberMaterial} from './fiber-material.js?v=5d53bcb22216';
-import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=5d53bcb22216';
-import {pathMeta} from './path-meta.js?v=5d53bcb22216';
-import {IMAGE_OPERATORS} from './image-graph.js?v=5d53bcb22216';
-import {FORCE_META} from './particle-forces.js?v=5d53bcb22216';
-import {PATH_META} from './particle-paths.js?v=5d53bcb22216';
-import {normalizeFlow} from './flow-model.js?v=5d53bcb22216';
-import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=5d53bcb22216';
-import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=5d53bcb22216';
-export {normalizeBinding,bindingName} from './playground-mapping.js?v=5d53bcb22216';
+import {META,GROUPS} from './model.js?v=1761fc660e50';
+import {setDuration} from './animation-clock.js?v=1761fc660e50';
+import {cloudBody,grainMix,setGrainMotion} from './body-layers.js?v=1761fc660e50';
+import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=1761fc660e50';
+import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=1761fc660e50';
+import {migrateFiberMaterial} from './fiber-material.js?v=1761fc660e50';
+import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=1761fc660e50';
+import {pathMeta} from './path-meta.js?v=1761fc660e50';
+import {IMAGE_OPERATORS} from './image-graph.js?v=1761fc660e50';
+import {FORCE_META} from './particle-forces.js?v=1761fc660e50';
+import {PATH_META} from './particle-paths.js?v=1761fc660e50';
+import {normalizeFlow} from './flow-model.js?v=1761fc660e50';
+import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=1761fc660e50';
+import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=1761fc660e50';
+export {normalizeBinding,bindingName} from './playground-mapping.js?v=1761fc660e50';
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const number=(x,f,a,b)=>Number.isFinite(x)?clamp(x,a,b):f;
 const label=(x,f='',n=80)=>typeof x==='string'?x.replace(/[\x00-\x1f<>]/g,'').slice(0,n):f;
 const forbidden=new Set(['__proto__','prototype','constructor','playground']);
 const legacyLight=/^light(?:2)?(?:Angle|Height|Power|Size|Color)?$/;
 export const MOD_SOURCES=[['sine','LFO 1'],['triangle','LFO 2'],['beat','Battito'],['low','Bassi'],['mid','Medi'],['high','Alti'],['onset','Colpi'],['kick','Audio PC · Cassa'],['snare','Audio PC · Rullante'],['hat','Audio PC · Hi-hat'],['accent','Audio PC · Accenti'],['density','Audio PC · Densità'],['brightness','Audio PC · Brillantezza'],['rise','Audio PC · Crescendo'],['drop','Audio PC · Ripresa'],['space','Audio PC · Ampiezza stereo'],['phase','Audio PC · Fase del beat'],['swing','Audio PC · Onda sul beat'],['offbeat','Audio PC · Levare'],['percussion','Audio PC · Percussioni'],['melody','Audio PC · Registro melodico'],['harmony','Audio PC · Cambio armonico'],['voiced','Audio PC · Presenza vocale stimata'],['ambience','Audio PC · Coda ambientale'],['all','Volume audio'],['x','Pad X'],['y','Pad Y'],...tdSources];
-import {growthTarget} from './growth-model.js?v=5d53bcb22216';
+import {growthTarget} from './growth-model.js?v=1761fc660e50';
 export const modTarget=key=>growthTarget(key)||typeof key==='string'&&/^(?:macro:[0-7]|mix|master|bDesaturation|bSignal|variant\.[AB]|fx\.(?:A|B|output)\.(?:mosaic|rgb|glitch|glyph|edge|warp|glass|feedback|scan|palette))$/.test(key);
 export const MIX_CHOICES=[
  ['fade','Dissolvenza'],['wipe','Tendina'],['luma','Luminanza'],['add','Somma'],['iris','Radiale'],['swirl','Torsione'],['zoom','Zoom'],
@@ -119,13 +120,13 @@ export function defaultPlayground(snapshot){
  c.macros[7].value=grainMix(s);
  seedLivePatches(c);return c;
 }
-import {isMotionAngle} from './motion-keyframes.js?v=5d53bcb22216';
-import {CELLULAR_PHASES} from './cellular-form.js?v=5d53bcb22216';
+import {isMotionAngle} from './motion-keyframes.js?v=1761fc660e50';
+import {CELLULAR_PHASES} from './cellular-form.js?v=1761fc660e50';
 const enumValues={fiberTarget:Object.keys(FIBER_TARGETS),bgMode:['solid','gradient','studio','transparent'],blendMode:['normal','add','screen'],curve:['sine','triangle','soft'],mode:['wave','cycle'],axis:['x','y','z']};
 export function parameterCatalog(s){
- const entries=[];const add=(path,name,kind,min=0,max=1,step=.01,values)=>{const base=path.split('.')[0],group=base.startsWith('bio')?'growth':base==='pVolumeDolly'?'background':base==='motions'||path.startsWith('signal:')?'motion':base==='lights'?'light':/^force|^dyn/.test(base)?'interaction':(base==='imageGraph'||/^finish/.test(base))?'filters':Object.entries(GROUPS).find(([,keys])=>keys.includes(base))?.[0]||'shape';entries.push({path,name,kind,min,max,step,values,group});};
+ const entries=[];const add=(path,name,kind,min=0,max=1,step=.01,values)=>{const base=path.split('.')[0],group=/^(bio|bot[A-Z]|growth[A-Z])/.test(base)?'growth':base==='palette'?'color':base==='pVolumeDolly'?'background':base==='motions'||base==='duration'||path.startsWith('signal:')?'motion':base==='lights'?'light':/^force|^dyn/.test(base)?'interaction':(base==='imageGraph'||/^finish/.test(base))?'filters':Object.entries(GROUPS).find(([,keys])=>keys.includes(base))?.[0]||'shape';entries.push({path,name,kind,min,max,step,values,group:group==='tone'?'photo':group});};
  for(const e of ultraParameters(s.ultra,s))add(e.path,e.name,'number',e.min,e.max,e.step);
- add('sceneGrains','Superficie ↔ granelli','number',0,1,.001);
+ add('sceneGrains',CONTROL_NAMES.sceneGrains||'Quota di granelli','number',0,1,.001);
  for(const row of s.parameterRoutes||[]){
   const address='signal:'+row.source+':'+row.target+':';
   const title=(CONTROL_NAMES[row.source]||META[row.source]?.[0]||row.source)+' → '+(CONTROL_NAMES[row.target]||META[row.target]?.[0]||row.target);
@@ -147,9 +148,9 @@ export function parameterCatalog(s){
  }
  const meta={...META,...PARTICLE_META};
  for(const [key,value]of Object.entries(s)){
-  if(forbidden.has(key)||['sceneGrains','pFilm','pVeilSourceKind','pVeilFromForm','pVeilMorph','finishGlitchSoftness'].includes(key)||legacyLight.test(key)||/Version$|^seed$|^duration$|^motionPeriod$/.test(key))continue;
-  if(typeof value==='number'&&Object.hasOwn(meta,key)){const m=meta[key];add(key,CONTROL_NAMES[key]||m[0],'number',m[1],m[2],m[3]);}
-  else if(typeof value==='boolean'&&!/^(animate|perfectLoop|keepMotionSpeed|assistant)/.test(key))add(key,CONTROL_NAMES[key]||({finishEnabled:'Filtri',finishTone:'Correzione colore',photoAll:'Correggi anche il fondale',environmentRotate:'Ruota ambiente',light2:'Seconda luce',thinShellMode:'Lamine trasparenti · senza rifrazione'}[key]??humanName(key)),'boolean',0,1,1);
+  if(forbidden.has(key)||['sceneGrains','pFilm','pVeilSourceKind','pVeilFromForm','pVeilMorph','finishGlitchSoftness'].includes(key)||legacyLight.test(key)||/Version$|^seed$|^motionPeriod$/.test(key))continue;
+  if(typeof value==='number'&&Object.hasOwn(meta,key)){const m=meta[key];add(key,(CONTROL_NAMES[key]||m[0]).replace(/ · [×°]$/,''),'number',m[1],m[2],m[3]);}
+  else if(typeof value==='boolean'&&!/^(animate|perfectLoop|keepMotionSpeed|assistant)/.test(key))add(key,CONTROL_NAMES[key]||({grainMotion:'Movimento dei granelli',finishEnabled:'Filtri',finishTone:'Correzione colore',photoAll:'Correggi anche il fondale',environmentRotate:'Ruota ambiente',light2:'Seconda luce',thinShellMode:'Lamine trasparenti · senza rifrazione'}[key]??humanName(key)),'boolean',0,1,1);
   else if(typeof value==='string'&&/^#[a-f\d]{6}$/i.test(value))add(key,CONTROL_NAMES[key]||({background:'Colore del fondale',background2:'Secondo colore del fondale',internalColor:'Colore interno',sssColor:'Colore della diffusione'}[key]??humanName(key)),'color');
   else if(Object.hasOwn(enumValues,key)&&enumValues[key].includes(value))add(key,CONTROL_NAMES[key]||key,'enum',0,enumValues[key].length-1,1,enumValues[key]);
  }
@@ -175,7 +176,7 @@ export function parameterCatalog(s){
  }
  for(const [i,l]of (s.lights||[]).entries()){
   for(const [k,m]of Object.entries(LIGHT_META))if(Number.isFinite(l[k]))add(`lights.${i}.${k}`,`Luce ${i+1} · ${m[0]}`,'number',m[1],m[2],m[3]);
-  for(const k of ['enabled','visible'])if(typeof l[k]==='boolean')add(`lights.${i}.${k}`,`Luce ${i+1} · ${k}`,'boolean',0,1,1);
+  for(const k of ['enabled','visible'])if(typeof l[k]==='boolean')add(`lights.${i}.${k}`,`Luce ${i+1} · ${k==='enabled'?'Accesa':'Visibile'}`,'boolean',0,1,1);
   if(/^#[a-f\d]{6}$/i.test(l.color))add(`lights.${i}.color`,`Luce ${i+1} · colore`,'color');
   for(const [kind,name] of [['orbit','Orbita'],['pulse','Pulsazione']])addTrack('lights.'+i+'.'+kind,'Luce '+(i+1)+' · '+name,l[kind]);
  }
@@ -211,8 +212,15 @@ export function readParameter(s,path){
   const slot=imageParameter(s,path);return slot?(slot.key==='enabled'?slot.node.enabled:slot.node.params[slot.key]):undefined;
  }
  if(path==='sceneGrains')return grainMix(s);if(path==='thinFilm'&&cloudBody(s)&&grainMix(s)>=1)return s.pFilm;let o=s;for(const k of path.split('.')){if(forbidden.has(k)||!o||!Object.hasOwn(o,k))return undefined;o=o[k];}return o;}
-export function writeParameter(s,entry,value){
+export function writeParameter(s,entry,value,phase){
  if(!entry)return false;
+ if(entry.path==='grainMotion'&&Number.isFinite(phase)){
+  setGrainMotion(s,!!value,phase);return true;
+ }
+ if(entry.path==='duration'){
+  if(!Number.isFinite(value))return false;
+  setDuration(s,clamp(value,entry.min,entry.max));return true;
+ }
  if(entry.path.startsWith('signal:')){
   const slot=signalParameter(s,entry.path);
   if(!slot||slot.key!=='enabled'&&!Number.isFinite(value))return false;

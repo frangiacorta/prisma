@@ -1,7 +1,7 @@
-import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalActive,botanicalAges,botanicalMotion} from './botanical-model.js?v=5d53bcb22216';
-import {MAX_COLORS} from './studio-model.js?v=5d53bcb22216';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=5d53bcb22216';
-import {usesBotanicalWeb} from './surface-web-model.js?v=5d53bcb22216';
+import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalActive,botanicalAges,botanicalMotion} from './botanical-model.js?v=1761fc660e50';
+import {MAX_COLORS} from './studio-model.js?v=1761fc660e50';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=1761fc660e50';
+import {usesBotanicalWeb} from './surface-web-model.js?v=1761fc660e50';
 
 // Return only missing inputs, so applying a suggestion preserves an artist's
 // existing strengths, lights and colour choices.
@@ -22,7 +22,7 @@ export function structureSupport(s,key){
  const veil=key.startsWith('pVeil')&&!['pVeilFromForm','pVeilSourceKind','pVeilMorph'].includes(key);
  const coat=['fiberPile','fiberLength','fiberGrowth','fiberTarget'].includes(key);
  const weave=key.startsWith('structWeave')&&key!=='structWeave'||key==='structThreadWidth'||key==='structDensity';
- const lamp=key==='structWeaveCupLight'||key==='lightWrap'||key==='pSelfShadow';
+ const lamp=key==='structWeaveCupLight'||key==='lightWrap'||key==='pSelfShadow'||key==='scatterDirection';
  if(!bot&&!veil&&!coat&&!weave&&!lamp)return null;
  const on=k=>parameterHasSignal(s,k);
  const inputs=[],patch={};
@@ -41,6 +41,9 @@ export function structureSupport(s,key){
   if(key.startsWith('botBloom')||key.startsWith('botFlower')||key.startsWith('botPetal')){
    growthInput('botFlowerGrowth');
    if(key!=='botBloom')require(on('botBloom'),'botBloom',.8,BOTANICAL_META.botBloom[0]);
+   if(key.startsWith('botPetal')&&key!=='botPetalOpacity'&&s.botPetalOpacity===0){
+    require(on('botPetalOpacity'),'botPetalOpacity',1,BOTANICAL_META.botPetalOpacity[0]);
+   }
   }
   if(key==='botBranchWidth'){
    growthInput('botBranchGrowth');
@@ -96,13 +99,18 @@ export function structureSupport(s,key){
    else if(key==='structWeaveFlex'){if(!net&&!taut&&!(nodes&&growth))require(false,'structWeaveCradle',.65,'Ragnatela o Membrana');}
    else if(key==='structThreadWidth'){if(!net&&!threads&&!(nodes&&growth))needNet();}
    else needAny();
-   if(key==='structWeaveFlare')require(on('structWeaveCup'),'structWeaveCup',.65,'Apertura delle coppe');
+   if(key==='structWeaveFlare'){
+    // The junction shader starts flaring at an aperture of .24. Do not
+    // replace an animated opening or the separate surface-web response.
+    const closed=taut&&!s.motions?.structWeaveCup?.enabled&&s.structWeaveCup<=.24;
+    require(!closed&&on('structWeaveCup'),'structWeaveCup',.65,closed?'Apertura delle coppe oltre il 24%':'Apertura delle coppe');
+   }
    if(key==='structWeaveFront')require(on('structDelay'),'structDelay',.5,'Sfasamento fra zone');
   }
   if(!solid&&!(s.pLiving>0)&&!on('veilAmount')&&s.pCount===0&&!usesBotanicalWeb(s)&&(weave||s.fiberTarget==='nodes'||key==='fiberGrowth'))require(false,'pCount',2400,'granelli come punti di ancoraggio');
   if(key==='structWeaveCupLight'&&!integrated)require(on('pLighting'),'pLighting',.7,'Risposta alle luci');
  }
- if(lamp&&grainMix(s)===1&&!s.motions?.sceneGrains?.enabled)require(on('pLighting'),'pLighting',.7,'Risposta alle luci');
+ if(lamp&&key!=='scatterDirection'&&grainMix(s)===1&&!s.motions?.sceneGrains?.enabled)require(on('pLighting'),'pLighting',.7,'Risposta alle luci');
  if(lamp&&Array.isArray(s.lights)){
   const selected=key==='pSelfShadow'&&s.pShadowLight>=0?s.lights.filter(light=>light.id===s.pShadowLight):s.lights;
   if(!selected.some(light=>light.enabled!==false&&light.power>0)){

@@ -1,15 +1,45 @@
 // Keep native module scopes and collect every local dependency, including particles.
 const moduleRoot=new URL('./',import.meta.url);
-const entries=['renderer.js?v=5d53bcb22216','solid-renderer.js?v=5d53bcb22216'].map(path=>new URL(path,moduleRoot).href);
+const entries=['renderer.js?v=1761fc660e50','solid-renderer.js?v=1761fc660e50'].map(path=>new URL(path,moduleRoot).href);
 const imports=/^([ \t]*(?:import\s+(?:[\w$*,{}\s]+?\s+from\s+)?|export\s+(?:\*|\{[^}]*\})(?:\s+as\s+\w+)?\s+from\s+))(['"])([^'"\r\n]+)\2/gm;
 const safeJSON=value=>JSON.stringify(value).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
+
+// A standalone page cannot call the desktop ray tracer or resolve the garden
+// worker relative to a blob URL. Use the existing CPU fallback and the same
+// local light bindings used when ray tracing is off. Keep the general checks
+// below for any other dynamic dependency, including future ones.
+function offlineModule(url,source){
+ const name=new URL(url).pathname.split('/').pop();
+ if(name==='trace-light.js?v=1761fc660e50')return `export class TraceLight {
+  update(){}
+  bind(owner,program){
+   owner.tex(program,'uTrace',owner.seedTexture,20);
+   owner.u(program,'uTraceScale',.2,.2,0);
+  }
+  capture(){}
+  dispose(){}
+ }`;
+ if(name==='growth-pass.js?v=1761fc660e50'){
+  const mesh=/const\s+\{makeGrowth\}\s*=\s*await\s+import\((['"])(\.\/growth-mesh\.js(?:\?v=[a-z0-9-]+)?)\1\);/i;
+  const worker=/const w=job\.worker\?\?=new Worker\(new URL\((['"])\.\/growth-worker\.js(?:\?v=[a-z0-9-]+)?\1,import\.meta\.url\),\{type:'module'\}\);/i;
+  const specifier=source.match(mesh)?.[2];
+  if(specifier&&worker.test(source)){
+   // Preserve the asynchronous boundary so readyGarden can register the job
+   // completion callback before the first mesh is delivered.
+   return "import {makeGrowth} from '"+specifier+"';\n"+source
+    .replace(mesh,'await Promise.resolve();')
+    .replace(worker,'const w=null; if(!w)return fallback();');
+  }
+ }
+ return source;
+}
 
 async function collectModules(){
  const modules={},queued=new Set(entries);let pending=[...entries];
  while(pending.length){
   const batch=await Promise.all(pending.map(async url=>{
    const response=await fetch(url,{redirect:'error'});if(!response.ok)throw Error('Impossibile preparare tutti i moduli dello sfondo.');
-   const source=await response.text(),dependencies=[];
+   const source=offlineModule(url,await response.text()),dependencies=[];
    // Runtime URLs cannot be made offline merely by copying a static module.
    if(/\bimport\s*\(|\bimport\s*\.\s*meta\b|\b(?:fetch|XMLHttpRequest|importScripts)\s*\(|\bnew\s+URL\s*\(/.test(source))throw Error('Lo sfondo contiene una dipendenza dinamica non inclusa.');
    const localBlobs=new Set(Array.from(source.matchAll(/\b([\w$]+)\s*(?:\?\?=|=)\s*URL\.createObjectURL\(\s*new\s+Blob\s*\(/g),match=>match[1]));
@@ -34,6 +64,7 @@ async function collectModules(){
 export async function createWallpaper(snapshot){
  const modules=await collectModules();
  const scene={...snapshot,finishCompare:false,bgMode:snapshot.bgMode==='transparent'?'solid':snapshot.bgMode};
+ if(scene.ultra?.rtx)scene.ultra={...scene.ultra,rtx:false};
  const background=/^#[0-9a-f]{6}$/i.test(scene.background)?scene.background:'#000000';
  const html=`<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prisma Wallpaper</title>
  <style>html,body{margin:0;overflow:hidden;background:${background};width:100%;height:100%}canvas{width:100%;height:100%;display:block}#error{position:fixed;inset:1rem;color:white;font:16px system-ui}</style>

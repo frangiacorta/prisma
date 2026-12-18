@@ -39,7 +39,11 @@ export function mountExportDesk(){
   finishing.textContent='Regola filtri';
   note.append(finishing);
   const resolution=options.querySelector('#export-resolution');
-  if(!resolution)return;
+  if(!resolution){
+   const info=options.querySelector('.export-note');
+   info?.append(' La luce RTX del PC viene sostituita dall’illuminazione locale.');
+   return;
+  }
   const width=options.querySelector('#export-width'),height=options.querySelector('#export-height');
   const quick=document.createElement('div');
   quick.className='export-sizes';

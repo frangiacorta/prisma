@@ -1,16 +1,16 @@
-import {GrowthPass,SiteStream,Attachments} from './growth-pass.js?v=5d53bcb22216';
-import {growing,emitters,followsStructure,structureVolume} from './growth-model.js?v=5d53bcb22216';
-import {strandSitesGLSL,strandSites} from './hosted-grains.js?v=5d53bcb22216';
-import {probe,picking} from './scene-pick.js?v=5d53bcb22216';
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=5d53bcb22216';
-import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=5d53bcb22216';
-import {plantMedium,surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsMayAppear,trailTips} from './surface-web-model.js?v=5d53bcb22216';
-import {grainSizingGLSL} from './particle-field.js?v=5d53bcb22216';
-import {BotanicalPass} from './botanical-renderer.js?v=5d53bcb22216';
-import {botanicalActive} from './botanical-model.js?v=5d53bcb22216';
-import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=5d53bcb22216';
-import {AnchoredFilaments} from './anchored-filaments.js?v=5d53bcb22216';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace,botanicalRootCount} from './botanical-space.js?v=5d53bcb22216';
+import {GrowthPass,SiteStream,Attachments} from './growth-pass.js?v=1761fc660e50';
+import {growing,emitters,followsStructure,structureVolume} from './growth-model.js?v=1761fc660e50';
+import {strandSitesGLSL,strandSites} from './hosted-grains.js?v=1761fc660e50';
+import {probe,picking} from './scene-pick.js?v=1761fc660e50';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=1761fc660e50';
+import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=1761fc660e50';
+import {plantMedium,surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsMayAppear,trailTips} from './surface-web-model.js?v=1761fc660e50';
+import {grainSizingGLSL} from './particle-field.js?v=1761fc660e50';
+import {BotanicalPass} from './botanical-renderer.js?v=1761fc660e50';
+import {botanicalActive} from './botanical-model.js?v=1761fc660e50';
+import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=1761fc660e50';
+import {AnchoredFilaments} from './anchored-filaments.js?v=1761fc660e50';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace,botanicalRootCount} from './botanical-space.js?v=1761fc660e50';
 
 // Three fibres meet on one actual surface patch. Sampling the same stable
 // anchor IDs for membranes, stalks and fruit keeps the junctions sewn in motion.
@@ -385,10 +385,13 @@ export class SurfaceWeb{
   if(plantFilaments||cloudFilaments){
    this.filaments??=new AnchoredFilaments(this.owner,this.common);
    required.push(this.filaments.program);
-   if(cloudFilaments&&trailTips(s)){
-    this.pathCapture??=this.owner.program(capture(this.common,this.trail),emptyFragment,['point','pigment']);
-    required.push(this.pathCapture);
-   }else if(cloudFilaments&&!web)required.push(this.capture);
+   if(cloudFilaments&&!trailTips(s)&&!web)required.push(this.capture);
+  }
+  // With only trails visible the host of a derived volume or an emitter
+  // is the trail tip, even on a deck without any attached filaments.
+  if((cloudFilaments||followsStructure(s))&&trailTips(s)){
+   this.pathCapture??=this.owner.program(capture(this.common,this.trail),emptyFragment,['point','pigment']);
+   required.push(this.pathCapture);
   }
   if(growing(s)){
    this.garden??=new GrowthPass(this.owner,this.common);

@@ -1,6 +1,7 @@
-import {axisValue,catchesValue,normalizeBinding} from './playground-model.js?v=5d53bcb22216';
-import {LIVE_LFOS,mappedSequenceControl,setLfoControl,setSequenceUnit} from './playground-signals.js?v=5d53bcb22216';
+import {axisValue,catchesValue,normalizeBinding} from './playground-model.js?v=1761fc660e50';
+import {LIVE_LFOS,mappedSequenceControl,setLfoControl,setSequenceUnit} from './playground-signals.js?v=1761fc660e50';
 export class PlaygroundInputs{
+ pressedKeys=new Set();
  constructor(config,targets,notify=()=>{},surface=null){this.config=config;this.targets=targets;this.notify=notify;this.previous=new Map();this.picked=new Set();this.held=new Map();this.padBaseline=new Map();this.learning=null;this.closed=false;this.controller=new AbortController();const signal=this.controller.signal;
   window.addEventListener('keydown',e=>this.key(e,true),{capture:true,signal});window.addEventListener('keyup',e=>this.key(e,false),{capture:true,signal});window.addEventListener('blur',()=>this.release(),{signal});document.addEventListener('visibilitychange',()=>{if(document.hidden)this.release();},{signal});window.addEventListener('gamepaddisconnected',()=>{this.release();this.notify('Joystick scollegato');},{signal});this.poll=this.poll.bind(this);this.raf=requestAnimationFrame(this.poll);
   if(surface)this.attachSurface(surface,signal);
@@ -33,13 +34,17 @@ export class PlaygroundInputs{
   if(e.key==='ContextMenu'||e.shiftKey&&e.key==='F10')return;
   if(e.code==='Escape'&&this.learning){e.preventDefault();e.stopImmediatePropagation();this.learning=null;this.notify('Assegnazione annullata');return;}
   const input={kind:'key',code:e.code};
+  if(!down){
+   if(!this.pressedKeys.delete(e.code))return;
+   e.preventDefault();e.stopImmediatePropagation();this.receive(input,0);return;
+  }
   if(!normalizeBinding(input)||e.isComposing)return;
   if(down&&!this.learning&&(document.querySelector('dialog[open]')||e.target.closest?.('input:not([type=range],[type=checkbox],[type=button],[type=radio]),select,textarea,[role=menu],[contenteditable=true]')||e.ctrlKey||e.metaKey||e.altKey))return;
   if(this.learning&&(e.ctrlKey||e.metaKey||e.altKey))return;
   if(this.learning||Object.entries(this.config.bindings).some(([k,b])=>b.input.kind==='key'&&b.input.code===e.code&&(this.targets(k)||this.held.has(k)))){
    if(down&&!this.learning&&(e.code==='Space'&&e.target.closest?.('button,summary,[role=button]')||e.target.closest?.('.pg-history')&&['ArrowLeft','ArrowRight','Home','End','Enter'].includes(e.code)||e.code.startsWith('Arrow')&&e.target.closest?.('.pg-xy,.pg-pad-xy,[role=separator],input[type=range],[role=tablist]')))return;
-   if(!down&&!this.learning&&!this.previous.size)return;
-   e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)this.receive(input,down?1:0);
+   e.preventDefault();e.stopImmediatePropagation();
+   if(!e.repeat){this.pressedKeys.add(e.code);this.receive(input,1);}
   }
  }
  learn(target,mode='toggle',invert=false,pickup=true){this.release();this.learning={target,mode,invert,pickup};this.padBaseline.clear();for(const p of navigator.getGamepads?.()||[])if(p)p.axes.forEach((v,i)=>this.padBaseline.set(p.id+':'+i,v));this.notify('Premi un tasto, un pulsante o muovi un controllo MIDI. Esc annulla.');}
@@ -63,7 +68,7 @@ export class PlaygroundInputs{
   for(const [key,b]of Object.entries(this.config.bindings)){
    if(!this.match(b.input,input))continue;
    const target=this.targets(key);
-   if(!target){if(value===0)this.releaseHeld(key);continue;}
+   if(!target){if(value===0){this.previous.delete(key);this.releaseHeld(key);}continue;}
    if(input.kind==='pointer'&&input.control==='wheel'){
     const delta=b.invert?-value:value;
     if(delta===0)continue;
@@ -107,7 +112,7 @@ export class PlaygroundInputs{
   return snapshot;
  }
  releaseHeld(key){const held=this.held.get(key);if(!held)return;this.held.delete(key);held.target.set(held.value);}
- release(){for(const key of this.held.keys())this.releaseHeld(key);this.previous.clear();this.picked.clear();}
+ release(){for(const key of this.held.keys())this.releaseHeld(key);this.previous.clear();this.picked.clear();this.pressedKeys.clear();}
  poll(){if(this.closed)return;this.raf=requestAnimationFrame(this.poll);if(document.hidden)return;for(const p of navigator.getGamepads?.()||[]){if(!p)continue;p.axes.forEach((v,i)=>{if(this.learning){const key=p.id+':'+i;if(!this.padBaseline.has(key))this.padBaseline.set(key,v);if(Math.abs(v-this.padBaseline.get(key))<.3)return;}this.receive({kind:'axis',index:i,device:p.id},axisValue(v));});p.buttons.forEach((b,i)=>this.receive({kind:'button',index:i,device:p.id},b.pressed?1:0));}}
  async connectMidi(){
   if(!navigator.requestMIDIAccess){this.notify('MIDI non disponibile in questo browser. Usa Chrome con HTTPS o localhost.');return false;}

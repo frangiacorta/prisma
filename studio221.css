@@ -95,6 +95,14 @@
  .pr-studio #controls .pr-overview button{padding:5px 3px;gap:6px;font-size:12px}
  .pr-studio #controls .pr-overview button svg{width:20px;height:20px}
 }
+/* The Project menu already exposes these actions. Keep its trigger reachable
+   when secondary tools are enabled on a narrow desktop. */
+@media(min-width:901px) and (max-width:1450px){
+ .pr-studio.pr-tools-open .topbar :is(.workspace-action-menu,.moodboard-link,.ultra-open,.workflow-menu){display:none!important}
+}
+@media(min-width:901px) and (max-width:1120px){
+ .pr-studio.pr-tools-open .topbar :is(#reset,#gallery-open){display:none!important}
+}
 
 @media(min-width:901px){
  .pr-studio #controls .desk-editor{background:#1b1e22;border:1px solid #434951;box-shadow:0 12px 30px #0007;border-radius:4px}

@@ -1,22 +1,22 @@
-import {trackSeconds} from './animation-clock.js?v=5d53bcb22216';
-import {organizeWorkspace} from './workspace-layout.js?v=5d53bcb22216';
-import {mountPresetLibrary} from './preset-library.js?v=5d53bcb22216';
-import {newCreation,material} from './creative-model.js?v=5d53bcb22216';
-import {addHelp} from './inspector-ui.js?v=5d53bcb22216';
-import {META} from './model.js?v=5d53bcb22216';
-import {EXTRA_BASE,newLight} from './studio-model.js?v=5d53bcb22216';
-import {bindDesktopMenu} from './desktop-menu.js?v=5d53bcb22216';
-import {automationEditor} from './automation-editor.js?v=5d53bcb22216';
-import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=5d53bcb22216';
-import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=5d53bcb22216';
-import {pathValue} from './panels.js?v=5d53bcb22216';
-import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=5d53bcb22216';
-import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=5d53bcb22216';
-import {createParameterShelf} from './inspector-shelf.js?v=5d53bcb22216';
-import {installParameterActions} from './inspector-actions.js?v=5d53bcb22216';
-import {mountParameterRoutes,canRouteParameter} from './parameter-route-editor.js?v=5d53bcb22216';
-import {mountImageGraphEditor} from './image-graph-editor.js?v=5d53bcb22216';
-import {mountSpatialSlice} from './spatial-field-panel.js?v=5d53bcb22216';
+import {trackSeconds} from './animation-clock.js?v=1761fc660e50';
+import {organizeWorkspace} from './workspace-layout.js?v=1761fc660e50';
+import {mountPresetLibrary} from './preset-library.js?v=1761fc660e50';
+import {newCreation,material} from './creative-model.js?v=1761fc660e50';
+import {addHelp} from './inspector-ui.js?v=1761fc660e50';
+import {META} from './model.js?v=1761fc660e50';
+import {EXTRA_BASE,newLight} from './studio-model.js?v=1761fc660e50';
+import {bindDesktopMenu} from './desktop-menu.js?v=1761fc660e50';
+import {automationEditor} from './automation-editor.js?v=1761fc660e50';
+import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=1761fc660e50';
+import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=1761fc660e50';
+import {pathValue} from './panels.js?v=1761fc660e50';
+import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=1761fc660e50';
+import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=1761fc660e50';
+import {createParameterShelf} from './inspector-shelf.js?v=1761fc660e50';
+import {installParameterActions} from './inspector-actions.js?v=1761fc660e50';
+import {mountParameterRoutes,canRouteParameter} from './parameter-route-editor.js?v=1761fc660e50';
+import {mountImageGraphEditor} from './image-graph-editor.js?v=1761fc660e50';
+import {mountSpatialSlice} from './spatial-field-panel.js?v=1761fc660e50';
 const get=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 const put=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
 export function mountWorkflowTools(api){
@@ -27,6 +27,7 @@ export function mountWorkflowTools(api){
  const shelf=createParameterShelf({root,getState,getTab:api.getTab,showTab,openTrack:(path,label)=>openEditor({path,label}),revealControl,get,put,getRange:api.controlMeta,
   setValue:(key,value)=>{remember(undefined,'Modifica parametro');if(key.includes('.'))api.setNested(key,value);else api.setValue(key,value);renderControls();},
   edit:(change,label)=>{remember(undefined,label);change(getState());api.syncMasterStates();mark();renderControls();}});
+ root.addEventListener('prisma-related',event=>shelf.go(event.detail));
  let routeEditor,graphEditor,spatialPlayhead;
  const graphView={open:false,id:'scene',op:'blur',mod:null};
  const parameterActions=installParameterActions({root,getTab:api.getTab,getState,shelf,remember,mark,
@@ -56,6 +57,17 @@ export function mountWorkflowTools(api){
  document.querySelector('.canvas-tools .scene-interactions > summary').textContent='Interazione';
  document.addEventListener('keydown',e=>{if(document.body.classList.contains('pg-open'))return;if(e.target.matches('input,select,textarea')||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(/^[1-8]$/.test(k)){e.preventDefault();showTab(WORK_TABS[Number(k)-1][0]);}else if(k==='r')document.getElementById('randomize').click();else if(k==='v')document.getElementById('random-settings').click();else if(k==='f')document.getElementById('fullscreen').click();else if(k==='?')keyboard.d.showModal();});
  organizeWorkspace();
+ // Keep the editable seed beside the repeat option, including when a compact
+ // desktop toolbar hides the Variants menu. The dedicated seed editor has its
+ // own temporary placement and rollback in app.js.
+ const randomDialog=document.getElementById('random-dialog');
+ function placeRandomSeed(){
+  if(randomDialog.hasAttribute('data-seed-editor'))return;
+  const field=document.getElementById('seed').closest('.seed');
+  if(randomDialog.open)document.getElementById('scene-seed-help').before(field);
+  else document.getElementById('workspace-variants').append(field);
+ }
+ randomDialog.addEventListener('toggle',placeRandomSeed);
  const compact=matchMedia('(max-width:700px)'),header=document.querySelector('.header-actions');
  const mobileButtons=['play','undo','redo','wallpaper-guide','performance-open'].map(id=>document.getElementById(id)).filter(Boolean);
  const moodboard=document.querySelector('.moodboard-link');if(moodboard)mobileButtons.push(moodboard);
@@ -240,8 +252,7 @@ export function mountWorkflowTools(api){
   spatialPlayhead=api.getTab()==='shape'?mountSpatialSlice(panel,api):null;
   routeEditor=mountParameterRoutes(panel.querySelector('#parameter-routes'),api);
   if(api.getTab()==='photo')graphEditor=mountImageGraphEditor(panel,api,graphView);
-  const seed=document.querySelector('.seed');
-  if(!seed.closest('[data-seed-editor]'))(document.getElementById('workspace-variants')||document.querySelector('#random-dialog .dialog-body')).append(seed);
+  placeRandomSeed();
   const actions=panel.querySelector('.section-visibility');if(actions)actions.append(...sectionButtons);
   const overview=panel.querySelector('.inspector-overview');
   if(overview){shelf.attach(overview);panel.refreshParameterShelf=shelf.refresh;}

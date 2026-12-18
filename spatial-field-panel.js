@@ -1,33 +1,33 @@
-import {SPATIAL_META,spatialFieldValue} from './spatial-field.js?v=5d53bcb22216';
-import {spatialDeformLocal} from './spatial-deformation.js?v=5d53bcb22216';
+import {SPATIAL_META,spatialFieldValue} from './spatial-field.js?v=1761fc660e50';
+import {spatialDeformLocal} from './spatial-deformation.js?v=1761fc660e50';
 
 const patterns=['Sfera','Gradiente','Rumore 3D'];
 const localPoseKeys=['fieldShift','fieldTwist'];
-const usesAxis=s=>s.fieldPattern>0||localPoseKeys.some(k=>s[k]||s.motions?.[k]?.enabled||
- s.parameterRoutes?.some(route=>route.enabled!==false&&route.target===k));
 function strokes(s){
  const rows=s.fieldStrokes||[];
  return '<div class="sculpt-stack"><div><button type="button" data-stroke="pin" title="Conserva lo spostamento e la torsione del campo sferico. Il prossimo gesto si somma a questo.">Fissa gesto</button>'+
  (rows.length?'<button type="button" data-stroke="edit" title="Riporta il gesto più recente nel campo attivo">Riapri ultimo</button>':'')+'</div>'+
  rows.map((row,i)=>'<div><button type="button" data-stroke="toggle" data-at="'+i+'" aria-pressed="'+row.enabled+'" title="Mostra o nascondi il gesto">'+(i+1)+' · '+(row.enabled?'Attivo':'Spento')+'</button><output title="Centro X Y Z">'+[row.fieldX,row.fieldY,row.fieldZ].map(n=>n.toFixed(2)).join('  ')+'</output><button type="button" data-stroke="delete" data-at="'+i+'" aria-label="Elimina gesto '+(i+1)+'" title="Elimina gesto">×</button></div>').join('')+'</div>';
 }
-export function spatialFieldPanel(s,{section,slider}){
+export function spatialFieldPanel(s,{section,slider,details}){
  const options=patterns.map((name,i)=>'<option value="'+i+'"'+(s.fieldPattern===i?' selected':'')+'>'+name+'</option>').join('');
  const profile='<label class="field">Profilo del campo<select data-finish-select="fieldPattern">'+options+'</select></label>';
  const rows=keys=>keys.map(key=>slider(key)).join('');
  const coordinates=rows(['fieldX','fieldY','fieldZ','fieldRadius','fieldSoftness']);
- const orientation='<div class="spatial-axis"'+(usesAxis(s)?'':' hidden')+'>'+rows(['fieldAngle','fieldTilt'])+'</div>';
+ // Search and automation must reach both coordinates even before a local
+ // displacement is active. The inspector explains the missing input.
+ const orientation='<div class="spatial-axis">'+rows(['fieldAngle','fieldTilt'])+'</div>';
  const preview='<figure class="spatial-slice"><canvas width="288" height="128" aria-label="Maschera di base sul piano XY a profondità zero. Le zone chiare hanno più influenza."></canvas><figcaption>Piano XY a Z = 0 · trascina per spostare il campo</figcaption></figure>';
  return section('Campo spaziale',profile+preview+coordinates+(s.fieldPattern===2?slider('fieldSeed'):'')+
-  '<h3 class="spatial-destinations">Deformazione locale</h3>'+rows(localPoseKeys)+orientation+strokes(s)+
-  '<h3 class="spatial-destinations">Materia e dettaglio</h3>'+rows(['fieldGrainSize','fieldFiberLength','fieldDensity','fieldTint']));
+  details('Deformazione locale',rows(localPoseKeys)+orientation+strokes(s))+
+  details('Materia e dettaglio',rows(['fieldGrainSize','fieldFiberLength','fieldDensity','fieldTint'])));
 }
 
 // Show the same scalar field used by the shaders on an object-space XY slice.
 export function mountSpatialSlice(panel,{getState,getSpatialPose,remember,setValue}){
  const canvas=panel.querySelector('.spatial-slice canvas');
  if(!canvas)return;
- const section=canvas.closest('details'),axisControls=section.querySelector('.spatial-axis'),ctx=canvas.getContext('2d');
+ const section=canvas.closest('details'),ctx=canvas.getContext('2d');
  const caption=canvas.closest('figure').querySelector('figcaption');
  if(!ctx)return;
  const tile=document.createElement('canvas');
@@ -43,7 +43,6 @@ export function mountSpatialSlice(panel,{getState,getSpatialPose,remember,setVal
   followsTimeline=Object.keys(SPATIAL_META).some(k=>base.motions?.[k]?.enabled)||
    base.parameterRoutes?.some(route=>route.enabled!==false&&Object.hasOwn(SPATIAL_META,route.target));
   const s=drag===null&&followsTimeline&&getSpatialPose?getSpatialPose():base,x=s.fieldX,y=s.fieldY;
-  axisControls.hidden=!usesAxis(base);
   if(drag===null){
    const span=Math.max(2,Math.abs(y)+s.fieldRadius*1.05,(Math.abs(x)+s.fieldRadius*1.05)/aspect);
    halfY=2**Math.ceil(Math.log2(span));

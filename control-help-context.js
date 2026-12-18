@@ -1,6 +1,6 @@
-import {FINISH_FILTERS,TONE_NEUTRAL} from './finishing.js?v=5d53bcb22216';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=5d53bcb22216';
-import {META} from './model.js?v=5d53bcb22216';
+import {FINISH_FILTERS,TONE_NEUTRAL,glyphCharacters} from './finishing.js?v=1761fc660e50';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=1761fc660e50';
+import {META} from './model.js?v=1761fc660e50';
 
 const name=key=>CONTROL_NAMES[key]||META[key]?.[0]||key;
 const bodyPart={'hand-a':'Mano A','hand-b':'Mano B','arm-a':'Braccio A','arm-b':'Braccio B'};
@@ -65,9 +65,32 @@ export function selectionSupport(s,key,selection={}){
   if(s.finishCompare)return need('Esci dal confronto Prima per vedere i filtri in anteprima.',{finishCompare:false});
   if(!s[filter.enabled])return need('Accendi «'+filter.name+'» nella catena dei filtri.',{[filter.enabled]:true});
   if(key!==filter.mix&&!signal(s,filter.mix))return need('Il mix di «'+filter.name+'» è a zero. Aumentalo per vedere il filtro.',{[filter.mix]:.65});
+  if(filter.enabled==='finishGlyph'){
+   // Only the ASCII shader samples the font atlas. Dots use the vector
+   // length, which is invariant under rotation. Embroidery does rotate.
+   const style=Math.round(s.finishGlyphStyle||0);
+   if(style&&['finishGlyphRandom','finishGlyphFontRandom','finishGlyphSoftness','finishGlyphFont','finishGlyphSet'].includes(key)){
+    return need('Scegli lo stile ASCII per usare i caratteri e i font.',{finishGlyphStyle:0});
+   }
+   if(style===2&&key==='finishGlyphRotation')return need('I punti sono circolari. Scegli ASCII o Ricamo per vedere la rotazione.',{finishGlyphStyle:0});
+   if((key==='finishGlyphSoftness'||key==='finishGlyphRandom')&&new Set(glyphCharacters(s)).size<2){
+    return need('Scegli almeno due caratteri diversi per variare i segni.',{finishGlyphSet:0});
+   }
+   if(key==='finishGlyphRadius'&&!signal(s,'finishGlyphGlow'))return need('Aumenta Intensità bagliore per regolare il raggio.',{finishGlyphGlow:.35});
+  }
+  if(filter.enabled==='finishWarp'){
+   const procedural=['finishWarpScale','finishWarpSeed','finishWarpMotion','finishWarpCycles'].includes(key);
+   if(procedural&&s.finishWarpImage>=1&&!s.motions?.finishWarpImage?.enabled){
+    return need('Al 100% la distorsione segue solo i colori della scena. Riduci la loro influenza per usare il campo generato.',{finishWarpImage:.4});
+   }
+   if(procedural&&!signal(s,'finishWarpAmount'))return need('Aumenta Ampiezza deformazione per spostare i pixel.',{finishWarpAmount:38});
+   if(procedural&&!signal(s,'finishWarpGainX')&&!signal(s,'finishWarpGainY'))return need('Attiva lo spostamento su almeno un asse.',{finishWarpGainX:1});
+   if(key==='finishWarpCycles'&&!signal(s,'finishWarpMotion'))return need('Aumenta Movimento del campo e avvia la riproduzione.',{finishWarpMotion:.3});
+   if(key==='finishWarpDecay'&&s.finishWarpLayers<2&&!s.motions?.finishWarpLayers?.enabled)return need('Usa almeno due passaggi per variare la persistenza.',{finishWarpLayers:2});
+  }
   if(key==='finishGlitchWidth'&&Number.isFinite(s.finishGlitchShape)&&s.finishGlitchShape!==1)return need('Scegli Blocchi per regolare anche la larghezza delle zone.',{finishGlitchShape:1});
   if(['finishGlitchAttack','finishGlitchRelease','finishGlitchSoftness'].includes(key)&&s.finishGlitchAnimate===false)return need('Attiva l’animazione del glitch. Premi Riproduci per vedere gli impulsi.',{finishGlitchAnimate:true});
-  if(['finishGlyphRhythm','finishGlyphCycles'].includes(key)&&!signal(s,'finishGlyphVariation'))return need('Aumenta la variazione animata dei segni e premi Riproduci.',{finishGlyphVariation:.5});
+  if(['finishGlyphRhythm','finishGlyphCycles'].includes(key)&&!signal(s,'finishGlyphVariation'))return need('Aumenta «'+name('finishGlyphVariation')+'» e premi Riproduci.',{finishGlyphVariation:.5});
  }
  if(/^pTrail[A-Z]/.test(key)){
   const missing=[['pTrailCount',320],['pTrailLength',.12],['pTrailOpacity',.65]].filter(([k])=>k!==key&&!signal(s,k));

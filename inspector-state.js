@@ -1,13 +1,13 @@
-import {mountBaseSelector} from './base-form-selector.js?v=5d53bcb22216';
-import {schemaFor,syncField} from './parameter-fields.js?v=5d53bcb22216';
-import {sceneEffects,formatControl} from './inspector-shelf.js?v=5d53bcb22216';
-import {applyConditionPatch,conditionChangeTitle,conditionPlan} from './control-help.js?v=5d53bcb22216';
-import {cloudBody,grainMix} from './body-layers.js?v=5d53bcb22216';
-import {syncMaterialControl} from './studio-model.js?v=5d53bcb22216';
-import {hasMotionPoints} from './motion-keyframes.js?v=5d53bcb22216';
-import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=5d53bcb22216';
+import {mountBaseSelector} from './base-form-selector.js?v=1761fc660e50';
+import {schemaFor,syncField} from './parameter-fields.js?v=1761fc660e50';
+import {sceneEffects,formatControl} from './inspector-shelf.js?v=1761fc660e50';
+import {applyConditionPatch,conditionChangeTitle,conditionPlan} from './control-help.js?v=1761fc660e50';
+import {cloudBody,grainMix} from './body-layers.js?v=1761fc660e50';
+import {syncMaterialControl} from './studio-model.js?v=1761fc660e50';
+import {hasMotionPoints} from './motion-keyframes.js?v=1761fc660e50';
+import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=1761fc660e50';
 // Inspector actions are explicit state edits, recorded by the app's undo history.
-import {sources} from './growth-model.js?v=5d53bcb22216';
+import {sources} from './growth-model.js?v=1761fc660e50';
 export const SHAPE_ZERO=[...sources,'flowWarpAmount',...BOTANICAL_GROWTH_KEYS,'deform','asymmetry','twist','waves','hole','cut','roundness','taper','bendX','bendY','lobeAmount','pinch','rimRound','petalAmount','stemAmount','loopAmount','veilAmount','structWeaveCradle','structWeaveNodes','structWeaveMembrane','structShell','structFibres','structWeft','structSlices','structRadial','structLayers','structGrowth','structCurl','structFold','structBreath','structFlap','structScallop','structSpiral','structStagger','structRuffle','structTaper','filLength'];
 const PARTICLE_ZERO=['pOpening','pCloudCore','pCloudHalo','pCellAmount','pClumps','pLobeDepth','pOrganic','pWarp','pNeural','pTentacle','pOuter','pBundleAmount','pFoldDepth','pInflate','pContract','pPores','pSkinOpening'];
 export const MOTION_ZERO=['bioFlow','filWind','structWeaveFlex','pVeilFlow','pVeilBreath','dynAmount','growthFlow','filmFlow','filmSwirl','pTravel','pVortex','pReentry','pLife','pSignal','pBreath','pRandom','pJitter','pWander','pSpaceWarp','pOrbitPrecession','pOrbitDrift','pTentacleWave','pInflate','pContract','finishWarpMotion','finishGlassMotion','finishGlyphVariation'];
@@ -94,19 +94,8 @@ const shortcuts=[
  [['finishGlitchAmount','Glitch'],['finishGlassAmount','Vetro'],['finishWarpAmount','Distorsione'],['finishFeedbackMix','Eco']],
  [['finishCellX','Mosaico'],['finishGlyphMix','Caratteri'],['finishScanMix','Linee'],['finishEdgeMix','Contorni']]
 ];
-const divisions={
- fieldX:'Centro e raggio',fieldShift:'Spostamento e rotazione',fieldGrainSize:'Effetto sulla materia',
- structFan:'Ventaglio',structSlices:'Sezioni',structLayers:'Strati',
- pVolumeTurbulence:'Turbolenza e fibre',pVolumeGrain:'Granulosità e fumo',
- refraction:'Rifrazione e assorbimento',translucency:'Diffusione interna',
- filmPattern:'Disegno del film',filmChroma:'Variazione di colore',pFilmVariation:'Variazione sui granelli',
- rotateX:'Rotazione',stretchX:'Proporzioni',finishGlitchAngle:'Direzione',finishGlitchCoverage:'Copertura e colore',
- structWeaveFinesse:'Microfibre',structWeaveCupSize:'Noduli e coppe',
- structWeaveBranching:'Rami',structWeaveTension:'Tensione e flessione',structWeaveSlope:'Profilo dei rami',
- structWeaveSpread:'Apertura e curvatura',structWeaveRearX:'Rami posteriori',structWeaveCup:'Coppe',
- filTaper:'Profilo e distribuzione',pTrailOpacity:'Aspetto',botBranchDirection:'Direzione dei rami',
- botFlowerDirection:'Orientamento dei fiori',botLeafDirection:'Orientamento delle foglie'
-};
+const divisions={fieldX:'Centro e raggio',structWeaveFinesse:'Microfibre',structWeaveCupSize:'Noduli e coppe'};
+const linkedWall=new Set(['fullness','hollow','wallThickness']);
 function organizeRows(root,entries){
  if(root.classList.contains('has-selection'))return;
  mountBaseSelector(root);
@@ -258,7 +247,13 @@ export function decorateInspector({root,state,baseline,tab,edit}){
   let changedCount=0,previousRow;
   for(const row of rangeRows){
    const {host,key,base,reset,note,details,enable}=row;
-   const changed=!equal(at(state,key),base),{condition,patch}=required(key);
+   const current=at(state,key),changed=!equal(current,base),{condition,patch}=required(key);
+   // syncMaterialControl recomputes the two complementary wall controls.
+   // Reflect that result in place, without a second edit or a second snap.
+   if(linkedWall.has(key)&&row.wallValue!==current){
+    syncField(row.el,current);syncField(host.querySelector('input.number'),current);
+    row.wallValue=current;
+   }
    const signature=patch&&JSON.stringify(patch);
    const sameRequirement=!!condition&&previousRow?.condition===condition&&previousRow.signature===signature&&host.previousElementSibling===previousRow.host&&!host.dataset.parameterCluster;
    host.classList.toggle('shared-requirement',sameRequirement);

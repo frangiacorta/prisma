@@ -1,40 +1,40 @@
-import {mountUltra} from './ultra-panel.js?v=5d53bcb22216';
-import {reviewPerformance} from './performance-review.js?v=5d53bcb22216';
-import {SessionRecorder,openSession} from './performance-session.js?v=5d53bcb22216';
-import {saveTake} from './performance-take.js?v=5d53bcb22216';
-import {makeFlowRecorder} from './flow-record.js?v=5d53bcb22216';
-import {MUSIC_MODES,autoStyle} from './music-style.js?v=5d53bcb22216';
-import {prepareMixer} from './playground-mixer.js?v=5d53bcb22216';
-import {stopMusic,startMusic,musicStatus,musicSettings} from './pc-music.js?v=5d53bcb22216';
-import {musicRowLabel} from './flow-music.js?v=5d53bcb22216';
-import {mountMusic} from './music-panel.js?v=5d53bcb22216';
-import {readPerformance,recallMemory} from './performance-state.js?v=5d53bcb22216';
-import {FIBER_TARGETS} from './control-vocabulary.js?v=5d53bcb22216';
-import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=5d53bcb22216';
-import {openPCHandoff} from './assistant-handoff.js?v=5d53bcb22216';
-import {PlaygroundDirector} from './playground-director.js?v=5d53bcb22216';
-import {BIO_META,FLOW_GROWTH,growthTarget} from './growth-model.js?v=5d53bcb22216';
-import {FLOW_DEPTHS,FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,FLOW_CAMERA_MODES,flowPalette} from './flow-model.js?v=5d53bcb22216';
-import {familyName,presetFamily} from './preset-families.js?v=5d53bcb22216';
-import {CREATION_GROUPS} from './reference-presets.js?v=5d53bcb22216';
-import {bindDesktopMenu} from './desktop-menu.js?v=5d53bcb22216';
-import {parameterEditor} from './playground-values.js?v=5d53bcb22216';
-import {closeLivingSkin} from './living-panel.js?v=5d53bcb22216';
-import {PlaygroundEngine} from './playground-engine.js?v=5d53bcb22216';
-import {bindStillButton} from './still-preview.js?v=5d53bcb22216';
-import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=5d53bcb22216';
-import {PlaygroundInputs} from './playground-inputs.js?v=5d53bcb22216';
-import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=5d53bcb22216';
-import {drawMappingDialog} from './playground-mapping-view.js?v=5d53bcb22216';
-import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=5d53bcb22216';
-import {particleCreation} from './particle-model.js?v=5d53bcb22216';
-import {readPreset} from './preset-files.js?v=5d53bcb22216';
-import {controlHelp,controlCondition} from './control-help.js?v=5d53bcb22216';
-import {MUTATIONS} from './playground-performance.js?v=5d53bcb22216';
-import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=5d53bcb22216';
-import {FINISH_ORDER} from './finishing.js?v=5d53bcb22216';
-import {mixPads} from './mix-pads.js?v=5d53bcb22216';
-import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,MIX_CHOICES,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=5d53bcb22216';
+import {mountUltra} from './ultra-panel.js?v=1761fc660e50';
+import {reviewPerformance} from './performance-review.js?v=1761fc660e50';
+import {SessionRecorder,openSession} from './performance-session.js?v=1761fc660e50';
+import {saveTake} from './performance-take.js?v=1761fc660e50';
+import {makeFlowRecorder} from './flow-record.js?v=1761fc660e50';
+import {MUSIC_MODES,autoStyle} from './music-style.js?v=1761fc660e50';
+import {prepareMixer} from './playground-mixer.js?v=1761fc660e50';
+import {stopMusic,startMusic,musicStatus,musicSettings} from './pc-music.js?v=1761fc660e50';
+import {musicRowLabel} from './flow-music.js?v=1761fc660e50';
+import {mountMusic} from './music-panel.js?v=1761fc660e50';
+import {readPerformance,recallMemory} from './performance-state.js?v=1761fc660e50';
+import {FIBER_TARGETS,PARAMETER_FAMILIES} from './control-vocabulary.js?v=1761fc660e50';
+import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=1761fc660e50';
+import {openPCHandoff} from './assistant-handoff.js?v=1761fc660e50';
+import {PlaygroundDirector} from './playground-director.js?v=1761fc660e50';
+import {BIO_META,FLOW_GROWTH,growthTarget} from './growth-model.js?v=1761fc660e50';
+import {FLOW_DEPTHS,FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,FLOW_CAMERA_MODES,flowPalette} from './flow-model.js?v=1761fc660e50';
+import {familyName,presetFamily} from './preset-families.js?v=1761fc660e50';
+import {CREATION_GROUPS} from './reference-presets.js?v=1761fc660e50';
+import {bindDesktopMenu} from './desktop-menu.js?v=1761fc660e50';
+import {parameterEditor} from './playground-values.js?v=1761fc660e50';
+import {closeLivingSkin} from './living-panel.js?v=1761fc660e50';
+import {PlaygroundEngine} from './playground-engine.js?v=1761fc660e50';
+import {bindStillButton} from './still-preview.js?v=1761fc660e50';
+import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=1761fc660e50';
+import {PlaygroundInputs} from './playground-inputs.js?v=1761fc660e50';
+import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=1761fc660e50';
+import {drawMappingDialog} from './playground-mapping-view.js?v=1761fc660e50';
+import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=1761fc660e50';
+import {particleCreation} from './particle-model.js?v=1761fc660e50';
+import {readPreset} from './preset-files.js?v=1761fc660e50';
+import {controlHelp,conditionPlan,conditionChangeTitle,applyConditionPatch} from './control-help.js?v=1761fc660e50';
+import {MUTATIONS} from './playground-performance.js?v=1761fc660e50';
+import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=1761fc660e50';
+import {FINISH_ORDER} from './finishing.js?v=1761fc660e50';
+import {mixPads} from './mix-pads.js?v=1761fc660e50';
+import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,MIX_CHOICES,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=1761fc660e50';
 
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const button=(text,fn,cls='outline')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b;};
@@ -82,7 +82,17 @@ export function mountPlayground(api){
   dialog.addEventListener('pointerup',event=>{if(pressedOutside&&outside(event))dialog.close();pressedOutside=false;});
  }
  const fullscreen=async()=>{try{if(document.fullscreenElement===shell)await document.exitFullscreen();else await shell.requestFullscreen();}catch{message(document.fullscreenEnabled?'Schermo intero non attivato. Se hai appena premuto Esc, attendi un istante e riprova.':'Schermo intero non disponibile in questa finestra.');}};
- const flowMode=button('Flow',()=>{directorView=false;director?.stop();engine.flow.start();render();changed();desk.choose('flow');}),manualMode=button('Manuale',()=>{capture.stop();directorView=false;director?.stop();engine.flow.stop();render();changed();desk.choose('mix');});flowMode.dataset.pgMode='flow';manualMode.dataset.pgMode='manual';
+ function selectMode(flow){
+  directorView=false;
+  if(director?.running)director.stop();
+  if(config.flow.enabled!==flow){
+   if(flow)engine.flow.start();
+   else{capture.stop();engine.flow.stop();}
+   render();changed();
+  }else sync();
+  desk.choose(flow?'flow':'mix');
+ }
+ const flowMode=button('Flow',()=>selectMode(true)),manualMode=button('Manuale',()=>selectMode(false));flowMode.dataset.pgMode='flow';manualMode.dataset.pgMode='manual';
  const directorButton=button('Regia AI',()=>{if(director?.running){directorView=false;director.stop();return;}directorView=!directorView;sync();if(directorView){desk.choose('director');brief.focus();}});directorButton.id='director-toggle';
  function projectOutput(){
   if(outputWindow&&!outputWindow.closed){outputWindow.focus();return;}
@@ -169,7 +179,7 @@ export function mountPlayground(api){
   const id=row.dataset.channel||row.dataset.pgDeck;
   const key=row.matches('.pg-deck,.pg-channel')?null:row.querySelector('[data-map]')?.dataset.map;
   const items=custom?custom.items():[];
-  if(!custom&&id&&engine?.decks[id]&&!activeInFlow()){
+  if(!custom&&id&&engine?.readyForMix(id)&&!activeInFlow()){
    items.push({label:engine.decks[id].playing?'Metti in pausa':'Riproduci',icon:engine.decks[id].playing?'pause':'play',action:()=>touch('play:'+id,+!engine.decks[id].playing)},
     {label:'Transizione verso '+id,action:()=>touch('take.'+id,1)},
     {label:'Parametri della scena '+id,separatorBefore:true,icon:'sliders',action:()=>openParameters(id)},
@@ -247,16 +257,25 @@ export function mountPlayground(api){
  function touch(key,value){inputs?.manual(key);target(key)?.set(value);}
  function parameterTarget(key){const m=/^param:([AB]):(.+)$/.exec(key);if(!m)return null;const d=engine?.decks[m[1]],p=d?.catalog.find(x=>x.path===m[2]);if(!p||p.kind==='color')return null;const range=config.bindings[key]?.range,entry=range&&p.kind==='number'?{...p,min:range[0],max:range[1]}:p;return {kind:'value',get:()=>{const v=readParameter(d.state,p.path);return p.kind==='boolean'?Number(v):p.kind==='enum'?p.values.indexOf(v)/(p.values.length-1):clamp((v-entry.min)/(entry.max-entry.min));},set:v=>{engine.setParameter(m[1],p.path,parameterFromUnit(entry,v));changed();}};}
  function target(key){const t=rawTarget(key);if(!t)return t;return {...t,set:v=>{if(director?.running&&!directorOverlayControl(key))director.stop();t.set(v);}};}
+ function mappedInputTarget(key){
+  // Ignore hardware shortcuts for hidden or loading controls before they can take over Regia.
+  if(key.startsWith('flow.')&&key!=='flow.enabled'&&(!config.flow.enabled||directorView||director?.running))return null;
+  if(unavailableInSolo(key))return null;
+  const deck=/^(?:play:|mutate\.|variant\.|close\.)([AB])(?:\.|$)/.exec(key)?.[1];
+  if(deck&&!engine.readyForMix(deck))return null;
+  return target(key);
+ }
  function rawTarget(key){
   if(!engine)return null;
-  if(key==='flow.enabled')return {kind:'value',get:()=>+config.flow.enabled,set:v=>{if(v<.5)capture.stop();directorView=false;v>=.5?engine.flow.start():engine.flow.stop();render();changed();}};
+  if(key==='flow.enabled')return {kind:'value',get:()=>+config.flow.enabled,set:v=>selectMode(v>=.5)};
   if(key.startsWith('flow.')){const k=key.slice(5),f=config.flow;
+   if((!f.enabled||directorView||director?.running)&&['steer','next','paused'].includes(k))return null;
    if(k==='mode')return {kind:'value',steps:2,get:()=>+(f.mode==='single'),set:v=>{
     engine.flow.setMode(v>=.5?'single':'mix');render();changed();
    }};
    if(k==='steer')return {kind:'action',get:()=>0,set:v=>{if(v>.5)engine.flow.steer();changed();}};
    if(k==='next')return {kind:'action',get:()=>0,set:v=>{if(v>.5)engine.flow.next();changed();}};
-   if(k==='paused')return {kind:'value',get:()=>+f.paused,set:v=>{f.paused=v>=.5;changed();}};
+   if(k==='paused')return {kind:'value',get:()=>+f.paused,set:v=>{f.paused=v>=.5;if(!f.paused&&engine.flow.phase==='error')engine.flow.next();changed();}};
    if(k==='vision'||k==='fxEnabled')return {kind:'value',steps:2,get:()=>+f[k],set:v=>{f[k]=v>=.5;changed();}};
    if(k==='musicAuto')return {kind:'value',get:()=>+f.musicAuto,set:v=>{f.musicAuto=v>=.5;changed();}};
    // Earlier controller profiles mapped three engine choices. Preserve their
@@ -721,7 +740,7 @@ export function mountPlayground(api){
   motion.after(music);
   flowPanel.append(fold('Registrazione e gesti',recording,performancePad(true)));
   if(!single)flowPanel.append(prepLine);
-  const live=el('div','pg-flow-transport'),actions=el('div','pg-row'),pause=button('',()=>{f.paused=!f.paused;if(!f.paused&&engine.flow.phase==='error')engine.flow.next();changed();});
+  const live=el('div','pg-flow-transport'),actions=el('div','pg-row'),pause=button('',()=>touch('flow.paused',+!f.paused));
   pause.dataset.flowPause='';flowPause=pause;pause.append(el('span','pg-flow-pause-label','Mantieni scena'));
   const pauseGroup=el('span','pg-action');pauseGroup.append(pause,learnButton('flow.paused'));const steer=actionButton('Evolvi','flow.steer');
   steer.querySelector('button').title='Cambia direzione a partire dai valori attuali, senza riavviare o cambiare scena';
@@ -1339,7 +1358,19 @@ export function mountPlayground(api){
     b.style.setProperty('--live-amount',Math.round(applied*gain*100)+'%');
    }
   }
-  for(const id of ['A','B']){const d=engine.decks[id],n=deckNodes[id];if(!n)continue;n.state.textContent=engine.pending[id]?'Preparo…':d?`${d.playing?'In riproduzione':'In pausa'}`:'In attesa';const b=n.card.querySelector('[data-play]');if(b)b.textContent=d?.playing?'Pausa':'Riproduci';drawPreview(id);}
+  for(const id of ['A','B']){
+   const d=engine.decks[id],n=deckNodes[id];if(!n)continue;
+   n.state.textContent=engine.pending[id]?'Preparo…':d?(d.playing?'In riproduzione':'In pausa'):'In attesa';
+   const b=n.card.querySelector('[data-play]');if(b)b.textContent=d?.playing?'Pausa':'Riproduci';
+   const ready=engine.readyForMix(id),other=engine.readyForMix(id==='A'?'B':'A');
+   if(n.ready!==ready||n.otherReady!==other){
+    n.ready=ready;n.otherReady=other;
+    for(const node of n.card.querySelectorAll('.pg-deck-head input,.pg-row>button:not([data-b-monitor]),.pg-mutation button,.pg-slot button:last-child,:scope>.pg-control input'))node.disabled=!ready;
+    n.card.querySelector('.pg-source button:nth-of-type(2)').disabled=!other;
+   }
+   drawPreview(id);
+  }
+  for(const b of shell.querySelectorAll('[data-growth-deck],[data-solo-edit]'))b.disabled=!engine.readyForMix(b.dataset.growthDeck||config.flow.singleDeck);
   const deskMode=directorView||director?.running?'director':config.flow.enabled?'flow':'manual';desk.sync(engine,deskMode);
   if(deskMode==='manual'){
    syncCue();
@@ -1439,34 +1470,127 @@ export function mountPlayground(api){
   focusedDeck=id;dialogHead(parameterDialog,'Parametri della scena '+id);
   const search=el('input');search.type='search';search.placeholder='Cerca in tutti i parametri';search.setAttribute('aria-label','Cerca parametri scena '+id);
   const groups=[['all','Tutti i gruppi'],['shape','Geometria'],['growth','Crescita e simulazioni'],['material','Materiale'],['color','Colore'],['light','Luce'],['motion','Movimento'],['interaction','Dinamica e campi'],['filters','Filtri'],['photo','Correzione colore'],['background','Scena e sfondo']];
-  const group=select(groups,initial,()=>{page=0;search.value='';draw();});
+  const families=[
+   [/^(sceneGrains|volume$|stretch|baseForm)/,'Forma e distribuzione'],
+   [/^pVeil|^veil/,'Veli'],[/^pVolume/,'Fumo e volume'],[/^pSheet/,'Membrana'],
+   [/^pLink|^pNode/,'Fili e nodi'],[/^pTrail/,'Scie'],[/^pCell|^cell/,'Cellule'],
+   [/^p(Tentacle|Orbit|Motion|Wander|Warp|Space)/,'Traiettorie'],[/^p[A-Z]/,'Granelli'],
+   [/^structWeave|^structDensity|^structThread/,'Reticolo'],[/^(struct|shell)/,'Strutture'],
+   [/^(fil[A-Z]|fiber)/,'Filamenti'],[/^(petal|stem)/,'Corolla e stelo'],[/^loop/,'Anelli e nodi'],
+   [/^fractal/,'Frattali'],[/^field/,'Campo spaziale'],[/^dyn/,'Dinamica'],
+   [/^bot(Flower|Petal|Bloom)/,'Fiori'],[/^botLea/,'Foglie'],[/^bot/,'Steli e rami'],
+   [/^bio/,'Sviluppo procedurale'],[/^growth/,'Reazione e diffusione'],[/^ultra/,'Fluoddity'],
+   [/^texture/,'Texture'],[/^(film|irid|thinFilm)/,'Iridescenza'],[/^environment/,'Ambiente'],
+   [/^motions\./,'Automazioni'],[/^signal:/,'Collegamenti'],[/^imageGraph/,'Rete di filtri'],
+   [/^finishGlitch/,'Glitch'],[/^finishGlyph/,'Segni e caratteri'],[/^finish(Feedback|Print|Brush)/,'Impronte'],
+   [/^finishWarp/,'Distorsione'],[/^finishScan/,'Linee'],[/^finishGlass/,'Vetro'],
+   [/^finish(Edge|Rgb|Mosaic|Palette)/,'Contorni e colore']
+  ];
+  const section=new Map(),alias=new Map();
+  for(const p of engine.decks[id].catalog){
+   const k=p.path,light=k.match(/^lights\.(\d+)\./);
+   section.set(k,light?'Luce '+(+light[1]+1):families.find(([test])=>test.test(k))?.[1]||'Generali');
+  }
+  for(const f of PARAMETER_FAMILIES)for(const k of f.keys)alias.set(k,f.title);
+  const family=el('select');family.onchange=()=>{page=0;search.value='';draw();};
+  function showFamilies(){
+   family.replaceChildren(new Option('Tutte le sezioni',''));
+   const names=new Set(engine.decks[id].catalog.filter(p=>group.value==='all'||group.value===p.group).map(p=>section.get(p.path)||'Generali'));
+   for(const name of [...names].sort((a,b)=>a.localeCompare(b,'it')))family.add(new Option(name,name));
+   family.disabled=names.size<2;
+  }
+  const group=select(groups,initial,()=>{page=0;search.value='';showFamilies();draw();});
+  showFamilies();
   const filters=el('div','pg-parameter-search'),list=el('div','pg-parameter-list'),pager=el('div','pg-parameter-pages'),count=el('output');
   const first=button('Precedenti',()=>{page--;draw();}),last=button('Successivi',()=>{page++;draw();});
-  filters.append(search,field('Categoria',group));pager.append(count,first,last);
+  filters.append(search,field('Categoria',group),field('Sezione',family));
+  const immediate=el('input');immediate.type='checkbox';immediate.onchange=()=>{page=0;draw();};
+  const only=el('label','pg-available');only.append(immediate,'Solo pronti');
+  pager.append(count,only,first,last);
   const actions=el('div','pg-parameter-tools');
-  if(!engine.flow.single)actions.append(actionButton('Chiudi pelle','close.'+id),button('Aggiungi rotazione continua',()=>{
+  const deck=engine.decks[id];
+  const resume=button('Riprendi automazioni',release);
+  function release(){
+   if(!deck?.audition?.size)return;
+   deck.audition.clear();resume.hidden=true;
+   if(engine?.decks[id]===deck)engine.refresh(id);
+  }
+  function stageValue(path,next){
+   if(engine.decks[id]!==deck){parameterDialog.close();return;}
+   if(engine.setParameter(id,path,next,true)){
+    resume.hidden=!deck.audition?.size;
+    changed();
+   }
+  }
+  resume.hidden=true;resume.title='Ripristina il movimento dei parametri in prova. I valori modificati restano nella scena.';
+  actions.append(resume);parameterDialog.onclose=release;
+  if(!config.flow.enabled)actions.append(actionButton('Chiudi pelle','close.'+id),button('Aggiungi rotazione continua',()=>{
    const d=engine.decks[id];if(d){motionPreset(d.state,'turn');d.catalog=parameterCatalog(d.state);engine.refresh(id);d.playing=true;changed();draw();}
   }));
   parameterDialog.append(filters,pager,list,actions);
   let page=0;const limit=36;
   function draw(){
+   if(engine.decks[id]!==deck){parameterDialog.close();return;}
    list.replaceChildren();const query=search.value.trim().toLocaleLowerCase();
-   const matches=(engine.decks[id]?.catalog||[]).filter(p=>query?(p.name+' '+p.path).toLocaleLowerCase().includes(query):group.value==='all'||group.value===p.group);
+   family.disabled=!!query||family.options.length<3;group.disabled=!!query;
+   const matches=deck.catalog.filter(p=>{
+    const k=p.path,part=section.get(k)||'Generali';
+    if(query){
+     if(!(p.name+' '+k+' '+part+' '+(alias.get(k)||'')).toLocaleLowerCase().includes(query))return false;
+    }else if(group.value!=='all'&&group.value!==p.group||family.value&&family.value!==part)return false;
+    return !immediate.checked||!conditionPlan(deck.state,k).condition;
+   });
+   if(query)matches.sort((a,b)=>Number(b.path.toLowerCase()===query)-Number(a.path.toLowerCase()===query));
+   else if(!family.value){
+    const rank=new Map(['Forma e distribuzione','Generali',...families.map(f=>f[1])].map((x,i)=>[x,i]));
+    rank.set('Automazioni',100);
+    matches.sort((a,b)=>(rank.get(section.get(a.path))??80)-(rank.get(section.get(b.path))??80));
+   }
    page=Math.max(0,Math.min(page,Math.ceil(matches.length/limit)-1));
    const start=page*limit,end=Math.min(start+limit,matches.length);
    count.textContent=matches.length?(start+1)+'–'+end+' di '+matches.length:'Nessun parametro trovato';
    first.hidden=last.hidden=matches.length<=limit;first.disabled=!page;last.disabled=end>=matches.length;
    list.scrollTop=0;
    for(const p of matches.slice(start,end)){const row=el('div','pg-param'),value=readParameter(engine.decks[id].state,p.path),key='param:'+id+':'+p.path;let control;
-    if(p.kind==='color'){control=el('input');control.type='color';control.value=value;control.oninput=()=>{engine.setParameter(id,p.path,control.value);changed();};}
-    else if(p.kind==='enum')control=select(p.values.map(x=>[x,p.path==='fiberTarget'?FIBER_TARGETS[x]:x]),value,v=>{engine.setParameter(id,p.path,v);changed();});
-    else if(p.kind==='boolean'){control=el('input');control.type='checkbox';control.checked=value;control.onchange=()=>{engine.setParameter(id,p.path,control.checked);changed();};}
-    else control=parameterEditor(p,value,next=>{engine.setParameter(id,p.path,next);changed();});
+    if(p.kind==='color'){control=el('input');control.type='color';control.value=value;control.oninput=()=>stageValue(p.path,control.value);}
+    else if(p.kind==='enum')control=select(p.values.map(x=>[x,p.path==='fiberTarget'?FIBER_TARGETS[x]:x]),value,v=>stageValue(p.path,v));
+    else if(p.kind==='boolean'){control=el('input');control.type='checkbox';control.checked=value;control.onchange=()=>stageValue(p.path,control.checked);}
+    else control=parameterEditor(p,value,next=>stageValue(p.path,next));
     row.append(field(p.name,control));
     const deckState=engine.decks[id].state;
-    const help=controlHelp(p.path,deckState.engine,deckState),condition=controlCondition(deckState,p.path);
-    if(help||condition){const info=el('details','pg-info');info.append(el('summary','','Info'),el('p','pg-help',[help,condition].filter(x=>typeof x==='string').join(' ')));row.append(info);}if(p.kind!=='color')row.append(learnButton(key));else row.append(el('small','','Via macro: scegli i due colori'));row.dataset.parameter=p.path;list.append(row);
-   }}search.oninput=()=>{page=0;draw();};draw();parameterDialog.showModal();search.focus();}
+    const help=controlHelp(p.path,deckState.engine,deckState);
+    const info=el('details','pg-info'),description=el('p','pg-help'),summary=el('summary','','Info');
+    summary.setAttribute('aria-label','Info · '+p.name);
+    info.append(summary,description);row.append(info);
+    function updateCondition(){
+     const {condition,patch}=conditionPlan(deck.state,p.path);
+     description.textContent=[help,condition].filter(x=>typeof x==='string'&&x).join(' ');
+     info.hidden=!description.textContent;
+     row.classList.toggle('pg-needs-source',!!condition);
+     row.querySelector('.pg-activate')?.remove();
+     if(!condition)return;
+     const activate=button(patch?'Attiva':'Requisiti',()=>{
+      if(engine.decks[id]!==deck){parameterDialog.close();return;}
+      const plan=conditionPlan(deck.state,p.path);
+      if(!plan.patch){info.open=!info.open;return;}
+      const top=list.scrollTop;
+      applyConditionPatch(deck.state,plan.patch);
+      deck.catalog=parameterCatalog(deck.state);
+      engine.refresh(id);changed();draw();list.scrollTop=top;
+      list.querySelector('[data-parameter="'+CSS.escape(p.path)+'"] input, [data-parameter="'+CSS.escape(p.path)+'"] select')?.focus({preventScroll:true});
+     },'pg-activate');
+     activate.setAttribute('aria-label',activate.textContent+' · '+p.name);
+     activate.title=[condition,...Object.entries(patch||{}).map(([k,v])=>conditionChangeTitle(k,v,k))].filter(Boolean).join('\n');
+     row.insertBefore(activate,info);
+    }
+    updateCondition();row.updateCondition=updateCondition;
+    if(p.kind!=='color')row.append(learnButton(key));else row.append(el('small','','Due colori via macro'));row.dataset.parameter=p.path;list.append(row);
+   }}
+  list.onchange=()=>{
+   if(immediate.checked){const top=list.scrollTop;draw();list.scrollTop=top;return;}
+   for(const r of list.children)r.updateCondition?.();
+  };
+  search.oninput=()=>{page=0;draw();};draw();parameterDialog.showModal();search.focus();}
 
  function openMacro(index){activeMacro=index;const m=config.macros[index];dialogHead(macroDialog,'Macro '+(index+1));const name=el('input');name.value=m.name;name.maxLength=40;name.onchange=()=>{m.name=name.value;changed();};macroDialog.append(field('Nome',name),el('p','pg-help','Un solo fader può guidare più parametri in A e B. I due estremi possono anche essere invertiti. I colori sfumano fra i due campioni. Aggiungere un collegamento non cambia la scena finché non muovi la macro.'));
   const routes=el('div');macroDialog.append(routes);for(const [i,r]of m.routes.entries()){
@@ -1524,7 +1648,7 @@ export function mountPlayground(api){
    const mix=Math.round(outputFps??fps),scene=Math.round(sourceFps??fps);
    const detail=sceneGapMs>80?' · pausa '+sceneGapMs+' ms':engine.scale<1||engine.workload<1?' · anteprima adattiva':'';
    status.textContent=scene+' fps scena · '+mix+' fps mix'+detail;}}
- async function open(source){if(active||opening)return;opening=true;opener.disabled=true;try{
+ async function open(source){if(active||opening)return;opening=true;directorView=false;opener.disabled=true;try{
    const fresh=canvas.cloneNode();
    const note=setTimeout(()=>api.toast('Preparo il mixer…'),350);
    try{await prepareMixer(fresh);}finally{clearTimeout(note);}
@@ -1540,7 +1664,7 @@ export function mountPlayground(api){
     config.ratio=entry.ratio;config.freeze=false;
    }
    active=true;shell.hidden=false;document.body.classList.add('pg-open');for(const node of document.querySelectorAll('body > .topbar,body > .workspace'))node.inert=true;
-   canvas.replaceWith(fresh);canvas=fresh;engine=new PlaygroundEngine(canvas,config,notify);director=new PlaygroundDirector(engine,{notify:directorUI,save:persist});brief.value=config.director.brief;directorUI();stage.style.aspectRatio=String(engine.ratio);inputs=new PlaygroundInputs(config,target,(text,id,moved)=>{
+   canvas.replaceWith(fresh);canvas=fresh;engine=new PlaygroundEngine(canvas,config,notify);director=new PlaygroundDirector(engine,{notify:directorUI,save:persist});brief.value=config.director.brief;directorUI();stage.style.aspectRatio=String(engine.ratio);inputs=new PlaygroundInputs(config,mappedInputTarget,(text,id,moved)=>{
     if(text==='assigned'){recordMappingEdit(config);changed();const note=moved?.length?'Comando riassegnato. La mappatura è salvata nel progetto.':'Assegnazione salvata nel progetto.';message(note);if(mapDialog.open)openMapping(id,note);}
     else{message(text);const status=mapDialog.querySelector('[role=status]');if(mapDialog.open&&status)status.textContent=text;}
    },canvas);

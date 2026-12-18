@@ -1,4 +1,4 @@
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=5d53bcb22216';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=1761fc660e50';
 
 // Public wording and search aliases share one source. State/preset keys stay stable.
 export const FIBER_TARGETS={all:'Tutta la superficie',nodes:'Solo noduli'};
@@ -105,6 +105,86 @@ export const CONTROL_NAMES={
 };
 export const SECTION_NAMES={'Ombra e caustica':'Ombre e caustiche','Materia':'Superficie','Materia e riflessi':'Superficie','Pellicola':'Iridescenza','Interferenza di pellicola':'Iridescenza','Bump procedurale':'Rilievo di superficie','Ritmo':'Andamento','Composizione':'Inquadratura','Distorsione ricorsiva 2D':'Distorsione ricorsiva','Rifrazione 2D':'Vetro ottico','ASCII e segni':'Segni e caratteri','Separazione RGB':'Separazione dei colori','Campi sferici 3d':'Campi sferici 3D','Struttura':'Costruzione','Petali e radici':'Appendici: petali e radici','Trasparenza e diffusione':'Trasparenza e luce interna','Proprietà':'Composizione della struttura','Reazione-diffusione':'Motivi organici'};
 export const FILTER_NAMES={scan:'Linee modulate',warp:'Distorsione ricorsiva',glass:'Vetro ottico',glyph:'Segni e caratteri',rgb:'Separazione dei colori',edge:'Contorni',mosaic:'Mosaico',glitch:'Glitch'};
+// The first controls in each section remain available immediately. Group only
+// the secondary adjustments that belong together, using the original rows.
+export const PARAMETER_FAMILIES=[
+ ['Curvatura e strozzatura','bendX bendY pinch'],
+ ['Pieghe e bordi','structFold structFoldCount structRuffle'],
+ ['Lobi e ondulazione','shellLobe shellRatio shellWave'],
+ ['Bordo e raggi','shellCurl shellRays shellPleat shellRibbon shellSweep'],
+ ['Trama e direzione','pTrailCoherence pTrailStraighten'],
+ ['Profilo e distribuzione','filTaper filVariation filScatter filRibbon filCore'],
+ ['Forma dei ponti','structWeaveSlope structWeaveArch structWeavePitch structWeaveRelease'],
+ ['Flessione degli steli','structWeaveSpread structWeaveRootBend structWeaveTipBend'],
+ ['Rami posteriori','structWeaveRearX structWeaveRearY'],
+ ['Forma delle coppe','structWeaveCup structWeaveFlare'],
+ ['Lamelle','structSlices structSliceCount structSliceWidth'],
+ ['Gusci concentrici','structLayers structLayerCount structLayerWidth'],
+ ['Nodo e nastro','loopKnot loopTurns loopFlat loopTwist loopWave'],
+ ['Polarizzazione e trazione','cellMagnet cellPull cellLean'],
+ ['Profilo delle spine','cellSpineTaper cellSpineVariation cellSpineBend'],
+ ['Pianta e reticolo','structWeaveReach stemRadius stemBend'],
+ ['Orientamento dei rami','botBranchDirection botBranchAzimuth botBranchVariation botBranchBend'],
+ ['Orientamento delle foglie','botLeafDirection botLeafAzimuth botLeafVariation botLeafBend'],
+ ['Orientamento dei fiori','botFlowerDirection botFlowerAzimuth botFlowerVariation botFlowerBend'],
+ ['Colonie, onde e sciami','bioLenia bioWater bioSwarm'],
+ ['Evoluzione e flessione','bioFlow bioFlex bioRepel'],
+ ['Rifrazione e tinta','refraction thickness dispersion absorption tintStrength'],
+ ['Diffusione interna','translucency scattering scatterDirection subsurface sssRadius'],
+ ['Struttura del volume','pVolumeSkin pVolumeLattice pVolumeDroplets pVolumePitch pVolumeCohesion'],
+ ['Volute e filamenti','pVolumePorosity pVolumeScale pVolumeTurbulence pVolumeFilaments'],
+ ['Pieghe e grana','pVolumePleat pVolumeRoll pVolumeGrain'],
+ ['Moto del fumo','pVolumeSmoke pVolumeViscosity'],
+ ['Disegno delle venature','filmPattern filmPatternScale filmPatternWarp filmPatternDetail'],
+ ['Colore del riflesso','filmChroma filmDuo iridShift'],
+ ['Spessore della pellicola','pFilmVariation pFilmScale'],
+ ['Grinze, pieghe e usura','textureWrinkles textureFolds textureRipples textureWear surfaceTexture'],
+ ['Distribuzione della texture','texturePatch textureAngle textureSeed'],
+ ['Aspetto delle zone','growthColor growthContrast growthCoverage growthRoughness growthWarp'],
+ ['Forma delle fasce','colorWaveHeight colorWaveRadius colorWaveSwirl colorWaveWarp'],
+ ['Rotazione','rotateX rotateY rotateZ'],
+ ['Proporzioni','stretchX stretchY stretchZ'],
+ ['Variabilità delle bande','finishGlitchSizeRandom finishGlitchDirectionRandom finishGlitchSeed'],
+ ['Ritmo e rinnovo','finishGlitchRhythm finishGlitchScatter finishGlitchRenew'],
+ ['Aspetto delle scanalature','finishGlassRipple finishGlassBlur finishGlassDispersion finishGlassShine'],
+ ['Arricciamento e onde','pTentacleCurl pTentacleWave pTentacleCycles'],
+ ['Vento e raffiche','dynWindAngle dynGust dynFrequency dynTurbulence']
+].map(([title,keys])=>({title,keys:keys.split(' ')}));
+
+// Similar effects can have different targets, units and animation tracks.
+// The pinned help opens the corresponding original control on its own tab.
+export const RELATED_PARAMETERS=[
+ ['Profondità e dimensioni','shape.volume background.stretchZ background.scale background.pVolumeDolly'],
+ ['Cavità e spessore','shape.structShell material.hollow material.fullness'],
+ ['Parete e luce','shape.structThickness material.wallThickness material.thickness'],
+ ['Diametro dei granelli','shape.pSize shape.pSizeRatio shape.pNodeRatio shape.fieldGrainSize'],
+ ['Fili e reticolo','shape.pLinkWidth shape.structThreadWidth shape.filWidth shape.pTrailWidth'],
+ ['Densità delle fibre','shape.filCount material.fiberPile shape.structWeaveFinesse'],
+ ['Lunghezza delle fibre','shape.filLength shape.fieldFiberLength material.fiberLength'],
+ ['Aspetto dei filamenti','shape.filTaper color.filOpacity color.filTintAmount'],
+ ['Crescita e ancoraggio','shape.bioTransfer shape.bioAttach shape.structWeaveCradle shape.botBranchGrowth'],
+ ['Spessore della pianta','shape.stemRadius shape.botStemWidth shape.botBranchWidth'],
+ ['Dimensioni della pianta','shape.structWeaveReach shape.botStemLength shape.botBranchLength'],
+ ['Petali e appendici','shape.petalWidth shape.botPetalWidth shape.structPetalWidth'],
+ ['Celle della forma e del fumo','shape.cellSize shape.pCellSize material.pVolumePitch'],
+ ['Fumo e densità','material.pVolumeDensity shape.fieldDensity shape.bioSmoke'],
+ ['Moto e correnti','material.pVolumeSmoke motion.pOrganic motion.flowWarpAmount'],
+ ['Forze e movimento','motion.dynFields fields.pField motion.pOrbitDrift'],
+ ['Rilievi e pieghe','shape.structFold material.textureFolds material.pVolumePleat'],
+ ['Onde e increspature','shape.waves material.textureRipples color.colorWaveAmount photo.finishScanWave'],
+ ['Bordi e sfumature','shape.edge material.pVeilFeather shape.pTrailSoftness photo.finishFeather'],
+ ['Ombre e contatto','light.pSelfShadow background.pShadow background.groundShadow'],
+ ['Vetro e rifrazione','material.refraction material.transparency photo.finishGlassAmount'],
+ ['Riflessi cangianti','material.iridescence material.thinFilm material.cellPearl'],
+ ['Luce e luminosità','material.emission background.exposure background.brightness color.glow'],
+ ['Veli e opacità','shape.veilAmount material.pVeilOpacity color.pVeilLayerColor'],
+ ['Torsioni della forma','shape.twist shape.fieldTwist shape.pVeilTwist'],
+ ['Vento e flessione','motion.filWind motion.dynWind shape.filBend'],
+ ['Ritmo del movimento','motion.speed motion.pCycles motion.pRhythm']
+].map(([title,items])=>({title,items:items.split(' ').map(item=>{
+ const [tab,key]=item.split('.');return {tab,key};
+})}));
+
 // Keep original identifiers and local labels for saved projects and search.
 const familyOrder=[
  ['sceneGrains','volume','deform','edge'],

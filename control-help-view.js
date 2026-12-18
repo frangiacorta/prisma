@@ -1,7 +1,9 @@
-import {applyConditionPatch,conditionChangeTitle,conditionPlan,controlHelp} from './control-help.js?v=5d53bcb22216';
-import {controlContext} from './control-help-context.js?v=5d53bcb22216';
-import {fieldRaw,schemaFor} from './parameter-fields.js?v=5d53bcb22216';
-import {italianNumber} from './parameter-units.js?v=5d53bcb22216';
+import {applyConditionPatch,conditionChangeTitle,conditionPlan,controlHelp} from './control-help.js?v=1761fc660e50';
+import {controlContext} from './control-help-context.js?v=1761fc660e50';
+import {CONTROL_NAMES,RELATED_PARAMETERS} from './control-vocabulary.js?v=1761fc660e50';
+import {META} from './model.js?v=1761fc660e50';
+import {fieldRaw,schemaFor} from './parameter-fields.js?v=1761fc660e50';
+import {italianNumber} from './parameter-units.js?v=1761fc660e50';
 
 let api={},tip,owner,pinned=false,queued=false;
 let sequence=0;
@@ -62,6 +64,27 @@ function editPrerequisite(button,patch,flag){
  if(flag)flag.click();else api.applyPatch?.(patch);
  const replacement=button.isConnected?button:(scope?.isConnected?scope:document).querySelector('[data-help-key="'+CSS.escape(key)+'"]');
  if(replacement)open(replacement,true,true);
+}
+
+function relatedControls(root,key){
+ const group=RELATED_PARAMETERS.find(({items})=>items.some(item=>item.key===key));
+ if(!group)return null;
+ const nav=build('nav','help-related');
+ nav.setAttribute('aria-label',group.title);
+ nav.append(build('small','',group.title));
+ for(const item of group.items){
+  if(item.key===key)continue;
+  const title=CONTROL_NAMES[item.key]||META[item.key]?.[0];
+  if(!title)continue;
+  const link=build('button','',title);
+  link.type='button';link.dataset.relatedParam=item.key;
+  link.onclick=event=>{
+   event.stopPropagation();hideControlHelp();
+   root.dispatchEvent(new CustomEvent('prisma-related',{detail:{...item,title}}));
+  };
+  nav.append(link);
+ }
+ return nav;
 }
 
 function open(button,pin=false,focus=false){
@@ -136,6 +159,11 @@ function open(button,pin=false,focus=false){
     editPrerequisite(button,patch,directFlag);
    };
    content.push(apply);buttonToFocus=apply;
+  }
+  const root=button.closest('#controls');
+  if(root&&!button.closest('dialog')){
+   const related=relatedControls(root,key);
+   if(related)content.push(related);
   }
  }
  const keep=tip.contains(document.activeElement)?document.activeElement?.className:null;

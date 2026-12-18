@@ -1,12 +1,12 @@
-import {instrument,conductColony,musicTravel,hasMusicWeb} from './music-impact.js?v=5d53bcb22216';
-import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=5d53bcb22216';
-import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=5d53bcb22216';
-import {flowLampColors} from './flow-lighting.js?v=5d53bcb22216';
-import {journeyAt,journeyDepth} from './flow-journey.js?v=5d53bcb22216';
-import {swatch,takeSeed} from './flow-recipe.js?v=5d53bcb22216';
-import {sculptTargets,isPlainBody} from './music-sculpt.js?v=5d53bcb22216';
-import {routeTarget} from './parameter-routing.js?v=5d53bcb22216';
-import {grainMix,cloudBody} from './body-layers.js?v=5d53bcb22216';
+import {instrument,conductColony,musicTravel,hasMusicWeb} from './music-impact.js?v=1761fc660e50';
+import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=1761fc660e50';
+import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=1761fc660e50';
+import {flowLampColors} from './flow-lighting.js?v=1761fc660e50';
+import {journeyAt,journeyDepth} from './flow-journey.js?v=1761fc660e50';
+import {swatch,takeSeed} from './flow-recipe.js?v=1761fc660e50';
+import {sculptTargets,isPlainBody} from './music-sculpt.js?v=1761fc660e50';
+import {routeTarget} from './parameter-routing.js?v=1761fc660e50';
+import {grainMix,cloudBody} from './body-layers.js?v=1761fc660e50';
 
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
 const ease=t=>t*t*(3-2*t);
@@ -311,7 +311,12 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
   if(s.botGrowth||s.botFlowerGrowth){
    sculpt('botStemDirection',.78*drift);
    sculpt('botBranchBend',.67*curl);
-   sculpt('botBloom',.72*open);
+   // If the corolla is the only botanical organ, pushing its population to
+   // zero would erase the whole subject. Keep its original first flowers
+   // and bend the petals instead. Explicit zero and authored tracks win.
+   const flowerOnly=s.botFlowerGrowth>0&&!s.botGrowth&&!s.botLeafGrowth&&!s.botBranchGrowth;
+   move('botBloom',d*.72*open,flowerOnly?Math.min(.08,s.botBloom):0);
+   if(flowerOnly)sculpt('botFlowerBend',.51*open);
    sculpt('botPetalWidth',.46*reach);
   }
   if(s.pLiving===4||s.veilAmount>0){

@@ -7,7 +7,10 @@
  .pg-desk .pg-console .pg-panel-rail{padding:0 10px;gap:0;flex-wrap:wrap;background:#191b1d}
  .pg-desk .pg-panel-rail button.pg-panel-tab{min-height:38px;flex:1 0 auto;gap:5px;border:0;border-radius:0;border-bottom:2px solid transparent;background:transparent}
  .pg-desk .pg-panel-rail button[aria-selected=true]{border-bottom-color:var(--pg-lime);color:#e5efdc}
- .pg-desk .pg-parameter-search{display:grid;grid-template-columns: minmax(0,1.7fr) minmax(165px,1fr);align-items:end;gap:12px}
+ .pg-desk .pg-available{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px}
+ .pg-desk .pg-available input{width:15px;height:15px;accent-color:var(--pg-lime)}
+ .pg-desk .pg-parameter-search .pg-field,.pg-desk .pg-parameter-search select{width:100%;min-width:0}
+ .pg-desk .pg-parameter-search{display:grid;grid-template-columns: minmax(0,1.55fr) minmax(165px,1fr) minmax(165px,1fr);align-items:end;gap:12px}
  .pg-desk .pg-parameter-pages{display:flex;align-items:center;gap:8px;margin:6px 0;color:#c2c7ca}
  .pg-desk .pg-parameter-pages output{margin-right:auto;font-variant-numeric:tabular-nums}
  .pg-desk .pg-parameter-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--pg-line)}

@@ -8,6 +8,11 @@
 .parameter-tooltip .help-dismiss { width: 24px; padding: 0; line-height: 1; font-size: 16px; }
 .parameter-tooltip .help-apply { margin-top: 9px; padding: 4px 8px; text-align: left; }
 .parameter-tooltip .help-changes { margin: 3px 0 0; padding-left: 17px; }
+.parameter-tooltip .help-related { display: grid; gap: 2px; margin-top: 10px; padding-top: 8px; border-top: 1px solid #ffffff24; }
+.parameter-tooltip .help-related small { font-size: 12px; color: #b6bbc3; }
+.parameter-tooltip .help-related button { display: flex; justify-content: space-between; gap: 6px; background: none; border: 0; padding: 3px 0; text-align: left; color: var(--pr-edit,#b4e8d5); }
+.parameter-tooltip .help-related button::after { content: '↗'; }
+.parameter-tooltip .help-related button:hover { text-decoration: underline; }
 .parameter-tooltip button:focus-visible, .parameter-info:focus-visible { outline: 2px solid #c9dfa7; outline-offset: 2px; }
 .automation-selected .control-with-help,.mod-sequence .control-with-help { position: relative; min-width: 0; display: flex; align-items: start; gap: 4px; }
 .automation-selected .control-with-help .parameter-info,.mod-sequence .control-with-help .parameter-info { position: static; flex: 0 0 18px; }

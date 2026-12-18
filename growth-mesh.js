@@ -1,7 +1,7 @@
-import {Tree,triTable} from './vendor/growth/geometry.js?v=5d53bcb22216';
-import {bakeGrowth} from './growth-material.js?v=5d53bcb22216';
-import {evolveField,swarmFrames} from './growth-field.js?v=5d53bcb22216';
-export {meshConfig} from './growth-model.js?v=5d53bcb22216';
+import {Tree,triTable} from './vendor/growth/geometry.js?v=1761fc660e50';
+import {bakeGrowth} from './growth-material.js?v=1761fc660e50';
+import {evolveField,swarmFrames} from './growth-field.js?v=1761fc660e50';
+export {meshConfig} from './growth-model.js?v=1761fc660e50';
 const tau=2*Math.PI;
 // Vertex layout: local xyz, organ kind, growth time, secondary coordinate, hue, variation.
 export function makeGrowth(cfg,cache={}){

@@ -1,16 +1,32 @@
-import {paletteCollectionMarkup} from './palette-workbench.js?v=5d53bcb22216';
-import {organizeSections} from './inspector-navigation.js?v=5d53bcb22216';
-import {BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth} from './botanical-model.js?v=5d53bcb22216';
-import {VEIL_GROUPS} from './veil-model.js?v=5d53bcb22216';
-import {clockStatus} from './animation-clock.js?v=5d53bcb22216';
-import {hasMotionPoints} from './motion-keyframes.js?v=5d53bcb22216';
-import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=5d53bcb22216';
+import {paletteCollectionMarkup} from './palette-workbench.js?v=1761fc660e50';
+import {organizeSections as arrangeSections} from './inspector-navigation.js?v=1761fc660e50';
+import {PARAMETER_FAMILIES} from './control-vocabulary.js?v=1761fc660e50';
+import {BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth} from './botanical-model.js?v=1761fc660e50';
+import {VEIL_GROUPS} from './veil-model.js?v=1761fc660e50';
+import {clockStatus} from './animation-clock.js?v=1761fc660e50';
+import {hasMotionPoints} from './motion-keyframes.js?v=1761fc660e50';
+import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=1761fc660e50';
 export const WORK_TABS=[['shape','Forma'],['material','Materiale'],['color','Colori'],['light','Luci'],['background','Scena'],['photo','Filtri'],['motion','Movimento'],['library','Preset']];
 const html=s=>{const d=document.createElement('div');d.innerHTML=s;return d;};
 const section=(title,id)=>{const d=document.createElement('details');d.className='control-details';if(id)d.id=id;const h=document.createElement('summary');h.textContent=title;d.append(h);return d;};
 const exampleSelector='#load-bloom-example,[data-sculpt],[data-material],#material-picker,[data-legacy-material],[data-film-look],[data-film-light],[data-texture-style],[data-motion-preset],[data-mood],#light-rig,[data-light-source],[data-backdrop],[data-audio-preset],[data-growth-study],[data-particle-material],[data-particle-film],[data-fiber-style],[data-link-style],[data-living-style],[data-veil-look]';
 const transforms=['scale','positionX','positionY','rotateX','rotateY','rotateZ','stretchX','stretchY','stretchZ'];
 const rowFor=e=>e.closest('.control-with-help')||e.closest('.param,.field,.check,.color-field')||e;
+function organizeSections(root,tab,state){
+ arrangeSections(root,tab,state);
+ const byKey=new Map([...root.querySelectorAll('input[data-param]')].map(el=>[el.dataset.param,rowFor(el)]));
+ for(const {title,keys} of PARAMETER_FAMILIES){
+  const rows=keys.map(k=>byKey.get(k)).filter(Boolean);
+  if(rows.length<2)continue;
+  const parent=rows[0].parentElement;
+  // Some sources use different sections. Don't move controls across
+  // those boundaries or break conditional wrappers and switches.
+  if(!parent.matches('details')||!rows.every(row=>row.parentElement===parent))continue;
+  const block=section(title);
+  block.dataset.parameterGroup=keys[0];
+  rows[0].before(block);block.append(...rows);
+ }
+}
 export function stripEmpty(root){for(const d of [...root.querySelectorAll('details')].reverse())if(!d.querySelector('input,select,button:not(.parameter-info):not([data-help-text]),details,output')&&!d.querySelector('canvas,video'))d.remove();}
 const labelFor=(key,fallback)=>CONTROL_NAMES[key]||fallback||key;
 const botanicalTrackGroup=new Map(Object.entries(BOTANICAL_MOTION_GROUPS).flatMap(([name,keys])=>keys.map(key=>[key,name])));
@@ -174,6 +190,12 @@ export function refinePanel(root,level='simple',{state={},baseline={},tab='shape
  if(level==='simple')for(const layer of root.querySelectorAll('[data-particle-layer]'))for(const d of [...layer.querySelectorAll('details')].reverse()){d.querySelector(':scope > summary')?.remove();for(const p of d.querySelectorAll(':scope > .help'))p.remove();d.replaceWith(...d.childNodes);}
  if(level==='simple')for(const [i,keys]of [['pOpening','pFill','pThickness','pOrganic'],['pCount','pSize','pSprite','pOpacity'],['pLinks','pLinkNodes','pLinkWidth','pLinkReach'],['pTrailLength','pTrailWidth','pTrailCount'],['pSkin','pFoldDepth','pPores']].entries()){const layer=root.querySelector('[data-particle-layer="'+i+'"]');if(!layer)continue;let anchor=layer.querySelector('summary');for(const key of keys){const input=layer.querySelector('[data-param="'+key+'"],[data-particle-select="'+key+'"]');if(input){const row=rowFor(input);anchor.after(row);anchor=row;}}}
  for(const d of root.querySelectorAll('[data-layer-off=true]')){for(const child of [...d.children])if(child.tagName!=='SUMMARY')child.remove();d.open=false;}
+ // Reduced levels can leave singletons. Give those inputs back to their
+ // parent without adding another disclosure to reach one slider.
+ for(const block of root.querySelectorAll('[data-parameter-group]')){
+  const rows=[...block.querySelectorAll(':scope > .param')];
+  if(rows.length<2)block.replaceWith(...rows);
+ }
  for(const d of root.querySelectorAll('details')){
   const notes=[...d.querySelectorAll(':scope > p.help')].filter(p=>!p.hasAttribute('role'));if(notes.length){const b=document.createElement('button');b.type='button';b.className='parameter-info section-info';b.textContent='i';b.dataset.helpLabel=d.querySelector('summary')?.textContent||'Informazioni';b.dataset.helpText=notes.map(p=>p.textContent).join('\n\n');b.setAttribute('aria-label','Informazioni: '+b.dataset.helpLabel);d.querySelector('summary')?.append(b);notes.forEach(p=>p.remove());}
  }
