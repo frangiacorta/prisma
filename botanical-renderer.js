@@ -1,11 +1,11 @@
-import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=6f17aefe1b68';
-import {probe,picking} from './scene-pick.js?v=6f17aefe1b68';
-import {rng} from './particle-model.js?v=6f17aefe1b68';
-import {livingOcclusionGLSL} from './living-composition.js?v=6f17aefe1b68';
-import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=6f17aefe1b68';
-import {botanicalAges} from './botanical-model.js?v=6f17aefe1b68';
-import {linearRgb} from './material-color.js?v=6f17aefe1b68';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=6f17aefe1b68';
+import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=143ac4e83f7c';
+import {probe,picking} from './scene-pick.js?v=143ac4e83f7c';
+import {rng} from './particle-model.js?v=143ac4e83f7c';
+import {livingOcclusionGLSL} from './living-composition.js?v=143ac4e83f7c';
+import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=143ac4e83f7c';
+import {botanicalAges} from './botanical-model.js?v=143ac4e83f7c';
+import {linearRgb} from './material-color.js?v=143ac4e83f7c';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=143ac4e83f7c';
 
 const TAU=Math.PI*2;
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -1211,6 +1211,10 @@ export class BotanicalPass{
    this.columnsField=this.field;
   }
   gl.bindTexture(gl.TEXTURE_3D,fast?this.columns:this.density);gl.uniform1i(o.loc(program,'uFlowerColumns'),14);
+ }
+ prepareHost(s){
+  const shoots=Math.max(1,Math.min(12,Math.round(s.botShoots??1)));
+  this.update(s.seed,shoots,liveBotanicalStride(this.owner,s,shoots));
  }
  draw(s,phase,texture,core=1){
   const o=this.owner,gl=this.gl,p=this.program,shoots=Math.max(1,Math.min(12,Math.round(s.botShoots??1)));

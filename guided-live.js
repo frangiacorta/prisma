@@ -1,5 +1,5 @@
-import {FLOW_MOODS,FLOW_COLORS,FLOW_CAMERA_MODES} from './flow-model.js?v=6f17aefe1b68';
-import {MIX_CHOICES} from './playground-model.js?v=6f17aefe1b68';
+import {FLOW_MOODS,FLOW_COLORS,FLOW_CAMERA_MODES} from './flow-model.js?v=143ac4e83f7c';
+import {MIX_CHOICES} from './playground-model.js?v=143ac4e83f7c';
 
 const ready=s=>!!s&&s.mode==='manual';
 const inFlow=s=>s?.mode==='flow';

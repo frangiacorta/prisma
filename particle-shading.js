@@ -1,10 +1,10 @@
-import {FILM_PATTERN_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,FRACTAL_PARTICLE_PALETTE_GLSL} from './solid-renderer.js?v=6f17aefe1b68';
-import {LOOP_PALETTE_GLSL} from './structure-model.js?v=6f17aefe1b68';
-import {opticalGLSL} from './particle-optics.js?v=6f17aefe1b68';
-import {FIBER_MATERIAL_GLSL} from './fiber-material.js?v=6f17aefe1b68';
-import {NACRE_GLSL} from './cellular-form.js?v=6f17aefe1b68';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=6f17aefe1b68';
-import {volumeCameraGLSL} from './volume-camera.js?v=6f17aefe1b68';
+import {FILM_PATTERN_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,FRACTAL_PARTICLE_PALETTE_GLSL} from './solid-renderer.js?v=143ac4e83f7c';
+import {LOOP_PALETTE_GLSL} from './structure-model.js?v=143ac4e83f7c';
+import {opticalGLSL} from './particle-optics.js?v=143ac4e83f7c';
+import {FIBER_MATERIAL_GLSL} from './fiber-material.js?v=143ac4e83f7c';
+import {NACRE_GLSL} from './cellular-form.js?v=143ac4e83f7c';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=143ac4e83f7c';
+import {volumeCameraGLSL} from './volume-camera.js?v=143ac4e83f7c';
 export const materialCavity=s=>Math.max(0,Math.min(1,(s.hollow||0)*(1-(s.wallThickness??.08))));
 
 // Directional transmission through a folded sheet, evaluated once per grain.
@@ -382,7 +382,12 @@ vec3 shadeFiberMaterial(vec3 base,vec3 p,vec3 n,vec3 tangent,float silk,float fi
    vec3 power=uLightColors[i]*uLights[i].w*lightWindow(i,delta)/(1.+distance2*.045);
    vec3 specular=pearlFresnel(f0,max(0.,dot(view,halfVector)),irid,rough);
    specular=coatedParticleFresnel(specular,film,coating);
-   float visibility=opticalVisibility(p,i)*PRISMA_INCIDENT_VISIBILITY(i);if(visibility<1.)power*=visibility;
+   vec3 receiver=p;
+#ifdef PRISMA_INLAY
+   // Keep the receiver beyond the PCF footprint on grazing faces.
+   receiver+=n*min(.04*uFilmObject.x,2.*uOpticalView.x*(uOpticalShadow.z+.5)/max(1.,uOpticalView.z));
+#endif
+   float visibility=opticalVisibility(receiver,i)*PRISMA_INCIDENT_VISIBILITY(i);if(visibility<1.)power*=visibility;
    if(fleece>0.)fiberLight+=power*(.10+.69*clamp((dot(n,l)+.52)/1.52,0.,1.));
    vec3 reflected=power*specular*spec*gloss*2.;
    firstSurface+=reflected;

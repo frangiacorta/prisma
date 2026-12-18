@@ -1,27 +1,27 @@
-import {ultraParameters,ULTRA_PARAMS} from './ultra.js?v=6f17aefe1b68';
-import {tdSources,cleanMemory} from './performance-state.js?v=6f17aefe1b68';
+import {ultraParameters,ULTRA_PARAMS} from './ultra.js?v=143ac4e83f7c';
+import {tdSources,cleanMemory} from './performance-state.js?v=143ac4e83f7c';
 // Project-only data: never retain devices, canvases or a nested performance.
-import {META,GROUPS} from './model.js?v=6f17aefe1b68';
-import {cloudBody,grainMix} from './body-layers.js?v=6f17aefe1b68';
-import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=6f17aefe1b68';
-import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=6f17aefe1b68';
-import {migrateFiberMaterial} from './fiber-material.js?v=6f17aefe1b68';
-import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=6f17aefe1b68';
-import {pathMeta} from './path-meta.js?v=6f17aefe1b68';
-import {IMAGE_OPERATORS} from './image-graph.js?v=6f17aefe1b68';
-import {FORCE_META} from './particle-forces.js?v=6f17aefe1b68';
-import {PATH_META} from './particle-paths.js?v=6f17aefe1b68';
-import {normalizeFlow} from './flow-model.js?v=6f17aefe1b68';
-import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=6f17aefe1b68';
-import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=6f17aefe1b68';
-export {normalizeBinding,bindingName} from './playground-mapping.js?v=6f17aefe1b68';
+import {META,GROUPS} from './model.js?v=143ac4e83f7c';
+import {cloudBody,grainMix} from './body-layers.js?v=143ac4e83f7c';
+import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=143ac4e83f7c';
+import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=143ac4e83f7c';
+import {migrateFiberMaterial} from './fiber-material.js?v=143ac4e83f7c';
+import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=143ac4e83f7c';
+import {pathMeta} from './path-meta.js?v=143ac4e83f7c';
+import {IMAGE_OPERATORS} from './image-graph.js?v=143ac4e83f7c';
+import {FORCE_META} from './particle-forces.js?v=143ac4e83f7c';
+import {PATH_META} from './particle-paths.js?v=143ac4e83f7c';
+import {normalizeFlow} from './flow-model.js?v=143ac4e83f7c';
+import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=143ac4e83f7c';
+import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=143ac4e83f7c';
+export {normalizeBinding,bindingName} from './playground-mapping.js?v=143ac4e83f7c';
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const number=(x,f,a,b)=>Number.isFinite(x)?clamp(x,a,b):f;
 const label=(x,f='',n=80)=>typeof x==='string'?x.replace(/[\x00-\x1f<>]/g,'').slice(0,n):f;
 const forbidden=new Set(['__proto__','prototype','constructor','playground']);
 const legacyLight=/^light(?:2)?(?:Angle|Height|Power|Size|Color)?$/;
 export const MOD_SOURCES=[['sine','LFO 1'],['triangle','LFO 2'],['beat','Battito'],['low','Bassi'],['mid','Medi'],['high','Alti'],['onset','Colpi'],['kick','Audio PC · Cassa'],['snare','Audio PC · Rullante'],['hat','Audio PC · Hi-hat'],['accent','Audio PC · Accenti'],['density','Audio PC · Densità'],['brightness','Audio PC · Brillantezza'],['rise','Audio PC · Crescendo'],['drop','Audio PC · Ripresa'],['space','Audio PC · Ampiezza stereo'],['phase','Audio PC · Fase del beat'],['swing','Audio PC · Onda sul beat'],['offbeat','Audio PC · Levare'],['percussion','Audio PC · Percussioni'],['melody','Audio PC · Registro melodico'],['harmony','Audio PC · Cambio armonico'],['voiced','Audio PC · Presenza vocale stimata'],['ambience','Audio PC · Coda ambientale'],['all','Volume audio'],['x','Pad X'],['y','Pad Y'],...tdSources];
-import {growthTarget} from './growth-model.js?v=6f17aefe1b68';
+import {growthTarget} from './growth-model.js?v=143ac4e83f7c';
 export const modTarget=key=>growthTarget(key)||typeof key==='string'&&/^(?:macro:[0-7]|mix|master|bDesaturation|bSignal|variant\.[AB]|fx\.(?:A|B|output)\.(?:mosaic|rgb|glitch|glyph|edge|warp|glass|feedback|scan|palette))$/.test(key);
 export const MIX_CHOICES=[
  ['fade','Dissolvenza'],['wipe','Tendina'],['luma','Luminanza'],['add','Somma'],['iris','Radiale'],['swirl','Torsione'],['zoom','Zoom'],
@@ -119,8 +119,8 @@ export function defaultPlayground(snapshot){
  c.macros[7].value=grainMix(s);
  seedLivePatches(c);return c;
 }
-import {isMotionAngle} from './motion-keyframes.js?v=6f17aefe1b68';
-import {CELLULAR_PHASES} from './cellular-form.js?v=6f17aefe1b68';
+import {isMotionAngle} from './motion-keyframes.js?v=143ac4e83f7c';
+import {CELLULAR_PHASES} from './cellular-form.js?v=143ac4e83f7c';
 const enumValues={fiberTarget:Object.keys(FIBER_TARGETS),bgMode:['solid','gradient','studio','transparent'],blendMode:['normal','add','screen'],curve:['sine','triangle','soft'],mode:['wave','cycle'],axis:['x','y','z']};
 export function parameterCatalog(s){
  const entries=[];const add=(path,name,kind,min=0,max=1,step=.01,values)=>{const base=path.split('.')[0],group=base.startsWith('bio')?'growth':base==='pVolumeDolly'?'background':base==='motions'||path.startsWith('signal:')?'motion':base==='lights'?'light':/^force|^dyn/.test(base)?'interaction':(base==='imageGraph'||/^finish/.test(base))?'filters':Object.entries(GROUPS).find(([,keys])=>keys.includes(base))?.[0]||'shape';entries.push({path,name,kind,min,max,step,values,group});};

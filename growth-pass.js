@@ -1,7 +1,8 @@
-import {growing,meshConfig} from './growth-model.js?v=6f17aefe1b68';
-import {livingOcclusionGLSL} from './living-composition.js?v=6f17aefe1b68';
-import {BOTANICAL_SPACE_GLSL} from './botanical-space.js?v=6f17aefe1b68';
-import {probe,picking} from './scene-pick.js?v=6f17aefe1b68';
+import {linearRgb} from './material-color.js?v=143ac4e83f7c';
+import {growing,meshConfig} from './growth-model.js?v=143ac4e83f7c';
+import {livingOcclusionGLSL} from './living-composition.js?v=143ac4e83f7c';
+import {BOTANICAL_SPACE_GLSL} from './botanical-space.js?v=143ac4e83f7c';
+import {probe,picking} from './scene-pick.js?v=143ac4e83f7c';
 // Each bank keeps one completed graph and at most one job. Do not start a
 // job at all for a scene without growth. Only changes to topology invalidate it.
 const bank=new WeakMap();
@@ -44,12 +45,12 @@ function submit(gl,job,task){
  const fallback=async()=>{
   job.worker?.terminate();job.worker=null;
   try{
-   const {makeGrowth}=await import('./growth-mesh.js?v=6f17aefe1b68');
+   const {makeGrowth}=await import('./growth-mesh.js?v=143ac4e83f7c');
    if(bank.get(gl)===job)finish(makeGrowth(task.config,job.cache??={}));
   }catch(error){finish(null,error)}
  };
  try{
-  const w=job.worker??=new Worker(new URL('./growth-worker.js?v=6f17aefe1b68',import.meta.url),{type:'module'});
+  const w=job.worker??=new Worker(new URL('./growth-worker.js?v=143ac4e83f7c',import.meta.url),{type:'module'});
   w.onmessage=e=>finish(e.data);w.onerror=fallback;w.postMessage(task.config);
  }catch{fallback()}
 }
@@ -256,7 +257,7 @@ void main(){
   }
  }
  vPosition=p;
- 
+
  vDye=prismaPaletteAt((kind==6.?field.x*1.6-field.y+trait.x*.45:trait.z)+uGradient.z+.14*energy+.12*wave+.15*q.y*uGradient.y);
  vDye=mix(vDye,pigment,.32*bindingGain*(1.-h));
  vDye=prismaKnotBands(p,prismaColorLayers(p,vDye));
@@ -268,7 +269,8 @@ void main(){
  gl_Position=project(p);
  gl_PointSize=clamp((kind==4.?4.+trait.w*10.:1.3)*uPoints.x*uResolution.y/540.,1.,88.);
 }`;
-const fragment=common=>`#version 300 es
+const fragment=(common,inlay=false)=>`#version 300 es
+${inlay?'#define PRISMA_INLAY 1':''}
 precision highp float;precision highp int;
 ${common}
 ${livingOcclusionGLSL}
@@ -291,7 +293,132 @@ uniform float uBioOpacity;
 uniform float uDotted;
 uniform vec4 uHabit;
 out vec4 color;
+#ifdef PRISMA_INLAY
+uniform vec4 uFacets; // rounding, self-shadow, light pass, instance count
+in vec3 vBoxX,vBoxY,vBoxCenter,vIrradiance;
+in vec2 vBoxScale;
+in vec4 vHorizon;
+flat in vec2 vProbeTile;
+uniform highp sampler2D uLocalEnvironment;
+uniform vec3 uCastEye;
+vec4 hostRadiance(vec3 dir,float lod){
+ vec3 d=dir/max(.000001,dot(abs(dir),vec3(1.)));
+ vec2 octant=d.z<0.?(1.-abs(d.yx))*mix(vec2(-1.),vec2(1.),step(vec2(0.),d.xy)):d.xy;
+ vec4 sky=textureLod(uLocalEnvironment,(vProbeTile+.5+.4*octant)/vec2(4.,3.),lod);
+ return vec4(sky.rgb/max(sky.a,.0001),1.-exp(-sky.a*1.35));
+}
+float mineralNoise(vec3 v){
+ // Band-limited relief pinned to the crystal as the branch moves.
+ vec3 grid=floor(v),f=fract(v);f=f*f*(3.-2.*f);
+ vec4 d=dot(grid,vec3(1.,57.,131.))+vec4(0.,1.,57.,58.);
+ vec4 z=mix(fract(sin(d)*43758.54),fract(sin(d+131.)*43758.54),f.z);
+ return mix(mix(z.x,z.y,f.x),mix(z.z,z.w,f.x),f.y);
+}
+void inlay(){
+ mat3 basis=mat3(vBoxX,vBoxY,cross(vBoxX,vBoxY));
+ float size=max(.000001,vBoxScale.x),px=max(.00001,vBoxScale.y);
+ vec3 eye=normalize(mix(vec3(0.,0.,7.5)-vPosition,vec3(0.,0.,7.5),uStudioPerspective));
+ if(uVolumeDolly>0.)eye=volumeViewDirection(vPosition,uResolution,uVolumeCameraProjection,uVolumeDolly);
+ if(uFacets.z>.5)eye=normalize(uCastEye-vPosition);
+ if(dot(eye,vNormal)<=0.)discard;
+ vec3 q=transpose(basis)*(vPosition-vBoxCenter)/size;
+ vec3 ray=-transpose(basis)*eye;
+ float r=min(.98,.145+.835*uFacets.x);
+ float width=clamp(px/size,.0001,50.);
+ float core=1.-r;
+ float t=0.,gap=5.,best=0.;
+ // March only the small shell between a conservative box and the bevel.
+ // Grazing rays keep a fractional silhouette instead of a binary edge.
+ for(int i=0;i<16;i++){
+  vec3 b=abs(q+ray*t)-core;
+  float d=length(max(b,0.))+min(0.,max(max(b.x,b.y),b.z))-r;
+  if(d<gap){gap=d;best=t;}
+  if(d<.00005||d>gap+width||t>3.5)break;
+  t+=max(.00006,d);
+ }
+ vec3 local=q+best*ray;
+ vec3 normal=normalize(local-clamp(local,vec3(-core),vec3(core))+vec3(1e-8));
+ float incidence=abs(dot(normal,ray));
+ // Distance inside the projection of the flat core, then its circular
+ // dilation. A grazing flat face must not become translucent throughout.
+ vec3 a=abs(ray);
+ vec3 axes=sqrt(max(vec3(0.),1.-ray*ray));
+ vec3 bounds=(abs(cross(local,ray))-core*(a.yzx+a.zxy))/max(axes,vec3(.00001));
+ bounds=mix(vec3(-2.),bounds,step(vec3(.00001),axes));
+ float edge=max(bounds.x,max(bounds.y,bounds.z));
+ float distanceToEdge=edge<=0.?edge-r:max(edge-r,gap-.5*incidence*incidence*r);
+ float aa=1.-smoothstep(-.55,.55,distanceToEdge/width);
+ aa*=min(1.,3./(width*width));
+ if(uFacets.z>.5){if(gap>.0008)discard;aa=1.;}
+ float opacity=aa*vVisible*uFinish.z;
+ vec3 pos=vPosition-eye*best*size;
+ opacity*=livingVisibility(pos.z);
+ if(opacity<.0005||dynamicsBarrier(pos)>.0001)discard;
+ if(uGeometryEnabled.y>0.&&geometrySection((pos-vec3(uFrame.yz,0.))/max(.001,uFrame.x))>0.)discard;
+ if(uVolumeDolly<=0.&&uFacets.z<.5)gl_FragDepth=clamp(gl_FragCoord.z+best*size*eye.z/24.,0.,1.);
+ // The near-transparent fringe must not punch a dark hole in petals
+ // gathered afterwards, nor replace depth where no facet is visible.
+ if(uFacets.z<.5&&aa<.55)gl_FragDepth=1.;
+ if(uStudioPick){if(aa<.5)discard;color=vec4(pos,8.);return;}
+ if(uFacets.z>.5){color=vec4(0.,0.,0.,opacity);return;}
+ vec3 coords=local+vec3(11.9,32.1,19.5)+vec3(vProbeTile,0.)*4.237;
+ float broad=mineralNoise(coords*3.1)-.5;
+ float pore=(mineralNoise(coords*32.)-.5)*(1.-smoothstep(.012,.065,width));
+ float rough=uMaterial.y;
+ vec3 grain=vec3(broad,mineralNoise(coords.zxy*4.4)-.5,mineralNoise(coords.yzx*4.4)-.5);
+ vec3 n=normalize(basis*(normal+.072*local+(.034+.06*rough)*grain+rough*.13*pore*vec3(.5,-1.,.6)));
+ float grazing=1.-max(0.,dot(n,eye));
+ vec3 base=vDye*(1.+rough*(.24*broad+.22*pore));
+ vec3 lit=shadeParticle(base,pos,n);
+ float wrap=clamp(uFinish.y,0.,1.);
+ float occlusion=exp(-1.32*uFacets.y*min(3.,max(0.,vHorizon.w)));
+ float facing=max(0.,dot(n,eye));
+ vec3 reflection=reflectedEnvironment(reflect(-eye,n),rough);
+ vec3 sheen=reflection*(.025+.26*pow(grazing,4.))*(.45+uMaterial.z);
+ // Recover a diffuse penumbra even under a broad light. The shared material
+ // already integrates the scene lights, coating, anisotropy and optical shadow.
+ float edgeRoll=1.-max(abs(normal.x),max(abs(normal.y),abs(normal.z)));
+ float soft=.22+.40*facing+.13*broad+.13*dot(n,normalize(vec3(-.25,1.,.1)));
+ vec3 reflected=reflect(-eye,n);
+ float localLight=smoothstep(.03,.93,dot(vHorizon.xyz,reflected))*(1.-exp(-vHorizon.w));
+ // A rough reflection of the sampled host. Wider sources broaden the
+ // highlight, while the coat keeps an independent specular width.
+ float polish=mix(1.-rough,1.-uGrainCoat.y,uGrainCoat.x);
+ // Correct parallax against the local canopy instead of reflecting every
+ // point on a flat face in the same direction.
+ vec3 horizonRay=normalize(reflected+basis*local*.34);
+ vec4 mirror=hostRadiance(horizonRay,clamp(3.9*(1.-polish)+max(0.,log2(width*20.)),0.,4.));
+ vec4 bounce=hostRadiance(n,4.);
+ occlusion*=1.-.68*uFacets.y*bounce.a;
+ float response=mirror.a*(.22+.85*polish)*(.15+.65*uMaterial.x+.47*uGrainCoat.x+.24*grazing);
+ lit*=1.-.69*min(1.,response);
+ sheen+=mix(mirror.rgb,mirror.rgb*base,.73*uMaterial.x)*response;
+ sheen+=bounce.rgb*base*.24*bounce.a;
+ sheen+=vIrradiance*uEnvironment.z*localLight*(.22+.78*polish)*(.25+.75*uMaterial.x);
+ vec3 F=mix(vec3(.04),base,uMaterial.x);
+ F=mix(F,vec3(1.),pow(grazing,5.));
+ for(int i=0;i<uLightCount;i++){
+  vec3 delta=uLights[i].xyz-pos;
+  float d2=max(.001,dot(delta,delta));vec3 l=delta*inversesqrt(d2);
+  float spread=clamp(.24*uLightSizes[i]*inversesqrt(d2),.012,.42);
+  float width2=pow(.04+.35*(1.-polish),2.)+spread*spread;
+  float lobe=exp(-(1.-dot(reflected,l))/width2);
+  vec3 power=uLightColors[i]*uLights[i].w*lightWindow(i,delta)/(1.+d2*.045);
+  float amt=mix(uMaterial.z,1.,uGrainCoat.x)*lobe*max(0.,dot(n,l));
+  float veil=exp(-(1.-dot(reflected,l))/(.22+width2));
+  float satin=rough*(.10+.68*edgeRoll)*veil*(.25+.75*max(0.,dot(n,l)));
+  sheen+=power*(F*amt*(.16+.11/(.025+width2))+mix(vec3(1.),base,.48)*satin)*opticalVisibility(pos+n*px,i);
+ }
+ vec3 finish=lit*soft*occlusion+sheen*sqrt(occlusion);
+ finish+=mix(base,vIrradiance,.47)*.14*(1.-occlusion)*uEnvironment.z;
+ color=vec4(mix(lit,finish,wrap)*opacity,opacity);
+}
+#endif
 void main(){
+#ifdef PRISMA_INLAY
+ gl_FragDepth=gl_FragCoord.z;
+ if(vKind>7.5){inlay();return;}
+#endif
  vec3 n=normalize(cross(dFdx(vPosition),dFdy(vPosition))+vec3(1.e-10));
  vec3 smoothN=normalize(vNormal+vec3(1.e-8));
  n=normalize(mix(smoothN,n*sign(dot(n,smoothN)),vKind==5.?.08:.29));
@@ -331,14 +458,20 @@ precision highp float;precision highp int;precision highp sampler2D;
 ${common}
 ${BOTANICAL_SPACE_GLSL}
 ${lookup}
-uniform vec4 uEmit,uSiteTail;
+uniform vec4 uEmit,uSiteTail,uFacets;
+out vec3 vBoxX,vBoxY,vBoxCenter,vIrradiance;
+out vec2 vBoxScale;
+out vec4 vHorizon;
+flat out vec2 vProbeTile;
 out vec3 vPosition,vDye,vBary,vNormal;
 out vec2 vUV;
 out float vVisible,vKind,vLife;
 void main(){
  int i=gl_InstanceID;int a=gl_VertexID%6;
+ vProbeTile=vec2(float(i%4),float(i/4));
  vec4 site=growthSite(i,vDye);
- vKind=8.;vLife=1.;vVisible=site.w>.5?1.:0.;vBary=vec3(.333);vUV=vec2(0.);
+ vHorizon=vec4(0.);vBoxCenter=vec3(0);vBoxX=vBoxY=vIrradiance=vec3(0);vBoxScale=vec2(0);
+ vKind=uEmit.w<.5?8.:7.;vLife=1.;vVisible=site.w>.5?1.:0.;vBary=vec3(.333);vUV=vec2(0.);
  vec2 uv=vec2(a==1||a==2||a==4?1.:0.,a==2||a==4||a==5?1.:0.);
  vec3 X=rotatePlant(vec3(1,0,0)),Y=rotatePlant(vec3(0,1,0)),Z=rotatePlant(vec3(0,0,1));
  vec3 dir=normalize(site.xyz-vec3(uFrame.yz,0.)+.0001*Y);
@@ -347,14 +480,53 @@ void main(){
   float az=(seed-.5)*uEmit.y*3.14159+uEmit.z;
   vec3 lateral=cos(az)*X+sin(az)*Z;
   Z=-sin(az)*X+cos(az)*Z;X=lateral;
-  int face=gl_VertexID/6;
+  float pitchAngle=(fract(seed*7.31)-.5)*uEmit.y*1.72;
+  vec3 vertical=cos(pitchAngle)*Y+sin(pitchAngle)*Z;
+  Z=-sin(pitchAngle)*Y+cos(pitchAngle)*Z;Y=vertical;
+  int face=gl_VertexID/96;
   vec3 n=face<2?X:face<4?Y:Z;
   vec3 b=face<2?Y:face<4?Z:X;
   n*=face%2==0?1.:-1.;
   vec3 c=cross(n,b);
   float halfSide=uFrame.x*uEmit.x*.5;
-  vPosition=site.xyz+halfSide*(dir*.46+n+b*(uv.x*2.-1.)+c*(uv.y*2.-1.));
+  vec3 center=site.xyz+halfSide*dir*.46;
+  float pixel=1./max(1.,length((clipNdc(project(center+vec3(0.,.01,0.)))-clipNdc(project(center)))*uResolution)*50.);
+  pixel*=1.+.50*particleDefocus(center);
+  float padding=uFacets.z>.5?0.:min(.82*pixel,halfSide*.85);
+  int tile=(gl_VertexID%96)/6;
+  uv=(uv+vec2(float(tile%4),float(tile/4)))*.25;
+  vec3 radial=n+b*(uv.x*2.-1.)+c*(uv.y*2.-1.);
+  vPosition=center+(halfSide+padding)*radial;
   vNormal=n;
+  vBoxCenter=center;vBoxX=X;vBoxY=Y;vBoxScale=vec2(halfSide,pixel);
+  // Sample the *current* carrier around each vertex. No camera-space noise,
+  // CPU readback or dependence on a particular botanical recipe.
+  vec3 gatherNormal=normalize(mix(n,normalize(radial),smoothstep(.48,1.,max(abs(2.*uv.x-1.),abs(2.*uv.y-1.)))));
+  int pitch=textureSize(uParentSites,0).x;
+  float density=0.;vec3 flux=vec3(0.),horizon=vec3(0.);
+  if(uFacets.z<.5)for(int j=0;j<96;j++){
+   int at=int(fract(.019+.61803399*float(j))*uTransfer.x)*2;
+   vec4 other=texelFetch(uParentSites,ivec2(at%pitch,at/pitch),0);
+   vec3 delta=(other.xyz-vPosition)/max(.0001,halfSide);
+   float d2=dot(delta,delta);
+   float w=max(0.,dot(gatherNormal,delta)+.27)*inversesqrt(d2+.12);
+   float weight=step(.5,other.w)*w/(1.+.69*d2);
+   density+=weight;
+   horizon+=weight*delta*inversesqrt(d2+.0001);
+   if(weight>.0006)flux+=weight*texelFetch(uParentSites,ivec2(at%pitch+1,at/pitch),0).rgb;
+  }
+  // Neighbouring crystals block a finite cone of the sky.
+  if(uFacets.z<.5)for(int j=0;j<12;j++){
+   if(float(j)>=uFacets.w)break;
+   if(i==j)continue;
+   vec3 tint;vec4 neighbor=growthSite(j,tint);
+   vec3 delta=(neighbor.xyz-vPosition)/max(.0001,halfSide);
+   float d2=dot(delta,delta);
+   float weight=step(.5,neighbor.w)*max(0.,dot(gatherNormal,delta)+.5)*inversesqrt(.2+d2)*2.1/(1.+d2);
+   density+=weight;flux+=weight*tint;horizon+=weight*delta*inversesqrt(d2+.0001);
+  }
+  vIrradiance=flux/max(.001,density);
+  vHorizon=vec4(horizon/max(.001,density),density);
  }else{
   float t=(float(gl_VertexID/6)+uv.y)/12.;
   float phase=uEmit.z+seed*6.283185;
@@ -369,25 +541,112 @@ void main(){
  }
  gl_Position=project(vPosition);
 }`;
+// A 4 x 3 array of local environments. Each probe gathers angular colour
+// and optical coverage from the live branch / fibre / simulation positions.
+// Octahedral projection keeps directions local, with a border for coarse mips.
+const probeVertex=`#version 300 es
+precision highp float;precision highp int;
+${lookup}
+uniform vec4 uOrigin;
+uniform int uSources;
+uniform float uSky;
+uniform vec4 uLamps[8];
+uniform vec3 uTints[8];
+out vec4 flux;
+void main(){
+ int i=gl_InstanceID;
+ vec3 tint;
+ vec4 anchor=growthSite(i,tint);
+ vec3 radial=normalize(anchor.xyz-uOrigin.xyz+vec3(.00001));
+ vec3 center=anchor.xyz+uOrigin.w*.46*radial;
+ int width=textureSize(uParentSites,0).x;
+ int id=int((float(gl_VertexID)+.5)*uTransfer.x/uTransfer.y)*2;
+ ivec2 at=ivec2(id%width,id/width);
+ vec4 point=texelFetch(uParentSites,at,0);
+ vec3 delta=point.xyz-center;
+ float dist=length(delta);
+ gl_PointSize=1.;gl_Position=vec4(3.,3.,0.,1.);flux=vec4(0.);
+ if(point.w<.5||dist<uOrigin.w*.98||anchor.w<.5||dist<.00001)return;
+ vec3 d=delta/dist;
+ vec3 unit=d/max(.000001,dot(abs(d),vec3(1.)));
+ vec2 octant=unit.z<0.?(1.-abs(unit.yx))*mix(vec2(-1.),vec2(1.),step(vec2(0.),unit.xy)):unit.xy;
+ vec2 tile=vec2(float(i%4),float(i/4));
+ gl_Position=vec4((tile+.5+octant*.40)/vec2(4.,3.)*2.-1.,0.,1.);
+ vec3 dye=texelFetch(uParentSites,at+ivec2(1,0),0).rgb;
+ vec3 light=vec3(.15*uSky);
+ for(int j=0;j<uSources;j++){
+  vec3 ray=uLamps[j].xyz-point.xyz;
+  float dd=dot(ray,ray);
+  light+=uTints[j]*uLamps[j].w*(.14+.15*max(0.,dot(-d,normalize(ray))))/(1.+dd*.08);
+ }
+ float radius=max(uOrigin.w*.045,point.w-1.);
+ gl_PointSize=clamp(1.6+138.*radius/dist,1.6,14.);
+ float weight=min(1.,.32+.52*uOrigin.w/dist)*min(1.,9.*uOrigin.w/dist);
+ flux=vec4(dye*light,1.)*weight;
+}`;
+const probeFragment=`#version 300 es
+precision highp float;
+in vec4 flux;
+out vec4 color;
+void main(){
+ vec2 uv=2.*gl_PointCoord-1.;
+ color=flux*max(0.,1.-dot(uv,uv));
+}`;
 export class Attachments {
  constructor(owner,common){
-  this.o=owner;this.program=owner.program(childVertex(common),fragment(common),null,true);
+  this.o=owner;this.program=owner.program(childVertex(common),fragment(common,true),null,true);
+  this.probe=owner.program(probeVertex,probeFragment);
   this.vao=owner.gl.createVertexArray();
+ }
+ // This atlas stays on the GPU and is refreshed before the lit draw.
+ environment(s,stream){
+  const o=this.o,g=o.gl,q=this.probe;
+  g.activeTexture(g.TEXTURE0+24);
+  if(!this.atlas){
+   this.atlas=o.target(512,384);
+   g.bindTexture(g.TEXTURE_2D,this.atlas.texture);
+   g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);
+   g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAX_LEVEL,4);
+  }
+  o.bind(this.atlas);
+  g.disable(g.DEPTH_TEST);g.depthMask(false);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE);
+  g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);
+  g.useProgram(q.program);g.bindVertexArray(this.vao);
+  const count=Math.min(stream.count,8192);
+  o.tex(q,'uParentSites',stream.texture,3);
+  o.u(q,'uTransfer',stream.count,count);
+  o.u(q,'uOrigin',s.positionX,s.positionY,0,s.scale*s.bioCubes*.5);
+  const lamps=(s.lights||[]).filter(l=>l.enabled).slice(0,8);
+  g.uniform1i(o.loc(q,'uSources'),lamps.length);o.u(q,'uSky',s.environmentPower??1);
+  if(lamps.length){
+   g.uniform4fv(o.loc(q,'uLamps'),lamps.flatMap(l=>[l.x,l.y,l.z,l.power]));
+   g.uniform3fv(o.loc(q,'uTints'),lamps.flatMap(l=>linearRgb(l.color)));
+  }
+  g.drawArraysInstanced(g.POINTS,0,count,Math.round(s.bioSites));
+  o.bind(o.surfaceWeb.layer);g.activeTexture(g.TEXTURE0+24);
+  g.bindTexture(g.TEXTURE_2D,this.atlas.texture);g.generateMipmap(g.TEXTURE_2D);
+  g.activeTexture(g.TEXTURE0);
+  return this.atlas.texture;
  }
  draw(s,phase,stream){
   const o=this.o,g=o.gl,p=this.program;
   if(!stream?.count)return;
+  const map=s.bioCubes>0&&!o.shadowPass?this.environment(s,stream):o.seedTexture;
   o.settings(p,s,phase);o.tex(p,'uParentSites',stream.texture,3);
+  o.tex(p,'uLocalEnvironment',map,24);
   o.u(p,'uTransfer',stream.count,s.pTrailStraighten||0);
   o.u(p,'uDotted',0);o.u(p,'uBioOpacity',1);
+  o.u(p,'uFacets',s.roundness||0,s.pSelfShadow||0,o.shadowPass?1:0,Math.round(s.bioSites));
+  const source=o.shadowPass?.light;
+  o.u(p,'uCastEye',source?.x??0,source?.y??0,source?.z??7.5);
   o.u(p,'uSiteTail',s.pTrailWidth,s.pTrailFade,s.pTrailTaper,s.pTrailScatter);
   o.u(p,'uBotMotion',0,0,0,s.pLiving===4?1:-1);
   o.opticalDrawState();
   g.bindVertexArray(this.vao);g.disable(g.CULL_FACE);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
-  if(!o.shadowPass){g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.depthMask(true)}
+  if(!o.shadowPass){g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.depthMask((s.transparency||0)<.85)}
   if(s.bioCubes>0){
    o.u(p,'uEmit',s.bioCubes,s.bioFlex,s.bioTurn*Math.PI/180,0);
-   g.drawArraysInstanced(g.TRIANGLES,0,36,Math.max(1,Math.round(s.bioSites)));
+   g.drawArraysInstanced(g.TRIANGLES,0,576,Math.max(1,Math.round(s.bioSites)));
   }
   if(!o.shadowPass)g.depthMask(false);
   if(s.bioTrails>0&&s.pTrailLength>0&&s.pTrailCount>0){
@@ -400,6 +659,10 @@ export class Attachments {
  }
  dispose(){
   const o=this.o;
+  if(this.atlas){
+   o.pendingTargets?.delete(this.atlas.fbo);o.gl.deleteTexture(this.atlas.texture);o.gl.deleteFramebuffer(this.atlas.fbo);
+  }
+  o.pendingPrograms.delete(this.probe);o.gl.deleteProgram(this.probe.program);
   o.gl.deleteVertexArray(this.vao);o.pendingPrograms.delete(this.program);
   o.gl.deleteProgram(this.program.program);
  }

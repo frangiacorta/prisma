@@ -1,7 +1,7 @@
-import {echoIndex} from '../performance-echo.js?v=6f17aefe1b68';
-import {SessionRecorder,openSession} from '../performance-session.js?v=6f17aefe1b68';
-import {PerformanceTake} from '../performance-take.js?v=6f17aefe1b68';
-import {newCreation} from '../creative-model.js?v=6f17aefe1b68';
+import {echoIndex} from '../performance-echo.js?v=143ac4e83f7c';
+import {SessionRecorder,openSession} from '../performance-session.js?v=143ac4e83f7c';
+import {PerformanceTake} from '../performance-take.js?v=143ac4e83f7c';
+import {newCreation} from '../creative-model.js?v=143ac4e83f7c';
 import assert from 'node:assert/strict';
 const tape=new PerformanceTake(),ratio=16/9;
 tape.session=new SessionRecorder(ratio);
