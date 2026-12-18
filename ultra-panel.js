@@ -1,4 +1,4 @@
-import {DEFAULTS,mutate} from './ultra.js?v=e3d1562128f8';
+import {DEFAULTS,mutate,ULTRA_PARAMS} from './ultra.js?v=2e60925ea907';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const labels=['Spinta assiale','Spinta laterale','Sensibilità','Mutazione','Attrito','Scarto laterale','Angolo sensori','Forza','Distanza sensori','Persistenza','Diffusione','Ricambio'];
 const physics=['axial_force','lateral_force','sensor_gain','mutation_scale','drag','strafe_power','sensor_angle','global_force_mult','sensor_distance','trail_persistence','trail_diffusion','hazard_rate'];
@@ -46,6 +46,22 @@ export function mountUltra({parent,before,navigate,open,read,write,getPass,varia
    const l=node('label',label),r= node('input'),n=node('input');
    const hint=({contain:'Aumenta il vincolo al profilo. Il rimbalzo dipende dalla dinamica della scena.',mix:'A zero la colonia si ferma e la scena torna alla sua forma. Rialza il valore per riprendere.',bind:'Richiama le particelle verso la loro posizione sulla forma.',follow:'Trasmette alla colonia le variazioni di geometria, crescita e suono.',warm:'Passi calcolati prima del primo fotogramma. Aumentano il tempo di preparazione.',mod:'Varia le forze nel tempo attraverso le armoniche della regola.',sensor_angle:'Aumenta la distanza angolare tra i sensori della particella.',sensor_distance:'Quanto lontano la particella cerca una scia da seguire.',trail_diffusion:'Allarga le scie che orientano le particelle vicine.',shutter:'Estende la scia nella direzione del moto.'})[key];
    if(hint){l.title=hint;r.setAttribute('aria-description',hint);r.onfocus=()=>message(hint)}
+   const control=ULTRA_PARAMS.find(e=>e.ultra.at(-1)===key&&(obj===u&&e.ultra.length===1||obj===u.config.physics&&e.ultra.length>1));
+   if(control){
+    const path=control.path;
+    l.dataset.target=path;
+    const locked=shared.controlLocks?.includes(path);
+    l.classList.toggle('is-fixed',!!locked);
+    l.title=(hint?hint+' ':'')+'Tasto destro per '+(locked?'sbloccare':'bloccare')+' in Flow e Regia.';
+    l.oncontextmenu=e=>{
+     if(e.target===n)return;
+     e.preventDefault();e.stopPropagation();
+     const locks=new Set(shared.controlLocks||[]);
+     if(locked)locks.delete(path);else locks.add(path);
+     shared.controlLocks=[...locks];editScene(deck,{controlLocks:shared.controlLocks},true);
+     build();message(locked?'Controllo sbloccato':'Valore fissato in Flow e Regia.');
+    }
+   }
    r.type='range';n.type='number';for(const el of [r,n]){Object.assign(el,{min,max,step,value:Number((obj[key]||0).toFixed(4))});el.ariaLabel=label}
    const input=el=>{if(!Number.isFinite(el.valueAsNumber))return;obj[key]=Math.max(min,Math.min(max,el.valueAsNumber));(el===r?n:r).value=obj[key];if(obj===shared){editScene(deck,{[key]:obj[key]},performance.now()-history>350);history=performance.now();return}if(reset)u.seed++;flush(false,true)};
    const fill=()=>r.style.setProperty('--pct',(r.valueAsNumber-min)/(max-min)*100+'%');fill();
@@ -179,10 +195,10 @@ export function mountUltra({parent,before,navigate,open,read,write,getPass,varia
  }
  panel.dock=async(host,i)=>{
   panel.hidden=false;host.append(panel);tab=i;
-  if(!rules)({RULES:rules}=await import('./ultra-rules.js?v=e3d1562128f8'));
+  if(!rules)({RULES:rules}=await import('./ultra-rules.js?v=2e60925ea907'));
   if(panel.parentElement===host&&host.isConnected)load()
  };
- entry.addEventListener('click',async()=>{if(open)return open();if(!rules)({RULES:rules}=await import('./ultra-rules.js?v=e3d1562128f8'));load()});
+ entry.addEventListener('click',async()=>{if(open)return open();if(!rules)({RULES:rules}=await import('./ultra-rules.js?v=2e60925ea907'));load()});
  window.addEventListener('prisma-ultra-frame',e=>{if((open?panel.parentElement?.open:panel.matches(':popover-open'))&&getPass(deck)===e.detail.pass)message(e.detail.msg)});
  return panel;
 }

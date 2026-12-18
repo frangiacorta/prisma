@@ -1,10 +1,10 @@
-import {hasBotanicalGrowth} from './botanical-model.js?v=e3d1562128f8';
-import {sculptTargets} from './music-sculpt.js?v=e3d1562128f8';
-import {mediumSource} from './particle-medium.js?v=e3d1562128f8';
-import {cloudBody} from './body-layers.js?v=e3d1562128f8';
-import {routeTarget,routeValue} from './parameter-routing.js?v=e3d1562128f8';
-import {ultraParameters} from './ultra.js?v=e3d1562128f8';
-import {META} from './model.js?v=e3d1562128f8';
+import {hasBotanicalGrowth} from './botanical-model.js?v=2e60925ea907';
+import {sculptTargets} from './music-sculpt.js?v=2e60925ea907';
+import {mediumSource} from './particle-medium.js?v=2e60925ea907';
+import {cloudBody} from './body-layers.js?v=2e60925ea907';
+import {routeTarget,routeValue} from './parameter-routing.js?v=2e60925ea907';
+import {ultraParameters} from './ultra.js?v=2e60925ea907';
+import {META} from './model.js?v=2e60925ea907';
 const unit=x=>Math.max(0,Math.min(1,x||0));
 
 // Analytic damped response sampled against the sound clock. Its first crest
@@ -265,11 +265,12 @@ export function instrument(s,pose,put){
 // fraction of the distance from the authored value to its nearer limit, so a
 // control left on a limit (zero, for most of them) or beyond one stays put.
 export function conductColony(out,s,pose,gain,fixed,slow=false){
- if(!(gain>0)||!s.ultra?.enabled||!s.ultra.mix)return;
+ if(!(gain>0)||!s.ultra?.enabled||!s.ultra.mix||s.ultra.freeze!=null)return;
  let u=null,physics;
  const change=(key,delta,sway)=>{
   const path='ultra.'+key;
-  if(fixed.has(path)||!delta)return;
+  // Manual routes and recorded envelopes own their destinations.
+  if(fixed.has('ultra')||fixed.has(path)||s.ultra.motions?.[key.split('.').at(-1)]?.enabled||!Number.isFinite(delta)||!delta)return;
   const entry=routeTarget(path);
   if(!entry)return;
   const base=routeValue(s,entry);
@@ -285,18 +286,36 @@ export function conductColony(out,s,pose,gain,fixed,slow=false){
    physics[entry.ultra.at(-1)]=value;
   }
  };
- change('turn',1.45*pose.curl+.71*pose.drift);
+ const fibre=!!(s.filLength||s.pTrailOpacity&&s.pTrailLength||hasMusicWeb(s));
+ const gas=Math.min(1,Math.max(0,s.pVolumeContinuity||0,s.bioSmoke||0));
+ const sprout=Math.max(0,s.botGrowth||0,s.botFlowerGrowth||0,s.bioTree||0);
+ const kick=pose.reach||0,wake=pose.fold||0,spread=pose.open||0,drift=pose.drift||0;
+ change('turn',(fibre?1.12:1.75)*pose.curl+(.71+.5*gas)*drift);
+
+ // Pressure compresses a surface, separates a canopy and disperses smoke.
+ // Display and physics changes all use the same normalised score.
+ change('contain',.27*kick-.18*spread+.15*sprout*wake-.22*gas*drift);
+ if(!slow){
+  change('bind',.25*wake-.28*spread);
+  change('shutter',.14*Math.max(0,pose.split));
+  change('config.physics.global_force_mult',.42*kick+.23*spread);
+  change('config.physics.sensor_distance',.33*spread-.23*wake+.18*sprout*kick);
+  change('config.physics.trail_persistence',.13*gas*drift-.12*spread);
+  if(fibre&&ultraParameters(s.ultra,s).some(e=>e.path==='ultra.length')){
+   change('length',s.ultra.length*(.54*kick-.24*wake));
+   change('bend',.44*pose.curl+.18*spread);
+  }
+ }
  if(slow){
-  // Display uniforms only: these are safe on a frozen colony as well.
-  change('bind',-.22*pose.open,true);
-  change('shutter',.22*pose.drift,true);
+  // Sustained movement between transients.
+  change('bind',.11*wake-.19*spread);
+  change('shutter',.15*drift);
   // The fibre controls exist only where the routing catalogue offers them.
   if(ultraParameters(s.ultra,s).some(e=>e.path==='ultra.length')){
    change('length',.18*pose.reach,true);
    change('bend',.07*pose.curl,true);
   }
  }
- if(s.ultra.freeze!=null)return;
  change('config.physics.axial_force',.24*pose.reach-.11*pose.open);
  change('config.physics.lateral_force',.25*pose.split+.13*pose.drift);
  change('config.physics.trail_diffusion',.18*pose.fold-.08*pose.reach);

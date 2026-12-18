@@ -1,5 +1,5 @@
-import {botanicalVertex,bindBotanicalPose} from './botanical-renderer.js?v=e3d1562128f8';
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=e3d1562128f8';
+import {botanicalVertex,bindBotanicalPose} from './botanical-renderer.js?v=2e60925ea907';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=2e60925ea907';
 
 const fragment=`#version 300 es
 precision mediump float;

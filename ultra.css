@@ -35,6 +35,7 @@
 #colony-inspector .ultra-body input{width:100%;min-width:0;text-align:right;font-variant-numeric:tabular-nums}
 #colony-inspector .ultra-body button{position:static;min-width:0;white-space:normal;height:auto;padding:5px 6px;font-size:12px}
 #colony-inspector output{padding:7px;line-height:1.4;white-space:normal}
+.ultra-body label.is-fixed{color:#d1f6b6!important;border-left:3px solid #b4e496;padding-left:4px}
 .ultra-body .ultra-row button:focus-visible{outline:2px solid #d4efbc}
 .ultra-body small{display:block;color:#bbc4ce;margin:5px 0 8px;line-height:1.4}
 .ultra-panel .ultra-row{flex-wrap:wrap}

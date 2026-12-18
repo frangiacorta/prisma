@@ -44,7 +44,10 @@ async function frame(){
   e.config.mix=e.job.from+(e.job.to-e.job.from)*t;
   if(t===1)e.job=null;
  }
- await Promise.resolve();
+ // Candidate planning yields to the browser between expensive choices.
+ // A microtask-only fake clock otherwise starves its timer indefinitely.
+ if(director.phase==='loading')await new Promise(r=>setTimeout(r,10));
+ else await Promise.resolve();
 }
 while(director.cycles<14){
  await frame();

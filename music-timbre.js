@@ -1,4 +1,4 @@
-import {beatGrid,texture,classifyElectronic,beatAge} from './music-electronic.js?v=e3d1562128f8';
+import {beatGrid,texture,classifyElectronic,beatAge} from './music-electronic.js?v=2e60925ea907';
 const clamp=x=>Math.min(1,Math.max(0,x));
 const ramp=(x,lo,hi)=>clamp((x-lo)/(hi-lo));
 function spectrum(p){

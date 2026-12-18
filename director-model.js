@@ -1,6 +1,6 @@
-import {newCreation,normalizeCreation} from './creative-model.js?v=e3d1562128f8';
-import {particleCreation} from './particle-model.js?v=e3d1562128f8';
-import {parameterCatalog,readParameter,writeParameter,sceneOnly,TRANSITIONS} from './playground-model.js?v=e3d1562128f8';
+import {newCreation,normalizeCreation} from './creative-model.js?v=2e60925ea907';
+import {particleCreation} from './particle-model.js?v=2e60925ea907';
+import {parameterCatalog,readParameter,writeParameter,sceneOnly,TRANSITIONS} from './playground-model.js?v=2e60925ea907';
 
 export const DIRECTOR_BRIEF='Esplora la geometria della scena, il passaggio dalla superficie ai granelli, la materia, la luce, il colore e il movimento. Sviluppa idee riconoscibili, cambia ritmo e scala, alterna dettagli e insieme. Combina superfici, filamenti e granelli con transizioni coerenti. Parti dalla scena presente e valuta visivamente ogni risultato. Sfondo nero, composizioni leggibili, niente lampeggi rapidi.';
 const obj=properties=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false});
@@ -19,7 +19,7 @@ export function directorCatalog(state){
  const entries=parameterCatalog(state),tracks={},lights={};
  const parameters=entries.filter(e=>!e.path.startsWith('motions.')&&!e.path.startsWith('lights.')&&!e.path.startsWith('palette.')).map(e=>[e.path,e.name,e.kind,e.kind==='enum'?e.values:[e.min,e.max]]);
  for(const e of entries){const m=/^motions\.([^.]+)\.(amplitude|enabled)$/.exec(e.path);if(m&&m[2]==='amplitude')tracks[m[1]]=e.max;const l=/^lights\.0\.(.+)$/.exec(e.path);if(l)lights[l[1]]=e.kind==='enum'?e.values:[e.kind,e.min,e.max];}
- return {parameters,tracks,lights,trackPaths:'motions.KEY.enabled/amplitude/cycles/phase/direction/pace/pacePhase/hold/mode/curve. enabled boolean; cycles .05–16; phase 0–360; direction ±1; pace -1–1; hold 0–.95; mode wave/cycle; curve sine/triangle. Activate enabled and nonzero amplitude. Cycle for continuous rotation/flow; wave for oscillation.',lightPaths:'lights.INDEX.PROPERTY. Use existing indexes. Color #rrggbb; enabled/visible boolean. visible is only a gizmo. Orbit/pulse enabled, amplitude, cycles, phase are available.'};
+ return {parameters,tracks,lights,colony:'ultra.enabled starts a colony on the current shape. Tune ultra.mix, ultra.bind, ultra.contain and ultra.config.physics.* in the same scene. Respect locks and keyed parameters.',trackPaths:'motions.KEY.enabled/amplitude/cycles/phase/direction/pace/pacePhase/hold/mode/curve. enabled boolean; cycles .05–16; phase 0–360; direction ±1; pace -1–1; hold 0–.95; mode wave/cycle; curve sine/triangle. Activate enabled and nonzero amplitude. Cycle for continuous rotation/flow; wave for oscillation.',lightPaths:'lights.INDEX.PROPERTY. Use existing indexes. Color #rrggbb; enabled/visible boolean. visible is only a gizmo. Orbit/pulse enabled, amplitude, cycles, phase are available.'};
 }
 export function validateDirectorPlan(reply,decks){
  if(!reply||!['hold','evolve'].includes(reply.action)||!['A','B','sphere','particles'].includes(reply.source))throw Error('Decisione della regia non valida.');
@@ -35,6 +35,8 @@ export function validateDirectorPlan(reply,decks){
  const caps={pCount:120000,filCount:24000,pLinkNodes:2500,pTrailCount:12000};
  const changes=[];
  const accept=(entry,value)=>{
+  if(entry&&state.controlLocks?.includes(entry.path))return false;
+  if(entry?.path.startsWith('ultra.')&&state.ultra?.motions?.[entry.path.split('.').at(-1)]?.enabled)return false;
   if(entry&&state.controlLocks?.includes(entry.path.replace(/^motions\./,'').split('.')[0]))return false;
   if(!entry||entry.kind==='boolean'&&typeof value!=='boolean')return false;
   if(entry.kind==='number'&&(!Number.isFinite(value)||value<entry.min||value>Math.min(entry.max,caps[entry.path]??Infinity)))return false;
@@ -44,7 +46,12 @@ export function validateDirectorPlan(reply,decks){
  };
  const living=parameterCatalog(state).find(e=>e.path==='pLiving');
  for(const change of reply.changes)if(change?.path==='pLiving')accept(living,change.value);
- const catalog=new Map(parameterCatalog(state).map(entry=>[entry.path,entry]));
+ const entries=parameterCatalog(state),catalog=new Map(entries.map(entry=>[entry.path,entry]));
+ // A request for a physical change on a new scene must produce a visible result.
+ if(!state.ultra&&!reply.changes.some(c=>c?.path==='ultra.enabled')&&reply.changes.some(c=>{
+  const e=catalog.get(c?.path);
+  return e?.path.startsWith('ultra.')&&Number.isFinite(c.value)&&c.value>=e.min&&c.value<=e.max&&!state.controlLocks?.includes(c.path)
+ }))accept(catalog.get('ultra.enabled'),true);
  for(const change of reply.changes)if(change&&typeof change.path==='string'&&change.path!=='pLiving')accept(catalog.get(change.path),change.value);
  // Camera/microphone inputs belong to the user, not to a generated plan.
  if(state.bodyTracking)state.bodyTracking.enabled=false;

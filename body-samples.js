@@ -1,7 +1,7 @@
-import {phraseGLSL} from './phrase-shell.js?v=e3d1562128f8';
+import {phraseGLSL} from './phrase-shell.js?v=2e60925ea907';
 // Sample the same local distance field the surface uses, before the camera
 // transform. Sampling is deterministic at any phase, including export seeks.
-import {BASE_FORM_GLSL} from './base-forms.js?v=e3d1562128f8';
+import {BASE_FORM_GLSL} from './base-forms.js?v=2e60925ea907';
 
 export const bodyFieldGLSL = `
 uniform highp sampler2D uField;
