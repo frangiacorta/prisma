@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preferiti · Prisma</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:32px 20px 70px;background:#f8f7f2;color:#202720;max-width:680px;font:16px/1.45 system-ui}header{font-weight:700;letter-spacing:.13em;font-size:12px;border-bottom:1px solid;padding-bottom:14px}h1{font-size:clamp(34px,7vw,50px);letter-spacing:-.05em;line-height:1.04;margin:32px 0 16px}h2{font-size:18px;margin:32px 0 8px}a{color:inherit;text-underline-offset:3px}p{color:#485148}button{background:#1b4235;color:white;font:inherit;font-weight:600;width:100%;border:0;border-radius:10px;padding:15px;cursor:pointer}ul{list-style:none;padding:0;margin:0}li{border-top:1px solid #d5d8ce;padding:13px 0}small{color:#536356;display:block;margin-top:3px}textarea{width:100%;font-size:16px;height:180px}footer{margin-top:42px}
+</style>
+<header>PRISMA &nbsp; / &nbsp; ARCHIVIO</header>
+<h1>Le tue scelte</h1>
+<p id="info" role="status">Lettura dei preferiti in questo browser…</p>
+<button hidden id="copy">Copia elenco</button>
+<textarea hidden readonly id="manual" aria-label="Elenco da copiare"></textarea>
+<main></main>
+<footer><a href="./">Moodboard</a> &nbsp; · &nbsp; <a href="./?view=roadmap">Roadmap</a></footer>
+<script>
+const info=document.querySelector('#info'), copy=document.querySelector('#copy'), manual=document.querySelector('#manual'), main=document.querySelector('main');
+const key='prisma-moodboard-choices-v1';
+const votes=new Map([['more','Più così'],['try','Da provare'],['less','Meno così']]);
+const catalog=fetch('./data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>new Map(d.items.map(x=>[x.id,x]))).catch(()=>new Map());
+async function show(){
+ const byId=await catalog;
+ copy.hidden=manual.hidden=true;
+ main.replaceChildren();
+ let choices;
+ try{
+  choices=JSON.parse(localStorage.getItem(key)??'{}');
+  if(!choices||typeof choices!=='object'||Array.isArray(choices)) throw Error();
+ }catch{
+  info.textContent='Non riesco a leggere la memoria di questo browser. Torna alla scheda originale senza ricaricarla e tocca “Esporta le mie scelte” in fondo alla pagina.';
+  return;
+ }
+ const list=Object.entries(choices).filter(([,p])=>p?.saved===true||votes.has(p?.vote));
+ if(!list.length){
+  info.textContent='Qui non risultano cuori o voti. Apri questa pagina nel browser usato per scegliere. Se vedi ancora i cuori nella scheda originale, lasciala aperta e usa “Esporta le mie scelte” in fondo alla pagina.';
+  return;
+ }
+ const lines=[];
+ const hearts=list.filter(([,p])=>p.saved===true).length;
+ info.textContent=hearts+(hearts===1?' cuore':' cuori')+' · '+list.filter(([,p])=>votes.has(p.vote)).length+' voti. Copia l’elenco e incollalo nella chat. Le note restano private.';
+ for(const [group,match] of [['Moodboard',x=>x&&x.kind!=='project'],['Roadmap',x=>x?.kind==='project'],['Schede senza titolo disponibile',x=>!x]]){
+  const entries=list.filter(([id])=>match(byId.get(id)));
+  if(!entries.length)continue;
+  const h=document.createElement('h2'),ul=document.createElement('ul');
+  h.textContent=group+' · '+entries.length;main.append(h,ul);lines.push(h.textContent);
+  for(const [id,p] of entries){
+   const li=document.createElement('li'),status=document.createElement('small');
+   const name=byId.get(id)?.name||id;
+   status.textContent=[p.saved===true?'♥ Salvato':'',votes.get(p.vote)].filter(Boolean).join(' · ');
+   li.textContent=name;li.append(status);ul.append(li);
+   lines.push('- '+name+' ['+id+'] '+status.textContent);
+  }
+ }
+ manual.value=lines.join('\n');
+ copy.hidden=false;
+ copy.onclick=async()=>{
+  try{await navigator.clipboard.writeText(manual.value);info.textContent='Elenco copiato. Incollalo nella chat.'}
+  catch{manual.hidden=false;manual.focus();manual.select();info.textContent='Tieni premuto sul testo selezionato e scegli Copia.'}
+ };
+}
+window.addEventListener('pageshow',show);
+window.addEventListener('storage',e=>{if(e.key===key||e.key===null)show()});
+</script>
+</html>
