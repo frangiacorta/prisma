@@ -1,20 +1,20 @@
-import {ultraParameters,ULTRA_PARAMS} from './ultra.js?v=45764d7bce75';
-import {tdSources,cleanMemory} from './performance-state.js?v=45764d7bce75';
+import {ultraParameters,ULTRA_PARAMS} from './ultra.js?v=4aa2be1b3402';
+import {tdSources,cleanMemory} from './performance-state.js?v=4aa2be1b3402';
 // Project-only data: never retain devices, canvases or a nested performance.
-import {META,GROUPS} from './model.js?v=45764d7bce75';
-import {cloudBody,grainMix} from './body-layers.js?v=45764d7bce75';
-import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=45764d7bce75';
-import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=45764d7bce75';
-import {migrateFiberMaterial} from './fiber-material.js?v=45764d7bce75';
-import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=45764d7bce75';
-import {pathMeta} from './path-meta.js?v=45764d7bce75';
-import {IMAGE_OPERATORS} from './image-graph.js?v=45764d7bce75';
-import {FORCE_META} from './particle-forces.js?v=45764d7bce75';
-import {PATH_META} from './particle-paths.js?v=45764d7bce75';
-import {normalizeFlow} from './flow-model.js?v=45764d7bce75';
-import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=45764d7bce75';
-import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=45764d7bce75';
-export {normalizeBinding,bindingName} from './playground-mapping.js?v=45764d7bce75';
+import {META,GROUPS} from './model.js?v=4aa2be1b3402';
+import {cloudBody,grainMix} from './body-layers.js?v=4aa2be1b3402';
+import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=4aa2be1b3402';
+import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=4aa2be1b3402';
+import {migrateFiberMaterial} from './fiber-material.js?v=4aa2be1b3402';
+import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=4aa2be1b3402';
+import {pathMeta} from './path-meta.js?v=4aa2be1b3402';
+import {IMAGE_OPERATORS} from './image-graph.js?v=4aa2be1b3402';
+import {FORCE_META} from './particle-forces.js?v=4aa2be1b3402';
+import {PATH_META} from './particle-paths.js?v=4aa2be1b3402';
+import {normalizeFlow} from './flow-model.js?v=4aa2be1b3402';
+import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=4aa2be1b3402';
+import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=4aa2be1b3402';
+export {normalizeBinding,bindingName} from './playground-mapping.js?v=4aa2be1b3402';
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const number=(x,f,a,b)=>Number.isFinite(x)?clamp(x,a,b):f;
 const label=(x,f='',n=80)=>typeof x==='string'?x.replace(/[\x00-\x1f<>]/g,'').slice(0,n):f;
@@ -118,8 +118,8 @@ export function defaultPlayground(snapshot){
  c.macros[7].value=grainMix(s);
  seedLivePatches(c);return c;
 }
-import {isMotionAngle} from './motion-keyframes.js?v=45764d7bce75';
-import {CELLULAR_PHASES} from './cellular-form.js?v=45764d7bce75';
+import {isMotionAngle} from './motion-keyframes.js?v=4aa2be1b3402';
+import {CELLULAR_PHASES} from './cellular-form.js?v=4aa2be1b3402';
 const enumValues={fiberTarget:Object.keys(FIBER_TARGETS),bgMode:['solid','gradient','studio','transparent'],blendMode:['normal','add','screen'],curve:['sine','triangle','soft'],mode:['wave','cycle'],axis:['x','y','z']};
 export function parameterCatalog(s){
  const entries=[];const add=(path,name,kind,min=0,max=1,step=.01,values)=>{const base=path.split('.')[0],group=base==='pVolumeDolly'?'background':base==='motions'||path.startsWith('signal:')?'motion':base==='lights'?'light':/^force|^dyn/.test(base)?'interaction':(base==='imageGraph'||/^finish/.test(base))?'filters':Object.entries(GROUPS).find(([,keys])=>keys.includes(base))?.[0]||'shape';entries.push({path,name,kind,min,max,step,values,group});};

@@ -25,7 +25,7 @@ const warpTextures=new WeakMap();
 export const opticalField=g=>warpTextures.get(g);
 export function warpField(f,compile,screen){
  const g=f.g,d=f.frame,prog=f.warpProgram??=compile(g,screen,sampleWarp);
- if(!f.warp){prog.check();f.warp=f.target(64,8);warpTextures.set(g,f.warp[0]);}
+ if(!f.warp){if(!f.compiled)prog.check();f.warp=f.target(64,8);warpTextures.set(g,f.warp[0]);}
  g.disable(g.BLEND);g.disable(g.SCISSOR_TEST);g.disable(g.DEPTH_TEST);g.disable(g.CULL_FACE);
  g.bindVertexArray(f.empty);g.bindFramebuffer(g.FRAMEBUFFER,f.warp.fb);g.viewport(0,0,64,8);g.useProgram(prog.p);
  g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,(f.replay?.a||f.particles[f.index])[0]);

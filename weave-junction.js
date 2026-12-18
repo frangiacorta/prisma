@@ -1,8 +1,8 @@
-import {slingPose,slingDistance,SLING_BASE_COUNT,SLING_COUNT,SLING_GLSL,FACING_GLSL,FACING_COUNT} from './weave-sling.js?v=45764d7bce75';
-import whorlAnatomy from './weave-whorl.js?v=45764d7bce75';
-import {strainPoint,strainPose,STRAIN_GLSL} from './weave-strain.js?v=45764d7bce75';
-import {pouchBuds,pouchWeight,pouchPosition} from './weave-pouch.js?v=45764d7bce75';
-import {fiberMaterialUniform} from './fiber-material.js?v=45764d7bce75';
+import {slingPose,slingDistance,SLING_BASE_COUNT,SLING_COUNT,SLING_GLSL,FACING_GLSL,FACING_COUNT} from './weave-sling.js?v=4aa2be1b3402';
+import whorlAnatomy from './weave-whorl.js?v=4aa2be1b3402';
+import {strainPoint,strainPose,STRAIN_GLSL} from './weave-strain.js?v=4aa2be1b3402';
+import {pouchBuds,pouchWeight,pouchPosition} from './weave-pouch.js?v=4aa2be1b3402';
+import {fiberMaterialUniform} from './fiber-material.js?v=4aa2be1b3402';
 
 // Attachment coordinates on one repeat of the tissue. Each bud keeps its identity
 // as the transverse bridges withdraw and the same bud becomes a hollow calyx.
@@ -803,7 +803,7 @@ float tissueShoot(vec3 q,vec3 A,vec4 handle,vec3 C,vec4 profile,float index,floa
  float radius=rib*(thin+(.33+.62*growth*(1.-lift))*foot*foot*(1.-gather)+.28*growth*(1.-lift))*taper+cap*(.046+.10*growth*(1.-lift)+lift*(.27*(1.-open)*pow(t,5.)+.16*open*t*t*t)+flex*growth*(.31+.24*foot));
  float branch=length(offset)-radius*(1.-flex*growth*(.32+.23*foot)),buds=(1.-smoothstep(.02,.50,lift))*growth;
  if((index<8.||index>=12.)&&buds>.12&&t>.20){
-  for(int f=0;f<3;f++){
+  for(int f=0;f<2+int(uTissueCounts.z);f++){
    if(f==2&&flex<=0.)break;
    float fork=float(f),extra=f==2?flex:1.,along=f==2?.24+.10*profile.x:.45+.12*profile.w+.28*fork;
    float scale=buds*(.079+.061*profile.x)*(f==2?.61:1.-.40*fork)*extra;
@@ -970,7 +970,7 @@ float tissueField(float field,vec3 p,float wall,out vec3 tag){
    float f=58.*uWeaveNetwork.y,dir=uWeaveDetail.z;
    float path=4.5*abs(along)*trans+.16*uv.y+.07*uv.x+.013*sin(dot(uv,vec2(12.,-16.)))+.004*sin(dot(uv,vec2(35.,29.)));
    float bundle=floor(path*f+.5);
-   for(int j=-1;j<=1;j++){
+   for(int j=-1;j<=int(uTissueCounts.z);j++){
     float id=bundle+float(j),seed=fract(id*.7843+fract(id*.319)*.48),theta=id*3.91+dot(uv,vec2(9.+10.*seed,17.-9.*seed));
     float strandU=path-(id+.51*(seed-.5))/f-(.005+.002*(1.-dir))*sin(theta*1.6)+.0025*cos(theta*3.1);
     float strandZ=z-depth-.012*sin(theta*.77+id);
@@ -998,11 +998,25 @@ float tissueField(float field,vec3 p,float wall,out vec3 tag){
  #ifdef WEAVE_HIT_TAG
  vec3 socketPoint=vec3(0.);float socketRadius=0.;int socketIndex=-1;
  #endif
- if(uStructureH.z>0.||growth>0.)for(int row=-1;row<=int(uTissueCounts.z);row++)for(int col=-1;col<=int(uTissueCounts.z);col++){
+ // The 3x3 periodic window is separable. Preserve the minimum distance
+ // of rejected tiles, including when *all* tiles miss on one axis.
+ vec3 xx=vec3(x-strideX,x,x+strideX),yy=vec3(y-stride,y,y+stride);
+ vec3 gx=max(uTissueExtent.x-xx,xx-uTissueExtent.z)-padding;
+ vec3 gy=max(uTissueExtent.y-yy,yy-uTissueExtent.w)-padding;
+ float nearBox=max(min(gx.x,min(gx.y,gx.z)),min(gy.x,min(gy.y,gy.z)));
+ bool branches=uStructureH.z>0.||growth>0.;
+ if(branches){
+  vec3 outsideGap=min(mix(vec3(10000.),gx,greaterThan(gx,vec3(0.))),mix(vec3(10000.),gy,greaterThan(gy,vec3(0.))));
+  emptyBound=min(10000.,.012+(nearBox>0.?nearBox:min(outsideGap.x,min(outsideGap.y,outsideGap.z))));
+ }
+ // Strides are positive, so occupied tiles form a contiguous rectangle.
+ int left=gx.x<=0.?0:(gx.y<=0.?1:2),top=gy.x<=0.?0:(gy.y<=0.?1:2);
+ int cols=(gx.z<=0.?3:(gx.y<=0.?2:1))-left;
+ int rows=(gy.z<=0.?3:(gy.y<=0.?2:1))-top;
+ int tiles=branches&&nearBox<=0.?cols*rows:0;
+ for(int tile=0;tile<tiles;tile++){
+  int row=top+tile/cols-1,col=left+tile%cols-1;
   vec3 q=vec3(x+float(col)*strideX,y+float(row)*stride,z);
-  vec2 boxDistance=max(uTissueExtent.xy-q.xy,q.xy-uTissueExtent.zw);
-  float boundary=max(boxDistance.x,boxDistance.y)-padding;
-  if(boundary>0.){emptyBound=min(emptyBound,boundary+.012);continue;}
   if(cradle>0.)for(int i=0;i<int(uTissueCounts.y);i++){
    if(i>=${SLING_BASE_COUNT}&&uTissueSlingLoad<=0.)break;
    float silkMaterial;

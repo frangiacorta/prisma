@@ -1,8 +1,8 @@
-import {screen,add,deposit,diffuse,update} from './colony-kernels.js?v=45764d7bce75';
-import {parameters} from './ultra.js?v=45764d7bce75';
-import {warpField} from './optical-colony.js?v=45764d7bce75';
-import {GROWTH_GLSL} from './growth-material.js?v=45764d7bce75';
-import {TraceLight} from './trace-light.js?v=45764d7bce75';
+import {screen,add,deposit,diffuse,update} from './colony-kernels.js?v=4aa2be1b3402';
+import {parameters} from './ultra.js?v=4aa2be1b3402';
+import {sampleWarp,warpField} from './optical-colony.js?v=4aa2be1b3402';
+import {GROWTH_GLSL} from './growth-material.js?v=4aa2be1b3402';
+import {TraceLight} from './trace-light.js?v=4aa2be1b3402';
 
 const fields=new WeakMap();
 export const currentColony=g=>fields.get(g);
@@ -126,13 +126,17 @@ export class Colony{
   if(!g.getExtension('EXT_color_buffer_float'))throw Error('Le scie richiedono texture in virgola mobile.');
   this.light=new TraceLight(g);this.empty=g.createVertexArray();
   this.programs=[compile(g,screen,update),compile(g,deposit,add),compile(g,screen,diffuse)];
+  // Include the displacement pass in parallel preparation. Checking LINK_STATUS
+  // on its first live use can otherwise wait for all queued work on ANGLE.
+  this.warpProgram=compile(g,screen,sampleWarp);
   this.parallel=g.getExtension('KHR_parallel_shader_compile');g.flush();
   fields.set(g,this);
  }
  ready(){
   if(this.compiled)return true;
-  if(this.parallel&&this.programs.some(({p})=>!this.g.getProgramParameter(p,this.parallel.COMPLETION_STATUS_KHR)))return false;
+  if(this.parallel&&[...this.programs,this.warpProgram].some(({p})=>!this.g.getProgramParameter(p,this.parallel.COMPLETION_STATUS_KHR)))return false;
   for(const prog of this.programs)prog.check();
+  this.warpProgram.check();
   return this.compiled=true;
  }
  async prepare(o){

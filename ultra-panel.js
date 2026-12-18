@@ -1,4 +1,4 @@
-import {DEFAULTS,mutate} from './ultra.js?v=45764d7bce75';
+import {DEFAULTS,mutate} from './ultra.js?v=4aa2be1b3402';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const labels=['Spinta assiale','Spinta laterale','Sensibilità','Mutazione','Attrito','Scarto laterale','Angolo sensori','Forza','Distanza sensori','Persistenza','Diffusione','Ricambio'];
 const physics=['axial_force','lateral_force','sensor_gain','mutation_scale','drag','strafe_power','sensor_angle','global_force_mult','sensor_distance','trail_persistence','trail_diffusion','hazard_rate'];
@@ -160,7 +160,7 @@ export function mountUltra({parent,before,read,write,getPass,variants,play,readS
    slider('Scia di movimento','shutter',0,1);
   }
  }
- entry.addEventListener('click',async()=>{if(!rules)({RULES:rules}=await import('./ultra-rules.js?v=45764d7bce75'));load()});
+ entry.addEventListener('click',async()=>{if(!rules)({RULES:rules}=await import('./ultra-rules.js?v=4aa2be1b3402'));load()});
  window.addEventListener('prisma-ultra-frame',e=>{if(panel.matches(':popover-open')&&getPass(deck)===e.detail.pass)message(e.detail.msg)});
  return panel;
 }

@@ -1,4 +1,4 @@
-import {endpoint} from './ultra.js?v=45764d7bce75';
+import {endpoint} from './ultra.js?v=4aa2be1b3402';
 const valid=['https://frangiacorta.github.io','https://prisma-regia.francesco-gioia.chatgpt.site','http://127.0.0.1:8242','http://127.0.0.1:8749'];
 const failure='OptiX non risponde. Avvia Prisma RTX sul Legion.';
 async function permission(){
@@ -11,7 +11,7 @@ export class TraceLight{
  update(f,d,offline){
   this.skip=false;
   if(!d.rtx){
-   this.active=false;this.last=null;
+   this.active=false;this.last=null;this.staging=null;
    if(this.light){this.g.deleteTexture(this.light);this.light=null}
    return
   }
@@ -72,7 +72,14 @@ export class TraceLight{
   const meta={mode:d.mode==='curves'||d.hasFibres?'curves':'spheres',samples:f.offline?d.samples:1};
   for(const key of ['radius','length','tip','power','light','color','bounces','denoise','fast','material','sky','emit','aperture','focus','ior','sat','value','jitter','sunExp','gain'])meta[key]=d[key];
   const header=new TextEncoder().encode(JSON.stringify(meta)),start=4+header.length;
-  const payload=new Uint8Array(start+n*32);
+  // A bank has only one in-flight request. Keep its live staging buffer
+  // across frames, even if the serialized lighting header changes length.
+  const bytes=start+n*32;
+  let payload;
+  if(bytes<=262144*32+4096){
+   if(!this.staging||this.staging.length<bytes)this.staging=new Uint8Array(n*32+Math.max(4096,start));
+   payload=this.staging.subarray(0,bytes);
+  }else payload=new Uint8Array(bytes); // Never retain an export-sized transfer.
   new DataView(payload.buffer).setUint32(0,header.length,true);payload.set(header,4);
   g.bindBuffer(g.COPY_READ_BUFFER,this.buf);g.getBufferSubData(g.COPY_READ_BUFFER,0,payload,start);g.bindBuffer(g.COPY_READ_BUFFER,null);
   const timeout=AbortSignal.any([signal,AbortSignal.timeout(25000)]);
@@ -89,16 +96,19 @@ export class TraceLight{
   const raw=await res.arrayBuffer();
   if(raw.byteLength!==640*640*3)throw Error('Mappa della luce incompleta.');
   if(signal.aborted||!this.active||g.isContextLost())return;
-  this.light??=g.createTexture();
-  g.activeTexture(g.TEXTURE0+20);g.bindTexture(g.TEXTURE_2D,this.light);
-  g.texImage2D(g.TEXTURE_2D,0,g.RGB8,640,640,0,g.RGB,g.UNSIGNED_BYTE,new Uint8Array(raw));
-  g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);
-  g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);
+  g.activeTexture(g.TEXTURE0+20);
+  if(!this.light){
+   this.light=g.createTexture();g.bindTexture(g.TEXTURE_2D,this.light);
+   g.texStorage2D(g.TEXTURE_2D,1,g.RGB8,640,640);
+   g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);
+   g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);
+  }else g.bindTexture(g.TEXTURE_2D,this.light);
+  g.texSubImage2D(g.TEXTURE_2D,0,0,0,640,640,g.RGB,g.UNSIGNED_BYTE,new Uint8Array(raw));
   this.revision=(this.revision||0)+1;
   f.event('Luce OptiX · '+n.toLocaleString('it-IT')+' campioni 3D');
  }
  dispose(){
-  this.abort.abort();
+  this.abort.abort();this.staging=null;
   const g=this.g;
   if(this.light)g.deleteTexture(this.light);
   if(this.tf)g.deleteTransformFeedback(this.tf);

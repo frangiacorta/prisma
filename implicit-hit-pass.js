@@ -171,7 +171,8 @@ void main(){
 }`;
 
 const VERTEX=`#version 300 es
-void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(p*2.-1.,0.,1.);}`;
+layout(location=0) in vec2 aPosition;
+void main(){gl_Position=vec4(aPosition,0.,1.);}`;
 
 export class ImplicitHitPass{
  constructor(gl,source,single=false){
@@ -183,7 +184,13 @@ export class ImplicitHitPass{
   const shader=(kind,text)=>{const handle=gl.createShader(kind);gl.shaderSource(handle,text);gl.compileShader(handle);return handle;};
   this.vertex=shader(gl.VERTEX_SHADER,VERTEX);this.fragment=shader(gl.FRAGMENT_SHADER,this.source);this.program=gl.createProgram();
   gl.attachShader(this.program,this.vertex);gl.attachShader(this.program,this.fragment);gl.linkProgram(this.program);
-  this.vao=gl.createVertexArray();this.banks=[{framebuffer:gl.createFramebuffer(),textures:[],width:0,height:0},{framebuffer:gl.createFramebuffer(),textures:[],width:0,height:0}];
+  const vao=gl.getParameter(gl.VERTEX_ARRAY_BINDING),buffer=gl.getParameter(gl.ARRAY_BUFFER_BINDING);
+  this.vao=gl.createVertexArray();this.vertices=gl.createBuffer();
+  gl.bindVertexArray(this.vao);gl.bindBuffer(gl.ARRAY_BUFFER,this.vertices);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+  this.banks=[{framebuffer:gl.createFramebuffer(),textures:[],width:0,height:0},{framebuffer:gl.createFramebuffer(),textures:[],width:0,height:0}];
   this.framebuffer=this.banks[0].framebuffer;this.textures=this.banks[0].textures;this.width=0;this.height=0;
  }
  ready(){
@@ -216,7 +223,7 @@ export class ImplicitHitPass{
     bank.width=width;bank.height=height;
    }
  }
- draw(width,height,{upload,budget=1600,safety=.42,epsilon=.00004,normalOffset=.00024,featureSize=Infinity,jitter=[0,0],startTexture=null,maxLayers=4,preallocatePair=false}={}){
+ draw(width,height,{upload,budget=1600,safety=.42,epsilon=.00004,normalOffset=.00024,featureSize=Infinity,jitter=[0,0],startTexture=null,maxLayers=4,store=null,preallocatePair=false}={}){
   if(!this.ready())return false;
   // Normal differences and the confirming interior probe must fit inside
   // the smallest sheet. Otherwise a compressed membrane is sampled only
@@ -241,7 +248,7 @@ export class ImplicitHitPass{
    g.activeTexture(g.TEXTURE13);
    if(!startTexture&&!this.emptyTexture){this.emptyTexture=g.createTexture();g.bindTexture(g.TEXTURE_2D,this.emptyTexture);g.texImage2D(g.TEXTURE_2D,0,g.RGBA32F,1,1,0,g.RGBA,g.FLOAT,new Float32Array([0,0,1,-1]));g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.NEAREST);}
    g.bindTexture(g.TEXTURE_2D,startTexture||this.emptyTexture);g.uniform1i(this.locations.uHitPrevious,13);g.uniform1f(this.locations.uHitContinue,startTexture?1:0);g.activeTexture(g.TEXTURE0);
-   g.drawArrays(g.TRIANGLES,0,3);return {textures:this.textures,width,height,layers:this.layers};
+   g.drawArrays(g.TRIANGLES,0,3);store?.();return {textures:this.textures,width,height,layers:this.layers};
   }finally{
    g.bindFramebuffer(g.DRAW_FRAMEBUFFER,previous.framebuffer);g.viewport(...previous.viewport);g.bindVertexArray(previous.vao);g.useProgram(previous.program);g.activeTexture(previous.active);
    for(const key of ['blend','scissor','dither'])g[previous[key]?'enable':'disable'](g[key.toUpperCase()==='SCISSOR'?'SCISSOR_TEST':key.toUpperCase()]);
@@ -252,5 +259,5 @@ export class ImplicitHitPass{
   const g=this.gl;for(const bank of this.banks){for(const texture of bank.textures)g.deleteTexture(texture);if(bank.framebuffer)g.deleteFramebuffer(bank.framebuffer);bank.textures=[];bank.framebuffer=null;bank.width=0;bank.height=0;}
   if(this.emptyTexture)g.deleteTexture(this.emptyTexture);this.emptyTexture=null;this.framebuffer=null;this.textures=[];this.width=0;this.height=0;
  }
- dispose(){const g=this.gl;this.releaseTargets();if(this.vertex)g.deleteShader(this.vertex);if(this.fragment)g.deleteShader(this.fragment);g.deleteProgram(this.program);g.deleteVertexArray(this.vao);this.banks=[];}
+ dispose(){const g=this.gl;this.releaseTargets();if(this.vertex)g.deleteShader(this.vertex);if(this.fragment)g.deleteShader(this.fragment);g.deleteProgram(this.program);g.deleteVertexArray(this.vao);g.deleteBuffer(this.vertices);this.banks=[];}
 }

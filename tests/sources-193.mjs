@@ -1,6 +1,6 @@
 // Run the actual worklet class in memory, without a sound device.
 import assert from 'node:assert/strict';
-import {SourceLevels} from '../source-levels.js?v=45764d7bce75';
+import {SourceLevels} from '../source-levels.js?v=4aa2be1b3402';
 let Processor;
 globalThis.AudioWorkletProcessor=class {
  port={postMessage:p=>this.frames.push(structuredClone(p))};
@@ -9,7 +9,7 @@ globalThis.AudioWorkletProcessor=class {
 globalThis.registerProcessor=(name,ctor)=>{
  assert.equal(name,'prisma-pulse'); Processor=ctor;
 };
-await import('../music-meter.js?v=45764d7bce75');
+await import('../music-meter.js?v=4aa2be1b3402');
 const bands=['bassLine','drums','harmonic','voiced'];
 const mag=new Float32Array(257),test=new SourceLevels();
 mag[2]=1;mag[14]=1;

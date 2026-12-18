@@ -51,3 +51,23 @@ assert(deck.liveBudget.height>lower);
 assert.equal(liveBankHeight(deck,false,true,800),Infinity);
 assert(!parameterCatalog(newCreation()).some(e=>e.path.endsWith('.pulse.mode')));
 assert.deepEqual(parameterCatalog(newCreation()).find(e=>e.path==='lights.0.orbit.curve').values,['sine','triangle','soft']);
+
+// Crossing a field threshold twice must restore compiled programs, never
+// the previous scene, and eviction must release unfinished and parked work.
+import {ParticleRenderer} from '../particle-renderer.js';
+{
+const freed=[];
+const cache=Object.assign(Object.create(ParticleRenderer.prototype),{
+ gl:{deleteProgram:p=>freed.push(p)},pendingPrograms:new Set(),fieldProgramKey:'A'
+});
+const a={program:1,ready:true},b={program:2,ready:true},partial={program:3,ready:false};
+cache.points=a;cache.lines=partial;cache.pendingPrograms.add(partial);
+cache.swapFieldPrograms('B');cache.fieldProgramKey='B';
+assert.deepEqual(freed,[3]);assert.equal(cache.pendingPrograms.size,0);
+assert.equal(cache.points,null);cache.points=b;
+cache.swapFieldPrograms('A');cache.fieldProgramKey='A';
+assert.equal(cache.points,a);assert.equal(cache.lines,null);
+cache.swapFieldPrograms('C');assert.deepEqual(freed,[3,2]);
+cache.releaseFieldPrograms();cache.releaseFieldPrograms();
+assert.deepEqual(freed,[3,2,1]);
+}
