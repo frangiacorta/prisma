@@ -1,12 +1,13 @@
-import {ultraParameters,ULTRA_PARAMS} from './ultra.js?v=1761fc660e50';
-import {GROUPS,META} from './model.js?v=1761fc660e50';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=1761fc660e50';
-import {LIGHT_META,lightLabel,syncMaterialControl} from './studio-model.js?v=1761fc660e50';
-import {FORCE_META} from './particle-forces.js?v=1761fc660e50';
-import {PATH_META} from './particle-paths.js?v=1761fc660e50';
-import {cloudBody,grainMix} from './body-layers.js?v=1761fc660e50';
-import {parameterUnits} from './parameter-units.js?v=1761fc660e50';
-import {smoothUnit} from './animation-clock.js?v=1761fc660e50';
+import {ultraParameters,ULTRA_PARAMS} from './ultra.js?v=dbe1adb38f51';
+import {GROUPS,META} from './model.js?v=dbe1adb38f51';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=dbe1adb38f51';
+import {LIGHT_META,lightLabel,syncMaterialControl} from './studio-model.js?v=dbe1adb38f51';
+import {FORCE_META} from './particle-forces.js?v=dbe1adb38f51';
+import {PATH_META} from './particle-paths.js?v=dbe1adb38f51';
+import {cloudBody,grainMix} from './body-layers.js?v=dbe1adb38f51';
+import {parameterUnits} from './parameter-units.js?v=dbe1adb38f51';
+import {smoothUnit} from './animation-clock.js?v=dbe1adb38f51';
+import {hasMotionPoints,motionPointOffset,pointTurns} from './motion-keyframes.js?v=dbe1adb38f51';
 
 export const MAX_ROUTES=64;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
@@ -74,7 +75,8 @@ export function routeTarget(path){
 const descriptor=routeTarget;
 export function routeCatalog(state){
  const result=[...parameters.values()].filter(entry=>entry.path==='sceneGrains'||Number.isFinite(state[entry.path]));
- result.push(...ultraParameters(state.ultra,state));
+ // Fluoddity stays addressable while it is off: a link made now waits for it.
+ result.push(...ultraParameters({...state.ultra,enabled:true},state));
  for(const [collection,meta] of Object.entries(collections)){
   for(const [index,element] of (state[collection]||[]).entries()){
    const label=collection==='lights'?lightLabel(element,index):(collection==='forcePoints'?'Campo ':'Percorso ')+element.id;
@@ -146,7 +148,7 @@ function routePlan(routes){
  }
  for(const key of inputs.keys())visit(key);
  const keys=routes.slice(0,MAX_ROUTES).map(row=>({...row}));
- const plan={sorted,inputs};
+ const plan={sorted,inputs,rest:sorted.filter(({target})=>!target.ultra)};
  plans.set(routes,{plan,keys});
  return plan;
 }
@@ -172,7 +174,10 @@ export function sceneSignal(state,path){
 // all see the same inputs and cannot sample a target's automation twice.
 export function applyParameterRoutes(state,sample=()=>state){
  if(!Array.isArray(state.parameterRoutes)||!state.parameterRoutes.length)return state;
- const {sorted:plan,inputs}=routePlan(state.parameterRoutes);
+ const {sorted,rest,inputs}=routePlan(state.parameterRoutes);
+ // A switched-off Fluoddity keeps its links but receives nothing: the frame
+ // stays the authored state until the simulation is enabled.
+ const plan=state.ultra?.enabled?sorted:rest;
  if(!plan.length)return state;
  const frame=sample(0),values=new Map(),frames=new Map([[0,frame]]),samples=new Map();
  // Sample the automation at its past timestamp, including upstream links.
@@ -181,6 +186,7 @@ export function applyParameterRoutes(state,sample=()=>state){
   if(!samples.has(lag))samples.set(lag,new Map());
   const cached=samples.get(lag);
   if(cached.has(target.path))return cached.get(target.path);
+  if(target.ultra&&!state.ultra?.enabled)return undefined;
   if(!frames.has(lag))frames.set(lag,sample(lag));
   const base=read(frames.get(lag),target);
   if(!Number.isFinite(base))return base;
@@ -210,10 +216,7 @@ export function applyParameterRoutes(state,sample=()=>state){
   if(!values.has(target.path))continue;
   const value=values.get(target.path);
   if(target.ultra){
-   if(!result.ultra)continue;
-   if(result.ultra===state.ultra)result.ultra=structuredClone(state.ultra);
-   const object=target.ultra.slice(0,-1).reduce((obj,k)=>obj?.[k],result.ultra);
-   if(object)object[target.ultra.at(-1)]=value;
+   if(result.ultra)writeColony(result,state,target,value);
    continue;
   }
   if(target.collection){
@@ -239,5 +242,31 @@ export function applyParameterRoutes(state,sample=()=>state){
    syncMaterialControl(result,key);
   }
  }
+ return result;
+}
+// One Fluoddity value goes into this frame's private copy of the simulation.
+function writeColony(result,state,entry,value){
+ if(result.ultra===state.ultra)result.ultra=structuredClone(state.ultra);
+ const object=entry.ultra.slice(0,-1).reduce((obj,k)=>obj?.[k],result.ultra);
+ if(object)object[entry.ultra.at(-1)]=value;
+}
+
+// Timeline keys of Fluoddity live beside the simulation, in ultra.motions,
+// one curve per control. Bake them like a link: the colony, the gates that
+// read it and the links that start from it see one value for this frame.
+export function colonyKeys(state,phase){
+ const tracks=state.ultra?.enabled&&state.ultra.motions;
+ if(!tracks)return state;
+ let result=state;
+ for(const entry of ULTRA_PARAMS){
+  const track=tracks[entry.ultra.at(-1)],base=read(state,entry);
+  if(!hasMotionPoints(track)||!Number.isFinite(base))continue;
+  const value=clamp(base+motionPointOffset(track.points,pointTurns(track,state,phase/(Math.PI*2))),entry.min,entry.max);
+  if(!Number.isFinite(value))continue;
+  if(result===state)result={...state};
+  writeColony(result,state,entry,value);
+ }
+ // The copy is final: a later pass over this frame must not key it again.
+ if(result!==state)result.ultra.motions={};
  return result;
 }

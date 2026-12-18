@@ -1,5 +1,5 @@
-import {MAX_ROUTES,ROUTE_CURVES,routeResponse,routeCatalog,routeProblem} from './parameter-routing.js?v=1761fc660e50';
-import {parameterRow,fieldRaw,schemaFor,syncField} from './parameter-fields.js?v=1761fc660e50';
+import {MAX_ROUTES,ROUTE_CURVES,routeResponse,routeCatalog,routeProblem} from './parameter-routing.js?v=dbe1adb38f51';
+import {parameterRow,fieldRaw,schemaFor,syncField} from './parameter-fields.js?v=dbe1adb38f51';
 
 const element=(tag,cls,text)=>{
  const node=document.createElement(tag);
@@ -129,6 +129,8 @@ export function mountParameterRoutes(section,{getState,remember,mark}){
    remove.onclick=()=>{setRows(rows().filter((_,i)=>i!==index),'Elimina collegamento');closeForm();renderList();add.focus();};
    actions.append(remove);head.append(enabled,edit,actions);card.append(head);
    if(!source||!target)card.append(element('p','route-warning','Un parametro è assente dalla scena. Il collegamento è sospeso.'));
+   // A link into Fluoddity is kept while the simulation is off and starts with it.
+   else if(target.ultra&&!getState().ultra?.enabled)card.append(element('p','route-warning','Fluoddity è spento. Il collegamento resta in attesa.'));
    const field=element('div','route-depth');
    const range=element('input'),number=element('input');
    range.type='range';number.type='number';range.dataset.routeDepth='';range.dataset.bipolar='';

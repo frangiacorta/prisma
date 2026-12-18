@@ -1,12 +1,12 @@
-import {instrument,conductColony,musicTravel,hasMusicWeb} from './music-impact.js?v=1761fc660e50';
-import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=1761fc660e50';
-import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=1761fc660e50';
-import {flowLampColors} from './flow-lighting.js?v=1761fc660e50';
-import {journeyAt,journeyDepth} from './flow-journey.js?v=1761fc660e50';
-import {swatch,takeSeed} from './flow-recipe.js?v=1761fc660e50';
-import {sculptTargets,isPlainBody} from './music-sculpt.js?v=1761fc660e50';
-import {routeTarget} from './parameter-routing.js?v=1761fc660e50';
-import {grainMix,cloudBody} from './body-layers.js?v=1761fc660e50';
+import {instrument,conductColony,musicTravel,hasMusicWeb} from './music-impact.js?v=dbe1adb38f51';
+import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=dbe1adb38f51';
+import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=dbe1adb38f51';
+import {flowLampColors} from './flow-lighting.js?v=dbe1adb38f51';
+import {journeyAt,journeyDepth} from './flow-journey.js?v=dbe1adb38f51';
+import {swatch,takeSeed} from './flow-recipe.js?v=dbe1adb38f51';
+import {sculptTargets,isPlainBody} from './music-sculpt.js?v=dbe1adb38f51';
+import {routeTarget} from './parameter-routing.js?v=dbe1adb38f51';
+import {grainMix,cloudBody} from './body-layers.js?v=dbe1adb38f51';
 
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
 const ease=t=>t*t*(3-2*t);
@@ -510,7 +510,7 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
   move(key,delta*musicTravel(s,key)*(playing?.48:.93),lo,hi);
  });
  if(out.structWeaveTension!==s.structWeaveTension)out._musicRestTension=s._musicRestTension??s.structWeaveTension;
- conductColony(out,s,v,strength*shape,locks);
+ conductColony(out,s,v,strength*shape,locks,true);
  return out;
 }
 

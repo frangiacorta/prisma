@@ -1,28 +1,28 @@
-import {directGesture,frameSubject,recordVote} from './flow-preferences.js?v=1761fc660e50';
-import {ArtDirection} from './flow-vision.js?v=1761fc660e50';
-import {journeyAt,JourneyMusic} from './flow-journey.js?v=1761fc660e50';
-import {FlowStyle,visualVoice} from './flow-style.js?v=1761fc660e50';
-import {evolveScene,evolveMatter} from './flow-evolution.js?v=1761fc660e50';
-import {SetPhrasing} from './flow-set.js?v=1761fc660e50';
-import {actAt} from './flow-recipe.js?v=1761fc660e50';
-import {LiveBank} from './flow-ready.js?v=1761fc660e50';
-import {newCreation} from './creative-model.js?v=1761fc660e50';
-import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=1761fc660e50';
-import {composeFlowGeometry} from './flow-geometry.js?v=1761fc660e50';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=1761fc660e50';
-import {composeFlowLook} from './flow-look.js?v=1761fc660e50';
-import {flowLampColors} from './flow-lighting.js?v=1761fc660e50';
-import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=1761fc660e50';
-import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=1761fc660e50';
-import {composeFlowImageGraph} from './flow-image-graph.js?v=1761fc660e50';
-import {composeFlowSpatialField} from './flow-spatial-field.js?v=1761fc660e50';
-import {planFlowMix} from './flow-mix-style.js?v=1761fc660e50';
-import {FlowCamera,passageLens} from './flow-camera.js?v=1761fc660e50';
-import {composeGrowth} from './growth-model.js?v=1761fc660e50';
-import {composeFlowPassage} from './flow-passages.js?v=1761fc660e50';
-import {composeFlowMatter} from './flow-matter.js?v=1761fc660e50';
-import {FlowMusic} from './flow-music.js?v=1761fc660e50';
-import {musicSettings} from './pc-music.js?v=1761fc660e50';
+import {directGesture,frameSubject,recordVote} from './flow-preferences.js?v=dbe1adb38f51';
+import {ArtDirection} from './flow-vision.js?v=dbe1adb38f51';
+import {journeyAt,JourneyMusic} from './flow-journey.js?v=dbe1adb38f51';
+import {FlowStyle,visualVoice} from './flow-style.js?v=dbe1adb38f51';
+import {evolveScene,evolveMatter} from './flow-evolution.js?v=dbe1adb38f51';
+import {SetPhrasing} from './flow-set.js?v=dbe1adb38f51';
+import {actAt} from './flow-recipe.js?v=dbe1adb38f51';
+import {LiveBank} from './flow-ready.js?v=dbe1adb38f51';
+import {newCreation} from './creative-model.js?v=dbe1adb38f51';
+import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=dbe1adb38f51';
+import {composeFlowGeometry} from './flow-geometry.js?v=dbe1adb38f51';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=dbe1adb38f51';
+import {composeFlowLook} from './flow-look.js?v=dbe1adb38f51';
+import {flowLampColors} from './flow-lighting.js?v=dbe1adb38f51';
+import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=dbe1adb38f51';
+import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=dbe1adb38f51';
+import {composeFlowImageGraph} from './flow-image-graph.js?v=dbe1adb38f51';
+import {composeFlowSpatialField} from './flow-spatial-field.js?v=dbe1adb38f51';
+import {planFlowMix} from './flow-mix-style.js?v=dbe1adb38f51';
+import {FlowCamera,passageLens} from './flow-camera.js?v=dbe1adb38f51';
+import {composeGrowth} from './growth-model.js?v=dbe1adb38f51';
+import {composeFlowPassage} from './flow-passages.js?v=dbe1adb38f51';
+import {composeFlowMatter} from './flow-matter.js?v=dbe1adb38f51';
+import {FlowMusic} from './flow-music.js?v=dbe1adb38f51';
+import {musicSettings} from './pc-music.js?v=dbe1adb38f51';
 
 // A uniform ink ground keeps the same horizon at both rendering endpoints.
 const grainGround=palette=>flowColorMix('#070a11',palette[0],.19);
@@ -384,6 +384,31 @@ export class FlowDirector{
   const frame=evolveScene(s,f,f.elapsed,this.journeyVoice,this.journey,assigned);
   return this.single?evolveMatter(s,frame,f,this.journey,assigned):frame;
  }
+ // The matter the single journey will pass through in the next minutes. A moment is kept only when it
+ // brings something new: a family of controls (bot…, fil…, struct…, pVolume…) in a pattern not seen
+ // before. A control counts as off, in between, or at one and over: shaders specialise at both ends
+ // (a layer at zero is left out; the weave at full tension has its own kernel). Every combination of
+ // everything would be hundreds of states; this is some dozens. The engine draws them once before air.
+ futureStates(s,deck,seconds=1200,step=2,most=128){
+  if(!this.single||!s)return [];
+  const f=this.settings,assigned=new Set([...(this.music.decks.get(deck)?.occupied||[]),...(deck?.audition?.keys()||[])]),seen=new Set(),states=[];
+  for(let t=f.elapsed;t<=f.elapsed+seconds&&states.length<most;t+=step){
+   const at={...f,elapsed:t},journey=journeyAt(at,t,this.journeyVoice,this.journeyMusic);
+   for(const k of ['assist','calm','fillSide','relief'])journey[k]=this.journey?.[k];
+   const state=evolveMatter(s,evolveScene(s,at,t,this.journeyVoice,journey,assigned),at,journey,assigned);
+   const families=new Map();
+   for(const k in state){
+    const v=state[k];
+    if(typeof v!=='number'&&typeof v!=='boolean')continue;
+    const family=/^(p[A-Z][a-z]+|[a-z]+)/.exec(k)?.[0]||k;
+    families.set(family,(families.get(family)||'')+k+(typeof v==='boolean'?+v:v===0?0:Math.abs(v)>=1?2:1));
+   }
+   let fresh=false;
+   for(const [family,pattern] of families){const key=family+':'+pattern;if(!seen.has(key)){seen.add(key);fresh=true;}}
+   if(fresh)states.push(state);
+  }
+  return states;
+ }
  vote(sign){
   const f=this.settings,eye=this.vision,e=this.engine;
   if(!sign)f.votes=f.votes.slice(0,-1);
@@ -439,7 +464,7 @@ export class FlowDirector{
  singleTick(dt,signal){
   const e=this.engine,f=this.settings,id=f.singleDeck,d=e.decks[id];
   e.job=null;e.config.mix=id==='B'?1:0;
-  if(!d||e.pending[id]||f.paused||e.config.freeze)return;
+  if(!d||e.pending[id]||f.paused||e.config.freeze||d.warming)return;
   this.advanceJourney(dt,signal);
   d.dirty=true;
  }

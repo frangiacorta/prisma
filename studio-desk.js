@@ -1,12 +1,12 @@
-import {controlCondition} from './control-help.js?v=1761fc660e50';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=1761fc660e50';
-import {sceneEffects} from './inspector-shelf.js?v=1761fc660e50';
-import {trackSampler} from './modulation-view.js?v=1761fc660e50';
-import {lightLabel} from './studio-model.js?v=1761fc660e50';
-import {timelineGraph} from './timeline-lane.js?v=1761fc660e50';
-import {GROUPS} from './model.js?v=1761fc660e50';
-import {mountWorkspaceNavigation} from './workspace-navigation.js?v=1761fc660e50';
-import {bindDesktopMenu} from './desktop-menu.js?v=1761fc660e50';
+import {controlCondition} from './control-help.js?v=dbe1adb38f51';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=dbe1adb38f51';
+import {sceneEffects} from './inspector-shelf.js?v=dbe1adb38f51';
+import {trackSampler} from './modulation-view.js?v=dbe1adb38f51';
+import {lightLabel} from './studio-model.js?v=dbe1adb38f51';
+import {timelineGraph} from './timeline-lane.js?v=dbe1adb38f51';
+import {GROUPS} from './model.js?v=dbe1adb38f51';
+import {mountWorkspaceNavigation} from './workspace-navigation.js?v=dbe1adb38f51';
+import {bindDesktopMenu} from './desktop-menu.js?v=dbe1adb38f51';
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('prisma-desk-'+key))??fallback;}catch{return fallback;}};
@@ -339,6 +339,11 @@ export function mountDesk({getState,showTab,openTrack,motionPanel,createTrack,re
   for(const light of state.lights||[])for(const kind of ['orbit','pulse']){
    const path='lights.'+light.id+'.'+kind;
    if(retain(light[kind]))tracks.push([path,light[kind],light.power]);
+  }
+  // Fluoddity keys sit beside the simulation they move.
+  for(const [k,t] of Object.entries(state.ultra?.motions||{})){
+   const path='ultra.motions.'+k;
+   if(retain(t))tracks.push([path,t,trackSampler(state,path)?.base]);
   }
   count.textContent=tracks.length===1?'1 traccia':tracks.length+' tracce';
   if(!compact.matches&&timelinePreference===null&&opened!==(tracks.length>0))fold(tracks.length>0,false);

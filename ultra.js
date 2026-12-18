@@ -64,13 +64,17 @@ export function parameters(s,timeline){
  const sound=s._ultraAudio||[0,0,0,0];
  const glow=brain(u.config.rule,t*tau),m=u.mod,b=u.follow;
  const light=s.lights?.find(v=>v.enabled),field=s.forcePoints?.find(x=>x.enabled!==false);
+ // The simulation takes eight fields. Tracked hands and arms come first:
+ // they are the performer's live gesture, and Prisma's own grains feel them too.
+ const live=f=>f.enabled!==false,body=(s.bodyForces||[]).filter(live).slice(0,4);
+ const fields=body.concat((s.forcePoints||[]).filter(live).slice(0,8-body.length));
  const q=u.loop==='return'?clamp((t-.65)/.35):0;
  const p=q*q*q*(10.+q*(-15.+6.*q));
  return {...u,hasFibres:hasFibres(s),mode:hasFibres(s)?'curves':u.mode==='curves'?'points':u.mode,fit:u.fit&&u.config.settings.initial_conditions===0?-.85:0,config:{...u.config,physics:{...f,
   axial_force:f.axial_force+m*glow[0]*.37+b*((s.deform||0)*.4+.5*sound[0]),
   lateral_force:f.lateral_force+m*glow[1]*.45+b*((s.twist||0)*.17+.56*sound[1]),
   sensor_gain:clamp(f.sensor_gain*(1+m*.8*glow[2])+b*((s.waves||0)*3+sound[2]*2),0,30)}},
-  tick:u.freeze??step,reverse:u.loop==='swing'&&t>.5&&u.freeze==null,span:Math.ceil(.5*(s.duration||12)*u.rate),back:u.freeze==null?p:u.freezeReturn||0,forcePoints:(s.forcePoints||[]).filter(f=>f.enabled!==false).slice(0,8),turn:u.turn+b*(s.twist||0),
+  tick:u.freeze??step,reverse:u.loop==='swing'&&t>.5&&u.freeze==null,span:Math.ceil(.5*(s.duration||12)*u.rate),back:u.freeze==null?p:u.freezeReturn||0,forcePoints:fields,turn:u.turn+b*(s.twist||0),
   light:light?[light.x,light.y,light.z]:[-1,2,1],color:rgb(light?.color),power:u.power*(light?light.power/1.8:0),
   yaw:u.yaw+(s.rotateY||0),pitch:u.pitch+(s.rotateX||0),x:u.x-(s.positionX||0),y:u.y-(s.positionY||0),
   dist:u.dist*.92/Math.max(.05,s.scale||.92),ior:s.refraction||1.5,emit:u.emit+(s.emission||0),

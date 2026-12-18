@@ -1,11 +1,12 @@
-import {paletteCollectionMarkup} from './palette-workbench.js?v=1761fc660e50';
-import {organizeSections as arrangeSections} from './inspector-navigation.js?v=1761fc660e50';
-import {PARAMETER_FAMILIES} from './control-vocabulary.js?v=1761fc660e50';
-import {BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth} from './botanical-model.js?v=1761fc660e50';
-import {VEIL_GROUPS} from './veil-model.js?v=1761fc660e50';
-import {clockStatus} from './animation-clock.js?v=1761fc660e50';
-import {hasMotionPoints} from './motion-keyframes.js?v=1761fc660e50';
-import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=1761fc660e50';
+import {paletteCollectionMarkup} from './palette-workbench.js?v=dbe1adb38f51';
+import {organizeSections as arrangeSections} from './inspector-navigation.js?v=dbe1adb38f51';
+import {PARAMETER_FAMILIES} from './control-vocabulary.js?v=dbe1adb38f51';
+import {BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth} from './botanical-model.js?v=dbe1adb38f51';
+import {VEIL_GROUPS} from './veil-model.js?v=dbe1adb38f51';
+import {clockStatus} from './animation-clock.js?v=dbe1adb38f51';
+import {hasMotionPoints} from './motion-keyframes.js?v=dbe1adb38f51';
+import {ultraParameters} from './ultra.js?v=dbe1adb38f51';
+import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=dbe1adb38f51';
 export const WORK_TABS=[['shape','Forma'],['material','Materiale'],['color','Colori'],['light','Luci'],['background','Scena'],['photo','Filtri'],['motion','Movimento'],['library','Preset']];
 const html=s=>{const d=document.createElement('div');d.innerHTML=s;return d;};
 const section=(title,id)=>{const d=document.createElement('details');d.className='control-details';if(id)d.id=id;const h=document.createElement('summary');h.textContent=title;d.append(h);return d;};
@@ -64,6 +65,19 @@ function listMotionTracks(list,tracks,state){
   }else list.append(button);
  }
  if(plant)add.append(botany,spatial,common);else add.append(common,spatial,botany);
+ // Fluoddity keys need the saved simulation, switched on or off, and a value to start from.
+ if(state.ultra){
+  const options=document.createElement('optgroup');options.label='Fluoddity';add.append(options);
+  for(const entry of ultraParameters({...state.ultra,enabled:true},state)){
+   const key=entry.ultra.at(-1),path='ultra.motions.'+key,value=state.ultra.motions?.[key];
+   if(!Number.isFinite(entry.ultra.reduce((obj,k)=>obj?.[k],state.ultra)))continue;
+   options.append(new Option(entry.name.slice(12),path));
+   if(!hasMotionPoints(value))continue;
+   const button=document.createElement('button');
+   button.className='animation-link';button.dataset.animatePath=path;button.dataset.animationLabel=entry.name;
+   button.textContent=entry.name+' · '+value.points.length+' punti';list.append(button);
+  }
+ }
  const search=document.createElement('input');
  search.type='search';search.placeholder='Cerca un parametro da animare';search.className='track-filter';
  search.setAttribute('aria-label',search.placeholder);

@@ -1,4 +1,4 @@
-import {DEFAULTS,mutate} from './ultra.js?v=1761fc660e50';
+import {DEFAULTS,mutate} from './ultra.js?v=dbe1adb38f51';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const labels=['Spinta assiale','Spinta laterale','Sensibilità','Mutazione','Attrito','Scarto laterale','Angolo sensori','Forza','Distanza sensori','Persistenza','Diffusione','Ricambio'];
 const physics=['axial_force','lateral_force','sensor_gain','mutation_scale','drag','strafe_power','sensor_angle','global_force_mult','sensor_distance','trail_persistence','trail_diffusion','hazard_rate'];
@@ -99,7 +99,7 @@ export function mountUltra({parent,before,read,write,getPass,variants,play,readS
   }else if(tab===2){
    const b=row();button(b,'Muta',()=>{u=mutate(u,.68);flush(true)});
    if(rt)button(b,'Preleva dalla scena',()=>{
-    const pass=getPass(deck);if(!pass?.frame)throw Error('Attiva prima il movimento');
+    const pass=getPass(deck);if(!pass?.frame||u.mix<=0)throw Error('Attiva la simulazione e alza Influenza prima del prelievo');
     const canvas=variants?document.querySelector('#art'):document.querySelector('#playground-output');
     panel.hidePopover();canvas.style.cursor='crosshair';
     canvas.addEventListener('pointerdown',async e=>{
@@ -160,7 +160,7 @@ export function mountUltra({parent,before,read,write,getPass,variants,play,readS
    slider('Scia di movimento','shutter',0,1);
   }
  }
- entry.addEventListener('click',async()=>{if(!rules)({RULES:rules}=await import('./ultra-rules.js?v=1761fc660e50'));load()});
+ entry.addEventListener('click',async()=>{if(!rules)({RULES:rules}=await import('./ultra-rules.js?v=dbe1adb38f51'));load()});
  window.addEventListener('prisma-ultra-frame',e=>{if(panel.matches(':popover-open')&&getPass(deck)===e.detail.pass)message(e.detail.msg)});
  return panel;
 }

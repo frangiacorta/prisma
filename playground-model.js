@@ -1,28 +1,28 @@
-import {ultraParameters,ULTRA_PARAMS} from './ultra.js?v=1761fc660e50';
-import {tdSources,cleanMemory} from './performance-state.js?v=1761fc660e50';
+import {ultraParameters,ULTRA_PARAMS} from './ultra.js?v=dbe1adb38f51';
+import {tdSources,cleanMemory} from './performance-state.js?v=dbe1adb38f51';
 // Project-only data: never retain devices, canvases or a nested performance.
-import {META,GROUPS} from './model.js?v=1761fc660e50';
-import {setDuration} from './animation-clock.js?v=1761fc660e50';
-import {cloudBody,grainMix,setGrainMotion} from './body-layers.js?v=1761fc660e50';
-import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=1761fc660e50';
-import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=1761fc660e50';
-import {migrateFiberMaterial} from './fiber-material.js?v=1761fc660e50';
-import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=1761fc660e50';
-import {pathMeta} from './path-meta.js?v=1761fc660e50';
-import {IMAGE_OPERATORS} from './image-graph.js?v=1761fc660e50';
-import {FORCE_META} from './particle-forces.js?v=1761fc660e50';
-import {PATH_META} from './particle-paths.js?v=1761fc660e50';
-import {normalizeFlow} from './flow-model.js?v=1761fc660e50';
-import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=1761fc660e50';
-import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=1761fc660e50';
-export {normalizeBinding,bindingName} from './playground-mapping.js?v=1761fc660e50';
+import {META,GROUPS} from './model.js?v=dbe1adb38f51';
+import {setDuration} from './animation-clock.js?v=dbe1adb38f51';
+import {cloudBody,grainMix,setGrainMotion} from './body-layers.js?v=dbe1adb38f51';
+import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=dbe1adb38f51';
+import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=dbe1adb38f51';
+import {migrateFiberMaterial} from './fiber-material.js?v=dbe1adb38f51';
+import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=dbe1adb38f51';
+import {pathMeta} from './path-meta.js?v=dbe1adb38f51';
+import {IMAGE_OPERATORS} from './image-graph.js?v=dbe1adb38f51';
+import {FORCE_META} from './particle-forces.js?v=dbe1adb38f51';
+import {PATH_META} from './particle-paths.js?v=dbe1adb38f51';
+import {normalizeFlow} from './flow-model.js?v=dbe1adb38f51';
+import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=dbe1adb38f51';
+import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=dbe1adb38f51';
+export {normalizeBinding,bindingName} from './playground-mapping.js?v=dbe1adb38f51';
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const number=(x,f,a,b)=>Number.isFinite(x)?clamp(x,a,b):f;
 const label=(x,f='',n=80)=>typeof x==='string'?x.replace(/[\x00-\x1f<>]/g,'').slice(0,n):f;
 const forbidden=new Set(['__proto__','prototype','constructor','playground']);
 const legacyLight=/^light(?:2)?(?:Angle|Height|Power|Size|Color)?$/;
 export const MOD_SOURCES=[['sine','LFO 1'],['triangle','LFO 2'],['beat','Battito'],['low','Bassi'],['mid','Medi'],['high','Alti'],['onset','Colpi'],['kick','Audio PC · Cassa'],['snare','Audio PC · Rullante'],['hat','Audio PC · Hi-hat'],['accent','Audio PC · Accenti'],['density','Audio PC · Densità'],['brightness','Audio PC · Brillantezza'],['rise','Audio PC · Crescendo'],['drop','Audio PC · Ripresa'],['space','Audio PC · Ampiezza stereo'],['phase','Audio PC · Fase del beat'],['swing','Audio PC · Onda sul beat'],['offbeat','Audio PC · Levare'],['percussion','Audio PC · Percussioni'],['melody','Audio PC · Registro melodico'],['harmony','Audio PC · Cambio armonico'],['voiced','Audio PC · Presenza vocale stimata'],['ambience','Audio PC · Coda ambientale'],['all','Volume audio'],['x','Pad X'],['y','Pad Y'],...tdSources];
-import {growthTarget} from './growth-model.js?v=1761fc660e50';
+import {growthTarget} from './growth-model.js?v=dbe1adb38f51';
 export const modTarget=key=>growthTarget(key)||typeof key==='string'&&/^(?:macro:[0-7]|mix|master|bDesaturation|bSignal|variant\.[AB]|fx\.(?:A|B|output)\.(?:mosaic|rgb|glitch|glyph|edge|warp|glass|feedback|scan|palette))$/.test(key);
 export const MIX_CHOICES=[
  ['fade','Dissolvenza'],['wipe','Tendina'],['luma','Luminanza'],['add','Somma'],['iris','Radiale'],['swirl','Torsione'],['zoom','Zoom'],
@@ -120,12 +120,14 @@ export function defaultPlayground(snapshot){
  c.macros[7].value=grainMix(s);
  seedLivePatches(c);return c;
 }
-import {isMotionAngle} from './motion-keyframes.js?v=1761fc660e50';
-import {CELLULAR_PHASES} from './cellular-form.js?v=1761fc660e50';
+import {isMotionAngle} from './motion-keyframes.js?v=dbe1adb38f51';
+import {CELLULAR_PHASES} from './cellular-form.js?v=dbe1adb38f51';
 const enumValues={fiberTarget:Object.keys(FIBER_TARGETS),bgMode:['solid','gradient','studio','transparent'],blendMode:['normal','add','screen'],curve:['sine','triangle','soft'],mode:['wave','cycle'],axis:['x','y','z']};
 export function parameterCatalog(s){
  const entries=[];const add=(path,name,kind,min=0,max=1,step=.01,values)=>{const base=path.split('.')[0],group=/^(bio|bot[A-Z]|growth[A-Z])/.test(base)?'growth':base==='palette'?'color':base==='pVolumeDolly'?'background':base==='motions'||base==='duration'||path.startsWith('signal:')?'motion':base==='lights'?'light':/^force|^dyn/.test(base)?'interaction':(base==='imageGraph'||/^finish/.test(base))?'filters':Object.entries(GROUPS).find(([,keys])=>keys.includes(base))?.[0]||'shape';entries.push({path,name,kind,min,max,step,values,group:group==='tone'?'photo':group});};
- for(const e of ultraParameters(s.ultra,s))add(e.path,e.name,'number',e.min,e.max,e.step);
+ // A switched-off Fluoddity keeps its controls listed. They need its saved
+ // values, so a scene that never had a simulation has none to show.
+ if(s.ultra)for(const e of ultraParameters({...s.ultra,enabled:true},s))add(e.path,e.name,'number',e.min,e.max,e.step);
  add('sceneGrains',CONTROL_NAMES.sceneGrains||'Quota di granelli','number',0,1,.001);
  for(const row of s.parameterRoutes||[]){
   const address='signal:'+row.source+':'+row.target+':';

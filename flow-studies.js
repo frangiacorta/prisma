@@ -1,8 +1,8 @@
-import {rng} from './particle-model.js?v=1761fc660e50';
-import {mixSwatches as blend} from './material-color.js?v=1761fc660e50';
-import {composeSurfaceStudy} from './flow-surface-compositions.js?v=1761fc660e50';
-import {composeParticleStudy} from './flow-particle-compositions.js?v=1761fc660e50';
-import {lightFlowStudy} from './flow-lighting.js?v=1761fc660e50';
+import {rng} from './particle-model.js?v=dbe1adb38f51';
+import {mixSwatches as blend} from './material-color.js?v=dbe1adb38f51';
+import {composeSurfaceStudy} from './flow-surface-compositions.js?v=dbe1adb38f51';
+import {composeParticleStudy} from './flow-particle-compositions.js?v=dbe1adb38f51';
+import {lightFlowStudy} from './flow-lighting.js?v=dbe1adb38f51';
 
 // Each score describes a different construction in the scene editor. The seed
 // varies anatomical proportions, distributions and the framing independently.

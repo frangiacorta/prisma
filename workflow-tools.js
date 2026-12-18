@@ -1,22 +1,22 @@
-import {trackSeconds} from './animation-clock.js?v=1761fc660e50';
-import {organizeWorkspace} from './workspace-layout.js?v=1761fc660e50';
-import {mountPresetLibrary} from './preset-library.js?v=1761fc660e50';
-import {newCreation,material} from './creative-model.js?v=1761fc660e50';
-import {addHelp} from './inspector-ui.js?v=1761fc660e50';
-import {META} from './model.js?v=1761fc660e50';
-import {EXTRA_BASE,newLight} from './studio-model.js?v=1761fc660e50';
-import {bindDesktopMenu} from './desktop-menu.js?v=1761fc660e50';
-import {automationEditor} from './automation-editor.js?v=1761fc660e50';
-import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=1761fc660e50';
-import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=1761fc660e50';
-import {pathValue} from './panels.js?v=1761fc660e50';
-import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=1761fc660e50';
-import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=1761fc660e50';
-import {createParameterShelf} from './inspector-shelf.js?v=1761fc660e50';
-import {installParameterActions} from './inspector-actions.js?v=1761fc660e50';
-import {mountParameterRoutes,canRouteParameter} from './parameter-route-editor.js?v=1761fc660e50';
-import {mountImageGraphEditor} from './image-graph-editor.js?v=1761fc660e50';
-import {mountSpatialSlice} from './spatial-field-panel.js?v=1761fc660e50';
+import {trackSeconds} from './animation-clock.js?v=dbe1adb38f51';
+import {organizeWorkspace} from './workspace-layout.js?v=dbe1adb38f51';
+import {mountPresetLibrary} from './preset-library.js?v=dbe1adb38f51';
+import {newCreation,material} from './creative-model.js?v=dbe1adb38f51';
+import {addHelp} from './inspector-ui.js?v=dbe1adb38f51';
+import {META} from './model.js?v=dbe1adb38f51';
+import {EXTRA_BASE,newLight} from './studio-model.js?v=dbe1adb38f51';
+import {bindDesktopMenu} from './desktop-menu.js?v=dbe1adb38f51';
+import {automationEditor} from './automation-editor.js?v=dbe1adb38f51';
+import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=dbe1adb38f51';
+import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=dbe1adb38f51';
+import {pathValue} from './panels.js?v=dbe1adb38f51';
+import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=dbe1adb38f51';
+import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=dbe1adb38f51';
+import {createParameterShelf} from './inspector-shelf.js?v=dbe1adb38f51';
+import {installParameterActions} from './inspector-actions.js?v=dbe1adb38f51';
+import {mountParameterRoutes,canRouteParameter} from './parameter-route-editor.js?v=dbe1adb38f51';
+import {mountImageGraphEditor} from './image-graph-editor.js?v=dbe1adb38f51';
+import {mountSpatialSlice} from './spatial-field-panel.js?v=dbe1adb38f51';
 const get=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 const put=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
 export function mountWorkflowTools(api){
@@ -80,10 +80,12 @@ export function mountWorkflowTools(api){
  function removeTrack(path,label){
   const [scope,id,kind]=path.split('.'),state=getState();
   const light=scope==='lights'&&['orbit','pulse'].includes(kind)?state.lights.find(item=>String(item.id)===id):null;
-  const owner=scope==='motions'&&!kind?state.motions:light;
-  const key=light?kind:id;
+  // A Fluoddity key (ultra.motions.<control>) is an optional curve: it goes back to nothing.
+  const colony=scope==='ultra'&&id==='motions';
+  const owner=colony?state.ultra?.motions:scope==='motions'&&!kind?state.motions:light;
+  const key=light||colony?kind:id;
   if(!owner||!Object.hasOwn(owner,key))return;
-  const initial=light?newLight(light.id)[kind]:EXTRA_BASE.motions[key];
+  const initial=light?newLight(light.id)[kind]:colony?{}:EXTRA_BASE.motions[key];
   if(!initial)return;
   remember(undefined,'Elimina traccia · '+label);
   if(popupRequest?.path===path)closeEditor();
@@ -105,8 +107,11 @@ export function mountWorkflowTools(api){
   const checkbox=popup?.querySelector('[data-path-check$=".enabled"]');
   if(!checkbox||checkbox.checked)return;
   remember(undefined,label);
-  const track=pathValue(getState(),path),key=path.split('.').at(-1);
-  if(motionParameterRange(key,META)&&!(track.points?.length>1)&&track.mode!=='cycle'){
+  const key=path.split('.').at(-1),colony=path.startsWith('ultra.motions.');
+  // The first key of a Fluoddity control creates its curve beside the simulation.
+  if(colony)(getState().ultra.motions??={})[key]??={};
+  const track=pathValue(getState(),path);
+  if((colony||motionParameterRange(key,META))&&!(track.points?.length>1)&&track.mode!=='cycle'){
    initializeCurve(track);track.enabled=true;api.syncMasterStates();api.setPlaying(false);mark();renderControls();return;
   }
   checkbox.checked=true;checkbox.dispatchEvent(new Event('change',{bubbles:true}));
@@ -118,13 +123,16 @@ export function mountWorkflowTools(api){
   const d=document.createElement(inline?'section':'dialog');if(inline)d.classList.add('parameter-animation');d.id='animation-editor';d.classList.add('animation-editor');d.setAttribute('aria-label','Regola il parametro');const header=document.createElement('div');header.className='dialog-head';const title=document.createElement('h2'),close=button('','×',closeEditor);close.setAttribute('aria-label','Chiudi editor');header.append(title,close);const body=document.createElement('div');body.className='dialog-body';d.append(header,body);
   const raw=api.rawPanelMarkup;
   if(request.path){
-   const source=document.createElement('div');source.innerHTML=animationMarkup(request.path,raw);const track=source.firstElementChild;if(!track){popupRequest=null;toast('Questo movimento è sospeso dai vincoli della forma.');return;}
-   title.textContent=CONTROL_NAMES[request.path.split('.')[1]]||request.label||track.querySelector('summary')?.textContent||'Animazione';
+   // A Fluoddity key has no panel of its own: its editor is the switch and the curve.
+   const colony=/^ultra\.motions\.\w+$/.test(request.path),sampler=colony?trackSampler(getState(),request.path):null;
+   if(colony)request.base=sampler?.base;
+   const source=document.createElement('div');source.innerHTML=colony?(getState().ultra?'<details><label class="check"><input type="checkbox" data-path-check="'+request.path+'.enabled"'+(pathValue(getState(),request.path)?.enabled?' checked':'')+'>Attivo</label></details>':''):animationMarkup(request.path,raw);const track=source.firstElementChild;if(!track){popupRequest=null;if(!colony)toast('Questo movimento è sospeso dai vincoli della forma.');return;}
+   title.textContent=CONTROL_NAMES[request.path.split('.')[1]]||request.label||track.querySelector('summary')?.textContent||sampler?.label||'Animazione';
    const key=request.path.split('.').at(-1);
-   const range=motionParameterRange(key,META);
+   const range=sampler?.range||motionParameterRange(key,META);
    const pointTrack=pathValue(getState(),request.path);
-   const pointsActive=pointTrack?.mode==='points'&&pointTrack.points?.length>1;
-   const stepsActive=pointsActive&&sequenceLength(pointTrack)&&request.pointView!=='curve';
+   const pointsActive=colony?!!sampler:pointTrack?.mode==='points'&&pointTrack.points?.length>1;
+   const stepsActive=pointsActive&&!colony&&sequenceLength(pointTrack)&&request.pointView!=='curve';
    const advanced=document.createElement('details');advanced.className='animation-advanced';advanced.innerHTML='<summary>Regola andamento e fase</summary>';advanced.open=popupAdvanced;
    for(const e of [...track.querySelectorAll('input:not(.number),select')]){
     const path=e.dataset.path||e.dataset.pathCheck||e.dataset.pathSelect;if(!path)continue;const row=e.closest('.param,.field,.check');if(!row)continue;
@@ -269,5 +277,8 @@ export function mountWorkflowTools(api){
  }
  function beforeRender(){graphEditor?.dispose();graphEditor=null;root.refreshParameterShelf=null;sectionHome.append(...sectionButtons);if(popup){curveEditor?.dispose();curveEditor=null;if(popup.tagName==='DIALOG'&&!popup.open)popupRequest=null;popup.remove();popup=null;}thumbnailObserver?.disconnect();thumbnailObserver=null;if(presets.isConnected)presetHome.append(presets);}
  function afterRender(){if(popupRequest)openEditor(popupRequest);}
- return {beforeRender,afterRender,removeTrack,createTrack:(path,label)=>{openEditor({path,label});activateEditor(path,label);},get editingTrack(){return popupRequest?.path;},openTrack:(path,label,pointAt)=>openEditor({path,label,...(Number.isFinite(pointAt)?{pointAt,pointView:'curve',focusPoint:true}:{})}),syncPlayhead:()=>{curveEditor?.playhead();graphEditor?.playhead();spatialPlayhead?.();},revealControl,closeEditor,get level(){return level;},get lastAction(){return lastAction;},get lockedKeys(){return getState().controlLocks||[];},decorate,dirty:()=>{status.textContent='Salvataggio…';},saved:()=>{status.textContent='Sessione salvata in questo browser';},saveFailed:()=>{status.textContent='Salvataggio locale non riuscito · esporta un preset';},refreshStatus:()=>{status.textContent='Sessione locale · preset salvati in I miei preset';}};
+ // The Fluoddity panel and its quick sliders do not rebuild the inspector. When
+ // one of them moves the value under an open key editor, redraw it on the new base.
+ function followBase(){if(popup&&popupRequest?.base!==undefined&&trackSampler(getState(),popupRequest.path)?.base!==popupRequest.base)openEditor(popupRequest);}
+ return {beforeRender,afterRender,removeTrack,createTrack:(path,label)=>{openEditor({path,label});activateEditor(path,label);},get editingTrack(){return popupRequest?.path;},openTrack:(path,label,pointAt)=>openEditor({path,label,...(Number.isFinite(pointAt)?{pointAt,pointView:'curve',focusPoint:true}:{})}),syncPlayhead:()=>{curveEditor?.playhead();graphEditor?.playhead();spatialPlayhead?.();},revealControl,closeEditor,get level(){return level;},get lastAction(){return lastAction;},get lockedKeys(){return getState().controlLocks||[];},decorate,dirty:()=>{status.textContent='Salvataggio…';followBase();},saved:()=>{status.textContent='Sessione salvata in questo browser';},saveFailed:()=>{status.textContent='Salvataggio locale non riuscito · esporta un preset';},refreshStatus:()=>{status.textContent='Sessione locale · preset salvati in I miei preset';}};
 }

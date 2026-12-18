@@ -58,7 +58,7 @@ import {ParticleRenderer} from '../particle-renderer.js';
 {
 const freed=[];
 const cache=Object.assign(Object.create(ParticleRenderer.prototype),{
- gl:{deleteProgram:p=>freed.push(p)},pendingPrograms:new Set(),fieldProgramKey:'A'
+ gl:{isContextLost:()=>false,deleteProgram:p=>freed.push(p)},pendingPrograms:new Set(),fieldProgramKey:'A'
 });
 const a={program:1,ready:true},b={program:2,ready:true},partial={program:3,ready:false};
 cache.points=a;cache.lines=partial;cache.pendingPrograms.add(partial);

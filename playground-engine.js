@@ -1,14 +1,14 @@
-import {FlowPacing,paceTake} from './flow-pacing.js?v=1761fc660e50';
-import {LiveTake} from './live-take.js?v=1761fc660e50';
-import {PerformanceTake} from './performance-take.js?v=1761fc660e50';
-import {FlowProbe} from './flow-vision.js?v=1761fc660e50';
-import {LocalPulse,musicInputs,musicSettings,musicFrame,musicScene,musicClock,stopMusic,followMusicClock} from './pc-music.js?v=1761fc660e50';
-import {shareProgram} from './program-output.js?v=1761fc660e50';
-import {liveSignal,advanceMemory,liveClock} from './performance-state.js?v=1761fc660e50';
-import {Renderer,routedScene,sampleFrame} from './renderer.js?v=1761fc660e50';
-import {animationPhase,usesFixedCadence,loopStatus} from './animation-clock.js?v=1761fc660e50';
-import {FINISH_DEFAULTS,FINISH_FILTERS} from './finishing.js?v=1761fc660e50';
-import {hasBotanicalGrowth} from './botanical-model.js?v=1761fc660e50';
+import {FlowPacing,paceTake} from './flow-pacing.js?v=dbe1adb38f51';
+import {LiveTake} from './live-take.js?v=dbe1adb38f51';
+import {PerformanceTake} from './performance-take.js?v=dbe1adb38f51';
+import {FlowProbe} from './flow-vision.js?v=dbe1adb38f51';
+import {LocalPulse,musicInputs,musicSettings,musicFrame,musicScene,musicClock,stopMusic,followMusicClock} from './pc-music.js?v=dbe1adb38f51';
+import {shareProgram} from './program-output.js?v=dbe1adb38f51';
+import {liveSignal,advanceMemory,liveClock} from './performance-state.js?v=dbe1adb38f51';
+import {Renderer,routedScene,sampleFrame} from './renderer.js?v=dbe1adb38f51';
+import {animationPhase,usesFixedCadence,loopStatus} from './animation-clock.js?v=dbe1adb38f51';
+import {FINISH_DEFAULTS,FINISH_FILTERS} from './finishing.js?v=dbe1adb38f51';
+import {hasBotanicalGrowth} from './botanical-model.js?v=dbe1adb38f51';
 
 // Stage a new seed without blocking the mix in the compositor's thread.
 // A blocked module worker (local file, CSP) falls back to the same builder.
@@ -18,7 +18,7 @@ function prepareLivePlant(state,cancelled,performancePlant){
   let worker,timer;
   const done=result=>{clearInterval(timer);worker?.terminate();resolve(result);};
   try{
-   worker=new Worker(new URL('./botanical-worker.js?v=1761fc660e50',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./botanical-worker.js?v=dbe1adb38f51',import.meta.url),{type:'module'});
    const start=performance.now();
    timer=setInterval(()=>{if(cancelled()||performance.now()-start>6000)done(null);},80);
    worker.onmessage=e=>done(e.data);
@@ -28,21 +28,21 @@ function prepareLivePlant(state,cancelled,performancePlant){
   }catch{done(null);}
  });
 }
-import {enableDeckPrecision} from './playground-deck-buffer.js?v=1761fc660e50';
-import {activateEditedTint} from './studio-model.js?v=1761fc660e50';
-import {FlowDirector,manualFlowScene} from './playground-flow.js?v=1761fc660e50';
-import {passageLens} from './flow-camera.js?v=1761fc660e50';
-import {PlaygroundMixer,bDesaturationAmount} from './playground-mixer.js?v=1761fc660e50';
-import {hasMotion,normalizeCreation} from './creative-model.js?v=1761fc660e50';
-import {LoopResolution,stillRefinementEnabled} from './still-preview.js?v=1761fc660e50';
-import {PlaygroundStill} from './playground-still.js?v=1761fc660e50';
-import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=1761fc660e50';
-import {filterOverlay,mutationBetween} from './playground-performance.js?v=1761fc660e50';
-import {BIO_META,bioValue,growthTarget,growing,sources as growthSources} from './growth-model.js?v=1761fc660e50';
-import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=1761fc660e50';
+import {enableDeckPrecision} from './playground-deck-buffer.js?v=dbe1adb38f51';
+import {activateEditedTint} from './studio-model.js?v=dbe1adb38f51';
+import {FlowDirector,manualFlowScene} from './playground-flow.js?v=dbe1adb38f51';
+import {passageLens} from './flow-camera.js?v=dbe1adb38f51';
+import {PlaygroundMixer,bDesaturationAmount} from './playground-mixer.js?v=dbe1adb38f51';
+import {hasMotion,normalizeCreation} from './creative-model.js?v=dbe1adb38f51';
+import {LoopResolution,stillRefinementEnabled} from './still-preview.js?v=dbe1adb38f51';
+import {PlaygroundStill} from './playground-still.js?v=dbe1adb38f51';
+import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=dbe1adb38f51';
+import {filterOverlay,mutationBetween} from './playground-performance.js?v=dbe1adb38f51';
+import {BIO_META,bioValue,growthTarget,growing,sources as growthSources} from './growth-model.js?v=dbe1adb38f51';
+import {LIVE_LFOS,lfoWave,flowModulationAllowed,sequenceTracks} from './playground-signals.js?v=dbe1adb38f51';
 
-import {autoStyle} from './music-style.js?v=1761fc660e50';
-import {listenForStyle} from './music-listener.js?v=1761fc660e50';
+import {autoStyle} from './music-style.js?v=dbe1adb38f51';
+import {listenForStyle} from './music-listener.js?v=dbe1adb38f51';
 const effects=Object.values(FINISH_FILTERS);
 const effectGain=f=>!f?.enabled?1:f.fxEnabled===false?0:clamp(f.fxAmount??1);
 
@@ -169,7 +169,7 @@ export class PlaygroundEngine{
  async startAudio(file,host){
   stopMusic();this.stopAudio();
   const token=this.audioRevision=(this.audioRevision||0)+1;
-  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=1761fc660e50');
+  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=dbe1adb38f51');
   if(this.closed||token!==this.audioRevision)return false;
   this.audio??=new OrbAudioInput();
   this.audio.attack=.055;this.audio.release=.2;
@@ -348,8 +348,47 @@ export class PlaygroundEngine{
    return await work();
   }finally{if(!--this.queued)this.preparing=null;release();}
  }
+ // Draw once, before the show, every new set of layers the single journey will reach in the next minutes.
+ // Each shader family is compiled here and not on air later. The bank shows those future moments while
+ // it works: this is for the minutes before a show, not for the show.
+ async warmJourney(id=this.config.flow.singleDeck,seconds=1200,progress=null){
+  const d=this.decks[id],r=d?.renderer;
+  if(!d||!r||d.warming||this.pending[id]||!this.flow.single||!d.flowSource)return 0;
+  d.warming=true;
+  let done=0;
+  d.cancelWarm=false;
+  try{
+   const fxGain=effectGain(this.config.flow),source=d.flowSource;
+   // The same options as the on-air draw, so the same programs. Time does not advance.
+   const opts={preview:true,quality:'fast',alphaPreview:this.config.alphaOutput,liveDynamics:true,retainFields:true,steadyFields:true,frameInterval:0,liveBotany:this.config.flow.enabled&&this.config.autoQuality,geometryBudget:this.workload};
+   if(opts.liveBotany){opts.webRest=d.state;opts.performancePlant=!!d.generated;}
+   const alive=()=>!d.cancelWarm&&!this.closed&&this.decks[id]===d&&this.flow.single&&this.config.flow.singleDeck===id&&!r.gl.isContextLost();
+   opts.cancelled=()=>!alive();if(!await r.waitForGpu(opts))return 0;
+   const states=this.flow.futureStates(source,d,seconds);
+   for(const state of states){
+    if(!alive())return -1;
+    let scene=flowFilters(state,fxGain,d.phase);
+    const colony=scene.ultra??source.ultra??this.config.ultraBanks?.[id]??d.state.ultra;
+    if(colony)scene={...scene,ultra:colony,_ultraAudio:source._ultraAudio};
+    if(d.audition?.size)scene=this.audition(scene,d);
+    if(!await r.prepareAsync(scene,d.phase,opts)||!alive())return -1;
+    let attempts=0;
+    while(!r.draw(scene,d.phase,d.canvas.width,d.canvas.height,opts)){
+     if(++attempts>90||!alive()||!await r.waitForGpu(opts))throw Error('Disegno incompleto');
+     await new Promise(resolve=>setTimeout(resolve,16));
+    }
+    if(!await r.waitForGpu(opts)||!alive())return -1;
+    done++;progress?.(done,states.length);
+    await new Promise(resolve=>setTimeout(resolve,0));
+   }
+  }catch(error){
+   // What is compiled so far stays. The live draw takes over again.
+   this.notify('notice',id,'Preparazione interrotta. Le scene già pronte restano.');return -1;
+  }finally{d.warming=false;d.submitted=false;d.dirty=true;}
+  return done;
+ }
  async prepareCandidate(definition,cancelled){
-  const options={preview:true,quality:'fast',alphaPreview:this.config.alphaOutput,liveDynamics:true,liveBotany:(!!definition.score||this.flow.single)&&this.config.autoQuality,geometryBudget:this.workload,cancelled};
+  const options={preview:true,quality:'fast',alphaPreview:this.config.alphaOutput,liveDynamics:true,steadyFields:true,liveBotany:(!!definition.score||this.flow.single)&&this.config.autoQuality,geometryBudget:this.workload,cancelled};
   let r,prepared;
   try{
    const state=normalizeCreation(sceneOnly(definition.state)),phase=definition.phase||0;
@@ -739,6 +778,8 @@ export class PlaygroundEngine{
      if(d.submitted){r.pollCompletion();if(this.deckComplete(d))d.submitted=false;}
      d.lastTime=this.clock;continue;
     }
+    // The journey is being drawn ahead of the show (warmJourney). Its time stands still meanwhile.
+    if(d.warming){d.lastTime=this.clock;continue;}
     if((d.fxGain??1)!==fxGain)d.dirty=true;
     if(single&&(this.config.flow.paused||this.config.freeze)&&!d.submitted&&!d.dirty){d.lastTime=this.clock;continue;}
     if(r.gl.isContextLost()){
@@ -775,7 +816,7 @@ export class PlaygroundEngine{
     const job=d.mutation,index=id==='A'?0:1;
     if(job?.waiting?.length&&!r.completionSync){
      if(this.clock-job.requested>110){d.mutation=null;this.notify('notice',id,'Variante non pronta. La scena corrente è ancora disponibile.');}
-     else if(r.prepare(job.waiting[0],d.phase,{preview:true,quality:'fast',dynamicsFrame:r.dynamicsFrame})){
+     else if(r.prepare(job.waiting[0],d.phase,{preview:true,quality:'fast',steadyFields:true,dynamicsFrame:r.dynamicsFrame})){
       job.waiting.shift();
       if(!job.waiting.length){
        const delayed=this.clock-job.requested>.35&&onAir(id)&&!job.numbers.some(([k])=>k==='sceneGrains');
@@ -858,12 +899,14 @@ export class PlaygroundEngine{
     if(submitted&&pair&&(stagger||performance.now()-start>10))continue;
     if(this.preparing&&!pair&&this.config.flow.enabled&&this.config.autoQuality&&
       (cost(id)>10||this.pressure>0)&&this.clock-d.lastDraw<.016)continue;
-    const opts={preview:true,quality:'fast',alphaPreview:this.config.alphaOutput,liveDynamics:true,frameInterval:Math.min(deltaTime,.067),liveBotany:(single||!!d.generated)&&this.config.flow.enabled&&this.config.autoQuality,geometryBudget:this.workload};
+    const opts={preview:true,quality:'fast',alphaPreview:this.config.alphaOutput,liveDynamics:true,retainFields:true,steadyFields:true,frameInterval:Math.min(deltaTime,.067),liveBotany:(single||!!d.generated)&&this.config.flow.enabled&&this.config.autoQuality,geometryBudget:this.workload};
     if(opts.liveBotany||react)opts.webRest=d.state;
     if(opts.liveBotany)opts.performancePlant=!!d.generated;
+    if(advances&&d.liveBudget?.rays)opts.rayBudget=d.liveBudget.rays;
     if(live&&advances&&d.generated&&!this.performanceTake.session&&!this.config.flow.paused)
      opts.queueBounds=surface=>(d.gridReads??=new Set()).add(surface);
     const soundState=musicScene({...modulated,...overlay,ultra:modulated.ultra??this.config.ultraBanks?.[id]},react?deckPulse:null,false,id);
+    d.flowSource=soundState;
     let renderState=this.config.flow.enabled?this.flow.renderState(soundState,d):soundState;
     renderState=flowFilters(renderState,fxGain,d.phase);
     if(d.audition?.size)renderState=this.audition(renderState,d);
@@ -879,6 +922,8 @@ export class PlaygroundEngine{
      renderState.flowCameraOrigin=this.flow.camera.routes.get(d)?.manualOrigin;
     }
     opts.gardenChanged=()=>{d.dirty=true};
+    // A bank whose time advances is redrawn at once: it may keep recent bounds.
+    opts.liveBounds=advances;
     if(!r.prepare(renderState,d.phase,opts)){
      // Switching the effect on mid-performance must never freeze the last
      // frame. Keep the current lights, camera and trajectory on the hot path.
@@ -887,7 +932,7 @@ export class PlaygroundEngine{
      if(single&&readyScene&&!growing(readyScene)){
       // Reuse only the live deck's last prepared geometry. Preparing an old
       // garden here would cancel the new mesh being built in its worker.
-      waiting={...readyScene};
+      waiting={...readyScene};opts.standIn=true;
       for(const k of ['rotateX','rotateY','rotateZ','scale','positionX','positionY','palette','gradientAngle','gradientOffset','gradientScale','environmentAngle','environmentPower','exposure','roughness','metal','gloss']){
        waiting[k]=renderState[k];
       }
@@ -1004,6 +1049,9 @@ export class PlaygroundEngine{
  }
 }
 
+// Exact stills, pauses and exports keep the full 1800 steps.
+const LIVE_NETWORK_RAY_STEPS=900;
+
 // Work in pixels for portrait and landscape scenes alike. Two consecutive
 // measurements are needed to change the budget after a shader compilation.
 export function liveBankHeight(deck,active,completed,now){
@@ -1011,7 +1059,11 @@ export function liveBankHeight(deck,active,completed,now){
  const ratio=Math.max(.1,deck.ratio||1);
  const minimum=Math.ceil(160/Math.sqrt(ratio));
  const network=deck.state.structWeave>0&&deck.state.structWeaveBranching>0;
- const budget=deck.liveBudget??={height:network?Math.ceil(192/Math.sqrt(ratio)):Infinity,slow:0,quick:0,until:0};
+ // Below about 400 x 225 the cost of a woven bank no longer follows its
+ // pixels: the longest ray sets it. Bound that ray while the bank is live.
+ const budget=deck.liveBudget??={height:network?Math.ceil(192/Math.sqrt(ratio)):Infinity,rays:network?LIVE_NETWORK_RAY_STEPS:0,slow:0,quick:0,until:0};
+ if(!network)budget.rays=0;
+ else if(!budget.rays)budget.rays=LIVE_NETWORK_RAY_STEPS;
  if(!completed||now<budget.until)return budget.height;
  const h=deck.presentedImage?.h||deck.canvas.height;
  const r=deck.renderer,query=r.gpuSample;
@@ -1022,10 +1074,12 @@ export function liveBankHeight(deck,active,completed,now){
  budget.slow=ms>46?budget.slow+1:0;
  budget.quick=ms<18?budget.quick+1:0;
  if(budget.slow>=2){
-  budget.height=Math.min(budget.height,Math.max(minimum,Math.round(h*Math.sqrt(24/ms))));
+  if(network&&budget.rays>480)budget.rays=Math.max(480,Math.round(budget.rays*.68));
+  else budget.height=Math.min(budget.height,Math.max(minimum,Math.round(h*Math.sqrt(24/ms))));
   budget.slow=0;budget.until=now+350;
  }else if(budget.quick>=9&&Number.isFinite(budget.height)){
-  budget.height=h+2<budget.height?Infinity:Math.ceil(h*1.18);
+  if(network&&budget.rays<1800&&h>minimum*1.35)budget.rays=Math.min(1800,Math.ceil(budget.rays*1.4));
+  else budget.height=h+2<budget.height?Infinity:Math.ceil(h*1.18);
   budget.quick=0;budget.until=now+220;
  }
  return budget.height;

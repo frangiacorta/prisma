@@ -1,9 +1,10 @@
-import {hasBotanicalGrowth} from './botanical-model.js?v=1761fc660e50';
-import {sculptTargets} from './music-sculpt.js?v=1761fc660e50';
-import {mediumSource} from './particle-medium.js?v=1761fc660e50';
-import {cloudBody} from './body-layers.js?v=1761fc660e50';
-import {routeTarget,routeValue} from './parameter-routing.js?v=1761fc660e50';
-import {META} from './model.js?v=1761fc660e50';
+import {hasBotanicalGrowth} from './botanical-model.js?v=dbe1adb38f51';
+import {sculptTargets} from './music-sculpt.js?v=dbe1adb38f51';
+import {mediumSource} from './particle-medium.js?v=dbe1adb38f51';
+import {cloudBody} from './body-layers.js?v=dbe1adb38f51';
+import {routeTarget,routeValue} from './parameter-routing.js?v=dbe1adb38f51';
+import {ultraParameters} from './ultra.js?v=dbe1adb38f51';
+import {META} from './model.js?v=dbe1adb38f51';
 const unit=x=>Math.max(0,Math.min(1,x||0));
 
 // Analytic damped response sampled against the sound clock. Its first crest
@@ -260,18 +261,22 @@ export function instrument(s,pose,put){
 }
 // Only live forces and the display transform can move without restarting a
 // colony. A frozen colony keeps its saved simulation and remains poseable.
-export function conductColony(out,s,pose,gain,fixed){
+// The slow Flow gesture also sways the other live controls. A sway is a
+// fraction of the distance from the authored value to its nearer limit, so a
+// control left on a limit (zero, for most of them) or beyond one stays put.
+export function conductColony(out,s,pose,gain,fixed,slow=false){
  if(!(gain>0)||!s.ultra?.enabled||!s.ultra.mix)return;
  let u=null,physics;
- const change=(key,delta)=>{
+ const change=(key,delta,sway)=>{
   const path='ultra.'+key;
   if(fixed.has(path)||!delta)return;
   const entry=routeTarget(path);
   if(!entry)return;
   const base=routeValue(s,entry);
   if(!Number.isFinite(base))return;
+  if(sway)delta*=Math.max(0,Math.min(base-entry.min,entry.max-base));
   const room=delta>0?entry.max-base:base-entry.min;
-  if(!(room>0))return;
+  if(!delta||!(room>0))return;
   const value=base+room*Math.tanh(gain*delta/room);
   if(!u)out.ultra=u={...s.ultra};
   if(entry.ultra.length===1)u[key]=value;
@@ -281,11 +286,31 @@ export function conductColony(out,s,pose,gain,fixed){
   }
  };
  change('turn',1.45*pose.curl+.71*pose.drift);
+ if(slow){
+  // Display uniforms only: these are safe on a frozen colony as well.
+  change('bind',-.22*pose.open,true);
+  change('shutter',.22*pose.drift,true);
+  // The fibre controls exist only where the routing catalogue offers them.
+  if(ultraParameters(s.ultra,s).some(e=>e.path==='ultra.length')){
+   change('length',.18*pose.reach,true);
+   change('bend',.07*pose.curl,true);
+  }
+ }
  if(s.ultra.freeze!=null)return;
  change('config.physics.axial_force',.24*pose.reach-.11*pose.open);
  change('config.physics.lateral_force',.25*pose.split+.13*pose.drift);
  change('config.physics.trail_diffusion',.18*pose.fold-.08*pose.reach);
  change('config.physics.sensor_angle',.19*pose.open);
+ if(!slow)return;
+ // Regeneration re-seeds agents, and the depth of the links to Prisma
+ // (follow, mod) lands on forces moved here anyway: all three stay put.
+ change('config.physics.global_force_mult',.2*pose.open,true);
+ change('config.physics.sensor_gain',.12*pose.split,true);
+ change('config.physics.sensor_distance',.18*pose.reach,true);
+ change('config.physics.strafe_power',.22*pose.drift,true);
+ change('config.physics.drag',.1*pose.curl,true);
+ change('config.physics.trail_persistence',.2*pose.fold,true);
+ change('config.physics.mutation_scale',.2*pose.split,true);
 }
 export function impactScene(s,pose,gain,id,links=[],settings={},depths={}){
  if(!(gain>0))return s;

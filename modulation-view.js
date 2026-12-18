@@ -1,9 +1,11 @@
-import {animationPhase} from './animation-clock.js?v=1761fc660e50';
-import {META} from './model.js?v=1761fc660e50';
-import {motionParameterRange, motionPointOffset, motionPointValue, pointCycles, pointTurns} from './motion-keyframes.js?v=1761fc660e50';
-import {motionClock, motionWave, sampleFrame} from './solid-renderer.js?v=1761fc660e50';
-import {italianNumber,parameterUnits} from './parameter-units.js?v=1761fc660e50';
-import {bindDesktopMenu} from './desktop-menu.js?v=1761fc660e50';
+import {animationPhase} from './animation-clock.js?v=dbe1adb38f51';
+import {META} from './model.js?v=dbe1adb38f51';
+import {motionParameterRange, motionPointOffset, motionPointValue, pointCycles, pointTurns} from './motion-keyframes.js?v=dbe1adb38f51';
+import {motionClock, motionWave, sampleFrame} from './solid-renderer.js?v=dbe1adb38f51';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=dbe1adb38f51';
+import {bindDesktopMenu} from './desktop-menu.js?v=dbe1adb38f51';
+import {ULTRA_PARAMS} from './ultra.js?v=dbe1adb38f51';
+import {routeValue} from './parameter-routing.js?v=dbe1adb38f51';
 
 const TAU=Math.PI*2;
 const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
@@ -37,11 +39,14 @@ function chartAxis(box,frame,legend){
 export function trackSampler(state,path){
  const [group,id,field]=path.split('.');
  const light=group==='lights'?state.lights?.find(item=>String(item.id)===id):null;
- const key=light?field:id,original=light?light[key]:state.motions?.[key];
- if(!original||!(light||META[key]))return null;
+ // A Fluoddity key is addressed as ultra.motions.<control> and always has points.
+ const colony=group==='ultra'&&id==='motions'?ULTRA_PARAMS.find(entry=>entry.ultra.at(-1)===field):null;
+ const key=light||colony?field:id,original=light?light[key]:colony?state.ultra?.motions?.[key]:state.motions?.[key];
+ if(!original||!(light||colony||META[key]))return null;
  const track=original.enabled?original:{...original,enabled:true};
- const base=light?(key==='pulse'?light.power:0):state[key]??0;
- const range=motionParameterRange(key,META);
+ const base=light?(key==='pulse'?light.power:0):colony?routeValue(state,colony):state[key]??0;
+ const range=colony?[colony.name,colony.min,colony.max,colony.step]:motionParameterRange(key,META);
+ if(colony&&!(track.points?.length>1&&Number.isFinite(base)))return null;
  // Use only this channel. Sampling long presets must not evaluate their other
  // tracks, surface dynamics or project data to draw a tiny line.
  const source={duration:state.duration,speed:state.speed,keepMotionSpeed:state.keepMotionSpeed,
@@ -49,6 +54,7 @@ export function trackSampler(state,path){
   petalCollision:state.petalCollision,motions:light?{}:{[key]:track},[key]:base};
  const valueAt=fraction=>{
   const phase=animationPhase(source,fraction*TAU);
+  if(colony)return motionPointValue(key,base,motionPointOffset(track.points,pointTurns(track,source,phase/TAU)),range);
   if(!light)return sampleFrame(source,phase)[key];
   if(key==='pulse')return track.mode==='points'&&track.points?.length>1?motionPointValue(key,base,motionPointOffset(track.points,pointTurns(track,source,phase/TAU)),range):Math.max(0,base*(1+motionWave(track,phase,source)*track.amplitude*(source.motion??.3)/.3));
   if(track.mode==='points'&&track.points?.length>1)return motionPointOffset(track.points,pointTurns(track,source,phase/TAU),true);
