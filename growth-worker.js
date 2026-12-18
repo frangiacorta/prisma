@@ -1,4 +1,4 @@
-import {makeGrowth} from './growth-mesh.js?v=143ac4e83f7c';
+import {makeGrowth} from './growth-mesh.js?v=75fe088eaca1';
 const cache={};
 self.onmessage=({data})=>{
  const result=makeGrowth(data,cache);

@@ -1,9 +1,9 @@
-import {veilDomainGLSL} from './veil-domain.js?v=143ac4e83f7c';
-import {grainSizingGLSL} from './particle-field.js?v=143ac4e83f7c';
-import {LivingStructures} from './living-structures.js?v=143ac4e83f7c';
-import {veilFieldVertex,veilFieldFragment,readVeilField,VEIL_SOURCE_KEYS,extractVeilSource,makeSourceVeilMesh,updateSourceVeilMesh,sampleLivingVeilSource} from './veil-source.js?v=143ac4e83f7c';
-import {makeVeilMesh,updateVeilMesh} from './veil-geometry.js?v=143ac4e83f7c';
-import {probe,picking} from './scene-pick.js?v=143ac4e83f7c';
+import {veilDomainGLSL} from './veil-domain.js?v=75fe088eaca1';
+import {grainSizingGLSL} from './particle-field.js?v=75fe088eaca1';
+import {LivingStructures} from './living-structures.js?v=75fe088eaca1';
+import {veilFieldVertex,veilFieldFragment,readVeilField,VEIL_SOURCE_KEYS,extractVeilSource,makeSourceVeilMesh,updateSourceVeilMesh,sampleLivingVeilSource} from './veil-source.js?v=75fe088eaca1';
+import {makeVeilMesh,updateVeilMesh} from './veil-geometry.js?v=75fe088eaca1';
+import {probe,picking} from './scene-pick.js?v=75fe088eaca1';
 // Weighted transparency on the actual warped fragments. Accumulate colour
 // and transmittance separately so an intersecting fold never swaps an
 // entire triangle's opacity when its centroid passes another triangle.
@@ -182,6 +182,9 @@ void main(){
  alpha*=sectionAlpha;
  if(uStudioPick){if(alpha<.005)discard;color=vec4(vPosition,uVeilMix.y>.5?2.:11.);return;}deposit(lit,alpha);
 }`,null,true);this.vao=gl.createVertexArray();this.buffer=gl.createBuffer();this.indices=gl.createBuffer();this.validBuffer=gl.createBuffer();gl.bindVertexArray(this.vao);gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);for(let k=0;k<3;k++){gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,3,gl.FLOAT,false,36,k*12);}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,this.indices);gl.bindVertexArray(null);}
+ prepareField(){
+  this.fieldProgram??=this.owner.program(veilFieldVertex,veilFieldFragment);
+ }
  draw(s,phase,options={}){const gl=this.gl,o=this.owner,p=this.program,layers=Math.round(s.pVeilLayers),start=performance.now();if(!o.shadowPass&&!o.reuseGeometry){const low=options.preview&&Math.min(o.width,o.height)<700,columns=low?64:96,rows=low?28:40;if(!s.pVeilFromForm&&(this.mesh?.source||this.mesh?.layers!==layers||this.mesh?.columns!==columns)){this.mesh=makeVeilMesh(layers,columns,rows);this.key='';}
  // At the end of a zero-memory morph no source sample can contribute.
  // Keep the source coordinate convention, without cooking a hidden body.
@@ -201,7 +204,7 @@ void main(){
   const field=options.veilField,details=!field&&s.pVeilMorph<.8;
   const sourceKey=field?JSON.stringify(['field',field.key||'sphere',!!options.preview]):JSON.stringify([!!options.preview,...VEIL_SOURCE_KEYS.map(k=>s[k])]);
   if(sourceKey!==this.sourceKey){if(field){
-    this.fieldProgram??=o.program(veilFieldVertex,veilFieldFragment);
+    this.prepareField();
     this.fieldTarget??={fbo:gl.createFramebuffer(),texture:gl.createTexture()};
     this.source=readVeilField(o,this.fieldProgram,field,options.preview?32:48,this.fieldTarget);
    }else this.source=extractVeilSource(s,options.preview?24:40);this.sourceKey=sourceKey;this.sourceMeshes=new Map();}

@@ -1,12 +1,12 @@
-import {instrument,conductColony,musicTravel,hasMusicWeb} from './music-impact.js?v=143ac4e83f7c';
-import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=143ac4e83f7c';
-import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=143ac4e83f7c';
-import {flowLampColors} from './flow-lighting.js?v=143ac4e83f7c';
-import {journeyAt,journeyDepth} from './flow-journey.js?v=143ac4e83f7c';
-import {swatch,takeSeed} from './flow-recipe.js?v=143ac4e83f7c';
-import {sculptTargets,isPlainBody} from './music-sculpt.js?v=143ac4e83f7c';
-import {routeTarget} from './parameter-routing.js?v=143ac4e83f7c';
-import {grainMix,cloudBody} from './body-layers.js?v=143ac4e83f7c';
+import {instrument,conductColony,musicTravel,hasMusicWeb} from './music-impact.js?v=75fe088eaca1';
+import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=75fe088eaca1';
+import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=75fe088eaca1';
+import {flowLampColors} from './flow-lighting.js?v=75fe088eaca1';
+import {journeyAt,journeyDepth} from './flow-journey.js?v=75fe088eaca1';
+import {swatch,takeSeed} from './flow-recipe.js?v=75fe088eaca1';
+import {sculptTargets,isPlainBody} from './music-sculpt.js?v=75fe088eaca1';
+import {routeTarget} from './parameter-routing.js?v=75fe088eaca1';
+import {grainMix,cloudBody} from './body-layers.js?v=75fe088eaca1';
 
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
 const ease=t=>t*t*(3-2*t);
@@ -40,7 +40,13 @@ function wander(flow,time,seed,j,v,playing){
  lean('fold',sheet);
  lean('reach',.73*slow-.49*throat+.31*sheet);
  lean('split',fan-.36*spin);
- return {spin,throat,sheet,weight};
+ // A slower current carries the detail after the leading fold reverses.
+ // Its phase comes from the same clock that survives pause/save/restore.
+ const x=time+(flow.steering?.clock?.[2]||0);
+ const arc=.47*x+2.9*slow+1.6*fan+seed%157;
+ const tide=Math.sin(arc),wake=Math.sin(arc-.94);
+ const surge=Math.tanh(.94*throat+.72*tide+.68*accent*(j.strokes?.swing||0));
+ return {spin,throat,sheet,weight,tide,wake,surge};
 }
 
 // The slow edits are independent. Pressure, articulated beats and the
@@ -93,7 +99,19 @@ function shift(hex,degrees,wash=0,accent=0){
  const chroma=clamp(sat+(1-sat)*(.34+.22*accent));
  return swatch(h*60+degrees,chroma,clamp(l+(.18*wash+.09*accent)*4*l*(1-l)));
 }
-function pigments(s,flow,j,style,amount,plain){
+// In automatic mode one slow hue feeds shadow, body and glancing light.
+ // Leave authored colours intact when the palette is fixed.
+function lustre(colors,flow,j,drift){
+ const base={calm:198,electric:268,atmosphere:225,organic:231}[flow.mood]??220;
+ const angle=base+((takeSeed(sceneSeed(flow),1281)%5)-2)*22+.26*j.hue+29*drift.wake;
+ const warm=76+72*Math.tanh(j.wash+drift.tide+.8*j.bass);
+ return colors.map((_,i)=>{
+  const t=i/Math.max(1,colors.length-1);
+  const h=angle+warm*(t-.34)+20*Math.sin(t*6+drift.wake);
+  return swatch(h,.31+.34*Math.sin(Math.PI*t),.105+.83*t);
+ });
+}
+function pigments(s,flow,j,style,amount,plain,travel){
  const base=s.palette;
  if(!base?.length||flow.colors==='current')return base;
  const auto=flow.colors==='auto',a=auto?base:flowPalette(flow);
@@ -104,6 +122,8 @@ function pigments(s,flow,j,style,amount,plain){
  const neutral=auto&&base.length===1;
  const colors=neutral?flowPalette(flow,0):a;
  const n=base.length===1&&plain?colors.length:base.length;
+ const glaze=travel&&flow.mode==='single'&&auto?lustre(colors,flow,j,travel):null;
+ const veil=glaze?clamp((flow.variety??.65)*(.79+.18*travel.tide)*(neutral?1.32:.58)):0;
  const get=(colors,i)=>colors[n===1?Math.floor(colors.length/2):Math.round(i*(colors.length-1)/(n-1))];
  return Array.from({length:n},(_,i)=>{
   const fraction=n===1?.7:i/(n-1);
@@ -113,11 +133,12 @@ function pigments(s,flow,j,style,amount,plain){
    const start=get(base,i);
    const moving=shift(start,j.hue*(.49+.76*fraction)*amount,j.wash*amount,j.pose[4]*amount);
    const vivid=mix(start,moving,Math.min(1,amount*2.7));
-   return tint?.length?mix(vivid,shift(get(tint,i),j.hue*.21),amount*(.64-.19*j.energy)*(style.weight??1)):vivid;
+   const dyed=tint?.length?mix(vivid,shift(get(tint,i),j.hue*.21),amount*(.64-.19*j.energy)*(style.weight??1)):vivid;
+   return glaze?mix(dyed,get(glaze,i),veil*amount):dyed;
   }
   const c=auto?shift(get(colors,i),j.hue*(.49+.76*fraction),j.wash,j.pose[4]):get(a,i);
   const music=tint?.length?mix(c,shift(get(tint,i),j.hue*.21),(.64-.19*j.energy)*(style.weight??1)):c;
-  return mix(get(base,i),music,amount);
+  return mix(get(base,i),glaze?mix(music,get(glaze,i),veil):music,amount);
  });
 }
 
@@ -146,11 +167,12 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
  // Vapour can continue to billow inside a slowly opening spiral.
  const vapor=ease(clamp(.32-.84*v.fold-.32*v.split));
  const travel=shape&&variety?wander(flow,time,seed,j,v,playing):null;
+ const current=flow.mode==='single'?travel:null;
  // Route bounds matter even between animation keys. In particular keep
  // films, roots, membrane layers and thin ribbons on their existing shader.
  function move(path,delta,low,high){
   const amount=journeyDepth(path,flow);
-  if(!amount||locks.has(path)||!delta||!Number.isFinite(delta))return;
+  if(!amount||locks.has(path)||!delta||!Number.isFinite(delta)||s.motions?.[path]?.enabled)return;
   const target=routeTarget(path);
   if(!target)return;
   const {collection,id}=target,key=target.key||path;
@@ -376,10 +398,11 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
  if(travel&&out._flowProfile&&out._flowProfile!==s._flowProfile){
   const {weight,spin,throat,sheet}=travel;
   const influence=clamp(weight*gain*shape);
-  const ring=ease(clamp(.43+.83*throat));
+  const ring=ease(clamp(.43+.83*throat+(current?.surge||0)*.35));
+  const sweep=(current?.tide||0)*.59,lag=(current?.wake||0)*.48;
   const targets=[
-   ring,.73*fold+.32*sheet,spin,.5*drift-.37*sheet,
-   .5+.5*split,.8*reach,.65*fold-.33*spin,spin,
+   ring,.73*fold+.32*sheet+lag,spin+.44*sweep,.5*drift-.37*sheet-sweep,
+   .5+.5*split+.42*lag,.8*reach-.66*lag,.65*fold-.33*spin+sweep,spin-lag,
    .77*split-.3*sheet,.78*fold,.85*ease(clamp(.45+.62*sheet)),spin
   ];
   // Blend after the short attacks, retaining their articulation. Use the
@@ -438,8 +461,29 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
   move('roughness',(.35-.89*luster)*(1-.55*playing.motion)+.55*playing.motion*((.29-s.roughness)+.17*shine-.12*j.strokes.glint));
   move('gradientAngle',71*drift+playing.motion*59*playing.tint);
  }
+ if(current){
+  const k=current.weight,film=.5+.5*current.wake;
+  // A highlight moves from the crest onto the lip as the throat closes.
+  const polish=(key,delta)=>{if(!s.motions?.[key]?.enabled)move(key,delta*k);};
+  // No first-use shader switch during the attack. When clearcoat is absent
+  // move the specular lobe with the existing roughness and gloss instead.
+  if(s.iridescence>0)polish('iridescence',(.19+.55*film)*(1-s.iridescence));
+  if(s.coat>0){
+   polish('coat',(.33+.34*film)*(1-s.coat));
+   polish('coatRoughness',.12*current.surge);
+  }else if(!playing){
+   polish('roughness',(.25-s.roughness)+.22*current.surge);
+   polish('gloss',(.76-s.gloss)+.18*current.wake);
+  }
+  polish('environmentAngle',84*current.wake+34*current.spin);
+  polish('gradientAngle',60*current.tide+48*drift);
+  if(flow.cameraMode!=='forward'&&plain&&!j.framing){
+   polish('positionX',.12*current.wake);
+   polish('positionY',-.082*current.surge);
+  }
+ }
  const tint=clamp(gain*(.71+.20*(flow.variety??.65)+.18*j.wash));
- if(!locks.has('palette')&&flow.colorDepth!==0)out.palette=pigments(s,flow,j,style,tint*(flow.colorDepth??1),plain);
+ if(!locks.has('palette')&&flow.colorDepth!==0)out.palette=pigments(s,flow,j,style,tint*(flow.colorDepth??1),plain,current);
  const lamps=out.palette!==s.palette?flowLampColors(out.palette):null;
  for(const [i,l] of (s.lights||[]).entries()){
   if(flow.lightDepth===0||!l.enabled||locks.has('lights'))continue;
@@ -501,10 +545,14 @@ export function evolveMatter(s,out,f,j,assigned){
  const score=rates.map((period,i)=>{
   const lane=lanes[i],key=takeSeed(seed,5701+i);
   const x=(t+(memory?.clock?.[lane]||0))/(period*(.84+.32*weight(key,19)))+weight(key,20);
-  const n=Math.floor(x),u=ease(x-n);
-  const random=weight(key,n+64)*(1-u)+weight(key,n+65)*u;
+  const n=Math.floor(x),u=x-n;
+  // Bounded cubic interpolation. Neighbouring edits inherit velocity.
+  const v=1-u;
+  const random=(weight(key,n+63)*v**3+weight(key,n+64)*(4-6*u*u+3*u**3)
+    +weight(key,n+65)*(4-6*v*v+3*v**3)+weight(key,n+66)*u**3)/6;
   const slow=Math.sin(.21*x+6.283*weight(key,21));
-  return random+.107*slow+.052*(memory?.offset?.[lane]||0);
+  const accentBias=[j.air, -j.air, curl, split, reach, shine, fold, drift, open][i]||0;
+  return .5+1.23*(random-.5)+.113*slow+.069*(memory?.offset?.[lane]||0)+.051*accentBias;
  });
  // Incompatible hosts keep their native representation and use its own
  // motion controls. A grain source can grow, sprout hairs and collect mist.
@@ -521,14 +569,14 @@ export function evolveMatter(s,out,f,j,assigned){
  if(!canGrow)score[7]=-1;
  if(!canGrow||!('bioCubes' in s)||!free('bioCubes'))score[8]=-1;
  const top=Math.max(.65,...score);
- const cutoff=Math.max(top-.245,[...score].sort((a,b)=>b-a)[2]);
+ const cutoff=Math.max(top-.296,[...score].sort((a,b)=>b-a)[2]);
  // The third signal's crossing point is shared by the outgoing and
  // incoming layers. Each reaches zero speed there before exchanging rank.
  const peaks=score.map(x=>{
   // Don't compile a whole extra pipeline for a passing trace of a layer.
   // Ease in the weaker contender, retaining the full range of the leader.
-  const a=ease(clamp((x-cutoff)/.139))*ease(clamp((x-.46)/.28));
-  return a*ease(clamp((a-.34)/.36));
+  const a=ease(clamp((x-cutoff)/.235))*ease(clamp((x-.45)/.27));
+  return a*ease(clamp((a-.14)/.37));
  });
  const [points,fog,hair,thread,bloom,cell,veil,wild,crystal]=peaks;
  const travel=amount*Math.max(...peaks);
@@ -556,7 +604,9 @@ export function evolveMatter(s,out,f,j,assigned){
    lift('pVolumeSmoke',.86+.14*reach,a);
    lift('pVolumeDensity',2.93+1.6*push+.65*shine,a);
    lift('pVolumeTurbulence',.57+.32*detail,a);
-   lift('pVolumeRoll',.54*curl+.21*detail,a);
+   lift('pVolumeRoll',.74*curl+.32*detail,a);
+   lift('pVolumePitch',1.45+.73*reach+.31*push,a);
+   lift('pVolumeFilaments',.38+.32*fold+.18*detail,a);
    lift('pVolumeViscosity',.44+.32*fold,a);
    lift('pVolumeSkin',.21+.18*open,a);
    lift('pVolumeBounce',.66+.23*shine,a*(f.lightDepth??1));
@@ -570,6 +620,9 @@ export function evolveMatter(s,out,f,j,assigned){
   lift('filComb',.76*drift,a);
   lift('filWidth',.0036+.0017*push,a);
   lift('filWind',.36+.19*open,a);
+  lift('filClump',.43+.33*push,a);
+  lift('filWrap',.77*curl-.43*detail,a);
+  lift('filSpread',.35+.32*fold,a);
  }
  lift('structWeaveCradle',thread*.94);
  lift('structWeaveNodes',thread*(.58+.33*push));
@@ -579,6 +632,9 @@ export function evolveMatter(s,out,f,j,assigned){
   lift('structWeaveFinesse',1.17+.54*detail,a);
   lift('structWeaveArch',.55*curl,a);
   lift('structWeaveCupSize',.78+.36*push,a);
+  lift('structWeaveGrowth',.5+.34*open+.24*push,a);
+  lift('structWeaveCup',.54+.35*fold,a);
+  lift('structWeaveTipBend',.51*curl-.3*detail,a);
   if(!s.structWeaveBranching&&!s.structWeaveTension)lift('structWeaveTension',.45+.32*push,a);
  }
  if(canGrow){
@@ -626,6 +682,11 @@ export function evolveMatter(s,out,f,j,assigned){
    lift('cellPull',1.46*push+.47*curl,a);
    lift('cellExposure',.53+.31*detail,a);
    lift('cellStretch',.59*curl,a);
+   const unfold=ease(clamp(.5+.41*reach-.33*fold+.42*push));
+   lift('cellSpineLength',.12+1.74*unfold,a);
+   lift('cellSpineBend',.42*curl+.32*detail,a);
+   lift('cellSize',.72-.43*unfold,a);
+   lift('cellSpread',.73+.24*open,a);
    lift('cellPearl',.74+.23*shine,a*(f.finishDepth??1));
   }
  }

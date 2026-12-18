@@ -1,0 +1,62 @@
+/* Compact desktop inspector. The form picker stays in the original group so
+   the same controls serve keyboard navigation, search and presets. */
+#controls #primitive-options[hidden],#colony-inspector[hidden]{display:none!important}
+#controls button.primitive-select{
+ display:flex;align-items:center;width:100%;gap:10px;padding:5px 10px;
+ min-height:36px;border-radius:4px;background:var(--ed-3,#23262a);border:1px solid var(--ed-line,#404348);
+ color:var(--ed-ink,#edf0f4);text-align:left;font:500 14px/1.35 var(--ed-font,system-ui)
+}
+#controls .primitive-select svg{width:24px;height:24px;color:var(--ed-on,#8edcd4)}
+#controls .primitive-select:after{content:'';margin-left:auto;width:6px;height:6px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg)}
+#controls .primitive-select[aria-expanded=true]:after{transform:rotate(225deg)}
+#controls .primitive-select:where(:hover,:focus-visible,[aria-expanded=true]){border-color:var(--ed-on,#8edcd4)}
+#controls .primitive-select + .base-form-grid{margin:6px 0}
+#controls .primitive-caption{--caption:''}
+#controls .primitive-caption:before{display:none!important}
+@media(min-width:901px){
+ :root{--ed-0:#0d0f12;--ed-1:#131519;--ed-2:#191c20;--ed-3:#21252a;--ed-4:#2b3038;--ed-line:#333840;--ed-dim:#a6aeb8;--ed-on:#91dace;--ed-warm:#ff815e}
+ .studio-desk .inspector{--in-panel:var(--ed-1);--in-raised:var(--ed-3);--in-stroke:var(--ed-line);--in-active:var(--ed-on);--in-dim:var(--ed-dim)}
+ .studio-desk #controls .base-preview-line{margin:4px 0;color:var(--ed-dim)}
+ .studio-desk #controls .base-preview-line button{color:var(--ed-soft);padding:3px 6px;background:none;border:0}
+ .studio-desk #controls>details.control-details:not([open])>summary{min-height:39px;padding:8px 2px;font:500 14px/1.3 var(--ed-font);letter-spacing:0}
+ .studio-desk #controls>details.control-details[open]>summary{color:var(--ed-on);font:600 14px/1.35 var(--ed-font)}
+ .studio-desk #controls details.control-details[open]>details.control-details[open]{border-color:#568d85}
+ .studio-desk #controls .section-shortcuts button{font:400 12px/1.4 var(--ed-font);color:var(--ed-dim);padding:1px 0}
+ .studio-desk #controls .section-shortcuts button:is(:hover,:focus-visible){color:var(--ed-on);text-decoration:underline;text-underline-offset:3px}
+ .studio-desk #controls .param-line .number{font:13px/1.3 var(--ed-mono);font-variant-numeric:tabular-nums;background:#0d1013;border-color:transparent;border-radius:3px}
+ .studio-desk #controls .param-line .number:focus-visible{outline:1px solid var(--ed-on)}
+ .studio-desk #controls .param-line [data-help-text]{min-width:21px;min-height:21px}
+ .studio-desk #controls .param-line label{font-size:13px;letter-spacing:0}
+ .studio-desk #controls .control-shelf-bar>button{min-height:32px;font-size:12px}
+ .studio-desk #controls .param-line button:is([data-animate-open],[data-animate-path]):not([aria-pressed=true]){color:var(--ed-dim)}
+ .studio-desk #controls .param-line button:is([data-animate-open],[data-animate-path]):hover{color:var(--ed-on)}
+ .studio-desk #controls .param input[type=range]{cursor:ew-resize}
+ .studio-desk #controls .condition-action{color:var(--ed-on)}
+ .studio-desk #controls .param:focus-within{background:var(--ed-2)}
+ .studio-desk #tabs button[aria-selected=true]{background:#212629;color:var(--ed-on);box-shadow:inset 3px 0 var(--ed-on)}
+ .studio-desk #tabs button:focus-visible,.studio-desk #controls summary:focus-visible{outline:1px solid var(--ed-on);outline-offset:-2px}
+}
+@media(min-width:901px){
+ .studio-desk #controls .param:not(:is(:hover,:focus-within,.is-variation-locked)) .param-line :is(.parameter-more,[data-help-text],.animate-toggle:not([aria-pressed=true])){opacity:0}
+ .studio-desk #controls .param-line :is(.parameter-more,[data-help-text],.animate-toggle){transition:opacity 90ms linear}
+ .studio-desk #controls .param .param-line .animate-toggle[aria-pressed=true]{color:var(--ed-on)}
+ #playground .pg-flow-panel.is-solo .vj-flow-head{display:none}
+ #playground .pg-flow-panel.is-solo .pg-flow-kind{margin:0 0 6px}
+ #playground .pg-flow-panel.is-solo .pg-single-source{margin:6px 0 10px}
+ #playground .pg-flow-panel.is-solo .flow-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));align-items:start;gap:12px;margin:9px 0}
+ #playground .pg-flow-panel.is-solo .flow-options .pg-choice{position:relative;min-width:0;margin:0}
+ #playground .pg-flow-panel.is-solo .flow-options .pg-field{display:grid;gap:5px;margin:0;min-width:0}
+ #playground .pg-flow-panel.is-solo .flow-options .pg-field select{width:100%;height:34px;padding:4px 5px}
+ #playground .pg-flow-panel.is-solo .flow-options [data-growth-deck]{position:absolute;top:-3px;right:3px;color:var(--ed-on);background:none;border:none;font-size:12px;padding:2px;min-height:20px}
+ #playground .pg-flow-panel.is-solo .pg-flow-colors{margin:4px 0 0;gap:1px}
+ #playground .pg-flow-panel.is-solo .pg-flow-music{margin:6px 0 0;border:0;border-top:1px solid var(--ed-line);padding:10px 0 6px;background:none}
+ #playground .pg-flow-panel.is-solo .pg-flow-audio-line{gap:4px 8px}
+ #playground .pg-flow-panel.is-solo .pg-flow-audio-line button{font-size:12px;min-height:29px}
+ #playground .pg-flow-panel.is-solo .pg-flow-audio-line .pg-field span{font-size:13px}
+ #playground .pg-flow-panel.is-solo .flow-listening summary,#playground .pg-flow-panel.is-solo .pg-evolution-depths summary{font:500 13px var(--ed-font);color:var(--ed-soft);padding:6px 0;cursor:pointer}
+ #playground .pg-flow-panel.is-solo :is(.flow-listening,.pg-evolution-depths){padding:0;border:0;background:none;margin:4px 0}
+ #playground .pg-flow-panel.is-solo .vj-controls{margin-top:5px;padding-top:9px}
+ #playground .pg-flow-panel.is-solo .vj-controls h3{margin:0 0 5px;color:var(--ed-on)}
+ #playground .pg-flow-panel.is-solo .pg-vision{margin:6px 0}
+}
+@media (hover:none){.studio-desk #controls .param .param-line :is(.parameter-more,[data-help-text],.animate-toggle){opacity:1!important}}

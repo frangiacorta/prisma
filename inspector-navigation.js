@@ -1,9 +1,9 @@
-import {controlCondition} from './control-help.js?v=143ac4e83f7c';
-import {controlValue,formatControl} from './inspector-shelf.js?v=143ac4e83f7c';
-import {PANEL_GUIDES} from './workspace-layout.js?v=143ac4e83f7c';
-import {referenceCards} from './preset-library.js?v=143ac4e83f7c';
-import {hasBotanicalGrowth} from './botanical-model.js?v=143ac4e83f7c';
-import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=143ac4e83f7c';
+import {controlCondition} from './control-help.js?v=75fe088eaca1';
+import {controlValue,formatControl} from './inspector-shelf.js?v=75fe088eaca1';
+import {PANEL_GUIDES} from './workspace-layout.js?v=75fe088eaca1';
+import {referenceCards} from './preset-library.js?v=75fe088eaca1';
+import {hasBotanicalGrowth} from './botanical-model.js?v=75fe088eaca1';
+import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=75fe088eaca1';
 // Navigation only: the creation and its renderer are never changed here.
 export const NAV_GROUPS=[
  {id:'shape',label:'Forma',tabs:[['shape','Forma','shape']]},
@@ -87,7 +87,14 @@ export function organizeSections(root,tab,state={}){
   const growth=find('Appendici: petali e radici');
   if(growth){growth.id='shape-growth';nest(growth,['Gambo']);}
   group('Deformazioni e ritagli','shape-profile',['Deformazioni','Lobi e onde','Lobi, rami e addensamenti','Foro','Ritaglio','Piegatura e curvatura']);
-  group('Strutture','shape-structure',['Composizione della struttura','Nucleo della nuvola','Volume particellare','Guscio e spessore','Curve toroidali e nodi','Suddivisione radiale e strati','Veli','Dalla forma ai veli','Disposizione degli strati','Cellule e spine','Cellule di granelli','Frattali 3D']);
+  group('Gusci, anelli e frattali','shape-structure',['Composizione della struttura','Nucleo della nuvola','Volume particellare','Guscio e spessore','Curve toroidali e nodi','Frattali 3D']);
+  group('Veli e strati','shape-layers',['Veli','Dalla forma ai veli','Disposizione degli strati','Suddivisione radiale e strati']);
+  const bot=find('Crescita botanica');
+  if(bot){
+   bot.id='shape-botanical';
+   const stems=find('Dimensioni degli steli');
+   if(stems)merge([...bot.querySelectorAll('details')].find(x=>title(x)==='Stelo')||bot,stems);
+  }
   if(plant){
    root.prepend(plant);plant.id='shape-botanical';
    const development=plant.querySelector('[data-param="botGrowth"]')?.closest('details');
@@ -95,8 +102,15 @@ export function organizeSections(root,tab,state={}){
    const support=base?.querySelector('[data-base-form]')?.closest('details');
    if(support)rename(support,'Forma di supporto');
   }
-  group('Fibre e ramificazioni','shape-fibres',[...(plant?[]:['Crescita botanica','Dimensioni degli steli']),'Reticolo di fibre','Filamenti su superficie','Appendici: petali e radici','Pelle','Rete di percorsi']);
-  order(['Crescita botanica','Forma di supporto','Forma di base','Granelli, connessioni e scie','Campo spaziale','Deformazioni e ritagli','Crescita e simulazioni','Strutture','Fibre e ramificazioni']);
+  const web=find('Reticolo di fibre');if(web)web.id='shape-fibres';
+  rename(find('Appendici: petali e radici'),'Petali e radici');
+  rename(find('Filamenti su superficie'),'Filamenti e peli');
+  const profile=find('Profilo 3D');
+  if(profile)root.querySelector('#shape-profile')?.append(profile);
+  order([...(plant?['Crescita botanica']:[]),'Forma di supporto','Forma di base','Deformazioni e ritagli','Granelli, connessioni e scie','Filamenti e peli','Reticolo di fibre','Veli e strati','Gusci, anelli e frattali','Cellule e spine',...(!plant?['Crescita botanica']:[]),'Petali e radici','Crescita e simulazioni','Campo spaziale']);
+  for(const name of ['Reticolo di fibre','Filamenti e peli','Crescita botanica','Petali e radici']){
+   const section=find(name);if(section)heading(section).dataset.searchAliases=(heading(section).dataset.searchAliases||'')+' fibre e ramificazioni';
+  }
  }
  if(tab==='material'){
   const [film,...layers]=top().filter(d=>title(d)==='Iridescenza');
@@ -124,7 +138,9 @@ export function organizeSections(root,tab,state={}){
   const gradient=find('Gradiente');if(gradient)gradient.id='color-distribution';
   rename(find('Distribuzione sulle particelle'),'Colore dei granelli');
   rename(find('Colore sui veli'),'Colore dei veli');
-  order(['Palette','Gradiente','Strati di colore','Onde di colore','Colore dei granelli','Colore dei petali','Colore dei filamenti','Colore dei veli','Fasce dell’anello','Nucleo scuro','Alone']);
+  group('Colore per elemento','color-parts',['Colore dei granelli','Colore dei petali','Colore dei filamenti','Colore dei veli','Fasce dell’anello']);
+  group('Centro e alone','color-glow',['Nucleo scuro','Alone']);
+  order(['Palette','Gradiente','Strati di colore','Onde di colore','Colore per elemento','Centro e alone']);
  }
  if(tab==='light'){
   const lights=find('Luci'),selected=top().find(d=>/^luce [0-9]+$/i.test(title(d)));
@@ -141,8 +157,10 @@ export function organizeSections(root,tab,state={}){
  if(tab==='motion'){
   const grains=root.querySelector('[data-grain-motion-panel]');
   nest(grains,['Interpolazione del moto','Orbite','Pulsazione','Casualità del movimento','Correnti organiche','Tentacoli in movimento','Fasci esterni','Distorsione delle orbite','Ritmo e cadenze','Vincoli di distanza e flessione']);
-  group('Movimento della forma','motion-structure',['Posa','Vento','Crescita botanica','Curve toroidali e nodi','Filamenti su superficie','Impulsi sui filamenti','Radici: scorrimento','Radici: crescita','Radici: distribuzione','Reticolo di fibre','Cellule e spine','Movimento dei veli']);
-  order(['Tempo del loop','Animazioni','Collegamenti','Campo di flusso','Deformazioni in serie','Movimento della forma','Movimento dei granelli','Dinamica','Movimenti pronti']);
+  group('Movimento della forma','motion-structure',['Posa','Vento','Curve toroidali e nodi','Cellule e spine','Movimento dei veli']);
+  group('Fili e reticolo','motion-fibres',['Filamenti su superficie','Impulsi sui filamenti','Reticolo di fibre']);
+  group('Botanica e radici','motion-plant',['Crescita botanica','Radici: scorrimento','Radici: crescita','Radici: distribuzione']);
+  order(['Tempo del loop','Animazioni','Collegamenti','Campo di flusso','Deformazioni in serie','Movimento della forma','Movimento dei granelli','Fili e reticolo','Botanica e radici','Dinamica','Movimenti pronti']);
  }
  if(tab==='photo'){
   group('Colore e canali','effects-color',['Mappa tonale','Separazione dei colori']);
@@ -289,6 +307,8 @@ export function mountControlSearch({assets=()=>[],getState=()=>null,getEngine,ge
    }
    b.onclick=()=>{input.value='';close();if(entry.run){input.blur();entry.run();return;}if(entry.action){document.querySelector(entry.selector)?.click();return;}showTab(entry.tab);const panel=document.getElementById('controls');if(panel.classList.contains('only-changed'))panel.querySelector('#controls-changed')?.click();const target=panel.querySelector(entry.selector);if(!target){revealControl?.(entry);return;}
     if(target.hidden&&target.matches('[data-library-item]'))document.querySelector('#preset-browser .quiet')?.click();
+    const picker=target.closest('.base-form-grid')?.previousElementSibling;
+    if(picker?.matches('.primitive-select[aria-expanded=false]'))picker.click();
     let d=target.closest('details');while(d){d.open=true;d=d.parentElement.closest('details');}const host=target.closest('.param,.field,.check,.color-field')||target;host.classList.add('search-highlight');requestAnimationFrame(()=>{document.getElementById('controls').classList.add('search-reveal');target.focus({preventScroll:true});target.scrollIntoView({block:'center',behavior:'smooth'});});setTimeout(()=>host.classList.remove('search-highlight'),2200);};results.append(b);
   }
   if(found.length>limit){

@@ -1,11 +1,11 @@
-import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=143ac4e83f7c';
-import {probe,picking} from './scene-pick.js?v=143ac4e83f7c';
-import {rng} from './particle-model.js?v=143ac4e83f7c';
-import {livingOcclusionGLSL} from './living-composition.js?v=143ac4e83f7c';
-import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=143ac4e83f7c';
-import {botanicalAges} from './botanical-model.js?v=143ac4e83f7c';
-import {linearRgb} from './material-color.js?v=143ac4e83f7c';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=143ac4e83f7c';
+import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=75fe088eaca1';
+import {probe,picking} from './scene-pick.js?v=75fe088eaca1';
+import {rng} from './particle-model.js?v=75fe088eaca1';
+import {livingOcclusionGLSL} from './living-composition.js?v=75fe088eaca1';
+import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=75fe088eaca1';
+import {botanicalAges} from './botanical-model.js?v=75fe088eaca1';
+import {linearRgb} from './material-color.js?v=75fe088eaca1';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=75fe088eaca1';
 
 const TAU=Math.PI*2;
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -1120,7 +1120,10 @@ export class BotanicalPass{
   const gl=this.gl;
   gl.deleteTexture(this.gather.texture);gl.deleteTexture(this.gather.tau);
   this.owner.pendingTargets?.delete(this.gather.fbo);
-  if(this.gather.tauFbo)gl.deleteFramebuffer(this.gather.tauFbo);
+  if(this.gather.tauFbo){
+   this.owner.pendingTargets?.delete(this.gather.tauFbo);
+   gl.deleteFramebuffer(this.gather.tauFbo);
+  }
   gl.deleteFramebuffer(this.gather.fbo);
   this.gather=null;
  }
@@ -1143,7 +1146,11 @@ export class BotanicalPass{
     gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,gl.TEXTURE_2D,tau,0);
     gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]);
    }
-   if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){
+   // A synchronous status query can wait for the entire driver queue.
+   // In live preview validate both targets together after the frame fence.
+   if(o.deferTargetChecks){
+    o.pendingTargets.add(this.gather.tauFbo||this.gather.fbo);
+   }else if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){
     this.releaseLayer();this.gatherUnsupported=true;o.bind(layer);return false;
    }
   }

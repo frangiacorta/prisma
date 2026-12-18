@@ -1,4 +1,4 @@
-import {createPresetTransport,SITE_ORIGIN} from '../preset-sync-transport.js?v=143ac4e83f7c';
+import {createPresetTransport,SITE_ORIGIN} from '../preset-sync-transport.js?v=75fe088eaca1';
 const queueKey='prisma-likes-outbox-1',scopeKey='prisma-likes-scope-1';
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};

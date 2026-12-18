@@ -1,13 +1,13 @@
-import {mountBaseSelector} from './base-form-selector.js?v=143ac4e83f7c';
-import {schemaFor,syncField} from './parameter-fields.js?v=143ac4e83f7c';
-import {sceneEffects,formatControl} from './inspector-shelf.js?v=143ac4e83f7c';
-import {controlCondition,conditionActivation} from './control-help.js?v=143ac4e83f7c';
-import {cloudBody,grainMix} from './body-layers.js?v=143ac4e83f7c';
-import {syncMaterialControl} from './studio-model.js?v=143ac4e83f7c';
-import {hasMotionPoints} from './motion-keyframes.js?v=143ac4e83f7c';
-import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=143ac4e83f7c';
+import {mountBaseSelector} from './base-form-selector.js?v=75fe088eaca1';
+import {schemaFor,syncField} from './parameter-fields.js?v=75fe088eaca1';
+import {sceneEffects,formatControl} from './inspector-shelf.js?v=75fe088eaca1';
+import {controlCondition,conditionActivation} from './control-help.js?v=75fe088eaca1';
+import {cloudBody,grainMix} from './body-layers.js?v=75fe088eaca1';
+import {syncMaterialControl} from './studio-model.js?v=75fe088eaca1';
+import {hasMotionPoints} from './motion-keyframes.js?v=75fe088eaca1';
+import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=75fe088eaca1';
 // Inspector actions are explicit state edits, recorded by the app's undo history.
-import {sources} from './growth-model.js?v=143ac4e83f7c';
+import {sources} from './growth-model.js?v=75fe088eaca1';
 export const SHAPE_ZERO=[...sources,'flowWarpAmount',...BOTANICAL_GROWTH_KEYS,'deform','asymmetry','twist','waves','hole','cut','roundness','taper','bendX','bendY','lobeAmount','pinch','rimRound','petalAmount','stemAmount','loopAmount','veilAmount','structWeaveCradle','structWeaveNodes','structWeaveMembrane','structShell','structFibres','structWeft','structSlices','structRadial','structLayers','structGrowth','structCurl','structFold','structBreath','structFlap','structScallop','structSpiral','structStagger','structRuffle','structTaper','filLength'];
 const PARTICLE_ZERO=['pOpening','pCloudCore','pCloudHalo','pCellAmount','pClumps','pLobeDepth','pOrganic','pWarp','pNeural','pTentacle','pOuter','pBundleAmount','pFoldDepth','pInflate','pContract','pPores','pSkinOpening'];
 export const MOTION_ZERO=['bioFlow','filWind','structWeaveFlex','pVeilFlow','pVeilBreath','dynAmount','growthFlow','filmFlow','filmSwirl','pTravel','pVortex','pReentry','pLife','pSignal','pBreath','pRandom','pJitter','pWander','pSpaceWarp','pOrbitPrecession','pOrbitDrift','pTentacleWave','pInflate','pContract','finishWarpMotion','finishGlassMotion','finishGlyphVariation'];
@@ -77,8 +77,14 @@ function installAudition(range,host,state,key){
 const shortcuts=[
  [['pSize','Granelli'],['pLinks','Connessioni'],['pTrailLength','Scie']],
  [['twist','Torsione'],['waves','Onde'],['hole','Foro'],['cut','Ritaglio']],
- [['loopAmount','Anelli'],['veilAmount','Veli'],['cellMorph','Cellule'],['fractalAmount','Frattali']],
- [['structWeaveCradle','Reticolo'],['filLength','Filamenti'],['botGrowth','Botanica'],['petalAmount','Radici']],
+ [['loopAmount','Anelli'],['fractalAmount','Frattali']],
+ [['structFan','Ventaglio'],['veilAmount','Veli']],
+ [['structWeaveFinesse','Fibre'],['structWeaveTension','Tensione'],['structWeaveCupSize','Noduli']],
+ [['botGrowth','Sviluppo'],['botBranchBend','Rami'],['botLeaves','Foglie'],['botFlowerSize','Fiori']],
+ [['filCurl','Riccio'],['filClump','Ciuffi'],['filBranchAmount','Rami']],
+ [['cellSize','Bolle'],['cellSpineLength','Spine']],
+ [['gradientScale','Scala'],['gradientAngle','Direzione']],
+ [['pColorScatter','Granelli'],['filColor','Fili'],['pVeilLayerColor','Veli']],
  [['textureDepth','Rilievo'],['growthAmount','Motivi organici']],
  [['fiberPile','Peluria'],['pFiberSheen','Riflessi'],['pVeilOpacity','Veli']],
  [['exposure','Esposizione'],['temperature','Bilanciamento'],['grain','Grana']],

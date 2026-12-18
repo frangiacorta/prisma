@@ -1,35 +1,35 @@
-import {readyGarden,releaseGarden} from './growth-pass.js?v=143ac4e83f7c';
-import {growing} from './growth-model.js?v=143ac4e83f7c';
-import {prepareGrowth,prepareGrowthAsync} from './growth-material.js?v=143ac4e83f7c';
-import {Colony,flowing} from './colony.js?v=143ac4e83f7c';
-import {profileActive} from './phrase-shell.js?v=143ac4e83f7c';
-import {CooperativePreview} from './cooperative-preview.js?v=143ac4e83f7c';
-import {SceneRadiance} from './scene-radiance.js?v=143ac4e83f7c';
-import {stillRasterSize,resolveStillRaster} from './still-antialias.js?v=143ac4e83f7c';
-import {deckCanvasIsFloat,enableDeckPrecision,readFloatCanvasBytes} from './playground-deck-buffer.js?v=143ac4e83f7c';
-import {applyParameterRoutes,sceneSignal} from './parameter-routing.js?v=143ac4e83f7c';
-import {sampleImageGraph} from './image-graph.js?v=143ac4e83f7c';
-import {ImageGraphGPU} from './image-graph-gpu.js?v=143ac4e83f7c';
-import {surfaceDecorationActive} from './surface-web-model.js?v=143ac4e83f7c';
-import {botanicalMotion} from './botanical-model.js?v=143ac4e83f7c';
-import {PaletteFinishPass} from './finish-palette.js?v=143ac4e83f7c';
-import {Dynamics,disposeDynamics} from './dynamics.js?v=143ac4e83f7c';
-import {motionPeriod} from './animation-clock.js?v=143ac4e83f7c';
-import {animationPhase} from './animation-clock.js?v=143ac4e83f7c';
-import {WARP_TRACK_KEYS} from './warp-map.js?v=143ac4e83f7c';
-import {ScanlinePass} from './finish-scanlines.js?v=143ac4e83f7c';
-import {FilamentPass} from './filament-renderer.js?v=143ac4e83f7c';
-import {VeilTransition} from './veil-transition.js?v=143ac4e83f7c';
-import {BodySamples} from './body-samples.js?v=143ac4e83f7c';
-import {BodyComposite} from './body-composite.js?v=143ac4e83f7c';
-import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=143ac4e83f7c';
-import {spatialDeformationVariant} from './spatial-deformation.js?v=143ac4e83f7c';
-import {hasOtherSolidForces} from './solid-forces.js?v=143ac4e83f7c';
-import {lightRigProfile,analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=143ac4e83f7c';
-import {ParticleRenderer} from './particle-renderer.js?v=143ac4e83f7c';
-import {mediumAmount,mediumSource} from './particle-medium.js?v=143ac4e83f7c';
-import {prepareFinishPrograms,disposeFinishPrograms,FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=143ac4e83f7c';
-export {fieldAt,sampleFrame} from './solid-renderer.js?v=143ac4e83f7c';
+import {readyGarden,releaseGarden} from './growth-pass.js?v=75fe088eaca1';
+import {growing} from './growth-model.js?v=75fe088eaca1';
+import {prepareGrowth,prepareGrowthAsync} from './growth-material.js?v=75fe088eaca1';
+import {Colony,flowing} from './colony.js?v=75fe088eaca1';
+import {profileActive} from './phrase-shell.js?v=75fe088eaca1';
+import {CooperativePreview} from './cooperative-preview.js?v=75fe088eaca1';
+import {SceneRadiance} from './scene-radiance.js?v=75fe088eaca1';
+import {stillRasterSize,resolveStillRaster} from './still-antialias.js?v=75fe088eaca1';
+import {deckCanvasIsFloat,enableDeckPrecision,readFloatCanvasBytes} from './playground-deck-buffer.js?v=75fe088eaca1';
+import {applyParameterRoutes,sceneSignal} from './parameter-routing.js?v=75fe088eaca1';
+import {sampleImageGraph} from './image-graph.js?v=75fe088eaca1';
+import {ImageGraphGPU} from './image-graph-gpu.js?v=75fe088eaca1';
+import {surfaceDecorationActive} from './surface-web-model.js?v=75fe088eaca1';
+import {botanicalMotion} from './botanical-model.js?v=75fe088eaca1';
+import {PaletteFinishPass} from './finish-palette.js?v=75fe088eaca1';
+import {Dynamics,disposeDynamics} from './dynamics.js?v=75fe088eaca1';
+import {motionPeriod} from './animation-clock.js?v=75fe088eaca1';
+import {animationPhase} from './animation-clock.js?v=75fe088eaca1';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=75fe088eaca1';
+import {ScanlinePass} from './finish-scanlines.js?v=75fe088eaca1';
+import {FilamentPass} from './filament-renderer.js?v=75fe088eaca1';
+import {VeilTransition} from './veil-transition.js?v=75fe088eaca1';
+import {BodySamples} from './body-samples.js?v=75fe088eaca1';
+import {BodyComposite} from './body-composite.js?v=75fe088eaca1';
+import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=75fe088eaca1';
+import {spatialDeformationVariant} from './spatial-deformation.js?v=75fe088eaca1';
+import {hasOtherSolidForces} from './solid-forces.js?v=75fe088eaca1';
+import {lightRigProfile,analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=75fe088eaca1';
+import {ParticleRenderer} from './particle-renderer.js?v=75fe088eaca1';
+import {mediumAmount,mediumSource} from './particle-medium.js?v=75fe088eaca1';
+import {prepareFinishPrograms,disposeFinishPrograms,FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=75fe088eaca1';
+export {fieldAt,sampleFrame} from './solid-renderer.js?v=75fe088eaca1';
 function printPreviewOptions(s,o){
  return o.preview&&s.bgMode==='transparent'&&!finishingOff(s,o)&&s.finishFeedback&&s.finishFeedbackMix>0&&luminousPrintEnabled(s)?{...o,alphaPreview:true}:o;
 }
@@ -487,7 +487,15 @@ export class Renderer{
   this.filamentPass?.switchPose(ellipsoid,spatial,features,primeOnly,!!(s.filWrap||s.motions?.filWrap?.enabled));
   return this.filamentPass??=new FilamentPass(this.gl,ellipsoid,spatial,features);
  }
- prepareFilaments(s,p){if(!this.needsFilaments(s,p))return true;return this.filamentVariant(sampleFrame(s,p)).prepare(!!(s.filWrap||s.motions?.filWrap?.enabled));}
+ prepareFilaments(s,p){
+  if(!this.needsFilaments(s,p))return true;
+  const frame=sampleFrame(this.endpoint(s,p),p),pass=this.filamentVariant(frame);
+  const ready=pass.prepare(!!(s.filWrap||s.motions?.filWrap?.enabled));
+  // Match drawFrame's sampled root field, including analytic bodies with
+  // a coating. Poll both compilations instead of linking during a live draw.
+  const field=pass.ellipsoid||this.select(frame).prepareBodyField(frame,0,true);
+  return ready&&field;
+ }
  filaments(s,p,w,h,o,async=false){
   if(this.kind!=='solid'||sampleFrame(s,p).filLength<=0)return true;
   this.applyFocus(s,p,w,h,null,{...o,beforeFilaments:true});

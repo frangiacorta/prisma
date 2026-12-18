@@ -1,32 +1,32 @@
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=143ac4e83f7c';
-import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=143ac4e83f7c';
-import {probe,picking} from './scene-pick.js?v=143ac4e83f7c';
-import {phraseGLSL,shellVectors,shellKeys,profileActive,profilePoint} from './phrase-shell.js?v=143ac4e83f7c';
-import {gpuDeadline} from './render-guard.js?v=143ac4e83f7c';
-import {PHOTO_GAMMA_GLSL} from './material-color.js?v=143ac4e83f7c';
-import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=143ac4e83f7c';
-import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=143ac4e83f7c';
-import {ImplicitRayStatus} from './implicit-ray-status.js?v=143ac4e83f7c';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=143ac4e83f7c';
-import {WARP_TRACK_KEYS} from './warp-map.js?v=143ac4e83f7c';
-import {focusSlope} from './finishing.js?v=143ac4e83f7c';
-import {pouchWeight} from './weave-pouch.js?v=143ac4e83f7c';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=143ac4e83f7c';
-import {INDEPENDENT_FAN_HIT_MAIN,INDEPENDENT_FAN_ACCUMULATE_MAIN,independentFanGeometry,independentFanMaterialPoint} from './implicit-fan-geometry.js?v=143ac4e83f7c';
-import {GROWTH_GLSL,GROWTH_GEOMETRY_KEYS,growthGeometryEnabled,growthFieldAt,growthNormalOffset,prepareGrowth,prepareGrowthAsync,bindGrowth,disposeGrowth} from './growth-material.js?v=143ac4e83f7c';
-import {IMPLICIT_SURFACE_UNIFORMS,IMPLICIT_SURFACE_MAIN,IMPLICIT_ACCUMULATE_MAIN} from './implicit-surface-pass.js?v=143ac4e83f7c';
-import {ImplicitHitPass,IMPLICIT_HIT_MAIN,FRACTAL_HIT_MAIN} from './implicit-hit-pass.js?v=143ac4e83f7c';
-import {deformationActive} from './deformation-stack.js?v=143ac4e83f7c';
-import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=143ac4e83f7c';
-import {hasOtherSolidForces,hasSolidForces,solidForceSlope,solidForceMap,withSolidForces,uploadSolidForces,pointsOnly,pointSculptShader,activeSculptPoints,bindPointSculpt,ellipsoidPoints} from './solid-forces.js?v=143ac4e83f7c';
-import {flowWarpInversePoint} from './flow-warp.js?v=143ac4e83f7c';
-import {baseFormField,baseFormUniforms,BASE_FORM_GLSL,FIGURE_SCALE,LAST_BASE_FORM,baseProgramKey,ROUND_BASE_FIELDS} from './base-forms.js?v=143ac4e83f7c';
-import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META,STRUCTURE_GLSL,hasStructure,structureMayChange,structureBounds,structureUniforms,structureWarp,structureField,loopBlend} from './structure-model.js?v=143ac4e83f7c';
-import {CELLULAR_FIELD_KEYS,CELLULAR_GLSL,CELLULAR_META,CELLULAR_PHASES,cellularBounds,cellularField,cellularMayChange,uploadCellular} from './cellular-form.js?v=143ac4e83f7c';
-import {FRACTAL_GLSL,FRACTAL_KEYS,FRACTAL_META,fractalBounds,fractalField,uploadFractal} from './fractal-form.js?v=143ac4e83f7c';
-import {META} from './model.js?v=143ac4e83f7c';
-import {hasMotionPoints,isBotanicalAzimuth,isMotionAngle,LIGHT_PULSE_RANGE,motionPointOffset,motionPointValue,pointTurns} from './motion-keyframes.js?v=143ac4e83f7c';
-import {loopStatus,motionPeriod,trackCycles} from './animation-clock.js?v=143ac4e83f7c';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=75fe088eaca1';
+import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=75fe088eaca1';
+import {probe,picking} from './scene-pick.js?v=75fe088eaca1';
+import {phraseGLSL,shellVectors,shellKeys,profileActive,profilePoint} from './phrase-shell.js?v=75fe088eaca1';
+import {gpuDeadline} from './render-guard.js?v=75fe088eaca1';
+import {PHOTO_GAMMA_GLSL} from './material-color.js?v=75fe088eaca1';
+import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=75fe088eaca1';
+import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=75fe088eaca1';
+import {ImplicitRayStatus} from './implicit-ray-status.js?v=75fe088eaca1';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=75fe088eaca1';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=75fe088eaca1';
+import {focusSlope} from './finishing.js?v=75fe088eaca1';
+import {pouchWeight} from './weave-pouch.js?v=75fe088eaca1';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=75fe088eaca1';
+import {INDEPENDENT_FAN_HIT_MAIN,INDEPENDENT_FAN_ACCUMULATE_MAIN,independentFanGeometry,independentFanMaterialPoint} from './implicit-fan-geometry.js?v=75fe088eaca1';
+import {GROWTH_GLSL,GROWTH_GEOMETRY_KEYS,growthGeometryEnabled,growthFieldAt,growthNormalOffset,prepareGrowth,prepareGrowthAsync,bindGrowth,disposeGrowth} from './growth-material.js?v=75fe088eaca1';
+import {IMPLICIT_SURFACE_UNIFORMS,IMPLICIT_SURFACE_MAIN,IMPLICIT_ACCUMULATE_MAIN} from './implicit-surface-pass.js?v=75fe088eaca1';
+import {ImplicitHitPass,IMPLICIT_HIT_MAIN,FRACTAL_HIT_MAIN} from './implicit-hit-pass.js?v=75fe088eaca1';
+import {deformationActive} from './deformation-stack.js?v=75fe088eaca1';
+import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=75fe088eaca1';
+import {hasOtherSolidForces,hasSolidForces,solidForceSlope,solidForceMap,withSolidForces,uploadSolidForces,pointsOnly,pointSculptShader,activeSculptPoints,bindPointSculpt,ellipsoidPoints} from './solid-forces.js?v=75fe088eaca1';
+import {flowWarpInversePoint} from './flow-warp.js?v=75fe088eaca1';
+import {baseFormField,baseFormUniforms,BASE_FORM_GLSL,FIGURE_SCALE,LAST_BASE_FORM,baseProgramKey,ROUND_BASE_FIELDS} from './base-forms.js?v=75fe088eaca1';
+import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META,STRUCTURE_GLSL,hasStructure,structureMayChange,structureBounds,structureUniforms,structureWarp,structureField,loopBlend} from './structure-model.js?v=75fe088eaca1';
+import {CELLULAR_FIELD_KEYS,CELLULAR_GLSL,CELLULAR_META,CELLULAR_PHASES,cellularBounds,cellularField,cellularMayChange,uploadCellular} from './cellular-form.js?v=75fe088eaca1';
+import {FRACTAL_GLSL,FRACTAL_KEYS,FRACTAL_META,fractalBounds,fractalField,uploadFractal} from './fractal-form.js?v=75fe088eaca1';
+import {META} from './model.js?v=75fe088eaca1';
+import {hasMotionPoints,isBotanicalAzimuth,isMotionAngle,LIGHT_PULSE_RANGE,motionPointOffset,motionPointValue,pointTurns} from './motion-keyframes.js?v=75fe088eaca1';
+import {loopStatus,motionPeriod,trackCycles} from './animation-clock.js?v=75fe088eaca1';
 // This module is intentionally self-contained: exported HTML wallpapers run offline.
 // Shared procedural coating; reuses Prisma's spectral thin-film reflection below.
 // Periodic 3D domain warp changes optical thickness, never screen-space pigment.
@@ -2860,7 +2860,7 @@ function stackShader(shader,field,localOnly){
 function localImplicit(s){
  return !!spatialDeformationVariant(s)&&!s.motions?.dynAmount?.enabled&&!hasOtherSolidForces(s);
 }
-import {advectOpticalSurface,opticalField} from './optical-colony.js?v=143ac4e83f7c';
+import {advectOpticalSurface,opticalField} from './optical-colony.js?v=75fe088eaca1';
 export function implicitGeometrySource(source,{main,floatAtlas=true,independentFan=false}={}){
  let shader=specializeTissue(variantSource(implicitGeometryKey(source),floatAtlas,weaveKernel(source),extraBase(source)),source);
  if(profileActive(source))shader=applyProfile(shader);
@@ -3288,6 +3288,11 @@ export class Renderer{
  storeProgram(beforeRead){
   const g=this.gl,program=this.program;this.storedPrograms??=new WeakSet();
   if(!program||this.storedPrograms.has(program))return;
+  if(this.liveStamp&&!beforeRead){
+   this.firstLiveUse??=new WeakMap();
+   if(!this.firstLiveUse.has(program))this.firstLiveUse.set(program,this.liveStamp);
+   if(this.firstLiveUse.get(program)===this.liveStamp)return;
+  }
   // A fresh ANGLE program can still be building its native pipeline. A
   // hidden Flow bank can yield before any synchronous state query.
   beforeRead?.(g,program);
@@ -3671,8 +3676,8 @@ export class Renderer{
   }
  }
  bindPreviewField(){const g=this.gl;g.activeTexture(g.TEXTURE2);g.bindTexture(g.TEXTURE_2D,this.fieldTexture);g.uniform1i(this.locations.uFieldTexture,2);g.uniform1f(this.locations.uBasePrimitive,+this.cachedBasePrimitive);g.uniform1f(this.locations.uDeferredStructure,+this.deferredStructure);g.uniform2fv(this.locations.uFieldWarp,this.fieldWarp||[0,0]);g.uniform3fv(this.locations.uFilmResponse,FILM_SPECTRUM.data);g.uniform3fv(this.locations.uFilmWhite,FILM_SPECTRUM.white);g.uniform1f(this.locations.uFieldEncoding,+this.fieldHalfFloat);g.uniform4fv(this.locations.uFieldAtlas,this.fieldAtlas);g.uniform3fv(this.locations.uFieldMin,this.fieldMin);g.uniform3fv(this.locations.uFieldMax,this.fieldMax);g.activeTexture(g.TEXTURE0);}
- prepareBodyField(source,phase){
-  if(analyticShape(sampleFrame(source,phase)))return true;
+ prepareBodyField(source,phase,requireAtlas=false){
+  if(!requireAtlas&&analyticShape(sampleFrame(source,phase)))return true;
   const v=this.variant(bakeVariant(source));
   if(!v.ready&&this.parallelExtension&&!this.gl.getProgramParameter(v.program,this.parallelExtension.COMPLETION_STATUS_KHR))return false;
   this.finishVariant(v);return prepareGrowth(source);
@@ -3697,7 +3702,9 @@ export class Renderer{
  }
  pollCompletion(){const g=this.gl;if(this.completionSync&&!g.isContextLost()){if(g.getSyncParameter(this.completionSync,g.SYNC_STATUS)===g.SIGNALED){g.deleteSync(this.completionSync);this.completionSync=null;this.completedFrames++;return true;}}return false;}
  async waitForGpu(options={}){const expired=gpuDeadline();let polls=0;while(this.completionSync){this.assertAvailable();if(this.pollCompletion())break;if(options.cancelled?.())return false;if(expired())throw new Error('Il calcolo richiede troppo tempo. La creazione è conservata.');if(polls++<12&&globalThis.scheduler?.yield)await globalThis.scheduler.yield();else await new Promise(r=>setTimeout(r,4));}return !options.cancelled?.();}
- draw(source,phase=0,width=this.canvas.width,height=this.canvas.height,options={}){source=solidSpatialSource(source);this.assertAvailable();if(this.hiddenSurface(source,options))return this.drawHiddenSurface(source,phase,width,height,options);if(this.canUseImplicit(source,options))return this.drawImplicit(source,phase,width,height,options);const s=sampleFrame(source,phase),key=renderKey(s,options,source),c=this.canvas,g=this.gl;if(options.preview&&!this.prepare(source,phase,options))return false;if(!options.keepCanvas&&(c.width!==width||c.height!==height)){c.width=width;c.height=height}if(options.layers?.framebuffer)g.bindFramebuffer(g.FRAMEBUFFER,options.layers.framebuffer);g.viewport(0,0,width,height);let analytic=!!(key&32)||analyticShape(s);const timer=options.preview&&options.trackTiming!==false?this.beginGpuTimer():null;if(key&ATLAS_PREVIEW){this.ensurePreviewField(s,options,source,phase);analytic=this.cachedShapeAnalytic;}this.useVariant(key,source);this.bindFrame(source,s,phase,width,height,options,key,analytic);
+ draw(source,phase=0,width=this.canvas.width,height=this.canvas.height,options={}){
+  this.liveStamp=options.preview&&options.liveDynamics&&!options.beforeRead?{}:null;
+  source=solidSpatialSource(source);this.assertAvailable();if(this.hiddenSurface(source,options))return this.drawHiddenSurface(source,phase,width,height,options);if(this.canUseImplicit(source,options))return this.drawImplicit(source,phase,width,height,options);const s=sampleFrame(source,phase),key=renderKey(s,options,source),c=this.canvas,g=this.gl;if(options.preview&&!this.prepare(source,phase,options))return false;if(!options.keepCanvas&&(c.width!==width||c.height!==height)){c.width=width;c.height=height}if(options.layers?.framebuffer)g.bindFramebuffer(g.FRAMEBUFFER,options.layers.framebuffer);g.viewport(0,0,width,height);let analytic=!!(key&32)||analyticShape(s);const timer=options.preview&&options.trackTiming!==false?this.beginGpuTimer():null;if(key&ATLAS_PREVIEW){this.ensurePreviewField(s,options,source,phase);analytic=this.cachedShapeAnalytic;}this.useVariant(key,source);this.bindFrame(source,s,phase,width,height,options,key,analytic);
  if(picking(g)&&!options.focusDepthOnly&&(options.layerOpacity??1)>.01)probe(g,()=>g.drawArrays(g.TRIANGLES,0,3));
  if(options.scissors){for(const rect of options.scissors){g.scissor(...rect);g.drawArrays(g.TRIANGLES,0,3);}}else g.drawArrays(g.TRIANGLES,0,3);
  this.endGpuTimer(timer);this.storeProgram();if(!options.deferCompletion){if(this.completionSync)g.deleteSync(this.completionSync);this.completionSync=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);g.flush();}return true;}

@@ -1,19 +1,19 @@
-import {DEFORM_HELP} from './deformation-stack.js?v=143ac4e83f7c';
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=143ac4e83f7c';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=143ac4e83f7c';
-import {AUDIO_HELP} from './audio-model.js?v=143ac4e83f7c';
-import {EXTRA_HELP} from './control-help-extra.js?v=143ac4e83f7c';
-import {FRACTAL_HELP} from './fractal-form.js?v=143ac4e83f7c';
-import {CELLULAR_HELP} from './cellular-form.js?v=143ac4e83f7c';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=143ac4e83f7c';
-import {livingWeights} from './living-composition.js?v=143ac4e83f7c';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=143ac4e83f7c';
-import {trailLightCompensation} from './particle-model.js?v=143ac4e83f7c';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=143ac4e83f7c';
-import {META} from './model.js?v=143ac4e83f7c';
-import {selectionSupport} from './control-help-context.js?v=143ac4e83f7c';
+import {DEFORM_HELP} from './deformation-stack.js?v=75fe088eaca1';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=75fe088eaca1';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=75fe088eaca1';
+import {AUDIO_HELP} from './audio-model.js?v=75fe088eaca1';
+import {EXTRA_HELP} from './control-help-extra.js?v=75fe088eaca1';
+import {FRACTAL_HELP} from './fractal-form.js?v=75fe088eaca1';
+import {CELLULAR_HELP} from './cellular-form.js?v=75fe088eaca1';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=75fe088eaca1';
+import {livingWeights} from './living-composition.js?v=75fe088eaca1';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=75fe088eaca1';
+import {trailLightCompensation} from './particle-model.js?v=75fe088eaca1';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=75fe088eaca1';
+import {META} from './model.js?v=75fe088eaca1';
+import {selectionSupport} from './control-help-context.js?v=75fe088eaca1';
 // Short explanations shared by hover, keyboard focus and touch.
-import {BIO_HELP,growing,sources as bioSources,hasSource} from './growth-model.js?v=143ac4e83f7c';
+import {BIO_HELP,growing,sources as bioSources,hasSource} from './growth-model.js?v=75fe088eaca1';
 const HELP={...BIO_HELP,
  ...DEFORM_HELP,
  fieldPattern:'La sfera delimita una zona. Il gradiente attraversa la forma lungo un asse. Il rumore distribuisce zone irregolari in tre dimensioni. La stessa maschera pilota tutte le influenze.',

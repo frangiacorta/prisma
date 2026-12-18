@@ -1,4 +1,4 @@
-import {BASE_FORMS,BASE_PLANES} from './base-forms.js?v=143ac4e83f7c';
+import {BASE_FORMS,BASE_PLANES} from './base-forms.js?v=75fe088eaca1';
 
 // Two columns: round profiles and extrusions on the left, polyhedra on the
 // right. The positions in this list must never become saved form indices.
@@ -99,8 +99,24 @@ export function mountBaseSelector(root){
  const bar=document.createElement('div');bar.className='base-preview-line';
  bar.innerHTML='<span></span><button type="button" class="quiet" id="base-inspect" aria-pressed="false" aria-label="Tieni premuto per vedere il volume di tre quarti" title="Tieni premuto per vedere la forma da un’altra angolazione. Al rilascio torni alla tua inquadratura.">Vista ¾ · tieni premuto</button>';
  grid.after(bar);installView(bar.lastElementChild);
+ const chooser=document.createElement('button');
+ chooser.className='primitive-select';chooser.type='button';
+ const current=grid.querySelector('[aria-pressed=true]')||selected;
+ const label=current.getAttribute('aria-label')||current.textContent;
+ chooser.innerHTML=(current===selected?formIcon(+selected.dataset.baseForm):'')+'<span></span>';
+ chooser.querySelector('span').textContent=label;
+ grid.id='primitive-options';grid.before(chooser);
+ chooser.setAttribute('aria-controls',grid.id);
+ chooser.setAttribute('aria-label','Scegli forma di base, attuale '+label);
+ function expand(open){
+  grid.hidden=!open;chooser.setAttribute('aria-expanded',String(open));
+ }
+ expand(false);
+ chooser.addEventListener('click',e=>{expand(grid.hidden);if(!grid.hidden&&!e.detail)current.focus()});
+ grid.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();expand(false);chooser.focus();}});
+ if(caption)caption.classList.add('primitive-caption');
  function sync(button=selected){
-  if(caption)caption.dataset.selectedForm=BASE_FORMS[button.dataset.baseForm];
+  if(caption)caption.dataset.selectedForm=button===selected?label:BASE_FORMS[button.dataset.baseForm];
   bar.firstElementChild.textContent=details[button.dataset.baseForm];
  }
  function tabStop(target){for(const b of buttons)b.tabIndex=b===target?0:-1;}
