@@ -1,8 +1,9 @@
-import {hasBotanicalGrowth} from './botanical-model.js?v=1af1aacb008c';
-import {sculptTargets} from './music-sculpt.js?v=1af1aacb008c';
-import {mediumSource} from './particle-medium.js?v=1af1aacb008c';
-import {cloudBody} from './body-layers.js?v=1af1aacb008c';
-import {META} from './model.js?v=1af1aacb008c';
+import {hasBotanicalGrowth} from './botanical-model.js?v=6f17aefe1b68';
+import {sculptTargets} from './music-sculpt.js?v=6f17aefe1b68';
+import {mediumSource} from './particle-medium.js?v=6f17aefe1b68';
+import {cloudBody} from './body-layers.js?v=6f17aefe1b68';
+import {routeTarget,routeValue} from './parameter-routing.js?v=6f17aefe1b68';
+import {META} from './model.js?v=6f17aefe1b68';
 const unit=x=>Math.max(0,Math.min(1,x||0));
 
 // Analytic damped response sampled against the sound clock. Its first crest
@@ -78,7 +79,9 @@ export function musicTravel(s,key){
  if(cloudBody(s)&&!s.pLinks&&!s.pLiving&&/^(pOrganic|pWarp|pTravel|pOpening|pThickness|pReentry|stretch)/.test(key))return .61;
  return 1;
 }
-function instrument(s,pose,put){
+// Both the continuous conductor and the transient analyser address the
+// same editor fields. No presets or deck-specific copies of the controls.
+export function instrument(s,pose,put){
  const {bass,body,air,bloom,tail}=pose.articulation;
  const {reach,open,curl,fold,split,drift}=pose;
  const pressure=Math.tanh(1.16*bass+.65*reach-.32*body-.21*tail);
@@ -91,6 +94,27 @@ function instrument(s,pose,put){
  // Retain a layer even at the trough of a strong beat.
  const mod=(k,amount,lo,hi)=>put(k,amount,lo,hi,true);
  const scale=(k,amount,floor=.001)=>{if(active(k))mod(k,s[k]*amount,Math.min(floor,s[k]));};
+ scale('bioCubes',.79*pressure+.41*swell-.36*recoil);
+ scale('bioTrails',.58*swell+.37*flick-.32*recoil);
+ if(active('bioTrails')){
+  scale('pTrailLength',.86*pressure+.39*recoil);
+  scale('pTrailWidth',.61*swell+.27*flick,.015);
+  mod('pTrailStraighten',.52*pressure-.26*recoil);
+ }
+ if(active('bioTree')||active('bioFan')||active('bioSmoke')||active('bioCoral')||active('bioLenia')||active('bioWater')||active('bioSwarm')){
+  // The field, not the mesh recipe, moves during performance.
+  scale('bioTree',.54*pressure+.22*recoil);
+  scale('bioFan',.63*swell+.34*flick);
+  scale('bioSmoke',.49*pressure+.33*swell);
+  scale('bioCoral',.49*recoil+.32*swell);
+  scale('bioLenia',.52*spread+.38*flick);
+  scale('bioWater',.72*arc+.23*recoil);
+  scale('bioSwarm',.66*flick+.43*pressure);
+  mod('bioFlex',.54*arc-.18*pressure);
+  if(s.bioFan)mod('bioFold',.66*spread-.27*pressure);
+  if(s.bioTree)mod('bioLeaves',.49*swell-.31*pressure);
+  if(s.bioSmoke){mod('bioLift',.52*pressure+.25*arc);mod('bioNet',.38*flick-.21*recoil);}
+ }
  const cloud=cloudBody(s),volume=s.pVolumeContinuity>0;
  if((s.sceneGrains>0||s.engine==='particles')&&s.pOpacity>0&&!volume){
   scale('pSize',.42*pressure+.24*flick-.16*recoil,.03);
@@ -234,6 +258,35 @@ function instrument(s,pose,put){
  if(s.palette?.length>1)mod('gradientOffset',.17*arc+.12*swell);
  if(!volume&&s.emission>0)scale('emission',.66*flick+.44*pressure);
 }
+// Only live forces and the display transform can move without restarting a
+// colony. A frozen colony keeps its saved simulation and remains poseable.
+export function conductColony(out,s,pose,gain,fixed){
+ if(!(gain>0)||!s.ultra?.enabled||!s.ultra.mix)return;
+ let u=null,physics;
+ const change=(key,delta)=>{
+  const path='ultra.'+key;
+  if(fixed.has(path)||!delta)return;
+  const entry=routeTarget(path);
+  if(!entry)return;
+  const base=routeValue(s,entry);
+  if(!Number.isFinite(base))return;
+  const room=delta>0?entry.max-base:base-entry.min;
+  if(!(room>0))return;
+  const value=base+room*Math.tanh(gain*delta/room);
+  if(!u)out.ultra=u={...s.ultra};
+  if(entry.ultra.length===1)u[key]=value;
+  else{
+   if(!physics)u.config={...u.config,physics:physics={...u.config?.physics}};
+   physics[entry.ultra.at(-1)]=value;
+  }
+ };
+ change('turn',1.45*pose.curl+.71*pose.drift);
+ if(s.ultra.freeze!=null)return;
+ change('config.physics.axial_force',.24*pose.reach-.11*pose.open);
+ change('config.physics.lateral_force',.25*pose.split+.13*pose.drift);
+ change('config.physics.trail_diffusion',.18*pose.fold-.08*pose.reach);
+ change('config.physics.sensor_angle',.19*pose.open);
+}
 export function impactScene(s,pose,gain,id,links=[],settings={},depths={}){
  if(!(gain>0))return s;
  const out={...s},fixed=new Set(s.controlLocks);
@@ -257,6 +310,7 @@ export function impactScene(s,pose,gain,id,links=[],settings={},depths={}){
   out[key]=Math.max(Math.min(min,s[key]),Math.min(Math.max(max,s[key]),s[key]+amount));
  };
  instrument(s,pose,put);
+ conductColony(out,s,pose,gain,fixed);
  if(out.structWeaveTension!==s.structWeaveTension)out._musicRestTension=s.structWeaveTension;
  const {reach,open,curl,fold,split,drift}=pose;
  // Fast responses use existing dimensions. They never rebuild the plant,

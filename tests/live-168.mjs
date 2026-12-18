@@ -1,16 +1,16 @@
-import {PlaygroundEngine} from '../playground-engine.js?v=1af1aacb008c';
+import {PlaygroundEngine} from '../playground-engine.js?v=6f17aefe1b68';
 import assert from 'node:assert/strict';
-import {newCreation,normalizeCreation} from '../creative-model.js?v=1af1aacb008c';
-import {readPreset} from '../preset-files.js?v=1af1aacb008c';
-import {sampleFrame} from '../solid-renderer.js?v=1af1aacb008c';
-import {normalizeFlow} from '../flow-model.js?v=1af1aacb008c';
-import {evolveScene} from '../flow-evolution.js?v=1af1aacb008c';
-import {LiveTake} from '../live-take.js?v=1af1aacb008c';
-import {inspectImage,ArtDirection} from '../flow-vision.js?v=1af1aacb008c';
-import {journeyAt} from '../flow-journey.js?v=1af1aacb008c';
-import {sources} from '../music-matrix.js?v=1af1aacb008c';
-import {shellKeys} from '../phrase-shell.js?v=1af1aacb008c';
-import {META} from '../model.js?v=1af1aacb008c';
+import {newCreation,normalizeCreation} from '../creative-model.js?v=6f17aefe1b68';
+import {readPreset} from '../preset-files.js?v=6f17aefe1b68';
+import {sampleFrame} from '../solid-renderer.js?v=6f17aefe1b68';
+import {normalizeFlow} from '../flow-model.js?v=6f17aefe1b68';
+import {evolveScene} from '../flow-evolution.js?v=6f17aefe1b68';
+import {LiveTake} from '../live-take.js?v=6f17aefe1b68';
+import {inspectImage,ArtDirection} from '../flow-vision.js?v=6f17aefe1b68';
+import {journeyAt} from '../flow-journey.js?v=6f17aefe1b68';
+import {sources} from '../music-matrix.js?v=6f17aefe1b68';
+import {shellKeys} from '../phrase-shell.js?v=6f17aefe1b68';
+import {META} from '../model.js?v=6f17aefe1b68';
 
 assert.equal(typeof PlaygroundEngine.prototype.take,'function');
 const base=newCreation(),snap=JSON.stringify(base);

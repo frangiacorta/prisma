@@ -1,19 +1,19 @@
-import {DEFORM_HELP} from './deformation-stack.js?v=1af1aacb008c';
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=1af1aacb008c';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=1af1aacb008c';
-import {AUDIO_HELP} from './audio-model.js?v=1af1aacb008c';
-import {EXTRA_HELP} from './control-help-extra.js?v=1af1aacb008c';
-import {FRACTAL_HELP} from './fractal-form.js?v=1af1aacb008c';
-import {CELLULAR_HELP} from './cellular-form.js?v=1af1aacb008c';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=1af1aacb008c';
-import {livingWeights} from './living-composition.js?v=1af1aacb008c';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=1af1aacb008c';
-import {trailLightCompensation} from './particle-model.js?v=1af1aacb008c';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=1af1aacb008c';
-import {META} from './model.js?v=1af1aacb008c';
-import {selectionSupport} from './control-help-context.js?v=1af1aacb008c';
+import {DEFORM_HELP} from './deformation-stack.js?v=6f17aefe1b68';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=6f17aefe1b68';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=6f17aefe1b68';
+import {AUDIO_HELP} from './audio-model.js?v=6f17aefe1b68';
+import {EXTRA_HELP} from './control-help-extra.js?v=6f17aefe1b68';
+import {FRACTAL_HELP} from './fractal-form.js?v=6f17aefe1b68';
+import {CELLULAR_HELP} from './cellular-form.js?v=6f17aefe1b68';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=6f17aefe1b68';
+import {livingWeights} from './living-composition.js?v=6f17aefe1b68';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=6f17aefe1b68';
+import {trailLightCompensation} from './particle-model.js?v=6f17aefe1b68';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=6f17aefe1b68';
+import {META} from './model.js?v=6f17aefe1b68';
+import {selectionSupport} from './control-help-context.js?v=6f17aefe1b68';
 // Short explanations shared by hover, keyboard focus and touch.
-import {BIO_HELP,growing,sources as bioSources,hasSource} from './growth-model.js?v=1af1aacb008c';
+import {BIO_HELP,growing,sources as bioSources,hasSource} from './growth-model.js?v=6f17aefe1b68';
 const HELP={...BIO_HELP,
  ...DEFORM_HELP,
  fieldPattern:'La sfera delimita una zona. Il gradiente attraversa la forma lungo un asse. Il rumore distribuisce zone irregolari in tre dimensioni. La stessa maschera pilota tutte le influenze.',
@@ -233,7 +233,7 @@ const HELP={...BIO_HELP,
  pCellLight:'Gradua la luminosità delle cellule lungo l’angolo del gradiente in Colori. Cambia segno per invertire i lati chiaro e scuro. La stessa cellula conserva il suo valore mentre si muove.',
  pVolumeShadow:'Passa dall’ombra della prima superficie all’assorbimento della luce da parte dei granelli a diverse profondità. Nel volume continuo regola direttamente le ombre. Per la nube di singoli granelli servono Ombre reciproche, Risposta alle luci e buffer colore float.',
  pVolumeContinuity:'Aumentalo per far apparire il fumo sulla sorgente scelta. A zero vedi la scena di partenza.',
- pVolumeSource:'Corpo usa la forma 3D con le sue deformazioni. Granelli segue la distribuzione delle particelle. Scena attuale segue la geometria visibile. Su una pianta indipendente il fumo nasce da steli, foglie e fiori e segue la loro crescita. Su un velo segue le pieghe dei singoli strati.',
+ pVolumeSource:'Struttura campiona la crescita, il reticolo o la pianta in movimento. Corpo usa la forma 3D con le sue deformazioni. Granelli segue la distribuzione delle particelle. Scena attuale segue la geometria visibile. Su una pianta indipendente il fumo nasce da steli, foglie e fiori e segue la loro crescita. Su un velo segue le pieghe dei singoli strati.',
  pVolumeDolly:'La rotella sposta la camera in profondità. A 0% vedi la scena da fuori, a 100% raggiungi il piano centrale. Continuando attraversi la parte posteriore. Alt + rotella cambia la dimensione della forma.',
  pVolumeDensity:'A 0× il fumo scompare. Fino a 1× puoi dosare una foschia sottile. Sopra 1× gli strati si coprono progressivamente e la luce penetra meno nei banchi più spessi.',
  pVolumePorosity:'Scava vuoti fra gli addensamenti. Aumentala per far passare la luce attraverso aperture più ampie.',
@@ -420,6 +420,15 @@ const gardenInputs={
  bioFold:'bioFan',bioLayers:'bioFan',bioLaminae:'bioFan',bioLift:'bioSmoke',bioNet:'bioSmoke',bioIso:'bioCoral'
 };
 export function controlCondition(s,key,selection){
+ if(key==='bioTrails'&&(!s.pTrailCount||!s.pTrailLength||!s.pTrailOpacity))return 'Per le scie servono quantità, lunghezza e opacità sopra zero.';
+ if(key==='bioTransfer'&&growing(s)){
+  if(!botanicalActive(s)&&!botanicalMotion(s)&&!surfaceWebWeights(s).some(Boolean))return 'Attiva una ragnatela o fai crescere rami prima di spostare le radici.';
+  if(!s.bioAttach)return 'Aumenta Adesione alla sorgente per spostare le radici.';
+ }
+ if(key==='bioSupport'&&(botanicalActive(s)||botanicalMotion(s)||surfaceWebWeights(s).some(Boolean)||hasSource(s,'bioCubes')||hasSource(s,'bioTrails')))return '';
+ if((key==='bioTurn'||key==='bioFlex')&&hasSource(s,'bioCubes'))return '';
+ if(key==='bioCubes'||key==='bioTrails'||key==='bioSites'&&(s.bioCubes>0||s.motions?.bioCubes?.enabled))return '';
+ if(s.bioTrails>0&&/^pTrail(Length|Width|Count|Opacity|Fade|Taper|Scatter|Straighten)$/.test(key))return '';
  if(key.startsWith('bio')&&!bioSources.includes(key)){
   const source=gardenInputs[key];
   if(source&&!hasSource(s,source))return 'Attiva '+({bioTree:'Ramificazione',bioFan:'Crescita differenziale',bioSmoke:'Colonna di fumo',bioCoral:'Corallo'})[source]+' in Crescita e simulazioni.';
@@ -443,7 +452,7 @@ export function controlCondition(s,key,selection){
   }
  }
  const grainsOnly=/^p(?:Link[A-Z]|NodeRatio|SizeBias|Cell[A-Z]|DistributionCells|Organic|Frequency|Detail|Rough|Warp|Travel|Orbit|Tentacle|Wander|SpaceWarp|Vortex|Counterflow|Reentry|Breath|Life|Random|Jitter)/.test(key);
- if(grainsOnly&&!hasGrainLayer(s)&&!s.pLiving&&!s.pVolumeContinuity&&!cloudBody(s))
+ if(grainsOnly&&!s.pLiving&&!s.pVolumeContinuity&&(!hasGrainLayer(s)&&!cloudBody(s)||botanicalActive(s)&&!s.pCount&&key==='pWarp'))
   return 'Mostra i granelli in Forma per vedere questo controllo.';
  const trails=missingTrailSetup(s,key);
  if(trails){
@@ -683,12 +692,14 @@ const conditionValues={
 };
 export function conditionActivation(s,key,condition=controlCondition(s,key),selection){
  if(!condition)return null;
+ if(key==='bioTrails')return {...(!s.pTrailCount?{pTrailCount:700}:{}),...(!s.pTrailLength?{pTrailLength:.19}:{}),...(!s.pTrailOpacity?{pTrailOpacity:.62}:{})};
+ if(key==='bioTransfer'&&growing(s))return {...(!s.bioAttach?{bioAttach:1}:{}),...(!botanicalActive(s)&&!botanicalMotion(s)&&!surfaceWebWeights(s).some(Boolean)?{structWeaveCradle:.68}:{})};
  if(gardenInputs[key])return {[gardenInputs[key]]:1};
  if(key==='bioCompetition')return {bioLenia:1};
  if(key==='bioRepel')return {bioFan:1};
  if(key.startsWith('bio'))return {bioTree:1};
  if(condition==='Mostra i granelli in Forma per vedere questo controllo.'){
-  const setup={sceneGrains:.66};
+  const setup=hasGrainLayer(s)?{}:{sceneGrains:.66};
   if(!s.pCount)setup.pCount=32000;
   if(!s.pOpacity)setup.pOpacity=.7;
   const next={...s,...setup},needed=controlCondition(next,key,selection);

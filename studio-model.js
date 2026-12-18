@@ -1,20 +1,20 @@
-import {SHELL_META,shellKeys} from './phrase-shell.js?v=1af1aacb008c';
-import {LAST_BASE_FORM} from './base-forms.js?v=1af1aacb008c';
-import {BOTANICAL_META,BOTANICAL_TRACKS,BOTANICAL_DEFAULTS} from './botanical-model.js?v=1af1aacb008c';
-import {DEFORM_DEFAULTS,DEFORM_META,DEFORM_TRACKS} from './deformation-stack.js?v=1af1aacb008c';
-import {SPATIAL_DEFAULTS,SPATIAL_META} from './spatial-field.js?v=1af1aacb008c';
-import {FLOW_WARP_DEFAULTS,FLOW_WARP_META,FLOW_WARP_TRACKS} from './flow-warp-model.js?v=1af1aacb008c';
-import {VEIL_META,VEIL_TRACK_KEYS} from './veil-model.js?v=1af1aacb008c';
-import {WARP_TRACK_KEYS} from './warp-map.js?v=1af1aacb008c';
-import {PALETTE_TRACKS} from './finish-palette.js?v=1af1aacb008c';
-import {BIO_META,BIO_DEFAULTS,BIO_TRACKS} from './growth-model.js?v=1af1aacb008c';
-import {GROWTH_DEFAULTS,GROWTH_META,GROWTH_TRACKS} from './growth-material.js?v=1af1aacb008c';
-import {STRUCTURE_DEFAULTS,STRUCTURE_META,STRUCTURE_TRACKS} from './structure-model.js?v=1af1aacb008c';
-import {FRACTAL_DEFAULTS,FRACTAL_META,FRACTAL_TRACKS} from './fractal-form.js?v=1af1aacb008c';
-import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META,CELLULAR_TRACKS} from './cellular-form.js?v=1af1aacb008c';
-import {FINISH_DEFAULTS,FINISH_META} from './finishing.js?v=1af1aacb008c';
-import {PARTICLE_CELL_TRACKS,PARTICLE_META,PARTICLE_VOLUME_TRACKS,PARTICLE_SHEET_TRACKS,PARTICLE_TRAIL_TRACKS} from './particle-model.js?v=1af1aacb008c';
-import {BODY_LAYER_META,GRAIN_MOTION_DEFAULTS} from './body-layers.js?v=1af1aacb008c';
+import {SHELL_META,shellKeys} from './phrase-shell.js?v=6f17aefe1b68';
+import {LAST_BASE_FORM} from './base-forms.js?v=6f17aefe1b68';
+import {BOTANICAL_META,BOTANICAL_TRACKS,BOTANICAL_DEFAULTS} from './botanical-model.js?v=6f17aefe1b68';
+import {DEFORM_DEFAULTS,DEFORM_META,DEFORM_TRACKS} from './deformation-stack.js?v=6f17aefe1b68';
+import {SPATIAL_DEFAULTS,SPATIAL_META} from './spatial-field.js?v=6f17aefe1b68';
+import {FLOW_WARP_DEFAULTS,FLOW_WARP_META,FLOW_WARP_TRACKS} from './flow-warp-model.js?v=6f17aefe1b68';
+import {VEIL_META,VEIL_TRACK_KEYS} from './veil-model.js?v=6f17aefe1b68';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=6f17aefe1b68';
+import {PALETTE_TRACKS} from './finish-palette.js?v=6f17aefe1b68';
+import {BIO_META,BIO_DEFAULTS,BIO_TRACKS} from './growth-model.js?v=6f17aefe1b68';
+import {GROWTH_DEFAULTS,GROWTH_META,GROWTH_TRACKS} from './growth-material.js?v=6f17aefe1b68';
+import {STRUCTURE_DEFAULTS,STRUCTURE_META,STRUCTURE_TRACKS} from './structure-model.js?v=6f17aefe1b68';
+import {FRACTAL_DEFAULTS,FRACTAL_META,FRACTAL_TRACKS} from './fractal-form.js?v=6f17aefe1b68';
+import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META,CELLULAR_TRACKS} from './cellular-form.js?v=6f17aefe1b68';
+import {FINISH_DEFAULTS,FINISH_META} from './finishing.js?v=6f17aefe1b68';
+import {PARTICLE_CELL_TRACKS,PARTICLE_META,PARTICLE_VOLUME_TRACKS,PARTICLE_SHEET_TRACKS,PARTICLE_TRAIL_TRACKS} from './particle-model.js?v=6f17aefe1b68';
+import {BODY_LAYER_META,GRAIN_MOTION_DEFAULTS} from './body-layers.js?v=6f17aefe1b68';
 export const MAX_COLORS=12,MAX_LIGHTS=8;
 export const LIGHT_TYPES=[['circle','Circolare'],['bar','Barra'],['spot','Faro'],['diffuser','Diffusore'],['grid','Griglia'],['ring','Anello luminoso'],['orb','Sfera omnidirezionale']];
 export const LIGHT_META={x:['X · destra / sinistra',-5,5,.01],y:['Y · alto / basso',-5,5,.01],z:['Z · davanti / dietro',-5,5,.01],power:['Intensità',0,6,.01],range:['Raggio di illuminazione',0,8,.01],size:['Larghezza sorgente',.05,3,.01],length:['Altezza sorgente',.05,3,.01],roll:['Rotazione sorgente',-180,180,1],softness:['Diffusione',.01,1,.01],cone:['Apertura faro',5,85,1],grid:['Divisioni griglia',2,12,1]};
@@ -49,6 +49,7 @@ export const TRACK_META={
  ...STRUCTURE_TRACKS,
  ...CELLULAR_TRACKS,
  pVolumeDolly:PARTICLE_META.pVolumeDolly,...PARTICLE_CELL_TRACKS,...PARTICLE_VOLUME_TRACKS,...PARTICLE_SHEET_TRACKS,...PARTICLE_TRAIL_TRACKS,...GROWTH_TRACKS,...BIO_TRACKS,
+ ...Object.fromEntries(['pSize','pSizeVar','pClumps','pOrganic','pFrequency','pRough','pWarp','pCohesion','pRandom','pJitter','pCounterflow','pMotionSoftness','pAttract','pRepel','pMagnet','pRhythm','pSpeedSpread'].map(key=>[key,[PARTICLE_META[key][0],0,...PARTICLE_META[key].slice(2)]])),
  pBreath:PARTICLE_META.pBreath,pSignal:PARTICLE_META.pSignal,pPropagation:PARTICLE_META.pPropagation,
  pFill:PARTICLE_META.pFill,pVortex:['Vorticità',0,2,.01],pTravel:PARTICLE_META.pTravel,pReentry:PARTICLE_META.pReentry,
  stretchX:['Larghezza',0,.6,.01],stretchY:['Altezza',0,.6,.01],stretchZ:['Profondità',0,.6,.01],

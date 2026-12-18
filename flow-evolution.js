@@ -1,14 +1,47 @@
-import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=1af1aacb008c';
-import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=1af1aacb008c';
-import {flowLampColors} from './flow-lighting.js?v=1af1aacb008c';
-import {journeyAt,journeyDepth} from './flow-journey.js?v=1af1aacb008c';
-import {swatch} from './flow-recipe.js?v=1af1aacb008c';
-import {sculptTargets,isPlainBody} from './music-sculpt.js?v=1af1aacb008c';
-import {routeTarget} from './parameter-routing.js?v=1af1aacb008c';
-import {grainMix} from './body-layers.js?v=1af1aacb008c';
+import {instrument,conductColony,musicTravel,hasMusicWeb} from './music-impact.js?v=6f17aefe1b68';
+import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=6f17aefe1b68';
+import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=6f17aefe1b68';
+import {flowLampColors} from './flow-lighting.js?v=6f17aefe1b68';
+import {journeyAt,journeyDepth} from './flow-journey.js?v=6f17aefe1b68';
+import {swatch,takeSeed} from './flow-recipe.js?v=6f17aefe1b68';
+import {sculptTargets,isPlainBody} from './music-sculpt.js?v=6f17aefe1b68';
+import {routeTarget} from './parameter-routing.js?v=6f17aefe1b68';
+import {grainMix,cloudBody} from './body-layers.js?v=6f17aefe1b68';
 
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
 const ease=t=>t*t*(3-2*t);
+
+// A single take can wander away from its starting silhouette. Sample
+// independent, overlapping curves in transport time, never random per frame.
+// The saved steering clocks retain the distance travelled with the music.
+function wander(flow,time,seed,j,v,playing){
+ const drift=(lane,seconds,salt)=>{
+  const key=takeSeed(seed,salt);
+  const t=(time+(flow.steering?.clock?.[lane]||0))/seconds+key/4294967296;
+  const n=Math.floor(t),u=t-n;
+  const a=takeSeed(key,n)/2147483648-1,b=takeSeed(key,n+1)/2147483648-1;
+  return a+(b-a)*ease(u);
+ };
+ const winding=drift(2,8.7,811),pull=drift(0,6.1,503);
+ const slow=drift(5,24.3,717),fan=drift(4,11.8,223);
+ const accent=playing?.motion||0;
+ // A spiral can develop before the centre opens or outlive its closure.
+ const torque=accent*(.52*(j.bass||0)+.82*(j.strokes?.sync||0)+.41*(j.strokes?.swing||0));
+ const spin=Math.tanh(2.1*winding+.88*slow+.49*v.curl+torque);
+ const throat=Math.tanh(1.86*pull+.73*slow+.45*v.open+.61*accent*((j.bass||0)-(j.air||0)));
+ const sheet=Math.tanh(1.53*fan-.77*slow+.51*v.fold-.34*throat);
+ const driftWeight=ease(clamp((flow.variety??.65)*1.24));
+ const weight=driftWeight*(.52+.45*ease(clamp(.45+.65*drift(9,16.9,334)+.22*j.energy)));
+ // Let the same broad motion travel through the scene's native degrees
+ // of freedom, including media without an analytic surface.
+ const lean=(key,to)=>{v[key]+=weight*(to-.51*v[key])*(.58-.22*accent);};
+ lean('open',1.21*throat);
+ lean('curl',1.22*spin);
+ lean('fold',sheet);
+ lean('reach',.73*slow-.49*throat+.31*sheet);
+ lean('split',fan-.36*spin);
+ return {spin,throat,sheet,weight};
+}
 
 // The slow edits are independent. Pressure, articulated beats and the
 // existing scene animation remain separate inputs to the renderer.
@@ -96,8 +129,8 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
  const seed=sceneSeed(flow)^(s.seed??0),v=gesture(j,style);
  // The camera follows the broad composition even if several instruments
  // strike at once. These voices are continuous before note articulation.
- const view=j.strokes?.gain?gesture({pose:j.voices},style):v;
- if(view!==v){
+ const view=j.strokes?.gain?gesture({pose:j.voices},style):{...v};
+ if(j.strokes?.gain){
   const weight=ease(clamp(j.strokes.gain*1.6));
   for(const k in view)view[k]=v[k]+weight*(view[k]-v[k]);
  }
@@ -108,7 +141,11 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
   (1+(.58*variety)*(1-clamp(drive)))*(flow.mode==='mix'?.91:1);
  const out={...s},locks=new Set(s.controlLocks);
  if(assigned)for(const k of assigned)locks.add(k);
+ for(const r of s.parameterRoutes||[])if(r.enabled!==false)locks.add(r.target);
  const shape=flow.shapeDepth??1;
+ // Vapour can continue to billow inside a slowly opening spiral.
+ const vapor=ease(clamp(.32-.84*v.fold-.32*v.split));
+ const travel=shape&&variety?wander(flow,time,seed,j,v,playing):null;
  // Route bounds matter even between animation keys. In particular keep
  // films, roots, membrane layers and thin ribbons on their existing shader.
  function move(path,delta,low,high){
@@ -130,8 +167,8 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
  }
  const plain=isPlainBody(s.pVolumeContinuity&&s.pVolumeSource!==2?{...s,pVolumeContinuity:0}:s)&&!s.hollow&&!s.transparency&&!s.motions?.transparency?.enabled&&
   !s.motions?.sceneGrains?.enabled&&!s.forcePoints?.length&&!s.forcePaths?.length&&!s.dynAmount&&!s.flowWarpAmount;
- for(const {key,span,axis,min,max} of sculptTargets(s,{},seed)){
-  const strength=plain?.64:s.botGrowth?.72:.89;
+ for(const {key,span,axis,min,max} of sculptTargets(s,{},seed,Infinity)){
+  const strength=(plain?.64:s.botGrowth?.72:.89)*musicTravel(s,key);
   // The compact glass shader uses a separate lighting path for flat shells.
   if(key==='volume'&&(s.pVolumeContinuity||s.forcePoints?.length||s.transparency)){
    if(s.motions?.volume?.enabled||s.volume<.45)continue;
@@ -139,7 +176,12 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
   }else move(key,span*v[axis]*strength,min,max);
  }
  const profileFixed=shellKeys.map(k=>locks.has(k)||s.motions?.[k]?.enabled);
- if(shape&&(plain||flow.matrix>0||profileActive(s))&&!profileFixed.every(Boolean)&&!['hole','lobeAmount','twist','waves','structFold'].some(k=>locks.has(k))){
+ // Keep one profile program throughout the take, including while its
+ // opening is closed. Linked point graphs keep their original rest data.
+ const surfaceTravel=travel&&(!cloudBody(s)||grainMix(s)===0)&&!s.pLinks&&!s.pLiving&&!s.pVolumeContinuity&&
+  !s.veilAmount&&(!s.botGrowth||s.botAttach);
+ const profileDepth=flow.mode!=='single'&&hasMusicWeb(s)&&!profileActive(s)?0:shape*(plain||flow.matrix>0||profileActive(s)?1:surfaceTravel?ease(clamp(2*variety)):0);
+ if(profileDepth&&!profileFixed.every(Boolean)&&!['hole','lobeAmount','twist','waves','structFold'].some(k=>locks.has(k))){
   // The analytic sphere can close, open a throat and grow flutes in the
   // same program. Keep the audible gesture when both inputs are active.
   const [shell,initialProfile]=shellVectors(s);
@@ -154,13 +196,13 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
    return base+Math.sign(delta)*room*(.66+.34*tail/Math.hypot(.34,tail));
   }
   const shellPose=[.54*(1-2*shell[0])+.68*v.open+.13*v.reach,v.fold,v.curl,v.drift];
-  out._flowProfile=[j.profile-initialProfile[0],.77*v.reach,v.split,v.curl].map((x,i)=>profileFixed[i+4]?initialProfile[i]:steer(initialProfile[i],x*gain*shape,i));
+  out._flowProfile=[j.profile-initialProfile[0],.77*v.reach,v.split,v.curl].map((x,i)=>profileFixed[i+4]?initialProfile[i]:steer(initialProfile[i],x*gain*profileDepth,i));
   // Fade the contribution proportionally. A silent track can leave a zero
   // vector for one frame before the audio controller removes the property.
   out._musicShell=shellPose.map((x,i)=>{
    const audio=shell?.[i]??0;
    if(profileFixed[i])return audio;
-   return steer(audio,x*gain*shape,i);
+   return steer(audio,x*gain*profileDepth,i);
   });
  }
  const {drift,reach,fold,shine,turn,curl,split,open}=v;
@@ -173,7 +215,6 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
   const set=(k,x)=>{if(!locks.has(k)&&!s.motions?.[k]?.enabled)out[k]=(s[k]||0)*(1-a)+x*a;};
   const link=ease(clamp(.51+.94*split+.42*curl));
   const drop=ease(clamp(.31+.89*open-.54*shine));
-  const vapor=ease(clamp(.32-.84*fold-.32*split));
   // Let the substrate show through between banks of vapour. Keep a
   // positive density floor to retain the same pipeline during the reveal.
   const veil=ease(clamp(.53+.54*reach-.34*drift+.28*fold+.16*split));
@@ -302,7 +343,7 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
  move('rotateZ',pan*(23*view.curl-17*view.open));
  if(playing){
   const {motion,open,curl,fold,reach,split,drift}=playing;
-  const amount=motion*shape*(plain?.64:.5);
+  const amount=motion*profileDepth*(plain?.64:.5);
   if(out._musicShell&&out._flowProfile&&out._flowProfile!==s._flowProfile&&amount){
    const edge=[
     Math.tanh(1.23*split+.81*fold+.44*reach+.76*j.strokes.sync),Math.tanh(1.34*drift+.57*curl-.71*reach),
@@ -330,6 +371,25 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
    pull('stretchY',1.03-.36*reach+.18*drift);
    pull('stretchZ',1.02+.48*split);
    pull('volume',.74-.31*open+.13*drift);
+  }
+ }
+ if(travel&&out._flowProfile&&out._flowProfile!==s._flowProfile){
+  const {weight,spin,throat,sheet}=travel;
+  const influence=clamp(weight*gain*shape);
+  const ring=ease(clamp(.43+.83*throat));
+  const targets=[
+   ring,.73*fold+.32*sheet,spin,.5*drift-.37*sheet,
+   .5+.5*split,.8*reach,.65*fold-.33*spin,spin,
+   .77*split-.3*sheet,.78*fold,.85*ease(clamp(.45+.62*sheet)),spin
+  ];
+  // Blend after the short attacks, retaining their articulation. Use the
+  // existing profile vectors so captured performances keep the deformation.
+  for(let i=0;i<targets.length;i++){
+   if(profileFixed[i])continue;
+   const host=i<4?out._musicShell:i<8?out._flowProfile:out;
+   const key=i<8?i%4:shellKeys[i],base=host[key]||0;
+   const amount=influence*(i===0?1:.8-.32*focus);
+   host[key]=base+amount*(clamp(targets[i],i===0||i===4||i===10?0:-1,1)-base);
   }
  }
  move('gradientAngle',71*drift);move('gradientScale',.83*reach);
@@ -391,6 +451,199 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
   if(lamps&&l.color&&!locks.has(path+'color')){
    if(out.lights===s.lights)out.lights=s.lights.map(light=>({...light}));
    out.lights[i].color=mix(l.color,lamps[i%lamps.length],.78*tint*(flow.lightDepth??1));
+  }
+ }
+ // Share the gesture vocabulary with audio on both decks. Keep authored
+ // curves, live mappings and dedicated movement above in control.
+ const strength=.81*gain*(playing?.58:1);
+ instrument(s,{...v,articulation:{bass:reach,body:open,air:split,bloom:shine,tail:drift}},(key,delta,lo,hi)=>{
+  if(s.motions?.[key]?.enabled||out[key]!==s[key]||s._musicOffsets?.[key])return;
+  move(key,delta*musicTravel(s,key)*(playing?.48:.93),lo,hi);
+ });
+ if(out.structWeaveTension!==s.structWeaveTension)out._musicRestTension=s._musicRestTension??s.structWeaveTension;
+ conductColony(out,s,v,strength*shape,locks);
+ return out;
+}
+
+// In a single performance the carrier stays put. Each material can appear,
+// recede and leave another exposed. The clocks belong to the take, not the
+// frame rate, so scrubbing or resuming never needs a list of past frames.
+export function evolveMatter(s,out,f,j,assigned){
+ const t=f.elapsed,level=clamp(f.intensity/.55)*clamp(f.shapeDepth??1);
+ if(f.mode!=='single'||!level||!f.variety||!(t>0)||!Number.isFinite(t))return out;
+ const amount=level*ease(clamp(f.variety/.65))*ease(clamp(t/5));
+ if(!amount)return out;
+ j??=journeyAt(f,t);
+ const seed=sceneSeed(f)^(s.seed??0),memory=f.steering;
+ const blocked=new Set(s.controlLocks);
+ for(const key of assigned||[])blocked.add(key);
+ for(const key of s._bioRoutes||[])blocked.add(key);
+ for(const r of s.parameterRoutes||[])if(r.enabled!==false)blocked.add(r.target);
+ const free=k=>!blocked.has(k)&&!s.motions?.[k]?.enabled;
+ // Numbers on real editor controls only. Never change the seed, primitive,
+ // engine, source, effect order or authored curves to manufacture a cut.
+ function pull(k,target,a){
+  if(!(a>0)||!free(k))return;
+  const meta=routeTarget(k),base=k==='sceneGrains'?grainMix(s):out[k];
+  if(!meta||!Number.isFinite(base+target))return;
+  out[k]=base+clamp(a)*(clamp(target,meta.min,meta.max)-base);
+ }
+ const [open,reach,curl,fold,split,drift,shine]=j.voices;
+ const hand=j.strokes,accent=clamp(hand?.gain||0);
+ const hit=accent*(hand?.glint||0);
+ const push=Math.tanh(.51*open+.72*j.bass+accent*(hand?.swing||0)+1.08*hit);
+ const detail=Math.tanh(.51*split+.62*j.air+accent*(hand?.rim||0)-.51*hit);
+ // Each layer has an independent low frequency random field. Competition
+ // lets peaks overlap, but prevents the full stack being drawn all at once.
+ const weight=(k,stream)=>takeSeed(k,stream)/4294967296;
+ const rates=[7.8,11.3,9.4,13.7,10.6,16.9,12.7,19.1,14.4];
+ const lanes=[0,5,2,4,1,6,9,3,12];
+ const score=rates.map((period,i)=>{
+  const lane=lanes[i],key=takeSeed(seed,5701+i);
+  const x=(t+(memory?.clock?.[lane]||0))/(period*(.84+.32*weight(key,19)))+weight(key,20);
+  const n=Math.floor(x),u=ease(x-n);
+  const random=weight(key,n+64)*(1-u)+weight(key,n+65)*u;
+  const slow=Math.sin(.21*x+6.283*weight(key,21));
+  return random+.107*slow+.052*(memory?.offset?.[lane]||0);
+ });
+ // Incompatible hosts keep their native representation and use its own
+ // motion controls. A grain source can grow, sprout hairs and collect mist.
+ const cloud=cloudBody(s)||s.pLiving>0;
+ const canGrow=f.growth!=='off';
+ const canGrain=free('sceneGrains')&&!s.pLiving&&(s.pCount>0||free('pCount'))&&(s.pOpacity>0||free('pOpacity'));
+ if(!canGrain)score[0]=-1;
+ if(f.matrix>0||!free('pVolumeContinuity'))score[1]=-1;
+ if(!free('filLength'))score[2]=-1;
+ if(!free('structWeaveCradle')&&!free('structWeaveNodes'))score[3]=-1;
+ if(!canGrow||!free('botGrowth'))score[4]=-1;
+ if(cloud||!free('cellMorph'))score[5]=-1;
+ if(!free('veilAmount')||s.pLiving===4)score[6]=-1;
+ if(!canGrow)score[7]=-1;
+ if(!canGrow||!('bioCubes' in s)||!free('bioCubes'))score[8]=-1;
+ const top=Math.max(.65,...score);
+ const cutoff=Math.max(top-.245,[...score].sort((a,b)=>b-a)[2]);
+ // The third signal's crossing point is shared by the outgoing and
+ // incoming layers. Each reaches zero speed there before exchanging rank.
+ const peaks=score.map(x=>{
+  // Don't compile a whole extra pipeline for a passing trace of a layer.
+  // Ease in the weaker contender, retaining the full range of the leader.
+  const a=ease(clamp((x-cutoff)/.139))*ease(clamp((x-.46)/.28));
+  return a*ease(clamp((a-.34)/.36));
+ });
+ const [points,fog,hair,thread,bloom,cell,veil,wild,crystal]=peaks;
+ const travel=amount*Math.max(...peaks);
+ const lift=(k,x,force=travel)=>pull(k,x,force);
+ const surface=1-Math.max(fog*.89,bloom*.83,thread*.74,cell*.9,wild*.72);
+ if(canGrain){
+  const n=points*surface;
+  lift('sceneGrains',clamp(n*(1+.18*push)));
+  if(n>0){
+   if(!s.pCount&&free('pCount'))out.pCount=24000;
+   lift('pOpacity',.76+.18*detail,amount*points);
+   lift('pSize',Math.max(1.15,Math.min(7,s.pSize||1)*1.32)+.55*push,amount*points);
+   lift('pSizeVar',.56+.26*detail,amount*points);
+   if(!s.pLinks&&!s.pLiving&&s.grainMotion!==false){
+    lift('pVortex',1.73*curl+.74*push,amount*points);
+    lift('pBreath',.19+.13*reach,amount*points);
+   }
+  }
+ }
+ if(!f.matrix){
+  lift('pVolumeContinuity',fog*.994);
+  if(fog>0&&out.pVolumeContinuity>0){
+   out._matrixMotion=true;
+   const a=amount*fog;
+   lift('pVolumeSmoke',.86+.14*reach,a);
+   lift('pVolumeDensity',2.93+1.6*push+.65*shine,a);
+   lift('pVolumeTurbulence',.57+.32*detail,a);
+   lift('pVolumeRoll',.54*curl+.21*detail,a);
+   lift('pVolumeViscosity',.44+.32*fold,a);
+   lift('pVolumeSkin',.21+.18*open,a);
+   lift('pVolumeBounce',.66+.23*shine,a*(f.lightDepth??1));
+  }
+ }
+ lift('filLength',hair*(.63+.32*reach+.17*push));
+ if(hair>0&&out.filLength>0){
+  const a=amount*hair;
+  lift('filCurl',.72*curl+.25*detail,a);
+  lift('filBend',.68*fold+.28*push,a);
+  lift('filComb',.76*drift,a);
+  lift('filWidth',.0036+.0017*push,a);
+  lift('filWind',.36+.19*open,a);
+ }
+ lift('structWeaveCradle',thread*.94);
+ lift('structWeaveNodes',thread*(.58+.33*push));
+ lift('structWeaveMembrane',thread*(.49+.43*fold));
+ if(thread>0){
+  const a=amount*thread;
+  lift('structWeaveFinesse',1.17+.54*detail,a);
+  lift('structWeaveArch',.55*curl,a);
+  lift('structWeaveCupSize',.78+.36*push,a);
+  if(!s.structWeaveBranching&&!s.structWeaveTension)lift('structWeaveTension',.45+.32*push,a);
+ }
+ if(canGrow){
+  const a=amount*bloom;
+  lift('botGrowth',bloom);
+  lift('botBranchGrowth',ease(clamp(1.44*bloom-.28+.14*push))*bloom);
+  lift('botLeafGrowth',ease(clamp(1.65*bloom-.47+.2*detail))*bloom);
+  lift('botFlowerGrowth',ease(clamp(2*bloom-.84+.23*push))*bloom);
+  if(bloom>0){
+   if(!s.botGrowth&&!s.botBranchGrowth&&!s.botLeafGrowth&&!s.botFlowerGrowth&&s.botShoots===1&&free('botShoots'))out.botShoots=3+takeSeed(seed,778)%3;
+   lift('botStemLength',1.25+.41*reach,a);
+   lift('botStemWidth',1.62+.51*push,a);
+   lift('botBranchBend',.72*curl,a);
+   lift('botBranching',.75+.16*fold,a);
+   lift('botSpread',.64+.24*open,a);
+   lift('botBloom',.87+.13*detail,a);
+   lift('botFlowerSize',2.1+.77*push,a);
+   lift('botLeaves',.55+.28*detail,a);
+  }
+  // Alternate independent growth models only between their own pulses.
+  // Mesh connectivity is independent of audio, so notes flex existing roots.
+  const kinds=['bioTree','bioFan','bioSmoke','bioCoral','bioLenia','bioWater','bioSwarm'];
+  if((crystal>0||wild>0)&&s.bioSites===1&&free('bioSites')&&!s.bioCubes&&!s.bioTrails&&!kinds.some(k=>s[k]||!free(k)))out.bioSites=5+takeSeed(seed,777)%4;
+  const k=takeSeed(seed,6917),x=(t+(memory?.clock?.[3]||0))/13.8;
+  const n=Math.floor(x),u=ease(x-n);
+  const active=i=>kinds.includes(f.growth)?f.growth:kinds[takeSeed(k,i)%kinds.length];
+  const prev=active(n),next=active(n+1);
+  for(const key of kinds)if(s[key]||wild&&(key===prev||key===next)){
+   lift(key,wild*((key===prev?1-u:0)+(key===next?u:0)));
+  }
+  if(wild){
+   lift('bioFlex',.57+.29*push,amount*wild);
+   lift('bioFlow',.62+.26*detail,amount*wild);
+   lift('bioScale',.77+.22*reach,amount*wild);
+   lift('bioTurn',98*curl,amount*wild);
+  }
+ }
+ if(!cloud){
+  lift('cellMorph',cell);
+  if(cell>0){
+   const a=amount*cell;
+   lift('cellBubbles',.8+.16*open,a);
+   lift('cellSpines',.48+.38*fold,a);
+   lift('cellMagnet',.54+.43*reach,a);
+   lift('cellPull',1.46*push+.47*curl,a);
+   lift('cellExposure',.53+.31*detail,a);
+   lift('cellStretch',.59*curl,a);
+   lift('cellPearl',.74+.23*shine,a*(f.finishDepth??1));
+  }
+ }
+ if(s.pLiving!==4)lift('veilAmount',veil*.988);
+ if(veil>0){
+  lift('pVeilTwist',1.53*curl,amount*veil);
+  lift('pVeilSpread',.78+.34*open,amount*veil);
+  lift('pVeilRipple',.21+.17*detail,amount*veil);
+ }
+ if(canGrow&&'bioCubes' in s){
+  // Crystals grow as facets on the carrier and as a lattice inside mist.
+  // Don't pin opaque blocks to empty space when the surface evaporates.
+  const solid=1-Math.max(points,fog,veil,hair);
+  lift('bioCubes',crystal*solid*(.138+.089*push));
+  if(crystal>0){
+   lift('shellRays',.81*fold,amount*crystal);
+   lift('shellPleat',.67*curl,amount*crystal);
+   if(!f.matrix&&fog>0)lift('pVolumeLattice',.81+.17*detail,amount*crystal*fog);
   }
  }
  return out;

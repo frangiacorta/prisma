@@ -43,6 +43,7 @@ export const CELLULAR_DEFAULTS=Object.fromEntries(Object.entries(parameters).map
 export const CELLULAR_META=Object.fromEntries(Object.entries(parameters).map(([key,m])=>[key,m.slice(0,4)]));
 export const CELLULAR_FIELD_KEYS=[...Object.keys(CELLULAR_SHAPE),...Object.keys(CELLULAR_POSE)];
 export const CELLULAR_TRACKS=Object.fromEntries([
+ 'cellSize','cellSizeVariation','cellStretch','cellSpread','cellJoin','cellBreath','cellClarity',
  'cellMorph','cellCore','cellBubbles','cellMagnet','cellPull','cellLean','cellExposure','cellSpines','cellSpineLength','cellSpineBend','cellBreathPhase','cellSpinePhase','cellPearl','cellFilm','cellColorSpread',
 ].map(key=>[key,[CELLULAR_META[key][0],0,...CELLULAR_META[key].slice(2)]]));
 export const CELLULAR_PHASES=['cellBreathPhase','cellSpinePhase'];

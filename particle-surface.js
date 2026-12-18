@@ -1,4 +1,4 @@
-import {veilDomainGLSL} from './veil-domain.js?v=1af1aacb008c';
+import {veilDomainGLSL} from './veil-domain.js?v=6f17aefe1b68';
 // Reconstruct a surface from the actual, immutable grain IDs. This is a finite
 // 128^3 density reconstruction, not a UV envelope or a second procedural shape.
 // The only GPU readback is the final min/max pair (32 bytes) used to bound the
@@ -57,7 +57,7 @@ void main(){
   int pitch=textureSize(uSurfaceSeeds,0).x;
   ivec2 at=ivec2((2*id)%pitch,(2*id)/pitch);
   vec4 host=texelFetch(uSurfaceSeeds,at,0);
-  if(host.w<=1.||any(isnan(host))||any(isinf(host)))return;
+  if(host.w<.5||any(isnan(host))||any(isinf(host)))return;
   surfacePosition=vec4(host.xyz,clamp(host.w-1.,uHostRadius*.12,uHostRadius*1.6));
   surfaceColor=vec4(texelFetch(uSurfaceSeeds,at+ivec2(1,0),0).rgb,1.);
   return;

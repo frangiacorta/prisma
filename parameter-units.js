@@ -1,8 +1,8 @@
-import {DEFORM_KINDS,DEFORM_ORDERS} from './deformation-stack.js?v=1af1aacb008c';
-import {WARP_CHANNELS} from './warp-map.js?v=1af1aacb008c';
-import {BASE_FORMS} from './base-forms.js?v=1af1aacb008c';
-import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=1af1aacb008c';
-import {sliderTransfer} from './parameter-scales.js?v=1af1aacb008c';
+import {DEFORM_KINDS,DEFORM_ORDERS} from './deformation-stack.js?v=6f17aefe1b68';
+import {WARP_CHANNELS} from './warp-map.js?v=6f17aefe1b68';
+import {BASE_FORMS} from './base-forms.js?v=6f17aefe1b68';
+import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=6f17aefe1b68';
+import {sliderTransfer} from './parameter-scales.js?v=6f17aefe1b68';
 
 // Renderer units and display units are deliberately separate. For example a
 // point radius lives in scene coordinates, while a sprite diameter is measured
@@ -153,7 +153,7 @@ const choices={
  ])),
  deformOrder:sequence(DEFORM_ORDERS.map(row=>row.map(i=>'ABC'[i-1]).join(' → '))),
  fieldPattern:sequence(['Sfera','Gradiente','Rumore 3D']),
- pVolumeSource:sequence(['Scena attuale','Corpo','Granelli']),
+ pVolumeSource:sequence(['Scena attuale','Corpo','Granelli','Struttura']),
  baseForm:sequence(BASE_FORMS),pSprite:sequence(['Granello','Disco','Anello','Scintilla']),
  pLiving:sequence(['Spenta','Fibre','Tessuto','Membrana','Veli']),
  pVeilSourceKind:sequence(['Superficie','Fibre','Tessuto','Membrana','Granelli']),

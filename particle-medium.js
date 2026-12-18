@@ -1,23 +1,23 @@
-import {advectGLSL} from './optical-colony.js?v=1af1aacb008c';
-import {flowing,currentColony} from './colony.js?v=1af1aacb008c';
-import {plantMedium} from './surface-web-model.js?v=1af1aacb008c';
-import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=1af1aacb008c';
-import {probe,picking} from './scene-pick.js?v=1af1aacb008c';
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=1af1aacb008c';
-import {prismaPaletteGLSL,reflectedEnvironmentGLSL} from './particle-shading.js?v=1af1aacb008c';
-import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=1af1aacb008c';
-import {hasMotionPoints} from './motion-keyframes.js?v=1af1aacb008c';
-import {grainDensityFieldGLSL} from './particle-surface.js?v=1af1aacb008c';
-import {cloudBody} from './body-layers.js?v=1af1aacb008c';
-import {LIGHT_RANGE_GLSL} from './surface-light.js?v=1af1aacb008c';
-import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=1af1aacb008c';
-import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=1af1aacb008c';
-import {volumeRollGLSL} from './volume-roll.js?v=1af1aacb008c';
-import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=1af1aacb008c';
-import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=1af1aacb008c';
-import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=1af1aacb008c';
-import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=1af1aacb008c';
-import {POINT_SCULPT_GLSL,activeSculptPoints,bindPointSculpt} from './solid-forces.js?v=1af1aacb008c';
+import {advectGLSL} from './optical-colony.js?v=6f17aefe1b68';
+import {flowing,currentColony} from './colony.js?v=6f17aefe1b68';
+import {plantMedium} from './surface-web-model.js?v=6f17aefe1b68';
+import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=6f17aefe1b68';
+import {probe,picking} from './scene-pick.js?v=6f17aefe1b68';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=6f17aefe1b68';
+import {prismaPaletteGLSL,reflectedEnvironmentGLSL} from './particle-shading.js?v=6f17aefe1b68';
+import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=6f17aefe1b68';
+import {hasMotionPoints} from './motion-keyframes.js?v=6f17aefe1b68';
+import {grainDensityFieldGLSL} from './particle-surface.js?v=6f17aefe1b68';
+import {cloudBody} from './body-layers.js?v=6f17aefe1b68';
+import {LIGHT_RANGE_GLSL} from './surface-light.js?v=6f17aefe1b68';
+import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=6f17aefe1b68';
+import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=6f17aefe1b68';
+import {volumeRollGLSL} from './volume-roll.js?v=6f17aefe1b68';
+import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=6f17aefe1b68';
+import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=6f17aefe1b68';
+import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=6f17aefe1b68';
+import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=6f17aefe1b68';
+import {POINT_SCULPT_GLSL,activeSculptPoints,bindPointSculpt} from './solid-forces.js?v=6f17aefe1b68';
 
 const header=`#version 300 es
 precision highp float;
@@ -931,6 +931,7 @@ export function mediumPointBasis(s){
 const unwarpedDomain='bool spatialWarpActive(){return false;} vec3 flowWarpInverse(vec3 p){return p;}';
 export const mediumAmount=s=>s.pVolumeContinuity||0;
 export function mediumSource(s){
+ if(s.pVolumeSource===3)return 'plant';
  if(s.pLiving===4&&!s.pVolumeSource)return 'veil';
  if(plantMedium(s))return 'plant';
  if(s.pVolumeSource===1)return 'body';

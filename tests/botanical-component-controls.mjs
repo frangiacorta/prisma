@@ -21,7 +21,8 @@ const conditionalControls=[
  ['petalWeaveTurns',{petalAmount:.4,petalWeave:0},{petalWeave:.48}],
  ['petalContactGap',{petalAmount:.7,petalCollision:0,petalSphereCollision:0},{petalCollision:.65}],
  ['filBaseCurve',{filLength:.5,filWidth:.04,filBaseWidth:0},{filBaseWidth:.65}],
- ['pWarp',{pOrganic:0,grainMotion:false,grainDispersal:0},{pOrganic:.38,grainDispersal:.4}]
+ // A plant with hidden particles must expose the grain layer for cloud warp.
+ ['pWarp',{pOrganic:0,grainMotion:false,grainDispersal:0},{pOrganic:.38,grainDispersal:.4,sceneGrains:.66,pOpacity:.7,pCount:32000}]
 ];
 for(const engine of engines){
  const initial={...newCreation(),engine};
@@ -59,7 +60,9 @@ for(const engine of engines){
  for(const [key,base,patch] of conditionalControls){
   const scene={...botanical,...base};
   const untouched=structuredClone(scene);
-  assert.deepEqual(conditionActivation(scene,key),patch,key);
+  const expected={...patch};
+  if(engine==='particles'&&key==='pWarp')delete expected.sceneGrains;
+  assert.deepEqual(conditionActivation(scene,key),expected,key);
   assert.deepEqual(scene,untouched,key+' changed the scene before applying');
   assert.equal(controlCondition({...scene,...patch},key),'',key);
  }

@@ -1,35 +1,35 @@
-import {readyGarden,releaseGarden} from './growth-pass.js?v=1af1aacb008c';
-import {growing} from './growth-model.js?v=1af1aacb008c';
-import {prepareGrowth,prepareGrowthAsync} from './growth-material.js?v=1af1aacb008c';
-import {Colony,flowing} from './colony.js?v=1af1aacb008c';
-import {profileActive} from './phrase-shell.js?v=1af1aacb008c';
-import {CooperativePreview} from './cooperative-preview.js?v=1af1aacb008c';
-import {SceneRadiance} from './scene-radiance.js?v=1af1aacb008c';
-import {stillRasterSize,resolveStillRaster} from './still-antialias.js?v=1af1aacb008c';
-import {deckCanvasIsFloat,enableDeckPrecision,readFloatCanvasBytes} from './playground-deck-buffer.js?v=1af1aacb008c';
-import {applyParameterRoutes,sceneSignal} from './parameter-routing.js?v=1af1aacb008c';
-import {sampleImageGraph} from './image-graph.js?v=1af1aacb008c';
-import {ImageGraphGPU} from './image-graph-gpu.js?v=1af1aacb008c';
-import {surfaceDecorationActive} from './surface-web-model.js?v=1af1aacb008c';
-import {botanicalMotion} from './botanical-model.js?v=1af1aacb008c';
-import {PaletteFinishPass} from './finish-palette.js?v=1af1aacb008c';
-import {Dynamics,disposeDynamics} from './dynamics.js?v=1af1aacb008c';
-import {motionPeriod} from './animation-clock.js?v=1af1aacb008c';
-import {animationPhase} from './animation-clock.js?v=1af1aacb008c';
-import {WARP_TRACK_KEYS} from './warp-map.js?v=1af1aacb008c';
-import {ScanlinePass} from './finish-scanlines.js?v=1af1aacb008c';
-import {FilamentPass} from './filament-renderer.js?v=1af1aacb008c';
-import {VeilTransition} from './veil-transition.js?v=1af1aacb008c';
-import {BodySamples} from './body-samples.js?v=1af1aacb008c';
-import {BodyComposite} from './body-composite.js?v=1af1aacb008c';
-import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=1af1aacb008c';
-import {spatialDeformationVariant} from './spatial-deformation.js?v=1af1aacb008c';
-import {hasOtherSolidForces} from './solid-forces.js?v=1af1aacb008c';
-import {lightRigProfile,analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=1af1aacb008c';
-import {ParticleRenderer} from './particle-renderer.js?v=1af1aacb008c';
-import {mediumAmount,mediumSource} from './particle-medium.js?v=1af1aacb008c';
-import {prepareFinishPrograms,disposeFinishPrograms,FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=1af1aacb008c';
-export {fieldAt,sampleFrame} from './solid-renderer.js?v=1af1aacb008c';
+import {readyGarden,releaseGarden} from './growth-pass.js?v=6f17aefe1b68';
+import {growing} from './growth-model.js?v=6f17aefe1b68';
+import {prepareGrowth,prepareGrowthAsync} from './growth-material.js?v=6f17aefe1b68';
+import {Colony,flowing} from './colony.js?v=6f17aefe1b68';
+import {profileActive} from './phrase-shell.js?v=6f17aefe1b68';
+import {CooperativePreview} from './cooperative-preview.js?v=6f17aefe1b68';
+import {SceneRadiance} from './scene-radiance.js?v=6f17aefe1b68';
+import {stillRasterSize,resolveStillRaster} from './still-antialias.js?v=6f17aefe1b68';
+import {deckCanvasIsFloat,enableDeckPrecision,readFloatCanvasBytes} from './playground-deck-buffer.js?v=6f17aefe1b68';
+import {applyParameterRoutes,sceneSignal} from './parameter-routing.js?v=6f17aefe1b68';
+import {sampleImageGraph} from './image-graph.js?v=6f17aefe1b68';
+import {ImageGraphGPU} from './image-graph-gpu.js?v=6f17aefe1b68';
+import {surfaceDecorationActive} from './surface-web-model.js?v=6f17aefe1b68';
+import {botanicalMotion} from './botanical-model.js?v=6f17aefe1b68';
+import {PaletteFinishPass} from './finish-palette.js?v=6f17aefe1b68';
+import {Dynamics,disposeDynamics} from './dynamics.js?v=6f17aefe1b68';
+import {motionPeriod} from './animation-clock.js?v=6f17aefe1b68';
+import {animationPhase} from './animation-clock.js?v=6f17aefe1b68';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=6f17aefe1b68';
+import {ScanlinePass} from './finish-scanlines.js?v=6f17aefe1b68';
+import {FilamentPass} from './filament-renderer.js?v=6f17aefe1b68';
+import {VeilTransition} from './veil-transition.js?v=6f17aefe1b68';
+import {BodySamples} from './body-samples.js?v=6f17aefe1b68';
+import {BodyComposite} from './body-composite.js?v=6f17aefe1b68';
+import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=6f17aefe1b68';
+import {spatialDeformationVariant} from './spatial-deformation.js?v=6f17aefe1b68';
+import {hasOtherSolidForces} from './solid-forces.js?v=6f17aefe1b68';
+import {lightRigProfile,analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=6f17aefe1b68';
+import {ParticleRenderer} from './particle-renderer.js?v=6f17aefe1b68';
+import {mediumAmount,mediumSource} from './particle-medium.js?v=6f17aefe1b68';
+import {prepareFinishPrograms,disposeFinishPrograms,FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=6f17aefe1b68';
+export {fieldAt,sampleFrame} from './solid-renderer.js?v=6f17aefe1b68';
 function printPreviewOptions(s,o){
  return o.preview&&s.bgMode==='transparent'&&!finishingOff(s,o)&&s.finishFeedback&&s.finishFeedbackMix>0&&luminousPrintEnabled(s)?{...o,alphaPreview:true}:o;
 }
@@ -119,7 +119,7 @@ export class Renderer{
  }
  layerPlan(s,p,options){
   const plan=this.basePlan(s,p,options);
-  if(plan?.surface&&plan.grains&&growing(s)){
+  if(plan?.surface&&plan.grains&&(surfaceDecorationActive(plan.frame||s)||botanicalMotion(s))){
    const f=plan.frame||sampleFrame(s,p);
    plan.layerOpacity=(plan.layerOpacity??1-plan.mix)*(f.bioSupport??1);
   }
@@ -160,6 +160,7 @@ export class Renderer{
   const surface=solidBody(s);
   const grains={...s,engine:'particles',grainSource:cloud?'cloud':'body',pLiving:cloud?s.pLiving:0};
   if(volume)grains._sceneMedium=true;
+  if(frame.bioTrails||s.motions?.bioTrails?.enabled)grains._siteTrailOpacity=frame.pTrailOpacity;
   if(!cloud)grains.pFilm=s.thinFilm;
   if(!optical&&!cloud&&(frame.grainDispersal>0||s.motions?.grainDispersal?.enabled)){
    return {body:surface,grains:{...grains,grainSource:'body',_cloudSurfaceMix:1-mix,_cloudSurfaceActive:true},attach:true,mix,frame};

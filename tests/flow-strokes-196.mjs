@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
-import {newCreation} from '../creative-model.js?v=1af1aacb008c';
-import {FlowDirector} from '../playground-flow.js?v=1af1aacb008c';
-import {musicScene} from '../pc-music.js?v=1af1aacb008c';
-import {shellVectors} from '../phrase-shell.js?v=1af1aacb008c';
+import {readFileSync} from 'node:fs';
+import {newCreation} from '../creative-model.js?v=6f17aefe1b68';
+import {readPreset} from '../preset-files.js?v=6f17aefe1b68';
+import {normalizeFlow} from '../flow-model.js?v=6f17aefe1b68';
+import {evolveScene} from '../flow-evolution.js?v=6f17aefe1b68';
+import {FlowDirector} from '../playground-flow.js?v=6f17aefe1b68';
+import {musicScene} from '../pc-music.js?v=6f17aefe1b68';
+import {shellVectors} from '../phrase-shell.js?v=6f17aefe1b68';
 
 const keys=['shellRays','shellPleat','shellRibbon','shellSweep'];
 function take(pattern,config={},patch={}){
@@ -51,6 +55,29 @@ assert(autonomous.some(row=>row.some((v,i)=>Math.abs(v-autonomous[0][i])>.15)));
 assert.notDeepEqual(autonomous,a);
 take(regular,{}, {controlLocks:keys,shellRays:.2,shellPleat:-.1,shellRibbon:.6,shellSweep:.34});
 
+// One uninterrupted take. The centre can repeatedly open and close on
+// the same fibre scaffold, without an audio source or a preset switch.
+const web=readPreset(readFileSync(new URL('../previews/reticolo-giunzioni.prisma.json',import.meta.url),'utf8')).state;
+const source=JSON.stringify(web),flow=normalizeFlow({enabled:true,mode:'single',seed:417});
+let opened=false,closures=0,previous=0,left=false,right=false;
+for(let i=0;i<18000;i++){
+ const frame=evolveScene(web,flow,i/10),ring=shellVectors(frame)[0][0];
+ assert(Math.abs(previous-ring)<.34 && ring>=0 && ring<=1);
+ previous=ring;
+ if(ring>.85)opened=true;
+ if(opened&&ring<.1){closures++;opened=false;}
+ left||=frame.shellSweep<-.6;
+ right||=frame.shellSweep>.6;
+}
+assert(closures>4&&left&&right);
+assert.equal(JSON.stringify(web),source);
+assert.equal(evolveScene(web,{...flow,mode:'mix'},10)._musicShell,undefined);
+assert.equal(evolveScene(web,{...flow,variety:0},10)._musicShell,undefined);
+assert.equal(evolveScene(web,{...flow,shapeDepth:0},10)._musicShell,undefined);
+const mapped={...web,parameterRoutes:[{enabled:true,target:'shellRing'}],shellRing:.22};
+assert.equal(shellVectors(evolveScene(mapped,flow,10))[0][0],.22);
+console.log({minutes:30,closures});
+
 // The first generated take has to wait for a real full-size cue just as
 // the later ones do. A manual cut and a stalled driver have escape paths.
 function firstCue(){
@@ -59,9 +86,9 @@ function firstCue(){
  const f=new FlowDirector(e);
  f.modulate=f.advanceJourney=()=>{};
  f.phase='ready';f.progress=2;f.destination='B';
- f.bank.status='ready';f.bankKey=[f.settings.cameraMode,f.settings.grainMix].join('/');
+ f.bank.status='ready';f.bankKey=[f.settings.cameraMode,f.settings.grainMix,f.settings.growth].join('/');
  const t=f.settings;
- f.plan=[t.seed,t.step,t.grainMix,t.mood,t.variety,t.cameraMode].join('/');
+ f.plan=[t.seed,t.step,t.growth,t.grainMix,t.mood,t.variety,t.cameraMode].join('/');
  return {f,e};
 }
 for(const method of ['manual','timeout','stable']){

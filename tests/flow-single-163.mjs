@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import {newCreation} from '../creative-model.js?v=1af1aacb008c';
-import {normalizeFlow,FLOW_DEPTHS} from '../flow-model.js?v=1af1aacb008c';
-import {FlowDirector} from '../playground-flow.js?v=1af1aacb008c';
-import {defaultPlayground,normalizePlayground} from '../playground-model.js?v=1af1aacb008c';
-import {FlowStyle} from '../flow-style.js?v=1af1aacb008c';
-import {evolveScene} from '../flow-evolution.js?v=1af1aacb008c';
-import {MUSIC_STYLES} from '../music-style.js?v=1af1aacb008c';
-import {FlowMusic} from '../flow-music.js?v=1af1aacb008c';
+import {newCreation} from '../creative-model.js?v=6f17aefe1b68';
+import {normalizeFlow,FLOW_DEPTHS} from '../flow-model.js?v=6f17aefe1b68';
+import {FlowDirector} from '../playground-flow.js?v=6f17aefe1b68';
+import {defaultPlayground,normalizePlayground} from '../playground-model.js?v=6f17aefe1b68';
+import {FlowStyle} from '../flow-style.js?v=6f17aefe1b68';
+import {evolveScene} from '../flow-evolution.js?v=6f17aefe1b68';
+import {MUSIC_STYLES} from '../music-style.js?v=6f17aefe1b68';
+import {FlowMusic} from '../flow-music.js?v=6f17aefe1b68';
 
 const s=newCreation(),snapshot={name:'Q',state:s,phase:1.75,ratio:16/9};
 const config=defaultPlayground(snapshot);
@@ -37,7 +37,10 @@ assert.equal(saved.singleScene.name,'Q');
 assert.equal(saved.flow.style,'techno');
 assert.equal(saved.flow.singleDeck,'B');
 assert.equal(saved.flow.elapsed,config.flow.elapsed);
-assert.deepEqual(evolveScene(saved.singleScene.state,saved.flow,saved.flow.elapsed),director.renderState(s));
+// A restored single take must also replay the changing material layers.
+const restored=new FlowDirector({config:saved});
+restored.resetJourney();
+assert.deepEqual(restored.renderState(saved.singleScene.state),director.renderState(s));
 config.flow.paused=true;director.tick(.25);assert.equal(saved.flow.elapsed,config.flow.elapsed);
 director.next();assert.equal(config.flow.elapsed,0);assert.equal(d.phase,1.75);
 const profile=new FlowStyle(),music=new FlowMusic(),rows=new Set(),gestures=new Set();

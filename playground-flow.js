@@ -1,28 +1,28 @@
-import {directGesture,frameSubject,recordVote} from './flow-preferences.js?v=1af1aacb008c';
-import {ArtDirection} from './flow-vision.js?v=1af1aacb008c';
-import {journeyAt,JourneyMusic} from './flow-journey.js?v=1af1aacb008c';
-import {FlowStyle,visualVoice} from './flow-style.js?v=1af1aacb008c';
-import {evolveScene} from './flow-evolution.js?v=1af1aacb008c';
-import {SetPhrasing} from './flow-set.js?v=1af1aacb008c';
-import {actAt} from './flow-recipe.js?v=1af1aacb008c';
-import {LiveBank} from './flow-ready.js?v=1af1aacb008c';
-import {newCreation} from './creative-model.js?v=1af1aacb008c';
-import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=1af1aacb008c';
-import {composeFlowGeometry} from './flow-geometry.js?v=1af1aacb008c';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=1af1aacb008c';
-import {composeFlowLook} from './flow-look.js?v=1af1aacb008c';
-import {flowLampColors} from './flow-lighting.js?v=1af1aacb008c';
-import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=1af1aacb008c';
-import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=1af1aacb008c';
-import {composeFlowImageGraph} from './flow-image-graph.js?v=1af1aacb008c';
-import {composeFlowSpatialField} from './flow-spatial-field.js?v=1af1aacb008c';
-import {planFlowMix} from './flow-mix-style.js?v=1af1aacb008c';
-import {FlowCamera,passageLens} from './flow-camera.js?v=1af1aacb008c';
-import {composeGrowth} from './growth-model.js?v=1af1aacb008c';
-import {composeFlowPassage} from './flow-passages.js?v=1af1aacb008c';
-import {composeFlowMatter} from './flow-matter.js?v=1af1aacb008c';
-import {FlowMusic} from './flow-music.js?v=1af1aacb008c';
-import {musicSettings} from './pc-music.js?v=1af1aacb008c';
+import {directGesture,frameSubject,recordVote} from './flow-preferences.js?v=6f17aefe1b68';
+import {ArtDirection} from './flow-vision.js?v=6f17aefe1b68';
+import {journeyAt,JourneyMusic} from './flow-journey.js?v=6f17aefe1b68';
+import {FlowStyle,visualVoice} from './flow-style.js?v=6f17aefe1b68';
+import {evolveScene,evolveMatter} from './flow-evolution.js?v=6f17aefe1b68';
+import {SetPhrasing} from './flow-set.js?v=6f17aefe1b68';
+import {actAt} from './flow-recipe.js?v=6f17aefe1b68';
+import {LiveBank} from './flow-ready.js?v=6f17aefe1b68';
+import {newCreation} from './creative-model.js?v=6f17aefe1b68';
+import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=6f17aefe1b68';
+import {composeFlowGeometry} from './flow-geometry.js?v=6f17aefe1b68';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=6f17aefe1b68';
+import {composeFlowLook} from './flow-look.js?v=6f17aefe1b68';
+import {flowLampColors} from './flow-lighting.js?v=6f17aefe1b68';
+import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=6f17aefe1b68';
+import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=6f17aefe1b68';
+import {composeFlowImageGraph} from './flow-image-graph.js?v=6f17aefe1b68';
+import {composeFlowSpatialField} from './flow-spatial-field.js?v=6f17aefe1b68';
+import {planFlowMix} from './flow-mix-style.js?v=6f17aefe1b68';
+import {FlowCamera,passageLens} from './flow-camera.js?v=6f17aefe1b68';
+import {composeGrowth} from './growth-model.js?v=6f17aefe1b68';
+import {composeFlowPassage} from './flow-passages.js?v=6f17aefe1b68';
+import {composeFlowMatter} from './flow-matter.js?v=6f17aefe1b68';
+import {FlowMusic} from './flow-music.js?v=6f17aefe1b68';
+import {musicSettings} from './pc-music.js?v=6f17aefe1b68';
 
 // A uniform ink ground keeps the same horizon at both rendering endpoints.
 const grainGround=palette=>flowColorMix('#070a11',palette[0],.19);
@@ -377,10 +377,11 @@ export class FlowDirector{
   }
   const f=this.settings;
   const assigned=deck&&this.music.decks.get(deck)?.occupied;
-  if(!this.single&&!this.journey)return this.style.tint(s,f);
+  if(!this.single&&!this.journey)s=this.style.tint(s,f);
   // One continuous gesture spans both decks, even while the next shader
   // is preparing. Each deck keeps its own geometry and native automation.
-  return evolveScene(s,f,f.elapsed,this.journeyVoice,this.journey,assigned);
+  const frame=evolveScene(s,f,f.elapsed,this.journeyVoice,this.journey,assigned);
+  return this.single?evolveMatter(s,frame,f,this.journey,assigned):frame;
  }
  vote(sign){
   const f=this.settings,eye=this.vision,e=this.engine;
