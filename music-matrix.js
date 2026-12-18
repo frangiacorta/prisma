@@ -1,6 +1,6 @@
-import {routeResponse,routeTarget,routeCatalog} from './parameter-routing.js?v=644596c3a683';
-import {syncMaterialControl} from './studio-model.js?v=644596c3a683';
-import {cloudBody,grainMix} from './body-layers.js?v=644596c3a683';
+import {routeValue,routeResponse,routeTarget,routeCatalog} from './parameter-routing.js?v=1af1aacb008c';
+import {syncMaterialControl} from './studio-model.js?v=1af1aacb008c';
+import {cloudBody,grainMix} from './body-layers.js?v=1af1aacb008c';
 
 // Times and envelopes belong to the transport. The editor and both decks
 // sample one signal per route, independent of how often the scene renders.
@@ -35,6 +35,11 @@ export function stepLinks(rows,levels,dt,previous=[],gain=1,blends=null){
  });
 }
 const fx=/^finish(Rgb|Mosaic|Glitch|Feedback|Glass|Warp|Glyph|Palette|Scan|Edge)/;
+export function audioRestValue(scene,t){
+ const filter=fx.exec(t.path)?.[0];
+ if(filter&&!scene[filter]&&t.path.endsWith('Mix'))return 0;
+ return routeValue(scene,t);
+}
 export function applyLinks(scene,links,deck){
  if(!links?.length)return scene;
  const sums=new Map(),mixes=new Set(),bounds=new Map();
@@ -48,6 +53,18 @@ export function applyLinks(scene,links,deck){
  for(const [key,depth] of sums){
   const t=routeTarget(key);
   if(!t||!depth)continue;
+  // Simulation parameters share the editor catalogue but live under ultra.
+  // Clone only the path being written, never the particle snapshot.
+  if(t.ultra){
+   const path=t.ultra,base=path.reduce((obj,k)=>obj?.[k],scene.ultra);
+   if(!Number.isFinite(base)||!scene.ultra?.enabled)continue;
+   if(out===scene)out={...scene};
+   if(out.ultra===scene.ultra)out.ultra={...scene.ultra};
+   let target=out.ultra;
+   for(const k of path.slice(0,-1))target=target[k]={...target[k]};
+   target[path.at(-1)]=limit(base+depth*(t.max-t.min),t.min,t.max);
+   continue;
+  }
   const group=t.collection,member=group?scene[group]?.find(x=>x.id===t.id):scene;
   if(!member)continue;
   const prop=t.key||key,filter=fx.exec(key)?.[0];

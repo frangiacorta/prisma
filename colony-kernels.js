@@ -1,4 +1,4 @@
-import {behaviour} from './fluoddity-core.js?v=644596c3a683';
+import {behaviour} from './fluoddity-core.js?v=1af1aacb008c';
 // Fluoddity3D, Jesse Gelders, MIT (legion/LICENSE). GLSL ES port of
 // entity_update, fourier6_6 and canvas_update_3d. Each invocation writes one
 // particle. A separate additive raster pass replaces CUDA/GL image atomics.

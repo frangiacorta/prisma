@@ -1,15 +1,15 @@
-import {cloudBody,grainMix} from './body-layers.js?v=644596c3a683';
-import {routeTarget} from './parameter-routing.js?v=644596c3a683';
-import {hasStructure} from './structure-model.js?v=644596c3a683';
-import {growthGeometryEnabled} from './growth-material.js?v=644596c3a683';
-import {mediumSource} from './particle-medium.js?v=644596c3a683';
-import {deformationActive} from './deformation-stack.js?v=644596c3a683';
-import {spatialDeformationActive} from './spatial-deformation.js?v=644596c3a683';
+import {cloudBody,grainMix} from './body-layers.js?v=1af1aacb008c';
+import {routeTarget} from './parameter-routing.js?v=1af1aacb008c';
+import {hasStructure} from './structure-model.js?v=1af1aacb008c';
+import {growthGeometryEnabled} from './growth-material.js?v=1af1aacb008c';
+import {mediumSource} from './particle-medium.js?v=1af1aacb008c';
+import {deformationActive} from './deformation-stack.js?v=1af1aacb008c';
+import {spatialDeformationActive} from './spatial-deformation.js?v=1af1aacb008c';
 
 const relief=['deform','asymmetry','twist','waves','hole','cut','roundness','taper','bendX','bendY','lobeAmount','pinch','petalAmount','stemAmount'];
 // The untouched analytic ellipsoid has no distance-field atlas. Do not build
 // one at every zero crossing. Keep the reciprocal stretch available to it.
-import {growing,sources as growthSources} from './growth-model.js?v=644596c3a683';
+import {growing,sources as growthSources} from './growth-model.js?v=1af1aacb008c';
 export function isPlainBody(s){
  if(growing(s))return false;
  return !cloudBody(s)&&grainMix(s)===0&&!s.botGrowth&&!s.filLength&&!s.pLiving&&!s.veilAmount&&
@@ -22,7 +22,7 @@ export function isPlainBody(s){
 // uncurl while its stems separate; the *same* gesture thins a torus at the
 // neck as the loop widens. Spans are in native units, relative to the project.
 // Construct this list once per score, never from the previous audio frame.
-export function sculptTargets(s,recipe={},seed=0){
+export function sculptTargets(s,recipe={},seed=0,limit=12){
  const result=[],used=new Set(s.controlLocks||[]);
  const d=recipe.act?.direction===-1?-1:recipe.act?.direction===1?1:(seed&1?-1:1);
  const cloud=cloudBody(s),links=s.pLinks>0,volume=s.pVolumeContinuity>.001;
@@ -182,27 +182,29 @@ export function sculptTargets(s,recipe={},seed=0){
    add('split','petalWidth',-.21);
    add('drift','petalSharp',.74);
   }
-  if(s.filLength>0){
-   add('reach','filLength',s.filLength*.78,.001);
-   // The wrapped groom is a separate shader. Unwrapped strands curl
-   // around their own axis instead, with no switch at the first note.
-   if(s.filWrap>0)add('curl','filWrap',1.17*d,.001);
-   else if(s.filWrap<0)add('curl','filWrap',1.17*d,undefined,-.001);
-   else add('curl','filCurl',.52);
-   add('fold','filBend',.88);
-   add('split','filClump',-.68);
-   add('drift','filComb',.89*d);
-   if(s.filWrap)add('open','filCurl',-.62);
-   else add('open','filSpread',.64);
-  }
-  if(s.structWeaveNodes>0||s.structWeaveMembrane>0||s.structWeaveBranching>0){
-   add('open','structWeaveCupSize',.64);
-   add('reach','structWeaveReach',.92);
-   add('curl','structWeaveArch',.79*d);
-   add('split','structWeaveSpread',.54);
-   add('drift','structWeaveSlope',-.79*d);
-   if(s.structWeaveGrowth>0)add('fold','structWeaveGrowth',.51,.01);
-  }
+ }
+ if(s.filLength>0){
+  add('reach','filLength',s.filLength*.78,.001);
+  // The wrapped groom is a separate shader. Unwrapped strands curl
+  // around their own axis instead, with no switch at the first note.
+  if(s.filWrap>0)add('curl','filWrap',1.17*d,.001);
+  else if(s.filWrap<0)add('curl','filWrap',1.17*d,undefined,-.001);
+  else add('curl','filCurl',.52);
+  add('fold','filBend',.88);
+  add('split','filClump',-.68);
+  add('drift','filComb',.89*d);
+  if(s.filWrap)add('open','filCurl',-.62);
+  else add('open','filSpread',.64);
+ }
+ if(s.structWeaveNodes>0||s.structWeaveMembrane>0||s.structWeaveBranching>0){
+  add('open','structWeaveCupSize',.64);
+  add('reach','structWeaveReach',.92);
+  add('curl','structWeaveArch',.79*d);
+  add('split','structWeaveSpread',.54);
+  add('drift','structWeaveSlope',-.79*d);
+  if(s.structWeaveGrowth>0)add('fold','structWeaveGrowth',.51,.01);
+ }
+ if(!cloud&&(!plant||s.botAttach)){
   if(s.structRadial||s.structFan||s.structSlices||s.structLayers||s.structFold){
    if(s.structRadial||s.structFan)add('open','structPetalWidth',.46);
    if(s.structSlices)add('split','structSliceWidth',-.41);
@@ -236,5 +238,5 @@ export function sculptTargets(s,recipe={},seed=0){
  for(const move of result){
   (lead.has(move.axis)?others:first).push(move);lead.add(move.axis);
  }
- return [...first,...others].slice(0,12);
+ return [...first,...others].slice(0,limit);
 }

@@ -1,4 +1,4 @@
-import {botanicalActive,botanicalMotion} from './botanical-model.js?v=644596c3a683';
+import {botanicalActive,botanicalMotion} from './botanical-model.js?v=1af1aacb008c';
 
 // Tensioned strands and free tips are different layers. A connected
 // sheet can grow tips even when the free particle population is empty.
@@ -30,11 +30,12 @@ export function surfaceWebWeights(s){
  if(!supplied&&!(s.pLiving>0)&&s.pCount===0&&!usesBotanicalWeb(s))return [0,0,0];
  const junctions=supplied?(s.structFibres||0)*(s.structWeft||0):0;
  const membrane=junctions*(s.structShell||0);
- const cradle=membrane*(s.structWeaveBranching||0)*(s.structWeaveTension||0);
+ // Tension moves the fibres, but must not allocate a second web mid-note.
+ const cradle=membrane*(s.structWeaveBranching||0)*(s._musicRestTension??s.structWeaveTension??0);
  return [(s.structWeaveCradle||0)*(1-cradle),(s.structWeaveNodes||0)*(1-junctions),(s.structWeaveMembrane||0)*(1-membrane)];
 }
 export const surfaceWebStrength=s=>Math.max(...surfaceWebWeights(s));
-import {growing} from './growth-model.js?v=644596c3a683';
+import {growing} from './growth-model.js?v=1af1aacb008c';
 export const surfaceDecorationActive=s=>growing(s)||botanicalActive(s)||surfaceWebStrength(s)>0||s.filLength>0&&usesCloudFilaments(s);
 
 // Build in rest coordinates, once per topology. Vertex numbers remain

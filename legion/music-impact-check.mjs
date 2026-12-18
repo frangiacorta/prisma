@@ -109,3 +109,46 @@ for(let i=0;i<1400;i++){
 assert.ok(Math.max(...quietPull.map(Math.abs))<.01);
 assert.ok(Math.max(...softPull)>.3);
 console.log('Quiet input and low-level sustained music verified');
+const {applyLinks:send,linkTargets:targets,audioRestValue}=await import('../music-matrix.js');
+const {routeValue:read}=await import('../parameter-routing.js');
+const {DEFAULTS:fluidDefaults}=await import('../ultra.js');
+const example=slug=>normalizeCreation(JSON.parse(fs.readFileSync(new URL('../'+REFERENCE_PRESETS.find(r=>r.slug===slug).file,import.meta.url))).state);
+for(const [slug,keys] of [
+ ['reticolo-giunzioni',['structWeaveCupSize','structWeaveGrowth','structWeaveFinesse','structWeaveArch']],
+ ['reticolo-granelli',['structWeaveTension','structWeaveFinesse']],
+ ['membrana-ricircolo',['pOpening','pReentry','pVortex','pThickness']],
+ ['primary-fear',['pVolumeDensity','pVolumeSmoke']]
+]){
+ const source=example(slug),time=2.39,reference=sampleFrame(source,time);
+ const views=[pose,side].map(gesture=>sampleFrame(impactScene(source,gesture,1),time));
+ for(const k of keys){
+  assert(views.some(view=>Number.isFinite(view[k])&&Math.abs(view[k]-reference[k])>1e-6),slug+' '+k);
+  for(const g of [pose,side]){
+   const locked=sampleFrame(impactScene({...source,controlLocks:[k]},g,1),time);
+   assert.equal(locked[k],reference[k],'lock '+k);
+   const manual=sampleFrame(impactScene(source,g,1,'A',[{target:k,deck:'both'}]),time);
+   assert.equal(manual[k],reference[k],'manual '+k);
+  }
+ }
+}
+const combined={...newCreation(),ultra:{...fluidDefaults,enabled:true,config:{physics:{drag:0,axial_force:.2}}}};
+const route=key=>({row:{enabled:true,target:key,deck:'both'},depth:.1});
+const result=send(combined,['ultra.config.physics.drag','ultra.config.physics.axial_force','ultra.bind','stretchY'].map(route),'A');
+assert.equal(result.ultra.config.physics.drag,.2);
+assert.equal(result.ultra.config.physics.axial_force,.4);
+assert.notEqual(result.ultra.bind,combined.ultra.bind);
+assert.notEqual(result.stretchY,combined.stretchY);
+assert.equal(combined.ultra.config.physics.drag,0);
+const checked=new Set();
+for(const source of [combined,...REFERENCE_PRESETS.map(entry=>example(entry.slug))]){
+ for(const t of targets([source])){
+  const current=read(source,t);
+  if(!Number.isFinite(current)||checked.has(t.path)||current<t.min||current>t.max)continue;
+  const entry=route(t.path);entry.depth=audioRestValue(source,t)>(t.max+t.min)/2?-.5:.5;
+  const changed=send(source,[entry],'A');
+  assert.notEqual(audioRestValue(changed,t),audioRestValue(source,t),t.path);
+  assert.equal(read(source,t),current,'mutation '+t.path);
+  checked.add(t.path);
+ }
+}
+console.log('Audio targets verified',checked.size);

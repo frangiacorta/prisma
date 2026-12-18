@@ -1,35 +1,35 @@
-import {readyGarden,releaseGarden} from './growth-pass.js?v=644596c3a683';
-import {growing} from './growth-model.js?v=644596c3a683';
-import {prepareGrowth,prepareGrowthAsync} from './growth-material.js?v=644596c3a683';
-import {Colony,flowing} from './colony.js?v=644596c3a683';
-import {profileActive} from './phrase-shell.js?v=644596c3a683';
-import {CooperativePreview} from './cooperative-preview.js?v=644596c3a683';
-import {SceneRadiance} from './scene-radiance.js?v=644596c3a683';
-import {stillRasterSize,resolveStillRaster} from './still-antialias.js?v=644596c3a683';
-import {deckCanvasIsFloat,enableDeckPrecision,readFloatCanvasBytes} from './playground-deck-buffer.js?v=644596c3a683';
-import {applyParameterRoutes,sceneSignal} from './parameter-routing.js?v=644596c3a683';
-import {sampleImageGraph} from './image-graph.js?v=644596c3a683';
-import {ImageGraphGPU} from './image-graph-gpu.js?v=644596c3a683';
-import {surfaceDecorationActive} from './surface-web-model.js?v=644596c3a683';
-import {botanicalMotion} from './botanical-model.js?v=644596c3a683';
-import {PaletteFinishPass} from './finish-palette.js?v=644596c3a683';
-import {Dynamics,disposeDynamics} from './dynamics.js?v=644596c3a683';
-import {motionPeriod} from './animation-clock.js?v=644596c3a683';
-import {animationPhase} from './animation-clock.js?v=644596c3a683';
-import {WARP_TRACK_KEYS} from './warp-map.js?v=644596c3a683';
-import {ScanlinePass} from './finish-scanlines.js?v=644596c3a683';
-import {FilamentPass} from './filament-renderer.js?v=644596c3a683';
-import {VeilTransition} from './veil-transition.js?v=644596c3a683';
-import {BodySamples} from './body-samples.js?v=644596c3a683';
-import {BodyComposite} from './body-composite.js?v=644596c3a683';
-import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=644596c3a683';
-import {spatialDeformationVariant} from './spatial-deformation.js?v=644596c3a683';
-import {hasOtherSolidForces} from './solid-forces.js?v=644596c3a683';
-import {lightRigProfile,analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=644596c3a683';
-import {ParticleRenderer} from './particle-renderer.js?v=644596c3a683';
-import {mediumAmount,mediumSource} from './particle-medium.js?v=644596c3a683';
-import {prepareFinishPrograms,disposeFinishPrograms,FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=644596c3a683';
-export {fieldAt,sampleFrame} from './solid-renderer.js?v=644596c3a683';
+import {readyGarden,releaseGarden} from './growth-pass.js?v=1af1aacb008c';
+import {growing} from './growth-model.js?v=1af1aacb008c';
+import {prepareGrowth,prepareGrowthAsync} from './growth-material.js?v=1af1aacb008c';
+import {Colony,flowing} from './colony.js?v=1af1aacb008c';
+import {profileActive} from './phrase-shell.js?v=1af1aacb008c';
+import {CooperativePreview} from './cooperative-preview.js?v=1af1aacb008c';
+import {SceneRadiance} from './scene-radiance.js?v=1af1aacb008c';
+import {stillRasterSize,resolveStillRaster} from './still-antialias.js?v=1af1aacb008c';
+import {deckCanvasIsFloat,enableDeckPrecision,readFloatCanvasBytes} from './playground-deck-buffer.js?v=1af1aacb008c';
+import {applyParameterRoutes,sceneSignal} from './parameter-routing.js?v=1af1aacb008c';
+import {sampleImageGraph} from './image-graph.js?v=1af1aacb008c';
+import {ImageGraphGPU} from './image-graph-gpu.js?v=1af1aacb008c';
+import {surfaceDecorationActive} from './surface-web-model.js?v=1af1aacb008c';
+import {botanicalMotion} from './botanical-model.js?v=1af1aacb008c';
+import {PaletteFinishPass} from './finish-palette.js?v=1af1aacb008c';
+import {Dynamics,disposeDynamics} from './dynamics.js?v=1af1aacb008c';
+import {motionPeriod} from './animation-clock.js?v=1af1aacb008c';
+import {animationPhase} from './animation-clock.js?v=1af1aacb008c';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=1af1aacb008c';
+import {ScanlinePass} from './finish-scanlines.js?v=1af1aacb008c';
+import {FilamentPass} from './filament-renderer.js?v=1af1aacb008c';
+import {VeilTransition} from './veil-transition.js?v=1af1aacb008c';
+import {BodySamples} from './body-samples.js?v=1af1aacb008c';
+import {BodyComposite} from './body-composite.js?v=1af1aacb008c';
+import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=1af1aacb008c';
+import {spatialDeformationVariant} from './spatial-deformation.js?v=1af1aacb008c';
+import {hasOtherSolidForces} from './solid-forces.js?v=1af1aacb008c';
+import {lightRigProfile,analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=1af1aacb008c';
+import {ParticleRenderer} from './particle-renderer.js?v=1af1aacb008c';
+import {mediumAmount,mediumSource} from './particle-medium.js?v=1af1aacb008c';
+import {prepareFinishPrograms,disposeFinishPrograms,FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=1af1aacb008c';
+export {fieldAt,sampleFrame} from './solid-renderer.js?v=1af1aacb008c';
 function printPreviewOptions(s,o){
  return o.preview&&s.bgMode==='transparent'&&!finishingOff(s,o)&&s.finishFeedback&&s.finishFeedbackMix>0&&luminousPrintEnabled(s)?{...o,alphaPreview:true}:o;
 }
@@ -232,12 +232,13 @@ export class Renderer{
  }
  bodyAttachments(solid,source,plan,p,o){
   if(plan.fieldOnly)return {field:solid.bodyField(source,p,o),ortho:!cloudBody(plan.grains)};
-  const active=this.webSamples&&surfaceDecorationActive(plan.frame),restKey=active?solid.webReferenceKey(source):null;
+  const active=this.webSamples&&surfaceDecorationActive(plan.frame),restSource=o.webRest||source;
+  const restKey=active?solid.webReferenceKey(restSource):null;
   let webRestAttachment;
   if(restKey){
    if(this.webRestKey!==restKey){
     this.webRestSamples??=new BodySamples(this.gl,this.bodySamples);this.webRestSamples.ready();
-    const rest=solid.bodyField(source,0,o);
+    const rest=solid.bodyField(restSource,0,o);
     this.webRestAttachment=this.webRestSamples.update(rest,{pFill:0,pCloudCore:0},o);
     this.webRestKey=restKey;
    }

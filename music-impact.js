@@ -1,6 +1,8 @@
-import {hasBotanicalGrowth} from './botanical-model.js?v=644596c3a683';
-import {sculptTargets} from './music-sculpt.js?v=644596c3a683';
-import {META} from './model.js?v=644596c3a683';
+import {hasBotanicalGrowth} from './botanical-model.js?v=1af1aacb008c';
+import {sculptTargets} from './music-sculpt.js?v=1af1aacb008c';
+import {mediumSource} from './particle-medium.js?v=1af1aacb008c';
+import {cloudBody} from './body-layers.js?v=1af1aacb008c';
+import {META} from './model.js?v=1af1aacb008c';
 const unit=x=>Math.max(0,Math.min(1,x||0));
 
 // Analytic damped response sampled against the sound clock. Its first crest
@@ -59,15 +61,203 @@ export function impactPose(p,release=160){
  };
  return pose;
 }
-export function impactScene(s,pose,gain,id,links=[],settings={}){
+// Simultaneous gestures, driven by measured transients, pressure and recoil.
+// Every destination is an existing editor control, in its own units. Keep
+// topology, allocation sizes, seeds and the user's effect switches fixed.
+// The same travel in world space fills more of the frame on a macro shot.
+export function hasMusicWeb(s){
+ return s.structWeaveNodes>0||s.structWeaveCradle>0||s.structWeaveMembrane>0||s.structWeaveBranching>0;
+}
+export function musicTravel(s,key){
+ if(hasMusicWeb(s)){
+  const framing=1/Math.max(1,s.scale||1);
+  if(key==='structWeaveGrowth')return .49*framing*framing;
+  if(/^structWeave(Tension|Reach|Arch|Spread|TipBend|RootBend|Slope|Alignment|Release)$/.test(key))return .74*framing;
+  if(/^(stretch|twist|bend|lobe|pinch|waves|taper|deform)/.test(key))return .25*framing*framing;
+ }
+ if(cloudBody(s)&&!s.pLinks&&!s.pLiving&&/^(pOrganic|pWarp|pTravel|pOpening|pThickness|pReentry|stretch)/.test(key))return .61;
+ return 1;
+}
+function instrument(s,pose,put){
+ const {bass,body,air,bloom,tail}=pose.articulation;
+ const {reach,open,curl,fold,split,drift}=pose;
+ const pressure=Math.tanh(1.16*bass+.65*reach-.32*body-.21*tail);
+ const recoil=Math.tanh(.94*body+.69*open-.47*bass-.12*tail);
+ const flick=Math.tanh(1.26*air+.54*fold-.34*body-.17*tail);
+ const swell=Math.tanh(1.12*bloom+.41*body-.34*tail);
+ const arc=Math.tanh(.8*curl+.53*drift+.4*(body-bass));
+ const spread=Math.tanh(.84*split+.42*air+.41*recoil-.24*tail);
+ const active=k=>s[k]>0||s.motions?.[k]?.enabled;
+ // Retain a layer even at the trough of a strong beat.
+ const mod=(k,amount,lo,hi)=>put(k,amount,lo,hi,true);
+ const scale=(k,amount,floor=.001)=>{if(active(k))mod(k,s[k]*amount,Math.min(floor,s[k]));};
+ const cloud=cloudBody(s),volume=s.pVolumeContinuity>0;
+ if((s.sceneGrains>0||s.engine==='particles')&&s.pOpacity>0&&!volume){
+  scale('pSize',.42*pressure+.24*flick-.16*recoil,.03);
+  if(s.pFilm>0)mod('pFilmScale',.37*swell+.29*flick);
+  if(s.pCellAmount>0)mod('pCellRelief',.48*pressure+.32*spread);
+ }
+ const web=active('structWeaveCradle')||active('structWeaveMembrane')||active('structWeaveNodes')||s.structWeaveBranching>0;
+ if(web){
+  // The anchors can live on a volume, a cloud, a plant or a solid.
+  const tension=s.structWeaveTension;
+  mod('structWeaveTension',.59*pressure-.34*recoil-.18*swell,
+    !cloud&&tension>=.5 ? .5 : .005,!cloud&&tension<.5 ? .499 : 1);
+  mod('structWeaveArch',.46*arc-.31*pressure+.19*recoil);
+  mod('structWeaveSlope',.38*arc+.13*spread);
+  mod('structWeaveRelease',.42*recoil-.23*pressure);
+  mod('structWeaveFinesse',.67*flick+.29*swell);
+  mod('structWeaveAlignment',.37*swell-.28*flick);
+  mod('structThreadWidth',.13*pressure+.069*flick,.018);
+  scale('structWeaveCradle',.48*recoil+.39*flick,.008);
+  scale('structWeaveMembrane',.56*swell-.32*pressure,.005);
+  if(active('structWeaveNodes')||active('structWeaveGrowth')){
+   mod('structWeaveCupSize',.20*pressure+.14*swell-.09*flick);
+   mod('structWeaveCup',.57*recoil+.32*swell);
+   mod('structWeaveCupLight',.68*flick+.44*swell);
+   mod('structWeaveReach',.63*pressure+.26*swell);
+   mod('structWeaveSpread',.36*spread-.19*pressure);
+   mod('structWeaveTipBend',.34*arc+.18*flick);
+   mod('structWeaveRootBend',-.21*arc);
+   if(active('structWeaveGrowth'))mod('structWeaveGrowth',.38*pressure+.24*swell-.21*recoil,.002);
+  }
+ }
+ if(s.filLength>0||s.motions?.filLength?.enabled){
+  scale('filLength',.72*pressure+.21*swell-.22*recoil);
+  scale('filWidth',.48*pressure+.26*flick,.0001);
+  mod('filBend',.55*arc-.32*recoil);
+  mod('filCurl',.61*spread+.36*flick);
+  mod('filComb',.62*arc+.22*pressure);
+  mod('filClump',.44*swell-.36*flick);
+  mod('filSpread',.51*recoil-.27*pressure);
+  mod('filRootShade',.22*pressure-.23*flick);
+  if(s.filBranchAmount>0){
+   scale('filBranchLength',.57*swell+.37*recoil);
+   mod('filBranchSpread',.55*spread-.21*pressure);
+  }
+ }
+ if(cloud&&!s.pLiving&&!s.pLinks&&!volume){
+  // Inward pressure, a lateral roll, then the return current.
+  mod('pCohesion',.48*pressure-.52*recoil);
+  mod('pOpening',.39*recoil+.21*spread-.22*pressure);
+  mod('pThickness',.38*pressure-.27*flick,.02);
+  mod('pWarp',.44*spread+.2*recoil);
+  if(s.grainMotion!==false){
+   mod('pVortex',.92*arc+.65*pressure);
+   mod('pCounterflow',.48*recoil-.27*pressure);
+   mod('pReentry',.84*pressure-.58*swell-.29*flick);
+   mod('pTravel',.37*recoil+.24*spread);
+  }
+  if(s.pSheetRoll){
+   mod('pSheetRoll',.56*arc+.32*swell,.025);
+   mod('pSheetTurns',1.08*recoil+.44*pressure);
+   mod('pSheetFray',.55*flick-.17*swell);
+  }
+ }
+ if(s.pSkin>0||s.pLiving===3){
+  mod('pContract',.54*pressure-.41*recoil);
+  mod('pInflate',.31*swell-.23*pressure);
+  mod('pFoldDepth',.24*flick+.19*recoil);
+  mod('pSkinOffset',.18*arc);
+  mod('pSkinScale',.19*swell-.16*pressure,.12);
+ }
+ if(s.pLiving===1||s.pLiving===2||s.pBundleAmount>0){
+  mod('pElastic',.59*pressure-.33*recoil);
+  mod('pBundleSpread',.33*spread-.33*pressure);
+  mod('pBend',.53*arc+.28*recoil);
+  scale('pThreadWidth',.71*pressure+.16*flick);
+  scale('pThreadOpacity',.55*swell+.34*flick);
+ }
+ if(s.pLiving===4||active('veilAmount')){
+  mod('pVeilSpread',.52*recoil+.27*swell);
+  mod('pVeilTwist',1.32*arc+.44*pressure);
+  mod('pVeilRipple',.18*flick+.06*recoil);
+  mod('pVeilSpacing',.14*spread-.09*pressure);
+  mod('pVeilCrease',.49*pressure-.38*recoil);
+  mod('pVeilEdge',.35*flick+.29*swell);
+ }
+ if(s.pLinks>0){
+  mod('pLinkCurve',.49*arc+.22*swell);
+  scale('pLinkWidth',.65*pressure+.36*flick);
+  scale('pNodeRatio',.61*swell+.33*pressure);
+ }
+ if(s.pTrailCount&&s.pTrailOpacity>0&&s.pTrailLength>0){
+  scale('pTrailLength',.78*pressure+.44*spread,.002);
+  scale('pTrailWidth',.51*swell+.28*flick);
+  mod('pTrailStraighten',.57*pressure-.38*recoil);
+ }
+ if(volume){
+  // Density is the pressure control. Keep the existing volume source and
+  // grid resolution. Motion, scattering and light follow different bands.
+  mod('pVolumeTurbulence',.57*recoil-.33*pressure+.24*flick);
+  if(mediumSource(s)!=='legacy'){
+   scale('pVolumeDensity',1.31*pressure+.59*swell-.46*recoil,.055);
+   mod('pVolumeScale',s.pVolumeScale*(.42*swell-.44*pressure));
+   scale('pVolumeSmoke',.64*recoil+.37*arc);
+   scale('pVolumeShadow',.39*pressure-.46*flick,.01);
+   scale('pVolumeBounce',.76*swell+.41*flick,.005);
+   scale('pVolumeCohesion',.57*pressure-.41*spread);
+   if(s.pVolumeLattice||s.pVolumeDroplets)mod('pVolumePitch',.46*arc+.21*swell);
+  }
+  scale('thickness',.44*pressure-.35*recoil,.05);
+  scale('scattering',.59*swell+.29*flick);
+  scale('emission',.95*flick+.53*pressure);
+  scale('glow',.7*flick+.32*swell);
+ }
+ if(s.structRadial||s.structFan||s.structLayers||s.structSlices||s.structFold){
+  mod('structCurl',.59*arc+.31*swell);
+  mod('structSpiral',.54*spread-.28*pressure);
+  mod('structScallop',.48*flick);
+  scale('structFold',.64*recoil-.42*pressure);
+  scale('structLayerWidth',.52*swell-.45*pressure);
+ }
+ if(s.petalAmount&&!s.petalCollision){
+  mod('petalOpen',.65*recoil+.36*swell);
+  mod('petalCurl',.68*arc+.35*flick);
+  scale('petalLength',.58*pressure+.23*swell);
+  mod('petalInflate',.51*pressure-.45*spread);
+ }
+ if(s.dynAmount>0){
+  mod('dynWind',.58*arc+.44*pressure);
+  mod('dynGust',.38*recoil+.48*flick);
+  mod('dynTurbulence',.31*spread+.18*recoil);
+ }
+ if(s.cellMagnet>=1&&s.cellMorph>=1)return;
+ // Work with the material already on the object. No new passes on a hit.
+ scale('iridescence',.69*flick+.36*swell);
+ scale('thinFilm',.51*recoil+.45*pressure);
+ scale('filmThickness',s.thinFilm>0 ? .16*arc : 0,1);
+ scale('coat',.47*pressure+.36*flick);
+ scale('metal',.34*swell-.27*recoil);
+ if(s.roughness>0)mod('roughness',-.23*pressure+.15*flick,.018);
+ if(s.transparency>0)mod('transparency',-.23*pressure+.18*swell,.005);
+ if(s.palette?.length>1)mod('gradientOffset',.17*arc+.12*swell);
+ if(!volume&&s.emission>0)scale('emission',.66*flick+.44*pressure);
+}
+export function impactScene(s,pose,gain,id,links=[],settings={},depths={}){
  if(!(gain>0))return s;
  const out={...s},fixed=new Set(s.controlLocks);
  for(const l of links)if(l.enabled!==false&&(!id||!l.deck||l.deck===id||l.deck==='both'))fixed.add(l.target);
  for(const r of s.parameterRoutes||[])if(r.enabled!==false)fixed.add(r.target);
- const put=(key,delta,min=META[key]?.[1],max=META[key]?.[2])=>{
-  if(fixed.has(key)||s.motions?.[key]?.enabled||!Number.isFinite(s[key]+delta+min+max))return;
-  out[key]=Math.max(min,Math.min(max,s[key]+delta*gain));
+ const played=new Set();
+ if(s._musicOffsets)delete out._musicOffsets;
+ const put=(key,delta,min=META[key]?.[1],max=META[key]?.[2],overlay=false)=>{
+  if(fixed.has(key)||played.has(key)||!Number.isFinite(s[key]+delta+min+max))return;
+  const depth=key==='gradientOffset'?depths.colorDepth:
+   /^(emission|glow|structWeaveCupLight|pVolumeBounce)/.test(key)?depths.lightDepth:
+   /^(roughness|transparency|iridescence|film|thinFilm|coat|metal|scattering|thickness|filRootShade|pSoftness)/.test(key)?depths.finishDepth:1;
+  const amount=delta*gain*(depth??1)*musicTravel(s,key);
+  if(overlay)played.add(key);
+  if(!amount)return;
+  if(s.motions?.[key]?.enabled){
+   // Apply physical deltas on top of the evaluated curve, never to its keys.
+   if(overlay)(out._musicOffsets??={})[key]={amount,min,max};
+   return;
+  }
+  out[key]=Math.max(Math.min(min,s[key]),Math.min(Math.max(max,s[key]),s[key]+amount));
  };
+ instrument(s,pose,put);
+ if(out.structWeaveTension!==s.structWeaveTension)out._musicRestTension=s.structWeaveTension;
  const {reach,open,curl,fold,split,drift}=pose;
  // Fast responses use existing dimensions. They never rebuild the plant,
  // change its seed or resample the cloud on every note.
@@ -141,11 +331,11 @@ export function impactScene(s,pose,gain,id,links=[],settings={}){
  }
  // Only use continuous degrees of freedom on the current geometry.
  // Counts and program selectors stay fixed through a hit.
- for(const {key,span,axis,min,max} of sculptTargets(s,{},s.seed)){
+ for(const {key,span,axis,min,max} of sculptTargets(s,{},s.seed,Infinity)){
   if(magnet&&key.startsWith('cell')||plant&&key.startsWith('bot')||key==='pCohesion'&&out.pCohesion!==s.pCohesion)continue;
   if(key.startsWith('stretch')||key==='volume'||key.includes('.'))continue;
   const delta=span*pose[axis]*.82;
-  put(key,delta,min,max);
+  put(key,delta,min,max,true);
  }
  if(!s.pLinks&&(!plant||s.botAttach>0)){
   // Stretch and compress across opposing axes. The reciprocal Z term
@@ -154,7 +344,7 @@ export function impactScene(s,pose,gain,id,links=[],settings={}){
   for(const [k,v] of [['stretchX',x],['stretchY',y],['stretchZ',-(x+y)*.81]])
    put(k,s[k]*Math.expm1(Math.tanh(v*gain)*.96)/gain);
  }
- if(s._musicShell||s._flowProfile||s.shellFlute||s.shellRing){
+ if(s._musicShell||s._flowProfile&&!hasMusicWeb(s)||s.shellFlute||s.shellRing){
   out._musicShell=(s._musicShell||[s.shellRing,s.shellFlute,s.shellRoll,s.shellBend]).map((v,i)=>{
    const key=['shellRing','shellFlute','shellRoll','shellBend'][i];
    return fixed.has(key)||s.motions?.[key]?.enabled?v:Math.max(i?-1:0,Math.min(1,v+gain*[.46*split,.76*fold,.78*curl,.7*drift][i]));

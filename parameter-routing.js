@@ -1,12 +1,12 @@
-import {ultraParameters,ULTRA_PARAMS} from './ultra.js?v=644596c3a683';
-import {GROUPS,META} from './model.js?v=644596c3a683';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=644596c3a683';
-import {LIGHT_META,lightLabel,syncMaterialControl} from './studio-model.js?v=644596c3a683';
-import {FORCE_META} from './particle-forces.js?v=644596c3a683';
-import {PATH_META} from './particle-paths.js?v=644596c3a683';
-import {cloudBody,grainMix} from './body-layers.js?v=644596c3a683';
-import {parameterUnits} from './parameter-units.js?v=644596c3a683';
-import {smoothUnit} from './animation-clock.js?v=644596c3a683';
+import {ultraParameters,ULTRA_PARAMS} from './ultra.js?v=1af1aacb008c';
+import {GROUPS,META} from './model.js?v=1af1aacb008c';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=1af1aacb008c';
+import {LIGHT_META,lightLabel,syncMaterialControl} from './studio-model.js?v=1af1aacb008c';
+import {FORCE_META} from './particle-forces.js?v=1af1aacb008c';
+import {PATH_META} from './particle-paths.js?v=1af1aacb008c';
+import {cloudBody,grainMix} from './body-layers.js?v=1af1aacb008c';
+import {parameterUnits} from './parameter-units.js?v=1af1aacb008c';
+import {smoothUnit} from './animation-clock.js?v=1af1aacb008c';
 
 export const MAX_ROUTES=64;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
@@ -151,6 +151,7 @@ function routePlan(routes){
  return plan;
 }
 
+export {read as routeValue};
 function read(state,entry){
  if(entry.ultra)return entry.ultra.reduce((obj,k)=>obj?.[k],state.ultra);
  if(entry.collection)return state[entry.collection]?.find(item=>item.id===entry.id)?.[entry.key];

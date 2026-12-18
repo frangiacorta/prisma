@@ -1,6 +1,6 @@
-import {activeVolumeTravel,planeAtDepth} from './volume-camera.js?v=644596c3a683';
-import {parameterRow} from './parameter-fields.js?v=644596c3a683';
-import {nextSceneItemId} from './path-meta.js?v=644596c3a683';
+import {activeVolumeTravel,planeAtDepth} from './volume-camera.js?v=1af1aacb008c';
+import {parameterRow} from './parameter-fields.js?v=1af1aacb008c';
+import {nextSceneItemId} from './path-meta.js?v=1af1aacb008c';
 // Scene-space artistic fields. Coordinates match the particle camera at every aspect ratio.
 export const MAX_FORCE_POINTS=8;
 export const MAX_LIVE_FIELDS=MAX_FORCE_POINTS+4;

@@ -1,8 +1,8 @@
-import {screen,add,deposit,diffuse,update} from './colony-kernels.js?v=644596c3a683';
-import {parameters} from './ultra.js?v=644596c3a683';
-import {sampleWarp,warpField} from './optical-colony.js?v=644596c3a683';
-import {GROWTH_GLSL} from './growth-material.js?v=644596c3a683';
-import {TraceLight} from './trace-light.js?v=644596c3a683';
+import {screen,add,deposit,diffuse,update} from './colony-kernels.js?v=1af1aacb008c';
+import {parameters} from './ultra.js?v=1af1aacb008c';
+import {sampleWarp,warpField} from './optical-colony.js?v=1af1aacb008c';
+import {GROWTH_GLSL} from './growth-material.js?v=1af1aacb008c';
+import {TraceLight} from './trace-light.js?v=1af1aacb008c';
 
 const fields=new WeakMap();
 export const currentColony=g=>fields.get(g);

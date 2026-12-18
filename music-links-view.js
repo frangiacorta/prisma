@@ -1,8 +1,8 @@
-import {musicSettings as cfg,changeMusic} from './pc-music.js?v=644596c3a683';
-import {sources,curves,patches,cleanLink,linkTargets,linkShape,MAX_LINKS} from './music-matrix.js?v=644596c3a683';
-import {routeTarget} from './parameter-routing.js?v=644596c3a683';
+import {musicSettings as cfg,changeMusic} from './pc-music.js?v=1af1aacb008c';
+import {audioRestValue,sources,curves,patches,cleanLink,linkTargets,linkShape,MAX_LINKS} from './music-matrix.js?v=1af1aacb008c';
+import {routeTarget} from './parameter-routing.js?v=1af1aacb008c';
 
-import {controlCondition,conditionActivation} from './control-help.js?v=644596c3a683';
+import {controlCondition,conditionActivation} from './control-help.js?v=1af1aacb008c';
 const groups={shape:'Forma',material:'Materiale',color:'Colori',motion:'Movimento',light:'Luci',background:'Scena',filters:'Filtri',tone:'Tono',interaction:'Interazione'};
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
 function select(label,values,selected,onchange){
@@ -47,7 +47,7 @@ export function mountLinks(panel,getStates,editor,open,enable){
   if(cfg.links.length>=MAX_LINKS){selected=Math.max(0,i);render();return;}
   selected=cfg.links.length;
   const entry=targets.find(t=>t.path===target)||routeTarget(target);
-  const low=getStates().find(Boolean)?.[target];
+  const low=getStates().map(s=>s&&audioRestValue(s,entry)).find(Number.isFinite);
   const sign=low===entry.max?-1:1;
   commit([...cfg.links,cleanLink({target,source:'kick',amount:sign*10})]);
   find.value='';results.hidden=true;

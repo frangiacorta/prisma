@@ -1,13 +1,13 @@
-import {hasBotanicalGrowth} from './botanical-model.js?v=644596c3a683';
-import {rhythms,rhythmFrame} from './music-audition.js?v=644596c3a683';
-import {impactPose,impactScene} from './music-impact.js?v=644596c3a683';
-import {FlowMusic} from './flow-music.js?v=644596c3a683';
-import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=644596c3a683';
+import {hasBotanicalGrowth} from './botanical-model.js?v=1af1aacb008c';
+import {rhythms,rhythmFrame} from './music-audition.js?v=1af1aacb008c';
+import {impactPose,impactScene,musicTravel,hasMusicWeb} from './music-impact.js?v=1af1aacb008c';
+import {FlowMusic} from './flow-music.js?v=1af1aacb008c';
+import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=1af1aacb008c';
 // A single live source for Studio, both decks and Flow. Capture is always opt-in.
-import {fileGenre} from './music-genre.js?v=644596c3a683';
-import {analyzeTimbre,styleAt,forgetStyle} from './music-listener.js?v=644596c3a683';
-import {PulseMeter} from './music-meter.js?v=644596c3a683';
-import {audioPreviewState} from './audio-model.js?v=644596c3a683';
+import {fileGenre} from './music-genre.js?v=1af1aacb008c';
+import {analyzeTimbre,styleAt,forgetStyle} from './music-listener.js?v=1af1aacb008c';
+import {PulseMeter} from './music-meter.js?v=1af1aacb008c';
+import {audioPreviewState} from './audio-model.js?v=1af1aacb008c';
 const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x));
 let capture=null,opening=null,epoch=0,offline='idle',message='',source='',packet,stamp=0,queue=[],frame,previous=null;
 export const musicSettings={strength:75,impact:100,stemImpact:100,branchImpact:100,leafImpact:100,flowerImpact:100,evolution:100,zoom:65,light:55,motion:60,release:160,delay:0,tempo:true,sceneScore:true,custom:false,links:[],quick:true,followSections:false};
@@ -243,7 +243,7 @@ export async function changeMusicSource(){
    c.input=c.ctx.createMediaStreamSource(new MediaStream([track]));
    if(c.ctx.audioWorklet){
     try{
-     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=644596c3a683',import.meta.url));
+     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=1af1aacb008c',import.meta.url));
      if(opening!==c){dispose(c);return;}
      c.node=new AudioWorkletNode(c.ctx,'prisma-pulse',{outputChannelCount:[1]});
      c.node.port.onmessage=e=>{
@@ -415,7 +415,7 @@ export class LocalPulse{
  async attach(){
   try{
    if(!this.ctx?.audioWorklet)return;
-   await this.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=644596c3a683',import.meta.url));
+   await this.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=1af1aacb008c',import.meta.url));
    if(this.events.signal.aborted||this.ctx.state==='closed')return;
    const node=this.node=new AudioWorkletNode(this.ctx,'prisma-pulse',{outputChannelCount:[1]});
    if(this.generation)node.port.postMessage({reset:this.generation});
@@ -473,11 +473,15 @@ export function musicScene(state,p,editor=false,deck){
  }
  // The long phrase and the short attack both move the same branches.
  // Reserve headroom on automatic routes. Never attenuate a manual send.
- if(scored&&hasBotanicalGrowth(state)){
+ if(scored){
   const manual=p.impactLinks||[];
   const trim=v=>{
    const k=v.row.target;
-   if(!k.startsWith('bot')||manual.includes(v))return v;
+   if(manual.includes(v))return v;
+   if(!k.startsWith('bot')||!hasBotanicalGrowth(state)){
+    const factor=musicTravel(state,k);
+    return factor===1?v:{...v,depth:v.depth*factor};
+   }
    const channel=/^bot(Petal|Flower|Bloom)/.test(k)?'flower':/^bot(Branch|Spread)/.test(k)?'branch':k.startsWith('botLeaf')?'leaf':'stem';
    const amount=settings[channel+'Impact']*.01;
    return {...v,depth:v.depth*amount*(k==='botStemDirection'||k==='botBranchBend' ? .14 : .29)};
@@ -486,7 +490,7 @@ export function musicScene(state,p,editor=false,deck){
  }
  const view=scoredScene(state,p,editor,deck);
  const gain=(p.impactGain??1)*settings.impact/100*settings.strength/75;
- return impactScene(view,impactPose(p,settings.release),gain,deck,settings.links,settings);
+ return impactScene(view,impactPose(p,settings.release),gain,deck,settings.links,settings,p.impactDepths);
 }
 function scoredScene(state,p,editor,deck){
  if(!p?.active)return state;
@@ -494,7 +498,10 @@ function scoredScene(state,p,editor,deck){
  const morph=p.evolution;
  if(!morph||deck&&morph.deck!==deck)return applyLinks(quickScene(state,p,editor),p.links,deck);
  const next=applyLinks(quickScene(state,p,editor),morph.links.concat(p.links||[]),deck);
- if(!morph.shell)return next;
+ // The generic ring can swallow the entire fibre scaffold in a close-up.
+ // Keep an authored profile, otherwise play the strands and junctions directly.
+ if(!morph.shell||hasMusicWeb(state)&&!state._musicShell&&
+    !state.shellRing&&!state.shellRoll&&!state.shellFlute&&!state.shellBend)return next;
  const base=[next.shellRing,next.shellFlute,next.shellRoll,next.shellBend];
  return {...next,_musicShell:morph.shell.map((x,i)=>{
   const v=base[i]||0;
