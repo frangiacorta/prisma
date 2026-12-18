@@ -1,22 +1,22 @@
-import {trackSeconds} from './animation-clock.js?v=970cbfa3be5f';
-import {organizeWorkspace} from './workspace-layout.js?v=970cbfa3be5f';
-import {mountPresetLibrary} from './preset-library.js?v=970cbfa3be5f';
-import {newCreation,material} from './creative-model.js?v=970cbfa3be5f';
-import {addHelp} from './inspector-ui.js?v=970cbfa3be5f';
-import {META} from './model.js?v=970cbfa3be5f';
-import {EXTRA_BASE,newLight} from './studio-model.js?v=970cbfa3be5f';
-import {bindDesktopMenu} from './desktop-menu.js?v=970cbfa3be5f';
-import {automationEditor} from './automation-editor.js?v=970cbfa3be5f';
-import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=970cbfa3be5f';
-import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=970cbfa3be5f';
-import {pathValue} from './panels.js?v=970cbfa3be5f';
-import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=970cbfa3be5f';
-import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=970cbfa3be5f';
-import {createParameterShelf} from './inspector-shelf.js?v=970cbfa3be5f';
-import {installParameterActions} from './inspector-actions.js?v=970cbfa3be5f';
-import {mountParameterRoutes,canRouteParameter} from './parameter-route-editor.js?v=970cbfa3be5f';
-import {mountImageGraphEditor} from './image-graph-editor.js?v=970cbfa3be5f';
-import {mountSpatialSlice} from './spatial-field-panel.js?v=970cbfa3be5f';
+import {trackSeconds} from './animation-clock.js?v=5d53bcb22216';
+import {organizeWorkspace} from './workspace-layout.js?v=5d53bcb22216';
+import {mountPresetLibrary} from './preset-library.js?v=5d53bcb22216';
+import {newCreation,material} from './creative-model.js?v=5d53bcb22216';
+import {addHelp} from './inspector-ui.js?v=5d53bcb22216';
+import {META} from './model.js?v=5d53bcb22216';
+import {EXTRA_BASE,newLight} from './studio-model.js?v=5d53bcb22216';
+import {bindDesktopMenu} from './desktop-menu.js?v=5d53bcb22216';
+import {automationEditor} from './automation-editor.js?v=5d53bcb22216';
+import {isMotionAngle,motionParameterRange} from './motion-keyframes.js?v=5d53bcb22216';
+import {oscillatorView,sequenceLength,sequencePoints,sequenceView,trackSampler} from './modulation-view.js?v=5d53bcb22216';
+import {pathValue} from './panels.js?v=5d53bcb22216';
+import {CONTROL_NAMES,EXPERT_KEYS} from './control-vocabulary.js?v=5d53bcb22216';
+import {animationMarkup,motionGroups,composePanel,WORK_TABS} from './workflow-panels.js?v=5d53bcb22216';
+import {createParameterShelf} from './inspector-shelf.js?v=5d53bcb22216';
+import {installParameterActions} from './inspector-actions.js?v=5d53bcb22216';
+import {mountParameterRoutes,canRouteParameter} from './parameter-route-editor.js?v=5d53bcb22216';
+import {mountImageGraphEditor} from './image-graph-editor.js?v=5d53bcb22216';
+import {mountSpatialSlice} from './spatial-field-panel.js?v=5d53bcb22216';
 const get=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 const put=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
 export function mountWorkflowTools(api){
@@ -25,7 +25,7 @@ export function mountWorkflowTools(api){
  const sectionHome=document.querySelector('.inspector-tools'),sectionButtons=[document.getElementById('sections-open'),document.getElementById('sections-close')];
  const presets=document.getElementById('presets'),presetHome=presets.parentElement;let thumbnailObserver=null;const materialThumbs=new Map();document.body.classList.add('unified-library');
  const shelf=createParameterShelf({root,getState,getTab:api.getTab,showTab,openTrack:(path,label)=>openEditor({path,label}),revealControl,get,put,getRange:api.controlMeta,
-  setValue:(key,value)=>{remember(undefined,'Modifica parametro fissato');if(key.includes('.'))api.setNested(key,value);else api.setValue(key,value);renderControls();},
+  setValue:(key,value)=>{remember(undefined,'Modifica parametro');if(key.includes('.'))api.setNested(key,value);else api.setValue(key,value);renderControls();},
   edit:(change,label)=>{remember(undefined,label);change(getState());api.syncMasterStates();mark();renderControls();}});
  let routeEditor,graphEditor,spatialPlayhead;
  const graphView={open:false,id:'scene',op:'blur',mod:null};
@@ -258,5 +258,5 @@ export function mountWorkflowTools(api){
  }
  function beforeRender(){graphEditor?.dispose();graphEditor=null;root.refreshParameterShelf=null;sectionHome.append(...sectionButtons);if(popup){curveEditor?.dispose();curveEditor=null;if(popup.tagName==='DIALOG'&&!popup.open)popupRequest=null;popup.remove();popup=null;}thumbnailObserver?.disconnect();thumbnailObserver=null;if(presets.isConnected)presetHome.append(presets);}
  function afterRender(){if(popupRequest)openEditor(popupRequest);}
- return {beforeRender,afterRender,removeTrack,get editingTrack(){return popupRequest?.path;},openTrack:(path,label,pointAt)=>openEditor({path,label,...(Number.isFinite(pointAt)?{pointAt,pointView:'curve',focusPoint:true}:{})}),syncPlayhead:()=>{curveEditor?.playhead();graphEditor?.playhead();spatialPlayhead?.();},revealControl,closeEditor,get level(){return level;},get lastAction(){return lastAction;},get lockedKeys(){return getState().controlLocks||[];},decorate,dirty:()=>{status.textContent='Salvataggio…';},saved:()=>{status.textContent='Sessione salvata in questo browser';},saveFailed:()=>{status.textContent='Salvataggio locale non riuscito · esporta un preset';},refreshStatus:()=>{status.textContent='Sessione locale · preset salvati in I miei preset';}};
+ return {beforeRender,afterRender,removeTrack,createTrack:(path,label)=>{openEditor({path,label});activateEditor(path,label);},get editingTrack(){return popupRequest?.path;},openTrack:(path,label,pointAt)=>openEditor({path,label,...(Number.isFinite(pointAt)?{pointAt,pointView:'curve',focusPoint:true}:{})}),syncPlayhead:()=>{curveEditor?.playhead();graphEditor?.playhead();spatialPlayhead?.();},revealControl,closeEditor,get level(){return level;},get lastAction(){return lastAction;},get lockedKeys(){return getState().controlLocks||[];},decorate,dirty:()=>{status.textContent='Salvataggio…';},saved:()=>{status.textContent='Sessione salvata in questo browser';},saveFailed:()=>{status.textContent='Salvataggio locale non riuscito · esporta un preset';},refreshStatus:()=>{status.textContent='Sessione locale · preset salvati in I miei preset';}};
 }

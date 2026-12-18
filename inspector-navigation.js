@@ -1,10 +1,55 @@
-import {META} from './model.js?v=970cbfa3be5f';
-import {controlCondition} from './control-help.js?v=970cbfa3be5f';
-import {controlValue,formatControl} from './inspector-shelf.js?v=970cbfa3be5f';
-import {PANEL_GUIDES} from './workspace-layout.js?v=970cbfa3be5f';
-import {referenceCards} from './preset-library.js?v=970cbfa3be5f';
-import {hasBotanicalGrowth} from './botanical-model.js?v=970cbfa3be5f';
-import {CONTROL_NAMES,BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=970cbfa3be5f';
+import {META} from './model.js?v=5d53bcb22216';
+import {controlCondition,controlHelp} from './control-help.js?v=5d53bcb22216';
+import {controlValue,formatControl} from './inspector-shelf.js?v=5d53bcb22216';
+import {PANEL_GUIDES} from './workspace-layout.js?v=5d53bcb22216';
+import {referenceCards} from './preset-library.js?v=5d53bcb22216';
+import {hasBotanicalGrowth} from './botanical-model.js?v=5d53bcb22216';
+import {CONTROL_NAMES,BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=5d53bcb22216';
+// An intent points to existing controls, never to a replacement preset.
+// Keep the first result actionable and leave related controls after it.
+const intentGroups=[
+ ['polvere finissima|puntini piccoli|polvere sottile|granelli piccolissimi|particelle fini|pulviscolo','pSize pCount pSoftness','Riduci il diametro. Aumenta il numero per riempire la scena.'],
+ ['granelli giganti|palline grosse|particelle grandi|nodi enormi','pSize pNodeRatio pSizeSpread','Aumenta il diametro, poi regola la dimensione relativa dei nodi.'],
+ ['vernice bagnata|vernice lucida|effetto bagnato|smalto|effetto laccato','coat coatRoughness roughness gloss','Aumenta la vernice e riduci la sua ruvidità.'],
+ ['rami che oscillano|vento tra i rami|rami al vento|rami mossi|far oscillare i rami','dynWind dynAmount dynGust dynStiffness','Attiva la dinamica e alza il vento. Le raffiche variano la spinta.'],
+ ['tutto a fuoco|senza sfocatura|togli sfocatura|nessuna sfocatura|immagine nitida|metti a fuoco','focusBlur focusDepth','Imposta la sfocatura a zero per mantenere nitidi tutti i piani.'],
+ ['ragnatela morbida|rete soffice|tela di ragno|fibre morbide','structWeaveMembrane structWeaveFinesse structWeaveFlex fiberPile','Aggiungi il velo tra i rami e regola finezza e flessione.'],
+ ['luce dentro il fumo|fumo luminoso|fumo illuminato|illuminare il fumo|luce nella nebbia','pVolumeBounce pVolumeDensity pVolumeShadow','Con una luce accesa, aumenta la diffusione nelle zone in ombra.'],
+ ['palline di cotone|lana|velluto|superficie pelosa|peluria|effetto cotone','fiberPile fiberLength fiberGrowth','Aumenta la peluria e poi allunga le fibre.'],
+ ['fumo denso|nuvola densa|nebbia fitta|piu fumo','pVolumeDensity pVolumeContinuity pVolumeTurbulence','Aumenta la densità e regola la continuità del volume.'],
+ ['entrare nel fumo|attraversare la nube|viaggio dentro il fumo','pVolumeDolly pVolumeDensity','Avanza con la camera attraverso il volume.'],
+ ['capelli ricci|fili arricciati|arricciare i fili','filCurl filCurlTurns filLength','Aumenta la curvatura e regola i giri.'],
+ ['scie lunghe|strisce di luce|strascico|coda luminosa','pTrailLength pTrailOpacity pTrailPersistence','Allunga le scie e controlla quanto rimangono visibili.'],
+ ['film iridescente|colori cangianti|riflessi arcobaleno|riflessi colorati','iridescence thinFilm filmThickness','Regola l’iridescenza e lo spessore del film.'],
+ ['aprire i fiori|sbocciare|fioritura|fiori che crescono','botFlowerGrowth botBloom botBloomDelay','Anima la crescita dei fiori e distribuisci le aperture nel tempo.'],
+ ['steli lunghi|allungare il gambo','botStemLength botGrowth','Allunga lo stelo o animane lo sviluppo.'],
+ ['piu rami|moltiplicare i rami|rami fitti','botBranching botBranchDepth botBranchGrowth','Regola il numero delle biforcazioni e la profondità.'],
+ ['buco al centro|sfera bucata|bucare la sfera','hole holeAspect holeX holeY','Apri un foro e spostane il centro sui due assi.'],
+ ['effetto vetro|vetro trasparente|vetro colorato|rendere trasparente','transparency refraction thickness','Aumenta la trasparenza e regola la rifrazione.'],
+ ['vetro satinato|vetro opaco','roughness transparency','Alza la ruvidità di un materiale trasparente.'],
+ ['aprire i petali|petali aperti','petalOpen petalCurl petalGrowth','Aumenta l’apertura. Regola quanto si piegano le punte.'],
+ ['ombre morbide|ombre soffici','pSelfShadowSoftness pShadowSoftness','Allarga la penombra sulla forma o sul piano.'],
+ ['punti lontani|distanziare i granelli|separare le particelle','pGrainSpacing pGroupSpacing','Aumenta lo spazio tra punti o tra gruppi.'],
+ ['rete di punti|unire i punti|collegare le particelle|fili tra granelli','pLinks pLinkReach pLinkNeighbors pLinkWidth','Collega i granelli e scegli distanza e numero dei vicini.'],
+ ['ruotare in orizzontale|un giro solo|fare un giro|rotazione completa','rotateY rotateX rotateZ','Anima l’angolo con un ciclo di 360° per giro.'],
+ ['glitch verticale|disturbo verticale','finishGlitchShape finishGlitchAngle','In Struttura scegli Bande verticali.'],
+ ['glitch brevissimo|glitch lampo|flash veloce','finishGlitchDuty finishGlitchFlashMs','Riduci la durata oppure attiva Impulsi brevi in millisecondi.'],
+ ['fiamme|turbolenza nel fumo|vortici di fumo','pVolumeTurbulence pVolumeSmoke','Aumenta la turbolenza e il moto interno.'],
+ ['mare mosso|onde liquide','bioWater pVolumeRoll','Regola l’ampiezza delle onde nel liquido.'],
+ ['creare un vortice|risucchio|mulinello','pVortex pCounterflow pReentry','Aumenta il vortice e regola il ritorno delle particelle.'],
+ ['materia che respira|membrana che si gonfia|effetto respiro','pBreath structBreath','Regola l’espansione ritmica della forma.'],
+ ['fondere i colori|sfumare i colori|sovrapporre colori','colorSoftness colorLayers colorLayerMix','Allarga la sfumatura e mescola gli strati di colore.'],
+ ['fondo sfocato|sfondo sfocato|profondita di campo','focusBlur focusDepth','Alza la sfocatura e scegli il piano nitido.'],
+ ['effetto metallo|specchio|riflessi metallici','metal roughness','Alza la componente metallica e riduci la ruvidità.'],
+ ['sfera in polvere|sgretolare la sfera|trasformare in granelli','sceneGrains grainDispersal pSize','Sposta la quota verso i granelli e regola la dispersione.'],
+ ['pieghe della pelle|rughe organiche|superficie rugosa','textureWrinkles textureFolds textureRandomness','Aumenta le grinze e spezza la regolarità della trama.']
+];
+const contentWords=s=>s.split(' ').filter(x=>x.length>1&&!/^(come|far|fare|vorrei|per|piu|togliere|una|un|che|il|lo|la|le|di|da|nei|nel|nella|del|delle|sui|sul|con|su|al|alla)$/.test(x));
+const intentIndex=intentGroups.flatMap(([names,keys,hint])=>names.split('|').map(name=>({words:contentWords(name),keys:keys.split(' '),hint})));
+function searchIntent(terms){
+ if(!terms.length)return null;
+ return intentIndex.find(item=>item.words.length===terms.length&&item.words.every(x=>terms.includes(x)));
+}
 // Navigation only: the creation and its renderer are never changed here.
 export const NAV_GROUPS=[
  {id:'shape',label:'Forma',tabs:[['shape','Forma','shape']]},
@@ -235,12 +280,14 @@ export function mountControlSearch({assets=()=>[],getState=()=>null,getEngine,ge
     const aliases={tone:'esposizione luminosita saturazione correzione colore fotografia',photo:'filtri effetti finitura post processing',motion:'moto animazione animare muovere movimento ritmo velocita',fields:'attrazione repulsione magneti poli interazione',body:'webcam tracking mani braccia'};
     const oldNames=PROCEDURES.filter(t=>ancestors.some(a=>a.includes(t.label)||a.includes(SECTION_NAMES[t.label]||t.label))).flatMap(t=>[t.label,...t.aliases]);
     const parameterAliases={...BOTANICAL_SEARCH_ALIASES,structWeaveReach:['altezza dei rami','lunghezza dei germogli'],cellPearl:['cellule madreperlacee','madreperla','riflessi perlacei'],cellFilm:['spessore madreperla'],pAttract:['attrazione','campo orbitale','poli'],pRepel:['repulsione','campo orbitale','poli'],veilAmount:['veli','aureola','ventaglio','lamine','sfera in veli'],fiberGrowth:['peluria durante la crescita','pelo dei germogli'],fiberPile:['pelo','pelosità','cotone','lana','velluto'],fiberLength:['lunghezza peluria','fibrille'],structWeaveCradle:['ragnatele','tela','rete','fili'],structWeaveNodes:['palline','nodulo','giunzioni'],structWeaveCupSize:['grandezza delle palline'],structWeaveCupLight:['controluce','coppe illuminate'],lightBounce:['luce indiretta','riflessi vicini','rimbalzi','luce riflessa'],lightWrap:['luce morbida','ombra morbida'],pSelfShadow:['ombra di contatto','ombre reciproche'],hole:['buco','foro','buca','apertura'],rotateX:['gira','giro','ruota'],rotateY:['gira','giro','ruota'],rotateZ:['gira','giro','ruota'],transparency:['trasparente','vetro','opaco'],sceneGrains:['passaggio','morph','dissolvi','particelle','superficie'],pSize:['dimensione','grandezza','ingrandisci','spessore granelli'],pNodeRatio:['dimensione dei nodi'],structWeaveBranching:['ramificazione del reticolo','rami del reticolo'],pVeilTwist:['avvolgimento'],structDelay:['ritardo','sfasamento'],pReentry:['ricircolo','membrana particellare','ripiegamento','rivoltare','cavità'],growthFeed:['Nutrimento'],growthKill:['Consumo'],growthAge:['Sviluppo della trama'],growthDepth:['Incisione / rilievo'],filPhase:['Scorrimento'],filWind:['Oscillazione delle punte'],structBreath:['Dilatazione del respiro'],structFlap:['Apertura del battito'],glow:['Diffusione alone'],emission:['Luce propria']};
-    const parameter=el.dataset.param||el.dataset.path||el.dataset.color;
+    const parameter=el.dataset.param||el.dataset.path||el.dataset.color||el.dataset.finishSelect;
     oldNames.push(...legacy,...(parameterAliases[parameter]||[]),...(FORM_SEARCH_ALIASES[parameter]||[]),everydayNames[parameter]||'');
     const haystack=clean([label,parameter,META[parameter]?.[0],entryLabel(el),...ancestors,...oldNames,el.dataset.searchAliases||'',tab.label,({structure:'geometria forma',look:'materiale luce aspetto',post:'post processing filtri',interaction:'modulazione interazione'})[tab.group]||'',aliases[tab.id]||''].join(' '));
     const key=recipeKey(el);
     if(key&&recipes.has(key)){recipes.get(key).haystack+=' '+haystack;continue;}
     const entry={tab:tab.id,label,key:parameter,parameter:el.matches('input,select'),path:[...(tab.groupLabel===tab.label?[tab.label]:[tab.groupLabel,tab.label]),...ancestors].join(' › '),selector,haystack};
+    entry.tokens=haystack.split(' ');
+    if(parameter&&META[parameter])entry.help=clean(controlHelp(parameter,getEngine())||'');
     entries.push(entry);if(key)recipes.set(key,entry);
    }
   }
@@ -252,7 +299,7 @@ export function mountControlSearch({assets=()=>[],getState=()=>null,getEngine,ge
   if(!words.length&&!group){
    results.replaceChildren();results.hidden=false;drawTabs();status.textContent='';
    const list=document.createElement('div');list.className='search-examples';
-   for(const [label,query] of [['Diametro dei granelli','diametro dei granelli'],['Reticolo di fibre','ragnatela'],['Messa a fuoco','tutto a fuoco'],['Camera e zoom','zoom macro'],['Audio PC','audio pc']]){
+   for(const [label,query] of [['Polvere finissima','polvere finissima'],['Ragnatela morbida','ragnatela morbida'],['Luce dentro il fumo','luce dentro il fumo'],['Vernice bagnata','vernice bagnata'],['Tutto a fuoco','tutto a fuoco'],['Rami che oscillano','rami che oscillano'],['Audio PC','audio pc']]){
     const button=document.createElement('button');button.type='button';button.textContent=label;
     button.onclick=()=>{input.value=query;input.focus({preventScroll:true});search();};list.append(button);
    }
@@ -268,14 +315,16 @@ export function mountControlSearch({assets=()=>[],getState=()=>null,getEngine,ge
    }).catch(()=>{loadingPanels=null;});
   }
   const snapshot=getState();
-  const full=words.join(' '),score=entry=>{
-   const label=clean(entry.label),tokens=entry.haystack.split(' ');
+  const full=words.join(' '),terms=contentWords(full),intent=searchIntent(terms),score=entry=>{
+   const label=clean(entry.label),tokens=entry.tokens||entry.haystack.split(' ');
    if(!full)return 1;
    if(label===full)return entry.key?110:entry.run?105:entry.tab==='library'?84:100;
+   if(intent&&entry.key&&intent.keys.includes(entry.key))return 108-intent.keys.indexOf(entry.key);
    if(entry.parameter&&words.every(word=>label.split(' ').includes(word)))return 90;
    if(label.startsWith(full))return 70;
    if(words.every(w=>tokens.includes(w)))return 50;
    if(words.every(w=>tokens.some(t=>t.startsWith(w))))return 30;
+   if(terms.length&&entry.help&&terms.every(w=>entry.haystack.includes(w)||entry.help.includes(w)))return 12;
    return 0;
   };
   const actions=[['Flow','#single-flow-open','evoluzione scena unica mix'],['Nuova creazione','#reset','ricomincia sfera semplice'],['Salva preset','#favorite','aggiungi alla libreria'],['Fluoddity','.topbar .ultra-open','simulazione particelle'],['TouchDesigner','#td-open','connessione td'],['Rifai','#redo','ripeti redo'],['Guida pratica','#guide-open','tutorial'],['Prestazioni','#performance-open','gpu qualità risoluzione'],['Audio PC','.pc-options','suono musica modula audio pc spotify ritardo tempo cassa'],['Esporta','#export-open','scarica video video mp4 immagine png'],['Playground','#playground-open','live performance consolle'],['Preset','#gallery-open','reference dalla moodboard i miei preset importa json apri salva'],['Annulla','#undo','indietro annulla undo'],['Variazione casuale','#randomize','varia casuale'],['Schermo intero','#fullscreen','grande fullscreen']].map(([label,selector,aliases])=>({label,selector,path:'Comando',haystack:clean(label+' '+aliases),action:true}));
@@ -284,6 +333,9 @@ export function mountControlSearch({assets=()=>[],getState=()=>null,getEngine,ge
   const top=results.scrollTop;
   results.replaceChildren();results.hidden=false;status.textContent=found.length?found.length+(found.length===1?' risultato':' risultati'):'';
   drawTabs();
+  if(intent&&found.some(e=>intent.keys.includes(e.key))){
+   const note=document.createElement('p');note.className='pr-intent';note.textContent=intent.hint;results.append(note);
+  }
   if(!found.length){const empty=document.createElement('p');empty.className='search-empty';empty.textContent=group==='saved'&&!words.length?'Non hai ancora salvato preset.':'Nessun risultato. Cambia la ricerca o la categoria.';results.append(empty);}
   for(const entry of found.slice(0,limit)){
    const b=document.createElement('button');b.type='button';b.className='control-search-result';if(entry.key)b.dataset.resultKey=entry.key;const title=document.createElement('strong'),path=document.createElement('small');title.textContent=entry.label;path.textContent=entry.path;b.append(title,path);

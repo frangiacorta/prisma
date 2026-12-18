@@ -1,5 +1,5 @@
-import {onlineDirector} from './director-connection.js?v=970cbfa3be5f';
-import {DIRECTOR_BRIEF,validateDirectorPlan} from './director-model.js?v=970cbfa3be5f';
+import {onlineDirector} from './director-connection.js?v=5d53bcb22216';
+import {DIRECTOR_BRIEF,validateDirectorPlan} from './director-model.js?v=5d53bcb22216';
 
 async function readReply(response){
  try{return await response.json();}
@@ -17,14 +17,37 @@ export class PlaygroundDirector{
  async start(){
   if(this.running)return;
   if(!onlineDirector()&&!['localhost','127.0.0.1','[::1]'].includes(location.hostname)){this.phase='unavailable';this.status('Apri la sessione nella Regia online per usarla anche dal telefono, oppure sul PC con Codex.');return;}
-  if(!this.engine.decks.A||!this.engine.decks.B||Object.values(this.engine.pending).some(Boolean)){this.status('Attendi che entrambe le scene siano pronte.');return;}
-  this.engine.flow.stop();this.engine.mix(this.engine.config.mix);
-  const controller=new AbortController(),signal=controller.signal;this.sessionRevision++;this.controller=controller;this.running=true;this.phase='connecting';this.status(onlineDirector()?'Collego la regia online…':'Collego Codex…');
+  const controller=new AbortController(),signal=controller.signal;this.sessionRevision++;this.controller=controller;this.running=true;
   try{
+   const engine=this.engine;
+   this.phase='arming';this.status('Preparo i banchi per la regia…');
+   // Studio → Flow starts only the visible bank. Leave it on air and
+   // prepare the other one before requesting a single online session.
+   if(engine.flow.single){
+    const hidden=engine.config.flow.singleDeck==='A'?'B':'A';
+    if(!engine.decks[hidden]&&!engine.pending[hidden]){
+     this.loading=hidden;this.status('Preparo la scena '+hidden+' fuori onda…');
+     const ok=await engine.load(hidden,{...engine.config.decks[hidden],prepareBudget:60000});
+     if(signal.aborted)return;
+     this.loading=null;
+     if(!ok)throw Error('Preparazione della scena '+hidden+' non riuscita.');
+    }
+   }else if(engine.config.flow.enabled)engine.flow.stop();
+   const deadline=performance.now()+60000;
+   while(engine.restoring||Object.values(engine.pending).some(Boolean)){
+    if(performance.now()>deadline)throw Error('I banchi non sono ancora pronti.');
+    await wait(80,signal);
+   }
+   if(signal.aborted)return;
+   if(!engine.decks.A||!engine.decks.B)throw Error('Manca una scena. Caricala in Manuale.');
+   this.phase='connecting';this.status(onlineDirector()?'Collego la regia online…':'Collego Codex…');
    const response=await this.request('/api/assistant/status',{cache:'no-store',signal:AbortSignal.any([signal,AbortSignal.timeout(20000)])}),connection=await readReply(response);
+   if(signal.aborted)return;
    if(!response.ok||!connection.available||!connection.token)throw Error(connection.message||'Apri Codex e accedi, poi riprova.');
    if(!connection.director)throw Error('Il servizio Prisma sul PC va aggiornato e riavviato per usare la regia AI.');
    if(connection.cloud){const r=await this.request('/api/director/session',{method:'POST',headers:{'Content-Type':'application/json','X-Prisma-Assistant':connection.token},body:'{}',signal});const session=await readReply(r);if(!r.ok)throw Error(session.error||'Avvio non riuscito.');if(signal.aborted)return;this.onlineSession={id:session.id,token:connection.token};this.usage={attempts:0,limit:session.limit,dayUsed:session.dayUsed,dayLimit:session.dayLimit};}
+   if(engine.flow.single)engine.handoffSingle();
+   engine.mix(engine.config.mix);
    while(!signal.aborted){
     if(document.hidden)throw Error('Regia sospesa: torna a questa scheda e riavviala quando vuoi.');
     const e=this.engine,c=e.config,d=c.director;

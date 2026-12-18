@@ -1,13 +1,13 @@
-import {mountBaseSelector} from './base-form-selector.js?v=970cbfa3be5f';
-import {schemaFor,syncField} from './parameter-fields.js?v=970cbfa3be5f';
-import {sceneEffects,formatControl} from './inspector-shelf.js?v=970cbfa3be5f';
-import {controlCondition,conditionActivation} from './control-help.js?v=970cbfa3be5f';
-import {cloudBody,grainMix} from './body-layers.js?v=970cbfa3be5f';
-import {syncMaterialControl} from './studio-model.js?v=970cbfa3be5f';
-import {hasMotionPoints} from './motion-keyframes.js?v=970cbfa3be5f';
-import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=970cbfa3be5f';
+import {mountBaseSelector} from './base-form-selector.js?v=5d53bcb22216';
+import {schemaFor,syncField} from './parameter-fields.js?v=5d53bcb22216';
+import {sceneEffects,formatControl} from './inspector-shelf.js?v=5d53bcb22216';
+import {applyConditionPatch,conditionChangeTitle,conditionPlan} from './control-help.js?v=5d53bcb22216';
+import {cloudBody,grainMix} from './body-layers.js?v=5d53bcb22216';
+import {syncMaterialControl} from './studio-model.js?v=5d53bcb22216';
+import {hasMotionPoints} from './motion-keyframes.js?v=5d53bcb22216';
+import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=5d53bcb22216';
 // Inspector actions are explicit state edits, recorded by the app's undo history.
-import {sources} from './growth-model.js?v=970cbfa3be5f';
+import {sources} from './growth-model.js?v=5d53bcb22216';
 export const SHAPE_ZERO=[...sources,'flowWarpAmount',...BOTANICAL_GROWTH_KEYS,'deform','asymmetry','twist','waves','hole','cut','roundness','taper','bendX','bendY','lobeAmount','pinch','rimRound','petalAmount','stemAmount','loopAmount','veilAmount','structWeaveCradle','structWeaveNodes','structWeaveMembrane','structShell','structFibres','structWeft','structSlices','structRadial','structLayers','structGrowth','structCurl','structFold','structBreath','structFlap','structScallop','structSpiral','structStagger','structRuffle','structTaper','filLength'];
 const PARTICLE_ZERO=['pOpening','pCloudCore','pCloudHalo','pCellAmount','pClumps','pLobeDepth','pOrganic','pWarp','pNeural','pTentacle','pOuter','pBundleAmount','pFoldDepth','pInflate','pContract','pPores','pSkinOpening'];
 export const MOTION_ZERO=['bioFlow','filWind','structWeaveFlex','pVeilFlow','pVeilBreath','dynAmount','growthFlow','filmFlow','filmSwirl','pTravel','pVortex','pReentry','pLife','pSignal','pBreath','pRandom','pJitter','pWander','pSpaceWarp','pOrbitPrecession','pOrbitDrift','pTentacleWave','pInflate','pContract','finishWarpMotion','finishGlassMotion','finishGlyphVariation'];
@@ -44,7 +44,7 @@ function installAudition(range,host,state,key){
   event.preventDefault();event.stopImmediatePropagation();
   const id=event.pointerId,box=range.getBoundingClientRect(),initial=range.value;
   const note=document.createElement('output'),stop=new AbortController(),opts={signal:stop.signal,capture:true};
-  const patch=conditionActivation(state,key);
+  const {patch,condition,manual}=conditionPlan(state,key);
   const emit=detail=>window.dispatchEvent(new CustomEvent('prisma-audition',{detail}));
   let prev;
   const show=e=>{
@@ -52,9 +52,10 @@ function installAudition(range,host,state,key){
    const val=units.fromFraction(Math.min(1,Math.max(0,(e.clientX-box.left-6)/Math.max(1,box.width-12))));
    if(val===prev)return;
    prev=val;syncField(range,val);
+   if(manual){note.textContent=condition;return;}
    note.textContent='Prova · '+units.format(val)+(patch?' · requisiti temporanei':'');
    emit(s=>{
-    for(const [k,v] of Object.entries(patch||{}))assign(s,k,v);
+    if(patch)applyConditionPatch(s,patch);
     if(s.motions?.[key])s.motions[key].enabled=false;
     assign(s,key,val);
    });
@@ -63,7 +64,7 @@ function installAudition(range,host,state,key){
    if(e.pointerId!=null&&id!==e.pointerId||e.type==='keydown'&&e.key!=='Escape')return;
    stop.abort();note.remove();range.value=initial;
    syncField(range,range.dataset.log?units.fromFraction(+initial):+initial);
-   emit(null);
+   if(!manual)emit(null);
   };
   note.className='value-audition';host.append(note);
   range.setPointerCapture(id);
@@ -164,7 +165,10 @@ export function decorateInspector({root,state,baseline,tab,edit}){
   const note=document.createElement('small'),enable=document.createElement('button');note.className='condition-note';note.hidden=true;
   enable.type='button';enable.className='condition-action';enable.textContent='Attiva requisito';enable.hidden=true;
   const details=document.createElement('span');note.append(details,enable);host.append(note);
-  enable.onclick=()=>{const patch=conditionActivation(state,key);if(patch)edit(s=>{for(const [k,v] of Object.entries(patch))assign(s,k,v);},'Requisito attivato');};
+  enable.onclick=()=>{
+   const {patch}=conditionPlan(state,key);
+   if(patch)edit(s=>applyConditionPatch(s,patch),'Requisiti applicati · puoi annullare');
+  };
   if(el.type==='range')installAudition(el,host,state,key);
   rangeRows.push({host,el,key,base,reset,note,details,enable});
  }
@@ -240,9 +244,9 @@ export function decorateInspector({root,state,baseline,tab,edit}){
  function refresh(){
   if(supportStatus)supportStatus.hidden=(state.botAttach??1)<1||botanicalSupportCount(state,!cloudBody(state))>0;
   const conditions=new Map();
-  function required(key){if(!conditions.has(key))conditions.set(key,controlCondition(state,key));return conditions.get(key);}
+  function required(key){if(!conditions.has(key))conditions.set(key,conditionPlan(state,key));return conditions.get(key);}
   for(const info of infos){
-   const condition=required(info.dataset.helpKey);
+   const {condition}=required(info.dataset.helpKey);
    if(priorInfo.get(info)===condition&&priorInfo.has(info))continue;
    priorInfo.set(info,condition);
    if((info.dataset.helpCondition||'')!==condition)info.dataset.helpCondition=condition;
@@ -254,24 +258,25 @@ export function decorateInspector({root,state,baseline,tab,edit}){
   let changedCount=0,previousRow;
   for(const row of rangeRows){
    const {host,key,base,reset,note,details,enable}=row;
-   const changed=!equal(at(state,key),base),condition=required(key);
-   const sameRequirement=!!condition&&previousRow?.condition===condition&&host.previousElementSibling===previousRow.host&&!host.dataset.parameterCluster;
+   const changed=!equal(at(state,key),base),{condition,patch}=required(key);
+   const signature=patch&&JSON.stringify(patch);
+   const sameRequirement=!!condition&&previousRow?.condition===condition&&previousRow.signature===signature&&host.previousElementSibling===previousRow.host&&!host.dataset.parameterCluster;
    host.classList.toggle('shared-requirement',sameRequirement);
    previousRow=row;
    if(changed){changedCount++;for(const d of detailsByControl.get(key)||[])changedSections.add(d);}
-   if(row.changed===changed&&row.condition===condition&&!condition)continue;
-   row.changed=changed;row.condition=condition;
+   if(row.changed===changed&&row.condition===condition&&row.signature===signature)continue;
+   row.changed=changed;row.condition=condition;row.signature=signature;
    host.classList.toggle('is-changed',changed);host.classList.toggle('condition-unmet',!!condition);
    if(reset.disabled===changed)reset.disabled=!changed;
    if(!reset.hidden)reset.hidden=true;
    if(note.hidden===!!condition)note.hidden=!condition;
    if(details.textContent!==condition)details.textContent=condition;
-   const patch=condition&&conditionActivation(state,key,condition);
    if(enable.hidden===!!patch)enable.hidden=!patch;
    if(patch){
-    const names=Object.keys(patch).map(k=>helpNames.get(k)).filter(Boolean);
-    const label=key.startsWith('pTrail')?'Prepara scie':names.length===1?'Attiva '+names[0]:'Attiva requisiti';
-    const title=Object.entries(patch).map(([k,v])=>(helpNames.get(k)||k)+' '+formatControl(k,v)).join(' · ');
+    const changes=Object.entries(patch).map(([k,v])=>conditionChangeTitle(k,v,helpNames.get(k)));
+    const label=changes.length===1?changes[0]||'Attiva requisito':'Applica '+changes.length+' modifiche';
+    const title=changes.filter(Boolean).join(' · ');
+    enable.setAttribute('aria-label',title||label);
     if(enable.textContent!==label)enable.textContent=label;
     if(enable.title!==title)enable.title=title;
    }

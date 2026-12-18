@@ -1,9 +1,12 @@
-import {trackSampler} from './modulation-view.js?v=970cbfa3be5f';
-import {lightLabel} from './studio-model.js?v=970cbfa3be5f';
-import {timelineGraph} from './timeline-lane.js?v=970cbfa3be5f';
-import {GROUPS} from './model.js?v=970cbfa3be5f';
-import {mountWorkspaceNavigation} from './workspace-navigation.js?v=970cbfa3be5f';
-import {bindDesktopMenu} from './desktop-menu.js?v=970cbfa3be5f';
+import {controlCondition} from './control-help.js?v=5d53bcb22216';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=5d53bcb22216';
+import {sceneEffects} from './inspector-shelf.js?v=5d53bcb22216';
+import {trackSampler} from './modulation-view.js?v=5d53bcb22216';
+import {lightLabel} from './studio-model.js?v=5d53bcb22216';
+import {timelineGraph} from './timeline-lane.js?v=5d53bcb22216';
+import {GROUPS} from './model.js?v=5d53bcb22216';
+import {mountWorkspaceNavigation} from './workspace-navigation.js?v=5d53bcb22216';
+import {bindDesktopMenu} from './desktop-menu.js?v=5d53bcb22216';
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('prisma-desk-'+key))??fallback;}catch{return fallback;}};
@@ -58,7 +61,7 @@ function range(grip,current,min,max){
 }
 const icons={shape:'shape',material:'material',color:'palette',light:'sun',background:'background',photo:'photo',motion:'motion',fields:'fields',library:'library'};
 
-export function mountDesk({getState,showTab,openTrack,removeTrack,seek,getPosition,icon,remember,mark,setPlaying,onTrackChange}){
+export function mountDesk({getState,showTab,openTrack,motionPanel,createTrack,removeTrack,seek,getPosition,icon,remember,mark,setPlaying,onTrackChange}){
  const workspace=document.querySelector('.workspace'),studio=workspace.querySelector('.studio');
  const inspector=workspace.querySelector('.inspector'),head=inspector.querySelector('.inspector-head');
  const tabs=document.querySelector('#tabs'),controls=document.querySelector('#controls'),guide=document.querySelector('#panel-guide');
@@ -181,7 +184,7 @@ export function mountDesk({getState,showTab,openTrack,removeTrack,seek,getPositi
  const mobileDefault=compact.matches;
  let timelinePreference=read(mobileDefault?'mobile-timeline':'timeline',null);
  let opened=timelinePreference??false,height=read('timeline-height',204);
- let previousTracks='',previousDuration=0,frame=0,lastPosition=null,previousState=null;
+ let previousTracks='',previousDuration=0,previousDivisions=0,frame=0,lastPosition=null,previousState=null;
  let editingTimeline=false;
  // Saved curves predate the per-track membership flag. Keep them editable
  // when muted, just like tracks explicitly added to a current project.
@@ -230,11 +233,87 @@ export function mountDesk({getState,showTab,openTrack,removeTrack,seek,getPositi
    {label:opened?'Richiudi timeline':'Apri timeline',action:()=>{fold(!opened);toggle.focus();}},undoAction());
   return {anchor:isRuler?ruler:isEmpty?target.closest('.rack-empty')||lanes:target.closest('button')||toggle,label:'Timeline',items};
  });
- rack.querySelector('.rack-add').onclick=()=>{
-  setPanel(true);showTab('motion');const add=controls.querySelector('#add-animation');if(!add)return;
-  for(let p=add.closest('details');p;p=p.parentElement.closest('details'))p.open=true;
-  add.scrollIntoView({block:'nearest'});add.focus({preventScroll:true});
-  try{add.showPicker?.();}catch{}
+ const addButton=rack.querySelector('.rack-add');
+ const picker=document.createElement('div');picker.popover='auto';picker.id='pr-tracks';
+ picker.setAttribute('role','dialog');picker.setAttribute('aria-label','Aggiungi traccia');
+ picker.innerHTML='<header><strong>Aggiungi traccia</strong><button type="button" aria-label="Chiudi">×</button></header><input type="search" aria-label="Cerca parametro da animare" placeholder="Cerca parametro da animare" autocomplete="off"><div class="pr-track-list"></div>';
+ document.body.append(picker);
+ addButton.setAttribute('aria-haspopup','dialog');addButton.setAttribute('aria-controls',picker.id);
+ const filter=picker.querySelector('input'),options=picker.querySelector('.pr-track-list');
+ const normalize=t=>t.toLocaleLowerCase('it').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ let choices=[];
+ const place=()=>{
+  const r=addButton.getBoundingClientRect();
+  picker.style.left=Math.max(8,Math.min(innerWidth-picker.offsetWidth-8,r.right-picker.offsetWidth))+'px';
+  picker.style.top=Math.max(8,Math.min(r.top-picker.offsetHeight-6,innerHeight-picker.offsetHeight-8))+'px';
+ };
+ picker.querySelector('header button').onclick=()=>{picker.hidePopover();addButton.focus();};
+ picker.addEventListener('toggle',()=>{addButton.setAttribute('aria-expanded',String(picker.matches(':popover-open')));if(picker.matches(':popover-open'))place();});
+ const draw=()=>{
+  const tokens=normalize(filter.value.trim()).split(/\s+/),out=document.createDocumentFragment();
+  let last=-1,found=0;
+  for(const item of choices){
+   if(!tokens.every(t=>item.words.includes(t)))continue;
+   if(last!==item.rank){
+    const category=document.createElement('strong');last=item.rank;
+    category.textContent=['In evidenza','Già in timeline','Disponibili','Da attivare'][item.rank];out.append(category);
+   }
+   const b=button(item.name,()=>{
+    picker.hidePopover();fold(true);
+    if(item.present)openTrack(item.path,item.name);
+    else createTrack(item.path,item.name);
+   });
+   const row=document.createElement('div');row.className='pr-track-entry';row.append(b);
+   if(item.condition){
+    const show=button('Requisiti',()=>{
+     picker.hidePopover();
+     const search=document.getElementById('control-search');setPanel(true);
+     search.focus();search.value=item.name;search.dispatchEvent(new Event('input',{bubbles:true}));
+     const match=[...document.querySelectorAll('.control-search-result')].find(el=>el.dataset.resultKey===item.key);
+     match?.click();
+    });
+    show.setAttribute('aria-label','Requisiti · '+item.name);
+    show.className='pr-track-help';row.append(show);
+   }
+   b.dataset.trackChoice=item.path;
+   const hint=document.createElement('small');hint.textContent=item.present?'Apri':'＋';b.append(hint);
+   if(item.condition){const detail=document.createElement('span');detail.textContent=item.condition;b.append(detail);}
+   out.append(row);found++;
+  }
+  if(!found){const empty=document.createElement('p');empty.textContent='Nessuna traccia corrispondente';out.append(empty);}
+  options.replaceChildren(out);options.scrollTop=0;
+ };
+ filter.oninput=draw;
+ picker.onkeydown=e=>{
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();picker.hidePopover();addButton.focus();return;}
+  if(e.target===filter&&e.key==='Enter'){e.preventDefault();options.querySelector('button')?.click();return;}
+  if(!['ArrowDown','ArrowUp'].includes(e.key))return;
+  e.preventDefault();e.stopPropagation();
+  const items=[filter,...options.querySelectorAll('button')];
+  items[clamp(items.indexOf(e.target)+(e.key==='ArrowDown'?1:-1),0,items.length-1)]?.focus();
+ };
+ addButton.onclick=()=>{
+  if(picker.matches(':popover-open')){picker.hidePopover();return;}
+  if(!matchMedia('(min-width:901px)').matches){
+   setPanel(true);showTab('motion');const add=controls.querySelector('#add-animation');if(!add)return;
+   for(let p=add.closest('details');p;p=p.parentElement.closest('details'))p.open=true;
+   add.scrollIntoView({block:'nearest'});add.focus({preventScroll:true});try{add.showPicker?.();}catch{}return;
+  }
+  // Source the choices from the editor, including light IDs and the active rig.
+  const source=document.createElement('template');source.innerHTML=motionPanel();
+  const state=getState(),active=sceneEffects(state).map(e=>e.key);
+  const preferred=[...readList('prisma-pinned-controls'),...readList('prisma-recent-controls'),...active,'rotateY','rotateX','scale','deform','twist','waves'];
+  function readList(id){try{return JSON.parse(localStorage.getItem(id)||'[]').map(e=>e.key);}catch{return [];}}
+  choices=[...source.content.querySelectorAll('#add-animation option')].filter(o=>o.value).map(o=>{
+   const path=o.value,[kind,id,part]=path.split('.'),key=kind==='motions'?id:path;
+   const lightIndex=kind==='lights'?state.lights.findIndex(l=>String(l.id)===id):-1;
+   const present=retain(lightIndex<0?state.motions?.[id]:state.lights[lightIndex][part]);
+   const condition=!present&&kind==='motions'?controlCondition(state,key):null;
+   const name=lightIndex<0?(CONTROL_NAMES[key]||o.label):lightLabel(state.lights[lightIndex],lightIndex)+' · '+(part==='orbit'?'Orbita':'Pulsazione');
+   const i=preferred.indexOf(key),rank=condition?3:present?1:i>=0?0:2;
+   return {name,path,key,condition,rank,present,i,words:normalize([name,key,o.label,o.closest('optgroup')?.label].join(' '))};
+  }).sort((a,b)=>a.rank-b.rank||(a.rank===0?a.i-b.i:a.name.localeCompare(b.name,'it')));
+  filter.value='';draw();picker.showPopover();place();filter.focus();
  };
  let drag=null;
  divider.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();drag={y:e.clientY,h:height};divider.setPointerCapture(e.pointerId);};
@@ -264,9 +343,10 @@ export function mountDesk({getState,showTab,openTrack,removeTrack,seek,getPositi
   count.textContent=tracks.length===1?'1 traccia':tracks.length+' tracce';
   if(!compact.matches&&timelinePreference===null&&opened!==(tracks.length>0))fold(tracks.length>0,false);
   if(!opened)return;
-  if(duration!==previousDuration){
-   previousDuration=duration;ruler.replaceChildren();ruler.setAttribute('aria-valuemax',String(duration));
-   for(let i=0;i<5;i++){const tick=document.createElement('span');tick.textContent=number(duration*i/4)+' s';ruler.append(tick);}
+  const divisions=clamp(Math.round(ruler.offsetWidth/105),3,12);
+  if(duration!==previousDuration||divisions!==previousDivisions){
+   previousDuration=duration;previousDivisions=divisions;ruler.replaceChildren();ruler.setAttribute('aria-valuemax',String(duration));
+   for(let i=0;i<=divisions;i++){const tick=document.createElement('span');tick.textContent=number(duration*i/divisions)+' s';ruler.append(tick);}
   }
   const signature=JSON.stringify([tracks,state.lights.map(l=>l.name),duration,state.motionPeriod,state.keepMotionSpeed,state.perfectLoop,state.duration,state.motion,state.engine,state.petalCollision]);
   if(!editingTimeline&&signature!==previousTracks){
@@ -277,7 +357,7 @@ export function mountDesk({getState,showTab,openTrack,removeTrack,seek,getPositi
     const sampler=trackSampler(state,path);if(!sampler)continue;
     const key=path.split('.').at(-1),lightTrack=path.startsWith('lights.');
     const lightIndex=lightTrack?state.lights.findIndex(l=>l.id===Number(path.split('.')[1])):-1;
-    const title=lightIndex<0?sampler.label:lightLabel(state.lights[lightIndex],lightIndex)+' · '+sampler.label;
+    const title=lightIndex<0?(CONTROL_NAMES[key]||sampler.label):lightLabel(state.lights[lightIndex],lightIndex)+' · '+sampler.label;
     const lane=document.createElement('div');lane.dataset.lane=path;lane.className='rack-lane';
     const name=button(title,()=>openTrack(path,title));name.className='rack-name';name.title='Apri automazione · '+title;
     const toggleTrack=button('',()=>{
@@ -325,10 +405,20 @@ export function mountDesk({getState,showTab,openTrack,removeTrack,seek,getPositi
   if(compact.matches){popup.style.removeProperty('--win-x');popup.style.removeProperty('--win-y');return;}
   const s=stage.getBoundingClientRect(),minWidth=Math.min(340,innerWidth-16);
   const minHeight=Math.min(175,innerHeight-16);
-  const x=clamp(rect?.x??s.left+14,8,innerWidth-minWidth-8);
-  const y=clamp(rect?.y??Math.max(72,s.bottom-120),8,Math.max(8,innerHeight-(collapsed?50:Math.min(410,innerHeight*.6))));
-  const width=clamp(rect?.w||Math.min(600,s.width*.87),minWidth,innerWidth-x-8);
-  const height=clamp(rect?.h||440,minHeight,innerHeight-y-8);
+  const side=inspector.getBoundingClientRect();
+  const attached=!rect&&side.width>=minWidth;
+  const dock=popup.querySelector('.desk-dock');
+  if(dock){
+   dock.setAttribute('aria-pressed',String(attached));
+   dock.title=attached?'Stacca la finestra':'Aggancia al pannello';
+   dock.setAttribute('aria-label',dock.title);
+   dock.textContent=attached?'↗':'⇥';
+  }
+  popup.classList.toggle('pr-docked',attached);
+  const x=clamp(rect?.x??(attached?side.left:s.left+14),8,innerWidth-minWidth-8);
+  const y=clamp(rect?.y??(attached?side.top:Math.max(72,s.bottom-120)),8,Math.max(8,innerHeight-(collapsed?50:Math.min(410,innerHeight*.6))));
+  const width=clamp(rect?.w||(attached?side.width:Math.min(600,s.width*.87)),minWidth,innerWidth-x-8);
+  const height=clamp(rect?.h||(attached?side.height:440),minHeight,innerHeight-y-(attached?0:8));
   popup.style.setProperty('--win-w',width+'px');popup.style.setProperty('--win-x',x+'px');popup.style.setProperty('--win-y',y+'px');
   popup.style.setProperty('--win-h',height+'px');
   range(popup.querySelector('[data-resize-axis=width]'),width,minWidth,innerWidth-x-8);
@@ -341,6 +431,14 @@ export function mountDesk({getState,showTab,openTrack,removeTrack,seek,getPositi
   const aria='desk-editor-title';title.id=aria;el.setAttribute('aria-labelledby',aria);
   const prefix=document.createElement('small');prefix.textContent='AUTOMAZIONE';title.prepend(prefix);
   const minimize=button('',()=>{collapsed=!collapsed;applyFold();layoutWindow();});minimize.className='desk-fold';bar.querySelector('button').before(minimize);
+  const dock=button('',()=>{
+   if(el.classList.contains('pr-docked')){
+    const w=Math.min(560,innerWidth-24),h=Math.min(520,innerHeight-100);
+    rect={x:Math.max(12,(innerWidth-w)*.58),y:Math.max(12,(innerHeight-h)/2),w,h};
+   }else{setPanel(true);rect=null;}
+   write('animation-rect',rect);layoutWindow();
+  });
+  dock.className='desk-dock';minimize.before(dock);
   const close=bar.lastElementChild;close.title='Chiudi automazione';
   function applyFold(){el.classList.toggle('desk-minimized',collapsed);minimize.textContent=collapsed?'▢':'−';minimize.setAttribute('aria-expanded',String(!collapsed));minimize.setAttribute('aria-label',collapsed?'Espandi automazione':'Riduci automazione');minimize.title=minimize.getAttribute('aria-label');}
   const windowSize=(label,axis)=>{
@@ -371,7 +469,7 @@ export function mountDesk({getState,showTab,openTrack,removeTrack,seek,getPositi
   layoutWindow();
   el.onkeydown=e=>{if(e.key==='Escape'&&!e.defaultPrevented){e.stopPropagation();close.click();}};
  }
- const columns=new ResizeObserver(()=>{sizeMonitor();sizeTimelineWidth();});columns.observe(studio);
+ const columns=new ResizeObserver(()=>{sizeMonitor();sizeTimelineWidth();layoutWindow();});columns.observe(studio);new ResizeObserver(layoutWindow).observe(inspector);
  window.addEventListener('resize',()=>{resize(height);sizePanel();layoutWindow();});
  return {navigation,schedule,position,mountEditor,openPanel:()=>setPanel(true)};
 }

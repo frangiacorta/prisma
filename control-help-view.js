@@ -1,14 +1,20 @@
-import {conditionActivation,controlCondition,controlHelp} from './control-help.js?v=970cbfa3be5f';
-import {controlContext} from './control-help-context.js?v=970cbfa3be5f';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=970cbfa3be5f';
-import {META} from './model.js?v=970cbfa3be5f';
-import {FINISH_FILTERS} from './finishing.js?v=970cbfa3be5f';
-import {fieldRaw,schemaFor} from './parameter-fields.js?v=970cbfa3be5f';
-import {italianNumber,parameterUnits} from './parameter-units.js?v=970cbfa3be5f';
+import {applyConditionPatch,conditionChangeTitle,conditionPlan,controlHelp} from './control-help.js?v=5d53bcb22216';
+import {controlContext} from './control-help-context.js?v=5d53bcb22216';
+import {fieldRaw,schemaFor} from './parameter-fields.js?v=5d53bcb22216';
+import {italianNumber} from './parameter-units.js?v=5d53bcb22216';
 
 let api={},tip,owner,pinned=false,queued=false;
 let sequence=0;
 const bindings=new WeakMap();
+let previewButton;
+function stopPreview(){
+ if(!previewButton)return;
+ previewButton.setAttribute('aria-pressed','false');
+ previewButton.textContent='Prova le modifiche';
+ previewButton=null;
+ window.dispatchEvent(new CustomEvent('prisma-audition',{detail:null}));
+}
+window.addEventListener('blur',stopPreview);
 export function configureControlHelp(options){api=options;}
 const build=(tag,className,text)=>{
  const element=document.createElement(tag);
@@ -30,32 +36,8 @@ function selectionFor(key,button){
  return {};
 }
 
-function changeTitle(key,value){
- if(key==='palette')return 'Aggiungi il colore '+value.at(-1);
- if(key.startsWith('lights.')){
-  const [,id,field,property]=key.split('.');
-  if(field==='enabled')return 'Accendi la luce '+id;
-  if(property==='enabled')return 'Attiva '+(field==='pulse'?'la pulsazione':'l’orbita')+' della luce '+id;
-  if(field==='power')return 'Imposta la potenza della luce '+id+' a '+italianNumber(value);
- }
- if(key.startsWith('motions.')){
-  const [,target,property]=key.split('.'),label=CONTROL_NAMES[target]||META[target]?.[0]||target;
-  return property==='enabled'?'Attiva la traccia «'+label+'»':'Imposta l’accelerazione di «'+label+'» al '+italianNumber(value*100)+'%';
- }
- if(key.startsWith('bodyTracking.sources.'))return 'Attiva '+({'hand-a':'Mano A','hand-b':'Mano B','arm-a':'Braccio A','arm-b':'Braccio B'})[key.split('.')[2]];
- if(key==='bodyTracking.loss')return 'Usa attenuazione';
- if(key.startsWith('audioReactive.mappings.'))return 'Attiva il collegamento '+(Number(key.split('.')[2])+1);
- if(key==='bgMode')return 'Scegli '+({studio:'Fondale morbido',gradient:'Gradiente'})[value];
- const switches={finishEnabled:'la catena dei filtri',finishCompare:'il confronto Prima',finishTone:'la correzione tonale'};
- const meta=META[key],text=switches[key]||Object.values(FINISH_FILTERS).find(filter=>filter.enabled===key)?.name||CONTROL_NAMES[key]||meta?.[0]||document.querySelector('[data-help-key="'+CSS.escape(key)+'"]')?.dataset.helpLabel;
- if(!text)return null;
- if(typeof value==='boolean')return (value?'Attiva ':'Disattiva ')+text;
- if(typeof value==='number')return text+' → '+(meta?parameterUnits(key,meta).format(value):italianNumber(value));
- if(typeof value==='string')return text+' → '+value;
- return null;
-}
-
 export function hideControlHelp(restore=false){
+ stopPreview();
  const previous=owner;
  if(!previous)return;
  owner=null;pinned=false;
@@ -75,6 +57,7 @@ function position(){
 }
 
 function editPrerequisite(button,patch,flag){
+ stopPreview();
  const key=button.dataset.helpKey,scope=button.closest('#animation-editor,dialog[open],#controls');
  if(flag)flag.click();else api.applyPatch?.(patch);
  const replacement=button.isConnected?button:(scope?.isConnected?scope:document).querySelector('[data-help-key="'+CSS.escape(key)+'"]');
@@ -83,6 +66,7 @@ function editPrerequisite(button,patch,flag){
 
 function open(button,pin=false,focus=false){
  const binding=bindings.get(button);if(!binding)return;
+ stopPreview();
  if(!tip){tip=build('div','parameter-tooltip');tip.id='parameter-tooltip';tip.popover='manual';tip.hidden=true;}
  const parent=button.closest('dialog[open],:popover-open')||document.fullscreenElement||document.body;
  if(tip.parentElement!==parent)parent.append(tip);
@@ -93,7 +77,8 @@ function open(button,pin=false,focus=false){
  tip.classList.toggle('is-pinned',pin);
  const key=button.dataset.helpKey,s=api.getState?.()||binding.state||{},selection=selectionFor(key,button);
  const text=controlHelp(key,s.engine,s)||button.dataset.helpText;
- const condition=binding.el.disabled&&key.startsWith('editor.')?'Seleziona un punto sulla curva.':controlCondition(s,key,selection),context=controlContext(s,key,selection);
+ const {condition,patch}=binding.el.disabled&&key.startsWith('editor.')?{condition:'Seleziona un punto sulla curva.'}:conditionPlan(s,key,selection);
+ const context=controlContext(s,key,selection);
  const info=[text,condition||context].filter(Boolean).join(' ');
  const description=button.parentElement.querySelector('#'+button.getAttribute('aria-describedby'))||document.getElementById(button.getAttribute('aria-describedby'));
  if(description&&description.textContent!==info)description.textContent=info;
@@ -122,13 +107,35 @@ function open(button,pin=false,focus=false){
  let buttonToFocus;
  if(pin){
   const close=build('button','help-dismiss','×');close.type='button';close.setAttribute('aria-label','Chiudi informazioni');close.onclick=event=>{event.stopPropagation();hideControlHelp(true);};header.append(close);buttonToFocus=close;
-  const patch=condition&&conditionActivation(s,key,condition,selection);
-  const changes=patch?Object.entries(patch).map(([k,v])=>changeTitle(k,v)):[];
+  const changes=patch?Object.entries(patch).map(([k,v])=>conditionChangeTitle(k,v,document.querySelector('[data-help-key="'+CSS.escape(k)+'"]')?.dataset.helpLabel)):[];
   const directFlag=condition&&selection.enabled===false&&selection.flag;
   if(directFlag||api.applyPatch&&patch&&changes.length&&changes.every(Boolean)){
-   const label=directFlag?(key.startsWith('guide.')?'Attiva il percorso':'Attiva il campo'):changes.length===1?changes[0]:'Applica queste modifiche';
-   if(changes.length>1){const list=build('ul','help-changes');for(const line of changes)list.append(build('li','',line));content.push(list);}
-   const apply=build('button','help-apply',label);apply.type='button';apply.onclick=event=>{event.stopPropagation();editPrerequisite(button,patch,directFlag);};content.push(apply);buttonToFocus=apply;
+   const label=directFlag?(key.startsWith('guide.')?'Attiva il percorso':'Attiva il campo'):changes.length===1?'Applica':'Applica tutto';
+   // Refresh the offer if another edit changed its prerequisites meanwhile.
+   const current=()=>directFlag||JSON.stringify(conditionPlan(api.getState?.()||s,key,selectionFor(key,button)).patch)===JSON.stringify(patch);
+   if(changes.length){
+    const list=build('ul','help-changes');
+    for(const line of changes)list.append(build('li','',line));
+    content.push(list);
+    const preview=build('button','help-preview','Prova le modifiche');
+    preview.type='button';preview.setAttribute('aria-pressed','false');
+    preview.onclick=event=>{
+     event.stopPropagation();
+     if(previewButton){stopPreview();return;}
+     if(!current()){open(button,true,true);return;}
+     previewButton=preview;
+     preview.setAttribute('aria-pressed','true');preview.textContent='Torna alla scena';
+     window.dispatchEvent(new CustomEvent('prisma-audition',{detail:scene=>applyConditionPatch(scene,patch)}));
+    };
+    content.push(preview,document.createTextNode(' '));
+   }
+   const apply=build('button','help-apply',label);apply.type='button';
+   apply.onclick=event=>{
+    event.stopPropagation();
+    if(!current()){open(button,true,true);return;}
+    editPrerequisite(button,patch,directFlag);
+   };
+   content.push(apply);buttonToFocus=apply;
   }
  }
  const keep=tip.contains(document.activeElement)?document.activeElement?.className:null;

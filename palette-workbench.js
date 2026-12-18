@@ -1,5 +1,5 @@
-import {MOODS} from './model.js?v=970cbfa3be5f';
-import {MAX_COLORS} from './studio-model.js?v=970cbfa3be5f';
+import {MOODS} from './model.js?v=5d53bcb22216';
+import {MAX_COLORS} from './studio-model.js?v=5d53bcb22216';
 
 const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const signature = colors => colors.join('/').toLowerCase();
@@ -44,12 +44,16 @@ function stops(colors) {
     <button type="button" data-color-remove="${i}" ${count === 1 ? 'disabled' : ''} title="Rimuovi colore" aria-label="Rimuovi colore">−</button>
     <button type="button" id="add-color" ${count >= MAX_COLORS ? 'disabled' : ''} title="Aggiungi colore" aria-label="Aggiungi colore">+</button>
    </div>
+  </div>
+  <div class="palette-order" ${count<2?'hidden':''}>
+   <button type="button" data-color-reverse ${count<2?'disabled':''}>Inverti ordine</button>
+   <button type="button" data-color-blend ${count<2||count>=MAX_COLORS?'disabled':''} title="Inserisci un colore a metà fra il campione selezionato e il suo vicino">Inserisci tono intermedio</button>
   </div>`;
 }
 
 export function paletteWorkbench(colors) {
  return `<div class="palette-workbench"><div data-palette-editor>${stops(colors)}</div>
-  <div class="palette-preset-bar"><strong>Preset di colore</strong><button type="button" data-palette-browse aria-haspopup="dialog">Sfoglia tutti <span>${MOODS.length}</span></button></div>
+  <div class="palette-preset-bar"><strong>Scelte rapide</strong><button type="button" data-palette-browse aria-haspopup="dialog">Sfoglia tutte <span>${MOODS.length}</span></button></div>
   <div class="palette-quick">${['Oceano', 'Tramonto', 'Perla'].map(name => {
    const i = MOODS.findIndex(preset => preset.name === name);
    return `<button type="button" data-palette-quick="${i}" aria-label="Applica palette ${name}">${bands(MOODS[i].colors)}<span>${name}</span></button>`;
@@ -73,18 +77,60 @@ function hueTerm(hex) {
 
 export const paletteCount = MOODS.length;
 
+let disposePreview;
 export function mountPaletteBrowser(panel, current, apply) {
+ disposePreview?.();
  panel.innerHTML = `<div class="palette-browse-tools"><input type="search" placeholder="Cerca per nome o colore" aria-label="Cerca palette"><select aria-label="Raccolta di palette"><option value="">Tutte le raccolte</option><option value="studio">Studio</option><option value="reference">Moodboard</option></select></div>
+  <div class="palette-audition"><span>Passa sui colori per provarli. Clic per applicare.</span></div>
   <div class="palette-browser-results">${paletteCollectionMarkup()}<p class="palette-empty" hidden>Nessuna palette trovata.</p></div>
   <footer><span role="status"></span><button type="button" id="random-palette">Palette casuale</button></footer>`;
  const search = panel.querySelector('input'), source = panel.querySelector('select');
+ const dialog=panel.closest('dialog'), hint=panel.querySelector('.palette-audition span');
+ const desktop=matchMedia('(min-width:901px) and (hover:hover)');
+ const initial=hint.textContent;
+ const audition=detail=>window.dispatchEvent(new CustomEvent('prisma-audition',{detail}));
+ let timer,active;
+ function reset(){
+  clearTimeout(timer);
+  if(active){active.removeAttribute('data-previewing');active=null;hint.textContent=initial;audition(null);}
+ }
+ function preview(button){
+  if(!desktop.matches||!button||button===active)return;
+  clearTimeout(timer);
+  timer=setTimeout(()=>{
+   if(!dialog?.open||panel.hidden||button.hidden)return;
+   active?.removeAttribute('data-previewing');
+   active=button;active.setAttribute('data-previewing','');
+   const preset=MOODS[Number(button.dataset.mood)];
+   hint.textContent='Anteprima · '+preset.name;
+   audition(scene=>{scene.palette=[...preset.colors];});
+  },150);
+ }
+ const results=panel.querySelector('.palette-browser-results');
+ results.onpointerover=event=>preview(event.target.closest('[data-mood]'));
+ results.onpointerout=event=>{
+  const from=event.target.closest('[data-mood]');
+  if(from&&!from.contains(event.relatedTarget))reset();
+ };
+ results.onfocusin=event=>{if(event.target.matches(':focus-visible'))preview(event.target.closest('[data-mood]'));};
+ results.onfocusout=reset;
+ const lifecycle=new MutationObserver(()=>{if(!dialog.open||panel.hidden)dispose();});
+ function dispose(){
+  reset();lifecycle.disconnect();desktop.removeEventListener('change',reset);
+  if(disposePreview===dispose)disposePreview=null;
+ }
+ disposePreview=dispose;
+ desktop.addEventListener('change',reset);
+ if(dialog)lifecycle.observe(dialog,{attributes:true,attributeFilter:['open']});
+ lifecycle.observe(panel,{attributes:true,attributeFilter:['hidden']});
  const cards = [...panel.querySelectorAll('[data-mood]')].map(button => {
   const preset = MOODS[Number(button.dataset.mood)];
   button.setAttribute('aria-pressed', String(signature(preset.colors) === signature(current)));
   return {button, source: preset.referenceFamily ? 'reference' : 'studio',
-   keywords: normalize([preset.name, preset.referenceFamily || '', ...preset.colors.map(hueTerm)].join(' '))};
+   keywords: normalize([preset.name, preset.referenceFamily || 'Studio', ...preset.colors, ...preset.colors.map(hueTerm)].join(' '))};
  });
  function filter() {
+  reset();
   const terms = normalize(search.value).trim().split(/\s+/).filter(Boolean);
   let visible = 0;
   for (const card of cards) {
@@ -111,7 +157,7 @@ export function mountPaletteBrowser(panel, current, apply) {
    const pool = others.length ? others : visible;
    choice=pool[Math.floor(Math.random()*pool.length)];
   }
-  if(choice)apply(Number(choice.dataset.mood));
+  if(choice){dispose();apply(Number(choice.dataset.mood));}
  };
  filter();
 }
@@ -177,12 +223,34 @@ export function mountPaletteWorkbench(root, {read, commit, begin, live, notify, 
   else if (d.paletteStop !== undefined) { selected = Number(d.paletteStop);refresh();focusStop(); }
   else if (d.colorMove !== undefined) move(Number(d.colorMove), Number(d.colorMove) + Number(d.direction));
   else if (d.colorRemove !== undefined) remove(Number(d.colorRemove));
+  else if (d.colorReverse !== undefined) {
+   const colors=[...read()].reverse();
+   change(colors,colors.length-1-Math.min(selected,colors.length-1),'Inverti ordine dei colori');focusStop();
+  }
+  else if (d.colorBlend !== undefined) {
+   const colors=[...read()];
+   if(colors.length<2||colors.length>=MAX_COLORS)return;
+   const i=Math.min(selected,colors.length-2);
+   const channel=(color,k)=>parseInt(color.slice(k,k+2),16);
+   const hex='#'+[1,3,5].map(k=>Math.round((channel(colors[i],k)+channel(colors[i+1],k))/2).toString(16).padStart(2,'0')).join('');
+   colors.splice(i+1,0,hex);
+   change(colors,i+1,'Inserisci tono intermedio');focusStop();
+  }
   else if (button.id === 'add-color') {
    const colors = read(), index = Math.min(selected, colors.length - 1);
    if (colors.length >= MAX_COLORS) return;
    // Match the edited colour initially so inserting a stop does not introduce an unrelated hue.
    duplicate(index);root.querySelector('[data-palette]')?.click();
   }
+ });
+ root.addEventListener('keydown',event=>{
+  if(event.target.matches('[data-palette-hex]')&&event.key==='Enter'){event.preventDefault();event.target.blur();return;}
+  const stop=event.target.closest('[data-palette-stop]');
+  if(!stop||!['ArrowLeft','ArrowRight'].includes(event.key))return;
+  event.preventDefault();event.stopPropagation();
+  const from=Number(stop.dataset.paletteStop),to=from+(event.key==='ArrowLeft'?-1:1);
+  if(event.shiftKey)move(from,to);
+  else if(to>=0&&to<read().length){selected=to;refresh();focusStop();}
  });
  root.addEventListener('contextmenu', event => {
   const stop = event.target.closest('[data-palette-stop]');

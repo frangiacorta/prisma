@@ -44,7 +44,7 @@ export function sliderTransfer(key,lo,hi,step,kind){
   if(curve==='pivot')return snap(t<=.5?2*t:Math.pow(hi,2*t-1));
   return snap(lo+t*span);
  }
- function nudge(raw,direction,fractionStep=bipolar?0:.001){
+ function nudge(raw,direction,fractionStep=0){
   const sign=Math.sign(direction);
   if(!sign)return raw;
   if(!fractionStep)return snap(raw+sign*step);

@@ -1,4 +1,4 @@
-import {icon} from './studio-icons.js?v=970cbfa3be5f';
+import {icon} from './studio-icons.js?v=5d53bcb22216';
 // Index the sections that are actually editable in this scene and detail level.
 const normalized=text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('it');
 const sectionSelector='details[data-disclosure-key]';
@@ -104,6 +104,7 @@ export function mountWorkspaceNavigation({workspace,tabs,head,controls,showTab,o
    if(entry.section.isConnected)controls.scrollTop+=entry.section.getBoundingClientRect().top-controls.getBoundingClientRect().top-6;
   });
  }
+ controls.addEventListener('prisma-section',e=>goToSection(e.detail));
  function renderIndex(){
   const words=normalized(filter.value.trim()).split(/\s+/).filter(Boolean);
   const families=new Map();

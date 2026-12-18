@@ -1,4 +1,4 @@
-import {parameterUnits} from './parameter-units.js?v=970cbfa3be5f';
+import {parameterUnits} from './parameter-units.js?v=5d53bcb22216';
 
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 export {escape as escapeMarkup};
@@ -59,7 +59,9 @@ export function keyboardParameterValue(event,units,raw,number){
  if(!number&&event.key==='End')return units.fromFraction(1);
  const direction={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:1,PageDown:-1}[event.key];
  if(direction===undefined)return;
- return units.nudge(raw,direction,event.key.startsWith('Page')?.1:number||units.bipolar?0:.001);
+ // Arrows move by the displayed step, even on a logarithmic track.
+ // Page keys still travel a tenth of the physical slider.
+ return units.nudge(raw,direction,event.key.startsWith('Page')?.1:0);
 }
 
 export function installScaleKeys(root){

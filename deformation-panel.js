@@ -1,4 +1,4 @@
-import {DEFORM_KINDS,DEFORM_ORDERS,DEFORM_META,deformationOrder} from './deformation-stack.js?v=970cbfa3be5f';
+import {DEFORM_KINDS,DEFORM_ORDERS,DEFORM_META,deformationOrder} from './deformation-stack.js?v=5d53bcb22216';
 
 const letter=n=>String.fromCharCode(64+n);
 function select(key,label,value,names){

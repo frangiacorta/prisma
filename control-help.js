@@ -1,21 +1,27 @@
-import {DEFORM_HELP} from './deformation-stack.js?v=970cbfa3be5f';
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=970cbfa3be5f';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=970cbfa3be5f';
-import {AUDIO_HELP} from './audio-model.js?v=970cbfa3be5f';
-import {EXTRA_HELP} from './control-help-extra.js?v=970cbfa3be5f';
-import {FRACTAL_HELP} from './fractal-form.js?v=970cbfa3be5f';
-import {CELLULAR_HELP} from './cellular-form.js?v=970cbfa3be5f';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=970cbfa3be5f';
-import {livingWeights} from './living-composition.js?v=970cbfa3be5f';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=970cbfa3be5f';
-import {trailLightCompensation} from './particle-model.js?v=970cbfa3be5f';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=970cbfa3be5f';
-import {META} from './model.js?v=970cbfa3be5f';
-import {selectionSupport} from './control-help-context.js?v=970cbfa3be5f';
+import {DEFORM_HELP} from './deformation-stack.js?v=5d53bcb22216';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=5d53bcb22216';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=5d53bcb22216';
+import {AUDIO_HELP} from './audio-model.js?v=5d53bcb22216';
+import {EXTRA_HELP} from './control-help-extra.js?v=5d53bcb22216';
+import {FRACTAL_HELP} from './fractal-form.js?v=5d53bcb22216';
+import {CELLULAR_HELP} from './cellular-form.js?v=5d53bcb22216';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=5d53bcb22216';
+import {livingWeights} from './living-composition.js?v=5d53bcb22216';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=5d53bcb22216';
+import {trailLightCompensation} from './particle-model.js?v=5d53bcb22216';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=5d53bcb22216';
+import {META} from './model.js?v=5d53bcb22216';
+import {selectionSupport} from './control-help-context.js?v=5d53bcb22216';
+import {pathValue} from './path-meta.js?v=5d53bcb22216';
+import {syncMaterialControl} from './studio-model.js?v=5d53bcb22216';
+import {FINISH_FILTERS} from './finishing.js?v=5d53bcb22216';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=5d53bcb22216';
 // Short explanations shared by hover, keyboard focus and touch.
-import {BIO_HELP,growing,sources as bioSources,hasSource} from './growth-model.js?v=970cbfa3be5f';
+import {BIO_HELP,growing,sources as bioSources,hasSource} from './growth-model.js?v=5d53bcb22216';
 const HELP={...BIO_HELP,
  ...DEFORM_HELP,
+ finishWarpChannelX:'Sceglie il segnale che sposta i pixel in orizzontale. Con Spostamento X a zero la scelta non ha effetto.',
+ finishWarpChannelY:'Sceglie il segnale che sposta i pixel in verticale. Con Spostamento Y a zero la scelta non ha effetto.',
  fieldPattern:'La sfera delimita una zona. Il gradiente attraversa la forma lungo un asse. Il rumore distribuisce zone irregolari in tre dimensioni. La stessa maschera pilota tutte le influenze.',
  fieldX:'Sposta la maschera lungo l’asse X della forma. Zero coincide con il centro. Puoi trascinare il centro anche sul disegno del piano XY.',
  fieldY:'Sposta la maschera lungo l’asse Y della forma. Un valore positivo alza il centro sul disegno del piano XY.',
@@ -91,7 +97,7 @@ const HELP={...BIO_HELP,
  loopWave:'Varia lo spessore lungo il percorso chiuso. Scorrimento sposta queste variazioni senza invertire il verso.',
  loopPhase:'Posizione della torsione e della variazione di spessore lungo il percorso. Zero e uno coincidono. Un tubo uniforme e circolare non cambia aspetto scorrendo.',
 
- textureRandomness:'Varia localmente la direzione delle grinze: rompe le righe parallele mantenendo una superficie continua.',textureWarp:'Piega il disegno della texture con un campo irregolare continuo. Non modifica il contorno della forma.',textureLink:'Fa seguire alle grinze fini il percorso delle pieghe più ampie. Alza sia Grinze sia Pieghe per distinguere il raccordo.',texturePatch:'Alterna zone ricche di rilievo e zone lisce, senza spostare la geometria.',textureSeed:'Cambia la disposizione della texture in modo ripetibile. Lo stesso valore torna allo stesso disegno.',
+ textureRandomness:'Varia localmente la direzione delle grinze: rompe le righe parallele mantenendo una superficie continua.',textureWarp:'Piega il disegno della texture con un campo irregolare continuo. Non modifica il contorno della forma.',textureLink:'Fa seguire alle grinze fini il percorso delle pieghe più ampie. Aumenta «'+CONTROL_NAMES.textureWrinkles+'» e «'+CONTROL_NAMES.textureFolds+'» per distinguere il raccordo.',texturePatch:'Alterna zone ricche di rilievo e zone lisce, senza spostare la geometria.',textureSeed:'Cambia la disposizione della texture in modo ripetibile. Lo stesso valore torna allo stesso disegno.',
  colorLayers:'Distribuisce i pigmenti della palette anche in profondità. Usa almeno due colori; aumenta trasparenza e tinta interna per vedere attraverso la materia.',colorLayerScale:'Aumenta il numero di variazioni cromatiche attraversando la profondità della forma.',colorLayerShift:'Fa scorrere i pigmenti stratificati senza spostare la forma.',colorLayerMix:'Sovrappone due distribuzioni della palette con una miscela di pigmenti. Può scurire le zone dove i colori si sovrappongono.',
 
  structScallop:'Arrotonda la sagoma in lobi morbidi, sulla forma corrente. Il numero si regola con Divisioni radiali. Si combina con svuotamento, strati e ritagli.',
@@ -130,7 +136,7 @@ const HELP={...BIO_HELP,
  finishGlyphGlow:'Bagliore solo dei segni, separato dalle luci e dall’emissione della scena.',
  finishGlyphRadius:'Estensione del bagliore; ha effetto quando Intensità bagliore è sopra zero. Scala con la risoluzione.',
  finishGlyphVariation:'Varia la densità con un’onda continua attraverso la griglia. Zero segue solo la scena; sopra zero usa il tempo del loop.',
- finishGlyphCycles:'Numero di cicli durante il loop; più cicli aumentano la velocità. Agisce con Variazione animata sopra zero.',
+ finishGlyphCycles:'Aumenta il numero di cicli per accelerare i cambi nel loop. Porta «'+CONTROL_NAMES.finishGlyphVariation+'» sopra zero.',
  finishGlyphSource:'Usa i colori campionati dalla scena; disattiva per scegliere un colore unico.',
  finishRegionGlyph:'Limita segni e bagliore ai riquadri. Anche l’alone viene ritagliato, così l’esterno rimane invariato.',
 
@@ -215,7 +221,7 @@ const HELP={...BIO_HELP,
  deform:'Deforma la superficie con pieghe ampie. A 0 conserva la geometria di base.',asymmetry:'Sbilancia la sagoma tra i due lati.',twist:'Avvolge la forma attorno al suo asse verticale; il segno inverte il verso.',
  waves:'Aggiunge increspature sulla forma. La loro frequenza si regola separatamente.',waveScale:'Aumentando il valore le increspature diventano più fitte.',
  roundness:'A 0 la base è sferica; aumentando si avvicina a un cubo con angoli morbidi.',taper:'Assottiglia una delle estremità; il segno cambia il lato.',bendX:'Piega la figura lateralmente.',bendY:'Piega la figura in verticale.',pinch:'Stringe la parte centrale della forma.',
- hole:'Apre un foro attraverso la forma. A 0 il foro scompare.',holeX:'Sposta il foro orizzontalmente.',holeY:'Sposta il foro verticalmente.',holeShape:'Trasforma il contorno del foro da circolare a squadrato.',holeAspect:'Allarga o stringe il foro senza spostarlo.',rimRound:'Ammorbidisce l’incontro tra superficie e ritagli.',cut:'Sottrae una porzione di forma; a 0 elimina il ritaglio.',cutX:'Sposta il ritaglio lateralmente.',cutY:'Sposta il ritaglio verticalmente.',cutAspect:'Cambia le proporzioni del ritaglio.',edge:'Sfuma il bordo esterno della figura.',lobeAmount:'Fa emergere lobi dalla superficie.',lobes:'Numero dei lobi; visibile quando Petali e lobi è sopra 0.',
+ hole:'Apre un foro attraverso la forma. A 0 il foro scompare.',holeX:'Sposta il foro orizzontalmente.',holeY:'Sposta il foro verticalmente.',holeShape:'Trasforma il contorno del foro da circolare a squadrato.',holeAspect:'Allarga o stringe il foro senza spostarlo.',rimRound:'Ammorbidisce l’incontro tra superficie e ritagli.',cut:'Sottrae una porzione di forma; a 0 elimina il ritaglio.',cutX:'Sposta il ritaglio lateralmente.',cutY:'Sposta il ritaglio verticalmente.',cutAspect:'Cambia le proporzioni del ritaglio.',edge:'Sfuma il bordo esterno della figura.',lobeAmount:'Fa emergere lobi dalla superficie.',lobes:'Regola quanti lobi emergono. Porta «'+CONTROL_NAMES.lobeAmount+'» sopra zero.',
  metal:'Aumentando il metallo, la luce diffusa lascia spazio ai riflessi. I riflessi prendono il colore della superficie.',roughness:'Allarga il riflesso sulla superficie. A zero la luce disegna un bordo nitido, al 100% si distribuisce in una macchia più morbida.',gloss:'Regola l’intensità dei riflessi delle luci e dell’ambiente.',iridescence:'Aggiunge variazioni cromatiche ai riflessi secondo l’angolo di luce e vista. La palette resta il colore di base.',
  emission:'Luce prodotta dalla materia stessa. Se alta, rende meno visibili le ombre delle luci.',transparency:'Lascia passare la luce attraverso la materia. Per attenuare anche i singoli granelli, regola Opacità dei granelli.',
  refraction:'Indice ottico: cambia quanto la materia trasparente devia la luce.',thickness:'Aumenta il percorso ottico dentro la materia.',fullness:'Regola quanto materiale resta intorno alla cavità, da parete sottile a pieno.',hollow:'Svuota l’interno di superficie, granelli e scie. I granelli trasparenti mantengono un bordo più denso.',wallThickness:'Regola quanto materiale resta attorno alla cavità.',thinShellMode:'Usa il passaggio diretto della luce attraverso la superficie, con poca distorsione dello sfondo.',
@@ -306,7 +312,7 @@ Object.assign(HELP,{
  finishGlitchRenew:'Cambia le zone e gli spostamenti a ogni impulso. Usa almeno due impulsi per vedere disposizioni diverse nello stesso loop.',
  finishGlyphRandom:'Allo 0% il filtro sceglie i caratteri in base alla luminosità. Alzando il valore aumenta la probabilità di usare un segno casuale.',
  finishGlyphFontRandom:'Mescola i quattro font disponibili fra le celle. A zero usa soltanto il font scelto.',
- finishGlyphRhythm:'Rende meno regolari e più sfalsati i cambi animati. Richiede Variazione animata sopra zero e Riproduci.',
+ finishGlyphRhythm:'Sfalsa i cambi dei segni. Porta «'+CONTROL_NAMES.finishGlyphVariation+'» sopra zero e premi Riproduci.',
  finishGlyphJitter:'Sposta ogni segno all’interno della sua cella. Dimensioni e rotazione hanno cursori indipendenti.'
 });
 const shapeDependencies=[
@@ -364,7 +370,7 @@ function shapeSupport(s,key){
  if(localLength&&s.pLiving===4){
   if(s.pVeilFromForm&&(s.pVeilMorph<.12||s.motions?.pVeilMorph?.enabled)){
    const kind=s.pVeilSourceKind===4?0:s.pVeilSourceKind||0;
-   return shapeSupport({...s,pLiving:kind,engine:kind?'particles':'solid'},key);
+   return shapeSupport(Object.assign(Object.create(s),{pLiving:kind,engine:kind?'particles':'solid'}),key);
   }
   return {message:'Questa scena mostra lamine. La lunghezza locale agisce sui filamenti con una radice e una punta libera.',patch:null};
  }
@@ -410,10 +416,13 @@ function missingTrailSetup(s,key){
  const patch={};
  if(!hasGrainLayer(s)&&!trailMaterial(s))patch.sceneGrains=.65;
  if(!cloudBody(s)&&!parameterHasSignal(s,'grainDispersal'))patch.grainDispersal=.35;
- if(key!=='pTrailCount'&&!s.pTrailCount)patch.pTrailCount=1600;
+ if(key!=='pTrailCount'&&!s.pTrailCount)patch.pTrailCount=key==='pTrailDensity'?trailCountForCompensation(s):1600;
  if(key!=='pTrailLength'&&!s.pTrailLength)patch.pTrailLength=.15;
  if(key!=='pTrailOpacity'&&!s.pTrailOpacity)patch.pTrailOpacity=.58;
  if(Object.keys(patch).length)return patch;
+}
+function trailCountForCompensation(s){
+ return 100*Math.ceil(42/(Math.max(1,(s.pTrailLength||.15)/.2)*(1+(s.pTrailPersistence||0))));
 }
 const gardenInputs={
  bioBranches:'bioTree',bioLevels:'bioTree',bioAngle:'bioTree',bioLeaves:'bioTree',
@@ -525,8 +534,7 @@ const needs={
  fieldTarget:{message:'Scegli cosa modifica il campo. Prova lo spostamento locale.'},
 };
 export function controlCondition(s,key,selection){
- const rule=controlRequirement(s,key,selection);
- return rule?.message??rule??'';
+ return conditionPlan(s,key,selection).condition;
 }
 export function controlRequirement(s,key,selection){
  if(key==='bioTrails'&&(!s.pTrailCount||!s.pTrailLength||!s.pTrailOpacity))return 'Per le scie servono quantità, lunghezza e opacità sopra zero.';
@@ -551,7 +559,7 @@ export function controlRequirement(s,key,selection){
  if(key==='growthCycles'&&growing(s)&&s.bioFlow>0)return '';
  if(hasHostedGrains(s)){
   if(key==='sceneGrains'&&!parameterHasSignal(s,'pCount'))return needs.pCount2;
-  if(key==='pTrailCount'&&trailMaterial(s))return '';
+  if((key==='pTrailCount'||key==='pCount'&&parameterHasSignal(s,'pOpacity'))&&trailMaterial(s))return '';
   if(grainMaterialKeys.includes(key)){
    if(!hasGrainLayer(s))return needs.sceneGrains2;
    if(key!=='pCount'&&!parameterHasSignal(s,'pCount'))return needs.pCount2;
@@ -574,7 +582,7 @@ export function controlRequirement(s,key,selection){
 
  if(key==='structWeaveCupLight'){
   if(!parameterHasSignal(s,'pLighting'))return needs.cupLighting;
-  if(!s.lights?.some(l=>l.enabled&&l.power>0))return 'Accendi una luce nella scena per illuminare le coppe.';
+  // structureSupport resolves the actual light by id, including a zero power.
   if(s.transparency>=1)return needs.cupWalls;
  }
  const context=selectionSupport(s,key,selection);
@@ -726,11 +734,18 @@ export function controlRequirement(s,key,selection){
  if(key==='motion'&&!Object.values(s.motions||{}).some(t=>t.enabled&&t.mode!=='cycle'&&t.mode!=='points'&&Math.abs(t.amplitude)>1e-6)&&!s.lights?.some(l=>l.pulse?.enabled||l.orbit?.enabled&&l.orbit.mode!=='cycle'&&l.orbit.mode!=='points'))return 'Attiva una traccia in oscillazione per usare l’ampiezza generale. I punti nel tempo usano i valori impostati nella traccia.';
  return '';
 }
-export function conditionActivation(s,key,_legacyText,selection){
- const requirement=controlRequirement(s,key,selection);
- if(!requirement)return null;
+function activationStep(s,key,requirement){
  if(key==='bioTrails')return {...(!s.pTrailCount?{pTrailCount:700}:{}),...(!s.pTrailLength?{pTrailLength:.19}:{}),...(!s.pTrailOpacity?{pTrailOpacity:.62}:{})};
- if(key==='bioTransfer'&&growing(s))return {...(!s.bioAttach?{bioAttach:1}:{}),...(!botanicalActive(s)&&!botanicalMotion(s)&&!surfaceWebWeights(s).some(Boolean)?{structWeaveCradle:.68}:{})};
+ if(key==='bioTransfer'&&growing(s)){
+  const patch=s.bioAttach?{}:{bioAttach:1};
+  if(!botanicalActive(s)&&!botanicalMotion(s)&&!surfaceWebWeights(s).some(Boolean)){
+   // A fully integrated lattice leaves no free surface for a second web.
+   // Grow a branch instead of weakening the original lattice.
+   if(surfaceWebWeights(Object.assign(Object.create(s),{structWeaveCradle:.68}))[0]>0)patch.structWeaveCradle=.68;
+   else patch.botBranchGrowth=.75;
+  }
+  return patch;
+ }
  if(gardenInputs[key])return {[gardenInputs[key]]:1};
  if(key==='bioCompetition')return {bioLenia:1};
  if(key==='bioRepel')return {bioFan:1};
@@ -739,8 +754,7 @@ export function conditionActivation(s,key,_legacyText,selection){
   const setup=hasGrainLayer(s)?{}:{sceneGrains:.66};
   if(!s.pCount)setup.pCount=32000;
   if(!s.pOpacity)setup.pOpacity=.7;
-  const next={...s,...setup},needed=controlRequirement(next,key,selection);
-  return {...setup,...(needed&&needed!==requirement?conditionActivation(next,key,needed,selection):{})};
+  return setup;
  }
  if(key==='finishGlyphSeed'&&requirement===needs.glyphVariance)return {finishGlyphRandom:.65};
  if(key==='fractalFold'&&requirement===needs.fold)return {fractalKind:1};
@@ -756,10 +770,16 @@ export function conditionActivation(s,key,_legacyText,selection){
   if(Object.keys(patch).length)return patch;
  }
  if(requirement===needs.fieldTarget)return {fieldShift:.38};
+ if(requirement===needs.pSelfShadow2||requirement===needs.pSelfShadow3||requirement===needs.structFlap||requirement===needs.finishEnabled){
+  // Compound recipes also describe defaults for inputs that may already
+  // be in use. Leave those values (including motion-driven ones) alone.
+  return Object.fromEntries(Object.entries(requirement.patch).filter(([k,v])=>
+   typeof v==='boolean'?s[k]!==v:k==='pSelfShadow'||k==='structRadial'?!parameterHasSignal(s,k):!s[k]));
+ }
  if(requirement.patch)return {...requirement.patch};
  if(requirement===needs.sheen){
   if(cloudBody(s)&&s.pCount===0&&!s.pLiving&&!usesBotanicalWeb(s))return {structWeaveCradle:.65,pCount:2400};
-  if(surfaceWebWeights({...s,structWeaveCradle:.65})[0]>0)return {structWeaveCradle:.65};
+  if(surfaceWebWeights(Object.assign(Object.create(s),{structWeaveCradle:.65}))[0]>0)return {structWeaveCradle:.65};
   return null;
  }
  if(key==='pSizeRatio'&&requirement===needs.sizeGroup){
@@ -769,12 +789,89 @@ export function conditionActivation(s,key,_legacyText,selection){
  if(requirement===needs.thickHair)return {filWidth:.045};
  if(requirement===needs.fork)return {pTrailFork:.52};
  if(requirement===needs.trails)return {pTrailCount:s.pTrailCount||320,pTrailOpacity:s.pTrailOpacity||.7};
- if(requirement===needs.trailLight)return {pTrailCount:100*Math.ceil(42/(Math.max(1,s.pTrailLength/.2)*(1+s.pTrailPersistence)))};
+ if(requirement===needs.trailLight)return {pTrailCount:trailCountForCompensation(s)};
  if(requirement===needs.effect){
   const type=key.match(/^finish(Rgb|Mosaic|Cell|Glyph|Edge|Glitch|Warp|Glass|Scan)/)?.[1];
   if(type)return {['finish'+(type==='Cell'?'Mosaic':type)]:true};
  }
  return null;
+}
+
+// Use the same path rules as the editor. Light ids are stable across reorders.
+// The caller owns the destination (a preview, or a single undoable edit).
+export function applyConditionPatch(state,patch){
+ for(const [path,value] of Object.entries(patch)){
+  const dot=path.lastIndexOf('.');
+  if(dot<0){state[path]=value;syncMaterialControl(state,path);continue;}
+  const parent=pathValue(state,path.slice(0,dot)),key=path.slice(dot+1);
+  if(!parent)continue;
+  if(key==='enabled'&&(path.startsWith('motions.')||/^lights\.\d+\.(orbit|pulse)\./.test(path))&&parent.enabled!==value)parent.inTimeline=true;
+  parent[key]=value;
+ }
+}
+
+export function conditionChangeTitle(key,value,fallback){
+ if(key==='palette')return 'Aggiungi il colore '+value.at(-1);
+ if(key==='background')return 'Sfondo → '+value;
+ if(key==='pFilm')return 'Pellicola sui granelli → '+italianNumber(value*100)+'%';
+ if(key.startsWith('lights.')){
+  const [,id,field,property]=key.split('.');
+  if(field==='enabled')return 'Accendi la luce '+id;
+  if(property==='pace')return 'Accelerazione della luce '+id+' → '+italianNumber(value*100)+'%';
+  if(property==='enabled')return 'Attiva '+(field==='pulse'?'la pulsazione':'l’orbita')+' della luce '+id;
+  if(field==='power')return 'Imposta la potenza della luce '+id+' a '+italianNumber(value);
+ }
+ if(key.startsWith('motions.')){
+  const [,target,property]=key.split('.'),label=CONTROL_NAMES[target]||META[target]?.[0]||target;
+  return property==='enabled'?'Attiva la traccia «'+label+'»':'Imposta l’accelerazione di «'+label+'» al '+italianNumber(value*100)+'%';
+ }
+ if(key.startsWith('bodyTracking.sources.'))return 'Attiva '+({'hand-a':'Mano A','hand-b':'Mano B','arm-a':'Braccio A','arm-b':'Braccio B'})[key.split('.')[2]];
+ if(key==='bodyTracking.loss')return 'Usa attenuazione';
+ if(key.startsWith('audioReactive.mappings.'))return 'Attiva il collegamento '+(Number(key.split('.')[2])+1);
+ if(key==='bgMode')return 'Scegli '+({studio:'Fondale morbido',gradient:'Gradiente'})[value];
+ const switches={environmentRotate:'la rotazione dell’ambiente',finishGlyphSource:'i colori della scena',finishGlitchFlash:'gli impulsi brevi',finishGlitchAnimate:'l’animazione del glitch',finishScanAnimate:'il movimento delle linee',finishEnabled:'la catena dei filtri',finishCompare:'il confronto Prima',finishTone:'la correzione tonale'};
+ const meta=META[key],text=switches[key]||Object.values(FINISH_FILTERS).find(filter=>filter.enabled===key)?.name||CONTROL_NAMES[key]||meta?.[0]||fallback;
+ if(!text)return null;
+ if(typeof value==='boolean')return (value?'Attiva ':'Disattiva ')+text;
+ if(typeof value==='number')return text+' → '+(meta?parameterUnits(key,meta).format(value):italianNumber(value));
+ if(typeof value==='string')return text+' → '+value;
+ return null;
+}
+
+const ready=Object.freeze({condition:'',patch:null,manual:false});
+export function conditionPlan(s,key,selection){
+ let rule=controlRequirement(s,key,selection);
+ if(!rule)return ready;
+ const condition=rule.message??rule,patch={};
+ // A scene has hundreds of properties. Shadow changed leaves only, and
+ // detach nested branches before editing them. Never mutate the source.
+ const next=Object.create(s);
+ while(rule){
+  const step=activationStep(next,key,rule);
+  const manual={condition:rule.message??rule,patch:null,manual:true};
+  if(!step)return manual;
+  let changed=false;
+  for(const [path,value] of Object.entries(step)){
+   if(pathValue(next,path)===value)continue;
+   // Each dependency may be assigned once. Conflicts, self edits and
+   // stalled rules leave the original scene entirely untouched.
+   if(path===key||Object.hasOwn(patch,path))return manual;
+   if(path.includes('.')){
+    const root=path.split('.')[0];
+    if(!Object.hasOwn(next,root))next[root]=structuredClone(s[root]);
+   }
+   patch[path]=value;
+   changed=true;
+  }
+  if(!changed)return manual;
+  applyConditionPatch(next,step);
+  rule=controlRequirement(next,key,selection);
+ }
+ return {condition,patch,manual:false};
+}
+
+export function conditionActivation(s,key,_legacyText,selection){
+ return conditionPlan(s,key,selection).patch;
 }
 const operationHelp={
  bendX:'Curva la forma verso sinistra o destra. Passa per zero per raddrizzarla.',

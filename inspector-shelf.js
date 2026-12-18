@@ -1,14 +1,14 @@
-import {lightLabel} from './studio-model.js?v=970cbfa3be5f';
-import {DEFORM_KINDS,deformationOrder} from './deformation-stack.js?v=970cbfa3be5f';
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=970cbfa3be5f';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=970cbfa3be5f';
-import {controlCondition} from './control-help.js?v=970cbfa3be5f';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=970cbfa3be5f';
-import {META,GROUPS} from './model.js?v=970cbfa3be5f';
-import {syncMaterialControl} from './studio-model.js?v=970cbfa3be5f';
-import {italianNumber,parameterUnits} from './parameter-units.js?v=970cbfa3be5f';
-import {pathMeta} from './path-meta.js?v=970cbfa3be5f';
-import {icon} from './studio-icons.js?v=970cbfa3be5f';
+import {lightLabel} from './studio-model.js?v=5d53bcb22216';
+import {DEFORM_KINDS,deformationOrder} from './deformation-stack.js?v=5d53bcb22216';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=5d53bcb22216';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=5d53bcb22216';
+import {controlCondition} from './control-help.js?v=5d53bcb22216';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=5d53bcb22216';
+import {META,GROUPS} from './model.js?v=5d53bcb22216';
+import {syncMaterialControl} from './studio-model.js?v=5d53bcb22216';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=5d53bcb22216';
+import {pathMeta} from './path-meta.js?v=5d53bcb22216';
+import {icon} from './studio-icons.js?v=5d53bcb22216';
 
 const groups={
  shape:['sceneGrains','deform','asymmetry','twist','bendX','bendY','taper','roundness','pinch','hole','cut','lobeAmount','waves','filLength','petalAmount','stemAmount','veilAmount','cellMorph','fractalAmount','loopAmount','structShell','structFibres','structWeft','structRadial','structSlices','structLayers','structWeaveCradle','structWeaveNodes','structWeaveMembrane',...BOTANICAL_GROWTH_KEYS,'pCloudCore','pCloudHalo','pCellAmount','pClumps','pNeural','pLiving','pLinks','pTrailCount'],
@@ -19,10 +19,10 @@ const groups={
  photo:['finishFeedback','finishScan','finishWarp','finishGlass','finishGlitch','finishGlyph','finishEdge','finishMosaic','finishRgb','finishPalette'],
  motion:['flowWarpAmount','dynAmount','filWind','grainDispersal','pOrganic','pWarp','pTentacle','pOuter','pTravel','pVortex','pCounterflow','pReentry','pLife','pBreath','pRandom','pJitter','pWander','pSpaceWarp']
 };
-const labels={sceneGrains:'Granelli',pLiving:'Pelle',pLinks:'Connessioni',pTrailCount:'Scie',finishFeedback:'Persistenza',finishScan:'Linee modulate',finishWarp:'Distorsione ricorsiva',finishGlass:'Vetro ottico',finishGlitch:'Glitch',finishGlyph:'Segni e caratteri',finishEdge:'Contorni',finishMosaic:'Mosaico',finishRgb:'Separazione RGB',finishPalette:'Mappa tonale',environmentRotate:'Rotazione dei riflessi'};
+const labels={sceneGrains:'Quota di granelli',pLiving:'Pelle',pLinks:'Connessioni',pTrailCount:'Scie',finishFeedback:'Persistenza',finishScan:'Linee modulate',finishWarp:'Distorsione ricorsiva',finishGlass:'Vetro ottico',finishGlitch:'Glitch',finishGlyph:'Segni e caratteri',finishEdge:'Contorni',finishMosaic:'Mosaico',finishRgb:'Separazione RGB',finishPalette:'Mappa tonale',environmentRotate:'Rotazione dei riflessi'};
 const tabLabels={shape:'Forma',material:'Materiale',color:'Colori',light:'Luci',background:'Scena',photo:'Filtri',motion:'Movimento',fields:'Campi',body:'Gesti',audio:'Audio'};
 const cloudEffects=new Set(['pCloudHalo','pClumps','pNeural']);
-import {sources as bioSources} from './growth-model.js?v=970cbfa3be5f';
+import {sources as bioSources} from './growth-model.js?v=5d53bcb22216';
 groups.shape.push(...bioSources,'fieldShift','fieldTwist','fieldGrainSize','fieldFiberLength','fieldDensity','fieldTint');
 const movedToMotion=new Set(['pOrganic','pFrequency','pDetail','pRough','pWarp','pTentacle','pTentacleCount','pTentacleLength','pTentacleTaper','pTentacleCurl','pOuter','pReach','pBranches']);
 const nameFor=key=>labels[key]||CONTROL_NAMES[key]||META[key]?.[0]||key;
@@ -149,7 +149,7 @@ export function createParameterShelf({root,getState,getTab,showTab,openTrack,rev
  }
  function off(entry){edit(s=>mute(entry,s),entry.title+' disattivato');}
  function auditionButton(entry){
-  const button=makeButton('Prova',()=>{});
+  const button=makeButton('Senza',()=>{});
   button.className='shelf-test';
   button.title='Tieni premuto per vedere la scena senza '+entry.title;
   button.setAttribute('aria-label',button.title);
@@ -222,14 +222,19 @@ export function createParameterShelf({root,getState,getTab,showTab,openTrack,rev
    const row=document.createElement('div');row.className='control-shelf-row';
    const link=makeButton('',()=>go(entry));link.dataset.shelfKey=entry.key;link.dataset.shelfAction='open';link.title='Apri '+entry.title;
    const title=document.createElement('span'),value=document.createElement('span');title.textContent=entry.title;value.textContent=entry.value;value.className='shelf-value';link.append(title);row.append(link);
-   const original=controlValue(getState(),entry.key);
-   const nested=/^(lights|motions)\./.test(entry.key);
-   const range=mode==='pinned'&&Number.isFinite(original)&&(nested?pathMeta(entry.key,getState()):getRange(entry.key));
+   // The action acts on the switch. Direct editing adjusts its continuous control.
+   const editKey=entry.light&&!entry.track?entry.key.replace(/\.enabled$/,'.power'):
+    mode==='active'&&typeof controlValue(getState(),entry.key)==='boolean'&&META[entry.key+'Mix']?entry.key+'Mix':entry.key;
+   const state=getState(),original=controlValue(state,editKey);
+   const condition=!editKey.includes('.')&&META[editKey]&&controlCondition(state,editKey);
+   const editTitle=editKey===entry.key?entry.title:entry.light?'Potenza · '+entry.title:nameFor(editKey);
+   const nested=/^(lights|motions)\./.test(editKey);
+   const range=!entry.track&&!condition&&Number.isFinite(original)&&(nested?pathMeta(editKey,state):getRange(editKey));
    if(range){
-    const units=parameterUnits(entry.key,range),field=document.createElement('input'),wrapper=document.createElement('label');
-    wrapper.className='shelf-edit';field.type='number';field.dataset.shelfEdit=entry.key;
+    const units=parameterUnits(editKey,range),field=document.createElement('input'),wrapper=document.createElement('label');
+    wrapper.className='shelf-edit';field.type='number';field.dataset.shelfEdit=editKey;
     field.min=units.displayMin;field.max=units.displayMax;field.step=units.numberStep;field.value=units.inputNumber(original);
-    field.setAttribute('aria-label',units.field(entry.title));
+    field.setAttribute('aria-label',units.field(editTitle));
     // The shelf commits on change; the underlying inspector owns a separate
     // before/after snapshot for its live sliders.
     for(const type of ['pointerdown','focusin'])field.addEventListener(type,e=>e.stopPropagation());
@@ -248,12 +253,12 @@ export function createParameterShelf({root,getState,getTab,showTab,openTrack,rev
     const commit=()=>{
      if(field.value===field.defaultValue)return;
      if(field.value===''||!Number.isFinite(field.valueAsNumber)){field.value=field.defaultValue;return;}
-     const current=controlValue(getState(),entry.key),raw=units.snap(units.raw(field.valueAsNumber));
+     const current=controlValue(getState(),editKey),raw=units.snap(units.raw(field.valueAsNumber));
      if(!Number.isFinite(current))return;
      field.value=units.inputNumber(raw);field.defaultValue=field.value;
      if(raw!==current){
-      setValue(entry.key,raw);
-      record({key:entry.key,title:entry.title,tab:entry.tab});
+      setValue(editKey,raw);
+      record({key:editKey,title:editTitle,tab:entry.tab});
      }
     };
     field.onchange=e=>{e.stopPropagation();commit();};
@@ -264,7 +269,7 @@ export function createParameterShelf({root,getState,getTab,showTab,openTrack,rev
     // preview receives an override. Release commits once via the usual editor.
     const slider=document.createElement('input');
     slider.type='range';slider.min=0;slider.max=1;slider.step='any';
-    slider.dataset.pinnedScrub=entry.key;slider.setAttribute('aria-label',entry.title);
+    slider.dataset.pinnedScrub=editKey;slider.setAttribute('aria-label',editTitle);slider.title=editTitle;
     slider.setAttribute('aria-valuemin',units.displayMin);slider.setAttribute('aria-valuemax',units.displayMax);
     if(units.bipolar)slider.dataset.bipolar='';
     const display=raw=>{
@@ -284,7 +289,7 @@ export function createParameterShelf({root,getState,getTab,showTab,openTrack,rev
     const save=()=>{
      const focus=slider===document.activeElement;
      release();commit();
-     if(focus&&!slider.isConnected)results.querySelector('[data-pinned-scrub="'+CSS.escape(entry.key)+'"]')?.focus({preventScroll:true});
+     if(focus&&!slider.isConnected)results.querySelector('[data-pinned-scrub="'+CSS.escape(editKey)+'"]')?.focus({preventScroll:true});
     };
     display(original);
     for(const type of ['pointerdown','focusin'])slider.addEventListener(type,e=>e.stopPropagation());
@@ -293,7 +298,7 @@ export function createParameterShelf({root,getState,getTab,showTab,openTrack,rev
      const raw=units.fromFraction(slider.valueAsNumber);
      display(raw);active=true;window.addEventListener('blur',cancel);
      audition(s=>{
-      const parts=entry.key.split('.'),key=parts.pop(),parent=parts.length?controlValue(s,parts.join('.')):s;
+      const parts=editKey.split('.'),key=parts.pop(),parent=parts.length?controlValue(s,parts.join('.')):s;
       if(!parent)return;
       parent[key]=raw;
       if(parent===s){syncMaterialControl(s,key);if(s.motions?.[key])s.motions[key].enabled=false;}
@@ -312,7 +317,10 @@ export function createParameterShelf({root,getState,getTab,showTab,openTrack,rev
      save();
     };
     row.classList.add('shelf-with-range');row.append(slider);
-   }else link.append(value);
+   }else{
+    if(condition){value.textContent='Requisiti';link.title=condition;link.setAttribute('aria-label',entry.title+' · '+condition);}
+    link.append(value);
+   }
    if(mode!=='active'&&controlValue(getState(),entry.key)===undefined){value.textContent='Assente nella scena';link.disabled=true;}
    if(mode==='recent'){const hint=document.createElement('small');hint.textContent=tabLabels[entry.tab];title.append(hint);}
    if(mode==='active')row.append(auditionButton(entry));

@@ -263,3 +263,63 @@
  .pg-desk .pg-control{grid-template-columns:minmax(0,1fr) minmax(88px,auto) auto}
  .pg-desk .pg-control .pg-live-value input{width:63px}
 }
+.pg-desk .pg-history{cursor:crosshair;touch-action:pan-y;user-select:none}
+.pg-desk .pg-history[aria-disabled=true]{cursor:progress}
+.pg-desk .pg-history:focus-visible{outline:2px solid var(--pg-b);outline-offset:2px}
+.pg-desk .pg-history:hover{box-shadow:inset 0 0 0 1px #ffffff38}
+.pg-desk .pg-history:after{pointer-events:none}
+.pg-desk .pg-manual-transport :disabled{opacity:.5;cursor:wait}
+.prisma-review[data-live-history] .review-stage canvas{max-height:clamp(120px,calc(90dvh - 272px),65dvh)}
+.prisma-review[data-live-history] [data-toggle]{background:var(--pg-b,#8ad9ce)}
+.prisma-review[data-live-history] footer{flex-wrap:wrap}
+@media(max-width:680px){
+ .prisma-review[data-live-history]{width:96vw;padding:10px}
+ .prisma-review[data-live-history] .review-stage canvas{max-height:38dvh}
+ .prisma-review[data-live-history] header,.prisma-review[data-live-history] footer{gap:6px;flex-wrap:wrap}
+ .prisma-review[data-live-history] button{font-size:12px;padding:7px}
+}
+/* The same mood pads and colour pickers sit outside the disclosure on tall displays. */
+#playground.pg-desk .pg-flow-look{min-width:0;margin:16px 0 18px;container-type:inline-size}
+#playground.pg-desk .pg-flow-look h3,
+#playground.pg-desk .pg-flow-look .pg-field>span{font:600 14px/1.35 var(--ed-font,"Segoe UI",sans-serif);color:var(--pg-b);margin:0}
+#playground.pg-desk .pg-flow-look h3{margin-bottom:8px}
+#playground.pg-desk .pg-flow-look .vj-moods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 14px}
+#playground.pg-desk .pg-flow-look .vj-moods button{min-width:0;min-height:36px;border:1px solid #3b4148;border-radius:4px;background:#24282d;color:#d9dfe4;font-size:13px;font-weight:500;line-height:1.15;padding:6px 2px}
+#playground.pg-desk .pg-flow-look .vj-moods button:hover{border-color:#6e8d8c;background:#2a3436}
+#playground.pg-desk .pg-flow-look .vj-moods button[aria-pressed=true]{color:#a1e9da;background:#263b39;border-color:#487b73}
+#playground.pg-desk .pg-flow-look .pg-choice{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;margin:0;gap:8px 0}
+#playground.pg-desk .pg-flow-look .pg-field{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin:0}
+#playground.pg-desk .pg-flow-look select{min-width:0;width:min(68%,240px);height:32px;font-size:13px}
+#playground.pg-desk .pg-flow-panel .pg-flow-look .pg-flow-colors{display:flex;grid-column:1/-1;gap:4px;margin:0}
+#playground.pg-desk .pg-flow-look .pg-flow-colors input[type=color]{flex:1;min-width:0;width:0;height:28px;padding:0;border:0;border-radius:4px;background:none;cursor:pointer}
+#playground.pg-desk .pg-flow-look .pg-flow-colors input::-webkit-color-swatch-wrapper{padding:0}
+#playground.pg-desk .pg-flow-look .pg-flow-colors input::-webkit-color-swatch{border:1px solid #ffffff25;border-radius:4px}
+#playground.pg-desk .pg-flow-look .pg-flow-colors input:hover{outline:1px solid #a1e9da;outline-offset:1px}
+#playground.pg-desk .pg-flow-look+.pr-fold .flow-options>.pg-choice:has([data-control="flow.growth"]){grid-column:1/-1}
+@container (max-width:365px){
+ #playground.pg-desk .pg-flow-look .vj-moods button{font-size:12px}
+}
+@container (max-width:320px){
+ #playground.pg-desk .pg-flow-look .vj-moods{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1050px){
+ #playground.pg-desk .pg-flow-panel .vj-controls h3{color:var(--pg-b)}
+ #playground.pg-desk .pg-flow-panel .pg-evolution-depths{border-inline:0;border-bottom:0;border-radius:0;padding:0 4px;margin-top:8px}
+}
+@media(min-width:1050px) and (max-height:980px){
+ #playground.pg-desk .pg-flow-panel:not(.is-solo) .vj-flow-head{margin-bottom:6px}
+ #playground.pg-desk .pg-flow-panel:not(.is-solo) .pg-single-source{margin:4px 0 6px}
+ #playground.pg-desk .pg-flow-panel:not(.is-solo) .vj-controls{padding-top:6px;margin-top:6px}
+ #playground.pg-desk .pg-flow-panel:not(.is-solo) .vj-controls h3{margin-bottom:4px}
+ #playground.pg-desk .pg-flow-panel:not(.is-solo) .pg-preflight{margin-top:5px;padding-top:6px}
+ #playground.pg-desk .pg-flow-panel:not(.is-solo) .pg-flow-kind{margin-bottom:6px}
+ #playground.pg-desk .pg-flow-panel:not(.is-solo) .pg-flow-look{margin:8px 0}
+ #playground.pg-desk .pg-flow-panel:not(.is-solo) .pg-flow-look .vj-moods{margin-bottom:6px}
+ #playground.pg-desk .pg-flow-panel:not(.is-solo) .vj-controls>.pg-control{min-height:32px}
+ #playground.pg-desk .pg-flow-panel:not(.is-solo) :is(.pr-fold,.pg-evolution-depths)>summary{min-height:36px}
+}
+@media(min-width:1050px) and (min-height:821px) and (max-height:865px){
+ #playground.pg-desk .pg-rack-viewport:has(.pg-flow-panel:not(.is-solo,[hidden])){padding-block:8px}
+ #playground.pg-desk .pg-flow-panel:not(.is-solo) .pg-flow-look h3{margin-bottom:4px}
+ #playground.pg-desk .pg-flow-panel:not(.is-solo) .pg-flow-look .vj-moods button{min-height:32px}
+}

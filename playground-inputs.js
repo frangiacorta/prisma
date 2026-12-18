@@ -1,5 +1,5 @@
-import {axisValue,catchesValue,normalizeBinding} from './playground-model.js?v=970cbfa3be5f';
-import {LIVE_LFOS,mappedSequenceControl,setLfoControl,setSequenceUnit} from './playground-signals.js?v=970cbfa3be5f';
+import {axisValue,catchesValue,normalizeBinding} from './playground-model.js?v=5d53bcb22216';
+import {LIVE_LFOS,mappedSequenceControl,setLfoControl,setSequenceUnit} from './playground-signals.js?v=5d53bcb22216';
 export class PlaygroundInputs{
  constructor(config,targets,notify=()=>{},surface=null){this.config=config;this.targets=targets;this.notify=notify;this.previous=new Map();this.picked=new Set();this.held=new Map();this.padBaseline=new Map();this.learning=null;this.closed=false;this.controller=new AbortController();const signal=this.controller.signal;
   window.addEventListener('keydown',e=>this.key(e,true),{capture:true,signal});window.addEventListener('keyup',e=>this.key(e,false),{capture:true,signal});window.addEventListener('blur',()=>this.release(),{signal});document.addEventListener('visibilitychange',()=>{if(document.hidden)this.release();},{signal});window.addEventListener('gamepaddisconnected',()=>{this.release();this.notify('Joystick scollegato');},{signal});this.poll=this.poll.bind(this);this.raf=requestAnimationFrame(this.poll);
@@ -37,7 +37,7 @@ export class PlaygroundInputs{
   if(down&&!this.learning&&(document.querySelector('dialog[open]')||e.target.closest?.('input:not([type=range],[type=checkbox],[type=button],[type=radio]),select,textarea,[role=menu],[contenteditable=true]')||e.ctrlKey||e.metaKey||e.altKey))return;
   if(this.learning&&(e.ctrlKey||e.metaKey||e.altKey))return;
   if(this.learning||Object.entries(this.config.bindings).some(([k,b])=>b.input.kind==='key'&&b.input.code===e.code&&(this.targets(k)||this.held.has(k)))){
-   if(down&&!this.learning&&(e.code==='Space'&&e.target.closest?.('button,summary,[role=button]')||e.code.startsWith('Arrow')&&e.target.closest?.('.pg-xy,.pg-pad-xy,[role=separator],input[type=range],[role=tablist]')))return;
+   if(down&&!this.learning&&(e.code==='Space'&&e.target.closest?.('button,summary,[role=button]')||e.target.closest?.('.pg-history')&&['ArrowLeft','ArrowRight','Home','End','Enter'].includes(e.code)||e.code.startsWith('Arrow')&&e.target.closest?.('.pg-xy,.pg-pad-xy,[role=separator],input[type=range],[role=tablist]')))return;
    if(!down&&!this.learning&&!this.previous.size)return;
    e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)this.receive(input,down?1:0);
   }

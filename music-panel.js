@@ -1,7 +1,7 @@
-import {hasBotanicalGrowth} from './botanical-model.js?v=970cbfa3be5f';
-import {rhythms} from './music-audition.js?v=970cbfa3be5f';
-import {rehearse,musicInputs,musicRoutes,subscribeMusic,musicStatus,startMusic,changeMusicSource,musicSettings,changeMusic} from './pc-music.js?v=970cbfa3be5f';
-import {mountLinks} from './music-links-view.js?v=970cbfa3be5f';
+import {hasBotanicalGrowth} from './botanical-model.js?v=5d53bcb22216';
+import {rhythms} from './music-audition.js?v=5d53bcb22216';
+import {rehearse,musicInputs,musicRoutes,subscribeMusic,musicStatus,startMusic,changeMusicSource,musicSettings,changeMusic} from './pc-music.js?v=5d53bcb22216';
+import {mountLinks} from './music-links-view.js?v=5d53bcb22216';
 export function mountMusic(editor=false,getStates=()=>[],enable,flowAuto=()=>false){
  const wrap=document.createElement('div');wrap.className='pc-music';
  wrap.innerHTML='<button type="button" class="pc-listen" aria-pressed="false"><span class="pc-meter" aria-hidden="true"><i></i><i></i><i></i></span><span>Audio PC</span></button><button type="button" class="pc-options" aria-label="Regola risposta alla musica" title="Regola risposta alla musica">⌄</button>';

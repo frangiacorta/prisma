@@ -1,4 +1,4 @@
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=970cbfa3be5f';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=5d53bcb22216';
 
 // Public wording and search aliases share one source. State/preset keys stay stable.
 export const FIBER_TARGETS={all:'Tutta la superficie',nodes:'Solo noduli'};
@@ -73,6 +73,10 @@ export function recipeKey(element){
  return '';
 }
 export const CONTROL_NAMES={
+ waveScale:'Frequenza delle onde sulla forma',finishScanFrequency:'Frequenza delle linee ondulate',
+ structDelay:'Ritardo tra zone della struttura',finishGlitchScatter:'Sfasamento delle bande glitch',
+ pVeilFeather:'Sfumatura del bordo dei veli',finishFeather:'Sfumatura della maschera',
+ loopWave:'Variazione dello spessore del tubo',pFilmVariation:'Variazione dello spessore del film',
  petalWidth:'Larghezza delle appendici',
  sceneGrains:'Quota di granelli',finishPrintLife:'Dimezzamento della luce',dynFrequency:'Frequenza delle raffiche',edge:'Sfumatura del contorno',pRadius:'Distanza dei poli dal centro',
  pTrailSoftness:'Sfumatura delle scie',pTrailWidth:'Larghezza delle scie',pLinkWidth:'Spessore dei collegamenti',

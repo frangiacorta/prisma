@@ -1,9 +1,9 @@
-import {recordLattice} from './dynamics.js?v=970cbfa3be5f';
-import {FINISH_FILTERS} from './finishing.js?v=970cbfa3be5f';
-import {LIVE_FILTERS,normalizePlayground} from './playground-model.js?v=970cbfa3be5f';
-import {normalizeCreation} from './creative-model.js?v=970cbfa3be5f';
-import {shellVectors,shellKeys} from './phrase-shell.js?v=970cbfa3be5f';
-import {presetDocument,uniqueDownloadName} from './preset-files.js?v=970cbfa3be5f';
+import {recordLattice} from './dynamics.js?v=5d53bcb22216';
+import {FINISH_FILTERS} from './finishing.js?v=5d53bcb22216';
+import {LIVE_FILTERS,normalizePlayground} from './playground-model.js?v=5d53bcb22216';
+import {normalizeCreation} from './creative-model.js?v=5d53bcb22216';
+import {shellVectors,shellKeys} from './phrase-shell.js?v=5d53bcb22216';
+import {presetDocument,uniqueDownloadName} from './preset-files.js?v=5d53bcb22216';
 
 const mixerKeys='mix resolution autoQuality master transition direction duration curve unit bpm bSignal bDesaturation flowMixStyle recalledMix musicHue musicZoom musicLight flash blackout freeze impact alphaOutput invert'.split(' ');
 const privateKeys=new Set(['audioClip','playground','bodyTracking','audioReactive','assistantHistory','_dynamics','_veilSource']);
@@ -21,6 +21,7 @@ export function saveTake(data,name){
 // from immutable keyframes, never from a previous frame that could expire.
 export class PerformanceTake{
  frames=[];versions=new WeakMap();serial=0;
+ historyTime=0;pauseStarted=null;pausedTime=0;
  get duration(){return this.frames.length?this.frames.at(-1).time-this.frames[0].time:0}
  scene(deck){
   if(!deck?.lastScene)return null;
@@ -49,8 +50,17 @@ export class PerformanceTake{
   return {base,phase,diff,playing:deck.playing!==false,image:grid?{...image,grid}:image};
  }
  sample(time,decks,mix,filters,variants,output){
-  if(time<(this.frames.at(-1)?.time??-1))this.frames=[];
-  const rolling=time-(this.frames.at(-1)?.time??-1)>=1/20-.001;
+  // The short history follows the performance transport. A separately
+  // armed set must still record the actual duration of a held image.
+  const held=mix.flow?.enabled&&(mix.flow.paused||mix.freeze);
+  if(held)this.pauseStarted??=time;
+  else if(this.pauseStarted!==null){
+   this.pausedTime+=time-this.pauseStarted;
+   this.pauseStarted=null;
+  }
+  this.historyTime=(this.pauseStarted??time)-this.pausedTime;
+  if(this.historyTime<(this.frames.at(-1)?.time??-1))this.frames=[];
+  const rolling=!held&&this.historyTime-(this.frames.at(-1)?.time??-1)>=1/20-.001;
   if(!rolling&&!this.session)return;
   const control=parts(mix,mixerKeys);
   control.flow=parts(mix.flow,['enabled','mixForce']);
@@ -60,8 +70,19 @@ export class PerformanceTake{
   const frame={time,A,B,output,mix:copy(control),fx:copy(filters||{}),variants:Array.from(variants)};
   this.session?.push(frame);
   if(!rolling)return;
-  this.frames.push(frame);
-  while(time-this.frames[0].time>30)this.frames.shift();
+  this.frames.push({...frame,time:this.historyTime});
+  while(this.historyTime-this.frames[0].time>30)this.frames.shift();
+ }
+ // Select the nearest presented sample even when the frame rate varies.
+ nearest(time){
+  const frames=this.frames;
+  if(!frames.length)return -1;
+  let low=0,high=frames.length-1;
+  while(low<high){
+   const mid=(low+high)>>1;
+   if(frames[mid].time<time)low=mid+1;else high=mid;
+  }
+  return low&&time-frames[low-1].time<frames[low].time-time?low-1:low;
  }
  document(ratio){
   if(this.duration<.35)throw Error('Attendi almeno un secondo di esecuzione.');

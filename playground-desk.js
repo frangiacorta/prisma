@@ -1,4 +1,4 @@
-import {clamp,ease} from './playground-model.js?v=970cbfa3be5f';
+import {clamp,ease} from './playground-model.js?v=5d53bcb22216';
 
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const makeButton=(cls,text,click)=>{const b=make('button',cls,text);b.type='button';b.onclick=click;return b;};
@@ -161,35 +161,67 @@ export function mountPerformanceDesk({shell,onFlowChannel,header,stage,status,co
 }
 
 // Flow traces what has happened. The A/B console shows the chosen easing curve.
-export function createMixScore(manual=false){
+export function createMixScore(manual=false,onReview){
  const box=make('figure','pg-flow-score'),cap=make('figcaption'),heading=make('strong','','Passaggio A / B'),duration=make('span');
  cap.append(heading,duration);const frame=make('div','pg-flow-frame'),svg=document.createElementNS(NS,'svg');
  svg.setAttribute('viewBox','0 0 300 48');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');
  const lines=['A','B'].map(id=>{const p=document.createElementNS(NS,'path');p.setAttribute('class','pg-flow-line-'+id);svg.append(p);return p;});
  frame.append(svg);const text=make('div','pg-flow-intervals'),holdText=make('span'),rampText=make('span');text.append(holdText,rampText);box.append(cap,frame,text);
- let last='',startDeck='A',history=[];
+ let last='',startDeck='A',history=[],source,span=0,position=null;
+ function marker(x){
+  position=x===null?null:clamp(x);
+  frame.classList.toggle('pg-no-marker',position===null||!span);
+  if(position!==null)frame.style.setProperty('--pg-marker',position*100+'%');
+  duration.textContent=position!==null&&span?'−'+((1-position)*span).toFixed(1).replace('.',',')+' s':span?mmss(Math.round(span)):'';
+ }
+ if(!manual){
+  frame.classList.add('pg-history','pg-no-marker');
+  frame.setAttribute('role','button');frame.tabIndex=0;
+  frame.setAttribute('aria-label','Rivedi Flow fuori onda. Scegli un momento con le frecce e premi Invio.');
+  frame.setAttribute('aria-haspopup','dialog');
+  frame.title='Scegli un momento da rivedere fuori onda. Frecce per spostarti, Invio per aprire.';
+  heading.textContent='Preparo la cronologia…';duration.setAttribute('aria-live','off');
+  const point=e=>{
+   const r=frame.getBoundingClientRect();
+   marker((e.clientX-r.left)/Math.max(1,r.width));
+  };
+  const open=()=>onReview?.(span?history[0].time+span*(position??1):null);
+  frame.onpointermove=point;
+  frame.onpointerleave=()=>marker(null);
+  frame.onblur=()=>marker(null);
+  frame.onclick=e=>{if(e.detail)point(e);open();};
+  frame.onkeydown=e=>{
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();open();return;}
+   if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+   e.preventDefault();
+   const step=(e.shiftKey?5:.25)/Math.max(.25,span);
+   marker(e.key==='Home'?0:e.key==='End'?1:(position??1)+(e.key==='ArrowLeft'?-step:step));
+   frame.setAttribute('aria-label','Rivedi Flow fuori onda, '+duration.textContent+'. Premi Invio.');
+  };
+ }
  function traces(engine){
-  const f=engine.config.flow,j=engine.flow.journey;
-  if(!j)return;
-  // Plot only measured history. One sample every tenth of a second
-  // keeps SVG cost bounded even after hours of live playback.
-  const key=f.mode+'/'+f.seed,t=engine.clock;
-  if(key!==last||f.elapsed<history.at(-1)?.elapsed){
-   last=key;history=[];
-   frame.classList.add('pg-no-marker');frame.style.setProperty('--pg-hold','100%');
-   frame.title='Ultimi 30 secondi. La linea verde acqua segue la dinamica del suono quando è collegato.';
+  const f=engine.config.flow,j=engine.flow.journey,buffer=engine.performanceTake;
+  const key=f.mode+'/'+f.seed,t=buffer.frames.at(-1)?.time;
+  if(f!==source||key!==last||f.elapsed<history.at(-1)?.elapsed){
+   source=f;last=key;history=[];span=0;marker(null);
+   for(const line of lines)line.removeAttribute('d');
+   frame.style.setProperty('--pg-hold','100%');
+   frame.setAttribute('aria-disabled','true');heading.textContent='Preparo la cronologia…';
   }
-  if(history.length&&(f.paused||engine.config.freeze||t-history.at(-1).time<.095))return;
+  // Use presented sample times, including gaps and the transport pause.
+  if(!j||t===undefined||history.length&&t===history.at(-1).time)return;
   const sound=engine.flow.phrasing.active&&engine.flow.autoMusic&&!!engine.flow.journeyMusic.fast;
   const gesture=clamp(.5+.32*j.pose[0]+.14*j.pose[3]-.08*j.pose[1]);
   history.push({time:t,elapsed:f.elapsed,gesture,dynamic:sound?engine.flow.phrasing.fast:j.energy});
-  while(history.length>1&&t-history[1].time>30)history.shift();
-  const path=k=>history.map((point,i)=>(i?'L':'M')+(300-10*(t-point.time)).toFixed(1)+' '+(44-40*point[k]).toFixed(1)).join('');
+  while(history.length>1&&history[0].time<buffer.frames[0].time)history.shift();
+  span=t-history[0].time;
+  const path=k=>history.map((point,i)=>(i?'L':'M')+(300*(point.time-history[0].time)/(span||1)).toFixed(1)+' '+(44-40*point[k]).toFixed(1)).join('');
   lines[0].setAttribute('d',path('gesture'));lines[1].setAttribute('d',path('dynamic'));
-  heading.textContent=engine.job&&engine.config.flowMixStyle?.label||'Ultimi 30 secondi';
+  frame.setAttribute('aria-disabled',String(buffer.duration<.35||!span));
+  heading.textContent=buffer.duration<.35||!span?'Preparo la cronologia…':'Rivedi · scegli un momento';
   holdText.textContent='Forma';
   rampText.textContent=sound?'Dinamica musicale':'Dinamica';
-  text.style.gridTemplateColumns='1fr 1fr';duration.textContent=mmss(f.elapsed);
+  text.style.gridTemplateColumns='1fr 1fr';marker(position);
  }
  function update(engine){
   if(!manual){traces(engine);return;}

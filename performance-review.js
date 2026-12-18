@@ -1,11 +1,12 @@
-import {recoverLattice} from './dynamics.js?v=970cbfa3be5f';
-import {filmWriter,renderFilm,mixerTime} from './performance-film.js?v=970cbfa3be5f';
-import {Renderer} from './renderer.js?v=970cbfa3be5f';
-import {PlaygroundMixer} from './playground-mixer.js?v=970cbfa3be5f';
-import {openTake,saveTake} from './performance-take.js?v=970cbfa3be5f';
-import {enableDeckPrecision} from './playground-deck-buffer.js?v=970cbfa3be5f';
+import {recoverLattice} from './dynamics.js?v=5d53bcb22216';
+import {filmWriter,renderFilm,mixerTime} from './performance-film.js?v=5d53bcb22216';
+import {Renderer} from './renderer.js?v=5d53bcb22216';
+import {PlaygroundMixer} from './playground-mixer.js?v=5d53bcb22216';
+import {openTake,saveTake} from './performance-take.js?v=5d53bcb22216';
+import {enableDeckPrecision} from './playground-deck-buffer.js?v=5d53bcb22216';
 
-export function reviewPerformance(engine,file,archive){
+export function reviewPerformance(engine,file,archive,{liveIndex}={}){
+ if(engine.review)return;
  const session=file instanceof Blob?archive:null;
  let take=session?null:openTake(file),localIndex=0,stamp=0;
  const ratio=session?.ratio??take.ratio,count=session?.count??take.frames.length,duration=session?.duration??take.duration;
@@ -20,10 +21,21 @@ export function reviewPerformance(engine,file,archive){
  <button data-film disabled>Esporta MP4</button><a data-download hidden>Scarica MP4</a></div>
  <p data-note>Il video segue i tempi della ripresa. Per sincronizzarlo con il brano usa la traccia originale, che rimane sul dispositivo.</p>`;
  const canvas=panel.querySelector('canvas'),seek=panel.querySelector('input'),status=panel.querySelector('output'),play=panel.querySelector('[data-toggle]');
+ const live=Number.isInteger(liveIndex)&&liveIndex>=0&&liveIndex<count;
+ if(live){
+  panel.dataset.liveHistory='';
+  panel.querySelector('header strong').textContent='Rivedi Flow · fuori onda';
+  panel.querySelector('header button').setAttribute('aria-label','Torna alla diretta');
+  for(const id of ['A','B'])if(!file.frames.some(f=>f[id])){
+   panel.querySelector('[data-save="'+id+'"]').hidden=true;
+   panel.querySelector('[data-project]').hidden=true;
+   panel.querySelector('[data-save="'+(id==='A'?'B':'A')+'"]').textContent='Estrai scena';
+  }
+ }
  const h=Math.round(Math.min(720,1160/ratio)),w=Math.round(ratio*h);
  const mix=new PlaygroundMixer(canvas),sides=[];
  let current=0,wanted=0,playing=false,task=false,version=0,closed=false,timer,shown=-1,epoch=0;
- seek.max=count-1;
+ seek.max=count-1;seek.value=live?liveIndex:0;
  for(const b of panel.querySelectorAll('[data-save],[data-project]'))b.disabled=true;
  function toggle(on){clearTimeout(timer);playing=on;if(on)epoch=performance.now()-stamp*1000;play.textContent=on?'Pausa':'Riproduci';}
  async function next(){
@@ -189,7 +201,8 @@ export function reviewPerformance(engine,file,archive){
    take=row.take;localIndex=row.i;
    current=shown=index;seek.value=index;writing=false;
    hold?.remove();hold=null;
-   status.textContent=stamp.toFixed(2)+' / '+duration.toFixed(2)+' s · B '+Math.round(100*f.mix.mix)+'%';
+   status.textContent=live?'−'+(duration-stamp).toFixed(2).replace('.',',')+' s · '+(f.A&&f.B?'B '+Math.round(100*f.mix.mix)+'%':'Scena '+(f.A?'A':'B')):
+    stamp.toFixed(2)+' / '+duration.toFixed(2)+' s · B '+Math.round(100*f.mix.mix)+'%';
    for(const b of panel.querySelectorAll('[data-save]'))b.disabled=!f[b.dataset.save];
    panel.querySelector('[data-project]').disabled=!f.A||!f.B;
    next();
@@ -212,8 +225,8 @@ export function reviewPerformance(engine,file,archive){
  play.onclick=()=>{toggle(!playing);if(playing&&!task){if(current>=count-1)show(0);else next();}};
  panel.onclose=()=>{
   closed=true;toggle(false);writer?.abort();release();if(!task)dispose();
-  panel.remove();engine.review=null;engine.last=performance.now();
+  panel.remove();engine.review=null;if(!live)engine.last=performance.now();
  };
- document.body.append(panel);panel.showModal();engine.review=panel;show(0);
+ document.body.append(panel);panel.showModal();engine.review=panel;show(live?liveIndex:0);
 }
 

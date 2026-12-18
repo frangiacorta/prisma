@@ -1,0 +1,138 @@
+/* Keep the scene visible during palette auditions. */
+.palette-audition { display:none }
+.palette-order:not([hidden]) { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap }
+.library-links { display:flex; gap:6px; margin-block:8px }
+.library-links button,#controls .library-links #library-saved { flex:1 1 auto; min-width:0; width:auto; padding:5px 8px; font-size:13px; border:1px solid #41464d; border-radius:3px; margin:0; min-height:34px; color:#ebeff2 }
+.library-links button:hover,#controls .library-links #library-saved:hover { color:#9aded1; border-color:#9aded1; background:#243230 }
+#gallery-dialog #gallery-empty button { display:block; margin:12px auto; padding:7px 12px; background:#9aded1; border-radius:3px; color:#141619 }
+.palette-order button, .catalog-clear { font-size:12px; min-height:30px; border:1px solid #41464d; border-radius:3px; padding:4px 9px }
+.palette-order button:disabled, .catalog-clear:disabled { opacity:.45 }
+.palette-order button:enabled:hover, .catalog-clear:enabled:hover { background:#283033; color:#9aded1 }
+#gallery-dialog [hidden], #export-dialog [hidden] { display:none!important }
+.export-desk .export-sizes { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:8px }
+.export-desk .export-sizes button, .export-desk .export-swap { min-height:36px; border:1px solid #41464d; border-radius:3px; gap:8px; padding:5px; font-size:13px }
+.export-desk .export-sizes span { display:block; border:1.5px solid currentColor; border-radius:2px }
+.export-desk .export-sizes small { font-size:12px; color:#acb4bc }
+@media(max-width:550px){
+ .export-desk .export-sizes small { font-size:11px }
+ .export-desk .export-sizes button { flex-direction:column; gap:4px; font-size:12px; padding:6px 2px }
+ .export-desk .export-dimensions label.field,.export-desk .export-dimensions input { min-width:0; width:100% }
+}
+.export-desk .export-sizes button[aria-pressed=true] { border-color:#9aded1; color:#9aded1; background:#243230 }
+.export-desk .export-dimensions { display:grid; grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr); gap:8px; align-items:end }
+.export-desk .export-dimensions .field { margin:0 }
+.export-desk .export-swap { font-size:18px }
+.export-desk #export-options #export-finishing { width:auto; padding:4px 0; color:#9aded1; flex:none }
+.export-desk #export-options .included-filters { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0; border:0 }
+.export-desk .video-guide summary { cursor:pointer; font-size:13px }
+@media(min-width:901px){
+ body :is(#gallery-dialog,#export-dialog)[open] { background:#1b1e22; color:#ebeff2; border:1px solid #41464d; border-radius:4px; box-shadow:0 12px 54px #0008; font:13px/1.4 var(--ed-font,system-ui) }
+ body :is(#gallery-dialog,#export-dialog) :is(input:not([type=file]),select) { background:#141619; color:#ebeff2; border:1px solid #3e444b; border-radius:3px; font:13px/1.4 var(--ed-font,system-ui); padding:6px 9px; height:36px; min-width:0 }
+ body :is(#gallery-dialog,#export-dialog) :is(input,select,button):focus-visible { outline:1px solid #9aded1; outline-offset:1px }
+ body :is(#gallery-dialog,#export-dialog) .dialog-head { padding:8px 18px; min-height:46px; background:#1b1e22; border-bottom:1px solid #34383e }
+ body :is(#gallery-dialog,#export-dialog) .dialog-head h2 { font:600 17px/1.4 var(--ed-font,system-ui); margin:0 }
+ #gallery-dialog[open] { height:min(860px,92dvh); width:min(1120px,94vw) }
+ #gallery-dialog .catalog-tabs { background:#1b1e22; padding:0 16px; gap:16px }
+ #gallery-dialog .catalog-tabs [role=tab] { padding:9px 5px; color:#acb4bc; border:0; border-radius:0; border-bottom:2px solid transparent }
+ body #gallery-dialog .catalog-tabs [role=tab][aria-selected=true] { background:transparent; color:#9aded1; border-bottom-color:#9aded1 }
+ #gallery-dialog .dialog-body { padding-inline:18px; flex:1; scroll-padding-block:94px 15px }
+ #gallery-dialog :is(#gallery-saved,#gallery-palette) { padding-top:0 }
+ #gallery-dialog :is(.catalog-filters,#saved-preset-browser,.palette-browse-tools) { position:sticky; top:0; z-index:2; background:#1b1e22; margin:0 0 12px; padding:12px 0; gap:10px; border:0; border-bottom:1px solid #34383e }
+ #gallery-dialog .catalog-filters,#gallery-dialog #saved-preset-browser { display:grid; grid-template-columns:minmax(180px,1fr) 220px auto 110px; align-items:end }
+ #gallery-dialog #saved-preset-browser { grid-template-columns:minmax(175px,1fr) minmax(150px,210px) minmax(125px,160px) auto 110px }
+ #gallery-dialog #saved-preset-browser .field, #gallery-dialog .catalog-filters .field { display:grid; margin:0; gap:5px; font:12px/1.3 var(--ed-font,system-ui); color:#acb4bc }
+ #gallery-dialog #saved-preset-browser>.field:first-child { grid-column:auto }
+ #gallery-dialog #saved-preset-browser :is(input,select) { width:100% }
+ #gallery-dialog .catalog-clear { height:36px; color:#ebeff2; padding-inline:12px }
+ #gallery-dialog .catalog-filters #gallery-reference-count,#gallery-dialog #saved-preset-browser .preset-results { grid-column:auto; margin:0; text-align:right; font:13px/36px var(--ed-font,system-ui); color:#acb4bc; font-variant-numeric:tabular-nums }
+ #gallery-dialog #gallery-reference-grid .preset-family h3 { margin:0 0 8px; padding:0; border:0; color:#ebeff2 }
+ #gallery-dialog #gallery-reference-grid .preset-family-items { gap:12px; grid-template-columns:repeat(4,minmax(0,1fr)) }
+ #gallery-dialog #gallery-reference-grid .preset-family-items .preset { padding:0 0 10px; overflow:hidden; background:#141619; border:1px solid #34383e; border-radius:4px; align-items:stretch; justify-content:start; text-align:left }
+ #gallery-dialog #gallery-reference-grid .preset-image { background:#000; border-radius:0 }
+ #gallery-dialog #gallery-reference-grid :is(.preset-name,.preset-sub) { padding-inline:10px; white-space:normal; overflow-wrap:anywhere; color:#acb4bc }
+ #gallery-dialog #gallery-reference-grid .preset-name { font-size:14px; color:#ebeff2 }
+ #gallery-dialog #gallery-reference-grid .preset-family-items .preset:hover, #gallery-dialog .gallery-card:hover { border-color:#9aded1; background:#202628 }
+ #gallery-dialog .catalog-transfer { background:#141619; display:flex; align-items:end; gap:12px; flex-wrap:wrap; padding:12px 18px }
+ #gallery-dialog .catalog-transfer .gallery-preset-name { margin:0; flex:1 1 200px; gap:4px }
+ #gallery-dialog .catalog-transfer .gallery-actions { margin:0; gap:8px; flex:0 1 auto; display:flex; flex-wrap:wrap }
+ #gallery-dialog .catalog-transfer .gallery-actions button { min-height:36px; font-size:13px; border-radius:3px }
+ #gallery-dialog .catalog-transfer .preset-copy-panel { width:100% }
+ #gallery-dialog #gallery-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px }
+ #gallery-dialog .gallery-card { padding:9px }
+ #gallery-dialog .gallery-card .creation-card { padding:0; overflow:hidden; background:#000 }
+ #gallery-dialog .gallery-card .creation-card img { object-fit:contain; aspect-ratio:16/9; width:100%; height:auto }
+ #gallery-dialog .gallery-card .preset-engine { display:block; color:#acb4bc; font-size:12px; margin-top:8px }
+ #gallery-dialog .gallery-card .favorite-label { margin-top:6px }
+ #gallery-dialog .gallery-card .favorite-label span { display:none }
+ #gallery-dialog .gallery-card .favorite-name { font-size:14px }
+ #gallery-dialog .gallery-card .favorite-date { color:#acb4bc; font-size:12px }
+ #gallery-dialog #gallery-empty { margin:42px auto; text-align:center; font-size:14px }
+ /* The narrow inspector uses rows and the expanded catalog uses tiles. */
+ #controls #preset-browser { gap:8px; padding:8px 0; margin:0; border:0 }
+ #controls #preset-browser .field { margin:0; gap:0; font-size:0; min-width:0 }
+ #controls #preset-browser .field :is(input,select) { min-width:0; width:100%; min-height:34px; height:34px; margin:0; padding:4px 8px; font:13px/1.4 var(--ed-font,system-ui); border:1px solid #41464d; border-radius:3px; color:#ebeff2; background:#141619 }
+ #controls #preset-browser .preset-results { grid-column:1; grid-row:3; align-self:center; font-size:12px; color:#acb4bc; margin:0 }
+ #controls #preset-browser .quiet { grid-column:2; grid-row:3; min-height:24px; padding:0; text-align:right; justify-content:end; font-size:12px; color:#9aded1 }
+ #controls .library-links { margin:2px 0 10px }
+ #controls #library-reference-grid .preset-family-items { grid-template-columns:1fr; gap:6px }
+ #controls #library-reference-grid .preset-family h3 { margin:10px 0 8px; font:500 13px var(--ed-font,system-ui); border:0; padding:0; color:#acb4bc }
+ #controls #library-reference-grid .preset-family { margin-bottom:16px }
+ #controls #library-reference-grid .preset-family-items .preset { display:grid; grid-template-columns:31% minmax(0,1fr); grid-template-rows:auto auto; column-gap:10px; row-gap:3px; background:#141619; border:1px solid #34383e; border-radius:4px; padding:5px; overflow:hidden; align-items:start }
+ #controls #library-reference-grid .preset-family-items .preset:hover { border-color:#9aded1 }
+ #controls #library-reference-grid .preset .preset-image { grid-row:1/3; align-self:center; width:100%; aspect-ratio:4/3; height:auto; object-fit:contain; border-radius:2px; background:#000 }
+ #controls #library-reference-grid .preset .preset-name { align-self:end; margin:0; font-size:13px; line-height:1.35; color:#ebeff2 }
+ #controls #library-reference-grid .preset .preset-sub { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; color:#acb4bc; font-size:12px; line-height:1.35; white-space:normal }
+ #gallery-dialog[open]:has(#gallery-tab-palette[aria-selected=true]) { width:clamp(406px,32vw,500px); margin:auto 14px auto auto; height:calc(100dvh - 28px); max-height:calc(100dvh - 28px) }
+ #gallery-dialog:has(#gallery-tab-palette[aria-selected=true])::backdrop { backdrop-filter:none; background:transparent }
+ #gallery-dialog:has(#gallery-tab-palette[aria-selected=true]) .catalog-tabs { gap:5px; justify-content:space-between; padding-inline:12px }
+ #gallery-dialog #gallery-palette .palette-browse-tools { gap:7px; padding-bottom:8px; margin:0; border:none }
+ #gallery-dialog #gallery-palette .palette-browse-tools select { width:139px; font-size:13px }
+ #gallery-dialog #gallery-palette .palette-browse-tools input { font-size:13px }
+ #gallery-dialog #gallery-palette .palette-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px }
+ #gallery-dialog #gallery-palette .palette-card { border:1px solid #34383e; background:#141619; padding:0; gap:0; scroll-margin-top:12px }
+ #gallery-dialog #gallery-palette .palette-card-name { padding:6px; font-size:12px; white-space:normal; text-align:left }
+ #gallery-dialog #gallery-palette .palette-card .palette-bands { min-height:38px }
+ #gallery-dialog #gallery-palette .palette-card[aria-pressed=true], #gallery-dialog #gallery-palette .palette-card[data-previewing] { border-color:#9aded1; color:#9aded1 }
+ #gallery-dialog #gallery-palette .palette-card[aria-pressed=true] .palette-card-name::before { content:'✓ '; color:#9aded1 }
+ #gallery-dialog #gallery-palette .palette-shelf h3 { font:550 14px var(--ed-font,system-ui); color:#ebeff2; margin-block:14px 8px }
+ #gallery-dialog #gallery-palette footer { position:sticky; bottom:-16px; border-top:1px solid #34383e; background:#1b1e22; padding:10px 0 }
+ #gallery-dialog #gallery-palette #random-palette { font-size:13px; padding:6px 10px }
+ #controls .palette-workbench .palette-stops button { padding:0; background:var(--swatch); min-height:52px; border-radius:0 }
+ #controls .palette-workbench .palette-inspector .palette-actions button { padding:0; min-height:30px; min-width:28px; border-radius:3px }
+ #controls .palette-workbench .palette-code .hex-input { width:68px; padding:0; font:13px/1.3 ui-monospace,monospace }
+ #controls .palette-workbench .palette-order button { font-size:12px; flex:auto; padding:3px 6px }
+ #controls .palette-workbench .palette-quick button { padding:0; gap:0 }
+ #controls .palette-workbench .palette-quick .palette-bands { min-height:25px }
+ #controls .palette-workbench .palette-quick button>span:last-child { font-size:12px }
+ #controls .palette-workbench .palette-preset-bar button { min-height:30px; font-size:12px; color:#9aded1 }
+ @media(hover:hover){
+  #gallery-dialog .palette-audition { display:block; position:sticky; top:56px; z-index:1; padding:0 0 10px; font-size:12px; color:#acb4bc; background:#1b1e22; border-bottom:1px solid #34383e }
+ }
+
+ /* Output options share one grid. Pin the action independently of its notes. */
+ #export-dialog.export-desk[open] { width:min(614px,94vw); max-height:calc(100dvh - 36px); overflow:auto; scrollbar-width:thin }
+ #export-dialog.export-desk .dialog-head .tiny-label { display:none }
+ #export-dialog.export-desk .dialog-body { display:flex; flex-direction:column; padding:0 20px 14px; gap:10px }
+ #export-dialog.export-desk .export-tabs { padding:0; margin:0; background:transparent; border-bottom:1px solid #34383e; border-radius:0; gap:12px }
+ #export-dialog.export-desk .export-tabs button { font-size:14px; background:none; border:0; border-bottom:2px solid transparent; border-radius:0; min-height:44px; color:#acb4bc }
+ #export-dialog.export-desk .export-tabs .selected { color:#9aded1; border-bottom-color:#9aded1 }
+ #export-dialog.export-desk #export-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:end; gap:10px 14px }
+ #export-dialog.export-desk #export-options > :not(.field,.export-dimensions,.export-loop-info) { grid-column:1/-1 }
+ #export-dialog.export-desk #export-options .field { margin:0; display:grid; min-width:0; gap:5px; font:13px/1.3 var(--ed-font,system-ui); color:#acb4bc }
+ #export-dialog.export-desk #export-options .field :is(select,input) { width:100%; font-size:13px; margin:0 }
+ #export-dialog.export-desk #export-options .export-format-field + .help { grid-column:auto; align-self:center; font-size:13px }
+ #export-dialog.export-desk #export-options .export-sizes { margin:4px 0 0 }
+ #export-dialog.export-desk #export-options .export-dimensions { gap:6px }
+ #export-dialog.export-desk .export-sizes button:enabled:hover, #export-dialog.export-desk .export-swap:enabled:hover { background:#293335; color:#9aded1; border-color:#9aded1 }
+ #export-dialog.export-desk .export-meta { margin:0; color:#9aded1; font:13px/1.4 var(--ed-font,system-ui); font-variant-numeric:tabular-nums }
+ #export-dialog.export-desk #export-options .help, #export-dialog.export-desk .export-note { font-size:12px; color:#acb4bc; margin:0; padding:0; border:0; line-height:1.45 }
+ #export-dialog.export-desk #export-options .included-filters { border-top:1px solid #34383e; border-radius:0; padding-top:5px }
+ #export-dialog.export-desk #export-options #export-finishing { font-size:12px }
+ #export-dialog.export-desk .export-message:empty { display:none }
+ #export-dialog.export-desk .export-actions { position:sticky; bottom:0; z-index:3; padding:8px 0; background:#1b1e22; box-shadow:0 1px 0 1px #1b1e22 }
+ #export-dialog.export-desk #download { min-height:38px; border:0; border-radius:3px; color:#211c18; background:#ff9269; font-size:14px }
+ #export-dialog.export-desk #download:hover { background:#ffa480 }
+ #export-dialog.export-desk :is(.pr-file,#mp4-batch,.video-guide)>summary { padding:3px 0; font-size:13px; color:#d5dde2; cursor:pointer }
+ #export-dialog.export-desk .video-guide[open] .export-note { margin-top:5px }
+ #export-dialog.export-desk .pr-file { border-top:1px solid #34383e; padding-top:8px }
+}

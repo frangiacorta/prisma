@@ -1,5 +1,5 @@
-import {PRESET_FAMILIES,familyName} from './preset-families.js?v=970cbfa3be5f';
-import {CREATION_GROUPS,REFERENCE_FAMILIES,REFERENCE_PRESETS} from './reference-presets.js?v=970cbfa3be5f';
+import {PRESET_FAMILIES,familyName} from './preset-families.js?v=5d53bcb22216';
+import {CREATION_GROUPS,REFERENCE_FAMILIES,REFERENCE_PRESETS} from './reference-presets.js?v=5d53bcb22216';
 // Browsing only: selection keeps the existing preset handlers and undo history.
 const clean=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const memory={library:{query:'',category:'',family:''},saved:{query:'',family:'',sort:'recent'}};
@@ -47,10 +47,70 @@ function presetWords(card){
 function hideEmptyFamilies(root){
  for(const group of root.querySelectorAll('[data-family-group]'))group.hidden=![...group.querySelectorAll('.preset')].some(card=>!card.hidden);
 }
+function clearFilters(reset){
+ const button=document.createElement('button');
+ button.type='button';button.className='catalog-clear';button.textContent='Azzera filtri';
+ button.onclick=reset;
+ return button;
+}
+function mountCatalogKeys(dialog){
+ if(!dialog||dialog.dataset.catalogKeys)return;
+ dialog.dataset.catalogKeys='true';
+ const activePanel=()=>dialog.querySelector('[role=tabpanel]:not([hidden])');
+ const focusSearch=()=>{
+  const search=activePanel()?.querySelector('input[type=search]');
+  if(!search?.getClientRects().length)return false;
+  search.focus({preventScroll:true});
+  return true;
+ };
+ // Keep keyboard tab selection intact while making keyboard search immediate on open.
+ new MutationObserver(()=>{
+  if(dialog.open&&matchMedia('(min-width:901px)').matches)focusSearch();
+ }).observe(dialog,{attributes:true,attributeFilter:['open']});
+ dialog.addEventListener('keydown',event=>{
+  if(event.isComposing||event.altKey||event.shiftKey)return;
+  const search=event.target.matches('input[type=search]');
+  if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='f'){
+   if(focusSearch()){event.preventDefault();document.activeElement.select();}
+   return;
+  }
+  if(!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','Enter'].includes(event.key))return;
+  const selector='[data-recipe-file],[data-favorite-id],[data-mood]';
+  if(!search&&!event.target.matches(selector))return;
+  const buttons=[...activePanel().querySelectorAll(selector)].filter(b=>b.getClientRects().length);
+  if(!buttons.length)return;
+  if(search){
+   if(event.key==='Enter'||event.key==='ArrowDown'){
+    event.preventDefault();
+    if(event.key==='Enter'&&buttons.length===1)buttons[0].click();
+    else buttons[0].focus();
+   }
+   return;
+  }
+  if(event.key==='Enter')return;
+  event.preventDefault();
+  const index=buttons.indexOf(event.target),forward=['ArrowRight','ArrowDown'].includes(event.key);
+  let next=buttons[index+(forward?1:-1)];
+  if(['ArrowDown','ArrowUp'].includes(event.key)){
+   const row=event.target.getBoundingClientRect();
+   const rows=buttons.map(button=>({button,rect:button.getBoundingClientRect()}))
+    .filter(({rect})=>forward?rect.top>=row.bottom-1:rect.bottom<=row.top+1);
+   const distance=({rect})=>Math.abs(rect.top-row.top)+Math.abs(rect.left-row.left)*.35;
+   rows.sort((a,b)=>distance(a)-distance(b));
+   next=rows[0]?.button;
+  }
+  if(next)next.focus();else if(!forward)focusSearch();
+ });
+}
 export function mountGalleryReferences(panel){
  const grid=panel.querySelector('#gallery-reference-grid'),cards=groupCreations(grid);
  const search=panel.querySelector('#gallery-reference-search'),family=panel.querySelector('#gallery-reference-family'),status=panel.querySelector('#gallery-reference-count');
  for(const [value,name] of REFERENCE_FAMILIES)family.add(new Option(name,value));
+ const reset=()=>{search.value='';family.value='';filter();};
+ const clear=clearFilters(()=>{reset();search.focus();});
+ const filters=panel.querySelector('.catalog-filters');
+ filters.append(clear,status);
+ search.placeholder='Nome, autore o tecnica';
  const terms=cards.map(card=>clean(presetWords(card)));
  function filter(){
   const words=clean(search.value).trim().split(/\s+/).filter(Boolean);let shown=0;
@@ -59,10 +119,12 @@ export function mountGalleryReferences(panel){
    if(!card.hidden)shown++;
   });
   hideEmptyFamilies(grid);
-  status.textContent=shown?(shown===1?'1 scena':shown+' scene'):'Nessuna scena corrispondente.';
+  clear.disabled=!search.value&&!family.value;
+  status.textContent=shown?(shown===1?'1 scena':shown+' scene'):'Nessuna scena';
+  panel.closest('.dialog-body').scrollTop=0;
  }
  search.addEventListener('input',filter);family.addEventListener('change',filter);filter();
- return ()=>{search.value='';family.value='';filter();};
+ return reset;
 }
 export function mountPresetLibrary(root,categories){
  const presets=root.querySelector('#presets');if(presets)groupByFamily(presets,[...presets.querySelectorAll('.preset')],PRESET_FAMILIES);
@@ -75,6 +137,34 @@ export function mountPresetLibrary(root,categories){
  const homes=new Map(cards.map(card=>[card,card.closest('[data-library-category]')]));
  for(const card of cards){card.dataset.libraryItem='true';if(card.tagName==='BUTTON')card.classList.add('library-item');card.title=(['complete','reference'].includes(homes.get(card).dataset.libraryCategory)?'Apri scena':'Applica solo '+homes.get(card).querySelector('summary').textContent.toLowerCase())+' · '+card.textContent.trim();}
  const disclosures=[...root.querySelectorAll('[data-library-category] details')];const originalOpen=new Map([...groups,...disclosures].map(d=>[d,d.open]));
+ query.placeholder='Cerca per nome, autore o tecnica';
+ queryRow.firstChild.textContent='Cerca in Libreria';
+ category.options[0].textContent='Tutti i tipi';
+ const saved=root.querySelector('#library-saved');
+ if(saved){
+  const links=document.createElement('div'),grid=document.createElement('button'),colors=document.createElement('button');
+  links.className='library-links';
+  grid.type=colors.type='button';
+  grid.textContent='Galleria';grid.title='Apri le creazioni Prisma in griglia';
+  colors.textContent='Palette';colors.dataset.paletteBrowse='';
+  grid.onclick=()=>{
+   document.querySelector('#gallery-open').click();
+   document.querySelector('#gallery-tab-reference').click();
+   const search=document.querySelector('#gallery-reference-search');
+   search.value=query.value;document.querySelector('#gallery-reference-family').value=family.value;
+   search.dispatchEvent(new Event('input'));
+  };
+  saved.before(links);links.append(grid,saved,colors);
+  for(const button of links.children)button.setAttribute('aria-haspopup','dialog');
+ }
+ query.addEventListener('keydown',event=>{
+  if(event.isComposing||!['ArrowDown','Enter'].includes(event.key))return;
+  const matches=cards.filter(card=>!card.hidden&&card.getClientRects().length);
+  if(!matches.length)return;
+  event.preventDefault();
+  if(event.key==='Enter'&&matches.length===1&&matches[0].tagName==='BUTTON')matches[0].click();
+  else matches[0].focus();
+ });
  function filter(){
   prefs.query=query.value;prefs.category=category.value;prefs.family=family.value;const words=clean(query.value).trim().split(/\s+/).filter(Boolean);let shown=0;
   for(const card of cards){
@@ -95,7 +185,34 @@ export function mountPresetLibrary(root,categories){
 }
 export function mountSavedPresets(grid){
  savedController?.abort();savedController=new AbortController();
+ mountCatalogKeys(grid.closest('dialog'));
+ const empty=grid.parentElement.querySelector('#gallery-empty');
+ if(empty&&!empty.querySelector('button')){
+  const save=document.createElement('button');
+  save.type='button';save.textContent='Salva scena corrente';
+  save.onclick=()=>{grid.closest('dialog').close();document.querySelector('#favorite').click();};
+  empty.replaceChildren('Qui troverai le tue scene salvate.',save);
+ }
  const root=grid.parentElement,prefs=memory.saved,toolbar=bar(root,'saved-preset-browser'),[queryRow,query]=search(prefs.query),[sortRow,sort]=select('Ordina',[['recent','Più recenti'],['name','Nome A–Z']],prefs.sort),count=document.createElement('p');count.className='preset-results';count.setAttribute('role','status');const [familyRow,family]=select('Famiglia',[['','Tutte le famiglie'],...PRESET_FAMILIES],prefs.family);toolbar.append(queryRow,familyRow,sortRow,count);grid.before(toolbar);
- function filter(){prefs.query=query.value;prefs.family=family.value;prefs.sort=sort.value;const cards=[...grid.children];cards.sort((a,b)=>sort.value==='name'?a.querySelector('input').value.localeCompare(b.querySelector('input').value,'it'):Number(b.dataset.date)-Number(a.dataset.date));let shown=0;for(const card of cards){card.hidden=!!family.value&&family.value!==card.dataset.family||!clean(card.querySelector('input').value).includes(clean(query.value).trim());if(!card.hidden)shown++;grid.append(card);}count.textContent=shown?`${shown} preset salvati`:'Nessun preset corrispondente';}
+ queryRow.firstChild.textContent='Cerca preset';
+ query.setAttribute('aria-label','Cerca preset salvati');
+ const clear=clearFilters(()=>{query.value='';family.value='';filter();query.focus();});
+ toolbar.insertBefore(clear,count);
+ toolbar.hidden=!grid.childElementCount;
+ function filter(){
+  prefs.query=query.value;prefs.family=family.value;prefs.sort=sort.value;
+  const cards=[...grid.children];
+  cards.sort((a,b)=>sort.value==='name'?a.querySelector('input').value.localeCompare(b.querySelector('input').value,'it'):Number(b.dataset.date)-Number(a.dataset.date));
+  const terms=clean(query.value).trim().split(/\s+/);
+  let shown=0;
+  cards.forEach((card,index)=>{
+   const text=clean(card.querySelector('input').value+' '+card.querySelector('.preset-engine').textContent);
+   card.hidden=!!family.value&&family.value!==card.dataset.family||!terms.every(term=>text.includes(term));
+   if(!card.hidden)shown++;
+   if(grid.children[index]!==card)grid.insertBefore(card,grid.children[index]);
+  });
+  clear.disabled=!query.value&&!family.value;
+  count.textContent=shown?shown+' preset':'Nessun preset';
+ }
  query.addEventListener('input',filter);sort.addEventListener('change',filter);family.addEventListener('change',filter);grid.addEventListener('change',filter,{signal:savedController.signal});filter();
 }

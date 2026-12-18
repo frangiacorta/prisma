@@ -1,6 +1,6 @@
 // Runs in the audio thread. No samples leave the analyser.
-import {PhraseMemory} from './music-structure.js?v=970cbfa3be5f';
-import {AudioPatch} from './music-mel.js?v=970cbfa3be5f';
+import {PhraseMemory} from './music-structure.js?v=5d53bcb22216';
+import {AudioPatch} from './music-mel.js?v=5d53bcb22216';
 // Integrate once per audio packet, not once per deck or video frame.
 // A driven, damped column feeds a slower tip and lateral capillary mode.
 // Keep velocities as well as positions, so reversing the field never
