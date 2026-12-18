@@ -22,7 +22,7 @@ Le scie richiedono WebGL2 con EXT_color_buffer_float. La griglia 256³ costa ott
 
 ## Luce OptiX facoltativa
 
-Questo passaggio richiede una GPU NVIDIA compatibile, il driver, Git, uv e Python. In Windows esegui **Avvia-Prisma-RTX.cmd** dalla cartella legion e lascia la finestra aperta. Al primo avvio lo script prepara le dipendenze in locale. Riparte fino a cinque volte, a intervalli di tre secondi, dopo un errore del processo.
+Questo passaggio richiede una GPU NVIDIA compatibile, il driver, Git, uv e Python. In Windows esegui **Avvia-Prisma-RTX.cmd** dalla cartella legion e lascia la finestra aperta. Al primo avvio lo script prepara le dipendenze in locale. Prima di ogni avvio controlla se Prisma RTX risponde già sulla porta 8247. In quel caso si chiude solo la seconda finestra. Se il processo termina con un errore, anche con codice Windows negativo, mostra l’ora e il codice e riprova dopo tre secondi. Il limite è di cinque riavvii per finestra. Per fermarlo volontariamente premi Ctrl+C e conferma, oppure chiudi la finestra. Chiudendo soltanto il processo Python il programma potrebbe ripartire.
 
 Attiva **Luce → Luce OptiX** solo se vuoi il calcolo aggiuntivo. Su richiesta di Chrome consenti la connessione locale. Il servizio riceve i vertici della geometria e calcola una mappa di luce 640 × 640 con CUDA e OptiX. La luce viene campionata dai materiali al rientro. È una stima proiettata, con limiti sulle superfici sovrapposte. Dal vivo usa fino a 262.144 campioni e una richiesta in corso per banco. L’export attende la mappa del fotogramma e si ferma se manca il servizio richiesto.
 
@@ -35,6 +35,8 @@ Invoke-RestMethod -Uri http://127.0.0.1:8247/health -Headers @{Origin='http://12
 Il risultato deve indicare versione 2. Il servizio della 207 va sostituito per poter usare OptiX. La simulazione e l’esportazione normale funzionano senza servizio.
 
 ## Prove
+
+- In Windows, `python legion/check-launcher.py` verifica 12 scenari con processi di prova e porte locali temporanee. Include gli arresti con codici negativi, Ctrl+C, il limite dei riavvii, la seconda finestra e il passaggio a un altro processo durante l'attesa. Il servizio in uso resta attivo. Richiede Python 3.10 o successivo e curl di Windows.
 
 - `node legion/compatibility.mjs` verifica gli estremi numerici di ogni scena della libreria e confronta i fotogrammi della stessa scena a due impostazioni di Fluoddity in editor e Flow. Per un sottoinsieme usa per esempio `node legion/compatibility.mjs reticolo`. Il controllo dei valori da solo non prova una differenza visiva.
 - `node legion/motion-check.mjs` modifica il numero di particelle durante 218 fotogrammi e verifica che la simulazione prosegua con lo stesso stato iniziale. I tempi includono una lettura GPU, escludono il disegno finale e non sono i fotogrammi al secondo di Flow.
