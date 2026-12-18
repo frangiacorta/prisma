@@ -1,28 +1,32 @@
-"""Run with the same Python environment as engine.py. Leaves the live server alone."""
-import pathlib
-rules=pathlib.Path(__file__).parent.parent/'ultra-rules.js'
-from engine import *
-def verify():
-    init()
-    from engine import ctx
-    configs=json.loads(rules.read_text('utf-8').split('export const RULES=')[1])
-    bad=[]
-    for i,(name,config) in enumerate(configs.items()):
-        try:
-            with open(os.devnull,'w') as f,contextlib.redirect_stdout(f):
-                result=frame(dict(session='test',seed=i,config=config,mode='points',fit=True,w=192,h=108,warm=5,tick=3))
-                assert result.status==200
-                a=np.frombuffer(scenes['test'].sim.entities.read(),np.float32)
-                assert np.isfinite(a).all() and np.ptp(a[::8])>0
-        except Exception as e:bad.append([name,str(e)])
-    print('Rules',len(configs),'errors',bad)
-    for res in (128,256):
-        for n in (250000,500000,1000000,2000000,4000000):
-            d=dict(session='test',config=configs['Core/Octoswirl'],mode='points',fit=True,w=640,h=360,warm=3,tick=0,n=n,res=res)
-            with open(os.devnull,'w') as f,contextlib.redirect_stdout(f):
-                frame(d);ctx.finish();start=time.perf_counter()
-                for i in range(10):frame({**d,'tick':i+1})
-                ctx.finish();ms=(time.perf_counter()-start)*100
-            print('volume',res,'particles',n,'ms incl. JPEG',round(ms,2))
-    if bad:raise SystemExit(1)
-if __name__=='__main__':verify()
+"""Run against the local v2 light service, without changing its configuration."""
+import json, time, urllib.request, numpy as np
+from statistics import median
+
+def call(path, body=None):
+    req=urllib.request.Request('http://127.0.0.1:8247/'+path,data=body,
+        headers={'Origin':'http://127.0.0.1:8242','Content-Type':'application/octet-stream'})
+    with urllib.request.urlopen(req,timeout=45) as response:
+        return response.read()
+
+def sample(n,seed,curves):
+    rng=np.random.default_rng(seed)
+    data=rng.uniform(-.55,.55,(n,8)).astype('<f4')
+    data[:,3:6]*=.01
+    data[:,6]+=.55
+    data[:,7]=.0004
+    meta=json.dumps(dict(mode='curves' if curves else 'spheres',radius=3,denoise=True,
+                         power=3+(seed%7),light=[1,seed%4+1,2],length=3)).encode()
+    return len(meta).to_bytes(4,'little')+meta+data.tobytes()
+
+if __name__=='__main__':
+    health=json.loads(call('health'))
+    assert health['version']==2
+    print(health)
+    times=[]
+    for i in range(24):
+        packet=sample(65000 if i%2 else 250000,i,bool(i%3))
+        t=time.monotonic()
+        result=call('light',packet)
+        times.append(round((time.monotonic()-t)*1000))
+        assert len(result)==640*640*3 and any(result),i
+    print('24 probes, median ms',median(times),'max',max(times))

@@ -23,3 +23,16 @@
 #variants-grid.ultra-nine{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 #variants-grid.ultra-nine .creation-card img{height:clamp(74px,13vh,164px);width:100%;object-fit:contain;background:#000}
 #variants-grid.ultra-nine .creation-card span{padding:5px 9px}
+
+#colony-inspector{display:flex;align-items:flex-start;gap:8px;padding:6px 10px;border-bottom:1px solid #ffffff20}
+#colony-inspector button{max-width:48%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;min-height:28px}
+#colony-inspector details{flex:1}
+#colony-inspector summary{cursor:pointer;line-height:28px;font-size:12px}
+#colony-inspector:has(details[open]){display:grid;grid-template-columns:1fr}
+#colony-inspector:has(details[open]) button{position:absolute;right:14px;max-width:40%;z-index:1}
+#colony-inspector{position:relative}
+#colony-inspector label{display:grid;grid-template-columns:minmax(90px,1fr) minmax(56px,1fr) 65px;align-items:center;gap:7px;min-height:32px;font-size:12px}
+#colony-inspector input{width:100%;min-width:0;font-variant-numeric:tabular-nums}
+#colony-inspector input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,#add197 var(--pct),#434950 var(--pct))!important}
+.ultra-body small{display:block;color:#bbc4ce;margin:5px 0 8px;line-height:1.4}
+.ultra-panel .ultra-row{flex-wrap:wrap}

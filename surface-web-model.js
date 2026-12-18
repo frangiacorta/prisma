@@ -1,4 +1,4 @@
-import {botanicalActive,botanicalMotion} from './botanical-model.js?v=83d1e9538365';
+import {botanicalActive,botanicalMotion} from './botanical-model.js?v=c90d562441ee';
 
 // Tensioned strands and free tips are different layers. A connected
 // sheet can grow tips even when the free particle population is empty.

@@ -1,4 +1,4 @@
-import {veilDomainGLSL} from './veil-domain.js?v=83d1e9538365';
+import {veilDomainGLSL} from './veil-domain.js?v=c90d562441ee';
 // Reconstruct a surface from the actual, immutable grain IDs. This is a finite
 // 128^3 density reconstruction, not a UV envelope or a second procedural shape.
 // The only GPU readback is the final min/max pair (32 bytes) used to bound the
@@ -426,7 +426,7 @@ export class ParticleSurface{
   const attachment=o.studioLayer?.attachment;
   const knownSource=!o.studioLayer||attachment?.kind===1||attachment?.kind===2&&attachment.key!=null;
   let key;
-  if(held&&knownSource&&!o.shadowPass&&!s.pLiving&&!s._dynamics&&!s._grainField&&
+  if(!s.ultra?.enabled&&held&&knownSource&&!o.shadowPass&&!s.pLiving&&!s._dynamics&&!s._grainField&&
      !s.forcePoints?.length&&!s.forcePaths?.length&&!s.bodyForces?.length){
    const {lights,playground,audioClip,layerMemory,pVolumeDensity,fieldTint,fieldFiberLength,fieldDensity,...sampleState}=s;
    if(!s.fieldGrainSize&&!s.fieldShift&&!s.fieldTwist){
@@ -557,7 +557,7 @@ export class ParticleSurface{
    this.stats={count,gridResolution:RESOLUTION,slicesPerGrain:grid.sliceCount,boundsReadbackMs,allocatedBytes:this.targets.reduce((sum,t)=>sum+t.bytes,0),voxelSize:grid.voxel,minimumKernelVoxels:grid.minimumKernelVoxels,estimatedSpacing:grid.spacing,cohesion:grid.cohesion,densityFormat:this.floatBlend?'RGBA32F':'RGBA16F',depositScale,decimated:false};
    if(options.cancelled?.())return false;
    const fill=Math.max(0,Math.min(1,s.pFill??1));
-   const reusable=cached&&low[3]===1&&cached.densityOnly===densityOnly&&cached.count===count&&
+   const reusable=!s.ultra?.enabled&&cached&&low[3]===1&&cached.densityOnly===densityOnly&&cached.count===count&&
     cached.radiusScale===grid.radiusScale&&cached.thickness===grid.thickness&&cached.fill===fill;
    this.stats.reused=!!reusable;this.stats.samplesReused=false;
    if(!reusable){

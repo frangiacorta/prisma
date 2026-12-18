@@ -1,5 +1,5 @@
-import {REFERENCE_ALIASES} from './reference-aliases.js?v=83d1e9538365';
-import {PRESET_FAMILIES} from './preset-families.js?v=83d1e9538365';
+import {REFERENCE_ALIASES} from './reference-aliases.js?v=c90d562441ee';
+import {PRESET_FAMILIES} from './preset-families.js?v=c90d562441ee';
 
 export const REFERENCE_FAMILIES=[
  ...PRESET_FAMILIES.map(([key,label])=>[key,key==='branches'?'Rami e fiori':label]),
@@ -10,6 +10,7 @@ export const REFERENCE_FAMILIES=[
 // The same catalog supplies the studio gallery and both release packages.
 const reconstructions={
  volume:[
+  ['fluoddity-208','Corteccia · Fluoddity','136.000 granelli, superficie, torsione e scie nello stesso movimento','jpg',208],
   ['fumo-in-sezione','Fumo in sezione','Campo di densità mobile nella nube con illuminazione interna','jpg',147],
   ['rete-di-studio-granelli','Corrente di granelli · rete di studio','Deformazioni in serie e composizione dei contorni su una corrente granulare','jpg',146],
   ['campo-fluido-granelli','Pieghe di flusso · granelli','Campo di flusso 3D su una membrana granulare con la camera ferma','jpg',144],

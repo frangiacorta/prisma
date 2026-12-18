@@ -1,31 +1,43 @@
-# Prisma 207 · Fluoddity3D e OptiX
+# Prisma 208 · Movimento Fluoddity
 
-[Filmato di prova con 250.000 filamenti, 1080p a 30 fps](https://frangiacorta.github.io/prisma/previews/fluoddity-207.mp4)
+[Apri Prisma](https://frangiacorta.github.io/prisma/?v=208) · [Guarda il passaggio da punti a superficie](https://frangiacorta.github.io/prisma/previews/fluoddity-208.mp4) · [Scarica il progetto modificabile](https://frangiacorta.github.io/prisma/previews/fluoddity-208.prisma.json)
 
-Nel menu in alto apri **Fluoddity** e premi **Attiva**. La scena esistente resta nel progetto. Con **Mix con la scena** a 1 vedi la colonia, a 0 vedi la scena di partenza. Premi **Flow** nell’editor per continuare in scena unica. Nel Playground scegli A o B prima di modificare una colonia. Gli effetti finali si applicano anche al risultato della simulazione.
+## Come provarlo
 
-## Sul Legion
+Dalla Libreria apri **Ultime creazioni → Corteccia · Fluoddity**. Il filmato è uno studio di sei secondi con 136.000 granelli. Il progetto riprende la stessa regola e le animazioni principali. Puoi usarle anche sulla tua scena.
 
-1. Dopo un riavvio di Windows apri **Avvia-Prisma-RTX.cmd** e lascia la finestra aperta finché usi il motore. Se il servizio è già in esecuzione non serve riaprirlo.
-2. Apri [Prisma](https://frangiacorta.github.io/prisma/?v=207) sullo stesso PC. Se Chrome chiede l’accesso alla rete locale, consentilo per questo sito per collegare il renderer.
-3. Scegli **Legion · Fluoddity / RTX**, una regola e un disegno. Punti usa OpenGL. Volume usa il tracciatore volumetrico GLSL. Filamenti e Particelle usano OptiX con CUDA.
-4. Usa **Congela** per fermare l’evoluzione e cambiare camera o luce, **Riparti** per inizializzare di nuovo la colonia. **Regola** permette di prelevare il comportamento di una particella e scambiare codici SIM7. Per conservare anche la resa, salva il progetto Prisma.
-5. In **Esporta → Video in loop** puoi accodare più scene, salvare la coda in JSON e scegliere la cartella di destinazione in Chrome. Le scene usano risoluzione e frequenza scelte al momento dell’export. La coda contiene i progetti. Condividila solo se vuoi condividere anche i dati di progetto.
+1. Parti dalla sfera, oppure apri una tua creazione. Premi **Fluoddity → Attiva** e scegli una regola. Con **Influenza** a zero il calcolo si spegne e resta la scena originaria. In **Forma → Influenza e forma** regola quanto i punti seguono la sagoma. Per conservare un cubo ben leggibile alza **Adesione**. Per liberare i granelli, abbassala.
+2. Cambia **Superficie ↔ granelli**, il numero e il diametro. I pulsanti Punti, Sfere, Fili e Volume cambiano i parametri della scena. Puoi sovrapporre fili e fumo al risultato, aprire un taglio, cambiare palette e spostare la luce.
+3. In **Movimento → Forze e scie** modifica le forze e la persistenza. La scheda **Fisica** include nascita, sensori e confini. In **Regola** puoi mutare i coefficienti, selezionare una particella e scambiare codici SIM7. Le varianti si calcolano una alla volta. Alla chiusura riprende la riproduzione precedente.
+4. **Flow** continua dalla scena dell’editor. Nel Playground scegli il banco prima di modificare i parametri. Puoi assegnare i controlli disponibili della simulazione e i normali controlli Prisma. L’audio modifica anche spinta, sensibilità e lunghezza delle scie.
+5. Con **Congela** fermi la simulazione e mantieni regolabili geometria, camera e materiale. Il progetto salva il seme, i parametri e il passo. Le operazioni in virgola mobile, il ritmo degli aggiornamenti e gli ingressi dal vivo possono cambiare il risultato quando lo riapri. Registra il mix per conservare una performance precisa.
 
-Il servizio ascolta su 127.0.0.1, porta 8247. Il browser invia al processo locale i parametri e, se richiesti, campioni della forma. Per chiuderlo premi Ctrl+C nella finestra. Non accetta percorsi di file né comandi di shell dalla pagina. Il Site e GitHub Pages distribuiscono l’interfaccia. Un altro computer non può accedere alla RTX del Legion tramite questi link.
+## Dove avviene il calcolo
 
-Per una nuova installazione Windows servono Git, uv, un driver NVIDIA compatibile con CUDA 13 e OptiX 9.1 e l’estensione GL_NV_shader_atomic_fp16_vector. Scarica la cartella completa dal repository, poi avvia il file cmd. Scarica in locale le revisioni fissate di [Fluoddity3D](https://github.com/aphid91/Fluoddity3D/tree/3d0ab24630c56c3e7c65267ea7637c7646c48d78) e [OptiX](https://github.com/NVIDIA/optix-dev/tree/f1f6dd803f3159992d248178f6e09421c6eb8b6d), con le rispettive licenze. L’ambiente Python è isolato.
+La simulazione gira nel contesto WebGL2 di ciascun banco. Il codice in `colony-kernels.js` adatta il calcolo a sei componenti e le 151 regole di [Fluoddity3D](https://github.com/aphid91/Fluoddity3D/tree/3d0ab24630c56c3e7c65267ea7637c7646c48d78). Due coppie di texture contengono posizioni e velocità. Le scie usano un campo tridimensionale con deposito additivo. La deposizione, le condizioni iniziali, i campionamenti e le collisioni sono adattati a WebGL2. La riproduzione può differire dall'originale.
 
-## Cosa cambia tra le modalità
+Il renderer di Prisma usa le coordinate come ingresso della geometria. La superficie in movimento deriva dalla densità dei campioni e può arrotondare i dettagli più piccoli. I veli usano un campo interpolato per mantenere connesse le facce. I peli spostano le radici. Il volume segue il percorso di Prisma. Il vecchio endpoint `/frame` è stato rimosso.
 
-- Le 151 regole provengono da Fluoddity3D di Jesse Gelders. Il servizio esegue il simulatore originale. In **Browser · studio a punti** viene usato invece un calcolo WebGPU compatto con campo vettoriale 3D e una risposta di Fourier ridotta. Il risultato è diverso. Non richiede il servizio NVIDIA.
-- **Segui forma** usa campioni 3D per le superfici che espongono i punti di aggancio. Per gli altri passaggi usa il contorno visibile con profondità sintetica. **Legame con Prisma** dosa la risposta a colore, spinta, torsione e filamenti della scena. Le destinazioni Fluoddity disponibili dipendono dal disegno selezionato.
-- La simulazione è dinamica. Un progetto memorizza i parametri e il passo di congelamento, senza archiviare l’intera memoria della GPU. Un nuovo calcolo può divergere, in particolare dopo una sessione dal vivo. Per conservare una performance registra il mix durante l’esecuzione.
-- In live il servizio invia fino a 1120 × 720 con un solo frame in volo per banco. L’export richiede immagini PNG alla risoluzione scelta, fino a 9 megapixel. La scia da subpassi agisce con più passi di simulazione fra due fotogrammi, in mono. Sopra un milione di filamenti si usano segmenti rettilinei. Con due banchi molto densi si può esaurire la memoria. Parti dalla quantità di base e aumenta gradualmente.
-- In caso di timeout o di GPU non disponibile la scena sottostante resta visibile. L’export RTX si interrompe con un errore se il servizio non consegna un fotogramma. Non sostituisce il fotogramma con un’immagine precedente.
+Le scie richiedono WebGL2 con EXT_color_buffer_float. La griglia 256³ costa otto volte la memoria della 128³. In anteprima il numero di punti disegnati può essere ridotto. Il ritorno morbido raccorda posizione, velocità e colore dal 65% del ciclo. Andata e ritorno usa una memoria temporanea fino a 128 MiB per banco e interpola i campioni nelle scene lunghe. Evoluzione libera non garantisce il raccordo.
 
-## Verifiche
+## Luce OptiX facoltativa
 
-Con PRISMA_RUNTIME impostato sulla cartella che contiene fluoddity-src e optix-dev esegui **verify.py** con il Python dell’ambiente bultra-env per provare le regole e misurare i punti a 640 × 360. La prova comprende la codifica JPEG ed esclude il trasporto HTTP e il compositing. Per le verifiche di modello esegui **node legion/check.mjs** dalla radice della distribuzione.
+Questo passaggio richiede una GPU NVIDIA compatibile, il driver, Git, uv e Python. In Windows esegui **Avvia-Prisma-RTX.cmd** dalla cartella legion e lascia la finestra aperta. Al primo avvio lo script prepara le dipendenze in locale. Riparte fino a cinque volte, a intervalli di tre secondi, dopo un errore del processo.
 
-Il catalogo, il calcolo di Fourier adattato e le estensioni al renderer riutilizzano il lavoro di Jesse Gelders, © 2026, [licenza MIT](LICENSE).
+Attiva **Luce → Luce OptiX** solo se vuoi il calcolo aggiuntivo. Su richiesta di Chrome consenti la connessione locale. Il servizio riceve i vertici della geometria e calcola una mappa di luce 640 × 640 con CUDA e OptiX. La luce viene campionata dai materiali al rientro. È una stima proiettata, con limiti sulle superfici sovrapposte. Dal vivo usa fino a 262.144 campioni e una richiesta in corso per banco. L’export attende la mappa del fotogramma e si ferma se manca il servizio richiesto.
+
+Il servizio ascolta su 127.0.0.1:8247. Accetta solo le origini di GitHub Pages, del Site Prisma e degli ambienti locali su 127.0.0.1 alle porte 8242 e 8749. Richieste senza Origin o da altre porte ricevono 403. Per la verifica da PowerShell usa
+
+```powershell
+Invoke-RestMethod -Uri http://127.0.0.1:8247/health -Headers @{Origin='http://127.0.0.1:8242'}
+```
+
+Il risultato deve indicare versione 2. Il servizio della 207 va sostituito per poter usare OptiX. La simulazione e l’esportazione normale funzionano senza servizio.
+
+## Prove
+
+- `node legion/check.mjs` controlla regole, salvataggi, banchi, assegnazioni, audio e loop.
+- Con il servizio acceso, esegui `verify.py` e `quality.py` con il Python di bultra-env per provare 24 cambi di geometria e misurare la risposta alla luce su sfere e fibre.
+- `node legion/render-check.mjs` usa Playwright e Google Chrome installati e il servizio locale opzionale per una prova di rendering. Usa una sessione di prova e un server locale su 127.0.0.1:8242. Aggiungi `--rules` per provare le 151 regole e `--large` per includere un milione di particelle su griglia 256³ e quattro milioni su 128³. L'opzione `--rtx` include le due prove di luce locale.
+
+Regole, adattamento di Fourier e codice del tracciatore derivano dal lavoro di Jesse Gelders, © 2026, [licenza MIT](LICENSE).

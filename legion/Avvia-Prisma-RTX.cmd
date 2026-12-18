@@ -11,8 +11,19 @@ if not exist "optix-dev\include\optix.h" git -C optix-dev checkout --detach f1f6
 if not exist "bultra-env\Scripts\python.exe" uv venv --python 3.12 bultra-env || goto :err
 if not exist "bultra-env\Lib\site-packages\cupy" uv pip install --python bultra-env\Scripts\python.exe -r "%~dp0requirements.txt" || goto :err
 echo Prisma RTX. Tieni aperta questa finestra durante il rendering.
+set /a attempts=0
+:restart
 "bultra-env\Scripts\python.exe" -B -u "%~dp0engine.py"
-if errorlevel 1 goto :err
+if not errorlevel 1 exit /b
+set /a attempts+=1
+if %attempts% GTR 5 goto :failed
+echo Prisma RTX interrotto. Nuovo tentativo %attempts% di 5 tra 3 secondi.
+timeout /t 3 /nobreak >nul
+goto :restart
+:failed
+echo Prisma RTX si e fermato. Controlla il messaggio sopra e se la porta 8247 e gia occupata.
+pause
+exit /b 1
 exit /b
 :err
 echo Verifica che il servizio non sia gia attivo e che Git, uv e i driver NVIDIA siano disponibili.
