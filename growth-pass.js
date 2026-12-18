@@ -1,32 +1,85 @@
-import {growing,meshConfig} from './growth-model.js?v=efbe35b14b66';
-import {livingOcclusionGLSL} from './living-composition.js?v=efbe35b14b66';
-import {BOTANICAL_SPACE_GLSL} from './botanical-space.js?v=efbe35b14b66';
-import {probe,picking} from './scene-pick.js?v=efbe35b14b66';
+import {growing,meshConfig} from './growth-model.js?v=6b8528533ba9';
+import {livingOcclusionGLSL} from './living-composition.js?v=6b8528533ba9';
+import {BOTANICAL_SPACE_GLSL} from './botanical-space.js?v=6b8528533ba9';
+import {probe,picking} from './scene-pick.js?v=6b8528533ba9';
 // Each bank keeps one completed graph and at most one job. Do not start a
 // job at all for a scene without growth. Only changes to topology invalidate it.
 const bank=new WeakMap();
 export function releaseGarden(gl){
  const job=bank.get(gl);
- job?.worker?.terminate();job?.resolve?.(false);bank.delete(gl);
+ job?.worker?.terminate();
+ job?.task?.resolve?.(false);
+ job?.next?.resolve?.(false);
+ bank.delete(gl);
 }
-export function readyGarden(gl,s,wait=false){
+// Per-context LRU for recurring sequencer steps. Keep the extra CPU copy
+// bounded even for a long automation of chemical thresholds or tree angles.
+function remember(job,task,mesh){
+ if(job.mesh?.field&&mesh.field?.key===job.mesh.field.key)mesh.field=job.mesh.field;
+ const size=[mesh.vertices,mesh.indices,mesh.normals,mesh.dust,mesh.field?.frames,mesh.field?.swarm]
+  .reduce((n,a)=>n+(a?.byteLength||0),0);
+ const max=32*1024*1024;
+ if(size>max)return;
+ while(job.cacheBytes+size>max||job.recent.size>=6){
+  const first=job.recent.keys().next().value;
+  job.cacheBytes-=job.recent.get(first).size;job.recent.delete(first);
+ }
+ job.recent.set(task.key,{mesh,size});job.cacheBytes+=size;
+}
+function submit(gl,job,task){
+ job.task=task;
+ const finish=(mesh,error)=>{
+  if(bank.get(gl)!==job||job.task!==task)return;
+  job.task=null;
+  if(error)job.error=error;
+  else if(task.key===job.desired||job.next?.family===task.family){
+   remember(job,task,mesh);
+   job.mesh=mesh;job.key=task.key;job.family=task.family;
+  }
+  task.resolve?.(!error&&task.key===job.desired);
+  const next=job.next;job.next=null;
+  if(next)submit(gl,job,next);
+  job.invalidate?.();
+ };
+ const fallback=async()=>{
+  job.worker?.terminate();job.worker=null;
+  try{
+   const {makeGrowth}=await import('./growth-mesh.js?v=6b8528533ba9');
+   if(bank.get(gl)===job)finish(makeGrowth(task.config,job.cache??={}));
+  }catch(error){finish(null,error)}
+ };
+ try{
+  const w=job.worker??=new Worker(new URL('./growth-worker.js?v=6b8528533ba9',import.meta.url),{type:'module'});
+  w.onmessage=e=>finish(e.data);w.onerror=fallback;w.postMessage(task.config);
+ }catch{fallback()}
+}
+export function readyGarden(gl,s,wait=false,invalidate){
  if(!growing(s)){if(bank.has(gl))releaseGarden(gl);return true}
  const config=meshConfig(s),key=JSON.stringify(config);
  let job=bank.get(gl);
- if(job?.key!==key){
-  releaseGarden(gl);
-  job={key};bank.set(gl,job);
-  job.promise=new Promise(resolve=>job.resolve=resolve);
-  const done=mesh=>{job.worker?.terminate();job.worker=null;job.mesh=mesh;job.resolve(true)};
-  const fallback=async()=>{try{const {makeGrowth}=await import('./growth-mesh.js?v=efbe35b14b66');if(bank.get(gl)===job)done(makeGrowth(config))}catch(e){job.error=e;job.resolve(false)}};
-  try{
-   const worker=job.worker=new Worker(new URL('./growth-worker.js?v=efbe35b14b66',import.meta.url),{type:'module'});
-   worker.onmessage=e=>done(e.data);worker.onerror=fallback;worker.postMessage(config);
-  }catch{fallback()}
- }
+ if(!job){job={recent:new Map(),cacheBytes:0};bank.set(gl,job)}
  if(job.error)throw job.error;
- return !!job.mesh||(wait?job.promise:false);
+ job.desired=key;job.invalidate=invalidate;
+ if(job.next&&job.next.key!==key){job.next.resolve?.(false);job.next=null}
+ if(job.key===key)return true;
+ const family=config.on.join(',');
+ const hit=job.recent.get(key);
+ if(hit){
+  job.recent.delete(key);job.recent.set(key,hit);
+  job.key=key;job.mesh=hit.mesh;job.family=family;return true;
+ }
+ let request=job.task?.key===key?job.task:job.next;
+ if(!request){
+  request={key,config,family};
+  if(job.task)job.next=request;
+  else submit(gl,job,request);
+ }
+ // Offline frames require exact topology. A moving control keeps the last
+ // compatible mesh until the worker returns, even if input outruns the worker.
+ if(wait)return request.promise??=new Promise(resolve=>request.resolve=resolve);
+ return !!invalidate&&job.family===family;
 }
+
 
 export async function captureGrowth(renderer,s,phase){
  const o={preview:true,quality:'fast'},g=renderer.gl;
@@ -183,11 +236,12 @@ void main(){
   float t=vUV.y;
   float blade=(1.-pow(abs(t*2.-1.),1.35))*.32;
   if(abs(vUV.x-.5-.065*sin(t*3.14))>blade)discard;
- }else if(vKind==3.){
+ }
+ if(vKind==3.){
   vec2 uv=vec2(vUV.x*13.+vLife*4.,vLife*25.);
   float thread=cellThread(uv+.22*sin(uv.yx*2.7));
   opacity*=uHabit.w*(.036+.79*thread)*smoothstep(.0,.12,vLife)*(1.-smoothstep(.78,1.,vLife));
- }else if(vKind==2.){
+ }else if(uDotted<.5&&vKind==2.){
   float rib=abs(fract(vUV.x*13.+.2*sin(vLife*6.))-.5);
   opacity*=.24+.32*smoothstep(.35,.5,rib)+.42*pow(abs(vUV.x),12.);
  }
@@ -232,6 +286,9 @@ export class GrowthPass{
   }
   this.order=buffer;g.bufferData(g.ELEMENT_ARRAY_BUFFER,buffer,g.STATIC_DRAW);
   const t=g.TEXTURE_3D,f=mesh.field;
+  if(this.mesh&&this.mesh.field?.key===f?.key){
+   g.bindVertexArray(null);this.mesh=mesh;return;
+  }
   g.activeTexture(g.TEXTURE0+26);g.bindTexture(t,this.texture);
   for(const a of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(t,a,g.LINEAR);
   g.texImage3D(t,0,g.RGBA16F,f?.n||1,f?.n||1,f?.steps||1,0,g.RGBA,g.FLOAT,f?.frames||new Float32Array(4));

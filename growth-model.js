@@ -1,5 +1,4 @@
-// The continuous parameters are ordinary Prisma tracks. Topology changes
-// are discrete edits and stay out of audio / per-frame modulation.
+// Topology and shader controls use the same timeline and live routes.
 export const sources=['bioTree','bioFan','bioSmoke','bioCoral','bioLenia','bioWater','bioSwarm'];
 const unit=label=>[label,0,1,.01], signed=label=>[label,-1,1,.01];
 export const BIO_META={
@@ -17,8 +16,13 @@ export const BIO_META={
  bioCompetition:unit('Competizione fra specie'),bioIso:['Soglia di estrazione',.06,.86,.01]
 };
 export const BIO_DEFAULTS={...Object.fromEntries(sources.map(k=>[k,0])),bioSupport:1,bioAttach:1,bioSites:1,bioScale:1,bioTurn:0,bioFlow:.68,bioFlex:.33,bioBranches:5,bioLevels:2,bioAngle:52,bioLeaves:.62,bioLaminae:9,bioLayers:2,bioFold:.38,bioRepel:.56,bioLift:.64,bioNet:.72,bioCompetition:.5,bioIso:.34};
-export const BIO_TRACKS=Object.fromEntries([...sources,'bioScale','bioTurn','bioFlow','bioFlex','bioFold','bioLift','bioNet','bioLeaves','bioAttach','bioSupport'].map(k=>{const [label,lo,hi,step]=BIO_META[k];return [k,[label,0,Math.max(Math.abs(lo),hi),step]]}));
-export const hasSource=(s,k)=>s[k]>0||!!s.motions?.[k]?.enabled;
+export const BIO_TRACKS=Object.fromEntries(Object.keys(BIO_META).map(k=>{const [label,lo,hi,step]=BIO_META[k];return [k,[label,0,Math.max(Math.abs(lo),hi),step]]}));
+export const growthTarget=path=>typeof path==='string'&&/^param:[AB]:bio/.test(path)&&Object.hasOwn(BIO_META,path.slice(8));
+export const hasSource=(s,k)=>s[k]>0||!!s.motions?.[k]?.enabled||!!s._bioRoutes?.includes(k);
+export function bioValue(key,value){
+ const [,a,b,step]=BIO_META[key];
+ return Math.max(a,Math.min(b,Math.round(value/step)*step));
+}
 export const growing=s=>sources.some(k=>hasSource(s,k));
 export const BIO_HELP={
  bioTree:'Fa avanzare la crescita dalla base del tronco alle punte. I livelli regolano le biforcazioni.',
@@ -60,7 +64,33 @@ export function bioPanel(s,h){
 
 export function meshConfig(s){
  const on=sources.map(k=>hasSource(s,k));
+ const values={};
+ for(const k of ['bioBranches','bioLevels','bioAngle','bioLaminae','bioLayers','bioRepel','bioCompetition','bioIso'])values[k]=bioValue(k,s[k]??BIO_DEFAULTS[k]);
+ s={...s,...values};
  return {on,seed:s.seed,tree:on[0]?[s.bioBranches,s.bioLevels,s.bioAngle]:null,fan:on[1]?[s.bioLaminae,s.bioLayers,s.bioRepel]:null,
   coral:on[3]?[s.bioIso,s.growthFeed,s.growthKill,s.growthDiffusion,s.growthAge,s.growthSeed]:null,
   field:on.slice(4).some(Boolean)?s.bioCompetition:null};
+}
+
+export const FLOW_GROWTH=[['auto','Automatica'],['off','Nessuna'],...sources.map(k=>[k,BIO_META[k][0]])];
+// Seed ordinary controls on new scenes. Manual and imported decks keep their
+// anchors, animations and material. A warm take keeps its existing topology.
+export function composeGrowth(s,f,r){
+ const key=f.growth||'auto';
+ if(key==='off'||key==='auto'&&r(800)>.14+.32*f.variety)return;
+ const families={organic:[0,1,3,4],calm:[1,5,0],electric:[2,6,4],atmosphere:[2,3,5,6]};
+ const family=families[f.mood]&&r(820)>.4*f.variety?families[f.mood]:[0,1,2,3,4,5,6];
+ const k=key==='auto'?sources[family[Math.floor(family.length*r(801))]]:key;
+ if(!sources.includes(k))return;
+ s[k]=.75+.23*r(802);
+ const partner={bioTree:'bioFan',bioFan:'bioSwarm',bioSmoke:'bioSwarm',bioCoral:'bioWater',bioSwarm:'bioLenia',bioWater:'bioLenia',bioLenia:'bioSwarm'};
+ if(key==='auto'&&r(803)<f.variety*.46)s[partner[k]]=.3+.44*r(804);
+ s.bioSites=k==='bioSmoke'?1:1+Math.floor(3*r(805));
+ s.bioScale=(.5+.45*r(806))/Math.sqrt(s.bioSites);
+ s.bioAttach=.62+.38*r(807);s.bioFlow=.47+.51*r(808);s.bioFlex=.15+.7*r(809);
+ s.bioLaminae=4+Math.floor(10*r(810));s.bioLayers=1+Math.floor(3*r(811));
+ s.bioBranches=3+Math.floor(r(812)*4);s.bioAngle=Math.round(24+r(813)*50);
+ s.bioFold=1.6*r(814)-.8;s.bioTurn=Math.round(r(815)*240-120);
+ s.bioNet=.4+.53*r(816);s.bioCompetition=r(817);s.bioIso=.22+.26*r(818);
+ s.motions[k]={...s.motions[k],enabled:true,mode:'wave',amplitude:.13+.16*f.intensity,phase:Math.round(360*r(819)),cycles:1};
 }

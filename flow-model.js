@@ -1,11 +1,12 @@
-import {readVotes} from './flow-preferences.js?v=efbe35b14b66';
-import {readSteering} from './flow-journey.js?v=efbe35b14b66';
-import {MUSIC_MODES} from './music-style.js?v=efbe35b14b66';
-import {actAt,flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=efbe35b14b66';
-import {mixSwatches as flowColorMix} from './material-color.js?v=efbe35b14b66';
+import {readVotes} from './flow-preferences.js?v=6b8528533ba9';
+import {readSteering} from './flow-journey.js?v=6b8528533ba9';
+import {MUSIC_MODES} from './music-style.js?v=6b8528533ba9';
+import {actAt,flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=6b8528533ba9';
+import {mixSwatches as flowColorMix} from './material-color.js?v=6b8528533ba9';
 export {flowColorMix};
 
 export const FLOW_DEPTHS=[['shapeDepth','Forma'],['turnDepth','Camera e rotazione'],['finishDepth','Materia'],['colorDepth','Colore'],['lightDepth','Luci']];
+import {FLOW_GROWTH} from './growth-model.js?v=6b8528533ba9';
 export const FLOW_MOODS=[['calm','Calmo'],['organic','Organico'],['electric','Elettrico'],['atmosphere','Atmosferico']];
 export const FLOW_CAMERA_MODES=[['auto','Inquadrature variabili'],['forward','Avanti infinito']];
 export const FLOW_COLORS=[['auto','Colori in evoluzione'],['current','Palette iniziale'],['custom','Personalizzata'],['pearl','Perla'],['ocean','Oceano'],['warm','Caldi'],['neon','Neon'],['mono','Bianco e nero']];
@@ -34,6 +35,7 @@ export function normalizeFlow(raw={}){
  const axes=list=>Array.isArray(list)?[...new Set(list.filter(k=>typeof k==='string'&&k.length<48))].slice(0,2):[];
  return {votes:readVotes(raw.votes),flowPad:axes(raw.flowPad),livePad:axes(raw.livePad),vision:raw.vision!==false,
   fxEnabled:raw.fxEnabled!==false,fxAmount:n(raw.fxAmount,1,0,1),matrix:n(raw.matrix,0,0,1),enabled:raw.enabled===true,paused:raw.paused===true,musicAuto:raw.musicAuto!==false,
+  growth:FLOW_GROWTH.some(([k])=>k===raw.growth)?raw.growth:'auto',
   mode:raw.mode==='single'?'single':'mix',singleDeck:raw.singleDeck==='B'?'B':'A',
   ...Object.fromEntries(FLOW_DEPTHS.map(([key])=>[key,n(raw[key],1,0,1)])),
   steering:readSteering(raw.steering),originPhase:n(raw.originPhase,null,0,1e9),elapsed:n(raw.elapsed,0,0,1e9),style:MUSIC_MODES.some(([id])=>id===raw.style)?raw.style:'auto',

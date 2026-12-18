@@ -1,5 +1,5 @@
-import {makeMusicNet} from './music-net.js?v=efbe35b14b66';
-import {TimbreWindow} from './music-timbre.js?v=efbe35b14b66';
+import {makeMusicNet} from './music-net.js?v=6b8528533ba9';
+import {TimbreWindow} from './music-timbre.js?v=6b8528533ba9';
 
 async function asset(path){
  const r=await fetch(new URL(path,import.meta.url));

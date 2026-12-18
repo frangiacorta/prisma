@@ -1,27 +1,28 @@
-import {directGesture,frameSubject,recordVote} from './flow-preferences.js?v=efbe35b14b66';
-import {ArtDirection} from './flow-vision.js?v=efbe35b14b66';
-import {journeyAt,JourneyMusic} from './flow-journey.js?v=efbe35b14b66';
-import {FlowStyle,visualVoice} from './flow-style.js?v=efbe35b14b66';
-import {evolveScene} from './flow-evolution.js?v=efbe35b14b66';
-import {SetPhrasing} from './flow-set.js?v=efbe35b14b66';
-import {actAt} from './flow-recipe.js?v=efbe35b14b66';
-import {LiveBank} from './flow-ready.js?v=efbe35b14b66';
-import {newCreation} from './creative-model.js?v=efbe35b14b66';
-import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=efbe35b14b66';
-import {composeFlowGeometry} from './flow-geometry.js?v=efbe35b14b66';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=efbe35b14b66';
-import {composeFlowLook} from './flow-look.js?v=efbe35b14b66';
-import {flowLampColors} from './flow-lighting.js?v=efbe35b14b66';
-import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=efbe35b14b66';
-import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=efbe35b14b66';
-import {composeFlowImageGraph} from './flow-image-graph.js?v=efbe35b14b66';
-import {composeFlowSpatialField} from './flow-spatial-field.js?v=efbe35b14b66';
-import {planFlowMix} from './flow-mix-style.js?v=efbe35b14b66';
-import {FlowCamera,passageLens} from './flow-camera.js?v=efbe35b14b66';
-import {composeFlowPassage} from './flow-passages.js?v=efbe35b14b66';
-import {composeFlowMatter} from './flow-matter.js?v=efbe35b14b66';
-import {FlowMusic} from './flow-music.js?v=efbe35b14b66';
-import {musicSettings} from './pc-music.js?v=efbe35b14b66';
+import {directGesture,frameSubject,recordVote} from './flow-preferences.js?v=6b8528533ba9';
+import {ArtDirection} from './flow-vision.js?v=6b8528533ba9';
+import {journeyAt,JourneyMusic} from './flow-journey.js?v=6b8528533ba9';
+import {FlowStyle,visualVoice} from './flow-style.js?v=6b8528533ba9';
+import {evolveScene} from './flow-evolution.js?v=6b8528533ba9';
+import {SetPhrasing} from './flow-set.js?v=6b8528533ba9';
+import {actAt} from './flow-recipe.js?v=6b8528533ba9';
+import {LiveBank} from './flow-ready.js?v=6b8528533ba9';
+import {newCreation} from './creative-model.js?v=6b8528533ba9';
+import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=6b8528533ba9';
+import {composeFlowGeometry} from './flow-geometry.js?v=6b8528533ba9';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=6b8528533ba9';
+import {composeFlowLook} from './flow-look.js?v=6b8528533ba9';
+import {flowLampColors} from './flow-lighting.js?v=6b8528533ba9';
+import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=6b8528533ba9';
+import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=6b8528533ba9';
+import {composeFlowImageGraph} from './flow-image-graph.js?v=6b8528533ba9';
+import {composeFlowSpatialField} from './flow-spatial-field.js?v=6b8528533ba9';
+import {planFlowMix} from './flow-mix-style.js?v=6b8528533ba9';
+import {FlowCamera,passageLens} from './flow-camera.js?v=6b8528533ba9';
+import {composeGrowth} from './growth-model.js?v=6b8528533ba9';
+import {composeFlowPassage} from './flow-passages.js?v=6b8528533ba9';
+import {composeFlowMatter} from './flow-matter.js?v=6b8528533ba9';
+import {FlowMusic} from './flow-music.js?v=6b8528533ba9';
+import {musicSettings} from './pc-music.js?v=6b8528533ba9';
 
 // A uniform ink ground keeps the same horizon at both rendering endpoints.
 const grainGround=palette=>flowColorMix('#070a11',palette[0],.19);
@@ -63,6 +64,7 @@ export function flowScene(flow,ratio=16/9){
   if(fixedGround){s.pSize*=1.45;s.pOpacity=.98;}
  }
  if(locked&&s.motions.sceneGrains)s.motions.sceneGrains.enabled=false;
+ composeGrowth(s,flow,random);
  composeFlowPassage(s,study,palette);
  composeFlowMatter(s,study,palette,{fixedGround});
  // A volume already warps its field. Avoid a second inverse stack per sample.
@@ -99,6 +101,7 @@ export function openingSculpture(flow,ratio){
   shellLobe:r(13),shellWave:r(14)*2-1,shellCurl:2*r(15)-1,shellRoll:r(16)*2-1,
   shellBend:1.75*r(17)-.88,scale:1.13+.48*r(19),rotateX:32+27*r(6),rotateY:-34+39*r(21),
   stretchZ:.74+.56*r(7),rotateZ:r(18)*180-90,animateRotation:false});
+ if(flow.growth&&flow.growth!=='auto')composeGrowth(s,flow,r);
  for(const [i,l] of s.lights.entries())if(lamps[i])l.color=lamps[i];
  for(const [key,amplitude] of [['rotateY',54],['rotateZ',22],['gradientOffset',.48],['shellRoll',.56],['shellRing',.24],['shellWave',.63]]){
   s.motions[key]={...s.motions[key],enabled:true,mode:'wave',amplitude,phase:r(key.length*7)*360,cycles:1,curve:'sine',direction:1};
@@ -107,7 +110,7 @@ export function openingSculpture(flow,ratio){
   score:{recipe,autoPalette:palette,grading:{saturation:s.saturation,photoAll:s.photoAll},intensity:flow.intensity}};
 }
 
-const scenePlan=f=>[f.seed,f.step,f.grainMix,f.mood,f.variety,f.cameraMode].join('/');
+const scenePlan=f=>[f.seed,f.step,f.growth,f.grainMix,f.mood,f.variety,f.cameraMode].join('/');
 
 // Bake the director's stage gestures into ordinary editable controls so a
 // manual deck and its exported project play the same pose as the cue monitor.
@@ -501,7 +504,7 @@ export class FlowDirector{
   this.scores.set(d,shot.score);this.models.delete(d);
   this.destination='B';this.plan=scenePlan(f);this.progress=1;this.opening=false;
   this.phase='ready';
-  this.bankKey=[f.cameraMode,f.grainMix].join('/');
+  this.bankKey=[f.cameraMode,f.grainMix,f.growth].join('/');
   d.slot={source:structuredClone(shot),renderer:null,uses:1,stamp:f.step};
   this.bank.slots.push(d.slot);
   return true;
@@ -509,7 +512,7 @@ export class FlowDirector{
  async prime(){
   const e=this.engine,f=this.settings,defs=[],previous=[...this.recent];
   const vision=f.vision&&f.intensity>0?this.vision:null;
-  this.requested=false;this.bankKey=[f.cameraMode,f.grainMix].join('/');
+  this.requested=false;this.bankKey=[f.cameraMode,f.grainMix,f.growth].join('/');
   const epoch=this.bank.begin();this.openPlan=scenePlan(f);
   for(let i=0;i<4;i++){
    await new Promise(resolve=>setTimeout(resolve,0));
@@ -642,7 +645,7 @@ export class FlowDirector{
    const started=performance.now();let passStart=started;
    if(e.config.autoQuality)definition.prepareBudget=Math.max(32000,Math.round(1350*flowTiming(this.settings).hold));
    if(!warmed&&!this.unrestricted&&e.config.autoQuality&&bank.status==='off'&&bank.slots.length<4){
-    this.bankKey=[settings.cameraMode,settings.grainMix].join('/');
+    this.bankKey=[settings.cameraMode,settings.grainMix,settings.growth].join('/');
     const slot={source:structuredClone(definition),renderer:null,uses:1,stamp:settings.step};
     bank.slots.push(slot);definition.slot=slot;
    }
@@ -656,7 +659,7 @@ export class FlowDirector{
    }
    if(ok&&bank.status==='off'&&bank.slots.length>=4){
     if(!this.unrestricted&&(lighterFourth||this.needsWarmMix()||this.hitches>=2||this.lastPrepareMs>2500)){
-     bank.status='ready';this.bankKey=[settings.cameraMode,settings.grainMix].join('/');
+     bank.status='ready';this.bankKey=[settings.cameraMode,settings.grainMix,settings.growth].join('/');
     }else{
      const index=bank.slots.findIndex(x=>x.renderer);
      if(index>=0){const r=bank.slots.splice(index,1)[0].renderer;if(!e.standby)e.standby=r;else r.dispose();}
@@ -725,7 +728,7 @@ export class FlowDirector{
   const e=this.engine,f=this.settings;if(!f.enabled){if(this.phase!=='idle')this.stop();return;}if(this.phase==='idle')this.start();if(e.restoring)return;
   if(this.single){this.singleTick(dt,signal);return;}
   if(!f.paused&&!e.config.freeze)this.advanceJourney(dt,signal);
-  if((this.bank.active||this.bank.slots.length)&&this.bankKey!==[f.cameraMode,f.grainMix].join('/'))this.bank.close();
+  if((this.bank.active||this.bank.slots.length)&&this.bankKey!==[f.cameraMode,f.grainMix,f.growth].join('/'))this.bank.close();
   if(this.requested&&!e.job&&!e.pending.A&&!e.pending.B&&e.decks.A&&(e.config.mix===0||e.decks.B&&e.config.mix===1)){
    this.phase='hold';this.progress=1;this.prime().catch(()=>{this.bank.close();this.error='Preparazione interrotta. Generazione libera attiva.';});return;
   }

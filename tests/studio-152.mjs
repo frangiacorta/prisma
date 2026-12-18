@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {PulseMeter} from '../music-meter.js?v=efbe35b14b66';
-import {musicScene,musicClock} from '../pc-music.js?v=efbe35b14b66';
-import {newCreation} from '../creative-model.js?v=efbe35b14b66';
-import {normalizePlayground,defaultPlayground} from '../playground-model.js?v=efbe35b14b66';
+import {PulseMeter} from '../music-meter.js?v=6b8528533ba9';
+import {musicScene,musicClock} from '../pc-music.js?v=6b8528533ba9';
+import {newCreation} from '../creative-model.js?v=6b8528533ba9';
+import {normalizePlayground,defaultPlayground} from '../playground-model.js?v=6b8528533ba9';
 for(const bpm of [75,95,120,128,165]){
  for(const rate of [44100,48000]){
   const m=new PulseMeter(rate),samples=new Float32Array(rate/100);
@@ -36,7 +36,7 @@ assert(musicClock(transport,{bpm:121,phase:.83},1,.02).beats>1);
 console.log('PASS music onset, BPM, silence, anti-phase stereo, automation, deck mappings and external clock priority');
 
 // Live validation must never read a framebuffer mid-draw or publish an invalid frame.
-import {ParticleRenderer} from '../particle-renderer.js?v=efbe35b14b66';
+import {ParticleRenderer} from '../particle-renderer.js?v=6b8528533ba9';
 {
  let checks=0,ready=false,binding='saved',valid=true;
  const gl={SIGNALED:1,FRAMEBUFFER_COMPLETE:1,isContextLost:()=>false,getSyncParameter:()=>Number(ready),

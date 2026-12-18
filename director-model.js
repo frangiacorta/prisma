@@ -1,6 +1,6 @@
-import {newCreation,normalizeCreation} from './creative-model.js?v=efbe35b14b66';
-import {particleCreation} from './particle-model.js?v=efbe35b14b66';
-import {parameterCatalog,readParameter,writeParameter,sceneOnly,TRANSITIONS} from './playground-model.js?v=efbe35b14b66';
+import {newCreation,normalizeCreation} from './creative-model.js?v=6b8528533ba9';
+import {particleCreation} from './particle-model.js?v=6b8528533ba9';
+import {parameterCatalog,readParameter,writeParameter,sceneOnly,TRANSITIONS} from './playground-model.js?v=6b8528533ba9';
 
 export const DIRECTOR_BRIEF='Esplora la geometria della scena, il passaggio dalla superficie ai granelli, la materia, la luce, il colore e il movimento. Sviluppa idee riconoscibili, cambia ritmo e scala, alterna dettagli e insieme. Combina superfici, filamenti e granelli con transizioni coerenti. Parti dalla scena presente e valuta visivamente ogni risultato. Sfondo nero, composizioni leggibili, niente lampeggi rapidi.';
 const obj=properties=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false});
@@ -35,6 +35,7 @@ export function validateDirectorPlan(reply,decks){
  const caps={pCount:120000,filCount:24000,pLinkNodes:2500,pTrailCount:12000};
  const changes=[];
  const accept=(entry,value)=>{
+  if(entry&&state.controlLocks?.includes(entry.path.replace(/^motions\./,'').split('.')[0]))return false;
   if(!entry||entry.kind==='boolean'&&typeof value!=='boolean')return false;
   if(entry.kind==='number'&&(!Number.isFinite(value)||value<entry.min||value>Math.min(entry.max,caps[entry.path]??Infinity)))return false;
   if(!writeParameter(state,entry,value))return false;

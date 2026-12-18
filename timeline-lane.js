@@ -1,7 +1,7 @@
-import {trackSampler,tracePath} from './modulation-view.js?v=efbe35b14b66';
-import {isMotionAngle,MAX_MOTION_POINTS,motionPointOffset,motionPointValue,normalizeMotionPoints,pointCycles} from './motion-keyframes.js?v=efbe35b14b66';
-import {parameterUnits,italianNumber} from './parameter-units.js?v=efbe35b14b66';
-import {bindDesktopMenu} from './desktop-menu.js?v=efbe35b14b66';
+import {trackSampler,tracePath} from './modulation-view.js?v=6b8528533ba9';
+import {isMotionAngle,MAX_MOTION_POINTS,motionPointOffset,motionPointValue,normalizeMotionPoints,pointCycles} from './motion-keyframes.js?v=6b8528533ba9';
+import {parameterUnits,italianNumber} from './parameter-units.js?v=6b8528533ba9';
+import {bindDesktopMenu} from './desktop-menu.js?v=6b8528533ba9';
 
 const svgNS='http://www.w3.org/2000/svg';
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));

@@ -109,16 +109,17 @@ export function lfoWave(source,turns){
 
 // Flow owns the crossfade and generates new decks. Live gestures can still
 // treat the finished images while Flow prepares and mixes them.
+import {growthTarget} from './growth-model.js?v=6b8528533ba9';
 export function flowControlAllowed(key){
  return key.startsWith('flow.')||directorOverlayControl(key);
 }
 
 export function directorOverlayControl(key){
- return key.startsWith('fx.')||key.startsWith('lfo.')||
+ return growthTarget(key)||key.startsWith('fx.')||key.startsWith('lfo.')||
   key.startsWith('step:')||key.startsWith('sequence.')||
   ['master','blackout','sequence','invert','impact','flash','strobe','freeze','rewind','bpm','bDesaturation','bSignal','preview.B'].includes(key);
 }
 
 export function flowModulationAllowed(target){
- return ['master','bDesaturation','bSignal'].includes(target)||target.startsWith('fx.');
+ return growthTarget(target)||['master','bDesaturation','bSignal'].includes(target)||target.startsWith('fx.');
 }

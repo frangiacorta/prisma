@@ -14,11 +14,11 @@ for(const k of Object.keys(BIO_META)){
 for(const key of Object.keys(BIO_TRACKS)){
  assert(audioTargets().includes(key),key);
  const [,lo,hi]=BIO_META[key],s=structuredClone(all);
- s[key]=(lo+hi)/2;
+ s[key]=BIO_META[key][3]===1?Math.floor((lo+hi)/2):(lo+hi)/2;
  Object.assign(s.motions[key],{enabled:true,amplitude:hi-lo,cycles:1});
  const track=Array.from({length:8},(_,i)=>sampleFrame(s,Math.PI*i/4)[key]);
  assert(Math.min(...track)>=lo&&Math.max(...track)<=hi&&Math.min(...track)!==Math.max(...track),key+' '+track);
- s.audioReactive={mappings:[{target:key,amount:.3,band:'low'}]};
+ s.audioReactive={mappings:[{target:key,amount:.75,band:'low'}]};
  assert.notEqual(audioPreviewState(s,{all:1,low:.8})[key],s[key],key);
 }
 assert(audioPreset('crescita',all).mappings.length>=8);

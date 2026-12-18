@@ -1,15 +1,15 @@
-import {cloudBody,grainMix} from './body-layers.js?v=efbe35b14b66';
-import {routeTarget} from './parameter-routing.js?v=efbe35b14b66';
-import {hasStructure} from './structure-model.js?v=efbe35b14b66';
-import {growthGeometryEnabled} from './growth-material.js?v=efbe35b14b66';
-import {mediumSource} from './particle-medium.js?v=efbe35b14b66';
-import {deformationActive} from './deformation-stack.js?v=efbe35b14b66';
-import {spatialDeformationActive} from './spatial-deformation.js?v=efbe35b14b66';
+import {cloudBody,grainMix} from './body-layers.js?v=6b8528533ba9';
+import {routeTarget} from './parameter-routing.js?v=6b8528533ba9';
+import {hasStructure} from './structure-model.js?v=6b8528533ba9';
+import {growthGeometryEnabled} from './growth-material.js?v=6b8528533ba9';
+import {mediumSource} from './particle-medium.js?v=6b8528533ba9';
+import {deformationActive} from './deformation-stack.js?v=6b8528533ba9';
+import {spatialDeformationActive} from './spatial-deformation.js?v=6b8528533ba9';
 
 const relief=['deform','asymmetry','twist','waves','hole','cut','roundness','taper','bendX','bendY','lobeAmount','pinch','petalAmount','stemAmount'];
 // The untouched analytic ellipsoid has no distance-field atlas. Do not build
 // one at every zero crossing. Keep the reciprocal stretch available to it.
-import {growing} from './growth-model.js?v=efbe35b14b66';
+import {growing,sources as growthSources} from './growth-model.js?v=6b8528533ba9';
 export function isPlainBody(s){
  if(growing(s))return false;
  return !cloudBody(s)&&grainMix(s)===0&&!s.botGrowth&&!s.filLength&&!s.pLiving&&!s.veilAmount&&
@@ -41,10 +41,10 @@ export function sculptTargets(s,recipe={},seed=0){
  }
  if(growing(s)){
   add('reach','bioScale',.5);add('curl','bioTurn',55*d);add('open','bioFlex',.54);
+  for(const [i,k] of growthSources.entries())if(s[k]>0)add(['reach','open','reach','fold','split','open','curl'][i],k,.48);
   if(s.bioFan)add('curl','bioFold',.82*d);
   if(s.bioTree)add('open','bioLeaves',.52);
   if(s.bioSmoke){add('reach','bioLift',.52);add('open','bioNet',.56);}
-  if(s.bioWater)add('open','bioWater',.56);
   if(s.bioLenia||s.bioSwarm)add('reach','bioFlow',.41);
  }
  function aspect(amount){

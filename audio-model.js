@@ -1,8 +1,8 @@
-import {FILAMENT_TRACKS} from './filament-model.js?v=efbe35b14b66';
-import {WEAVE_TRACKS} from './structure-model.js?v=efbe35b14b66';
-import {GROUPS,META} from './model.js?v=efbe35b14b66';
-import {TRACK_META} from './studio-model.js?v=efbe35b14b66';
-import {BOTANICAL_META} from './botanical-model.js?v=efbe35b14b66';
+import {FILAMENT_TRACKS} from './filament-model.js?v=6b8528533ba9';
+import {WEAVE_TRACKS} from './structure-model.js?v=6b8528533ba9';
+import {GROUPS,META} from './model.js?v=6b8528533ba9';
+import {TRACK_META} from './studio-model.js?v=6b8528533ba9';
+import {BOTANICAL_META} from './botanical-model.js?v=6b8528533ba9';
 
 export const AUDIO_BANDS = {all:'Volume',low:'Bassi',mid:'Medi',high:'Alti',peak:'Picchi',onset:'Impulsi',brightness:'Brillantezza',texture:'Rumorosità',beat:'Ritmo'};
 export const AUDIO_META = {
@@ -110,7 +110,7 @@ export function audioPreviewState(state,bands) {
     const [,min,max]=META[key];
     if(!Number.isFinite(state[key]))continue;
     const raw=clamp(state[key]+delta,min,max);
-    const value=key==='botBranchDepth'||key==='botShoots'||key==='botPetalCount'?Math.round(raw):raw;
+    const value=key==='botBranchDepth'||key==='botShoots'||key==='botPetalCount'||(key.startsWith('bio')&&META[key]?.[3]===1)?Math.round(raw):raw;
     if(value!==state[key]){result[key]=value;changed=true;}
   }
   return changed?result:state;

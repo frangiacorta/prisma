@@ -1,10 +1,10 @@
-import {Tree,triTable} from './vendor/growth/geometry.js?v=efbe35b14b66';
-import {bakeGrowth} from './growth-material.js?v=efbe35b14b66';
-import {evolveField,swarmFrames} from './growth-field.js?v=efbe35b14b66';
-export {meshConfig} from './growth-model.js?v=efbe35b14b66';
+import {Tree,triTable} from './vendor/growth/geometry.js?v=6b8528533ba9';
+import {bakeGrowth} from './growth-material.js?v=6b8528533ba9';
+import {evolveField,swarmFrames} from './growth-field.js?v=6b8528533ba9';
+export {meshConfig} from './growth-model.js?v=6b8528533ba9';
 const tau=2*Math.PI;
 // Vertex layout: local xyz, organ kind, growth time, secondary coordinate, hue, variation.
-export function makeGrowth(cfg){
+export function makeGrowth(cfg,cache={}){
  let seed=cfg.seed>>>0;
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const v=[],ix=[],dust=[];
@@ -27,6 +27,7 @@ export function makeGrowth(cfg){
    for(const i of g.indices)ix.push(start+i);
   }
  }
+ seed=cfg.seed>>>0;
  if(cfg.fan){
   const [leaves,layers,repel]=cfg.fan.map((x,i)=>i===2?x:Math.round(x));
   // Differential edge growth. Split the most stretched segments, relax
@@ -68,6 +69,7 @@ export function makeGrowth(cfg){
    }
   }
  }
+ seed=cfg.seed>>>0;
  if(cfg.on[2]){
   // Sparse cell cage with dense suspended aerosol advected in the same frame.
   const rows=80,cols=36;
@@ -90,8 +92,12 @@ export function makeGrowth(cfg){
  }
  if(cfg.coral){
   const [iso,feed,kill,diffusion,age,gs]=cfg.coral,n=48;
-  const {data}=bakeGrowth({size:n,feed,kill,diffusion,age:Math.round(age),seed:gs});
-  march(data,n,iso,point,ix);
+  const key=JSON.stringify(cfg.coral.slice(1));
+  if(cache.coralKey!==key){
+   cache.volume=bakeGrowth({size:n,feed,kill,diffusion,age:Math.round(age),seed:gs}).data;
+   cache.coralKey=key;
+  }
+  march(cache.volume.slice(),n,iso,point,ix);
  }
  if(cfg.on[4]||cfg.on[5]){
   const n=112;
@@ -101,6 +107,7 @@ export function makeGrowth(cfg){
    if(i&&j)quad(id-n-2,id-n-1,id-1,id);
   }
  }
+ seed=cfg.seed>>>0;
  if(cfg.on[6])for(let i=0;i<3800;i++){
   const t=rand(),a=tau*rand(),r=(.12+.43*rand())*Math.sin(Math.PI*t);
   dust.push(point(r*Math.cos(a),t,r*Math.sin(a),7,t,a/tau,rand(),rand()));
@@ -112,8 +119,13 @@ export function makeGrowth(cfg){
   const x=v[b]-v[a],y=v[b+1]-v[a+1],z=v[b+2]-v[a+2],u=v[c]-v[a],w=v[c+1]-v[a+1],t=v[c+2]-v[a+2];
   for(let j=i;j<i+3;j++){const k=3*ix[j];normals[k]+=y*t-z*w;normals[k+1]+=z*u-x*t;normals[k+2]+=x*w-y*u}
  }
- const field=cfg.field==null?null:evolveField(cfg.seed,cfg.field);
- if(cfg.on[6])field.swarm=swarmFrames(v,3800,field);
+ let field=null;
+ if(cfg.field!=null){
+  const key=cfg.seed+':'+cfg.field;
+  if(cache.fieldKey!==key){cache.field=evolveField(cfg.seed,cfg.field);cache.swarm=null;cache.fieldKey=key}
+  field={...cache.field,key:key+':'+cfg.on[6],frames:cache.field.frames.slice()};
+ }
+ if(cfg.on[6])field.swarm=(cache.swarm??=swarmFrames(v,3800,field)).slice();
  return {normals,vertices:new Float32Array(v),indices:new Uint32Array(ix),dust:new Uint32Array(dust),field};
 }
 
