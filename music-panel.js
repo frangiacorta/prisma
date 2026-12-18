@@ -1,6 +1,6 @@
-import {rhythms} from './music-audition.js?v=6b8528533ba9';
-import {rehearse,musicInputs,musicRoutes,subscribeMusic,musicStatus,startMusic,changeMusicSource,musicSettings,changeMusic} from './pc-music.js?v=6b8528533ba9';
-import {mountLinks} from './music-links-view.js?v=6b8528533ba9';
+import {rhythms} from './music-audition.js?v=90919c9b7dae';
+import {rehearse,musicInputs,musicRoutes,subscribeMusic,musicStatus,startMusic,changeMusicSource,musicSettings,changeMusic} from './pc-music.js?v=90919c9b7dae';
+import {mountLinks} from './music-links-view.js?v=90919c9b7dae';
 export function mountMusic(editor=false,getStates=()=>[],enable,flowAuto=()=>false){
  const wrap=document.createElement('div');wrap.className='pc-music';
  wrap.innerHTML='<button type="button" class="pc-listen" aria-pressed="false"><span class="pc-meter" aria-hidden="true"><i></i><i></i><i></i></span><span>Audio PC</span></button><button type="button" class="pc-options" aria-label="Regola risposta alla musica" title="Regola risposta alla musica">⌄</button>';
@@ -21,10 +21,14 @@ export function mountMusic(editor=false,getStates=()=>[],enable,flowAuto=()=>fal
  swap.textContent='Cambia sorgente';swap.onclick=()=>void changeMusicSource();
  swap.title='Il suono attuale rimane collegato fino alla conferma della nuova sorgente.';
  panel.querySelector('header').insertBefore(swap,go);
- for(const [key,name,max,unit,min] of [['strength','Intensità generale',150,'%'],['evolution','Evoluzione forma',150,'%'],['zoom','Pulsazione',100,'%'],['light','Luce',100,'%'],['motion','Movimento 3D',100,'%'],['release','Rilascio',450,' ms',40],['delay','Ritardo video',250,' ms'],['tempo','Segui i BPM in regia'],['followSections','Flow segue le riprese'],...(editor?[['sceneScore','Risposta di Flow']]:[]),['quick','Risposta rapida'],...(editor?[['custom','Usa le assegnazioni di Audio']]:[])]){
+ for(const [key,name,max,unit,min] of [['strength','Intensità generale',150,'%'],['impact','Impulso elastico',180,'%'],['evolution','Evoluzione forma',150,'%'],['zoom','Pulsazione',100,'%'],['light','Luce',100,'%'],['motion','Movimento 3D',100,'%'],['release','Rilascio',450,' ms',40],['delay','Ritardo video',250,' ms'],['tempo','Segui i BPM in regia'],['followSections','Flow segue le riprese'],...(editor?[['sceneScore','Risposta di Flow']]:[]),['quick','Risposta rapida'],...(editor?[['custom','Usa le assegnazioni di Audio']]:[])]){
   const label=document.createElement('label');
   label.innerHTML='<span>'+name+'</span><input data-pc="'+key+'" type="'+(max?'range':'checkbox')+'"><output></output>';
   const input=label.querySelector('input');if(max){input.min=min||0;input.max=max;input.dataset.unit=unit;}
+  if(key==='impact'){
+   input.ondblclick=()=>changeMusic(key,100);
+   input.title='Deformazione rapida sui colpi. Regola Rilascio per variare il tempo di ritorno.';
+  }
   if(key==='evolution'){
    input.ondblclick=()=>changeMusic(key,100);
    input.title='Doppio clic per tornare al 100%';
@@ -57,18 +61,20 @@ export function mountMusic(editor=false,getStates=()=>[],enable,flowAuto=()=>fal
  base.innerHTML='<summary>Ingresso e tempo</summary>';
  base.append(panel.querySelector(':scope > small'));
  const general=params.querySelector('[data-pc="strength"]').parentElement;
+ const impact=params.querySelector('[data-pc="impact"]').parentElement;
  const evolution=params.querySelector('[data-pc="evolution"]').parentElement;
  const quick=params.querySelector('[data-pc="quick"]').parentElement;
- for(const n of [...params.children])if(n!==general&&n!==quick&&n!==evolution)base.append(n);
+ for(const n of [...params.children])if(n!==general&&n!==impact&&n!==quick&&n!==evolution)base.append(n);
  const autoNote=document.createElement('small');autoNote.className='pc-flow-note';
  autoNote.id=editor?'pc-shape-editor':'pc-shape-flow';
- autoNote.textContent='Aumenta le trasformazioni della forma durante il brano. A 0% resta la risposta musicale di base. I collegamenti manuali hanno la precedenza.';
+ autoNote.textContent='Impulso elastico segue i colpi. Evoluzione forma segue le frasi musicali. Rilascio regola il ritorno. I collegamenti manuali hanno la precedenza.';
  const score=editor?base.querySelector('[data-pc=sceneScore]').parentElement:null;
  if(score)evolution.before(score);
  params.append(autoNote,base,quick,routing,links.root);
  function syncMode(){
   const auto=!!flowAuto()||editor&&musicSettings.sceneScore&&!musicSettings.custom;
   if(score)score.hidden=musicSettings.custom;
+  impact.hidden=editor&&musicSettings.custom||!auto&&!musicSettings.quick;
   evolution.hidden=autoNote.hidden=!auto;quick.hidden=auto;
   for(const key of ['zoom','light','motion','followSections']){
    base.querySelector('[data-pc="'+key+'"]').parentElement.hidden=auto;

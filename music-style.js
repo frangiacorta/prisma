@@ -1,4 +1,4 @@
-import {inStyleScope} from './music-electronic.js?v=6b8528533ba9';
+import {inStyleScope} from './music-electronic.js?v=90919c9b7dae';
 // These are directions for the picture. The classifier estimates rhythmic and
 // timbral affinities, not a track's identity. Manual choices need no analysis.
 const profiles={};

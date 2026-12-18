@@ -1,8 +1,8 @@
-import {DEFORM_KINDS,DEFORM_ORDERS} from './deformation-stack.js?v=6b8528533ba9';
-import {WARP_CHANNELS} from './warp-map.js?v=6b8528533ba9';
-import {BASE_FORMS} from './base-forms.js?v=6b8528533ba9';
-import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=6b8528533ba9';
-import {sliderTransfer} from './parameter-scales.js?v=6b8528533ba9';
+import {DEFORM_KINDS,DEFORM_ORDERS} from './deformation-stack.js?v=90919c9b7dae';
+import {WARP_CHANNELS} from './warp-map.js?v=90919c9b7dae';
+import {BASE_FORMS} from './base-forms.js?v=90919c9b7dae';
+import {BOTANICAL_SCALE_KEYS} from './botanical-model.js?v=90919c9b7dae';
+import {sliderTransfer} from './parameter-scales.js?v=90919c9b7dae';
 
 // Renderer units and display units are deliberately separate. For example a
 // point radius lives in scene coordinates, while a sprite diameter is measured
@@ -41,7 +41,7 @@ register('percent','%',100,`
  structWeaveTension structWeaveHierarchy structWeaveAlignment structWeaveFlare structSlices
  structSliceWidth structFan structFanBias structRadial structPetalWidth structLayers structLayerWidth
  structScallop structStagger structTaper structCoreDark cellMorph cellBubbles cellSizeVariation
- cellExposure cellStretch cellSpread cellSpines cellSpineTaper cellSpineVariation cellPearl
+ cellExposure cellMagnet cellPull cellStretch cellSpread cellSpines cellSpineTaper cellSpineVariation cellPearl
  cellColorSpread cellClarity fractalAmount petalCollision petalSphereCollision petalContactStiffness
  petalDirectionSpread petalWeave petalFlow
  finishRgbMix finishMosaicMix finishFeedbackMix finishFeedbackMemory finishFeedbackZoom

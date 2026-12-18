@@ -11,6 +11,8 @@ export const CELLULAR_SHAPE={
  cellSize:['Diametro medio delle cellule',.14,1.4,.01,.51],
  cellSizeVariation:['Variazione delle dimensioni',0,1,.01,.69],
  cellExposure:['Sporgenza delle cellule',0,1,.01,.51],
+ cellMagnet:['Polarizzazione',0,1,.01,0],
+ cellPull:['Trazione del campo',-1,1,.01,0],
  cellStretch:['Allungamento radiale',0,1,.01,.15],
  cellSpread:['Distribuzione sulla sfera',0,1,.01,1],
  cellJoin:['Fusione alla base',0,.24,.005,.085],
@@ -40,7 +42,7 @@ export const CELLULAR_DEFAULTS=Object.fromEntries(Object.entries(parameters).map
 export const CELLULAR_META=Object.fromEntries(Object.entries(parameters).map(([key,m])=>[key,m.slice(0,4)]));
 export const CELLULAR_FIELD_KEYS=[...Object.keys(CELLULAR_SHAPE),...Object.keys(CELLULAR_POSE)];
 export const CELLULAR_TRACKS=Object.fromEntries([
- 'cellMorph','cellCore','cellBubbles','cellExposure','cellSpines','cellSpineLength','cellSpineBend','cellBreathPhase','cellSpinePhase','cellPearl','cellFilm','cellColorSpread',
+ 'cellMorph','cellCore','cellBubbles','cellMagnet','cellPull','cellExposure','cellSpines','cellSpineLength','cellSpineBend','cellBreathPhase','cellSpinePhase','cellPearl','cellFilm','cellColorSpread',
 ].map(key=>[key,[CELLULAR_META[key][0],0,...CELLULAR_META[key].slice(2)]]));
 export const CELLULAR_PHASES=['cellBreathPhase','cellSpinePhase'];
 
@@ -103,6 +105,31 @@ function cellularGeometry(s){
    const breathing=1+v.cellBreath*.32*Math.sin(phase+i*GOLDEN_ANGLE);
    const width=rest*growth*breathing,elongation=1+v.cellStretch*(.66+offset*1.85)*growth;
    const center=core+rest*growth*(mix(-.88,.49,v.cellExposure)+(offset-.5)*.62*v.cellSizeVariation);
+   if(v.cellMagnet>0){
+    // Redistribute the existing implicit cells between two poles. The neck
+    // thins under load. Small satellites lag the jet, then rejoin the body.
+    const blend=v.cellMagnet,force=v.cellPull,lift=Math.max(0,force),split=Math.max(0,-force);
+    const side=i%2?1:-1,lean=.36*Math.sin(phase)+.12*Math.cos(phase*2);
+    const rank=i%6,tip=rank===2,neck=rank===3,foot=rank<2,bead=!tip&&!neck&&!foot;
+    const t=tip?1:neck?.49:foot?.09:.18+.88*offset;
+    const lag=bead?Math.sin(phase+i)*.15:0;
+    const y=core*(foot?-.18:.08)+t*lift*(.95+v.cellStretch*.68)+lag*lift;
+    const base=foot?.4:tip?.12:neck?.06:.32;
+    const x=side*(base*(1.-.6*lift)+split*(foot?.79:.53+offset*.54)+
+      (bead?.67*lift*noise:0))+lean*y+axis[0]*.15*v.cellSpread;
+    const pulse=foot?1-.38*lift-.13*split:tip?.75+.24*lift:neck?.64-.26*lift:1;
+    const size=(bead?.10+.17*noise:1)*pulse*(1-.18*Math.floor(i/6)/Math.ceil(count/6));
+    const w=rest*growth*breathing*size;
+    const stretch=1+v.cellStretch*(neck?2.45*lift:foot?.42-.28*split:bead?.62*lift:.25*lift);
+    const dir=foot?[1,.12*side,0]:[lean+side*split*.75,1,axis[2]*.15];
+    const polar=[x,y,axis[2]*(.15+.34*v.cellSpread)*(bead?1:.45)];
+    const c=axis.map((a,j)=>mix(a*center,polar[j]*growth*(.58+.84*v.cellExposure),blend));
+    const u=axis.map((a,j)=>mix(a,dir[j],blend)),len=Math.hypot(...u)||1;
+    const W=mix(width,w,blend),E=mix(elongation,stretch,blend);
+    cells.push({axis:u.map(a=>a/len),center:c,width:W,elongation:E});
+    radius=Math.max(radius,Math.hypot(...c)+W*E);
+    continue;
+   }
    cells.push({axis,center:axis.map(n=>n*center),width,elongation});
    radius=Math.max(radius,center+width*elongation);
   }
@@ -271,6 +298,8 @@ vec3 cellularInterior(vec3 p,vec3 ray){
 `;
 
 export const CELLULAR_HELP={
+ cellMagnet:'Raggruppa le cellule attorno a due poli. Aumenta la trazione per sollevare un getto o separare le gocce.',
+ cellPull:'Con Polarizzazione attiva, i valori positivi sollevano il liquido e quelli negativi aprono i due poli lateralmente. A zero il liquido ricade.',
  cellMorph:'A zero mantiene la forma di base. Aumentandolo crescono cellule e spine e si riduce il nucleo. Puoi animare l’intero passaggio in Movimento.',
  cellCore:'Dimensione del corpo centrale da cui crescono cellule e spine. Puoi animarla indipendentemente dalla loro crescita, nel pannello Movimento.',
  cellBubbles:'Fa emergere gradualmente le cellule dal nucleo.',

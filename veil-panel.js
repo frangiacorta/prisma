@@ -1,4 +1,4 @@
-import {VEIL_META,VEIL_TRACK_KEYS} from './veil-model.js?v=6b8528533ba9';
+import {VEIL_META,VEIL_TRACK_KEYS} from './veil-model.js?v=90919c9b7dae';
 // The inspector follows the current geometry while the layers unfold.
 export function sharedVeilControls(tab,s,{slider,details,trackPanel}){
  if(s.pLiving===4)return '';

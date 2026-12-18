@@ -1,8 +1,8 @@
-import {FILAMENT_TRACKS} from './filament-model.js?v=6b8528533ba9';
-import {WEAVE_TRACKS} from './structure-model.js?v=6b8528533ba9';
-import {GROUPS,META} from './model.js?v=6b8528533ba9';
-import {TRACK_META} from './studio-model.js?v=6b8528533ba9';
-import {BOTANICAL_META} from './botanical-model.js?v=6b8528533ba9';
+import {FILAMENT_TRACKS} from './filament-model.js?v=90919c9b7dae';
+import {WEAVE_TRACKS} from './structure-model.js?v=90919c9b7dae';
+import {GROUPS,META} from './model.js?v=90919c9b7dae';
+import {TRACK_META} from './studio-model.js?v=90919c9b7dae';
+import {BOTANICAL_META} from './botanical-model.js?v=90919c9b7dae';
 
 export const AUDIO_BANDS = {all:'Volume',low:'Bassi',mid:'Medi',high:'Alti',peak:'Picchi',onset:'Impulsi',brightness:'Brillantezza',texture:'Rumorosità',beat:'Ritmo'};
 export const AUDIO_META = {
@@ -15,6 +15,7 @@ export const AUDIO_META = {
 };
 const groups={
  'Trasformazione':['scale','speed','motion','rotateX','rotateY','rotateZ','positionX','positionY'],
+ 'Cellule':['cellMagnet','cellPull','cellStretch','cellJoin','cellExposure','cellBreathPhase'],
  'Geometria':['stretchX','stretchY','stretchZ','deform','twist','waves'],
  'Superficie e granelli':['sceneGrains','grainDispersal','pOpening','pThickness','pFill','pOrganic','pFrequency','pClumps','pLobeDepth','pSize','pSizeVar','pOpacity','pSoftness'],
  'Scie':['pTrailWidth','pTrailLength','pTrailOpacity','pTrailPersistence','pTrailCoherence','pTrailStraighten'],

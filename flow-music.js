@@ -1,10 +1,10 @@
-import {journeyDepth} from './flow-journey.js?v=6b8528533ba9';
-import {evolutionPlan,evolve} from './music-evolution.js?v=6b8528533ba9';
-import {flowRandom} from './flow-model.js?v=6b8528533ba9';
-import {sources,stepLinks} from './music-matrix.js?v=6b8528533ba9';
-import {routeTarget} from './parameter-routing.js?v=6b8528533ba9';
-import {cloudBody,grainMix} from './body-layers.js?v=6b8528533ba9';
-import {mediumSource} from './particle-medium.js?v=6b8528533ba9';
+import {journeyDepth} from './flow-journey.js?v=90919c9b7dae';
+import {evolutionPlan,evolve} from './music-evolution.js?v=90919c9b7dae';
+import {flowRandom} from './flow-model.js?v=90919c9b7dae';
+import {sources,stepLinks} from './music-matrix.js?v=90919c9b7dae';
+import {routeTarget} from './parameter-routing.js?v=90919c9b7dae';
+import {cloudBody,grainMix} from './body-layers.js?v=90919c9b7dae';
+import {mediumSource} from './particle-medium.js?v=90919c9b7dae';
 
 const clamp=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
 const timing={
@@ -415,7 +415,7 @@ function articulate(state,values,measure,p,dt,soft,electric,act){
 
 // The raw analyser and the user's manual links are shared; the attacks,
 // releases and rate of a particular generated scene belong only to its deck.
-import {arrangeStyle,emphasis as styleEmphasis} from './flow-style.js?v=6b8528533ba9';
+import {arrangeStyle,emphasis as styleEmphasis} from './flow-style.js?v=90919c9b7dae';
 // Follow a solo or breakdown even if this deck stays on screen for hours.
 // A candidate has to keep beating the previous source, so a single
 // hi-hat can never flip the assignment. Preserve all manual destinations.
@@ -616,7 +616,7 @@ export class FlowMusic{
   }
   const active=p.active||!!evolution||values.some(v=>Math.abs(v.depth)>.00001);
   const drive=active?this.dynamics.drive*(journey&&flow.mode==='single'?(flow.turnDepth??1):1)*(.65+.55*level(act?.energy??.61)):0;
-  return {...p,routes:{},motion:0,active,evolution,links:values.concat(p.links||[]),
+  return {...p,impactDeck:id,impactLinks:p.links||[],impactGain:!p.active?0:Math.min(1.3,Math.sqrt(Math.max(0,flow.intensity)/.65))*(flow.shapeDepth??1),routes:{},motion:0,active,evolution,links:values.concat(p.links||[]),
    rate:1+.83*Math.tanh(drive*gain*(v?.speed??1)*(electric?1.04:soft?.19:.61))};
  }
 }

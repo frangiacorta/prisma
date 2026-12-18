@@ -1,14 +1,14 @@
-import {lightLabel} from './studio-model.js?v=6b8528533ba9';
-import {DEFORM_KINDS,deformationOrder} from './deformation-stack.js?v=6b8528533ba9';
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=6b8528533ba9';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=6b8528533ba9';
-import {controlCondition} from './control-help.js?v=6b8528533ba9';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=6b8528533ba9';
-import {META,GROUPS} from './model.js?v=6b8528533ba9';
-import {syncMaterialControl} from './studio-model.js?v=6b8528533ba9';
-import {italianNumber,parameterUnits} from './parameter-units.js?v=6b8528533ba9';
-import {pathMeta} from './path-meta.js?v=6b8528533ba9';
-import {icon} from './studio-icons.js?v=6b8528533ba9';
+import {lightLabel} from './studio-model.js?v=90919c9b7dae';
+import {DEFORM_KINDS,deformationOrder} from './deformation-stack.js?v=90919c9b7dae';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=90919c9b7dae';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=90919c9b7dae';
+import {controlCondition} from './control-help.js?v=90919c9b7dae';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=90919c9b7dae';
+import {META,GROUPS} from './model.js?v=90919c9b7dae';
+import {syncMaterialControl} from './studio-model.js?v=90919c9b7dae';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=90919c9b7dae';
+import {pathMeta} from './path-meta.js?v=90919c9b7dae';
+import {icon} from './studio-icons.js?v=90919c9b7dae';
 
 const groups={
  shape:['sceneGrains','deform','asymmetry','twist','bendX','bendY','taper','roundness','pinch','hole','cut','lobeAmount','waves','filLength','petalAmount','stemAmount','veilAmount','cellMorph','fractalAmount','loopAmount','structShell','structFibres','structWeft','structRadial','structSlices','structLayers','structWeaveCradle','structWeaveNodes','structWeaveMembrane',...BOTANICAL_GROWTH_KEYS,'pCloudCore','pCloudHalo','pCellAmount','pClumps','pNeural','pLiving','pLinks','pTrailCount'],
@@ -22,7 +22,7 @@ const groups={
 const labels={sceneGrains:'Granelli',pLiving:'Pelle',pLinks:'Connessioni',pTrailCount:'Scie',finishFeedback:'Persistenza',finishScan:'Linee modulate',finishWarp:'Distorsione ricorsiva',finishGlass:'Vetro ottico',finishGlitch:'Glitch',finishGlyph:'Segni e caratteri',finishEdge:'Contorni',finishMosaic:'Mosaico',finishRgb:'Separazione RGB',finishPalette:'Mappa tonale',environmentRotate:'Rotazione dei riflessi'};
 const tabLabels={shape:'Forma',material:'Materiale',color:'Colori',light:'Luci',background:'Scena',photo:'Filtri',motion:'Movimento',fields:'Campi',body:'Gesti',audio:'Audio'};
 const cloudEffects=new Set(['pCloudHalo','pClumps','pNeural']);
-import {sources as bioSources} from './growth-model.js?v=6b8528533ba9';
+import {sources as bioSources} from './growth-model.js?v=90919c9b7dae';
 groups.shape.push(...bioSources,'fieldShift','fieldTwist','fieldGrainSize','fieldFiberLength','fieldDensity','fieldTint');
 const movedToMotion=new Set(['pOrganic','pFrequency','pDetail','pRough','pWarp','pTentacle','pTentacleCount','pTentacleLength','pTentacleTaper','pTentacleCurl','pOuter','pReach','pBranches']);
 const nameFor=key=>labels[key]||CONTROL_NAMES[key]||META[key]?.[0]||key;

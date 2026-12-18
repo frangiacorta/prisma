@@ -1,6 +1,6 @@
 // Runs in the audio thread. No samples leave the analyser.
-import {PhraseMemory} from './music-structure.js?v=6b8528533ba9';
-import {AudioPatch} from './music-mel.js?v=6b8528533ba9';
+import {PhraseMemory} from './music-structure.js?v=90919c9b7dae';
+import {AudioPatch} from './music-mel.js?v=90919c9b7dae';
 export class PulseMeter {
  constructor(rate){
   this.memory=new PhraseMemory();this.patch=new AudioPatch(rate);this.rate=rate; this.t=0; this.n=0; this.next=0;
@@ -58,6 +58,16 @@ export class PulseMeter {
   event(0,attackLow>.13&&lo/total>.38,.15);
   event(1,attackMid>.15&&mid/total>.42&&lo/total<.32,.115);
   event(2,attackHigh>.14&&hi/total>.47,.065);
+  // Save the strongest attack between display frames, before BPM smoothing.
+  const attack=Math.max(attackLow*.9,attackMid*.84,attackHigh*.62,flux);
+  const energy=Math.min(1,this.env[0]/Math.max(.018,this.ref[0]*.63));
+  const strength=Math.min(1,Math.sqrt(Math.max(0,attack-.038)*3.3)*energy);
+  const gap=this.t-(this.strike?.time??-1);
+  if(strength>.11&&this.env[0]>.0018&&(gap>.075||gap<.024&&strength>this.strike.power)){
+   const previous=gap<.024?this.strike.previous:gap<.38?{...this.strike,previous:null}:null;
+   this.strike={time:gap<.024?this.strike.time:this.t,previous,power:strength,bass:lo/total,air:hi/total,
+    direction:gap<.024?this.strike.direction:Math.sin(this.t*39.13+mid/total*4)};
+  }
   const hit=flux>Math.max(.095,this.floor*3.1)&&this.t-this.last>.155&&this.env[0]>.0008;
   this.floor+=(flux-this.floor)*.045;
   if(hit){
@@ -70,7 +80,7 @@ export class PulseMeter {
    this.nextLearn=this.t+.02;
    this.memory.feed(this.t,this.confidence>.53?this.bpm:0,this.env[0]>.0008?this.slow:0,this.patch.raw,hi/total);
   }
-  return {parts:{...this.patch.parts,barLift:this.memory.lift,barRest:this.memory.rest,anticipation:this.memory.level,releaseCue:this.memory.direction<0?this.memory.level:0},patch:this.patch.take(),bass:lo/total,treble:hi/total,space:this.width,rise:Math.max(0,Math.min(1,(this.slow-this.background)*3)),drop:this.drop,levels:this.level,kick:this.events[0],snare:this.events[1],hat:this.events[2],tone:this.tone,density:this.slow,accent:Math.min(1,Math.max(0,this.fast-this.slow)*1.8),t:this.t,last:this.last,bpm:this.bpm,anchor:this.anchor,confidence:this.confidence,hit};
+  return {strike:this.strike,parts:{...this.patch.parts,barLift:this.memory.lift,barRest:this.memory.rest,anticipation:this.memory.level,releaseCue:this.memory.direction<0?this.memory.level:0},patch:this.patch.take(),bass:lo/total,treble:hi/total,space:this.width,rise:Math.max(0,Math.min(1,(this.slow-this.background)*3)),drop:this.drop,levels:this.level,kick:this.events[0],snare:this.events[1],hat:this.events[2],tone:this.tone,density:this.slow,accent:Math.min(1,Math.max(0,this.fast-this.slow)*1.8),t:this.t,last:this.last,bpm:this.bpm,anchor:this.anchor,confidence:this.confidence,hit};
  }
  tempo(){
   // Compare recent onset pairs on several grids. Prefer adjacent beats,

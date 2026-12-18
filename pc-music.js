@@ -1,14 +1,15 @@
-import {rhythms,rhythmFrame} from './music-audition.js?v=6b8528533ba9';
-import {FlowMusic} from './flow-music.js?v=6b8528533ba9';
-import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=6b8528533ba9';
+import {rhythms,rhythmFrame} from './music-audition.js?v=90919c9b7dae';
+import {impactPose,impactScene} from './music-impact.js?v=90919c9b7dae';
+import {FlowMusic} from './flow-music.js?v=90919c9b7dae';
+import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=90919c9b7dae';
 // A single live source for Studio, both decks and Flow. Capture is always opt-in.
-import {fileGenre} from './music-genre.js?v=6b8528533ba9';
-import {analyzeTimbre,styleAt,forgetStyle} from './music-listener.js?v=6b8528533ba9';
-import {PulseMeter} from './music-meter.js?v=6b8528533ba9';
-import {audioPreviewState} from './audio-model.js?v=6b8528533ba9';
+import {fileGenre} from './music-genre.js?v=90919c9b7dae';
+import {analyzeTimbre,styleAt,forgetStyle} from './music-listener.js?v=90919c9b7dae';
+import {PulseMeter} from './music-meter.js?v=90919c9b7dae';
+import {audioPreviewState} from './audio-model.js?v=90919c9b7dae';
 const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x));
 let capture=null,opening=null,epoch=0,offline='idle',message='',source='',packet,stamp=0,queue=[],frame,previous=null;
-export const musicSettings={strength:75,evolution:100,zoom:65,light:55,motion:60,release:160,delay:0,tempo:true,sceneScore:true,custom:false,links:[],quick:true,followSections:false};
+export const musicSettings={strength:75,impact:100,evolution:100,zoom:65,light:55,motion:60,release:160,delay:0,tempo:true,sceneScore:true,custom:false,links:[],quick:true,followSections:false};
 export const musicInputs=sources;
 export const musicRoutes={
  body:['Espansione','kick',48],torsion:['Torsione','mid',38],ridges:['Ondulazioni','snare',42],
@@ -23,7 +24,7 @@ const defaults={...settings};
 export function normalizeMusic(saved){
  const settings={...defaults,links:cleanLinks(saved?.links)};
  if(!saved||typeof saved!=='object')return settings;
- for(const [k,max] of Object.entries({strength:150,evolution:150,zoom:100,light:100,motion:100,delay:250,release:450})){
+ for(const [k,max] of Object.entries({strength:150,impact:180,evolution:150,zoom:100,light:100,motion:100,delay:250,release:450})){
   if(Number.isFinite(saved[k]))settings[k]=clamp(saved[k],k==='release'?40:0,max);
  }
  for(const id of Object.keys(musicRoutes)){
@@ -172,7 +173,7 @@ function accept(p,c){
  if(p.levels[0]>.002)c.audible=time;
  if(settings.delay>0){queue.push([time,p]);if(queue.length>90)queue.shift();}
  else{packet=p;stamp=time;}
- if(!previous||time-previous>(p.hit&&!settings.delay?1:24)){
+ if(!previous||time-previous>((p.hit||p.strike?.time===p.t)&&!settings.delay?1:24)){
   for(const wake of clocks)wake(time);
  }
 }
@@ -241,7 +242,7 @@ export async function changeMusicSource(){
    c.input=c.ctx.createMediaStreamSource(new MediaStream([track]));
    if(c.ctx.audioWorklet){
     try{
-     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=6b8528533ba9',import.meta.url));
+     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=90919c9b7dae',import.meta.url));
      if(opening!==c){dispose(c);return;}
      c.node=new AudioWorkletNode(c.ctx,'prisma-pulse',{outputChannelCount:[1]});
      c.node.port.onmessage=e=>{
@@ -370,6 +371,8 @@ export function pulseFromPacket(packet,stamp,now,dt,frame,epoch,fresh=true,timbr
  out.drop=audible&&age('drop')<1700?Math.exp(-age('drop')/250):0;
  out.swing=out.bpm?.5-.5*Math.cos(out.phase*2*Math.PI):0;
  out.offbeat=out.bpm?Math.exp(-((out.phase+.5)%1)*11):0;
+ out.strike=fresh?packet.strike:null;
+ out.strikeAge=out.strike?Math.max(0,packet.t-out.strike.time+(now-stamp)*.001):Infinity;
  out.hit=audible?packet.last:-2;
  for(const k of ['kick','snare','hat'])out[k+'Time']=audible?packet[k]:-2;
  if(fresh){out.bassShare=packet.bass;out.trebleShare=packet.treble;out.tone=packet.tone;out.width=packet.space;}
@@ -409,7 +412,7 @@ export class LocalPulse{
  async attach(){
   try{
    if(!this.ctx?.audioWorklet)return;
-   await this.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=6b8528533ba9',import.meta.url));
+   await this.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=90919c9b7dae',import.meta.url));
    if(this.events.signal.aborted||this.ctx.state==='closed')return;
    const node=this.node=new AudioWorkletNode(this.ctx,'prisma-pulse',{outputChannelCount:[1]});
    if(this.generation)node.port.postMessage({reset:this.generation});
@@ -453,6 +456,23 @@ export function musicClock(clock,p,beats,dt,external){
  return {bpm:p.bpm,beats:beats+delta+clamp((offset-Math.round(offset))*dt*8,-delta*.45,delta*.45)};
 }
 export function musicScene(state,p,editor=false,deck){
+ if(!p?.active)return state;
+ const scored=p.impactGain!=null,magnetic=scored?state.cellMagnet*state.cellMorph:0;
+ if((deck&&p.impactDeck&&p.impactDeck!==deck)||(!scored&&!settings.quick)||editor&&settings.custom||(!settings.impact&&!magnetic))return scoredScene(state,p,editor,deck);
+ // Preserve manual routes on the fluid instrument. The analyser supplies
+ // position, momentum and rebound instead of a second generic spin/zoom.
+ if(magnetic>0){
+  const keep=1-magnetic,manual=p.impactLinks||[];
+  const trim=v=>({...v,depth:v.depth*keep});
+  const links=keep?p.links.map(v=>manual.includes(v)?v:trim(v)):manual;
+  const e=p.evolution;
+  p={...p,links,evolution:keep&&e?{...e,links:e.links.map(trim),shell:e.shell?.map(x=>x*keep)}:null};
+ }
+ const view=scoredScene(state,p,editor,deck);
+ const gain=(p.impactGain??1)*settings.impact/100*settings.strength/75;
+ return impactScene(view,impactPose(p,settings.release),gain,deck,settings.links);
+}
+function scoredScene(state,p,editor,deck){
  if(!p?.active)return state;
  if(state.ultra?.enabled&&!(editor&&settings.custom))state={...state,_ultraAudio:[p.low||0,p.mid||0,p.high||0,p.onset||0]};
  const morph=p.evolution;

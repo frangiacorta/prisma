@@ -1,19 +1,19 @@
-import {DEFORM_HELP} from './deformation-stack.js?v=6b8528533ba9';
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=6b8528533ba9';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=6b8528533ba9';
-import {AUDIO_HELP} from './audio-model.js?v=6b8528533ba9';
-import {EXTRA_HELP} from './control-help-extra.js?v=6b8528533ba9';
-import {FRACTAL_HELP} from './fractal-form.js?v=6b8528533ba9';
-import {CELLULAR_HELP} from './cellular-form.js?v=6b8528533ba9';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=6b8528533ba9';
-import {livingWeights} from './living-composition.js?v=6b8528533ba9';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=6b8528533ba9';
-import {trailLightCompensation} from './particle-model.js?v=6b8528533ba9';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=6b8528533ba9';
-import {META} from './model.js?v=6b8528533ba9';
-import {selectionSupport} from './control-help-context.js?v=6b8528533ba9';
+import {DEFORM_HELP} from './deformation-stack.js?v=90919c9b7dae';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=90919c9b7dae';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=90919c9b7dae';
+import {AUDIO_HELP} from './audio-model.js?v=90919c9b7dae';
+import {EXTRA_HELP} from './control-help-extra.js?v=90919c9b7dae';
+import {FRACTAL_HELP} from './fractal-form.js?v=90919c9b7dae';
+import {CELLULAR_HELP} from './cellular-form.js?v=90919c9b7dae';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=90919c9b7dae';
+import {livingWeights} from './living-composition.js?v=90919c9b7dae';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=90919c9b7dae';
+import {trailLightCompensation} from './particle-model.js?v=90919c9b7dae';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=90919c9b7dae';
+import {META} from './model.js?v=90919c9b7dae';
+import {selectionSupport} from './control-help-context.js?v=90919c9b7dae';
 // Short explanations shared by hover, keyboard focus and touch.
-import {BIO_HELP,growing,sources as bioSources,hasSource} from './growth-model.js?v=6b8528533ba9';
+import {BIO_HELP,growing,sources as bioSources,hasSource} from './growth-model.js?v=90919c9b7dae';
 const HELP={...BIO_HELP,
  ...DEFORM_HELP,
  fieldPattern:'La sfera delimita una zona. Il gradiente attraversa la forma lungo un asse. Il rumore distribuisce zone irregolari in tre dimensioni. La stessa maschera pilota tutte le influenze.',
@@ -330,7 +330,7 @@ const shapeDependencies=[
  [['structWeft','structWeave'],['structFibres',.73]],
  [['structSliceCount','structSliceWidth'],['structSlices',.74]],
  [['structLayerCount','structLayerWidth'],['structLayers',.74]],
- [['cellCount','cellSize','cellSizeVariation','cellExposure','cellStretch','cellBreath','cellBreathPhase'],['cellBubbles',.8]],
+ [['cellCount','cellMagnet','cellPull','cellSize','cellSizeVariation','cellExposure','cellStretch','cellBreath','cellBreathPhase'],['cellBubbles',.8]],
  [['cellSpineCount','cellSpineLength','cellSpineWidth','cellSpineTaper','cellSpineBend','cellSpineVariation','cellFlex','cellSpinePhase'],['cellSpines',.8]],
  [['cellSpread','cellJoin','cellSeed'],['cellBubbles',.8],['cellSpines']],
  [['petalRows'],['petalCoverage',.65]],
@@ -382,6 +382,7 @@ function shapeSupport(s,key){
   return null;
  }
  if(cellularGeometry.has(key))needs.push([['cellMorph',.8]]);
+ if(key==='cellPull')needs.push([['cellMagnet',1]]);
  if(key.startsWith('petal')&&key!=='petalAmount')needs.push([['petalAmount',.62]]);
  if(filament&&key!=='filLength'&&!botanicalWind)needs.push([['filLength',.28]]);
  needs.push(...(shapeDependenciesByKey.get(key)||[]));
