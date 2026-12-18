@@ -1,7 +1,7 @@
-import {botanicalActive,botanicalMotion} from './botanical-model.js?v=8fe2b23e1cdc';
-import {proceduralWarpMoves} from './warp-map.js?v=8fe2b23e1cdc';
-import {flowWarpMoves} from './flow-warp-model.js?v=8fe2b23e1cdc';
-import {surfaceWebStrength} from './surface-web-model.js?v=8fe2b23e1cdc';
+import {botanicalActive,botanicalMotion} from './botanical-model.js?v=4b73ff7e7dbb';
+import {proceduralWarpMoves} from './warp-map.js?v=4b73ff7e7dbb';
+import {flowWarpMoves} from './flow-warp-model.js?v=4b73ff7e7dbb';
+import {surfaceWebStrength} from './surface-web-model.js?v=4b73ff7e7dbb';
 
 // The timeline measures the video. Procedural motion can keep its own period,
 // and each parameter track can choose which of the two clocks to follow.
@@ -51,7 +51,7 @@ export function usesFixedCadence(s){
 }
 export function loopStatus(s){
  const period=cadencePeriod(s),turns=duration(s)/period;
- const free=s.dynAmount>0;
+ const free=s.dynAmount>0||!!(s.ultra?.enabled&&s.ultra.freeze==null);
  // A track may make integer revolutions even when the period of the scene
  // would stop midway. An unused clock must not shorten a valid export.
  const usesPeriod=!fullTurns(turns)&&(s.keepMotionSpeed!==false&&hasProceduralClock(s,turns)||

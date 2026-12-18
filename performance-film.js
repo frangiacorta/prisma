@@ -1,6 +1,6 @@
-import {META} from './model.js?v=8fe2b23e1cdc';
-import {shellKeys} from './phrase-shell.js?v=8fe2b23e1cdc';
-import {VideoExportSession} from './video-export.js?v=8fe2b23e1cdc';
+import {META} from './model.js?v=4b73ff7e7dbb';
+import {shellKeys} from './phrase-shell.js?v=4b73ff7e7dbb';
+import {VideoExportSession} from './video-export.js?v=4b73ff7e7dbb';
 
 // Presentation time and scene time may diverge during a long GPU stall.
 // Retain the original mixer time at the recorded poses, including old sets.

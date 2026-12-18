@@ -1,19 +1,20 @@
-import {tdSources,cleanMemory} from './performance-state.js?v=8fe2b23e1cdc';
+import {ultraParameters,ULTRA_PARAMS} from './ultra.js?v=4b73ff7e7dbb';
+import {tdSources,cleanMemory} from './performance-state.js?v=4b73ff7e7dbb';
 // Project-only data: never retain devices, canvases or a nested performance.
-import {META,GROUPS} from './model.js?v=8fe2b23e1cdc';
-import {cloudBody,grainMix} from './body-layers.js?v=8fe2b23e1cdc';
-import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=8fe2b23e1cdc';
-import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=8fe2b23e1cdc';
-import {migrateFiberMaterial} from './fiber-material.js?v=8fe2b23e1cdc';
-import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=8fe2b23e1cdc';
-import {pathMeta} from './path-meta.js?v=8fe2b23e1cdc';
-import {IMAGE_OPERATORS} from './image-graph.js?v=8fe2b23e1cdc';
-import {FORCE_META} from './particle-forces.js?v=8fe2b23e1cdc';
-import {PATH_META} from './particle-paths.js?v=8fe2b23e1cdc';
-import {normalizeFlow} from './flow-model.js?v=8fe2b23e1cdc';
-import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=8fe2b23e1cdc';
-import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=8fe2b23e1cdc';
-export {normalizeBinding,bindingName} from './playground-mapping.js?v=8fe2b23e1cdc';
+import {META,GROUPS} from './model.js?v=4b73ff7e7dbb';
+import {cloudBody,grainMix} from './body-layers.js?v=4b73ff7e7dbb';
+import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=4b73ff7e7dbb';
+import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=4b73ff7e7dbb';
+import {migrateFiberMaterial} from './fiber-material.js?v=4b73ff7e7dbb';
+import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=4b73ff7e7dbb';
+import {pathMeta} from './path-meta.js?v=4b73ff7e7dbb';
+import {IMAGE_OPERATORS} from './image-graph.js?v=4b73ff7e7dbb';
+import {FORCE_META} from './particle-forces.js?v=4b73ff7e7dbb';
+import {PATH_META} from './particle-paths.js?v=4b73ff7e7dbb';
+import {normalizeFlow} from './flow-model.js?v=4b73ff7e7dbb';
+import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=4b73ff7e7dbb';
+import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=4b73ff7e7dbb';
+export {normalizeBinding,bindingName} from './playground-mapping.js?v=4b73ff7e7dbb';
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const number=(x,f,a,b)=>Number.isFinite(x)?clamp(x,a,b):f;
 const label=(x,f='',n=80)=>typeof x==='string'?x.replace(/[\x00-\x1f<>]/g,'').slice(0,n):f;
@@ -44,6 +45,7 @@ export function normalizePlayground(raw){
   return {name:label(d?.name,'Scena'),state:hasScene?state:{},phase:number(d?.phase,0,0,1e9),ratio:number(d?.ratio,number(raw.ratio,16/9,.1,10),.1,10),playing:d?.playing!==false};
  };
  const c={version:2,decks:{A:deck(raw.decks?.A),B:deck(raw.decks?.B)},mix:number(raw.mix,0,0,1),transition:TRANSITIONS.includes(raw.transition)?raw.transition:'fade',direction:number(raw.direction,0,0,3)|0,duration:number(raw.duration,2,.05,64),unit:raw.unit==='beats'?'beats':'seconds',bpm:number(raw.bpm,120,30,300),curve:['linear','smooth','in','out'].includes(raw.curve)?raw.curve:'smooth',quantize:!!raw.quantize,master:number(raw.master,1,0,1),blackout:false,resolution:[360,540,720,1080].includes(raw.resolution)?raw.resolution:540,autoQuality:raw.autoQuality!==false,macros:[],bindings:{},xyX:number(raw.xyX,0,0,7)|0,xyY:number(raw.xyY,1,0,7)|0};
+ if(raw.ultraBanks)c.ultraBanks=sceneOnly(raw.ultraBanks);
  c.ratio=number(raw.ratio,16/9,.1,10);const old=Array.isArray(raw.slots)?raw.slots:[];
  c.flow=normalizeFlow(raw.flow);
  // Keep a recovered transition editable without restarting the director.
@@ -119,6 +121,7 @@ export function defaultPlayground(snapshot){
 const enumValues={fiberTarget:Object.keys(FIBER_TARGETS),bgMode:['solid','gradient','studio','transparent'],blendMode:['normal','add','screen'],curve:['sine','triangle','smooth','linear'],mode:['wave','cycle'],axis:['x','y','z']};
 export function parameterCatalog(s){
  const entries=[];const add=(path,name,kind,min=0,max=1,step=.01,values)=>{const base=path.split('.')[0],group=base==='pVolumeDolly'?'background':base==='motions'||path.startsWith('signal:')?'motion':base==='lights'?'light':/^force|^dyn/.test(base)?'interaction':(base==='imageGraph'||/^finish/.test(base))?'filters':Object.entries(GROUPS).find(([,keys])=>keys.includes(base))?.[0]||'shape';entries.push({path,name,kind,min,max,step,values,group});};
+ for(const e of ultraParameters(s.ultra))add(e.path,e.name,'number',e.min,e.max,e.step);
  add('sceneGrains','Superficie ↔ granelli','number',0,1,.001);
  for(const row of s.parameterRoutes||[]){
   const address='signal:'+row.source+':'+row.target+':';

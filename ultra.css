@@ -1,0 +1,25 @@
+.ultra-panel:popover-open{display:flex;flex-direction:column;position:fixed;inset:64px 14px auto auto;margin:0;width:min(392px,95vw);max-height:calc(100dvh - 82px);font:13px/1.35 system-ui;color:#e3e7ed;background:#181b20;border:1px solid #52575f;border-radius:8px;box-shadow:0 12px 40px #0009;padding:0;overflow:hidden}
+.ultra-panel>header,.ultra-panel output{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;background:#23272d}
+.ultra-panel output{font-size:12px;color:#c5d6e0;overflow-wrap:anywhere}
+.ultra-body{overflow:auto;scrollbar-width:thin;padding:8px 14px 12px}
+.ultra-body label{display:flex;align-items:center;gap:7px;min-height:36px;border-bottom:1px solid #ffffff0f;color:#cfd6dd;font-size:12px}
+.ultra-body .ultra-row{display:flex;gap:4px;padding:4px 0}
+.ultra-panel button,.ultra-panel input[type=number],.ultra-panel select,.ultra-panel textarea{font:inherit;background:#282c32;border:1px solid #404750;border-radius:4px;min-height:29px;height:auto;color:#e3e9ee;padding:4px 6px}
+.ultra-body select{margin-left:auto;width:60%}
+.ultra-body textarea{width:100%;resize:vertical}
+.ultra-body input[type=range]{margin:0 0 0 auto;width:34%;accent-color:#b3dea0}
+.ultra-body input[type=number]{width:75px;font:12px monospace}
+.ultra-panel button{flex:auto;font-size:12px}
+.ultra-panel button:hover{border-color:#b3dea0}
+.ultra-panel button.on{color:#d5ffc0;border-color:#78996d;background:#29392b}
+.ultra-panel>header button{flex:0 0 30px;font-size:17px}
+.ultra-body small{display:block;color:#a8b8c5;font-size:12px;padding:8px 0}
+#playground .pg-header>.ultra-open,.header-actions>.ultra-open{display:inline-flex!important;align-items:center;justify-content:center;min-height:30px;font-size:12px;padding:4px 10px}
+
+.ultra-panel .ultra-body input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,#add197 var(--pct),#434950 var(--pct))!important}
+
+#mp4-batch{margin:12px 0}#mp4-batch summary{cursor:pointer;padding:7px 0}#mp4-batch li button{margin-left:14px}.ultra-queue{display:flex;flex-wrap:wrap;gap:6px}
+
+#variants-grid.ultra-nine{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#variants-grid.ultra-nine .creation-card img{height:clamp(74px,13vh,164px);width:100%;object-fit:contain;background:#000}
+#variants-grid.ultra-nine .creation-card span{padding:5px 9px}

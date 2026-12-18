@@ -1,4 +1,4 @@
-import {LIGHT_FALLOFF_GLSL} from './surface-light.js?v=8fe2b23e1cdc';
+import {LIGHT_FALLOFF_GLSL} from './surface-light.js?v=4b73ff7e7dbb';
 // Light-space projections for surfaces and for the mass of a cloud in four depth slices.
 export const opticalGLSL=`
 uniform highp sampler2D uOpticalMap,uVolumeMap;
@@ -154,7 +154,7 @@ export class ParticleOptics{
   o.settings(p,s,phase*s.pDirection);o.u(p,'uDeposit',diameter,deposit);
   o.tex(p,'uSeeds',o.seedTexture,2);g.uniform2i(o.loc(p,'uVolumeSamples'),Math.round(s.pCount),count);
   g.enable(g.BLEND);g.blendEquation(g.FUNC_ADD);g.blendFunc(g.ONE,g.ONE);g.bindVertexArray(o.empty);
-  g.drawArrays(g.POINTS,0,count);g.bindVertexArray(null);g.disable(g.BLEND);
+  g.drawArrays(g.POINTS,0,count);o.storeProgram(p,true);g.bindVertexArray(null);g.disable(g.BLEND);
   this.volumeReady=true;this.volumeFrames=(this.volumeFrames||0)+1;this.volumeCount=count;
  }
  capture(s,phase,options,weights){

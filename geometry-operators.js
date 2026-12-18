@@ -1,11 +1,11 @@
-import {BASE_FORM_RADIUS_GLSL} from './base-forms.js?v=8fe2b23e1cdc';
-import {geometryShapeProfileActive,geometryShapeProfilesGLSL,geometryShapeProfileUniforms} from './geometry-shape-profiles.js?v=8fe2b23e1cdc';
-import {knotTurns} from './structure-model.js?v=8fe2b23e1cdc';
+import {BASE_FORM_RADIUS_GLSL} from './base-forms.js?v=4b73ff7e7dbb';
+import {geometryShapeProfileActive,geometryShapeProfilesGLSL,geometryShapeProfileUniforms} from './geometry-shape-profiles.js?v=4b73ff7e7dbb';
+import {knotTurns} from './structure-model.js?v=4b73ff7e7dbb';
 
 // Coordinates are in the scene's unit shape before scale and rotation.
 // The forward operators work on samples and curves; an implicit body applies
 // the corresponding inverse field. Cuts remove material in the same XY plane.
-import {shellVectors,profileActive} from './phrase-shell.js?v=8fe2b23e1cdc';
+import {shellVectors,profileActive} from './phrase-shell.js?v=4b73ff7e7dbb';
 const blocks={
  uGeometryBase:[['baseForm',0],['roundness',0],['asymmetry',0],['taper',0]],
  uGeometryBend:[['bendX',0],['bendY',0],['pinch',0],['lobeAmount',0]],

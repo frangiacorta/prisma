@@ -1,11 +1,12 @@
-import {GROUPS,META} from './model.js?v=8fe2b23e1cdc';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=8fe2b23e1cdc';
-import {LIGHT_META,lightLabel,syncMaterialControl} from './studio-model.js?v=8fe2b23e1cdc';
-import {FORCE_META} from './particle-forces.js?v=8fe2b23e1cdc';
-import {PATH_META} from './particle-paths.js?v=8fe2b23e1cdc';
-import {cloudBody,grainMix} from './body-layers.js?v=8fe2b23e1cdc';
-import {parameterUnits} from './parameter-units.js?v=8fe2b23e1cdc';
-import {smoothUnit} from './animation-clock.js?v=8fe2b23e1cdc';
+import {ultraParameters,ULTRA_PARAMS} from './ultra.js?v=4b73ff7e7dbb';
+import {GROUPS,META} from './model.js?v=4b73ff7e7dbb';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=4b73ff7e7dbb';
+import {LIGHT_META,lightLabel,syncMaterialControl} from './studio-model.js?v=4b73ff7e7dbb';
+import {FORCE_META} from './particle-forces.js?v=4b73ff7e7dbb';
+import {PATH_META} from './particle-paths.js?v=4b73ff7e7dbb';
+import {cloudBody,grainMix} from './body-layers.js?v=4b73ff7e7dbb';
+import {parameterUnits} from './parameter-units.js?v=4b73ff7e7dbb';
+import {smoothUnit} from './animation-clock.js?v=4b73ff7e7dbb';
 
 export const MAX_ROUTES=64;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
@@ -60,6 +61,7 @@ for(const [key,meta] of Object.entries(META)){
 
 export function routeTarget(path){
  if(typeof path!=='string')return;
+ if(path.startsWith('ultra.'))return ULTRA_PARAMS.find(e=>e.path===path);
  if(parameters.has(path))return parameters.get(path);
  const parts=componentPath.exec(path);
  if(!parts)return;
@@ -72,6 +74,7 @@ export function routeTarget(path){
 const descriptor=routeTarget;
 export function routeCatalog(state){
  const result=[...parameters.values()].filter(entry=>entry.path==='sceneGrains'||Number.isFinite(state[entry.path]));
+ result.push(...ultraParameters(state.ultra));
  for(const [collection,meta] of Object.entries(collections)){
   for(const [index,element] of (state[collection]||[]).entries()){
    const label=collection==='lights'?lightLabel(element,index):(collection==='forcePoints'?'Campo ':'Percorso ')+element.id;
@@ -149,6 +152,7 @@ function routePlan(routes){
 }
 
 function read(state,entry){
+ if(entry.ultra)return entry.ultra.reduce((obj,k)=>obj?.[k],state.ultra);
  if(entry.collection)return state[entry.collection]?.find(item=>item.id===entry.id)?.[entry.key];
  if(entry.path==='sceneGrains')return grainMix(state);
  if(entry.path==='thinFilm'&&cloudBody(state)&&grainMix(state)>=1)return state.pFilm;
@@ -204,6 +208,13 @@ export function applyParameterRoutes(state,sample=()=>state){
  for(const {target} of plan){
   if(!values.has(target.path))continue;
   const value=values.get(target.path);
+  if(target.ultra){
+   if(!result.ultra)continue;
+   if(result.ultra===state.ultra)result.ultra=structuredClone(state.ultra);
+   const object=target.ultra.slice(0,-1).reduce((obj,k)=>obj?.[k],result.ultra);
+   if(object)object[target.ultra.at(-1)]=value;
+   continue;
+  }
   if(target.collection){
    const collection=target.collection;
    if(result[collection]===state[collection])result[collection]=state[collection].map(item=>({...item}));

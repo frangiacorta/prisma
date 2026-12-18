@@ -12,7 +12,7 @@ export function makeFlowRecorder(getCanvas,notify){
   let stream;
   try{
    if(!canvas?.captureStream||!globalThis.MediaRecorder)throw Error('Registrazione video non disponibile in questo browser.');
-   const type=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
+   const type=['video/mp4;codecs=avc1.42002a','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8'].find(t=>MediaRecorder.isTypeSupported(t));
    if(!type)throw Error('Il browser non supporta la codifica video.');
    stream=canvas.captureStream(30);
    const recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:14000000});
@@ -31,7 +31,7 @@ export function makeFlowRecorder(getCanvas,notify){
     setTimeout(()=>URL.revokeObjectURL(url),60000);
     notify('Download avviato · '+link.download);
    };
-   recorder.start(1000);
+   recorder.start(500);stream.getVideoTracks()[0]?.requestFrame?.();
   }catch(err){
    session=null;
    for(const track of stream?.getTracks()||[])track.stop();

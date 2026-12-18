@@ -1,21 +1,21 @@
-import {plantMedium} from './surface-web-model.js?v=8fe2b23e1cdc';
-import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=8fe2b23e1cdc';
-import {probe,picking} from './scene-pick.js?v=8fe2b23e1cdc';
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=8fe2b23e1cdc';
-import {prismaPaletteGLSL,reflectedEnvironmentGLSL} from './particle-shading.js?v=8fe2b23e1cdc';
-import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=8fe2b23e1cdc';
-import {hasMotionPoints} from './motion-keyframes.js?v=8fe2b23e1cdc';
-import {grainDensityFieldGLSL} from './particle-surface.js?v=8fe2b23e1cdc';
-import {cloudBody} from './body-layers.js?v=8fe2b23e1cdc';
-import {LIGHT_RANGE_GLSL} from './surface-light.js?v=8fe2b23e1cdc';
-import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=8fe2b23e1cdc';
-import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=8fe2b23e1cdc';
-import {volumeRollGLSL} from './volume-roll.js?v=8fe2b23e1cdc';
-import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=8fe2b23e1cdc';
-import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=8fe2b23e1cdc';
-import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=8fe2b23e1cdc';
-import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=8fe2b23e1cdc';
-import {POINT_SCULPT_GLSL,activeSculptPoints,bindPointSculpt} from './solid-forces.js?v=8fe2b23e1cdc';
+import {plantMedium} from './surface-web-model.js?v=4b73ff7e7dbb';
+import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=4b73ff7e7dbb';
+import {probe,picking} from './scene-pick.js?v=4b73ff7e7dbb';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=4b73ff7e7dbb';
+import {prismaPaletteGLSL,reflectedEnvironmentGLSL} from './particle-shading.js?v=4b73ff7e7dbb';
+import {simplex3DGLSL} from './vendor/webgl-noise/simplex-3d.js?v=4b73ff7e7dbb';
+import {hasMotionPoints} from './motion-keyframes.js?v=4b73ff7e7dbb';
+import {grainDensityFieldGLSL} from './particle-surface.js?v=4b73ff7e7dbb';
+import {cloudBody} from './body-layers.js?v=4b73ff7e7dbb';
+import {LIGHT_RANGE_GLSL} from './surface-light.js?v=4b73ff7e7dbb';
+import {activeVolumeTravel,volumeCameraGLSL} from './volume-camera.js?v=4b73ff7e7dbb';
+import {pleatCoordinatesGLSL,volumePleatsGLSL} from './volume-pleats.js?v=4b73ff7e7dbb';
+import {volumeRollGLSL} from './volume-roll.js?v=4b73ff7e7dbb';
+import {bindDeformationStack,deformationActive,deformationRows} from './deformation-stack.js?v=4b73ff7e7dbb';
+import {FLOW_WARP_GLSL,flowWarpBound,flowWarpUniforms} from './flow-warp.js?v=4b73ff7e7dbb';
+import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=4b73ff7e7dbb';
+import {bindSpatialDeformation,spatialDeformationActive,spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=4b73ff7e7dbb';
+import {POINT_SCULPT_GLSL,activeSculptPoints,bindPointSculpt} from './solid-forces.js?v=4b73ff7e7dbb';
 
 const header=`#version 300 es
 precision highp float;
@@ -24,8 +24,8 @@ precision highp sampler2D;
 out vec4 color;
 `;
 const vertex=`#version 300 es
-out vec2 uv;
-void main(){uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(uv*2.-1.,0.,1.);}`;
+in vec2 aStore;out vec2 uv,vStore;
+void main(){uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);vStore=aStore;gl_Position=vec4(uv*2.-1.,0.,1.);}`;
 const bounds=`
 uniform vec3 uFogMin,uFogMax;
 uniform vec4 uFogAtlas;
@@ -1122,7 +1122,7 @@ export class ParticleMedium{
    o.u(p,'uFogContraction',contraction);
    o.u(p,'uFogCounterflow',s.pCounterflow||0);
    o.u(p,'uFogLight',Math.max(1,Math.round(s.pPulse||1)),s.pSignal||0,s.pSpeedSpread||0,s.pRhythm||0);
-   g.drawArrays(g.TRIANGLES,0,3);this.key=key;this.sourceTexture=sourceTexture;
+   g.drawArrays(g.TRIANGLES,0,3);o.storeProgram(p);this.key=key;this.sourceTexture=sourceTexture;
   }
   let cube;
   if(this.inverse){
@@ -1203,7 +1203,7 @@ export class ParticleMedium{
    o.bind(this.image);
   }
   g.uniform1i(o.loc(p,'uScatterPass'),0);o.tex(p,'uIncident',illumination,6);
-  if(picking(g))probe(g,()=>g.drawArrays(g.TRIANGLES,0,3));g.drawArrays(g.TRIANGLES,0,3);g.bindVertexArray(null);
+  if(picking(g))probe(g,()=>g.drawArrays(g.TRIANGLES,0,3));g.drawArrays(g.TRIANGLES,0,3);o.storeProgram(p);g.bindVertexArray(null);
   return this.image.texture;
  }
  updateTarget(name,w,h){

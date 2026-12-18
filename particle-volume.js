@@ -1,7 +1,7 @@
 // Deposit animated points into depth slices, then integrate extinction
 // from front to back. Density differences provide a local lighting normal.
-import {livingAttachmentGLSL} from './living-composition.js?v=8fe2b23e1cdc';
-import {materialCavity} from './particle-shading.js?v=8fe2b23e1cdc';
+import {livingAttachmentGLSL} from './living-composition.js?v=4b73ff7e7dbb';
+import {materialCavity} from './particle-shading.js?v=4b73ff7e7dbb';
 
 export const volumeResolveGLSL=`
 uniform highp sampler2D uViewDensity;
@@ -107,7 +107,7 @@ export class ParticleVolume{
   o.u(p,'uVolumeMaterial',s.scatterDirection,s.absorption,s.translucency,(s.thickness??1)*material);
   o.u(p,'uDeposit',pixel,Math.min(3,w*h/(count*pixel*pixel)*.46)*s.pOpacity*material,Math.max(2.8,s.scale*s.pOpticalExtent*2),0);
   g.uniform2i(o.loc(p,'uCloudSamples'),points,count);
-  g.drawArrays(g.POINTS,0,count*2);
+  g.drawArrays(g.POINTS,0,count*2);o.storeProgram(p,true);
   g.disable(g.BLEND);g.bindVertexArray(null);
   return {texture:this.target.texture,width,height,amount:particleVolumeAmount(s)};
  }
