@@ -1,15 +1,16 @@
-import {rhythms,rhythmFrame} from './music-audition.js?v=64c7086cd82c';
-import {impactPose,impactScene} from './music-impact.js?v=64c7086cd82c';
-import {FlowMusic} from './flow-music.js?v=64c7086cd82c';
-import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=64c7086cd82c';
+import {hasBotanicalGrowth} from './botanical-model.js?v=644596c3a683';
+import {rhythms,rhythmFrame} from './music-audition.js?v=644596c3a683';
+import {impactPose,impactScene} from './music-impact.js?v=644596c3a683';
+import {FlowMusic} from './flow-music.js?v=644596c3a683';
+import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=644596c3a683';
 // A single live source for Studio, both decks and Flow. Capture is always opt-in.
-import {fileGenre} from './music-genre.js?v=64c7086cd82c';
-import {analyzeTimbre,styleAt,forgetStyle} from './music-listener.js?v=64c7086cd82c';
-import {PulseMeter} from './music-meter.js?v=64c7086cd82c';
-import {audioPreviewState} from './audio-model.js?v=64c7086cd82c';
+import {fileGenre} from './music-genre.js?v=644596c3a683';
+import {analyzeTimbre,styleAt,forgetStyle} from './music-listener.js?v=644596c3a683';
+import {PulseMeter} from './music-meter.js?v=644596c3a683';
+import {audioPreviewState} from './audio-model.js?v=644596c3a683';
 const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x));
 let capture=null,opening=null,epoch=0,offline='idle',message='',source='',packet,stamp=0,queue=[],frame,previous=null;
-export const musicSettings={strength:75,impact:100,evolution:100,zoom:65,light:55,motion:60,release:160,delay:0,tempo:true,sceneScore:true,custom:false,links:[],quick:true,followSections:false};
+export const musicSettings={strength:75,impact:100,stemImpact:100,branchImpact:100,leafImpact:100,flowerImpact:100,evolution:100,zoom:65,light:55,motion:60,release:160,delay:0,tempo:true,sceneScore:true,custom:false,links:[],quick:true,followSections:false};
 export const musicInputs=sources;
 export const musicRoutes={
  body:['Espansione','kick',48],torsion:['Torsione','mid',38],ridges:['Ondulazioni','snare',42],
@@ -24,7 +25,7 @@ const defaults={...settings};
 export function normalizeMusic(saved){
  const settings={...defaults,links:cleanLinks(saved?.links)};
  if(!saved||typeof saved!=='object')return settings;
- for(const [k,max] of Object.entries({strength:150,impact:180,evolution:150,zoom:100,light:100,motion:100,delay:250,release:450})){
+ for(const [k,max] of Object.entries({strength:150,impact:180,stemImpact:180,branchImpact:180,leafImpact:180,flowerImpact:180,evolution:150,zoom:100,light:100,motion:100,delay:250,release:450})){
   if(Number.isFinite(saved[k]))settings[k]=clamp(saved[k],k==='release'?40:0,max);
  }
  for(const id of Object.keys(musicRoutes)){
@@ -242,7 +243,7 @@ export async function changeMusicSource(){
    c.input=c.ctx.createMediaStreamSource(new MediaStream([track]));
    if(c.ctx.audioWorklet){
     try{
-     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=64c7086cd82c',import.meta.url));
+     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=644596c3a683',import.meta.url));
      if(opening!==c){dispose(c);return;}
      c.node=new AudioWorkletNode(c.ctx,'prisma-pulse',{outputChannelCount:[1]});
      c.node.port.onmessage=e=>{
@@ -371,6 +372,7 @@ export function pulseFromPacket(packet,stamp,now,dt,frame,epoch,fresh=true,timbr
  out.drop=audible&&age('drop')<1700?Math.exp(-age('drop')/250):0;
  out.swing=out.bpm?.5-.5*Math.cos(out.phase*2*Math.PI):0;
  out.offbeat=out.bpm?Math.exp(-((out.phase+.5)%1)*11):0;
+ out.articulation=fresh?packet.articulation:null;
  out.liquid=fresh?packet.liquid:null;
  out.strike=fresh?packet.strike:null;
  out.strikeAge=out.strike?Math.max(0,packet.t-out.strike.time+(now-stamp)*.001):Infinity;
@@ -413,7 +415,7 @@ export class LocalPulse{
  async attach(){
   try{
    if(!this.ctx?.audioWorklet)return;
-   await this.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=64c7086cd82c',import.meta.url));
+   await this.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=644596c3a683',import.meta.url));
    if(this.events.signal.aborted||this.ctx.state==='closed')return;
    const node=this.node=new AudioWorkletNode(this.ctx,'prisma-pulse',{outputChannelCount:[1]});
    if(this.generation)node.port.postMessage({reset:this.generation});
@@ -469,9 +471,22 @@ export function musicScene(state,p,editor=false,deck){
   const e=p.evolution;
   p={...p,links,evolution:keep&&e?{...e,links:e.links.map(trim),shell:e.shell?.map(x=>x*keep)}:null};
  }
+ // The long phrase and the short attack both move the same branches.
+ // Reserve headroom on automatic routes. Never attenuate a manual send.
+ if(scored&&hasBotanicalGrowth(state)){
+  const manual=p.impactLinks||[];
+  const trim=v=>{
+   const k=v.row.target;
+   if(!k.startsWith('bot')||manual.includes(v))return v;
+   const channel=/^bot(Petal|Flower|Bloom)/.test(k)?'flower':/^bot(Branch|Spread)/.test(k)?'branch':k.startsWith('botLeaf')?'leaf':'stem';
+   const amount=settings[channel+'Impact']*.01;
+   return {...v,depth:v.depth*amount*(k==='botStemDirection'||k==='botBranchBend' ? .14 : .29)};
+  };
+  p={...p,links:p.links?.map(trim),evolution:p.evolution&&{...p.evolution,links:p.evolution.links.map(trim)}};
+ }
  const view=scoredScene(state,p,editor,deck);
  const gain=(p.impactGain??1)*settings.impact/100*settings.strength/75;
- return impactScene(view,impactPose(p,settings.release),gain,deck,settings.links);
+ return impactScene(view,impactPose(p,settings.release),gain,deck,settings.links,settings);
 }
 function scoredScene(state,p,editor,deck){
  if(!p?.active)return state;

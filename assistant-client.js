@@ -1,6 +1,6 @@
-import {openPCHandoff} from './assistant-handoff.js?v=64c7086cd82c';
-import {assistantRequestState,sameAssistantSource} from './assistant-model.js?v=64c7086cd82c';
-import {assistantContext,assistantDifferences} from './assistant-history.js?v=64c7086cd82c';
+import {openPCHandoff} from './assistant-handoff.js?v=644596c3a683';
+import {assistantRequestState,sameAssistantSource} from './assistant-model.js?v=644596c3a683';
+import {assistantContext,assistantDifferences} from './assistant-history.js?v=644596c3a683';
 const local=()=>['127.0.0.1','localhost','[::1]'].includes(location.hostname);
 export function mountCreativeAssistant({getState,applyPlan,quickCommand,setPlaying,getPlaying,getHistory,recordTurn,getSnapshot}){
  const $=id=>document.getElementById(id),status=$('description-status'),mode=$('description-engine'),submit=$('description-apply'),cancel=$('assistant-cancel'),connect=$('assistant-retry'),pc=$('assistant-open-pc');

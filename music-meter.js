@@ -1,13 +1,13 @@
 // Runs in the audio thread. No samples leave the analyser.
-import {PhraseMemory} from './music-structure.js?v=64c7086cd82c';
-import {AudioPatch} from './music-mel.js?v=64c7086cd82c';
+import {PhraseMemory} from './music-structure.js?v=644596c3a683';
+import {AudioPatch} from './music-mel.js?v=644596c3a683';
 // Integrate once per audio packet, not once per deck or video frame.
 // A driven, damped column feeds a slower tip and lateral capillary mode.
 // Keep velocities as well as positions, so reversing the field never
 // teleports the surface. Substeps also bound the media-reader fallback.
 class LiquidModes {
  constructor(){
-  this.level=0;this.drive=0;this.bias=0;this.swing=1;this.hit=-1;
+  this.level=0;this.presence=0;this.drive=0;this.bias=0;this.swing=1;this.hit=-1;
   this.p=0;this.v=0;this.tip=0;this.speed=0;this.side=0;this.turn=0;
   this.waveAngle=0;this.column=0;this.slip=0;this.anchor=0;this.crest=0;this.wave=0;this.press=0;
  }
@@ -18,7 +18,14 @@ class LiquidModes {
   // a sustained input. Relative-only AGC overdrives quiet introductions.
   const floor=.009+.205*Math.exp(-this.level*1.35);
   this.level+=dt*(unit(rms*25)-this.level*.37);
-  const energy=unit((rms-.003)/Math.max(floor,m.ref[0]*.63));
+  // A quiet master can sit below the initial pressure floor for minutes.
+  // Learn the gain only from sustained signal. A pause or a quiet passage
+  // after a loud hit must not turn background noise into a full jet.
+  const gate=unit((rms-.0014)/.0025);
+  this.presence+=(gate-this.presence)*(1-Math.exp(-dt/(gate>this.presence ? .26 : .18)));
+  const relative=unit((rms-.0012)/Math.max(.006,m.ref[0]*.69));
+  const assist=unit((.065-m.ref[0])/.04)*unit((this.presence-.24)*1.7);
+  const energy=Math.max(unit((rms-.003)/Math.max(floor,m.ref[0]*.63)),relative*assist);
   const s=m.strike;
   if(s&&s.time!==this.hit&&energy>.075){
    this.hit=s.time;
@@ -62,9 +69,41 @@ class LiquidModes {
    velocity:this.v*.055,pressure:this.press,drain:unit((this.tip-this.p)*1.6)};
  }
 }
+// Fast displacement relative to the recent level of each band. Worklet
+// time keeps the release identical on the two decks and at different fps.
+class Articulation {
+ constructor(){
+  this.fast=[0,0,0];this.base=[.24,.24,.24];this.velocity=[0,0,0];this.position=[0,0,0];
+  this.hit=[0,0,0];this.tail=0;this.bloom=0;
+ }
+ sample(m,dt,lo,mid,hi){
+  const unit=x=>Math.min(1,Math.max(0,x));
+  const weight=unit((m.env[0]-.0008)/Math.max(.006,m.ref[0]*.32));
+  const follow=(a,b,t)=>a+(b-a)*(1-Math.exp(-dt/t));
+  this.tail=follow(this.tail,weight,weight>this.tail?.024:.245);
+  for(let i=0;i<3;i++){
+   const flux=i===0?lo:i===1?mid:hi;
+   const level=m.level[i+1]*weight;
+   const fast=this.fast[i]=follow(this.fast[i],level,level>this.fast[i]?.012:.063);
+   const mean=this.base[i]=follow(this.base[i],level,.56);
+   const hit=this.hit[i]=Math.max(unit((flux-.045)*3.9)*weight,this.hit[i]*Math.exp(-dt/(.092-i*.019)));
+   const target=Math.tanh((fast-mean)*3.3+hit*1.52-.26*this.tail);
+   const k=i===0?31:i===1?38:54;
+   const steps=Math.max(1,Math.ceil(Math.min(.12,dt)*180)),h=Math.min(.12,dt)/steps;
+   for(let j=0;j<steps;j++){
+    this.velocity[i]+=h*k*(k*(target-this.position[i])-1.29*this.velocity[i]);
+    this.position[i]+=h*this.velocity[i];
+   }
+  }
+  const [bass,body,air]=this.position;
+  const opening=.52*air+.61*body+.32*this.hit[0];
+  this.bloom=follow(this.bloom,opening,opening>this.bloom?.041:.107);
+  return {bass,body,air,bloom:this.bloom,tail:this.tail};
+ }
+}
 export class PulseMeter {
  constructor(rate){
-  this.liquid=new LiquidModes();this.memory=new PhraseMemory();this.patch=new AudioPatch(rate);this.rate=rate; this.t=0; this.n=0; this.next=0;
+  this.articulation=new Articulation();this.liquid=new LiquidModes();this.memory=new PhraseMemory();this.patch=new AudioPatch(rate);this.rate=rate; this.t=0; this.n=0; this.next=0;
   this.k1=1-Math.exp(-2*Math.PI*165/rate);this.k2=1-Math.exp(-2*Math.PI*2450/rate);
   this.l=[0,0];this.m=[0,0];this.sum=[0,0,0,0];
   this.level=[0,0,0,0];this.env=[0,0,0,0];this.ref=[.004,.004,.004,.004];this.prev=[0,0,0,0];
@@ -141,7 +180,7 @@ export class PulseMeter {
    this.nextLearn=this.t+.02;
    this.memory.feed(this.t,this.confidence>.53?this.bpm:0,this.env[0]>.0008?this.slow:0,this.patch.raw,hi/total);
   }
-  return {liquid:this.liquid.step(this,elapsed,lo,mid,hi,total),strike:this.strike,parts:{...this.patch.parts,barLift:this.memory.lift,barRest:this.memory.rest,anticipation:this.memory.level,releaseCue:this.memory.direction<0?this.memory.level:0},patch:this.patch.take(),bass:lo/total,treble:hi/total,space:this.width,rise:Math.max(0,Math.min(1,(this.slow-this.background)*3)),drop:this.drop,levels:this.level,kick:this.events[0],snare:this.events[1],hat:this.events[2],tone:this.tone,density:this.slow,accent:Math.min(1,Math.max(0,this.fast-this.slow)*1.8),t:this.t,last:this.last,bpm:this.bpm,anchor:this.anchor,confidence:this.confidence,hit};
+  return {articulation:this.articulation.sample(this,elapsed,attackLow,attackMid,attackHigh),liquid:this.liquid.step(this,elapsed,lo,mid,hi,total),strike:this.strike,parts:{...this.patch.parts,barLift:this.memory.lift,barRest:this.memory.rest,anticipation:this.memory.level,releaseCue:this.memory.direction<0?this.memory.level:0},patch:this.patch.take(),bass:lo/total,treble:hi/total,space:this.width,rise:Math.max(0,Math.min(1,(this.slow-this.background)*3)),drop:this.drop,levels:this.level,kick:this.events[0],snare:this.events[1],hat:this.events[2],tone:this.tone,density:this.slow,accent:Math.min(1,Math.max(0,this.fast-this.slow)*1.8),t:this.t,last:this.last,bpm:this.bpm,anchor:this.anchor,confidence:this.confidence,hit};
  }
  tempo(){
   // Compare recent onset pairs on several grids. Prefer adjacent beats,

@@ -1,5 +1,5 @@
-import {MAX_FINISH_REGIONS,MAX_BRUSH_POINTS,MAX_BRUSH_STROKES} from './finishing.js?v=64c7086cd82c';
-import {bindDesktopMenu} from './desktop-menu.js?v=64c7086cd82c';
+import {MAX_FINISH_REGIONS,MAX_BRUSH_POINTS,MAX_BRUSH_STROKES} from './finishing.js?v=644596c3a683';
+import {bindDesktopMenu} from './desktop-menu.js?v=644596c3a683';
 
 // Editor handles are DOM-only; exported pixels contain the effect, never its handles.
 export function mountFinishingAreas({board,getState,getTab,remember,mark,renderControls,toast}){

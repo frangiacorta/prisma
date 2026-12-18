@@ -1,11 +1,11 @@
-import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=64c7086cd82c';
-import {probe,picking} from './scene-pick.js?v=64c7086cd82c';
-import {rng} from './particle-model.js?v=64c7086cd82c';
-import {livingOcclusionGLSL} from './living-composition.js?v=64c7086cd82c';
-import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=64c7086cd82c';
-import {botanicalAges} from './botanical-model.js?v=64c7086cd82c';
-import {linearRgb} from './material-color.js?v=64c7086cd82c';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=64c7086cd82c';
+import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=644596c3a683';
+import {probe,picking} from './scene-pick.js?v=644596c3a683';
+import {rng} from './particle-model.js?v=644596c3a683';
+import {livingOcclusionGLSL} from './living-composition.js?v=644596c3a683';
+import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=644596c3a683';
+import {botanicalAges} from './botanical-model.js?v=644596c3a683';
+import {linearRgb} from './material-color.js?v=644596c3a683';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=644596c3a683';
 
 const TAU=Math.PI*2;
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);

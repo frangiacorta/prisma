@@ -1,12 +1,12 @@
-import {strandSitesGLSL,strandSites} from './hosted-grains.js?v=64c7086cd82c';
-import {picking,probe} from './scene-pick.js?v=64c7086cd82c';
-import {FILAMENT_DEFAULTS} from './filament-model.js?v=64c7086cd82c';
-import {linearRgb} from './material-color.js?v=64c7086cd82c';
-import {FILAMENT_GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=64c7086cd82c';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace} from './botanical-space.js?v=64c7086cd82c';
-import {cloudHostOpacity} from './surface-web-model.js?v=64c7086cd82c';
-import {PARTICLE_DEFAULTS} from './particle-model.js?v=64c7086cd82c';
-import {livingOcclusionGLSL} from './living-composition.js?v=64c7086cd82c';
+import {strandSitesGLSL,strandSites} from './hosted-grains.js?v=644596c3a683';
+import {picking,probe} from './scene-pick.js?v=644596c3a683';
+import {FILAMENT_DEFAULTS} from './filament-model.js?v=644596c3a683';
+import {linearRgb} from './material-color.js?v=644596c3a683';
+import {FILAMENT_GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=644596c3a683';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace} from './botanical-space.js?v=644596c3a683';
+import {cloudHostOpacity} from './surface-web-model.js?v=644596c3a683';
+import {PARTICLE_DEFAULTS} from './particle-model.js?v=644596c3a683';
+import {livingOcclusionGLSL} from './living-composition.js?v=644596c3a683';
 
 const vertex=common=>`#version 300 es
 precision highp float;precision highp int;

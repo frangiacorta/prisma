@@ -1,5 +1,6 @@
-import {sculptTargets} from './music-sculpt.js?v=64c7086cd82c';
-import {META} from './model.js?v=64c7086cd82c';
+import {hasBotanicalGrowth} from './botanical-model.js?v=644596c3a683';
+import {sculptTargets} from './music-sculpt.js?v=644596c3a683';
+import {META} from './model.js?v=644596c3a683';
 const unit=x=>Math.max(0,Math.min(1,x||0));
 
 // Analytic damped response sampled against the sound clock. Its first crest
@@ -52,9 +53,13 @@ export function impactPose(p,release=160){
    travel:unit(height)*(.6*q.anchor-.62)+.14*q.drain
   };
  }
+ pose.articulation=p.articulation||{
+  bass:low+.51*snap-.39*mid,body:mid+.62*unit(p.snare)-.34*low,
+  air:high+.5*unit(p.hat)-.27*mid,bloom:.62*mid+.45*high+.24*snap-.3*low,tail:loud
+ };
  return pose;
 }
-export function impactScene(s,pose,gain,id,links=[]){
+export function impactScene(s,pose,gain,id,links=[],settings={}){
  if(!(gain>0))return s;
  const out={...s},fixed=new Set(s.controlLocks);
  for(const l of links)if(l.enabled!==false&&(!id||!l.deck||l.deck===id||l.deck==='both'))fixed.add(l.target);
@@ -64,6 +69,61 @@ export function impactScene(s,pose,gain,id,links=[]){
   out[key]=Math.max(min,Math.min(max,s[key]+delta*gain));
  };
  const {reach,open,curl,fold,split,drift}=pose;
+ // Fast responses use existing dimensions. They never rebuild the plant,
+ // change its seed or resample the cloud on every note.
+ const plant=hasBotanicalGrowth(s);
+ const {bass,body,air,bloom,tail}=pose.articulation;
+ if(plant){
+  const level=name=>(settings[name+'Impact']??100)*.01;
+  const stem=level('stem'),branch=level('branch'),leaf=level('leaf'),flower=level('flower');
+  // Growth is sampled after the timeline, including older projects whose
+  // four age tracks come from the same curve. Locks and manual links win.
+  const ages={},develops=k=>s[k]>0||s.motions?.[k]?.enabled;
+  function grow(k,x){
+   if(!fixed.has(k)&&develops(k))
+    ages[k]=Math.max(-.82,Math.min(.94,gain*x));
+  }
+  const sprout=.69*bass+.19*body+.12*reach-.27*tail;
+  const fork=.72*body+.24*bass+.16*open-.29*tail;
+  const blade=.87*air+.21*body+.13*fold-.22*tail;
+  const petal=1.14*bloom+.12*split+.15*body-.42*tail;
+  if(stem&&develops('botGrowth')){
+   grow('botGrowth',stem*(.28*sprout+.04*tail));
+   put('botStemLength',s.botStemLength*stem*(.235*sprout-.03*tail));
+   put('botStemWidth',s.botStemWidth*stem*(.59*bass+.13*reach));
+   put('botStemDirection',stem*(.052*drift+.019*body));
+  }
+  if(branch&&s.botBranching>0&&develops('botBranchGrowth')){
+   grow('botBranchGrowth',branch*(.32*fork+.05*tail));
+   put('botBranchLength',s.botBranchLength*branch*(.48*fork+.061*reach));
+   put('botBranchWidth',s.botBranchWidth*branch*(.46*bass+.33*body));
+   put('botSpread',branch*(.13*fork+.047*open));
+   put('botBranchBend',branch*(.125*curl-.113*body));
+  }
+  if(leaf&&s.botLeaves>0&&develops('botLeafGrowth')){
+   grow('botLeafGrowth',leaf*(.61*blade+.08*tail));
+   put('botLeafSize',s.botLeafSize*leaf*(.95*blade+.23*tail));
+   put('botLeafWidth',s.botLeafWidth*leaf*(.62*body+.39*air));
+   put('botLeafBend',leaf*(.78*air-.46*curl));
+  }
+  if(flower&&s.botBloom>0&&develops('botFlowerGrowth')){
+   grow('botFlowerGrowth',flower*(.58*petal+.16*tail));
+   put('botFlowerSize',s.botFlowerSize*flower*(1.12*petal+.29*tail));
+   put('botFlowerDepth',s.botFlowerDepth*flower*(.55*body-.47*air));
+   put('botPetalWidth',flower*(.61*bloom+.25*air));
+   put('botFlowerBend',flower*(-.63*bloom+.21*fold));
+  }
+  if(Object.keys(ages).length)out._musicGrowth=ages;
+ }
+ if((s.sceneGrains>0||s.engine==='particles')&&s.pOpacity>0){
+  // Remain in the current sprite range. Live count and link topology stay fixed.
+  put('pSoftness',-.34*air);
+  put('pOpacity',.3*body+.18*air);
+  if(!s.pLinks&&!s.pLiving&&!s.pVolumeContinuity){
+   put('pLobeDepth',.39*body+.22*air);
+   put('pCohesion',-.51*bass+.29*air);
+  }
+ }
  const magnet=unit(s.cellMagnet)*unit(s.cellMorph);
  if(magnet){
   gain*=magnet;
@@ -82,12 +142,12 @@ export function impactScene(s,pose,gain,id,links=[]){
  // Only use continuous degrees of freedom on the current geometry.
  // Counts and program selectors stay fixed through a hit.
  for(const {key,span,axis,min,max} of sculptTargets(s,{},s.seed)){
-  if(magnet&&key.startsWith('cell'))continue;
+  if(magnet&&key.startsWith('cell')||plant&&key.startsWith('bot')||key==='pCohesion'&&out.pCohesion!==s.pCohesion)continue;
   if(key.startsWith('stretch')||key==='volume'||key.includes('.'))continue;
   const delta=span*pose[axis]*.82;
   put(key,delta,min,max);
  }
- if(!s.pLinks){
+ if(!s.pLinks&&(!plant||s.botAttach>0)){
   // Stretch and compress across opposing axes. The reciprocal Z term
   // compensates projected area rather than pulsing camera magnification.
   const x=.39*open-.15*reach,y=.42*reach-.16*open;

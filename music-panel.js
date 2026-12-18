@@ -1,6 +1,7 @@
-import {rhythms} from './music-audition.js?v=64c7086cd82c';
-import {rehearse,musicInputs,musicRoutes,subscribeMusic,musicStatus,startMusic,changeMusicSource,musicSettings,changeMusic} from './pc-music.js?v=64c7086cd82c';
-import {mountLinks} from './music-links-view.js?v=64c7086cd82c';
+import {hasBotanicalGrowth} from './botanical-model.js?v=644596c3a683';
+import {rhythms} from './music-audition.js?v=644596c3a683';
+import {rehearse,musicInputs,musicRoutes,subscribeMusic,musicStatus,startMusic,changeMusicSource,musicSettings,changeMusic} from './pc-music.js?v=644596c3a683';
+import {mountLinks} from './music-links-view.js?v=644596c3a683';
 export function mountMusic(editor=false,getStates=()=>[],enable,flowAuto=()=>false){
  const wrap=document.createElement('div');wrap.className='pc-music';
  wrap.innerHTML='<button type="button" class="pc-listen" aria-pressed="false"><span class="pc-meter" aria-hidden="true"><i></i><i></i><i></i></span><span>Audio PC</span></button><button type="button" class="pc-options" aria-label="Regola risposta alla musica" title="Regola risposta alla musica">⌄</button>';
@@ -70,11 +71,27 @@ export function mountMusic(editor=false,getStates=()=>[],enable,flowAuto=()=>fal
  autoNote.textContent='Impulso elastico segue i colpi. Evoluzione forma segue le frasi musicali. Rilascio regola il ritorno. I collegamenti manuali hanno la precedenza.';
  const score=editor?base.querySelector('[data-pc=sceneScore]').parentElement:null;
  if(score)evolution.before(score);
- params.append(autoNote,base,quick,routing,links.root);
+ const partsResponse=document.createElement('details');
+ partsResponse.className='pc-base';
+ partsResponse.innerHTML='<summary>Crescita sul ritmo</summary><small>I bassi allungano gli steli, gli accenti aprono i rami, gli acuti muovono le foglie. I fiori seguono l’attacco e il rilascio. A zero resta la crescita della timeline.</small>';
+ for(const [key,name] of [['stemImpact','Steli'],['branchImpact','Rami'],['leafImpact','Foglie'],['flowerImpact','Fiori']]){
+  const row=document.createElement('label');
+  row.innerHTML='<span>'+name+'</span><input type="range" min="0" max="180" data-pc="'+key+'" data-unit="%"><output></output>';
+  const input=row.querySelector('input');
+  input.oninput=()=>changeMusic(key,+input.value);
+  input.ondblclick=()=>changeMusic(key,100);
+  partsResponse.append(row);
+ }
+ params.append(autoNote,partsResponse,base,quick,routing,links.root);
+ function showPlantControls(){
+  const hidden=impact.hidden||!getStates().some(s=>s&&hasBotanicalGrowth(s));
+  if(partsResponse.hidden!==hidden)partsResponse.hidden=hidden;
+ }
  function syncMode(){
   const auto=!!flowAuto()||editor&&musicSettings.sceneScore&&!musicSettings.custom;
   if(score)score.hidden=musicSettings.custom;
   impact.hidden=editor&&musicSettings.custom||!auto&&!musicSettings.quick;
+  showPlantControls();
   evolution.hidden=autoNote.hidden=!auto;quick.hidden=auto;
   for(const key of ['zoom','light','motion','followSections']){
    base.querySelector('[data-pc="'+key+'"]').parentElement.hidden=auto;
@@ -165,7 +182,7 @@ export function mountMusic(editor=false,getStates=()=>[],enable,flowAuto=()=>fal
   meter(p,t){
    if(t-last<32||!wrap.offsetWidth)return;
    last=t;
-   if(panel.matches(':popover-open')){links.meter(p);showParts(p);}
+   if(panel.matches(':popover-open')){links.meter(p);showParts(p);showPlantControls();}
    if(panel.matches(':popover-open'))for(const {row,id} of routeRows)row.style.setProperty('--hit',Math.min(1,Math.abs(p.routes?.[id]||0))*100+'%');
    [p.low,p.mid,p.high].forEach((v,i)=>{bars[i].style.height=(3+13*v)+'px';levels.children[i].style.setProperty('--energy',v*100+'%');});
    const tempo=p.bpm?p.bpm+' BPM':'— BPM';

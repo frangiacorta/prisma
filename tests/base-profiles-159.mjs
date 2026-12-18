@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import {BASE_FORMS,BASE_PLANES,baseFormField,baseProgramKey} from '../base-forms.js?v=64c7086cd82c';
-import {newCreation,normalizeCreation} from '../creative-model.js?v=64c7086cd82c';
-import {interpretDescription} from '../description.js?v=64c7086cd82c';
-import {fieldAt,implicitGeometryKey,solidSpatialSource} from '../solid-renderer.js?v=64c7086cd82c';
-import {presetDocument,readPreset} from '../preset-files.js?v=64c7086cd82c';
-import {changeGrainSource} from '../body-layers.js?v=64c7086cd82c';
+import {BASE_FORMS,BASE_PLANES,baseFormField,baseProgramKey} from '../base-forms.js?v=644596c3a683';
+import {newCreation,normalizeCreation} from '../creative-model.js?v=644596c3a683';
+import {interpretDescription} from '../description.js?v=644596c3a683';
+import {fieldAt,implicitGeometryKey,solidSpatialSource} from '../solid-renderer.js?v=644596c3a683';
+import {presetDocument,readPreset} from '../preset-files.js?v=644596c3a683';
+import {changeGrainSource} from '../body-layers.js?v=644596c3a683';
 const signs=new Set();
 for(const [kind,name] of BASE_FORMS.entries()){
  const source=normalizeCreation({...newCreation(),baseForm:kind,volume:1,scale:1,rotateX:0,rotateY:0});

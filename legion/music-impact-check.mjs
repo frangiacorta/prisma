@@ -72,3 +72,40 @@ assert.ok(Math.max(...quiet)<.02);
 assert.ok(Math.max(...pull)>.75&&Math.min(...pull)<-.12);
 assert.ok(Math.max(...energy)<.02);
 console.log('Liquid attack, transverse response and rest verified');
+
+// The same age curves are used by the original plant preset and new projects.
+const {sampleFrame}=await import('../solid-renderer.js');
+const plant=normalizeCreation(JSON.parse(fs.readFileSync(new URL('../previews/crescita-botanica.prisma.json',import.meta.url))).state);
+const band={bass:.94,body:.82,air:.78,bloom:.85,tail:.5};
+const attack={...pose,articulation:band},retract={...pose,articulation:{bass:-.85,body:-.9,air:-.87,bloom:-.8,tail:.35}};
+const phase=4.2;
+for(const [part,key,dimension] of [
+ ['stem','botGrowth','botStemLength'],['branch','botBranchGrowth','botBranchLength'],
+ ['leaf','botLeafGrowth','botLeafSize'],['flower','botFlowerGrowth','botFlowerSize']
+]){
+ const sample=(gesture,settings={},source=plant,links=[])=>sampleFrame(impactScene(source,gesture,1,'A',links,settings),phase);
+ const idle=sampleFrame(plant,phase),up=sample(attack),down=sample(retract);
+ assert.ok(up[key]>idle[key]&&down[key]<idle[key],key+' range '+[up[key],idle[key],down[key]]);
+ assert.ok(up[dimension]>down[dimension],dimension);
+ const muted=sample(attack,{[part+'Impact']:0});
+ assert.equal(muted[key],idle[key]);assert.equal(muted[dimension],idle[dimension]);
+ assert.equal(sample(attack,{},{...plant,controlLocks:[key]})[key],idle[key]);
+ assert.equal(sample(attack,{},plant,[{target:key,deck:'both'}])[key],idle[key]);
+ assert.equal(sample(attack,{},{...plant,parameterRoutes:[{target:key}]})[key],idle[key]);
+}
+assert(!Object.hasOwn(plant,'_musicGrowth'));
+console.log('Botanical growth, four independent channels and manual overrides verified');
+
+const softMeter=new PulseMeter(48000),quietPull=[],softPull=[];
+for(let i=0;i<1400;i++){
+ const t=i*128/48000;
+ for(let j=0;j<128;j++){
+  const u=t+j/48000;
+  block[j]=(u<1?.0006:.008)*Math.sin(2*Math.PI*96*u);
+ }
+ const m=softMeter.block([block]);
+ if(m)(t<1?quietPull:softPull).push(impactScene(fluid,impactPose({liquid:m.liquid}),1).cellPull);
+}
+assert.ok(Math.max(...quietPull.map(Math.abs))<.01);
+assert.ok(Math.max(...softPull)>.3);
+console.log('Quiet input and low-level sustained music verified');

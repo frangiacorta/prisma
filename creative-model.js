@@ -1,26 +1,26 @@
-import {proceduralWarpMoves} from './warp-map.js?v=64c7086cd82c';
-import {flowWarpMoves} from './flow-warp-model.js?v=64c7086cd82c';
-import {surfaceWebStrength} from './surface-web-model.js?v=64c7086cd82c';
-import {botanicalActive,BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=64c7086cd82c';
-import {migrateFiberMaterial} from './fiber-material.js?v=64c7086cd82c';
-import {normalizeFinishPalette} from './finish-palette.js?v=64c7086cd82c';
-import {normalizePlayground} from './playground-model.js?v=64c7086cd82c';
-import {applyParameterRoutes,normalizeRoutes} from './parameter-routing.js?v=64c7086cd82c';
-import {imageGraphAnimates,normalizeImageGraph} from './image-graph.js?v=64c7086cd82c';
-import {cloudBody,hasGrainLayer,normalizeBodyLayers} from './body-layers.js?v=64c7086cd82c';
-import {integrateStructure,STRUCTURE_META} from './structure-model.js?v=64c7086cd82c';
-import {FRACTAL_META} from './fractal-form.js?v=64c7086cd82c';
-import {CELLULAR_META,restoreNacre} from './cellular-form.js?v=64c7086cd82c';
-import {normalizeFinishRegions,normalizeFinishOrder,normalizeBrushStrokes} from './finishing.js?v=64c7086cd82c';
-import {normalizeAudioClip} from './audio-recording.js?v=64c7086cd82c';
-import {normalizeBodyTracking} from './body-tracking-model.js?v=64c7086cd82c';
-import {hasMotionPoints,motionParameterRange,normalizeMotionPoints} from './motion-keyframes.js?v=64c7086cd82c';
-import {normalizeAudio} from './audio-model.js?v=64c7086cd82c';
-import {PARTICLE_META,PARTICLE_VERSION,varyParticles,migrateGrainSizes} from './particle-model.js?v=64c7086cd82c';
-import {normalizeForcePaths} from './particle-paths.js?v=64c7086cd82c';
-import {normalizeForcePoints} from './particle-forces.js?v=64c7086cd82c';
-import {preset,MOODS,META,GROUPS,random,randomize} from './model.js?v=64c7086cd82c';
-import {newLight,cleanLightName,MATERIAL_STYLES,MODERN_BASE,EXTRA_BASE,SHAPE_TRACKS,LIGHT_RIGS,TEXTURE_STYLES,ORGANIC_DETAIL_DEFAULTS,TRACK_META,syncMaterialControl} from './studio-model.js?v=64c7086cd82c';
+import {proceduralWarpMoves} from './warp-map.js?v=644596c3a683';
+import {flowWarpMoves} from './flow-warp-model.js?v=644596c3a683';
+import {surfaceWebStrength} from './surface-web-model.js?v=644596c3a683';
+import {botanicalActive,BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=644596c3a683';
+import {migrateFiberMaterial} from './fiber-material.js?v=644596c3a683';
+import {normalizeFinishPalette} from './finish-palette.js?v=644596c3a683';
+import {normalizePlayground} from './playground-model.js?v=644596c3a683';
+import {applyParameterRoutes,normalizeRoutes} from './parameter-routing.js?v=644596c3a683';
+import {imageGraphAnimates,normalizeImageGraph} from './image-graph.js?v=644596c3a683';
+import {cloudBody,hasGrainLayer,normalizeBodyLayers} from './body-layers.js?v=644596c3a683';
+import {integrateStructure,STRUCTURE_META} from './structure-model.js?v=644596c3a683';
+import {FRACTAL_META} from './fractal-form.js?v=644596c3a683';
+import {CELLULAR_META,restoreNacre} from './cellular-form.js?v=644596c3a683';
+import {normalizeFinishRegions,normalizeFinishOrder,normalizeBrushStrokes} from './finishing.js?v=644596c3a683';
+import {normalizeAudioClip} from './audio-recording.js?v=644596c3a683';
+import {normalizeBodyTracking} from './body-tracking-model.js?v=644596c3a683';
+import {hasMotionPoints,motionParameterRange,normalizeMotionPoints} from './motion-keyframes.js?v=644596c3a683';
+import {normalizeAudio} from './audio-model.js?v=644596c3a683';
+import {PARTICLE_META,PARTICLE_VERSION,varyParticles,migrateGrainSizes} from './particle-model.js?v=644596c3a683';
+import {normalizeForcePaths} from './particle-paths.js?v=644596c3a683';
+import {normalizeForcePoints} from './particle-forces.js?v=644596c3a683';
+import {preset,MOODS,META,GROUPS,random,randomize} from './model.js?v=644596c3a683';
+import {newLight,cleanLightName,MATERIAL_STYLES,MODERN_BASE,EXTRA_BASE,SHAPE_TRACKS,LIGHT_RIGS,TEXTURE_STYLES,ORGANIC_DETAIL_DEFAULTS,TRACK_META,syncMaterialControl} from './studio-model.js?v=644596c3a683';
 
 export function setFullness(s,value){s.fullness=value;syncMaterialControl(s,'fullness');}
 export function upgrade(s){if((s.renderVersion||1)<2){Object.assign(s,MODERN_BASE,{fullness:1-(s.hollow||0)*(1-(s.wallThickness??.08))});}return s;}
@@ -62,7 +62,7 @@ export function motionPreset(s,key){
  return s;
 }
 function nativeMotion(s){return flowWarpMoves(s)||(botanicalActive(s)&&s.filWind>0)||(s.veilAmount>0&&(s.pVeilFlow>0||s.pVeilBreath>0||s.pVeilRipple>0))||(s.grainMotion!==false&&s.structWeaveFlex>0&&surfaceWebStrength(s)>0)||s.dynAmount>0||(s.grainMotion!==false&&(hasGrainLayer(s)&&s.grainDispersal>0||cloudBody(s)||s.pLiving>0))||(s.filLength>0&&s.filPulse>0)||(s.finishEnabled!==false&&s.finishScan&&s.finishScanMix>0&&s.finishScanAnimate&&s.finishScanCycles!==0)||(s.growthAmount>0&&s.growthFlow>0)||(s.finishEnabled!==false&&((proceduralWarpMoves(s))||(s.finishGlass&&s.finishGlassMix>0&&s.finishGlassMotion>0)))||(s.finishEnabled!==false&&s.finishGlitch&&s.finishGlitchAnimate&&s.finishGlitchMix>0&&s.finishGlitchCoverage>0&&(s.finishGlitchAmount>0||s.finishGlitchSplit>0))||(s.finishEnabled!==false&&s.finishGlyph&&s.finishGlyphMix>0&&s.finishGlyphVariation>0)|| Object.values(s.motions||{}).some(t=>t.enabled)||s.lights.some(l=>l.orbit?.enabled||l.pulse?.enabled)||!!s.environmentRotate||(s.filmFlow||0)>0||(s.filmSwirl||0)>0;}
-import {growing} from './growth-model.js?v=64c7086cd82c';
+import {growing} from './growth-model.js?v=644596c3a683';
 export function hasMotion(s){
  if(growing(s)&&s.bioFlow>0)return true;
  if(s.ultra?.enabled&&s.ultra.mix>0&&s.ultra.freeze==null)return true;
@@ -158,7 +158,7 @@ export function surprise(seed){
  if(s.subsurface>.4&&r()<.3)s.lights.push({...newLight(s.lights.length+1),type:'orb',x:signed(.22),y:signed(.25),z:0,size:.1,length:.1,power:range(.8,1.8),color:s.sssColor,visible:false});
  return s;
 }
-import {normalizeStrokes} from './spatial-deformation.js?v=64c7086cd82c';
+import {normalizeStrokes} from './spatial-deformation.js?v=644596c3a683';
 export function normalizeCreation(raw){
  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Il file non contiene una creazione Prisma.');
  const s=preset(0);
