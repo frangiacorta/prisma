@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {anticipate} from '../cue-contour.js?v=56856eb9f2f4';
-import {SourceLevels} from '../source-levels.js?v=56856eb9f2f4';
+import {anticipate} from '../cue-contour.js?v=e3d1562128f8';
+import {SourceLevels} from '../source-levels.js?v=e3d1562128f8';
 
 const row=x=>[x,.2,.3,.21,.33,.06];
 const held=Array.from({length:32},()=>row(.55));

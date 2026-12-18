@@ -1,9 +1,9 @@
-import {recordLattice} from './dynamics.js?v=56856eb9f2f4';
-import {FINISH_FILTERS} from './finishing.js?v=56856eb9f2f4';
-import {LIVE_FILTERS,normalizePlayground} from './playground-model.js?v=56856eb9f2f4';
-import {normalizeCreation} from './creative-model.js?v=56856eb9f2f4';
-import {shellVectors,shellKeys} from './phrase-shell.js?v=56856eb9f2f4';
-import {presetDocument,uniqueDownloadName} from './preset-files.js?v=56856eb9f2f4';
+import {recordLattice} from './dynamics.js?v=e3d1562128f8';
+import {FINISH_FILTERS} from './finishing.js?v=e3d1562128f8';
+import {LIVE_FILTERS,normalizePlayground} from './playground-model.js?v=e3d1562128f8';
+import {normalizeCreation} from './creative-model.js?v=e3d1562128f8';
+import {shellVectors,shellKeys} from './phrase-shell.js?v=e3d1562128f8';
+import {presetDocument,uniqueDownloadName} from './preset-files.js?v=e3d1562128f8';
 
 const mixerKeys='mix resolution autoQuality master transition direction duration curve unit bpm bSignal bDesaturation flowMixStyle recalledMix musicHue musicZoom musicLight flash blackout freeze impact alphaOutput invert'.split(' ');
 const privateKeys=new Set(['audioClip','playground','bodyTracking','audioReactive','assistantHistory','_dynamics','_veilSource']);

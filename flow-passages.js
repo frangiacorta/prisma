@@ -1,5 +1,5 @@
-import {rng} from './particle-model.js?v=56856eb9f2f4';
-import {mixSwatches} from './material-color.js?v=56856eb9f2f4';
+import {rng} from './particle-model.js?v=e3d1562128f8';
+import {mixSwatches} from './material-color.js?v=e3d1562128f8';
 
 // Keep the procedural subject and its material. Stage its existing operators
 // in depth, so the lens can pass through features at several distances.

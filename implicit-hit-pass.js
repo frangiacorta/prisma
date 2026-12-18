@@ -220,6 +220,29 @@ const VERTEX=`#version 300 es
 layout(location=0) in vec2 aPosition;
 void main(){gl_Position=vec4(aPosition,0.,1.);}`;
 
+// Secondary layers can only exist where the preceding fourth layer exists.
+// Each pair of triangles conservatively covers an occupied tile. The same
+// fragment shader still evaluates the surface, normals and material.
+const TILED_VERTEX=`#version 300 es
+precision highp float;precision highp int;
+uniform highp sampler2D uHitPrevious;
+uniform int uTileColumns;
+void main(){
+ if(uTileColumns==0){
+  gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);return;
+ }
+ ivec2 origin=ivec2(gl_InstanceID%uTileColumns,gl_InstanceID/uTileColumns)*4;
+ ivec2 size=textureSize(uHitPrevious,0);
+ bool valid=false;
+ for(int y=0;y<4;y++)for(int x=0;x<4;x++){
+  ivec2 pixel=origin+ivec2(x,y);
+  if(all(lessThan(pixel,size))&&texelFetch(uHitPrevious,pixel,0).w>=0.)valid=true;
+ }
+ vec2 corner=vec2(gl_VertexID&1,gl_VertexID>>1);
+ vec2 ndc=(vec2(origin)+corner*4.)*2./vec2(size)-1.;
+ gl_Position=valid?vec4(ndc,0.,1.):vec4(3.,3.,0.,1.);
+}`;
+const missedFirst=new Float32Array([0,0,1,-11]),missedNext=new Float32Array([0,0,1,-1]);
 export class ImplicitHitPass{
  constructor(gl,source,single=false){
   this.layers=single?1:4;
@@ -235,7 +258,8 @@ export class ImplicitHitPass{
   this.gl=gl;this.source=source.replace(/(?:layout\s*\(\s*location\s*=\s*0\s*\)\s*)?out vec4 fragColor;/,this.first?'layout(location=0) out vec4 hitLinkOnly;layout(location=1) out vec4 fragColor;':'layout(location=0) out vec4 fragColor;');this.extension=gl.getExtension('KHR_parallel_shader_compile');
   if(!gl.getExtension('EXT_color_buffer_float'))throw new Error('Le superfici esatte richiedono destinazioni colore in virgola mobile.');
   const shader=(kind,text)=>{const handle=gl.createShader(kind);gl.shaderSource(handle,text);gl.compileShader(handle);return handle;};
-  this.vertex=shader(gl.VERTEX_SHADER,VERTEX);this.fragment=shader(gl.FRAGMENT_SHADER,this.source);this.program=gl.createProgram();
+  this.tiled=ImplicitHitPass.testTiles===true&&!single&&this.source.includes('uHitPause')&&this.source.includes('#define WEAVE_HIT_TAG');
+  this.vertex=shader(gl.VERTEX_SHADER,this.tiled?TILED_VERTEX:VERTEX);this.fragment=shader(gl.FRAGMENT_SHADER,this.source);this.program=gl.createProgram();
   gl.attachShader(this.program,this.vertex);gl.attachShader(this.program,this.fragment);gl.linkProgram(this.program);
   const vao=gl.getParameter(gl.VERTEX_ARRAY_BINDING),buffer=gl.getParameter(gl.ARRAY_BUFFER_BINDING);
   this.vao=gl.createVertexArray();this.vertices=gl.createBuffer();
@@ -337,7 +361,7 @@ export class ImplicitHitPass{
     bank.width=width;bank.height=height;
    }
  }
- draw(width,height,{upload,budget=1600,safety=.42,epsilon=.00004,normalOffset=.00024,featureSize=Infinity,jitter=[0,0],startTexture=null,maxLayers=4,store=null,preallocatePair=false,pause=null}={}){
+ draw(width,height,{upload,tiles=false,budget=1600,safety=.42,epsilon=.00004,normalOffset=.00024,featureSize=Infinity,jitter=[0,0],startTexture=null,maxLayers=4,store=null,preallocatePair=false,pause=null}={}){
   if(!this.ready())return false;
   // Normal differences and the confirming interior probe must fit inside
   // the smallest sheet. Otherwise a compressed membrane is sampled only
@@ -369,7 +393,14 @@ export class ImplicitHitPass{
     g.uniform2f(this.locations.uHitPause,rounds[0]||0,this.layers);
    }
    g.activeTexture(g.TEXTURE0);
-   g.drawArrays(g.TRIANGLES,0,3);
+   if(this.tiled&&startTexture&&tiles){
+    for(let i=0;i<4;i++)g.clearBufferfv(g.COLOR,this.first+i,i?missedNext:missedFirst);
+    const cols=Math.ceil(width/4);
+    g.uniform1i(this.locations.uTileColumns,cols);
+    g.drawArraysInstanced(g.TRIANGLE_STRIP,0,4,cols*Math.ceil(height/4));
+    g.uniform1i(this.locations.uTileColumns,0);
+    this.tilePasses=(this.tilePasses||0)+1;
+   }else g.drawArrays(g.TRIANGLES,0,3);
    if(rounds.length)this.resume(bank,rounds);
    store?.();return {textures:this.textures,width,height,layers:this.layers};
   }finally{

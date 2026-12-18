@@ -27,7 +27,7 @@ export function analyzeTimbre(owner,p,voice=false){
  if(!worker){
   const failed=()=>{disabled=true;stop();};
   try{
-   worker=new Worker(new URL('./music-worker.js?v=56856eb9f2f4',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./music-worker.js?v=e3d1562128f8',import.meta.url),{type:'module'});
    const current=worker;
    worker.onerror=()=>{if(current===worker)failed();};
    worker.onmessage=({data})=>{
