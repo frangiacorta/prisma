@@ -1,3 +1,4 @@
+import {syncLikes} from './mood-likes.mjs';
 const json = (body,status=200) => Response.json(body,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
 const failure = (message,status=400) => Object.assign(Error(message),{status});
 const validId = id => typeof id === 'string' && /^[a-z\d_.-]{1,100}$/i.test(id);
@@ -55,6 +56,7 @@ export async function handlePresets(request,env) {
     const scope = Array.from(digest,byte=>byte.toString(16).padStart(2,'0')).join('');
     if (body.action === 'identity') return json({scope});
     if (body.scope !== scope) throw failure('Account cambiato. Riapri la libreria con il tuo account.',403);
+    if(body.action==='moodboard')return json(await syncLikes(env.DB,owner,body.changes));
     if (body.action === 'index') {
       const after = body.after || '';
       if (after && !validId(after)) throw failure('Pagina non valida.');

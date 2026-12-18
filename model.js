@@ -1,19 +1,20 @@
-import {SHELL_META,shellKeys} from './phrase-shell.js?v=4aa2be1b3402';
-import {DYNAMICS_DEFAULTS,DYNAMICS_META} from './dynamics.js?v=4aa2be1b3402';
-import {DEFORM_META} from './deformation-stack.js?v=4aa2be1b3402';
-import {SPATIAL_META} from './spatial-field.js?v=4aa2be1b3402';
-import {FLOW_WARP_META} from './flow-warp-model.js?v=4aa2be1b3402';
-import {GROWTH_DEFAULTS} from './growth-material.js?v=4aa2be1b3402';
-import {FINISH_DEFAULTS} from './finishing.js?v=4aa2be1b3402';
-import {hasGrainLayer} from './body-layers.js?v=4aa2be1b3402';
-import {FIGURE_SCALE} from './base-forms.js?v=4aa2be1b3402';
-import {BOTANICAL_META,PETAL_APPEARANCE} from './botanical-model.js?v=4aa2be1b3402';
-import {STRUCTURE_GROUPS} from './structure-model.js?v=4aa2be1b3402';
-import {FRACTAL_KEYS} from './fractal-form.js?v=4aa2be1b3402';
-import {CELLULAR_SHAPE,CELLULAR_MATERIAL,CELLULAR_POSE} from './cellular-form.js?v=4aa2be1b3402';
-import {REFERENCE_PALETTES} from './reference-palettes.js?v=4aa2be1b3402';
-import {EXTRA_BASE,EXTRA_META,MORE_MOODS,legacyLights,newLight,MATERIAL_STYLES} from './studio-model.js?v=4aa2be1b3402';
-import {PARTICLE_META,PARTICLE_DEFAULTS,PARTICLE_GROUPS} from './particle-model.js?v=4aa2be1b3402';
+import {SHELL_META,shellKeys} from './phrase-shell.js?v=efbe35b14b66';
+import {DYNAMICS_DEFAULTS,DYNAMICS_META} from './dynamics.js?v=efbe35b14b66';
+import {DEFORM_META} from './deformation-stack.js?v=efbe35b14b66';
+import {SPATIAL_META} from './spatial-field.js?v=efbe35b14b66';
+import {FLOW_WARP_META} from './flow-warp-model.js?v=efbe35b14b66';
+import {BIO_META,growing,sources as bioSources} from './growth-model.js?v=efbe35b14b66';
+import {GROWTH_DEFAULTS} from './growth-material.js?v=efbe35b14b66';
+import {FINISH_DEFAULTS} from './finishing.js?v=efbe35b14b66';
+import {hasGrainLayer} from './body-layers.js?v=efbe35b14b66';
+import {FIGURE_SCALE} from './base-forms.js?v=efbe35b14b66';
+import {BOTANICAL_META,PETAL_APPEARANCE} from './botanical-model.js?v=efbe35b14b66';
+import {STRUCTURE_GROUPS} from './structure-model.js?v=efbe35b14b66';
+import {FRACTAL_KEYS} from './fractal-form.js?v=efbe35b14b66';
+import {CELLULAR_SHAPE,CELLULAR_MATERIAL,CELLULAR_POSE} from './cellular-form.js?v=efbe35b14b66';
+import {REFERENCE_PALETTES} from './reference-palettes.js?v=efbe35b14b66';
+import {EXTRA_BASE,EXTRA_META,MORE_MOODS,legacyLights,newLight,MATERIAL_STYLES} from './studio-model.js?v=efbe35b14b66';
+import {PARTICLE_META,PARTICLE_DEFAULTS,PARTICLE_GROUPS} from './particle-model.js?v=efbe35b14b66';
 export const BASE = {
  ...DYNAMICS_DEFAULTS,...PARTICLE_DEFAULTS,engine:'solid',keepMotionSpeed:true,motionPeriod:0,parameterRoutes:[],
   volume:1, stretchX:1, stretchY:1, stretchZ:1, deform:.22, asymmetry:.08, twist:.3, waves:.12, waveScale:3.5,
@@ -89,7 +90,7 @@ export const GROUPS={
 GROUPS.shape.push('petalAmount','petalCount','petalOpen','petalCurl','petalLength','petalWidth','petalInflate','petalSharp','petalCoverage','petalRows','petalPhase','petalBlend','petalRoot','petalRandom','petalGrowth','petalWander','petalCoil','petalReentry','petalKnots','petalRidges','petalDisorder','stemAmount','stemRadius','stemBend');
 GROUPS.shape.push('rotateX','rotateY','rotateZ');
 GROUPS.color.push('botPetalTintColor',...PETAL_APPEARANCE);
-GROUPS.shape.push(...Object.keys(BOTANICAL_META).filter(key=>!PETAL_APPEARANCE.includes(key)),...Object.keys(CELLULAR_SHAPE),...FRACTAL_KEYS);
+GROUPS.shape.push(...Object.keys(BIO_META),...Object.keys(BOTANICAL_META).filter(key=>!PETAL_APPEARANCE.includes(key)),...Object.keys(CELLULAR_SHAPE),...FRACTAL_KEYS);
 GROUPS.material.push(...Object.keys(CELLULAR_MATERIAL));
 GROUPS.color.push('colorWaveAmount','colorWaveHeight','colorWaveRadius','colorWaveSwirl','colorWaveBands','colorWaveWarp','colorWavePhase');
 GROUPS.background.push('grounding','groundShadow','groundCaustic');
@@ -98,7 +99,7 @@ for(const [g,keys]of Object.entries(PARTICLE_GROUPS)){GROUPS[g]??=[];GROUPS[g].p
 export function preset(i){const s={...structuredClone(BASE),...structuredClone(EXTRA_BASE),...structuredClone(PRESETS[i].values)};s.lights=PRESETS[i].values.lights?structuredClone(PRESETS[i].values.lights):legacyLights(s);if(i===1){s.animateShape=false;s.motions.volume.enabled=false;s.motions.deform.enabled=false;}return s}
 export function random(seed){let t=seed>>>0;return()=>{t+=0x6D2B79F5;let a=Math.imul(t^t>>>15,1|t);a^=a+Math.imul(a^a>>>7,61|a);return((a^a>>>14)>>>0)/4294967296}}
 function mixColor(a,b,t){return '#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('')}
-export function randomize(state,seed,amount,scope,locks){const r=random(seed),out=structuredClone(state);for(const [group,keys] of Object.entries(GROUPS)){if(locks[group]||(scope!=='all'&&scope!==group))continue;for(const k of keys){if(['engine','renderVersion','particleVersion','pLiving','pVeilFromForm','pVeilSourceKind'].includes(k)||(!hasGrainLayer(state)&&state.grainSource!=='cloud'&&!(state.pLiving>0)&&Object.hasOwn(PARTICLE_META,k)))continue;if(k==='lights'){out.lights=out.lights.map(l=>({...l,x:l.x+(r()*8-4-l.x)*amount,y:l.y+(r()*8-4-l.y)*amount,z:l.z+(r()*8-4-l.z)*amount,power:l.power+(r()*3+.5-l.power)*amount,color:mixColor(l.color,MOODS[Math.floor(r()*MOODS.length)].colors[0],amount)}));continue}if(k==='palette'){const palette=MOODS[Math.floor(r()*MOODS.length)].colors;out.palette=out.palette.map((c,i)=>mixColor(c,palette[i%palette.length],amount));continue}if(typeof out[k]==='string'){if(!/^#[0-9a-f]{6}$/i.test(out[k]))continue;const color=k.startsWith('background')?MOODS[Math.floor(r()*MOODS.length)].colors[0]:MOODS[Math.floor(r()*MOODS.length)].colors[2];out[k]=mixColor(out[k],color,amount);continue}const m=META[k];if(!m)continue;let target=m[1]+r()*(m[2]-m[1]);if(k==='hole'||k==='cut')target=r()<.65?0:target*.65;if(k==='edge')target*=.5;if(k==='lightPower'||k==='light2Power')target=Math.max(.4,target);out[k]=Math.max(m[1],Math.min(m[2],out[k]+(target-out[k])*amount));if(m[3]>=1)out[k]=Math.round(out[k])}}out.seed=seed;return out}
+export function randomize(state,seed,amount,scope,locks){const r=random(seed),out=structuredClone(state);for(const [group,keys] of Object.entries(GROUPS)){if(locks[group]||(scope!=='all'&&scope!==group))continue;for(const k of keys){if(k.startsWith('bio')&&(!growing(state)||bioSources.includes(k)&&!state[k]))continue;if(['engine','renderVersion','particleVersion','pLiving','pVeilFromForm','pVeilSourceKind'].includes(k)||(!hasGrainLayer(state)&&state.grainSource!=='cloud'&&!(state.pLiving>0)&&Object.hasOwn(PARTICLE_META,k)))continue;if(k==='lights'){out.lights=out.lights.map(l=>({...l,x:l.x+(r()*8-4-l.x)*amount,y:l.y+(r()*8-4-l.y)*amount,z:l.z+(r()*8-4-l.z)*amount,power:l.power+(r()*3+.5-l.power)*amount,color:mixColor(l.color,MOODS[Math.floor(r()*MOODS.length)].colors[0],amount)}));continue}if(k==='palette'){const palette=MOODS[Math.floor(r()*MOODS.length)].colors;out.palette=out.palette.map((c,i)=>mixColor(c,palette[i%palette.length],amount));continue}if(typeof out[k]==='string'){if(!/^#[0-9a-f]{6}$/i.test(out[k]))continue;const color=k.startsWith('background')?MOODS[Math.floor(r()*MOODS.length)].colors[0]:MOODS[Math.floor(r()*MOODS.length)].colors[2];out[k]=mixColor(out[k],color,amount);continue}const m=META[k];if(!m)continue;let target=m[1]+r()*(m[2]-m[1]);if(k==='hole'||k==='cut')target=r()<.65?0:target*.65;if(k==='edge')target*=.5;if(k==='lightPower'||k==='light2Power')target=Math.max(.4,target);out[k]=Math.max(m[1],Math.min(m[2],out[k]+(target-out[k])*amount));if(m[3]>=1)out[k]=Math.round(out[k])}}out.seed=seed;return out}
 
 GROUPS.photo.push('finishRegionsEnabled','finishRegionMosaic','finishRegionRgb','finishRegionInvert','finishFeather','finishRegions');
 

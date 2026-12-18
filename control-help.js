@@ -1,19 +1,20 @@
-import {DEFORM_HELP} from './deformation-stack.js?v=4aa2be1b3402';
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=4aa2be1b3402';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=4aa2be1b3402';
-import {AUDIO_HELP} from './audio-model.js?v=4aa2be1b3402';
-import {EXTRA_HELP} from './control-help-extra.js?v=4aa2be1b3402';
-import {FRACTAL_HELP} from './fractal-form.js?v=4aa2be1b3402';
-import {CELLULAR_HELP} from './cellular-form.js?v=4aa2be1b3402';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=4aa2be1b3402';
-import {livingWeights} from './living-composition.js?v=4aa2be1b3402';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=4aa2be1b3402';
-import {trailLightCompensation} from './particle-model.js?v=4aa2be1b3402';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=4aa2be1b3402';
-import {META} from './model.js?v=4aa2be1b3402';
-import {selectionSupport} from './control-help-context.js?v=4aa2be1b3402';
+import {DEFORM_HELP} from './deformation-stack.js?v=efbe35b14b66';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=efbe35b14b66';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=efbe35b14b66';
+import {AUDIO_HELP} from './audio-model.js?v=efbe35b14b66';
+import {EXTRA_HELP} from './control-help-extra.js?v=efbe35b14b66';
+import {FRACTAL_HELP} from './fractal-form.js?v=efbe35b14b66';
+import {CELLULAR_HELP} from './cellular-form.js?v=efbe35b14b66';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=efbe35b14b66';
+import {livingWeights} from './living-composition.js?v=efbe35b14b66';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=efbe35b14b66';
+import {trailLightCompensation} from './particle-model.js?v=efbe35b14b66';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=efbe35b14b66';
+import {META} from './model.js?v=efbe35b14b66';
+import {selectionSupport} from './control-help-context.js?v=efbe35b14b66';
 // Short explanations shared by hover, keyboard focus and touch.
-const HELP={
+import {BIO_HELP,growing,sources as bioSources,hasSource} from './growth-model.js?v=efbe35b14b66';
+const HELP={...BIO_HELP,
  ...DEFORM_HELP,
  fieldPattern:'La sfera delimita una zona. Il gradiente attraversa la forma lungo un asse. Il rumore distribuisce zone irregolari in tre dimensioni. La stessa maschera pilota tutte le influenze.',
  fieldX:'Sposta la maschera lungo l’asse X della forma. Zero coincide con il centro. Puoi trascinare il centro anche sul disegno del piano XY.',
@@ -413,7 +414,22 @@ function missingTrailSetup(s,key){
  if(key!=='pTrailOpacity'&&!s.pTrailOpacity)patch.pTrailOpacity=.58;
  if(Object.keys(patch).length)return patch;
 }
+const gardenInputs={
+ bioBranches:'bioTree',bioLevels:'bioTree',bioAngle:'bioTree',bioLeaves:'bioTree',
+ bioFold:'bioFan',bioLayers:'bioFan',bioLaminae:'bioFan',bioLift:'bioSmoke',bioNet:'bioSmoke',bioIso:'bioCoral'
+};
 export function controlCondition(s,key,selection){
+ if(key.startsWith('bio')&&!bioSources.includes(key)){
+  const source=gardenInputs[key];
+  if(source&&!hasSource(s,source))return 'Attiva '+({bioTree:'Ramificazione',bioFan:'Crescita differenziale',bioSmoke:'Colonna di fumo',bioCoral:'Corallo'})[source]+' in Crescita e simulazioni.';
+  if(key==='bioCompetition'&&!['bioWater','bioLenia','bioSwarm'].some(k=>hasSource(s,k)))return 'Attiva Colonie, Onde nel liquido o Sciame.';
+  if(!growing(s))return 'Scegli una crescita in Forma → Crescita e simulazioni.';
+  if(key==='bioRepel'&&!hasSource(s,'bioFan')&&s.bioSites<2)return 'Usa almeno due punti di germinazione o attiva le lamine.';
+  return '';
+ }
+ if((s.bioSwarm>0||s.bioSmoke>0)&&['pOpacity','pSize'].includes(key))return '';
+ if(s.bioCoral>0&&['growthFeed','growthKill','growthDiffusion','growthAge','growthSeed'].includes(key))return '';
+ if(key==='growthCycles'&&growing(s)&&s.bioFlow>0)return '';
  if(hasHostedGrains(s)){
   if(key==='sceneGrains'&&!parameterHasSignal(s,'pCount'))return 'Imposta un numero di granelli maggiore di zero.';
   if(key==='pTrailCount'&&trailMaterial(s))return '';
@@ -666,6 +682,10 @@ const conditionValues={
 };
 export function conditionActivation(s,key,condition=controlCondition(s,key),selection){
  if(!condition)return null;
+ if(gardenInputs[key])return {[gardenInputs[key]]:1};
+ if(key==='bioCompetition')return {bioLenia:1};
+ if(key==='bioRepel')return {bioFan:1};
+ if(key.startsWith('bio'))return {bioTree:1};
  if(condition==='Mostra i granelli in Forma per vedere questo controllo.'){
   const setup={sceneGrains:.66};
   if(!s.pCount)setup.pCount=32000;

@@ -1,68 +1,68 @@
-import {changeStrokes,strokeIssue} from './spatial-deformation.js?v=4aa2be1b3402';
-import {requestPick,finishPick,picking} from './scene-pick.js?v=4aa2be1b3402';
-import {spotControls} from './spot-controls.js?v=4aa2be1b3402';
-import {scoreEditorPulse,restoreMusic,musicSnapshot,musicFrame,musicScene,musicStyle,musicActive,followMusicClock,musicSettings} from './pc-music.js?v=4aa2be1b3402';
-import {mountMusic} from './music-panel.js?v=4aa2be1b3402';
-import {keepScreenAwake,gpuDeadline} from './render-guard.js?v=4aa2be1b3402';
-import {presetFamily,familyName} from './preset-families.js?v=4aa2be1b3402';
-import {nextSceneItemId} from './path-meta.js?v=4aa2be1b3402';
-import {mountTouchDesigner,editChannel,channelValue} from './touchdesigner-link.js?v=4aa2be1b3402';
-import {closeLivingSkin} from './living-panel.js?v=4aa2be1b3402';
-import {mountDynamicsOverlay} from './dynamics-overlay.js?v=4aa2be1b3402';
-import {DYNAMICS_DEFAULTS} from './dynamics.js?v=4aa2be1b3402';
-import {animationPhase,setDuration,setKeepMotionSpeed,trackSeconds,usesFixedCadence,clockStatus,exportLoop,seamFrame,loopStatus} from './animation-clock.js?v=4aa2be1b3402';
-import {VeilTransition} from './veil-transition.js?v=4aa2be1b3402';
-import {mountSavedPresets,mountGalleryReferences} from './preset-library.js?v=4aa2be1b3402';
-import {MOODS as searchPalettes} from './model.js?v=4aa2be1b3402';
-import {REFERENCE_PRESETS} from './reference-presets.js?v=4aa2be1b3402';
-import {mountPresetSync} from './preset-sync.js?v=4aa2be1b3402';
-import {selectionMarkup} from './scene-inspector.js?v=4aa2be1b3402';
-import {composePanel,refinePanel,selectionRows} from './workflow-panels.js?v=4aa2be1b3402';
-import {mountDesk} from './studio-desk.js?v=4aa2be1b3402';
-import {mountWorkflowTools} from './workflow-tools.js?v=4aa2be1b3402';
-import {decorateInspector} from './inspector-state.js?v=4aa2be1b3402';
-import {GROWTH_DEFAULTS,GROWTH_STUDIES} from './growth-material.js?v=4aa2be1b3402';
-import {BASE_FORMS} from './base-forms.js?v=4aa2be1b3402';
-import {BOTANICAL_GROWTH_KEYS,hasBotanicalGrowth,petalCountLabel} from './botanical-model.js?v=4aa2be1b3402';
-import {integrateStructure} from './structure-model.js?v=4aa2be1b3402';
-import {applyVeilLook,applyVeilGeometry,beginVeilTransform,VEIL_LOOKS} from './veil-model.js?v=4aa2be1b3402';
-import {IMAGE_OPERATORS} from './image-graph.js?v=4aa2be1b3402';
-import {mountFinishingOrder} from './finishing-order.js?v=4aa2be1b3402';
-import {mountFinishingAreas} from './finishing-areas.js?v=4aa2be1b3402';
-import {FINISH_DEFAULTS,FINISH_FILTERS,GLYPH_DEFAULTS,EDGE_DEFAULTS,GLITCH_DEFAULTS,TONE_NEUTRAL,PHOTO_NEUTRAL,luminousPrintEnabled,feedbackWarmupFrames} from './finishing.js?v=4aa2be1b3402';
-import {Renderer,fieldAt,sampleFrame,routedScene} from './renderer.js?v=4aa2be1b3402';
-import {bindStillButton,refinedPlans,LoopResolution,stillRefinementEnabled} from './still-preview.js?v=4aa2be1b3402';
-import {showDesktopMenu,bindDesktopMenu} from './desktop-menu.js?v=4aa2be1b3402';
-import {parameterUnits} from './parameter-units.js?v=4aa2be1b3402';
-import {parameterRow,fieldRaw,syncField,installScaleKeys} from './parameter-fields.js?v=4aa2be1b3402';
-import {setGrainMotion,cloudBody,grainMix} from './body-layers.js?v=4aa2be1b3402';
-import {buildPanel,pathValue,pathMeta,writePath} from './panels.js?v=4aa2be1b3402';
-import {MAX_COLORS,MAX_LIGHTS,newLight,cleanLightName,lightLabel,MATERIAL_STYLES,LEGACY_MATERIAL_STYLES,EXTRA_BASE,BACKDROPS,SHAPE_TRACKS,LIGHT_SOURCES,INTERFERENCE_STYLE,activateEditedTint,syncMaterialControl} from './studio-model.js?v=4aa2be1b3402';
-import {mountPaletteWorkbench,mountPaletteBrowser,paletteCount} from './palette-workbench.js?v=4aa2be1b3402';
-import {BASE,PRESETS,META,GROUPS,preset,randomize} from './model.js?v=4aa2be1b3402';
-import {newCreation,material,upgrade,motionPreset,surprise,similar,varyCreation,hasMotion,normalizeCreation,sculpt,bloomExample,lightRig,textureStyle} from './creative-model.js?v=4aa2be1b3402';
-import {animateCellular} from './cellular-form.js?v=4aa2be1b3402';
-import {interpretDescription,applyDescriptionPlan,descriptionCatalog} from './description.js?v=4aa2be1b3402';
-import {PreviewQuality,PREVIEW_MODES} from './preview-quality.js?v=4aa2be1b3402';
-import {MAX_PRESET_BYTES,cleanPresetName,favoriteName,favoriteDate,uniqueDownloadName,presetDocument,readPreset} from './preset-files.js?v=4aa2be1b3402';
-import {VideoExportSession} from './video-export.js?v=4aa2be1b3402';
-import {RenderSession} from './render-session.js?v=4aa2be1b3402';
-import {usesParticleSurface,supportsManualFields} from './living-composition.js?v=4aa2be1b3402';
-import {MAX_FORCE_POINTS} from './particle-forces.js?v=4aa2be1b3402';
-import {applyLivingStyle} from './living-panel.js?v=4aa2be1b3402';
-import {PARTICLE_META,PARTICLE_STUDIES,particleSphere,particleCreation,varyParticles,varyParticleMotion,FIBER_STYLES,FILM_STYLES,LINK_STYLES,LIVING_STYLES} from './particle-model.js?v=4aa2be1b3402';
-import {assistantCatalog} from './assistant-model.js?v=4aa2be1b3402';
-import {readAssistantHistory} from './assistant-history.js?v=4aa2be1b3402';
-import {mountParticlePaths} from './particle-path-interaction.js?v=4aa2be1b3402';
-import {mountParticleForces} from './particle-interaction.js?v=4aa2be1b3402';
-import {renderNavigation,navigationTabs,mountControlSearch} from './inspector-navigation.js?v=4aa2be1b3402';
-import {prepareInspector,captureInspector,mountStudioLayout,configureControlHelp} from './inspector-ui.js?v=4aa2be1b3402';
+import {changeStrokes,strokeIssue} from './spatial-deformation.js?v=efbe35b14b66';
+import {requestPick,finishPick,picking} from './scene-pick.js?v=efbe35b14b66';
+import {spotControls} from './spot-controls.js?v=efbe35b14b66';
+import {scoreEditorPulse,restoreMusic,musicSnapshot,musicFrame,musicScene,musicStyle,musicActive,followMusicClock,musicSettings} from './pc-music.js?v=efbe35b14b66';
+import {mountMusic} from './music-panel.js?v=efbe35b14b66';
+import {keepScreenAwake,gpuDeadline} from './render-guard.js?v=efbe35b14b66';
+import {presetFamily,familyName} from './preset-families.js?v=efbe35b14b66';
+import {nextSceneItemId} from './path-meta.js?v=efbe35b14b66';
+import {mountTouchDesigner,editChannel,channelValue} from './touchdesigner-link.js?v=efbe35b14b66';
+import {closeLivingSkin} from './living-panel.js?v=efbe35b14b66';
+import {mountDynamicsOverlay} from './dynamics-overlay.js?v=efbe35b14b66';
+import {DYNAMICS_DEFAULTS} from './dynamics.js?v=efbe35b14b66';
+import {animationPhase,setDuration,setKeepMotionSpeed,trackSeconds,usesFixedCadence,clockStatus,exportLoop,seamFrame,loopStatus} from './animation-clock.js?v=efbe35b14b66';
+import {VeilTransition} from './veil-transition.js?v=efbe35b14b66';
+import {mountSavedPresets,mountGalleryReferences} from './preset-library.js?v=efbe35b14b66';
+import {MOODS as searchPalettes} from './model.js?v=efbe35b14b66';
+import {REFERENCE_PRESETS} from './reference-presets.js?v=efbe35b14b66';
+import {mountPresetSync} from './preset-sync.js?v=efbe35b14b66';
+import {selectionMarkup} from './scene-inspector.js?v=efbe35b14b66';
+import {composePanel,refinePanel,selectionRows} from './workflow-panels.js?v=efbe35b14b66';
+import {mountDesk} from './studio-desk.js?v=efbe35b14b66';
+import {mountWorkflowTools} from './workflow-tools.js?v=efbe35b14b66';
+import {decorateInspector} from './inspector-state.js?v=efbe35b14b66';
+import {GROWTH_DEFAULTS,GROWTH_STUDIES} from './growth-material.js?v=efbe35b14b66';
+import {BASE_FORMS} from './base-forms.js?v=efbe35b14b66';
+import {BOTANICAL_GROWTH_KEYS,hasBotanicalGrowth,petalCountLabel} from './botanical-model.js?v=efbe35b14b66';
+import {integrateStructure} from './structure-model.js?v=efbe35b14b66';
+import {applyVeilLook,applyVeilGeometry,beginVeilTransform,VEIL_LOOKS} from './veil-model.js?v=efbe35b14b66';
+import {IMAGE_OPERATORS} from './image-graph.js?v=efbe35b14b66';
+import {mountFinishingOrder} from './finishing-order.js?v=efbe35b14b66';
+import {mountFinishingAreas} from './finishing-areas.js?v=efbe35b14b66';
+import {FINISH_DEFAULTS,FINISH_FILTERS,GLYPH_DEFAULTS,EDGE_DEFAULTS,GLITCH_DEFAULTS,TONE_NEUTRAL,PHOTO_NEUTRAL,luminousPrintEnabled,feedbackWarmupFrames} from './finishing.js?v=efbe35b14b66';
+import {Renderer,fieldAt,sampleFrame,routedScene} from './renderer.js?v=efbe35b14b66';
+import {bindStillButton,refinedPlans,LoopResolution,stillRefinementEnabled} from './still-preview.js?v=efbe35b14b66';
+import {showDesktopMenu,bindDesktopMenu} from './desktop-menu.js?v=efbe35b14b66';
+import {parameterUnits} from './parameter-units.js?v=efbe35b14b66';
+import {parameterRow,fieldRaw,syncField,installScaleKeys} from './parameter-fields.js?v=efbe35b14b66';
+import {setGrainMotion,cloudBody,grainMix} from './body-layers.js?v=efbe35b14b66';
+import {buildPanel,pathValue,pathMeta,writePath} from './panels.js?v=efbe35b14b66';
+import {MAX_COLORS,MAX_LIGHTS,newLight,cleanLightName,lightLabel,MATERIAL_STYLES,LEGACY_MATERIAL_STYLES,EXTRA_BASE,BACKDROPS,SHAPE_TRACKS,LIGHT_SOURCES,INTERFERENCE_STYLE,activateEditedTint,syncMaterialControl} from './studio-model.js?v=efbe35b14b66';
+import {mountPaletteWorkbench,mountPaletteBrowser,paletteCount} from './palette-workbench.js?v=efbe35b14b66';
+import {BASE,PRESETS,META,GROUPS,preset,randomize} from './model.js?v=efbe35b14b66';
+import {newCreation,material,upgrade,motionPreset,surprise,similar,varyCreation,hasMotion,normalizeCreation,sculpt,bloomExample,lightRig,textureStyle} from './creative-model.js?v=efbe35b14b66';
+import {animateCellular} from './cellular-form.js?v=efbe35b14b66';
+import {interpretDescription,applyDescriptionPlan,descriptionCatalog} from './description.js?v=efbe35b14b66';
+import {PreviewQuality,PREVIEW_MODES} from './preview-quality.js?v=efbe35b14b66';
+import {MAX_PRESET_BYTES,cleanPresetName,favoriteName,favoriteDate,uniqueDownloadName,presetDocument,readPreset} from './preset-files.js?v=efbe35b14b66';
+import {VideoExportSession} from './video-export.js?v=efbe35b14b66';
+import {RenderSession} from './render-session.js?v=efbe35b14b66';
+import {usesParticleSurface,supportsManualFields} from './living-composition.js?v=efbe35b14b66';
+import {MAX_FORCE_POINTS} from './particle-forces.js?v=efbe35b14b66';
+import {applyLivingStyle} from './living-panel.js?v=efbe35b14b66';
+import {PARTICLE_META,PARTICLE_STUDIES,particleSphere,particleCreation,varyParticles,varyParticleMotion,FIBER_STYLES,FILM_STYLES,LINK_STYLES,LIVING_STYLES} from './particle-model.js?v=efbe35b14b66';
+import {assistantCatalog} from './assistant-model.js?v=efbe35b14b66';
+import {readAssistantHistory} from './assistant-history.js?v=efbe35b14b66';
+import {mountParticlePaths} from './particle-path-interaction.js?v=efbe35b14b66';
+import {mountParticleForces} from './particle-interaction.js?v=efbe35b14b66';
+import {renderNavigation,navigationTabs,mountControlSearch} from './inspector-navigation.js?v=efbe35b14b66';
+import {prepareInspector,captureInspector,mountStudioLayout,configureControlHelp} from './inspector-ui.js?v=efbe35b14b66';
 let studioDesk,inspectorStatus,workflowTools,playground,playgroundModule,playgroundSuspended=false;let panelCache=new Map();
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-import {icon} from './studio-icons.js?v=4aa2be1b3402';
+import {icon} from './studio-icons.js?v=efbe35b14b66';
 function icons(root=document){root.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon))}icons();$('#undo').innerHTML=icon('undo');$('#redo').innerHTML=icon('redo');
-import {mountUltra} from './ultra-panel.js?v=4aa2be1b3402';
-import {mutate,ultraParameters} from './ultra.js?v=4aa2be1b3402';
+import {mountUltra} from './ultra-panel.js?v=efbe35b14b66';
+import {mutate,ultraParameters} from './ultra.js?v=efbe35b14b66';
 let state=newCreation(),activePreset=-1,tab='shape',mode='rotate',phase=0,playing=false,dirty=true,ratio=16/9,renderer,history=[],future=[],dragBefore=null;
 let randomAnchor=structuredClone(state),locks={},randomAmount=.45,randomScope='all',lastTick=0,lastDraw=0;
 let dynamicsOverlay;let finishOrderEditor;let finishAreas=null,forceEditor=null,guideEditor=null,bodyTracking=null,audioReactive=null;
@@ -496,6 +496,16 @@ $('#controls').addEventListener('click',e=>{const b=e.target.closest('button');i
  if(b.id==='load-bloom-example'){remember();adopt(bloomExample(),'Bloom · fiore animato');syncMasterStates();setPlaying(true);}
  if(b.dataset.textureStyle!==undefined){remember();textureStyle(state,Number(b.dataset.textureStyle));mark();renderControls();toast('Texture applicata · forma e materia conservate');}
  if(b.dataset.growthStudy!==undefined){remember();upgrade(state);Object.assign(state,GROWTH_STUDIES[Number(b.dataset.growthStudy)].values);mark();renderControls();toast('Crescita applicata');}
+ if(b.id==='bio-glb'&&!busy){
+   const snapshot=structuredClone(state),time=phase;
+   b.disabled=true;
+   Promise.all([import('./growth-pass.js?v=efbe35b14b66'),import('./growth-glb.js?v=efbe35b14b66')]).then(async ([pass,file])=>{
+    const mesh=await pass.captureGrowth(renderer,snapshot,time);
+    const link=document.createElement('a');link.download='Prisma-crescita.glb';
+    link.href=URL.createObjectURL(file.growthGLB(mesh));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+    toast('Esportata la geometria della crescita');
+   }).catch(e=>toast(e.message)).finally(()=>{b.disabled=false;mark()});
+  }
  if(b.id==='reset-growth'){remember();Object.assign(state,GROWTH_DEFAULTS);mark();renderControls();toast('Crescita azzerata');}
  if(b.id==='reset-texture'){remember();for(const k of ['textureDepth','textureScale','textureOrganic','textureAngle','textureWrinkles','textureFolds','textureWear','textureRipples','surfaceTexture','textureRandomness','textureWarp','textureLink','texturePatch','textureSeed'])state[k]=EXTRA_BASE[k];mark();renderControls();toast('Texture azzerata');}
  if(b.id==='organic-spines'){remember();upgrade(state);state.petalBlend=Math.max(.78,state.petalBlend||0);state.petalRoot=Math.max(.55,state.petalRoot||0);state.petalRandom=Math.max(.22,state.petalRandom||0);state.petalDisorder=Math.max(.28,state.petalDisorder||0);state.petalWander=Math.max(.18,state.petalWander||0);state.petalKnots=Math.max(.2,state.petalKnots||0);if(Math.abs(state.petalCurl)<.01)state.petalCurl=.18;mark();renderControls();toast('Punte fuse nella superficie · materia e colori conservati')}
@@ -1140,7 +1150,7 @@ async function download(job){if(busy)return;let rendererFailed=false,seam=null;c
  try{if(exportType!=='wallpaper'){exportWidth=+$('#export-width').value;exportHeight=+$('#export-height').value;if(!Number.isInteger(exportWidth)||!Number.isInteger(exportHeight)||exportWidth<64||exportHeight<64||exportWidth>4096||exportHeight>4096)throw new Error('Scegli dimensioni intere tra 64 e 4096 pixel.');if(exportType==='video'){exportWidth+=exportWidth%2;exportHeight+=exportHeight%2;}updateExportSize(exportWidth,exportHeight)}
  busyUI(true);progress(0,'Preparo la tua creazione…');await awaitIdleStop();await primingExport;await thumbnailQueue;await waitPaint();if(exportType!=='wallpaper'&&renderer&&!renderer.gl.isContextLost())await renderer.waitForGpu({cancelled:()=>cancelled});if(cancelled)return;
  if(exportType==='wallpaper'){
-  const {createWallpaper}=await import('./wallpaper-export.js?v=4aa2be1b3402');
+  const {createWallpaper}=await import('./wallpaper-export.js?v=efbe35b14b66');
   const file=await createWallpaper(snapshot);
   if(cancelled)return;
   save(file,uniqueDownloadName('prisma-wallpaper','html'));toast('Wallpaper HTML scaricato');return;
@@ -1292,7 +1302,7 @@ function recordAssistantTurn(entry,sceneChanged,previousPlayback){
 }
 const assistantOptions={getState:()=>state,applyPlan:applyTextPlan,quickCommand:applyTextDescription,setPlaying,getPlaying:()=>playing,getSnapshot:projectSnapshot,getHistory:()=>assistantHistory,recordTurn:recordAssistantTurn};
 let assistantModule;
-function loadAssistant(){return assistantModule??=import('./assistant-client.js?v=4aa2be1b3402').then(m=>{refreshAssistant=m.mountCreativeAssistant(assistantOptions);}).catch(()=>{assistantModule=null;$('#description-status').textContent='Assistente non disponibile. Chiudi e riapri per riprovare.';});}
+function loadAssistant(){return assistantModule??=import('./assistant-client.js?v=efbe35b14b66').then(m=>{refreshAssistant=m.mountCreativeAssistant(assistantOptions);}).catch(()=>{assistantModule=null;$('#description-status').textContent='Assistente non disponibile. Chiudi e riapri per riprovare.';});}
 // Block normal form navigation even when Enter is pressed before the lazy
 // assistant module finishes loading on the first opening of the panel.
 async function submitWhenAssistantReady(event){
@@ -1358,7 +1368,7 @@ $('#preset-proof').onclick=async()=>{
  const items=favorites();if(!items.length)return;
  const button=$('#preset-proof');button.disabled=true;
  try{
-  const {showMusicProof}=await import('./music-proof.js?v=4aa2be1b3402');
+  const {showMusicProof}=await import('./music-proof.js?v=efbe35b14b66');
   if($('#gallery-dialog').open)await showMusicProof(items);
  }catch{toast('Prova del ritmo non disponibile. Riapri la galleria e riprova.');}
  finally{button.disabled=false;}
@@ -1537,8 +1547,8 @@ function loadInteractionPanel(id){
  if(id!=='audio'&&id!=='body')return;
  const invalidate=()=>{cancelIdlePreview();dirty=true;refined=false;};
  return interactionModules[id]??=(id==='audio'
-  ?import('./audio-reactive.js?v=4aa2be1b3402').then(m=>{audioReactive=m.mountAudioReactive({getState:()=>state,remember,mark,renderControls,showTab,toast,setPlaying,invalidate});})
-  :import('./body-tracking.js?v=4aa2be1b3402').then(m=>{bodyTracking=m.mountBodyTracking({board,getState:()=>state,remember,mark,renderControls,showTab,toast,invalidate});})
+  ?import('./audio-reactive.js?v=efbe35b14b66').then(m=>{audioReactive=m.mountAudioReactive({getState:()=>state,remember,mark,renderControls,showTab,toast,setPlaying,invalidate});})
+  :import('./body-tracking.js?v=efbe35b14b66').then(m=>{bodyTracking=m.mountBodyTracking({board,getState:()=>state,remember,mark,renderControls,showTab,toast,invalidate});})
  ).then(()=>{if(tab===id)renderControls();}).catch(()=>{delete interactionModules[id];if(tab===id)$('#controls').textContent='Controlli non disponibili. Riapri la scheda per riprovare.';});
 }
 try{tab=localStorage.getItem('prisma-last-tab')||'shape';}catch{}
@@ -1603,7 +1613,7 @@ playgroundOptions.openTouchDesigner=desktopLink.open;
 let guideModule,workspaceGuide;
 async function openGuide(mode){
  try{
-  guideModule??=import('./guided-workspace.js?v=4aa2be1b3402');
+  guideModule??=import('./guided-workspace.js?v=efbe35b14b66');
   const {mountGuidedWorkspace}=await guideModule;
   workspaceGuide??=mountGuidedWorkspace({
    state:()=>state,snapshot:()=>structuredClone({...projectSnapshot(),playing,assistantPrompt:$('#creation-description').value}),
@@ -1624,7 +1634,7 @@ window.addEventListener('prisma-guide-open',e=>void openGuide(e.detail?.mode));
 async function openPlayground(source){
  const button=$('#playground-open');button.disabled=true;
  try{
-  playgroundModule??=import('./playground.js?v=4aa2be1b3402');
+  playgroundModule??=import('./playground.js?v=efbe35b14b66');
   const {mountPlayground}=await playgroundModule;
   playground??=mountPlayground(playgroundOptions);
   window.prismaPlayground=playground;
@@ -1666,7 +1676,7 @@ async function openLinkedScene(){
    ||document.querySelector('meta[name="prisma-director-provider"]')?.content==='online';
   if(receivesTransfer){
    try{
-    const {readAssistantTransfer}=await import('./assistant-handoff.js?v=4aa2be1b3402');
+    const {readAssistantTransfer}=await import('./assistant-handoff.js?v=efbe35b14b66');
     const project=await readAssistantTransfer(url.hash);
     importProject(project);
     toast('Creazione trasferita');
@@ -1685,7 +1695,7 @@ async function openLinkedScene(){
   await openPlayground();
   if(playground?.active&&performanceMode!=='1'){
    if(url.searchParams.get('mood')==='atmosphere'){
-    const {FLOW_MOODS}=await import('./flow-model.js?v=4aa2be1b3402');
+    const {FLOW_MOODS}=await import('./flow-model.js?v=efbe35b14b66');
     playground.setControl('flow.mood',FLOW_MOODS.findIndex(([id])=>id==='atmosphere')/(FLOW_MOODS.length-1));
    }
    if(performanceMode==='forward'){

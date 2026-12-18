@@ -1,15 +1,17 @@
-import {cloudBody,grainMix} from './body-layers.js?v=4aa2be1b3402';
-import {routeTarget} from './parameter-routing.js?v=4aa2be1b3402';
-import {hasStructure} from './structure-model.js?v=4aa2be1b3402';
-import {growthGeometryEnabled} from './growth-material.js?v=4aa2be1b3402';
-import {mediumSource} from './particle-medium.js?v=4aa2be1b3402';
-import {deformationActive} from './deformation-stack.js?v=4aa2be1b3402';
-import {spatialDeformationActive} from './spatial-deformation.js?v=4aa2be1b3402';
+import {cloudBody,grainMix} from './body-layers.js?v=efbe35b14b66';
+import {routeTarget} from './parameter-routing.js?v=efbe35b14b66';
+import {hasStructure} from './structure-model.js?v=efbe35b14b66';
+import {growthGeometryEnabled} from './growth-material.js?v=efbe35b14b66';
+import {mediumSource} from './particle-medium.js?v=efbe35b14b66';
+import {deformationActive} from './deformation-stack.js?v=efbe35b14b66';
+import {spatialDeformationActive} from './spatial-deformation.js?v=efbe35b14b66';
 
 const relief=['deform','asymmetry','twist','waves','hole','cut','roundness','taper','bendX','bendY','lobeAmount','pinch','petalAmount','stemAmount'];
 // The untouched analytic ellipsoid has no distance-field atlas. Do not build
 // one at every zero crossing. Keep the reciprocal stretch available to it.
+import {growing} from './growth-model.js?v=efbe35b14b66';
 export function isPlainBody(s){
+ if(growing(s))return false;
  return !cloudBody(s)&&grainMix(s)===0&&!s.botGrowth&&!s.filLength&&!s.pLiving&&!s.veilAmount&&
   !s.motions?.veilAmount?.enabled&&!s.pVolumeContinuity&&!deformationActive(s)&&!spatialDeformationActive(s)&&
   !s.baseForm&&!s.cellMorph&&!s.fractalAmount&&!growthGeometryEnabled(s)&&!hasStructure(s)&&
@@ -36,6 +38,14 @@ export function sculptTargets(s,recipe={},seed=0){
   const min=Math.max(t.min,lo??t.min),max=Math.min(t.max,hi??t.max);
   if(v<min||v>max||max-min<1e-6)return;
   result.push({key,span,axis,min,max});used.add(key);
+ }
+ if(growing(s)){
+  add('reach','bioScale',.5);add('curl','bioTurn',55*d);add('open','bioFlex',.54);
+  if(s.bioFan)add('curl','bioFold',.82*d);
+  if(s.bioTree)add('open','bioLeaves',.52);
+  if(s.bioSmoke){add('reach','bioLift',.52);add('open','bioNet',.56);}
+  if(s.bioWater)add('open','bioWater',.56);
+  if(s.bioLenia||s.bioSwarm)add('reach','bioFlow',.41);
  }
  function aspect(amount){
   add('open','stretchX',amount);

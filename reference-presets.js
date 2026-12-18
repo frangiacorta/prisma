@@ -1,5 +1,5 @@
-import {REFERENCE_ALIASES} from './reference-aliases.js?v=4aa2be1b3402';
-import {PRESET_FAMILIES} from './preset-families.js?v=4aa2be1b3402';
+import {REFERENCE_ALIASES} from './reference-aliases.js?v=efbe35b14b66';
+import {PRESET_FAMILIES} from './preset-families.js?v=efbe35b14b66';
 
 export const REFERENCE_FAMILIES=[
  ...PRESET_FAMILIES.map(([key,label])=>[key,key==='branches'?'Rami e fiori':label]),
@@ -10,6 +10,9 @@ export const REFERENCE_FAMILIES=[
 // The same catalog supplies the studio gallery and both release packages.
 const reconstructions={
  volume:[
+  ['fumo-cellulare-211','Colonna di fumo cellulare','Una rete di celle e granelli si espande lungo il getto','webp',211],
+  ['lenia-211','Flow-Lenia · deriva di colonie','Due specie si contendono lo spazio e deviano lo sciame','webp',211],
+  ['gray-scott-211','Gray–Scott · corallo','Superficie estratta dal volume con marching cubes. Modifica la soglia per aprire i pori','webp',211],
   ['fluoddity-208','Corteccia · Fluoddity','136.000 granelli, superficie, torsione e scie nello stesso movimento','jpg',208],
   ['fumo-in-sezione','Fumo in sezione','Campo di densità mobile nella nube con illuminazione interna','jpg',147],
   ['rete-di-studio-granelli','Corrente di granelli · rete di studio','Deformazioni in serie e composizione dei contorni su una corrente granulare','jpg',146],
@@ -105,6 +108,8 @@ const reconstructions={
   ['mosaico-finestre','Mosaico a riquadri','Ordine e aree dei filtri']
  ],
  branches:[
+  ['fola-211','Fola · lamine in crescita','Margini suddivisi per repulsione e tre corone con pieghe elastiche','webp',211],
+  ['ez-tree-211','EZ-Tree · bosco di rame','Alberi sulle facce del cubo con ramificazioni e foglie esportabili','webp',211],
   ['crescita-botanica','Crescita botanica','Ramificazione e fioritura'],
   ['petali-arrotondati','Corolla a cinque petali arrotondati','Crescita botanica · fiori con petali uniformi'],
   ['petali-appuntiti','Corolla a nove petali appuntiti','Crescita botanica · fiori a stella'],

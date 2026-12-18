@@ -1,9 +1,9 @@
-import {controlCondition} from './control-help.js?v=4aa2be1b3402';
-import {controlValue,formatControl} from './inspector-shelf.js?v=4aa2be1b3402';
-import {PANEL_GUIDES} from './workspace-layout.js?v=4aa2be1b3402';
-import {referenceCards} from './preset-library.js?v=4aa2be1b3402';
-import {hasBotanicalGrowth} from './botanical-model.js?v=4aa2be1b3402';
-import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=4aa2be1b3402';
+import {controlCondition} from './control-help.js?v=efbe35b14b66';
+import {controlValue,formatControl} from './inspector-shelf.js?v=efbe35b14b66';
+import {PANEL_GUIDES} from './workspace-layout.js?v=efbe35b14b66';
+import {referenceCards} from './preset-library.js?v=efbe35b14b66';
+import {hasBotanicalGrowth} from './botanical-model.js?v=efbe35b14b66';
+import {BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=efbe35b14b66';
 // Navigation only: the creation and its renderer are never changed here.
 export const NAV_GROUPS=[
  {id:'shape',label:'Forma',tabs:[['shape','Forma','shape']]},
@@ -96,7 +96,7 @@ export function organizeSections(root,tab,state={}){
    if(support)rename(support,'Forma di supporto');
   }
   group('Fibre e ramificazioni','shape-fibres',[...(plant?[]:['Crescita botanica','Dimensioni degli steli']),'Reticolo di fibre','Filamenti su superficie','Appendici: petali e radici','Pelle','Rete di percorsi']);
-  order(['Crescita botanica','Forma di supporto','Forma di base','Granelli, connessioni e scie','Campo spaziale','Deformazioni e ritagli','Strutture','Fibre e ramificazioni']);
+  order(['Crescita botanica','Forma di supporto','Forma di base','Granelli, connessioni e scie','Campo spaziale','Deformazioni e ritagli','Crescita e simulazioni','Strutture','Fibre e ramificazioni']);
  }
  if(tab==='material'){
   const [film,...layers]=top().filter(d=>title(d)==='Iridescenza');

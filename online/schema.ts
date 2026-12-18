@@ -13,3 +13,8 @@ export const savedPresets=sqliteTable('saved_presets',{
  owner:text('owner').notNull(),id:text('id').notNull(),revision:integer('revision').notNull(),
  operation:text('operation').notNull(),payload:blob('payload'),
 },table=>[primaryKey({columns:[table.owner,table.id]})]);
+
+export const moodboardLikes=sqliteTable('moodboard_likes',{
+ owner:text('owner').notNull(),id:text('id').notNull(),saved:integer('saved').notNull(),
+ stamp:integer('stamp').notNull(),op:text('op').notNull(),
+},t=>[primaryKey({columns:[t.owner,t.id]})]);

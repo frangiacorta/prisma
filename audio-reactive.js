@@ -1,13 +1,14 @@
-import {stopMusic,musicActive,musicSettings,subscribeMusic} from './pc-music.js?v=4aa2be1b3402';
-import {parameterRow,fieldRaw,syncField} from './parameter-fields.js?v=4aa2be1b3402';
-import {parameterUnits} from './parameter-units.js?v=4aa2be1b3402';
-import {icon} from './studio-icons.js?v=4aa2be1b3402';
-import {SignalRecorder,sampleAudioClip,emptySignals} from './audio-recording.js?v=4aa2be1b3402';
-import {RhythmClock,TapTempo} from './audio-rhythm.js?v=4aa2be1b3402';
-import {OrbAudioInput,silentBands} from './vendor/orb/orb-audio.js?v=4aa2be1b3402';
-import {AUDIO_BANDS,AUDIO_META,normalizeAudio,audioPreset,audioTargets,audioTargetGroups,audioMappingHint,audioPreviewState} from './audio-model.js?v=4aa2be1b3402';
-import {META} from './model.js?v=4aa2be1b3402';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=4aa2be1b3402';
+import {growing} from './growth-model.js?v=efbe35b14b66';
+import {stopMusic,musicActive,musicSettings,subscribeMusic} from './pc-music.js?v=efbe35b14b66';
+import {parameterRow,fieldRaw,syncField} from './parameter-fields.js?v=efbe35b14b66';
+import {parameterUnits} from './parameter-units.js?v=efbe35b14b66';
+import {icon} from './studio-icons.js?v=efbe35b14b66';
+import {SignalRecorder,sampleAudioClip,emptySignals} from './audio-recording.js?v=efbe35b14b66';
+import {RhythmClock,TapTempo} from './audio-rhythm.js?v=efbe35b14b66';
+import {OrbAudioInput,silentBands} from './vendor/orb/orb-audio.js?v=efbe35b14b66';
+import {AUDIO_BANDS,AUDIO_META,normalizeAudio,audioPreset,audioTargets,audioTargetGroups,audioMappingHint,audioPreviewState} from './audio-model.js?v=efbe35b14b66';
+import {META} from './model.js?v=efbe35b14b66';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=efbe35b14b66';
 const targetName=key=>CONTROL_NAMES[key]||META[key][0];
 const targetUnits=new Map();
 function audioTargetUnits(key){if(!targetUnits.has(key))targetUnits.set(key,parameterUnits(key,META[key]));return targetUnits.get(key);}
@@ -146,7 +147,7 @@ export function mountAudioReactive({getState,remember,mark,renderControls,showTa
       <label class="check"><input data-audio type="checkbox" data-audio-setting="clipLoop" ${c.clipLoop?'checked':''}>Ripeti in loop</label>
       ${slider('clipSeam',c.clipSeam)}
       <details class="control-details"><summary>Salvataggio e limiti</summary><p class="help">Avvia prima microfono, file o Ritmo. Una registrazione per preset: quella nuova sostituisce la precedente solo quando è completa. Il replay ferma gli ingressi live e usa i collegamenti attuali. I segnali si salvano nel preset, senza voce né file sonoro. Il raccordo chiude la reazione, non garantisce un loop perfetto della geometria. Replay ed esportazione video non sono ancora collegati.</p><button type="button" class="quiet" data-audio-action="clip-delete">Elimina registrazione</button></details></details>
-      <details id="audio-response-controls" class="control-details primary-section"><summary>Collegamenti · ${c.mappings.length}/24</summary><div class="force-actions audio-presets">${Object.entries({diretta:'Diretta',respiro:'Respiro',marea:'Orbite',tentacoli:'Tentacoli',impulsi:'Impulsi',timbro:'Timbro'}).map(([id,label])=>`<button type="button" class="outline" data-audio-preset="${id}">${label}</button>`).join('')}</div><p class="help">Cambiano i collegamenti e i tempi audio. Timbro lega suoni brillanti ai riflessi e suoni rumorosi a correnti e deformazioni. I valori originali restano recuperabili.</p>
+      <details id="audio-response-controls" class="control-details primary-section"><summary>Collegamenti · ${c.mappings.length}/24</summary><div class="force-actions audio-presets">${Object.entries({diretta:'Diretta',respiro:'Respiro',marea:'Orbite',tentacoli:'Tentacoli',impulsi:'Impulsi',timbro:'Timbro',crescita:'Crescita'}).map(([id,label])=>`<button type="button" class="outline" data-audio-preset="${id}">${label}</button>`).join('')}</div><p class="help">Cambiano i collegamenti e i tempi audio. Timbro lega suoni brillanti ai riflessi e suoni rumorosi a correnti e deformazioni. I valori originali restano recuperabili.</p>
       ${slider('attack',c.attack)}${slider('release',c.release)}${slider('curve',c.curve)}
       ${c.mappings.map((row,i)=>`<details class="control-details audio-mapping"><summary>${escape(AUDIO_BANDS[row.band])} → ${escape(targetName(row.target))}${row.enabled?'':' · spento'}</summary>
         <label class="check"><input data-audio type="checkbox" data-audio-map="${i}.enabled" ${row.enabled?'checked':''}>Usa questo collegamento</label>
@@ -195,7 +196,9 @@ export function mountAudioReactive({getState,remember,mark,renderControls,showTa
     const action=button.dataset.audioAction,preset=button.dataset.audioPreset,remove=button.dataset.audioRemove;
     const linked=button.dataset.audioLink;
     if(linked){const c=settings();let i=c.mappings.findIndex(r=>r.target===linked);if(i<0){if(c.mappings.length>=24){toast('Hai già 24 collegamenti: rimuovine uno in Audio.');return;}remember();i=c.mappings.length;c.mappings.push({band:'all',target:linked,amount:.35,reverse:getState()[linked]>=META[linked][2]});saveSettings(c);}showTab('audio');const section=document.getElementById('audio-response-controls');section.open=true;const row=section.querySelectorAll('.audio-mapping')[i];row.open=true;row.scrollIntoView({block:'nearest'});return;}
-    if(preset){remember();const c=settings(),p=audioPreset(preset);saveSettings({...c,mappings:p.mappings,attack:p.attack,release:p.release,mix:p.mix,curve:p.curve,autoLevel:true});renderControls();if(mode!=='off'&&c.animate)setPlaying?.(true);toast('Risposta '+button.textContent+' applicata');return;}
+    if(preset){
+      if(preset==='crescita'&&!growing(getState())){toast('Attiva prima una crescita in Forma → Crescita e simulazioni.');return}
+      remember();const c=settings(),p=audioPreset(preset,getState());saveSettings({...c,mappings:p.mappings,attack:p.attack,release:p.release,mix:p.mix,curve:p.curve,autoLevel:true});renderControls();if(mode!=='off'&&c.animate)setPlaying?.(true);toast('Risposta '+button.textContent+' applicata');return;}
     if(remove!==undefined){remember();const c=settings();c.mappings.splice(+remove,1);saveSettings(c);renderControls();return;}
     if(action==='record'){
       if(replay){toast('Ferma il replay e avvia una sorgente live prima di registrare.');return;}

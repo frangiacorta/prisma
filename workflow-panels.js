@@ -1,10 +1,10 @@
-import {paletteCollectionMarkup} from './palette-workbench.js?v=4aa2be1b3402';
-import {organizeSections} from './inspector-navigation.js?v=4aa2be1b3402';
-import {BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth} from './botanical-model.js?v=4aa2be1b3402';
-import {VEIL_GROUPS} from './veil-model.js?v=4aa2be1b3402';
-import {clockStatus} from './animation-clock.js?v=4aa2be1b3402';
-import {hasMotionPoints} from './motion-keyframes.js?v=4aa2be1b3402';
-import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=4aa2be1b3402';
+import {paletteCollectionMarkup} from './palette-workbench.js?v=efbe35b14b66';
+import {organizeSections} from './inspector-navigation.js?v=efbe35b14b66';
+import {BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth} from './botanical-model.js?v=efbe35b14b66';
+import {VEIL_GROUPS} from './veil-model.js?v=efbe35b14b66';
+import {clockStatus} from './animation-clock.js?v=efbe35b14b66';
+import {hasMotionPoints} from './motion-keyframes.js?v=efbe35b14b66';
+import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=efbe35b14b66';
 export const WORK_TABS=[['shape','Forma'],['material','Materiale'],['color','Colori'],['light','Luci'],['background','Scena'],['photo','Filtri'],['motion','Movimento'],['library','Preset']];
 const html=s=>{const d=document.createElement('div');d.innerHTML=s;return d;};
 const section=(title,id)=>{const d=document.createElement('details');d.className='control-details';if(id)d.id=id;const h=document.createElement('summary');h.textContent=title;d.append(h);return d;};
@@ -24,7 +24,7 @@ function listMotionTracks(list,tracks,state){
   const [scope,key,field]=path.split('.');
   const botGroup=scope==='motions'&&(plant||key.startsWith('bot'))&&botanicalTrackGroup.get(key);
   const spatialTrack=scope==='motions'&&key.startsWith('field');
-  const group=spatialTrack?'Campo spaziale':botGroup&&'Botanica · '+botGroup;
+  const group=scope==='motions'&&key.startsWith('bio')?'Crescita e simulazioni':spatialTrack?'Campo spaziale':botGroup&&'Botanica · '+botGroup;
   const name=labelFor(key,track.querySelector('summary').textContent);
   const option=new Option(name,path);
   if(group){

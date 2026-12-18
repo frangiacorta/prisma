@@ -14084,8 +14084,8 @@
         "workflow"
       ],
       "familyBasis": "Proposta editoriale basata sulle descrizioni; modificabile con il feedback.",
-      "result": "",
-      "where": "Movimento → Reazioni → Audio",
+      "result": "Risposta ai bassi, medi, alti e al timbro secondo le crescite attive. I collegamenti sono modificabili.",
+      "where": "Audio → Collegamenti → Crescita",
       "platform": "",
       "next": "Taratura con microfono e voce reali e prova su telefono fisico; test mani già rimandato · Collegare replay registrato e fase della scena all’export deterministico; aggiungere suono opzionale nei video, selezione del tratto e gestione di più clip · Prova Sndviz/audioAnalysis in TouchDesigner e ponte locale OSC/WebSocket verso le stesse mappature · Pitch affidabile, riconoscimento automatico BPM e Morph A/B; impulsi attuali non equivalgono a beat/BPM affidabili · Pubblicazione Pages della versione audio",
       "keep": "",
@@ -16000,8 +16000,8 @@
         "film"
       ],
       "familyBasis": "Proposta editoriale basata sulle descrizioni; modificabile con il feedback.",
-      "result": "Dinamica elastica del volume condivisa",
-      "where": "Movimento → Dinamica · Forma → Pelle",
+      "result": "Dinamica elastica del volume condivisa Separazione delle estremità in prossimità delle radici vicine, flessione e distacco regolabile. Nello sciame i granelli vicini si respingono.",
+      "where": "Forma → Crescita e simulazioni → Origine e movimento · Movimento → Dinamica",
       "platform": "",
       "next": "Contatti tra fili o granelli singoli e distacco dalla pelle.",
       "keep": "",
@@ -16806,8 +16806,8 @@
         "motion"
       ],
       "familyBasis": "Proposta editoriale basata sulle descrizioni; modificabile con il feedback.",
-      "result": "veli-aureole",
-      "where": "Forma → Suddivisione radiale e strati · Colori → Nucleo scuro",
+      "result": "veli-aureole Corone con suddivisione radiale, ripiegamento e repulsione. I veli esistenti possono fornire le radici.",
+      "where": "Forma → Crescita e simulazioni → Lamine e strati · Forma → Strutture",
       "platform": "",
       "next": "Confrontare bordi e trasparenza in movimento con le reference e provare strati fitti su telefono reale.",
       "keep": "",
@@ -24915,7 +24915,11 @@
       "category": "movement",
       "detailsSource": [
         "Album 3D"
-      ]
+      ],
+      "resultPreset": "previews/fumo-cellulare-211.prisma.json",
+      "resultImage": "../previews/fumo-cellulare-211.webp",
+      "where": "Forma → Crescita e simulazioni · Libreria → Colonna di fumo cellulare",
+      "result": "Una rete di celle e granelli si espande lungo il getto"
     },
     {
       "id": "album-3d-giglio-punti",
@@ -25192,7 +25196,11 @@
       "category": "form",
       "detailsSource": [
         "Album 3D"
-      ]
+      ],
+      "resultPreset": "previews/fola-211.prisma.json",
+      "resultImage": "../previews/fola-211.webp",
+      "where": "Forma → Crescita e simulazioni · Libreria → Fola · lamine in crescita",
+      "result": "Margini suddivisi per repulsione e tre corone con pieghe elastiche"
     },
     {
       "id": "album-3d-reticoli-figure",
@@ -25519,7 +25527,7 @@
       "id": "roadmap-webgpu-3",
       "name": "03 · Simulazioni e crescita",
       "kind": "project",
-      "state": "proposed",
+      "state": "partial",
       "summary": "Far interagire colonie, sciami, liquidi, fumo, tessuti e ramificazioni con la forma corrente. Estendere i controlli comuni della dinamica.",
       "topics": [
         "growth",
@@ -25596,8 +25604,8 @@
         "workflow"
       ],
       "completedProjects": [],
-      "result": "",
-      "where": "",
+      "result": "Una griglia condivisa calcola trasporto e onde. Lo sciame risponde al campo, con contatti tra vicini. Le radici campionano la scena. Calcolo in worker, disegno in WebGL2.",
+      "where": "Forma → Crescita e simulazioni",
       "platform": "",
       "next": "Provare lo stesso seme su due GPU. Verificare ricerca temporale e loop di crescita e frattali. Per fluidi e sistemi caotici misurare la deriva e confrontare diverse chiusure del ciclo.",
       "keep": "",
@@ -26027,8 +26035,8 @@
         "workflow"
       ],
       "completedProjects": [],
-      "result": "",
-      "where": "",
+      "result": "Due specie si contendono lo spazio e deviano lo sciame",
+      "where": "Forma → Crescita e simulazioni · Libreria → Flow-Lenia · deriva di colonie",
       "platform": "",
       "next": "",
       "keep": "",
@@ -26045,7 +26053,9 @@
         ],
         "rank": 4,
         "platform": "Studio tecnico"
-      }
+      },
+      "resultPreset": "previews/lenia-211.prisma.json",
+      "resultImage": "../previews/lenia-211.webp"
     },
     {
       "id": "webgpu-lenia",
@@ -28091,8 +28101,8 @@
         "workflow"
       ],
       "completedProjects": [],
-      "result": "",
-      "where": "",
+      "result": "Alberi sulle facce del cubo con ramificazioni e foglie esportabili",
+      "where": "Forma → Crescita e simulazioni · Libreria → EZ-Tree · bosco di rame",
       "platform": "",
       "next": "",
       "keep": "",
@@ -28109,7 +28119,9 @@
         ],
         "rank": 7,
         "platform": "Browser"
-      }
+      },
+      "resultPreset": "previews/ez-tree-211.prisma.json",
+      "resultImage": "../previews/ez-tree-211.webp"
     },
     {
       "id": "webgpu-lindenmayer",
@@ -28517,8 +28529,8 @@
         "workflow"
       ],
       "completedProjects": [],
-      "result": "",
-      "where": "",
+      "result": "Superficie estratta dal volume con marching cubes. Modifica la soglia per aprire i pori",
+      "where": "Forma → Crescita e simulazioni · Libreria → Gray–Scott · corallo",
       "platform": "",
       "next": "",
       "keep": "",
@@ -28535,7 +28547,9 @@
         ],
         "rank": 0,
         "platform": "Studio tecnico"
-      }
+      },
+      "resultPreset": "previews/gray-scott-211.prisma.json",
+      "resultImage": "../previews/gray-scott-211.webp"
     },
     {
       "id": "webgpu-marching",

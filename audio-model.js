@@ -1,8 +1,8 @@
-import {FILAMENT_TRACKS} from './filament-model.js?v=4aa2be1b3402';
-import {WEAVE_TRACKS} from './structure-model.js?v=4aa2be1b3402';
-import {GROUPS,META} from './model.js?v=4aa2be1b3402';
-import {TRACK_META} from './studio-model.js?v=4aa2be1b3402';
-import {BOTANICAL_META} from './botanical-model.js?v=4aa2be1b3402';
+import {FILAMENT_TRACKS} from './filament-model.js?v=efbe35b14b66';
+import {WEAVE_TRACKS} from './structure-model.js?v=efbe35b14b66';
+import {GROUPS,META} from './model.js?v=efbe35b14b66';
+import {TRACK_META} from './studio-model.js?v=efbe35b14b66';
+import {BOTANICAL_META} from './botanical-model.js?v=efbe35b14b66';
 
 export const AUDIO_BANDS = {all:'Volume',low:'Bassi',mid:'Medi',high:'Alti',peak:'Picchi',onset:'Impulsi',brightness:'Brillantezza',texture:'Rumorosità',beat:'Ritmo'};
 export const AUDIO_META = {
@@ -55,7 +55,16 @@ const defaults={recordSeconds:10,clipSeam:12,clipLoop:true,bpm:90,rhythmEvery:1,
 const mapping=(band,target,amount)=>({band,target,amount,reverse:false,enabled:true});
 const range=(band,target,from,to)=>({...mapping(band,target,1),mode:'range',from,to});
 
-export function audioPreset(name='diretta') {
+export function audioPreset(name='diretta',s={}) {
+  if(name==='crescita'){
+    const mappings=[mapping('low','bioScale',.13),mapping('mid','bioFlex',.35),mapping('high','bioTurn',.12)];
+    if(s.bioFan)mappings.push(mapping('onset','bioFold',.29));
+    if(s.bioTree)mappings.push(range('brightness','bioLeaves',.26,.98));
+    if(s.bioSmoke)mappings.push(range('texture','bioNet',.21,.98),mapping('low','bioLift',.16));
+    if(s.bioSwarm||s.bioLenia||s.bioWater)mappings.push(range('mid','bioFlow',.41,.98));
+    if(s.bioCoral)mappings.push(range('all','bioCoral',.64,1));
+    return {...defaults,attack:.035,release:.38,mappings};
+  }
   if(name==='ritmo')return {...defaults,mappings:[mapping('beat','pWander',.4),mapping('beat','deform',.3),mapping('beat','glow',.4),mapping('beat','scale',.08)]};
   if(name==='timbro')return {...defaults,attack:.04,release:.3,mappings:[mapping('brightness','pFiberSheen',.65),mapping('brightness','glow',.35),mapping('texture','pWander',.65),mapping('texture','deform',.45),range('texture','roughness',.12,.65)]};
   if(name==='respiro')return {...defaults,attack:.12,release:.8,mappings:[mapping('all','scale',.22),mapping('all','pLife',.55),mapping('high','pFiberSheen',.45),mapping('high','glow',.25)]};

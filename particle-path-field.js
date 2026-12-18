@@ -1,4 +1,4 @@
-import {packPathCurves,PATH_SAMPLES} from './particle-paths.js?v=4aa2be1b3402';
+import {packPathCurves,PATH_SAMPLES} from './particle-paths.js?v=efbe35b14b66';
 
 export const guideGLSL=`
 uniform highp sampler2D uGuideCurves,uGuideMap;

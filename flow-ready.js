@@ -1,10 +1,10 @@
-import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=4aa2be1b3402';
-import {actAt} from './flow-recipe.js?v=4aa2be1b3402';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=4aa2be1b3402';
-import {composeFlowGeometry} from './flow-geometry.js?v=4aa2be1b3402';
-import {mixSwatches} from './material-color.js?v=4aa2be1b3402';
-import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=4aa2be1b3402';
-import {flowLampColors} from './flow-lighting.js?v=4aa2be1b3402';
+import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=efbe35b14b66';
+import {actAt} from './flow-recipe.js?v=efbe35b14b66';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=efbe35b14b66';
+import {composeFlowGeometry} from './flow-geometry.js?v=efbe35b14b66';
+import {mixSwatches} from './material-color.js?v=efbe35b14b66';
+import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=efbe35b14b66';
+import {flowLampColors} from './flow-lighting.js?v=efbe35b14b66';
 
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 // Rebuild the parts of a carrier that are data, not shader switches.
@@ -245,6 +245,11 @@ export function liveVariation(source,flow,energy,memory=null){
  ]){
   const u=r(i++);if(!s[key]||s[key]<lo||s[key]>hi||s.controlLocks?.includes(key))continue;
   s[key]=clamp(s[key]*(1+reach*(2*u-1)*amount),lo,hi);
+ }
+ if(s.bioTree||s.bioSmoke||s.bioFan||s.bioCoral||s.bioLenia||s.bioWater||s.bioSwarm){
+  for(const [k,v] of [['bioTurn',r(3910)*320-160],['bioFlex',.12+.78*r(3911)],['bioFlow',.26+.71*drive],['bioFold',r(3912)*1.8-.9]]){
+   if(!s.controlLocks?.includes(k)&&!s.motions?.[k]?.enabled)s[k]+=reach*(v-s[k]);
+  }
  }
  // Preserve the entrance axis of thin sheets on a macro pass.
  const yaw=recipe.passage==='grains'&&recipe.topology==='sheet'?56:320;
