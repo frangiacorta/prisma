@@ -1,14 +1,16 @@
-# Prisma 209 · Movimento Fluoddity
+# Prisma 229 · Movimento Fluoddity
 
-[Apri Prisma](https://frangiacorta.github.io/prisma/?v=209) · [Guarda il passaggio da punti a superficie](https://frangiacorta.github.io/prisma/previews/fluoddity-208.mp4) · [Scarica il progetto modificabile](https://frangiacorta.github.io/prisma/previews/fluoddity-208.prisma.json)
+[Apri Prisma](https://frangiacorta.github.io/prisma/?v=229) · [Guarda il passaggio da punti a superficie](https://frangiacorta.github.io/prisma/previews/fluoddity-208.mp4) · [Scarica il progetto modificabile](https://frangiacorta.github.io/prisma/previews/fluoddity-208.prisma.json)
+
+[Verifica della 229](VERIFICA-229.md) · [Dati dei confronti](risultati-229.json)
 
 ## Come provarlo
 
 Dalla Libreria apri **Ultime creazioni → Corteccia · Fluoddity**. Il filmato è uno studio di sei secondi con 136.000 granelli. Il progetto riprende la stessa regola e le animazioni principali. Puoi usarle anche sulla tua scena.
 
-1. Parti dalla sfera, oppure apri una tua creazione. Premi **Fluoddity → Attiva** e scegli una regola. Con **Influenza** a zero il calcolo si spegne e resta la scena originaria. In **Forma → Influenza e forma** regola quanto i punti seguono la sagoma. Per conservare un cubo ben leggibile alza **Adesione**. Per liberare i granelli, abbassala.
+1. Parti dalla sfera, oppure apri una tua creazione. Premi **Fluoddity → Attiva** e scegli una regola. Con **Influenza** a zero il calcolo si mette in pausa e resta la scena originaria. In **Forma** regola quanto i punti seguono la sagoma. Per conservare un cubo ben leggibile alza **Adesione**. Per liberare i granelli, abbassala.
 2. Cambia **Superficie ↔ granelli**, il numero e il diametro. I pulsanti Punti, Sfere, Fili e Volume cambiano i parametri della scena. Puoi sovrapporre fili e fumo al risultato, aprire un taglio, cambiare palette e spostare la luce.
-3. In **Movimento → Forze e scie** modifica le forze e la persistenza. La scheda **Fisica** include nascita, sensori e confini. In **Regola** puoi mutare i coefficienti, selezionare una particella e scambiare codici SIM7. Le varianti si calcolano una alla volta. Alla chiusura riprende la riproduzione precedente.
+3. In **Moto** modifica il vincolo alla superficie, la fisica dei sensori e i confini. In **Scena** trovi i controlli condivisi con la composizione. In **Regola** puoi mutare i coefficienti, selezionare una particella e scambiare codici SIM7. Le varianti si calcolano una alla volta. Alla chiusura riprende la riproduzione precedente.
 4. **Flow** continua dalla scena dell’editor. Nel Playground scegli il banco prima di modificare i parametri. Puoi assegnare i controlli disponibili della simulazione e i normali controlli Prisma. L’audio modifica anche spinta, sensibilità e lunghezza delle scie.
 5. Con **Congela** fermi la simulazione e mantieni regolabili geometria, camera e materiale. Il progetto salva il seme, i parametri e il passo. Le operazioni in virgola mobile, il ritmo degli aggiornamenti e gli ingressi dal vivo possono cambiare il risultato quando lo riapri. Registra il mix per conservare una performance precisa.
 
@@ -16,7 +18,7 @@ Dalla Libreria apri **Ultime creazioni → Corteccia · Fluoddity**. Il filmato 
 
 La simulazione gira nel contesto WebGL2 di ciascun banco. Il file `fluoddity-core.js` contiene il codice GLSL del progetto originale per Fourier, regole, simmetria, mutazioni, riflessioni e comportamento delle particelle, con conversioni numeriche esplicite per GLSL ES. `colony-kernels.js` lo esegue con le 151 regole di [Fluoddity3D](https://github.com/aphid91/Fluoddity3D/tree/3d0ab24630c56c3e7c65267ea7637c7646c48d78). WebGL2 non espone i compute shader OpenGL 4.5, i buffer SSBO e le somme atomiche NVIDIA usate dal programma desktop. Due coppie di texture contengono posizioni e velocità. Le scie usano un campo tridimensionale con deposito additivo. La deposizione, le condizioni iniziali, i campionamenti e le collisioni sono adattati a WebGL2. La riproduzione può differire dall'originale.
 
-Il renderer di Prisma usa le coordinate come ingresso della geometria. La superficie in movimento deriva dalla densità dei campioni e può arrotondare i dettagli più piccoli. I veli usano un campo interpolato per mantenere connesse le facce. I peli spostano le radici. Il volume segue il percorso di Prisma. Il vecchio endpoint `/frame` è stato rimosso.
+Il renderer di Prisma usa le coordinate come ingresso della geometria. La superficie in movimento deriva dalla densità dei campioni e può arrotondare i dettagli più piccoli. I veli usano un campo interpolato per mantenere connesse le facce. Le radici dei filamenti restano sulla superficie e le punte seguono il campo. Il volume segue il percorso di Prisma. Il vecchio endpoint `/frame` è stato rimosso.
 
 Le scie richiedono WebGL2 con EXT_color_buffer_float. La griglia 256³ costa otto volte la memoria della 128³. In anteprima il numero di punti disegnati può essere ridotto. Il ritorno morbido raccorda posizione, velocità e colore dal 65% del ciclo. Andata e ritorno usa una memoria temporanea fino a 128 MiB per banco e interpola i campioni nelle scene lunghe. Evoluzione libera non garantisce il raccordo.
 
@@ -38,7 +40,7 @@ Il risultato deve indicare versione 2. Il servizio della 207 va sostituito per p
 
 - In Windows, `python legion/check-launcher.py` verifica 12 scenari con processi di prova e porte locali temporanee. Include gli arresti con codici negativi, Ctrl+C, il limite dei riavvii, la seconda finestra e il passaggio a un altro processo durante l'attesa. Il servizio in uso resta attivo. Richiede Python 3.10 o successivo e curl di Windows.
 
-- `node legion/compatibility.mjs` verifica gli estremi numerici di ogni scena della libreria e confronta i fotogrammi della stessa scena a due impostazioni di Fluoddity in editor e Flow. Per un sottoinsieme usa per esempio `node legion/compatibility.mjs reticolo`. Il controllo dei valori da solo non prova una differenza visiva.
+- `node legion/compatibility.mjs` verifica gli estremi numerici di ogni scena della libreria e confronta i fotogrammi della stessa scena a due impostazioni di Fluoddity in Editor, Playground e Flow. Per un sottoinsieme usa per esempio `node legion/compatibility.mjs reticolo`. Il controllo dei valori da solo non prova una differenza visiva.
 - `node legion/motion-check.mjs` modifica il numero di particelle durante 218 fotogrammi e verifica che la simulazione prosegua con lo stesso stato iniziale. I tempi includono una lettura GPU, escludono il disegno finale e non sono i fotogrammi al secondo di Flow.
 
 - `node legion/check.mjs` controlla regole, salvataggi, banchi, assegnazioni, audio e loop.

@@ -1,4 +1,4 @@
-import {veilDomainGLSL} from './veil-domain.js?v=2e60925ea907';
+import {veilDomainGLSL} from './veil-domain.js?v=439d312a394e';
 // Reconstruct a surface from the actual, immutable grain IDs. This is a finite
 // 128^3 density reconstruction, not a UV envelope or a second procedural shape.
 // The only GPU readback is the final min/max pair (32 bytes) used to bound the

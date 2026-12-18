@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {ArtDirection,inspectImage,contourDistance} from '../flow-vision.js?v=2e60925ea907';
-import {LiveBank} from '../flow-ready.js?v=2e60925ea907';
-import {normalizeFlow} from '../flow-model.js?v=2e60925ea907';
-import {planAutoScene,FlowDirector} from '../playground-flow.js?v=2e60925ea907';
+import {ArtDirection,inspectImage,contourDistance} from '../flow-vision.js?v=439d312a394e';
+import {LiveBank} from '../flow-ready.js?v=439d312a394e';
+import {normalizeFlow} from '../flow-model.js?v=439d312a394e';
+import {planAutoScene,FlowDirector} from '../playground-flow.js?v=439d312a394e';
 
 function picture(shape,color=[240,80,40],bg=[0,0,0]){
  const a=new Uint8Array(48*27*4);

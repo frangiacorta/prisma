@@ -1,9 +1,9 @@
 // Fade / DirectionalWipe adapted from gl-transitions (gre), MIT.
 // Original shaders, license and pinned provenance: vendor/gl-transitions/.
-import {transportFragment,transportComposite} from './flow-transport.js?v=2e60925ea907';
-import {Renderer} from './renderer.js?v=2e60925ea907';
-import {FLOW_MIX_STYLES,FLOW_GESTURES} from './flow-mix-style.js?v=2e60925ea907';
-import {deckCanvasIsFloat} from './playground-deck-buffer.js?v=2e60925ea907';
+import {transportFragment,transportComposite} from './flow-transport.js?v=439d312a394e';
+import {Renderer,studioContext} from './renderer.js?v=439d312a394e';
+import {FLOW_MIX_STYLES,FLOW_GESTURES} from './flow-mix-style.js?v=439d312a394e';
+import {deckCanvasIsFloat} from './playground-deck-buffer.js?v=439d312a394e';
 const flowKinds=Object.fromEntries(FLOW_MIX_STYLES.map(({id},index)=>[id,index+1]));
 flowKinds.passage=9;
 const passageMedia={cavity:0,smoke:1,fibres:2,canopy:3,grains:4};
@@ -115,7 +115,7 @@ function programFor(gl,fragmentSource,parallel=false){
 // Keep the editor running while the driver links the mixer on a fresh context.
 const preparedMixers=new WeakMap();
 export async function prepareMixer(canvas){
- const g=canvas.getContext('webgl2',contextOptions);
+ const g=studioContext(canvas);
  const ext=g?.getExtension('KHR_parallel_shader_compile');
  if(!ext)return;
  const programs=[];
@@ -185,10 +185,10 @@ function renderBank(g,program,u,vao,current,previous,aspect,variant,amount,monit
  g.uniform1f(u.aspect,aspect);g.uniform1f(u.variant,variant);g.uniform1f(u.bGray,amount);
  g.drawArrays(g.TRIANGLES,0,3);
 }
-const contextOptions={alpha:true,premultipliedAlpha:false,antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'};
+
 export class PlaygroundMixer{
  constructor(canvas){
-  this.canvas=canvas;const g=this.gl=canvas.getContext('webgl2',contextOptions);if(!g)throw Error('WebGL 2 non disponibile per il mix.');
+  this.canvas=canvas;const g=this.gl=studioContext(canvas);if(!g)throw Error('WebGL 2 non disponibile per il mix.');
   this.floating=!!g.getExtension('EXT_color_buffer_float');this.linearFloat=!!g.getExtension('OES_texture_float_linear');
   const programs=preparedMixers.get(g);preparedMixers.delete(g);
   this.vao=g.createVertexArray();this.program=programs?.[0]??programFor(g,fragment);this.present=programs?.[1]??programFor(g,presentationFragment);
@@ -317,7 +317,7 @@ export class PlaygroundMixer{
  }
  getMonitor(){
   if(this.monitor&&!this.monitor.gl.isContextLost())return this.monitor;
-  const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl2',contextOptions);
+  const canvas=document.createElement('canvas'),gl=studioContext(canvas);
   if(!gl)return null;
   gl.disable(gl.DITHER);const program=programFor(gl,bankFragment);
   this.monitor={gl,canvas,program,u:locations(gl,program,bankUniforms),vao:gl.createVertexArray(),

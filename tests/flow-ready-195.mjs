@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {LiveBank} from '../flow-ready.js?v=2e60925ea907';
+import {LiveBank} from '../flow-ready.js?v=439d312a394e';
 
 const current=Object.getOwnPropertyDescriptor(globalThis,'navigator');
 try{
