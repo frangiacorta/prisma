@@ -1,5 +1,5 @@
-import {usesMotionClock} from './animation-clock.js?v=ba0b5b100d2c';
-import {LIGHT_META,TRACK_META} from './studio-model.js?v=ba0b5b100d2c';
+import {usesMotionClock} from './animation-clock.js?v=69a7898a0337';
+import {LIGHT_META,TRACK_META} from './studio-model.js?v=69a7898a0337';
 
 // Deleted objects may still be addressed by a saved route. A new light or
 // field must not silently inherit the old one's modulation.

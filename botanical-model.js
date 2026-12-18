@@ -1,3 +1,12 @@
+// Same centreline for stem vertices and for particle guidance.
+export function stemProfile(random){
+ const phase=random()*Math.PI*2,lean=phase+.7+random()*1.7;
+ const trunk=Array.from({length:25},(_,i)=>{
+  const t=i/24,curve=lean+.48*Math.sin(t*5+phase),reach=.26*t*t-.055*Math.sin(t*5.3);
+  return [Math.cos(curve)*reach,2.77*t,Math.sin(curve)*reach];
+ });
+ return {trunk,phase,lean};
+}
 export const BOTANICAL_GROWTH_KEYS=['botGrowth','botBranchGrowth','botLeafGrowth','botFlowerGrowth'];
 export const botanicalAges=s=>[s.botGrowth??0,s.botBranchGrowth??s.botGrowth??0,s.botLeafGrowth??s.botGrowth??0,s.botFlowerGrowth??s.botGrowth??0];
 export const botanicalActive=s=>botanicalAges(s).some(value=>value>0);

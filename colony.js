@@ -1,8 +1,10 @@
-import {screen,add,deposit,diffuse,update} from './colony-kernels.js?v=ba0b5b100d2c';
-import {parameters} from './ultra.js?v=ba0b5b100d2c';
-import {sampleWarp,warpField,sharedWarpGLSL} from './optical-colony.js?v=ba0b5b100d2c';
-import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=ba0b5b100d2c';
-import {TraceLight} from './trace-light.js?v=ba0b5b100d2c';
+import {stemProfile,botanicalAges} from './botanical-model.js?v=69a7898a0337';
+import {rng} from './particle-model.js?v=69a7898a0337';
+import {screen,add,deposit,diffuse,update} from './colony-kernels.js?v=69a7898a0337';
+import {parameters} from './ultra.js?v=69a7898a0337';
+import {sampleWarp,warpField,sharedWarpGLSL} from './optical-colony.js?v=69a7898a0337';
+import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=69a7898a0337';
+import {TraceLight} from './trace-light.js?v=69a7898a0337';
 
 const fields=new WeakMap();
 export const currentColony=g=>fields.get(g);
@@ -84,6 +86,8 @@ export function injectField(src,growth=false){
  .replace('bool field=uForceCount>0||','bool field=uColonyGain.x>0.||uForceCount>0||')
  .replace('line*=vec3(uForm.xy,max(.06,uForm.z*uForm.w));',
   'line+=colonyPoint(vec3(0.),seed,uPhase);line*=vec3(uForm.xy,max(.06,uForm.z*uForm.w));')
+ .replace('float age=clamp(development*','float sap=colonyTransport((aStart.xyz-vec3(0.,1.38,0.))*.8).w*uColonyGain.x*uColonyLook.y;development+=sap*.5*development*(1.-development);float age=clamp(development*')
+ .replace('float organSize=vKind>1.5?uBotDimensions.z:uPetals.y;', 'float organSize=(vKind>1.5?uBotDimensions.z:uPetals.y)*(1.+sap*.6);')
  .replace('vec3 plantField(vec3 point){','vec3 plantField(vec3 point){point=colonyMesh(point);')
  .replace('vec3 delta=(target-local)*size','vec3 delta=(colonyMesh(target)-local)*size')
  .replace('vec3 p=anchors[0],origin=', 'vec3 p=colonyMesh(anchors[0]),origin=')
@@ -175,6 +179,17 @@ export class Colony{
    g.uniform4fv(at('uRule'),config.rule);
    g.uniform1f(at('cohorts'),Math.max(1,c.num_cohorts));g.uniform1f(at('ruleSeed'),c.rule_seed);
    g.uniform1f(at('randomSeed'),(d.seed%65536)*.618);
+   if(at('uSpine')!=null){
+    const s=this.environment;
+    if(this.lastBotSeed!==s.seed||!this.spine){
+     this.spine=stemProfile(rng(s.seed)).trunk.flat();this.lastBotSeed=s.seed;
+    }
+    g.uniform3fv(at('uSpine'),this.spine);
+    g.uniform4fv(at('uAges'),botanicalAges(s));
+    g.uniform4f(at('uGarden'),s.botStemLength??1,s.botSpread??.55,s.botFlowerSize??1,s.stemBend||0);
+    g.uniform4f(at('uFlows'),s.structWeave||0,s.structWeaveGrowth||0,s.structWeaveCup||0,s.pVolumeContinuity||0);
+    g.uniform4f(at('uMotionField'),d.follow,s.pVolumeTurbulence??.5,s.pVolumeDensity??1,s.pVolumeViscosity||0);
+   }
    g.uniform1f(at('uBaseForm'),d.baseForm);
    for(const k of ['envelope','sculpt','boundary'])g.uniform4fv(at(k),d[k]);
    g.uniform4f(at('birth'),c.initial_conditions,c.init_spacing,c.boundary_conditions,0);
@@ -350,7 +365,7 @@ export class Colony{
   this.previous=d.tick;
   const end=Math.min(target,this.step+maxSteps);
   if(this.step<end){
-   this.configure(d);g.useProgram(this.programs[0].p);bindGrowth(g,this.programs[0].p,s,t,4);
+   this.environment=s;this.configure(d);this.environment=null;g.useProgram(this.programs[0].p);bindGrowth(g,this.programs[0].p,s,t,4);
    while(this.step<end)this.advance();
    if(!offline){this.fence=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);g.flush();}
   }

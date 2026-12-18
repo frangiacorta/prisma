@@ -1,4 +1,4 @@
-import {preferenceCost} from './flow-preferences.js?v=ba0b5b100d2c';
+import {preferenceCost} from './flow-preferences.js?v=69a7898a0337';
 // Observe the composited output, after all live changes. The tiny probe never
 // requests asynchronous reads, never persists frame data or uses a capture device.
 const width=48,height=27;

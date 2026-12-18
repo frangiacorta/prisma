@@ -1,11 +1,11 @@
-import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=ba0b5b100d2c';
-import {probe,picking} from './scene-pick.js?v=ba0b5b100d2c';
-import {rng} from './particle-model.js?v=ba0b5b100d2c';
-import {livingOcclusionGLSL} from './living-composition.js?v=ba0b5b100d2c';
-import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=ba0b5b100d2c';
-import {botanicalAges} from './botanical-model.js?v=ba0b5b100d2c';
-import {linearRgb} from './material-color.js?v=ba0b5b100d2c';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=ba0b5b100d2c';
+import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=69a7898a0337';
+import {probe,picking} from './scene-pick.js?v=69a7898a0337';
+import {rng} from './particle-model.js?v=69a7898a0337';
+import {livingOcclusionGLSL} from './living-composition.js?v=69a7898a0337';
+import {corollaGLSL,flowerColumns,flowerDensity,flowerDensityGLSL} from './botanical-optics.js?v=69a7898a0337';
+import {botanicalAges,stemProfile} from './botanical-model.js?v=69a7898a0337';
+import {linearRgb} from './material-color.js?v=69a7898a0337';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,bindBotanicalSpace} from './botanical-space.js?v=69a7898a0337';
 
 const TAU=Math.PI*2;
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -150,13 +150,7 @@ export function botanicalGraph(seed){
    b.square[0]+=area*x*x;b.square[1]+=area*y*y;b.square[2]+=area*z*z;
   }
  }
- const phase=random()*TAU,lean=phase+.7+random()*1.7;
- const trunk=[];
- for(let i=0;i<=24;i++){
-  const t=i/24,curve=lean+.48*Math.sin(t*5+phase);
-  const reach=.26*t*t-.055*Math.sin(t*5.3);
-  trunk.push([Math.cos(curve)*reach,2.77*t,Math.sin(curve)*reach]);
- }
+ const {trunk,phase,lean}=stemProfile(random);
  const main=axis(trunk,0,.32,.0105,.0009,-1,0);
  // A panicle has a handful of upright axes, with uneven side sprays on each.
  // Its silhouette comes from the order and vigour of the forks, not a row

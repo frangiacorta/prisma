@@ -44,13 +44,44 @@ void main(){
 }`;
 export function advectOpticalSurface(shader,source){
  if(!source._colonySurface)return shader;
- return shader.replace(/vec3 transform\(vec3 p\)\{([^{}]*)return p;\}/,`${advectGLSL}
+ return shader.replace(/vec3 transform\(vec3 p\)\{([^{}]*)return p;\}/,`${sharedWarpGLSL}${nativeVolume}
 vec3 transform(vec3 p){$1 return advectCoordinates(p);}`);
 }
-const warpTextures=new WeakMap();
+// Preserve local strands at the simulation resolution. The smoothed field
+// supplies large-scale motion, independent of the number of grid cells.
+const nativeVolume=`
+uniform highp sampler2D uNativeFlow;
+uniform vec4 uFlowFit;
+vec3 advectCoordinates(vec3 p){
+ vec3 q=p/uFlowFit.x+vec3(0.,uFlowFit.y,0.);
+ float a=q.y*uFlowFit.z,c=cos(a),s=sin(a);
+ q.xz=mat2(c,s,-s,c)*q.xz;
+ vec3 offset=colonyTransport(p).xyz;
+ float edge=1.-smoothstep(.88,1.,max(max(abs(q.x),abs(q.y)),abs(q.z)));
+ if(edge>0.){
+  vec2 size=vec2(textureSize(uNativeFlow,0));float n=size.x/16.;
+  vec3 u=clamp((q*.5+.5)*n-.5,vec3(0.),vec3(n-1.));
+  float z=floor(u.z),k=min(z+1.,n-1.);
+  vec2 uv=u.xy+.5;
+  vec4 v=mix(textureLod(uNativeFlow,(uv+n*vec2(mod(z,16.),floor(z/16.)))/size,0.),
+             textureLod(uNativeFlow,(uv+n*vec2(mod(k,16.),floor(k/16.)))/size,0.),fract(u.z));
+  v.xz=mat2(c,-s,s,c)*v.xz;
+  offset+=uFlowFit.w*edge*(.012*v.xyz/(.03+length(v.xyz))+.009*p*v.w/(.02+v.w));
+ }
+ return p-offset;
+}
+`;
+const warpTextures=new WeakMap(),nativeFields=new WeakMap();
+export function bindNativeField(g,loc){
+ const f=nativeFields.get(g);if(!f||!loc.uNativeFlow)return;
+ const d=f.frame;
+ g.activeTexture(g.TEXTURE0+22);g.bindTexture(g.TEXTURE_2D,f.volume[0]);g.uniform1i(loc.uNativeFlow,22);
+ g.uniform4f(loc.uFlowFit,Math.abs(d.fit)>.1?3.9:1.28,d.fit,d.turn,d.mix*(1.-.85*d.bind)*(1.-d.back));
+}
+
 export const opticalField=g=>warpTextures.get(g);
 export function warpField(f,compile,screen){
- const g=f.g,d=f.frame,prog=f.warpProgram??=compile(g,screen,sampleWarp);
+ nativeFields.set(f.g,f);const g=f.g,d=f.frame,prog=f.warpProgram??=compile(g,screen,sampleWarp);
  if(!f.warp){if(!f.compiled)prog.check();f.warp=f.target(512,512);warpTextures.set(g,f.warp[0]);}
  g.disable(g.BLEND);g.disable(g.SCISSOR_TEST);g.disable(g.DEPTH_TEST);g.disable(g.CULL_FACE);
  g.bindVertexArray(f.empty);g.bindFramebuffer(g.FRAMEBUFFER,f.warp.fb);g.viewport(0,0,512,512);g.useProgram(prog.p);

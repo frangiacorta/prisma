@@ -1,6 +1,6 @@
-import {GROWTH_GLSL} from './growth-material.js?v=ba0b5b100d2c';
-import {BASE_FORM_GLSL} from './base-forms.js?v=ba0b5b100d2c';
-import {behaviour} from './fluoddity-core.js?v=ba0b5b100d2c';
+import {GROWTH_GLSL} from './growth-material.js?v=69a7898a0337';
+import {BASE_FORM_GLSL} from './base-forms.js?v=69a7898a0337';
+import {behaviour} from './fluoddity-core.js?v=69a7898a0337';
 // Fluoddity3D, Jesse Gelders, MIT (legion/LICENSE). GLSL ES port of
 // entity_update, fourier6_6 and canvas_update_3d. Each invocation writes one
 // particle. A separate additive raster pass replaces CUDA/GL image atomics.
@@ -62,6 +62,8 @@ export const update=shared+`
 uniform vec4 uRule[30],birth,env,flags,forcePt[8],strength[8];
 uniform vec2 colour;
 ${GROWTH_GLSL}
+uniform vec3 uSpine[25];
+uniform vec4 uAges,uGarden,uFlows,uMotionField;
 uniform vec4 envelope,sculpt,boundary;
 ${BASE_FORM_GLSL}
 float signedBody(vec3 p){
@@ -153,6 +155,35 @@ void main(){
   vec4 tissue=organicGrowth(p*1.28);
   vec3 grad=tissue.yzw/(1.+length(tissue.yzw));
   v+=.006*uGrowthShape.x*grad*(.25+uGrowthShape.z);
+ }
+ // Sample the active part of the same stem used by the botanical mesh.
+ float response=uMotionField.x;
+ if(response>0.){
+  float age=max(max(uAges.x,uAges.y),max(uAges.z,uAges.w));
+  if(age>0.){
+   float len=max(.02,abs(uGarden.x));
+   float t=clamp((p.y+.86)/(1.73*len),0.,min(age/.32,1.));
+   int k=min(23,int(t*24.));
+   vec3 axis=mix(uSpine[k],uSpine[k+1],t*24.-float(k))*.625;
+   axis.y=axis.y*uGarden.x-.86;
+   axis.x+=uGarden.w*t*t*.26;
+   float a=group*2.39996323+t*3.;
+   axis.xz+=vec2(cos(a),sin(a))*smoothstep(.26,1.,t)*uGarden.y*uAges.y*.5;
+   vec3 pull=axis-p;
+   v+=response*min(1.,age)*(.003+.002*uAges.w*uGarden.z)*pull/(.2+length(pull));
+   v.y+=.0015*response*uAges.x*sign(uGarden.x);
+  }
+  if(uFlows.x>0.){
+   float ring=.22+uFlows.z*.41;
+   float radial=length(p.xz);
+   vec3 around=normal(vec3(-p.z,0.,p.x));
+   v+=response*uFlows.x*(.002*around*uFlows.y-.003*normal(vec3(p.x,0.,p.z))*(radial-ring));
+  }
+  if(uFlows.w>0.){
+   float pressure=uFlows.w*response;
+   v+=.0006*pressure*vec3(sin(6.*p.y),min(2.,uMotionField.z*.5),cos(6.*p.x))*uMotionField.y;
+   v*=1.-.12*pressure*clamp(uMotionField.w,0.,1.);
+  }
  }
  contact(p,v);
  if(flags.z>.5&&length(p)>.97){vec3 n=normal(p);p=n*.97;v-=1.85*max(dot(v,n),0.)*n;}
