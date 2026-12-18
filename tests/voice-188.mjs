@@ -1,6 +1,6 @@
 // Offline, one analysis row per 10 ms. No audio devices.
 import assert from 'node:assert/strict';
-import {InstrumentMasks} from '../music-structure.js?v=69a7898a0337';
+import {InstrumentMasks} from '../music-structure.js?v=56856eb9f2f4';
 
 function envelope(bed=0){
  const m=new InstrumentMasks(),out={},mag=new Float32Array(241),trace=[];

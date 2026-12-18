@@ -1,4 +1,4 @@
-import {DEFAULTS,mutate} from './ultra.js?v=69a7898a0337';
+import {DEFAULTS,mutate} from './ultra.js?v=56856eb9f2f4';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const labels=['Spinta assiale','Spinta laterale','Sensibilità','Mutazione','Attrito','Scarto laterale','Angolo sensori','Forza','Distanza sensori','Persistenza','Diffusione','Ricambio'];
 const physics=['axial_force','lateral_force','sensor_gain','mutation_scale','drag','strafe_power','sensor_angle','global_force_mult','sensor_distance','trail_persistence','trail_diffusion','hazard_rate'];
@@ -14,12 +14,15 @@ async function fromCode(s){
  if(data.rule?.length!==120||!data.rule.every(Number.isFinite)||!data.settings||!data.sweeps||!data.jitters||!data.appearance||!physics.every(k=>Number.isFinite(data.physics?.[k])))throw Error('Regola incompleta');
  return data;
 }
-export function mountUltra({parent,before,read,write,getPass,variants,play,readScene,editScene}){
+export function mountUltra({parent,before,navigate,open,read,write,getPass,variants,play,readScene,editScene}){
  const entry=node('button','Fluoddity','ultra-open outline'),panel=node('section',null,'ultra-panel'),main=node('div',null,'ultra-body'),note=node('output','Scegli una regola e attiva la simulazione.');
  entry.type='button';entry.title='Regola il movimento della materia e delle scie';
- panel.popover='auto';panel.id=parent.id==='playground'?'ultra-live':'ultra-editor';entry.popoverTargetElement=panel;
- const head=node('header'),close=node('button','×');close.onclick=()=>panel.hidePopover();close.ariaLabel='Chiudi';
- head.append(node('strong','Fluoddity3D'),close);panel.append(head,main,note);parent.append(panel);before.before(entry);
+ panel.id=open?'ultra-editor':'ultra-live';
+ if(!open){panel.popover='auto';entry.popoverTargetElement=panel}
+ else {entry.textContent='Colonia';panel.classList.add('docked');panel.hidden=true}
+ const dismiss=()=>{if(open){if(panel.parentElement?.tagName==='DETAILS')panel.parentElement.open=false}else panel.hidePopover()};
+ const head=node('header'),close=node('button','×');close.onclick=dismiss;close.ariaLabel='Chiudi';
+ head.append(node('strong','Colonia · Fluoddity3D'),close);if(open)head.hidden=true;panel.append(head,main,note);parent.append(panel);before.before(entry);
  let u,rules,shared,tab=0,deck='A',axis='x',last,history=0;
  const flush=(redraw=false,gesture=false)=>{
   const t=performance.now();write(structuredClone(u),deck,!gesture||t-history>350);history=t;
@@ -31,7 +34,7 @@ export function mountUltra({parent,before,read,write,getPass,variants,play,readS
   shared={...(readScene(deck)||{})};shared.sceneGrains??=(shared.engine==='particles'||shared.pLiving?1:0);const raw=read(deck);u=structuredClone({...DEFAULTS,...raw});u.config??=structuredClone(rules[u.name]||rules[DEFAULTS.name]);build();
  }
  function build(){
-  main.replaceChildren();
+  main.replaceChildren();message(u.enabled?(u.mix?'Regola attiva · '+u.name.split('/').pop():'In pausa · alza Influenza per riprendere'):'Attiva la colonia per vedere la simulazione.');
   const row=()=>{const r=node('div',null,'ultra-row');main.append(r);return r};
   function button(r,label,call,on=false){const e=node('button',label);e.type='button';e.classList.toggle('on',on);e.onclick=()=>Promise.resolve().then(call).catch(message);r.append(e);return e}
   function select(title,items,value,call){
@@ -40,7 +43,9 @@ export function mountUltra({parent,before,read,write,getPass,variants,play,readS
    el.value=value;el.onchange=()=>call(el.value);const label=node('label',title);label.append(el);main.append(label)
   }
   function slider(label,key,min,max,step=.01,obj=u,reset=false){
-   const l=node('label',label),r=node('input'),n=node('input');
+   const l=node('label',label),r= node('input'),n=node('input');
+   const hint=({contain:'Aumenta il vincolo al profilo. Il rimbalzo dipende dalla dinamica della scena.',mix:'A zero la colonia si ferma e la scena torna alla sua forma. Rialza il valore per riprendere.',bind:'Richiama le particelle verso la loro posizione sulla forma.',follow:'Trasmette alla colonia le variazioni di geometria, crescita e suono.',warm:'Passi calcolati prima del primo fotogramma. Aumentano il tempo di preparazione.',mod:'Varia le forze nel tempo attraverso le armoniche della regola.',sensor_angle:'Aumenta la distanza angolare tra i sensori della particella.',sensor_distance:'Quanto lontano la particella cerca una scia da seguire.',trail_diffusion:'Allarga le scie che orientano le particelle vicine.',shutter:'Estende la scia nella direzione del moto.'})[key];
+   if(hint){l.title=hint;r.setAttribute('aria-description',hint);r.onfocus=()=>message(hint)}
    r.type='range';n.type='number';for(const el of [r,n]){Object.assign(el,{min,max,step,value:Number((obj[key]||0).toFixed(4))});el.ariaLabel=label}
    const input=el=>{if(!Number.isFinite(el.valueAsNumber))return;obj[key]=Math.max(min,Math.min(max,el.valueAsNumber));(el===r?n:r).value=obj[key];if(obj===shared){editScene(deck,{[key]:obj[key]},performance.now()-history>350);history=performance.now();return}if(reset)u.seed++;flush(false,true)};
    const fill=()=>r.style.setProperty('--pct',(r.valueAsNumber-min)/(max-min)*100+'%');fill();
@@ -49,15 +54,19 @@ export function mountUltra({parent,before,read,write,getPass,variants,play,readS
   }
   const opts=items=>Object.fromEntries(items.map(x=>[x,x]));
   const top=row();
-  if(!variants)for(const id of ['A','B'])button(top,'Banco '+id,()=>{deck=id;load()},id===deck);
+  if(!open)for(const id of ['A','B'])button(top,'Banco '+id,()=>{deck=id;load()},id===deck);
   button(top,u.enabled?'Attiva ✓':'Attiva',()=>{change('enabled',!u.enabled);if(u.enabled)play?.(true);else message('Evoluzione disattivata')},u.enabled);
   button(top,'Nuovo seme',()=>{u.freeze=null;change('seed',u.seed+1)});
   button(top,u.freeze==null?'Congela':'Riprendi',()=>{u.freezeReturn=getPass(deck)?.frame?.back||0;change('freeze',u.freeze==null?(getPass(deck)?.tick||0):null)},u.freeze!=null);
-  const tabs=row();['Materia','Fisica','Regola','Luce','Scena'].forEach((name,i)=>button(tabs,name,()=>{tab=i;build()},i===tab));
+  const tabs=row();['Forma','Moto','Regola','Luce','Scena'].forEach((name,i)=>button(tabs,name,()=>{
+   if(open){panel.openTab=i;navigate(['shape','motion','fields','light','background'][i]);return}
+   tab=i;build()
+  },i===tab));
+  if(!u.enabled&&open&&tab>1){main.append(node('small','Attiva la colonia per usare questi controlli.'));return}
   const c=u.config,rt=true;
   const flag=(r,k,text)=>button(r,text,()=>change(k,!u[k]),u[k]);
   if(tab===0){
-   select('Regola',opts(Object.keys(rules).sort((a,b)=>+b.startsWith('Core/')-+a.startsWith('Core/'))),u.name,v=>{u.config=structuredClone(rules[v]);change('name',v,true)});
+   select('Regola',opts([...(rules[u.name]?[]:[u.name]),...Object.keys(rules)].sort((a,b)=>+b.startsWith('Core/')-+a.startsWith('Core/'))),u.name,v=>{if(!rules[v])return;u.config=structuredClone(rules[v]);change('name',v,true)});
    slider('Influenza','mix',0,1);
    slider('Adesione alla forma','bind',0,1);
    slider('Risposta alla scena','follow',0,1);
@@ -69,7 +78,8 @@ export function mountUltra({parent,before,read,write,getPass,variants,play,readS
    button(actions,'Sfere',()=>apply({pVolumeContinuity:0,pSprite:1,sceneGrains:1,pSize:Math.max(shared.pSize,4),pTrailOpacity:0},'spheres'));
    button(actions,'Fili',()=>apply({pVolumeContinuity:0,sceneGrains:1,pTrailCount:Math.min(60000,shared.pCount||12000),pTrailLength:.27,pTrailOpacity:.82,pTrailWidth:.93,pTrailQuality:16},'curves'));
    button(actions,'Volume',()=>apply({pVolumeSource:2,pVolumeContinuity:1,pVolumeDensity:1.55,pVolumeSmoke:.48,pVolumeShadow:.32},'volume'));
-   main.append(node('small','Questi tasti impostano i controlli della scena. Puoi combinarli qui o nel pannello Forma.'));
+   if(open)main.append(node('small','Numero e diametro seguono i granelli della scena. Le scie usano la stessa traiettoria.'));
+   if(!open){
    slider('Superficie / granelli','sceneGrains',0,1,.01,shared);
    slider('Numero di granelli','pCount',0,4000000,100,shared);
    slider('Diametro (px)','pSize',.08,256,.01,shared);
@@ -78,13 +88,14 @@ export function mountUltra({parent,before,read,write,getPass,variants,play,readS
    slider('Lunghezza scie','pTrailLength',0,1,.005,shared);
    slider('Opacit\u00e0 scie','pTrailOpacity',0,1,.01,shared);
    if(shared.pTrailOpacity)slider('Spessore (px)','pTrailWidth',.015,64,.005,shared);
-   if(shared.pTrailOpacity&&shared.pTrailLength&&shared.pTrailCount){slider('Curvatura delle scie','bend',-2,2);slider('Estensione del moto','length',.01,60)}
+   }
+   if(shared.filLength||shared.pTrailOpacity&&shared.pTrailLength&&shared.pTrailCount){slider('Curvatura delle scie','bend',-2,2);slider('Estensione del moto','length',.01,60)}
    slider('Torsione sagoma','turn',-12,12);
    slider('Passi / s','rate',1,120,1);slider('Passi iniziali','warm',0,120,1,u,true);
    select('Griglia scie',{128:'128\u00b3',256:'256\u00b3'},u.res,v=>change('res',+v,true));
    select('Fine ciclo',{return:'Raccordo morbido',swing:'Andata e ritorno',live:'Evoluzione libera'},u.loop,v=>change('loop',v));
    const b=row();if(c.settings.initial_conditions===0)flag(b,'fit','Centra alla nascita');
-   if(variants)button(b,'9 varianti',()=>{panel.hidePopover();variants()});
+   if(variants)button(b,'9 varianti',()=>{dismiss();variants()});
    main.append(node('small','Salvi seme, regola e parametri. Il movimento dal vivo pu\u00f2 differire da una nuova esportazione. Per conservare la performance registra il mix.'));
   }else if(tab===1){
    if(rt){
@@ -99,17 +110,22 @@ export function mountUltra({parent,before,read,write,getPass,variants,play,readS
    if(rt){slider('Deriva','gravity_strafe',-2,2,.001,c.settings);flag(row(),'dish','Collisione con la vasca')}
   }else if(tab===2){
    const b=row();button(b,'Muta',()=>{u=mutate(u,.68);flush(true)});
+   button(b,'Nuova regola',()=>{
+    const r=crypto.getRandomValues(new Uint32Array(120));
+    c.rule=Array.from(r,x=>(x/4294967296-.5)*2);
+    u.name='Personale';change('seed',u.seed+1,true)
+   });
    if(rt)button(b,'Preleva dalla scena',()=>{
     const pass=getPass(deck);if(!pass?.frame||u.mix<=0)throw Error('Attiva la simulazione e alza Influenza prima del prelievo');
     const canvas=variants?document.querySelector('#art'):document.querySelector('#playground-output');
-    panel.hidePopover();canvas.style.cursor='crosshair';
+    dismiss();canvas.style.cursor='crosshair';
     canvas.addEventListener('pointerdown',async e=>{
      e.stopImmediatePropagation();e.preventDefault();canvas.style.cursor='';
      try{const r=canvas.getBoundingClientRect(),pick=[2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height];
       const rule=await pass.pick(pick);
       if(!Array.isArray(rule))throw Error('Ripeti il prelievo');
       c.rule=rule;change('seed',u.seed+1);message('Regola della particella acquisita');
-     }catch(err){message(err)}panel.showPopover()
+     }catch(err){message(err)}if(open){if(panel.parentElement?.tagName==='DETAILS')panel.parentElement.open=true}else panel.showPopover()
     },{once:true,capture:true})
    });
    slider('Modulazione Fourier','mod',0,1);
@@ -130,12 +146,12 @@ export function mountUltra({parent,before,read,write,getPass,variants,play,readS
     }
    }
   }else if(tab===3){
-   slider('Esposizione','exposure',-4,4,.01,shared);
+   if(!open){slider('Esposizione','exposure',-4,4,.01,shared);
    slider('Rugosit\u00e0','roughness',0,1,.01,shared);
    slider('Metallo','metal',0,1,.01,shared);
    slider('Trasparenza','transparency',0,1,.01,shared);
    slider('Emissione','emission',0,4,.01,shared);
-   slider('Iridescenza','iridescence',0,1,.01,shared);
+   slider('Iridescenza','iridescence',0,1,.01,shared)}
    const b=row();
    button(b,'Luce OptiX',()=>{change('rtx',!u.rtx);message(u.rtx?'Connessione locale in corso':'Luci di Prisma')},u.rtx);
    main.append(node('small','Solo il tracciamento dei raggi richiede il Legion. Il servizio riceve coordinate 3D e restituisce una mappa di luce.'));
@@ -151,17 +167,22 @@ export function mountUltra({parent,before,read,write,getPass,variants,play,readS
     const guide=node('a','Configurazione e avvio del Legion');guide.href='https://github.com/frangiacorta/prisma/tree/gh-pages/legion';guide.target='_blank';guide.rel='noopener';main.append(guide)
    }
   }else{
-   slider('Scala','scale',.22,4.5,.01,shared);
+   if(!open){slider('Scala','scale',.22,4.5,.01,shared);
    for(const k of ['X','Y','Z'])slider('Rotazione '+k,'rotate'+k,-180,180,.1,shared);
    for(const k of ['X','Y'])slider('Posizione '+k,'position'+k,-2,2,.001,shared);
    slider('Messa a fuoco','focusDepth',-3,3,.01,shared);
-   slider('Sfocatura','focusBlur',0,1,.01,shared);
+   slider('Sfocatura','focusBlur',0,1,.01,shared)}
    flag(row(),'pad','Navigazione gamepad');
    select('Stereoscopia',{off:'Spenta',parallel:'Parallela',cross:'Incrociata'},u.stereo,v=>change('stereo',v));
    slider('Scia di movimento','shutter',0,1);
   }
  }
- entry.addEventListener('click',async()=>{if(!rules)({RULES:rules}=await import('./ultra-rules.js?v=69a7898a0337'));load()});
- window.addEventListener('prisma-ultra-frame',e=>{if(panel.matches(':popover-open')&&getPass(deck)===e.detail.pass)message(e.detail.msg)});
+ panel.dock=async(host,i)=>{
+  panel.hidden=false;host.append(panel);tab=i;
+  if(!rules)({RULES:rules}=await import('./ultra-rules.js?v=56856eb9f2f4'));
+  if(panel.parentElement===host&&host.isConnected)load()
+ };
+ entry.addEventListener('click',async()=>{if(open)return open();if(!rules)({RULES:rules}=await import('./ultra-rules.js?v=56856eb9f2f4'));load()});
+ window.addEventListener('prisma-ultra-frame',e=>{if((open?panel.parentElement?.open:panel.matches(':popover-open'))&&getPass(deck)===e.detail.pass)message(e.detail.msg)});
  return panel;
 }

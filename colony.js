@@ -1,15 +1,15 @@
-import {stemProfile,botanicalAges} from './botanical-model.js?v=69a7898a0337';
-import {rng} from './particle-model.js?v=69a7898a0337';
-import {screen,add,deposit,diffuse,update} from './colony-kernels.js?v=69a7898a0337';
-import {parameters} from './ultra.js?v=69a7898a0337';
-import {sampleWarp,warpField,sharedWarpGLSL} from './optical-colony.js?v=69a7898a0337';
-import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=69a7898a0337';
-import {TraceLight} from './trace-light.js?v=69a7898a0337';
+import {stemProfile,botanicalAges} from './botanical-model.js?v=56856eb9f2f4';
+import {rng} from './particle-model.js?v=56856eb9f2f4';
+import {screen,add,deposit,diffuse,update} from './colony-kernels.js?v=56856eb9f2f4';
+import {parameters} from './ultra.js?v=56856eb9f2f4';
+import {sampleWarp,warpField,sharedWarpGLSL} from './optical-colony.js?v=56856eb9f2f4';
+import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=56856eb9f2f4';
+import {TraceLight} from './trace-light.js?v=56856eb9f2f4';
 
 const fields=new WeakMap();
 export const currentColony=g=>fields.get(g);
 const physics=['axial_force','lateral_force','sensor_gain','mutation_scale','drag','strafe_power','sensor_angle','global_force_mult','sensor_distance','trail_persistence','trail_diffusion','hazard_rate'];
-const limits=[[-1,1],[-1,1],[0,10],[0,1],[-1,1],[0,.5],[-1,1],[0,2],[0,3],[0,1],[0,1],[0,.05]];
+const limits=[[-1,1],[-1,1],[0,10],[0,1],[-1,1],[0,1],[-1,1],[0,2],[0,3],[0,1],[0,1],[0,.05]];
 export const flowing=s=>!!(s.ultra?.enabled&&s.ultra.mix>0&&s.ultra.config?.rule?.length===120);
 export function useField(owner,program,s){
  const f=fields.get(owner.gl);
@@ -88,6 +88,7 @@ export function injectField(src,growth=false){
   'line+=colonyPoint(vec3(0.),seed,uPhase);line*=vec3(uForm.xy,max(.06,uForm.z*uForm.w));')
  .replace('float age=clamp(development*','float sap=colonyTransport((aStart.xyz-vec3(0.,1.38,0.))*.8).w*uColonyGain.x*uColonyLook.y;development+=sap*.5*development*(1.-development);float age=clamp(development*')
  .replace('float organSize=vKind>1.5?uBotDimensions.z:uPetals.y;', 'float organSize=(vKind>1.5?uBotDimensions.z:uPetals.y)*(1.+sap*.6);')
+ .replace('vec3 p=root+basis*local;', 'vec3 p=root+basis*local;vec4 transport=colonyTransport((p-center)/max(.001,uFrame.x));p+=uFrame.x*transport.xyz*mix(1.,smoothstep(0.,.26,h),bindingGain);visible*=1.+.42*transport.w*uColonyGain.x*uColonyLook.y;')
  .replace('vec3 plantField(vec3 point){','vec3 plantField(vec3 point){point=colonyMesh(point);')
  .replace('vec3 delta=(target-local)*size','vec3 delta=(colonyMesh(target)-local)*size')
  .replace('vec3 p=anchors[0],origin=', 'vec3 p=colonyMesh(anchors[0]),origin=')

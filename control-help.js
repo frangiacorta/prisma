@@ -1,23 +1,23 @@
-import {DEFORM_HELP} from './deformation-stack.js?v=69a7898a0337';
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=69a7898a0337';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=69a7898a0337';
-import {AUDIO_HELP} from './audio-model.js?v=69a7898a0337';
-import {EXTRA_HELP} from './control-help-extra.js?v=69a7898a0337';
-import {FRACTAL_HELP} from './fractal-form.js?v=69a7898a0337';
-import {CELLULAR_HELP} from './cellular-form.js?v=69a7898a0337';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=69a7898a0337';
-import {livingWeights} from './living-composition.js?v=69a7898a0337';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=69a7898a0337';
-import {trailLightCompensation} from './particle-model.js?v=69a7898a0337';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=69a7898a0337';
-import {META} from './model.js?v=69a7898a0337';
-import {selectionSupport} from './control-help-context.js?v=69a7898a0337';
-import {pathValue} from './path-meta.js?v=69a7898a0337';
-import {syncMaterialControl} from './studio-model.js?v=69a7898a0337';
-import {FINISH_FILTERS} from './finishing.js?v=69a7898a0337';
-import {italianNumber,parameterUnits} from './parameter-units.js?v=69a7898a0337';
+import {DEFORM_HELP} from './deformation-stack.js?v=56856eb9f2f4';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=56856eb9f2f4';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=56856eb9f2f4';
+import {AUDIO_HELP} from './audio-model.js?v=56856eb9f2f4';
+import {EXTRA_HELP} from './control-help-extra.js?v=56856eb9f2f4';
+import {FRACTAL_HELP} from './fractal-form.js?v=56856eb9f2f4';
+import {CELLULAR_HELP} from './cellular-form.js?v=56856eb9f2f4';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=56856eb9f2f4';
+import {livingWeights} from './living-composition.js?v=56856eb9f2f4';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=56856eb9f2f4';
+import {trailLightCompensation} from './particle-model.js?v=56856eb9f2f4';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=56856eb9f2f4';
+import {META} from './model.js?v=56856eb9f2f4';
+import {selectionSupport} from './control-help-context.js?v=56856eb9f2f4';
+import {pathValue} from './path-meta.js?v=56856eb9f2f4';
+import {syncMaterialControl} from './studio-model.js?v=56856eb9f2f4';
+import {FINISH_FILTERS} from './finishing.js?v=56856eb9f2f4';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=56856eb9f2f4';
 // Short explanations shared by hover, keyboard focus and touch.
-import {BIO_HELP,growing,sources as bioSources,hasSource} from './growth-model.js?v=69a7898a0337';
+import {BIO_HELP,growing,sources as bioSources,hasSource} from './growth-model.js?v=56856eb9f2f4';
 const HELP={...BIO_HELP,
  ...DEFORM_HELP,
  finishWarpChannelX:'Sceglie il segnale che sposta i pixel in orizzontale. Con Spostamento X a zero la scelta non ha effetto.',

@@ -1,28 +1,28 @@
-import {ultraParameters,ULTRA_PARAMS} from './ultra.js?v=69a7898a0337';
-import {tdSources,cleanMemory} from './performance-state.js?v=69a7898a0337';
+import {ultraParameters,ULTRA_PARAMS,colonyDefaults} from './ultra.js?v=56856eb9f2f4';
+import {tdSources,cleanMemory} from './performance-state.js?v=56856eb9f2f4';
 // Project-only data: never retain devices, canvases or a nested performance.
-import {META,GROUPS} from './model.js?v=69a7898a0337';
-import {setDuration} from './animation-clock.js?v=69a7898a0337';
-import {cloudBody,grainMix,setGrainMotion} from './body-layers.js?v=69a7898a0337';
-import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=69a7898a0337';
-import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=69a7898a0337';
-import {migrateFiberMaterial} from './fiber-material.js?v=69a7898a0337';
-import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=69a7898a0337';
-import {pathMeta} from './path-meta.js?v=69a7898a0337';
-import {IMAGE_OPERATORS} from './image-graph.js?v=69a7898a0337';
-import {FORCE_META} from './particle-forces.js?v=69a7898a0337';
-import {PATH_META} from './particle-paths.js?v=69a7898a0337';
-import {normalizeFlow} from './flow-model.js?v=69a7898a0337';
-import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=69a7898a0337';
-import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=69a7898a0337';
-export {normalizeBinding,bindingName} from './playground-mapping.js?v=69a7898a0337';
+import {META,GROUPS} from './model.js?v=56856eb9f2f4';
+import {setDuration} from './animation-clock.js?v=56856eb9f2f4';
+import {cloudBody,grainMix,setGrainMotion} from './body-layers.js?v=56856eb9f2f4';
+import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=56856eb9f2f4';
+import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=56856eb9f2f4';
+import {migrateFiberMaterial} from './fiber-material.js?v=56856eb9f2f4';
+import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=56856eb9f2f4';
+import {pathMeta} from './path-meta.js?v=56856eb9f2f4';
+import {IMAGE_OPERATORS} from './image-graph.js?v=56856eb9f2f4';
+import {FORCE_META} from './particle-forces.js?v=56856eb9f2f4';
+import {PATH_META} from './particle-paths.js?v=56856eb9f2f4';
+import {normalizeFlow} from './flow-model.js?v=56856eb9f2f4';
+import {normalizeMapping,normalizedBindings} from './playground-mapping.js?v=56856eb9f2f4';
+import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=56856eb9f2f4';
+export {normalizeBinding,bindingName} from './playground-mapping.js?v=56856eb9f2f4';
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const number=(x,f,a,b)=>Number.isFinite(x)?clamp(x,a,b):f;
 const label=(x,f='',n=80)=>typeof x==='string'?x.replace(/[\x00-\x1f<>]/g,'').slice(0,n):f;
 const forbidden=new Set(['__proto__','prototype','constructor','playground']);
 const legacyLight=/^light(?:2)?(?:Angle|Height|Power|Size|Color)?$/;
 export const MOD_SOURCES=[['sine','LFO 1'],['triangle','LFO 2'],['beat','Battito'],['low','Bassi'],['mid','Medi'],['high','Alti'],['onset','Colpi'],['kick','Audio PC · Cassa'],['snare','Audio PC · Rullante'],['hat','Audio PC · Hi-hat'],['accent','Audio PC · Accenti'],['density','Audio PC · Densità'],['brightness','Audio PC · Brillantezza'],['rise','Audio PC · Crescendo'],['drop','Audio PC · Ripresa'],['space','Audio PC · Ampiezza stereo'],['phase','Audio PC · Fase del beat'],['swing','Audio PC · Onda sul beat'],['offbeat','Audio PC · Levare'],['percussion','Audio PC · Percussioni'],['melody','Audio PC · Registro melodico'],['harmony','Audio PC · Cambio armonico'],['voiced','Audio PC · Presenza vocale stimata'],['ambience','Audio PC · Coda ambientale'],['all','Volume audio'],['x','Pad X'],['y','Pad Y'],...tdSources];
-import {growthTarget} from './growth-model.js?v=69a7898a0337';
+import {growthTarget} from './growth-model.js?v=56856eb9f2f4';
 export const modTarget=key=>growthTarget(key)||typeof key==='string'&&/^(?:macro:[0-7]|mix|master|bDesaturation|bSignal|variant\.[AB]|fx\.(?:A|B|output)\.(?:mosaic|rgb|glitch|glyph|edge|warp|glass|feedback|scan|palette))$/.test(key);
 export const MIX_CHOICES=[
  ['fade','Dissolvenza'],['wipe','Tendina'],['luma','Luminanza'],['add','Somma'],['iris','Radiale'],['swirl','Torsione'],['zoom','Zoom'],
@@ -120,14 +120,15 @@ export function defaultPlayground(snapshot){
  c.macros[7].value=grainMix(s);
  seedLivePatches(c);return c;
 }
-import {isMotionAngle} from './motion-keyframes.js?v=69a7898a0337';
-import {CELLULAR_PHASES} from './cellular-form.js?v=69a7898a0337';
+import {isMotionAngle} from './motion-keyframes.js?v=56856eb9f2f4';
+import {CELLULAR_PHASES} from './cellular-form.js?v=56856eb9f2f4';
 const enumValues={fiberTarget:Object.keys(FIBER_TARGETS),bgMode:['solid','gradient','studio','transparent'],blendMode:['normal','add','screen'],curve:['sine','triangle','soft'],mode:['wave','cycle'],axis:['x','y','z']};
 export function parameterCatalog(s){
  const entries=[];const add=(path,name,kind,min=0,max=1,step=.01,values)=>{const base=path.split('.')[0],group=/^(bio|bot[A-Z]|growth[A-Z])/.test(base)?'growth':base==='palette'?'color':base==='pVolumeDolly'?'background':base==='motions'||base==='duration'||path.startsWith('signal:')?'motion':base==='lights'?'light':/^force|^dyn/.test(base)?'interaction':(base==='imageGraph'||/^finish/.test(base))?'filters':Object.entries(GROUPS).find(([,keys])=>keys.includes(base))?.[0]||'shape';entries.push({path,name,kind,min,max,step,values,group:group==='tone'?'photo':group});};
- // A switched-off Fluoddity keeps its controls listed. They need its saved
- // values, so a scene that never had a simulation has none to show.
- if(s.ultra)for(const e of ultraParameters({...s.ultra,enabled:true},s))add(e.path,e.name,'number',e.min,e.max,e.step);
+ add('ultra.enabled','Colonia / Simulazione','boolean');
+ for(const e of ultraParameters({...s.ultra,enabled:true},s)){
+  add(e.path,e.name,'number',e.min,e.max,e.step);entries.at(-1).group=e.group;
+ }
  add('sceneGrains',CONTROL_NAMES.sceneGrains||'Quota di granelli','number',0,1,.001);
  for(const row of s.parameterRoutes||[]){
   const address='signal:'+row.source+':'+row.target+':';
@@ -206,6 +207,7 @@ function signalParameter(s,path){
  return route&&{route,key};
 }
 export function readParameter(s,path){
+ if(path.startsWith('ultra.')&&!s.ultra?.config)s={ultra:colonyDefaults(s.ultra)};
  if(path.startsWith('signal:')){
   const slot=signalParameter(s,path);
   return slot?(slot.route[slot.key]??(slot.key==='enabled'?true:0)):undefined;
@@ -244,6 +246,15 @@ export function writeParameter(s,entry,value,phase){
   return true;
  }
  if(entry.path==='imageGraph.enabled'){if(!s.imageGraph)return false;s.imageGraph={...s.imageGraph,enabled:!!value};return true;}
+ if(entry.path.startsWith('ultra.')){
+  if(entry.path==='ultra.enabled'){s.ultra=colonyDefaults({...s.ultra,enabled:!!value});return true}
+  const route=ULTRA_PARAMS.find(e=>e.path===entry.path);
+  if(!route||!Number.isFinite(value))return false;
+  const u=colonyDefaults(s.ultra),last=route.ultra.at(-1);
+  if(route.ultra.length===1)u[last]=clamp(value,route.min,route.max);
+  else u.config={...u.config,physics:{...u.config.physics,[last]:clamp(value,route.min,route.max)}};
+  s.ultra=u;return true;
+ }
  const keys=entry.path.split('.');let o=s;for(const k of keys.slice(0,-1)){if(forbidden.has(k)||!o||!Object.hasOwn(o,k))return false;o=o[k];}const k=keys.at(-1);if(forbidden.has(k)||!o||k!=='sceneGrains'&&!Object.hasOwn(o,k))return false;
  if(entry.kind==='color'){if(!/^#[a-f\d]{6}$/i.test(value))return false;o[k]=value;}
  else if(entry.kind==='enum'){if(!entry.values.includes(value))return false;o[k]=value;}
