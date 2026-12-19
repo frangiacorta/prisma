@@ -1,27 +1,27 @@
-import {sectionOnlyGLSL,geometryUniforms} from './geometry-operators.js?v=aade9976d11e';
-import {strandSitesGLSL,strandSites} from './hosted-grains.js?v=aade9976d11e';
-import {probe,picking} from './scene-pick.js?v=aade9976d11e';
-import {gpuDeadline} from './render-guard.js?v=aade9976d11e';
-import {canvasColorFormat,canvasColorType} from './playground-deck-buffer.js?v=aade9976d11e';
-import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=aade9976d11e';
-import {linearRgb as rgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=aade9976d11e';
-import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=aade9976d11e';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=aade9976d11e';
-import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=aade9976d11e';
-import {BASE_FORM_GLSL} from './base-forms.js?v=aade9976d11e';
-import {flowWarpBound} from './flow-warp.js?v=aade9976d11e';
-import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=aade9976d11e';
-import {specializeLightRig,FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=aade9976d11e';
-import {FILAMENT_DEFAULTS} from './filament-model.js?v=aade9976d11e';
-import {materialCavity} from './particle-shading.js?v=aade9976d11e';
-import {focusSlope} from './finishing.js?v=aade9976d11e';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=aade9976d11e';
-import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=aade9976d11e';
-import {spatialFieldGLSL,spatialFieldScale,setSpatialFieldUniforms} from './spatial-field.js?v=aade9976d11e';
+import {sectionOnlyGLSL,geometryUniforms} from './geometry-operators.js?v=6b251bbf4cf8';
+import {strandSitesGLSL,strandSites} from './hosted-grains.js?v=6b251bbf4cf8';
+import {probe,picking} from './scene-pick.js?v=6b251bbf4cf8';
+import {gpuDeadline} from './render-guard.js?v=6b251bbf4cf8';
+import {canvasColorFormat,canvasColorType} from './playground-deck-buffer.js?v=6b251bbf4cf8';
+import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=6b251bbf4cf8';
+import {linearRgb as rgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=6b251bbf4cf8';
+import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=6b251bbf4cf8';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=6b251bbf4cf8';
+import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=6b251bbf4cf8';
+import {BASE_FORM_GLSL} from './base-forms.js?v=6b251bbf4cf8';
+import {flowWarpBound} from './flow-warp.js?v=6b251bbf4cf8';
+import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=6b251bbf4cf8';
+import {specializeLightRig,FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=6b251bbf4cf8';
+import {FILAMENT_DEFAULTS} from './filament-model.js?v=6b251bbf4cf8';
+import {materialCavity} from './particle-shading.js?v=6b251bbf4cf8';
+import {focusSlope} from './finishing.js?v=6b251bbf4cf8';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=6b251bbf4cf8';
+import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=6b251bbf4cf8';
+import {spatialFieldGLSL,spatialFieldScale,setSpatialFieldUniforms} from './spatial-field.js?v=6b251bbf4cf8';
 
 // Instanced tapered strands attached to the existing implicit surface. Geometry,
 // depth, shadows and colour share the same pass for preview and export.
-import {spatialDeformationDefines,SPATIAL_DEFORM_GLSL} from './spatial-deformation.js?v=aade9976d11e';
+import {spatialDeformationDefines,SPATIAL_DEFORM_GLSL} from './spatial-deformation.js?v=6b251bbf4cf8';
 const HEADER='#version 300 es\nprecision highp float;precision highp int;\n';
 const QUAD=HEADER+`void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
 const SPACE=`
@@ -146,7 +146,7 @@ void main(){
  axisPoint=vec4(p,t);axisTangent=vec4(tangent,0.);
 }
 `;
-import {filamentField,useField,flowing} from './colony.js?v=aade9976d11e';
+import {filamentField,useField,flowing} from './colony.js?v=6b251bbf4cf8';
 const hairVertex=(cached,wrap=false)=>HEADER+'#define AXIS_CACHE '+Number(cached)+'\n#define WRAPPED_STRANDS '+Number(wrap)+'\n'+SPACE+GROOM+strandMask+`
 ${filamentField}
 flat out float vSpatialMask;
@@ -635,7 +635,14 @@ export class FilamentPass{
  // Capture only after the root pass; it never touches the default framebuffer.
  g.bindFramebuffer(g.FRAMEBUFFER,null);g.activeTexture(g.TEXTURE5);g.bindTexture(g.TEXTURE_2D,this.scene);g.copyTexSubImage2D(g.TEXTURE_2D,0,0,0,0,0,w,h);
  this.common(this.coreProgram,s,main,w,h);this.field(this.coreProgram,s,solid);this.tex(this.coreProgram,'uScene',this.scene,5);this.u(this.coreProgram,'uBound',extent);this.u(this.coreProgram,'uCore',s.filCore);this.u(this.coreProgram,'uDepthOnly',1);g.bindFramebuffer(g.FRAMEBUFFER,this.coreDepth.fbo);g.viewport(0,0,w,h);g.enable(g.DEPTH_TEST);g.depthFunc(g.ALWAYS);g.drawArrays(g.TRIANGLES,0,3);this.u(this.coreProgram,'uDepthOnly',0);
- for(const camera of light?[this.lightCamera,main]:[main]){const shadow=!!camera.shadow,cw=shadow?this.shadow.w:w,ch=shadow?this.shadow.h:h;g.bindFramebuffer(g.FRAMEBUFFER,shadow?this.shadow.fbo:this.fbo);g.viewport(0,0,cw,ch);g.enable(g.DEPTH_TEST);g.depthFunc(g.ALWAYS);g.clearDepth(1);g.clear(g.DEPTH_BUFFER_BIT);this.common(this.coreProgram,s,camera,cw,ch);this.field(this.coreProgram,s,solid);this.tex(this.coreProgram,'uScene',this.scene,5);this.u(this.coreProgram,'uBound',extent);this.u(this.coreProgram,'uCore',s.filCore*(1-s.transparency));g.drawArrays(g.TRIANGLES,0,3);g.depthFunc(g.LEQUAL);if(!shadow){if(opaqueFilaments(s)){g.enable(g.SAMPLE_ALPHA_TO_COVERAGE);yield* this.hair(s,{...camera,opaque:true},cw,ch,phase);g.disable(g.SAMPLE_ALPHA_TO_COVERAGE);}
+ for(const camera of light?[this.lightCamera,main]:[main]){
+  const shadow=!!camera.shadow,cw=shadow?this.shadow.w:w,ch=shadow?this.shadow.h:h;
+  // Retain the identical multisample resolve, including its rounding.
+  // This colour-only pass writes far depth for every translucent core.
+  // The actual occlusion and light-space passes still trace the field.
+  const opacity=s.filCore*(1-s.transparency);
+  const copyOnly=!shadow&&this.previewGeometry&&options.liveDynamics&&opacity<.999;
+  g.bindFramebuffer(g.FRAMEBUFFER,shadow?this.shadow.fbo:this.fbo);g.viewport(0,0,cw,ch);g.enable(g.DEPTH_TEST);g.depthFunc(g.ALWAYS);g.clearDepth(1);g.clear(g.DEPTH_BUFFER_BIT);this.common(this.coreProgram,s,camera,cw,ch);this.field(this.coreProgram,s,solid);this.tex(this.coreProgram,'uScene',this.scene,5);this.u(this.coreProgram,'uBound',extent);this.u(this.coreProgram,'uCore',copyOnly?0:opacity);g.drawArrays(g.TRIANGLES,0,3);g.depthFunc(g.LEQUAL);if(!shadow){if(opaqueFilaments(s)){g.enable(g.SAMPLE_ALPHA_TO_COVERAGE);yield* this.hair(s,{...camera,opaque:true},cw,ch,phase);g.disable(g.SAMPLE_ALPHA_TO_COVERAGE);}
   g.bindFramebuffer(g.READ_FRAMEBUFFER,this.fbo);
   if(opaqueFilaments(s)&&s.bgMode!=='transparent'&&this.tubeBlend(s,camera,ch)>0&&!(s.focusBlur>0)){
    // A fully covered opaque tube can resolve straight to the canvas.

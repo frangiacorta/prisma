@@ -1,10 +1,10 @@
 // No device, media download or system audio required.
 import assert from 'node:assert/strict';
-import {PulseMeter} from '../music-meter.js?v=aade9976d11e';
-import {FlowMusic} from '../flow-music.js?v=aade9976d11e';
-import {normalizeMusic,pulseFromPacket} from '../pc-music.js?v=aade9976d11e';
-import {newCreation} from '../creative-model.js?v=aade9976d11e';
-import {normalizeFlow} from '../flow-model.js?v=aade9976d11e';
+import {PulseMeter} from '../music-meter.js?v=6b251bbf4cf8';
+import {FlowMusic} from '../flow-music.js?v=6b251bbf4cf8';
+import {normalizeMusic,pulseFromPacket} from '../pc-music.js?v=6b251bbf4cf8';
+import {newCreation} from '../creative-model.js?v=6b251bbf4cf8';
+import {normalizeFlow} from '../flow-model.js?v=6b251bbf4cf8';
 for(const rate of [16000,44100,48000]){
  const meter=new PulseMeter(rate),chan=new Float32Array(128);
  let hit=0,tail,packet;

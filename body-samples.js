@@ -1,8 +1,8 @@
-import {rng} from './particle-model.js?v=aade9976d11e';
-import {phraseGLSL} from './phrase-shell.js?v=aade9976d11e';
+import {rng} from './particle-model.js?v=6b251bbf4cf8';
+import {phraseGLSL} from './phrase-shell.js?v=6b251bbf4cf8';
 // Sample the same local distance field the surface uses, before the camera
 // transform. Sampling is deterministic at any phase, including export seeks.
-import {BASE_FORM_GLSL} from './base-forms.js?v=aade9976d11e';
+import {BASE_FORM_GLSL} from './base-forms.js?v=6b251bbf4cf8';
 
 export const bodyFieldGLSL = `
 uniform highp sampler2D uField;
@@ -50,15 +50,15 @@ export function bindBodyField(gl,field,placeholder,loc,unit=0){
  gl.uniform1f(loc('uCavity'),field?.inner||0);
 }
 
-// The growth attachment reads only the first 24 particle seeds. Rasterise
-// their 20 candidate texels at canonical pixel centres, keeping the very same
-// field, hash, fragment shader and precision as the full 512 × 192 lattice.
+// Garden roots and attached weave anchors consume consecutive prefixes
+// of the very same seed buffer. Rasterise all 20 candidate texels per seed
+// at canonical pixel centres using the full lattice shader and precision.
 const rootLimit=24, attempts=20;
-export function rootSampleTexels(seed){
+export function rootSampleTexels(seed,count=rootLimit){
  const next=rng(seed), r=new Float32Array(4), bits=new Uint32Array(r.buffer);
- const points=new Float32Array(rootLimit*attempts*2);
+ const points=new Float32Array(count*attempts*2);
  let n=0;
- for(let j=0;j<rootLimit;j++){
+ for(let j=0;j<count;j++){
   for(let k=0;k<4;k++)r[k]=next();
   let h=bits[0]^Math.imul(bits[1],1664525)^bits[3];
   for(let i=0;i<attempts;i++){
@@ -173,27 +173,39 @@ export class BodySamples {
   }
   this.linked=true;return true;
  }
- update(field,s,options,rootsOnly=false){
+ update(field,s,options,rootsOnly=false,webCount=0){
   if(field.sphere)return {kind:1,inner:field.inner,texture:null,lo:field.lo,hi:field.hi};
   // Quality may change drawing work, never the canonical sample IDs/positions.
   // Keep the full export lattice in preview as well; changing its height changes
   // the hash→sample mapping and makes grains jump on export or refinement.
   const gl=this.gl, height=192;
-  const key=[field.key,field.inner,s.pFill,s.pCloudCore,height,rootsOnly?'roots:'+s.seed:'all'].join('|');
+  const count=rootsOnly?Math.max(rootLimit,webCount):0;
+  const key=[field.key,field.inner,s.pFill,s.pCloudCore,height,rootsOnly?'roots:'+s.seed+':'+count:'all'].join('|');
   if(this.key!==key){
    if(!this.framebuffer){this.framebuffer=gl.createFramebuffer();this.texture=gl.createTexture();}
    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.texture);
-   if(this.height!==height||!this.allocated){
-    this.height=height;this.allocated=true;
+   const allocate=this.height!==height||!this.allocated;
+   if(allocate){
+    this.height=height;
     const float=!!gl.getExtension('EXT_color_buffer_float');
     gl.texImage2D(gl.TEXTURE_2D,0,float?gl.RGBA16F:gl.RGBA8,this.width,height,0,gl.RGBA,float?gl.HALF_FLOAT:gl.UNSIGNED_BYTE,null);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
    }
-   gl.bindFramebuffer(gl.FRAMEBUFFER,this.framebuffer);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,this.texture,0);
-   if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Buffer dei granelli non disponibile.');
+   gl.bindFramebuffer(gl.FRAMEBUFFER,this.framebuffer);
+   // Its only attachment is private and has fixed storage. Asking ANGLE
+   // about it after each optical pass stalls the CPU until the GPU drains.
+   if(allocate){
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,this.texture,0);
+    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Buffer dei granelli non disponibile.');
+    this.allocated=true;
+   }
    gl.viewport(0,0,this.width,height);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
    gl.bindVertexArray(this.vao);gl.useProgram(this.program);
-   const loc=name=>gl.getUniformLocation(this.program,name);
+   const uniforms=this.uniforms??=new Map();
+   const loc=name=>{
+    if(!uniforms.has(name))uniforms.set(name,gl.getUniformLocation(this.program,name));
+    return uniforms.get(name);
+   };
    bindBodyField(gl,field,null,loc);
    gl.uniform2f(loc('uProfile'),s.pFill??0,s.pCloudCore??0);
    gl.uniform1i(loc('uRootsOnly'),+!!rootsOnly);
@@ -204,13 +216,13 @@ export class BodySamples {
     }
     gl.bindVertexArray(this.rootVAO);
     const seed=s.seed>>>0;
-    if(this.rootSeed!==seed){
+    if(this.rootSeed!==seed||this.rootCount!==count){
      gl.bindBuffer(gl.ARRAY_BUFFER,this.rootBuffer);
-     gl.bufferData(gl.ARRAY_BUFFER,rootSampleTexels(seed),gl.STATIC_DRAW);
+     gl.bufferData(gl.ARRAY_BUFFER,rootSampleTexels(seed,count),gl.STATIC_DRAW);
      gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-     gl.bindBuffer(gl.ARRAY_BUFFER,null);this.rootSeed=seed;
+     gl.bindBuffer(gl.ARRAY_BUFFER,null);this.rootSeed=seed;this.rootCount=count;
     }
-    gl.drawArrays(gl.POINTS,0,rootLimit*attempts);
+    gl.drawArrays(gl.POINTS,0,count*attempts);
    }else gl.drawArrays(gl.TRIANGLES,0,3);
    gl.bindVertexArray(null);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
    this.key=key;

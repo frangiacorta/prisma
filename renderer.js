@@ -1,35 +1,35 @@
-import {readyGarden,releaseGarden} from './growth-pass.js?v=aade9976d11e';
-import {growing,followsStructure} from './growth-model.js?v=aade9976d11e';
-import {prepareGrowth,prepareGrowthAsync} from './growth-material.js?v=aade9976d11e';
-import {Colony,flowing} from './colony.js?v=aade9976d11e';
-import {profileActive} from './phrase-shell.js?v=aade9976d11e';
-import {CooperativePreview} from './cooperative-preview.js?v=aade9976d11e';
-import {SceneRadiance} from './scene-radiance.js?v=aade9976d11e';
-import {stillRasterSize,resolveStillRaster} from './still-antialias.js?v=aade9976d11e';
-import {deckCanvasIsFloat,enableDeckPrecision,readFloatCanvasBytes} from './playground-deck-buffer.js?v=aade9976d11e';
-import {applyParameterRoutes,colonyKeys,sceneSignal} from './parameter-routing.js?v=aade9976d11e';
-import {sampleImageGraph} from './image-graph.js?v=aade9976d11e';
-import {ImageGraphGPU} from './image-graph-gpu.js?v=aade9976d11e';
-import {surfaceDecorationActive,surfaceWebStrength} from './surface-web-model.js?v=aade9976d11e';
-import {botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=aade9976d11e';
-import {PaletteFinishPass} from './finish-palette.js?v=aade9976d11e';
-import {Dynamics,disposeDynamics} from './dynamics.js?v=aade9976d11e';
-import {motionPeriod} from './animation-clock.js?v=aade9976d11e';
-import {animationPhase} from './animation-clock.js?v=aade9976d11e';
-import {WARP_TRACK_KEYS} from './warp-map.js?v=aade9976d11e';
-import {ScanlinePass} from './finish-scanlines.js?v=aade9976d11e';
-import {FilamentPass} from './filament-renderer.js?v=aade9976d11e';
-import {VeilTransition} from './veil-transition.js?v=aade9976d11e';
-import {BodySamples} from './body-samples.js?v=aade9976d11e';
-import {BodyComposite} from './body-composite.js?v=aade9976d11e';
-import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=aade9976d11e';
-import {spatialDeformationVariant} from './spatial-deformation.js?v=aade9976d11e';
-import {hasOtherSolidForces} from './solid-forces.js?v=aade9976d11e';
-import {lightRigProfile,analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=aade9976d11e';
-import {ParticleRenderer} from './particle-renderer.js?v=aade9976d11e';
-import {mediumAmount,mediumSource} from './particle-medium.js?v=aade9976d11e';
-import {prepareFinishPrograms,disposeFinishPrograms,FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=aade9976d11e';
-export {fieldAt,sampleFrame} from './solid-renderer.js?v=aade9976d11e';
+import {readyGarden,releaseGarden} from './growth-pass.js?v=6b251bbf4cf8';
+import {growing,followsStructure} from './growth-model.js?v=6b251bbf4cf8';
+import {prepareGrowth,prepareGrowthAsync} from './growth-material.js?v=6b251bbf4cf8';
+import {Colony,flowing} from './colony.js?v=6b251bbf4cf8';
+import {profileActive} from './phrase-shell.js?v=6b251bbf4cf8';
+import {CooperativePreview} from './cooperative-preview.js?v=6b251bbf4cf8';
+import {SceneRadiance} from './scene-radiance.js?v=6b251bbf4cf8';
+import {stillRasterSize,resolveStillRaster} from './still-antialias.js?v=6b251bbf4cf8';
+import {deckCanvasIsFloat,enableDeckPrecision,readFloatCanvasBytes} from './playground-deck-buffer.js?v=6b251bbf4cf8';
+import {applyParameterRoutes,colonyKeys,sceneSignal} from './parameter-routing.js?v=6b251bbf4cf8';
+import {sampleImageGraph} from './image-graph.js?v=6b251bbf4cf8';
+import {ImageGraphGPU} from './image-graph-gpu.js?v=6b251bbf4cf8';
+import {surfaceDecorationActive,surfaceWebStrength,surfaceWebAnchorCount} from './surface-web-model.js?v=6b251bbf4cf8';
+import {botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=6b251bbf4cf8';
+import {PaletteFinishPass} from './finish-palette.js?v=6b251bbf4cf8';
+import {Dynamics,disposeDynamics} from './dynamics.js?v=6b251bbf4cf8';
+import {motionPeriod} from './animation-clock.js?v=6b251bbf4cf8';
+import {animationPhase} from './animation-clock.js?v=6b251bbf4cf8';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=6b251bbf4cf8';
+import {ScanlinePass} from './finish-scanlines.js?v=6b251bbf4cf8';
+import {FilamentPass} from './filament-renderer.js?v=6b251bbf4cf8';
+import {VeilTransition} from './veil-transition.js?v=6b251bbf4cf8';
+import {BodySamples} from './body-samples.js?v=6b251bbf4cf8';
+import {BodyComposite} from './body-composite.js?v=6b251bbf4cf8';
+import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=6b251bbf4cf8';
+import {spatialDeformationVariant} from './spatial-deformation.js?v=6b251bbf4cf8';
+import {hasOtherSolidForces} from './solid-forces.js?v=6b251bbf4cf8';
+import {lightRigProfile,analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=6b251bbf4cf8';
+import {ParticleRenderer} from './particle-renderer.js?v=6b251bbf4cf8';
+import {mediumAmount,mediumSource} from './particle-medium.js?v=6b251bbf4cf8';
+import {prepareFinishPrograms,disposeFinishPrograms,FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=6b251bbf4cf8';
+export {fieldAt,sampleFrame} from './solid-renderer.js?v=6b251bbf4cf8';
 function printPreviewOptions(s,o){
  return o.preview&&s.bgMode==='transparent'&&!finishingOff(s,o)&&s.finishFeedback&&s.finishFeedbackMix>0&&luminousPrintEnabled(s)?{...o,alphaPreview:true}:o;
 }
@@ -152,6 +152,20 @@ export class Renderer{
    const f=plan.frame||sampleFrame(s,p);
    plan.layerOpacity=(plan.layerOpacity??1-plan.mix)*(f.bioSupport??1);
   }
+  // An isolated glass surface can use the same full-resolution depth
+  // attachment as a composite. Keep it when the last grains fade rather
+  // than linking a second, smaller camera-depth shader in the middle of
+  // a performance. Shade filaments after the focused carrier, as in the
+  // separate depth pass. Implicit surfaces retain their own depth.
+  if(options?.reuseLivePlan&&options.preview&&options.liveDynamics&&
+     !plan?.grains&&(!plan||plan.surface)&&s.engine==='solid'&&!s.pLiving&&
+     s.renderVersion>=2&&!flowing(s)&&!options.volumePreview){
+   const focus=focusFrame(s,p),surface=plan?.surface||s;
+   if(depthEffectsEnabled(focus)&&
+      !this.select(surface).canUseImplicit(surface,options)){
+    return {...plan,surface,focusLayer:focus};
+   }
+  }
   return plan;
  }
  basePlan(s,p,options){
@@ -212,7 +226,7 @@ export class Renderer{
   return {surface,grains,attach:!cloud,fieldOnly,mix,frame,layerOpacity:(1-mix)*(1-volume)};
  }
  layerOptions(plan,o){
-  return plan.grains&&plan.surface?{...o,layers:true,bodyField:plan.attach}:o;
+  return plan.focusLayer||plan.grains&&plan.surface?{...o,layers:true,bodyField:plan.attach}:o;
  }
  prepareLayers(plan,p,o){
   const so=this.layerOptions(plan,o);
@@ -278,13 +292,29 @@ export class Renderer{
    webRestAttachment=this.webRestAttachment;
   }
   const field=solid.bodyField(source,p,o),surfaceOnly=plan.grains._surfaceWebOnly||plan.frame.pFill===0;
-  // Sparse samples are private to garden roots. Any independent grain, web,
-  // plant, emission, colony or shadow reader must receive the full lattice.
+  // Only bound roots and web anchors read a fixed seed prefix. Keep a
+  // complete lattice whenever independent grains, emitters, a colony or
+  // a shadow pass could address other IDs.
   const f=plan.frame;
-  const rootsOnly=active&&o.preview&&growing(f)&&!followsStructure(f)&&!f.pLiving&&!hasBotanicalGrowth(f)&&
-   !surfaceWebStrength(f)&&!flowing(f)&&!f.ultra?.enabled&&!plan.grains._cloudSurfaceActive&&plan.grains.grainSource==='body'&&
-   !f.pCaustic&&!f.pShadow&&!f.pSelfShadow&&(plan.grains._surfaceWebOnly||plan.mix===0&&mediumSource(plan.grains)==='body');
-  const webAttachment=active?this.webSamples.update(field,{...plan.frame,pFill:0,pCloudCore:0},o,rootsOnly):null;
+  const boundOnly=active&&o.preview&&!followsStructure(f)&&!f.pLiving&&
+   !flowing(f)&&!f.ultra?.enabled&&!plan.grains._cloudSurfaceActive&&plan.grains.grainSource==='body'&&
+   !f.pCaustic&&!f.pShadow&&!f.pSelfShadow;
+  // Flow may keep a body volume warm at very low continuity. It reads
+  // the distance field directly, never the seed texture. A zero mix alone
+  // isn't sufficient: per-track automation could still feed every seed.
+  const bodyOnly=boundOnly&&plan.grains._sceneMedium&&plan.mix===0&&mediumSource(plan.grains)==='body'&&
+   ['pOpacity','pLinks','pTrailOpacity','pSkin','pThreadOpacity','pSelfShadow','pShadow','pCaustic'].every(k=>
+    plan.grains[k]===0&&!plan.grains.motions?.[k]?.enabled);
+  // SurfaceWeb.botanicalRoots samples only the first 0–12 anchor IDs.
+  // Each flower, leaf and branch then reads that small texture. Even with
+  // a second root reader (GrowthPass, 24 sites) the union fits in 24.
+  const plant=boundOnly&&hasBotanicalGrowth(f);
+  const webCount=boundOnly&&!plant&&(plan.grains._surfaceWebOnly||bodyOnly)&&surfaceWebStrength(f)>0?
+   (f.motions?.structDensity?.enabled?650:surfaceWebAnchorCount(f)):0;
+  const rootsOnly=webCount>0||boundOnly&&!surfaceWebStrength(f)&&(plant?
+   plan.grains._surfaceWebOnly||bodyOnly:
+   growing(f)&&(plan.grains._surfaceWebOnly||plan.mix===0&&mediumSource(plan.grains)==='body'));
+  const webAttachment=active?this.webSamples.update(field,{...plan.frame,pFill:0,pCloudCore:0},o,rootsOnly,webCount):null;
   const attachment=webAttachment&&(surfaceOnly||rootsOnly)?webAttachment:this.bodySamples.update(field,plan.frame,o);
   if(plan.frame.ultra?.enabled&&plan.frame.ultra.bind>0)this.ultraBody=attachment;
   return {field,attachment,webAttachment,webRestAttachment};
@@ -326,6 +356,19 @@ export class Renderer{
    return ok&&this.drawBodyFilaments(plan,p,w,h,o);
   }
   if(!plan.grains){
+   if(plan.focusLayer){
+    const surface=finishingSource(plan.surface,o),solid=this.select(surface);
+    this.bodyComposite??=new BodyComposite(this.gl);
+    const layers=this.bodyComposite.target(w,h);
+    const hairs=this.needsFilaments(surface,p);
+    if(hairs)this.filamentPass.prepareTargets(w,h,o);
+    if(!solid.draw(surface,p,w,h,{...o,layers}))return false;
+    this.focusPass.draw(plan.focusLayer,w,h,layers.depth,-1,layers.color,true);
+    if(!hairs)return true;
+    const pose=sampleFrame(surface,p);
+    this.filamentVariant(pose);
+    return this.filamentPass.draw(pose,p,w,h,solid,o);
+   }
    const surface=finishingSource(plan.surface,o),ok=this.select(surface).draw(surface,p,w,h,o);
    if(ok)this.filaments(surface,p,w,h,o);
    return ok;
@@ -372,14 +415,15 @@ export class Renderer{
   if(!source||source.engine==='particles'||source.pLiving>0)return null;
   return {...source,renderVersion:2};
  }
- prepareFocus(s,p,o,async=false){
-  const plan=this.layerPlan(s,p),source=this.focusBody(s,p,plan);
+ prepareFocus(s,p,o,async=false,plan=this.layerPlan(s,p)){
+  const source=this.focusBody(s,p,plan);
   if(!source)return true;
   this.focusPass??=new FocusPass(this.gl);
-  if(o.preview&&plan?.grains&&plan.surface?.renderVersion>=2||this.select(source).canUseImplicit(source,o))return true;
+  if(plan?.focusLayer||o.preview&&plan?.grains&&plan.surface?.renderVersion>=2||this.select(source).canUseImplicit(source,o))return true;
   return this.select(source)[async?'prepareAsync':'prepare'](source,p,{...focusOptions,cancelled:o?.cancelled});
  }
  applyFocus(s,p,w,h,plan,o={}){
+  if(plan?.focusLayer)return;
   const source=this.focusBody(s,p,plan);if(!source)return;
   if(!o.beforeFilaments&&(plan?.grains||this.needsFilaments(source,p)))return;
   const renderer=this.select(source),exact=renderer.exactDepth;
@@ -413,17 +457,46 @@ export class Renderer{
   }finally{g.bindFramebuffer(g.FRAMEBUFFER,null);}
  }
  prepare(s,p,o={}){
+  this.preparedLive=null;
+  const source=s,timeline=p;
   s=routedScene(s,p);
+  const routed=s;
   // Start independent programs together. Only the draw needs the finished mesh.
   const gardenReady=readyGarden(this.gl,gardenFrame(s,p),false,o.gardenChanged,o.standIn,o.retainFields);
   if(flowing(s))this.ultra??=new Colony(this);
   if(this.needsCooperative(s,p,o))return this.cooperative().prepare(s,p,o);
   p=animationPhase(s,p||0);s=this.physicalState(s,p*motionPeriod(s)/(Math.PI*2),o);
   if(!s)return false;
-  s=this.veilFrame(s,p);const graphReady=this.prepareImageGraph(s,o),focusReady=this.prepareFocus(s,p,o)&&graphReady,plan=this.layerPlan(s,p,o);
-  if(plan)return this.prepareLayers(plan,p,o)&&focusReady&&gardenReady;
+  s=this.veilFrame(s,p);
+  const graphReady=this.prepareImageGraph(s,o),plan=this.layerPlan(s,p,o);
+  const focusReady=this.prepareFocus(s,p,o,false,plan)&&graphReady;
+  if(plan){
+   const ready=this.prepareLayers(plan,p,o)&&focusReady&&gardenReady;
+   // A live deck prepares and submits synchronously with a fresh options
+   // object each frame. Reuse its exact sampled pose once, including the
+   // physical grid and layer plan. Simulations that mutate the scene in
+   // draw(), stereo and multi-frame callers retain independent sampling.
+   if(ready&&o.reuseLivePlan&&o.preview&&o.liveDynamics&&!o.eye&&!flowing(s)&&printPreviewOptions(s,o)===o){
+    this.preparedLive={source,timeline,options:o,routed,pose:s,phase:p,plan};
+   }
+   return ready;
+  }
   if(!gardenReady)return false;
   s=this.endpoint(s,p);
+  // A veil in transition draws the entire current source before the veil.
+  // A new source family (for example cells) can still be linking while the
+  // veil is already hot. Report the wait here so Flow keeps animating the
+  // previous family, instead of rejecting each frame inside drawLayers.
+  let baseReady=true;
+  if(s.pLiving===4&&this.transitionAmount(s,p)<1){
+   const base=this.sourceState(s),basePlan=this.layerPlan(base,p,o);
+   baseReady=this.prepareFocus(base,p,o,false,basePlan);
+   if(basePlan)baseReady=this.prepareLayers(basePlan,p,o)&&baseReady;
+   else{
+    baseReady=this.select(base).prepare(base,p,o)&&baseReady;
+    baseReady=this.prepareFilaments(base,p)&&baseReady;
+   }
+  }
   if(this.veilNeedsBody(s,p)){
    const body=solidBody(s._veilSource);
    if(!this.select(body).prepareBodyField(body,p))return false;
@@ -432,7 +505,7 @@ export class Renderer{
    o=this.veilSourceOptions(s,p,o);if(!o)return false;
   }
   const ready=this.select(s).prepare(s,p,o),fil=this.prepareFilaments(s,p);
-  return ready&&fil&&focusReady;
+  return ready&&fil&&focusReady&&baseReady;
  }
  async prepareAsync(s,p,o={}){
   s=routedScene(s,p);
@@ -489,7 +562,13 @@ export class Renderer{
   const ready=await this.select(s).prepareAsync(s,p,o);if(!ready)return false;
   this.prepareFilaments(s,p);return this.needsFilaments(s,p)?this.filamentPass.prepareAsync(o):true;
  }
- needsFilaments(s,p){s=this.endpoint(s,p);return !(s.engine==='particles'||s.pLiving>0)&&sampleFrame(s,p).filLength>0;}
+ needsFilaments(s,p){
+  s=this.endpoint(s,p);
+  if(s.engine==='particles'||s.pLiving>0)return false;
+  // Sampling the complete motion/light graph several times per image
+  // is unnecessary when the filament length has no active automation.
+  return (s.motions?.filLength?.enabled?sampleFrame(s,p):s).filLength>0;
+ }
  // Link the exact implicit and material variants for the focused card.
  // This does not select a new renderer, allocate targets or draw over the
  // editor. The implicit pass is promoted only if that card is opened.
@@ -550,10 +629,12 @@ export class Renderer{
   return ready&&field;
  }
  filaments(s,p,w,h,o,async=false){
-  if(this.kind!=='solid'||sampleFrame(s,p).filLength<=0)return true;
+  if(this.kind!=='solid'||!this.needsFilaments(s,p))return true;
+  const pose=sampleFrame(s,p);
   this.applyFocus(s,p,w,h,null,{...o,beforeFilaments:true});
-  this.filamentVariant(sampleFrame(s,p));
-  return this.filamentPass[async?'drawAsync':'draw'](sampleFrame(finishingSource(s,o),p),p,w,h,this.impl,o);
+  this.filamentVariant(pose);
+  const material=finishingSource(s,o);
+  return this.filamentPass[async?'drawAsync':'draw'](material===s?pose:sampleFrame(material,p),p,w,h,this.impl,o);
  }
  activeFilters(values){return {palette:values.finishPalette&&values.finishPaletteMap>0,feedback:values.finishFeedback&&values.finishFeedbackMix>0,scan:values.finishScan&&values.finishScanMix>0,warp:values.finishWarp&&values.finishWarpMix>0,glass:values.finishGlass&&values.finishGlassMix>0,mosaic:values.finishMosaic&&values.finishMosaicMix>0,rgb:values.finishRgb&&values.finishRgbMix>0,edge:values.finishEdge&&values.finishEdgeMix>0,glyph:values.finishGlyph&&values.finishGlyphMix>0,glitch:values.finishGlitch&&values.finishGlitchMix>0&&values.finishGlitchCoverage>0&&(values.finishGlitchAmount>0||values.finishGlitchSplit>0)};}
  prepareFilter(kind){
@@ -646,6 +727,9 @@ export class Renderer{
   return {...s,rotateY:(s.rotateY||0)+(s.ultra.stereo==='cross'?-1:1)*(i?1.35:-1.35)};
  }
  draw(s,p,w,h,o={}){
+  const prior=this.preparedLive;
+  this.preparedLive=null;
+  const prepared=prior&&prior.options===o&&prior.source===s&&prior.timeline===p?prior:null;
   if(!o.eye&&flowing(s)&&s.ultra.pad){
    const pad=navigator.getGamepads?.().find(Boolean);
    if(pad){
@@ -661,10 +745,14 @@ export class Renderer{
    return true;
   }
   if(!o.eye)this.freePair();
-  s=routedScene(s,p);
+  s=prepared?.routed||routedScene(s,p);
   if(!readyGarden(this.gl,gardenFrame(s,p),false,o.gardenChanged,o.standIn))return false;
-  if(this.needsCooperative(s,p,o))return this.cooperative().submit(s,p,w,h,o);
-  const timeline=p;p=animationPhase(s,p);s=this.physicalState(s,p*motionPeriod(s)/(Math.PI*2),o);if(!s)return false;s=this.veilFrame(s,p);
+  const timeline=p;
+  if(prepared){s=prepared.pose;p=prepared.phase;}
+  else{
+   if(this.needsCooperative(s,p,o))return this.cooperative().submit(s,p,w,h,o);
+   p=animationPhase(s,p);s=this.physicalState(s,p*motionPeriod(s)/(Math.PI*2),o);if(!s)return false;s=this.veilFrame(s,p);
+  }
   // Mix at zero only hides the colony. Keep it paused, so that a fade back in
   // resumes the same simulation. Switching Fluoddity off still releases it.
   if(flowing(s)){const colony=this.ultra??=new Colony(this);clearTimeout(this.releaseDormant);this.releaseDormant=null;if(!colony.ready())return false;if(o.eye!==2)colony.run({...s,...sampleFrame(s,p)},timeline);}
@@ -692,12 +780,38 @@ export class Renderer{
   this.pollGpuTime();const g=this.gl,q=o.preview&&o.trackTiming!==false&&this.frameTimer&&this.frameQueries.length<3?g.createQuery():null;
   if(q)g.beginQuery(this.frameTimer.TIME_ELAPSED_EXT,q);
   const inner={...printPreviewOptions(s,o),trackTiming:false,deferCompletion:true};let completed=false;
-  try{const plan=this.layerPlan(s,p,o);this.prepareColonyField(s,plan);if(flowing(s)&&s.growthAmount>0&&!prepareGrowth(s))return false;if(!this.prepareFocus(s,p,o))return false;if(plan){if(!this.prepareLayers(plan,p,inner)||!this.drawLayers(plan,p,w,h,inner))return false;this.applyFocus(s,p,w,h,plan,o);this.finishPreview(s,o,p,timeline);if(o.liveDynamics)this.lastPreviewDynamicsFrame=s._dynamics||null;completed=true;return true;}const mix=this.transitionAmount(s,p);if(mix>0&&mix<1){const base=this.sourceState(s);const basePlan=this.layerPlan(base,p);
-   if(!this.prepareFocus(base,p,inner))return false;
+  try{
+   const plan=prepared?.plan||this.layerPlan(s,p,o);
+   this.prepareColonyField(s,plan);
+   if(flowing(s)&&s.growthAmount>0&&!prepareGrowth(s))return false;
+   if(!prepared&&!this.prepareFocus(s,p,o,false,plan))return false;
+   if(plan){
+    if(!prepared&&!this.prepareLayers(plan,p,inner))return false;
+    if(!this.drawLayers(plan,p,w,h,inner))return false;
+    this.applyFocus(s,p,w,h,plan,o);
+    this.finishPreview(s,o,p,timeline);
+    if(o.liveDynamics)this.lastPreviewDynamicsFrame=s._dynamics||null;
+    completed=true;return true;
+   }
+   const mix=this.transitionAmount(s,p);if(mix>0&&mix<1){const base=this.sourceState(s);const basePlan=this.layerPlan(base,p,o);
+   // The veil needs a tiny radial atlas on the CPU. Project this frame's
+   // field before the base draw, or its readback waits for every full-size
+   // optical sample. The veil checks the key again at the actual draw.
+   if(o.reuseLivePlan&&o.preview&&o.liveDynamics&&!flowing(s)&&this.veilNeedsBody(s,p)){
+    const veil=this.select(s).veils;
+    if(veil?.fieldProgram?.ready){
+     const body=solidBody(s._veilSource);
+     veil.stageField(this.select(body).bodyField(body,p,inner),o.preview);
+    }
+   }
+   if(!this.prepareFocus(base,p,inner,false,basePlan))return false;
    if(basePlan){if(!this.prepareLayers(basePlan,p,inner)||!this.drawLayers(basePlan,p,w,h,inner))return false;}
    else if(!this.prepareFilaments(base,p)||!this.select(base).draw(finishingSource(base,o),p,w,h,inner)||!this.filaments(base,p,w,h,inner))return false;
    this.applyFocus(base,p,w,h,basePlan,inner);this.veilTransition??=new VeilTransition(this.gl);this.veilTransition.capture(0,w,h);}s=this.endpoint(s,p);const options=this.veilSourceOptions(s,p,inner);if(!options)return false;const ok=this.select(s).draw(finishingSource(s,o),p,w,h,options);if(ok){if(mix>0&&mix<1)this.veilTransition.draw(w,h,mix);this.filaments(s,p,w,h,o);this.applyFocus(s,p,w,h,null,o);this.finishPreview(s,o,p,timeline);if(o.liveDynamics)this.lastPreviewDynamicsFrame=s._dynamics||null;completed=true;}return ok;}
-  finally{if(q){g.endQuery(this.frameTimer.TIME_ELAPSED_EXT);this.frameQueries.push(q);}if(completed)this.fence();else if(q)g.flush();}
+  finally{if(q){g.endQuery(this.frameTimer.TIME_ELAPSED_EXT);this.frameQueries.push(q);}// In a single live bank the mixer copies the current drawing buffer
+   // before the next write. Its output fence then covers both commands.
+   if(completed&&!o.fenceAtMixer)this.fence();
+   else if(q||o.fenceAtMixer)g.flush();}
  }
  async drawWithTransition(method,s,p,w,h,o){
   if(!o.eye&&flowing(s)&&['cross','parallel'].includes(s.ultra.stereo)){

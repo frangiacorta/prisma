@@ -6,11 +6,32 @@ export class FlowPacing {
  }
  // Both music callbacks and RAF can request the same image. Never queue
  // duplicate passes at 120+ Hz. At 60 Hz one entire refresh remains available.
- admit(t,blocked=false){
+ admit(t,blocked=false,nativeSolo=false){
   if(t<this.next)return false;
   if(blocked){this.lastPressure=t;return false;}
-  this.next=t+10.5;
+  this.next=t+(nativeSolo?8:10.5);
   return true;
+ }
+ // Native solo has one render in flight. If a fence misses a 60 Hz
+ // refresh by a millisecond, waiting until the next RAF halves delivery.
+ // Wake near the last measured cost and retry at most three times.
+ // A false result means "still pending"; stale and published frames stop.
+ watchCompletion(start,ms,poll,nativeSolo=false){
+  this.cancelCompletion();
+  const cost=Number.isFinite(ms)?Math.min(140,Math.max(0,ms)):0;
+  const target=start+Math.max(nativeSolo?8:10.5,cost*.90);
+  let retries=3;
+  const check=()=>{
+   this.wake=null;
+   const now=performance.now();
+   if(poll(now)||this.wake!=null||!retries--)return;
+   this.wake=setTimeout(check,Math.max(2,Math.round(cost*.06)));
+  };
+  this.wake=setTimeout(check,Math.max(0,Math.ceil(target-performance.now())));
+ }
+ cancelCompletion(){
+  if(this.wake!=null)clearTimeout(this.wake);
+  this.wake=null;
  }
  // A blocked driver can suppress several RAFs. Smooth the missed visual
  // travel over the following frames. The beat, cue and recording clocks

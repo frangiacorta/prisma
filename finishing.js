@@ -1,6 +1,6 @@
-import {allocateCanvasColor,canvasColorFormat} from './playground-deck-buffer.js?v=aade9976d11e';
-import {shadowLight} from './particle-shadow.js?v=aade9976d11e';
-import {PALETTE_DEFAULTS,PALETTE_META} from './finish-palette.js?v=aade9976d11e';
+import {allocateCanvasColor,canvasColorFormat} from './playground-deck-buffer.js?v=6b251bbf4cf8';
+import {shadowLight} from './particle-shadow.js?v=6b251bbf4cf8';
+import {PALETTE_DEFAULTS,PALETTE_META} from './finish-palette.js?v=6b251bbf4cf8';
 // One final image pass, after the complete frame (including tiled/accumulated exports).
 export const FINISH_DEFAULTS={finishEnabled:true,finishTone:true,finishRgb:false,finishMosaic:false,finishCompare:false,finishRgbR:8,finishRgbG:0,finishRgbB:-8,finishRgbAngle:0,finishRgbMix:1,finishCellX:12,finishCellY:12,finishMosaicMix:1};
 export const FINISH_META={finishRgbR:['Spostamento rosso',-60,60,.1],finishRgbG:['Spostamento verde',-60,60,.1],finishRgbB:['Spostamento blu',-60,60,.1],finishRgbAngle:['Direzione RGB',-180,180,1],finishRgbMix:['Intensità RGB',0,1,.01],finishCellX:['Larghezza celle',1,160,1],finishCellY:['Altezza celle',1,160,1],finishMosaicMix:['Intensità mosaico',0,1,.01]};
@@ -253,7 +253,7 @@ export class FocusPass extends FinishingPass{
  }
  // In a composite the shaded image is already a texture. Feed it directly
  // to the aperture and return a texture with the same format as the layer.
- draw(s,w,h,depth,exact=false,input=null){
+ draw(s,w,h,depth,exact=false,input=null,toCanvas=false){
   const g=this.gl,u=this.uniforms;g.bindFramebuffer(g.FRAMEBUFFER,null);g.activeTexture(g.TEXTURE0);
   if(!this.texture){
    this.texture=g.createTexture();g.bindTexture(g.TEXTURE_2D,this.texture);
@@ -270,6 +270,7 @@ export class FocusPass extends FinishingPass{
     g.bindFramebuffer(g.FRAMEBUFFER,this.target);
     g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,this.texture,0);
    }else g.bindFramebuffer(g.FRAMEBUFFER,this.target);
+   if(toCanvas)g.bindFramebuffer(g.FRAMEBUFFER,null);
    g.bindTexture(g.TEXTURE_2D,input);
   }else g.copyTexSubImage2D(g.TEXTURE_2D,0,0,0,0,0,w,h);
   if(this.linear)g.bindSampler(0,this.linear);
@@ -288,10 +289,11 @@ export class FocusPass extends FinishingPass{
    }
   }
   g.uniform4f(u.uContact,0,0,0,0);
-  if(s.focusBlur>0)g.drawArrays(g.TRIANGLES,0,3);
+  // A contact-only pass with its lamp disabled still has to publish the input.
+  if(s.focusBlur>0||input&&toCanvas&&!(strength>0))g.drawArrays(g.TRIANGLES,0,3);
   if(this.linear)g.bindSampler(0,null);
   g.bindVertexArray(null);g.activeTexture(g.TEXTURE0);
-  if(input){
+  if(input&&!toCanvas){
    g.bindFramebuffer(g.FRAMEBUFFER,null);
    g.bindTexture(g.TEXTURE_2D,this.texture);
    g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);

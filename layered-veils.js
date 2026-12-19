@@ -1,9 +1,9 @@
-import {veilDomainGLSL} from './veil-domain.js?v=aade9976d11e';
-import {grainSizingGLSL} from './particle-field.js?v=aade9976d11e';
-import {LivingStructures} from './living-structures.js?v=aade9976d11e';
-import {veilFieldVertex,veilFieldFragment,readVeilField,VEIL_SOURCE_KEYS,extractVeilSource,makeSourceVeilMesh,updateSourceVeilMesh,sampleLivingVeilSource} from './veil-source.js?v=aade9976d11e';
-import {makeVeilMesh,updateVeilMesh} from './veil-geometry.js?v=aade9976d11e';
-import {probe,picking} from './scene-pick.js?v=aade9976d11e';
+import {veilDomainGLSL} from './veil-domain.js?v=6b251bbf4cf8';
+import {grainSizingGLSL} from './particle-field.js?v=6b251bbf4cf8';
+import {LivingStructures} from './living-structures.js?v=6b251bbf4cf8';
+import {veilFieldVertex,veilFieldFragment,readVeilField,VEIL_SOURCE_KEYS,extractVeilSource,makeSourceVeilMesh,resampleSourceVeil,updateSourceVeilMesh,sampleLivingVeilSource} from './veil-source.js?v=6b251bbf4cf8';
+import {makeVeilMesh,updateVeilMesh} from './veil-geometry.js?v=6b251bbf4cf8';
+import {probe,picking} from './scene-pick.js?v=6b251bbf4cf8';
 // Weighted transparency on the actual warped fragments. Accumulate colour
 // and transmittance separately so an intersecting fold never swaps an
 // entire triangle's opacity when its centroid passes another triangle.
@@ -185,6 +185,16 @@ void main(){
  prepareField(){
   this.fieldProgram??=this.owner.program(veilFieldVertex,veilFieldFragment);
  }
+ stageField(field,preview){
+  const key=JSON.stringify(['field',field.key||'sphere',!!preview]);
+  if(this.sourceKey===key)return;
+  const gl=this.gl;
+  this.prepareField();
+  this.fieldTarget??={fbo:gl.createFramebuffer(),texture:gl.createTexture()};
+  this.source=readVeilField(this.owner,this.fieldProgram,field,preview?32:48,this.fieldTarget);
+  this.sourceKey=key;
+  this.sourceMeshes??=new Map();
+ }
  draw(s,phase,options={}){const gl=this.gl,o=this.owner,p=this.program,layers=Math.round(s.pVeilLayers),start=performance.now();if(!o.shadowPass&&!o.reuseGeometry){const low=options.preview&&Math.min(o.width,o.height)<700,columns=low?64:96,rows=low?28:40;if(!s.pVeilFromForm&&(this.mesh?.source||this.mesh?.layers!==layers||this.mesh?.columns!==columns)){this.mesh=makeVeilMesh(layers,columns,rows);this.key='';}
  // At the end of a zero-memory morph no source sample can contribute.
  // Keep the source coordinate convention, without cooking a hidden body.
@@ -202,15 +212,23 @@ void main(){
 
  else if(s.pVeilFromForm){
   const field=options.veilField,details=!field&&s.pVeilMorph<.8;
-  const sourceKey=field?JSON.stringify(['field',field.key||'sphere',!!options.preview]):JSON.stringify([!!options.preview,...VEIL_SOURCE_KEYS.map(k=>s[k])]);
-  if(sourceKey!==this.sourceKey){if(field){
-    this.prepareField();
-    this.fieldTarget??={fbo:gl.createFramebuffer(),texture:gl.createTexture()};
-    this.source=readVeilField(o,this.fieldProgram,field,options.preview?32:48,this.fieldTarget);
-   }else this.source=extractVeilSource(s,options.preview?24:40);this.sourceKey=sourceKey;this.sourceMeshes=new Map();}
+  if(field)this.stageField(field,options.preview);
+  else{
+   const key=JSON.stringify([!!options.preview,...VEIL_SOURCE_KEYS.map(k=>s[k])]);
+   if(key!==this.sourceKey){
+    this.source=extractVeilSource(s,options.preview?24:40);
+    this.sourceKey=key;this.sourceMeshes=new Map();
+   }
+  }
   const meshKey=[layers,columns,rows,details].join(':');
   if(!this.sourceMeshes.has(meshKey)){if(this.sourceMeshes.size>=4)this.sourceMeshes.delete(this.sourceMeshes.keys().next().value);this.sourceMeshes.set(meshKey,makeSourceVeilMesh(this.source,layers,s.pVeilStyle,columns,rows,details));}
-  const next=this.sourceMeshes.get(meshKey);if(this.mesh!==next)this.key='';this.mesh=next;
+  const next=this.sourceMeshes.get(meshKey);
+  if(field&&next.source!==this.source){
+   resampleSourceVeil(next,this.source);
+   this.validMesh=null;
+   this.key='';
+  }
+  if(this.mesh!==next)this.key='';this.mesh=next;
  }
 
  const clock=s._veilPhase??phase,sheetClock=s.perfectLoop!==false?((clock%1)+1)%1:clock;

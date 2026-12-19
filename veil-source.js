@@ -1,13 +1,13 @@
-import {prepareFieldQuery,geometryRadius} from './solid-renderer.js?v=aade9976d11e';
-import {extractVeilSurface} from './veil-surface.js?v=aade9976d11e';
-import {makeVeilMesh,veilPoint} from './veil-geometry.js?v=aade9976d11e';
+import {prepareFieldQuery,geometryRadius} from './solid-renderer.js?v=6b251bbf4cf8';
+import {extractVeilSurface} from './veil-surface.js?v=6b251bbf4cf8';
+import {makeVeilMesh,veilPoint,localVeilGrid} from './veil-geometry.js?v=6b251bbf4cf8';
 // A regular sheet atlas receives the full source surface during opening.
 // The atlas alone retains the outer profile at the completely open endpoint.
-import {STRUCTURE_FIELD_KEYS} from './structure-model.js?v=aade9976d11e';
-import {CELLULAR_FIELD_KEYS} from './cellular-form.js?v=aade9976d11e';
-import {FRACTAL_KEYS} from './fractal-form.js?v=aade9976d11e';
-import {GROWTH_GEOMETRY_KEYS} from './growth-material.js?v=aade9976d11e';
-import {bindBodyField,bodyFieldGLSL} from './body-samples.js?v=aade9976d11e';
+import {STRUCTURE_FIELD_KEYS} from './structure-model.js?v=6b251bbf4cf8';
+import {CELLULAR_FIELD_KEYS} from './cellular-form.js?v=6b251bbf4cf8';
+import {FRACTAL_KEYS} from './fractal-form.js?v=6b251bbf4cf8';
+import {GROWTH_GEOMETRY_KEYS} from './growth-material.js?v=6b251bbf4cf8';
+import {bindBodyField,bodyFieldGLSL} from './body-samples.js?v=6b251bbf4cf8';
 export const VEIL_SOURCE_KEYS=['baseForm','forcePoints','forcePaths','bodyForces',...STRUCTURE_FIELD_KEYS,...CELLULAR_FIELD_KEYS,...FRACTAL_KEYS,...GROWTH_GEOMETRY_KEYS,'seed','renderVersion','deform','asymmetry','twist','waves','waveScale','hole','holeX','holeY','holeShape','holeAspect','cut','cutX','cutY','cutAspect','rimRound','roundness','taper','bendX','bendY','lobeAmount','lobes','pinch','petalAmount','petalCount','petalOpen','petalCurl','petalLength','petalWidth','petalInflate','petalSharp','petalCoverage','petalRows','petalPhase','petalBlend','petalRoot','petalRandom','petalGrowth','petalWander','petalCoil','petalReentry','petalKnots','petalRidges','petalDisorder','petalDirectionSpread','petalWeave','petalWeaveTurns','petalFlow','petalFlowPhase','petalOrbitPhase','petalCollision','petalSphereCollision','petalContactGap','petalContactStiffness','petalContactPasses','stemAmount','stemRadius','stemBend'];
 const TAU=Math.PI*2;
 const localState=s=>({...s,flowWarpAmount:0,_undeformedSource:true,scale:1,volume:1,stretchX:1,stretchY:1,stretchZ:1,positionX:0,positionY:0,rotateX:0,rotateY:0,rotateZ:0});
@@ -77,30 +77,46 @@ export function readVeilField(owner,program,field,resolution,target){
 }
 export function makeSourceVeilMesh(source,layers,style,columns=64,rows=32,details=false){
  const mesh=makeVeilMesh(layers,columns,rows),origins=new Float32Array(mesh.coords.length),valid=new Float32Array(mesh.coords.length/3);
+ Object.assign(mesh,{source,origins,valid,style});
+ resampleSourceVeil(mesh,source);
+ if(details){source.surface??=extractVeilSurface(source.local,source.radius,(source.resolution<=24?6:7)+(source.radius>3.5?1:0));attachSurface(mesh,source.surface);}
+ return mesh;
+}
+// Only the radii and occupancy change as a live distance field evolves.
+// Keep the topology and winding intact. Recompute the same four samples
+// in the original order, without allocating arrays per vertex.
+export function resampleSourceVeil(mesh,source){
+ const {valid,origins,layers}=mesh,mask=source.valid,radii=source.radii;
+ const width=source.columns+1;
  for(let i=0;i<valid.length;i++){
   const q=i*3,u=mesh.coords[q],v=mesh.coords[q+1],l=mesh.coords[q+2],a=(l+u)/layers,theta=a*TAU,phi=v*Math.PI;
   const fx=a*source.columns,fy=v*source.rows,x=Math.min(source.columns-1,Math.floor(fx)),y=Math.min(source.rows-1,Math.floor(fy)),tx=fx-x,ty=fy-y;
-  const ids=[y*(source.columns+1)+x,y*(source.columns+1)+x+1,(y+1)*(source.columns+1)+x,(y+1)*(source.columns+1)+x+1],weights=[(1-tx)*(1-ty),tx*(1-ty),(1-tx)*ty,tx*ty];
-  const coverage=ids.reduce((sum,id,j)=>sum+source.valid[id]*weights[j],0),r=coverage>0?ids.reduce((sum,id,j)=>sum+source.radii[id]*weights[j],0)/coverage:0;
-  origins.set([Math.sin(phi)*Math.cos(theta)*r,Math.sin(phi)*Math.sin(theta)*r,Math.cos(phi)*r],q);valid[i]=coverage;
+  const j=y*width+x,k=j+width,w0=(1-tx)*(1-ty),w1=tx*(1-ty),w2=(1-tx)*ty,w3=tx*ty;
+  const coverage=mask[j]*w0+mask[j+1]*w1+mask[k]*w2+mask[k+1]*w3;
+  const r=coverage>0?(radii[j]*w0+radii[j+1]*w1+radii[k]*w2+radii[k+1]*w3)/coverage:0;
+  origins[q]=Math.sin(phi)*Math.cos(theta)*r;
+  origins[q+1]=Math.sin(phi)*Math.sin(theta)*r;
+  origins[q+2]=Math.cos(phi)*r;valid[i]=coverage;
  }
- Object.assign(mesh,{source,origins,valid,style});
- if(details){source.surface??=extractVeilSurface(source.local,source.radius,(source.resolution<=24?6:7)+(source.radius>3.5?1:0));attachSurface(mesh,source.surface);}
- return mesh;
+ mesh.source=source;
 }
 export function updateSourceVeilMesh(mesh,s,phase,sort=true){
  const {vertices,origins,coords,triangles,order,depths,indices}=mesh,m=Math.max(0,Math.min(1,s.pVeilMorph)),smooth=m*m*(3-2*m),local=localState(s);
  const world=s.pVeilSourceKind>0;
+ const targets=world?null:localVeilGrid(mesh,local,phase);
  const rad=Math.PI/180,cx=Math.cos(s.rotateX*rad),sx=Math.sin(s.rotateX*rad),cy=Math.cos(s.rotateY*rad),sy=Math.sin(s.rotateY*rad),cz=Math.cos(s.rotateZ*rad),sz=Math.sin(s.rotateZ*rad);
  for(let i=0;i<origins.length/3;i++){
-  const q=i*3,j=i*9,u=coords[q],v=coords[q+1],l=coords[q+2],target=veilPoint(world?s:local,u,v,l,phase),source=origins.subarray(q,q+3),radius=Math.hypot(...source)||1,memory=(s.pVeilMemory||0)*(radius-1)*Math.abs(mesh.valid[i]);
+  const q=i*3,j=i*9,u=coords[q],v=coords[q+1],l=coords[q+2];
   if(world){
+   const target=veilPoint(s,u,v,l,phase);
    const cx=s.positionX,cy=s.positionY;
-   const radial=Math.hypot(source[0]-cx,source[1]-cy,source[2])/Math.max(.001,s.scale);
+   const radial=Math.hypot(origins[q]-cx,origins[q+1]-cy,origins[q+2])/Math.max(.001,s.scale);
    const relief=(s.pVeilMemory||0)*Math.max(-.95,Math.min(3,radial-1));
-   for(let k=0;k<3;k++){const center=k===0?cx:k===1?cy:0;vertices[j+k]=source[k]*(1-smooth)+(target[k]+(target[k]-center)*relief)*smooth;}
+   for(let k=0;k<3;k++){const center=k===0?cx:k===1?cy:0;vertices[j+k]=origins[q+k]*(1-smooth)+(target[k]+(target[k]-center)*relief)*smooth;}
    vertices[j+6]=u;vertices[j+7]=v;vertices[j+8]=l/Math.max(1,mesh.layers-1);continue;}
-  let x=(source[0]*(1-smooth)+target[0]*(1+memory)*smooth)*s.scale*s.stretchX,y=(source[1]*(1-smooth)+target[1]*(1+memory)*smooth)*s.scale*s.stretchY,z=(source[2]*(1-smooth)+target[2]*(1+memory)*smooth)*s.scale*Math.max(.06,s.volume*s.stretchZ);
+  const radius=Math.hypot(origins[q],origins[q+1],origins[q+2])||1,memory=(s.pVeilMemory||0)*(radius-1)*Math.abs(mesh.valid[i]);
+  const index=q<targets.length?q:0,target=q<targets.length?targets:veilPoint(local,u,v,l,phase);
+  let x=(origins[q]*(1-smooth)+target[index]*(1+memory)*smooth)*s.scale*s.stretchX,y=(origins[q+1]*(1-smooth)+target[index+1]*(1+memory)*smooth)*s.scale*s.stretchY,z=(origins[q+2]*(1-smooth)+target[index+2]*(1+memory)*smooth)*s.scale*Math.max(.06,s.volume*s.stretchZ);
   let a=y*cx-z*sx;z=y*sx+z*cx;y=a;a=x*cy-z*sy;z=x*sy+z*cy;x=a;a=x*cz-y*sz;y=x*sz+y*cz;x=a;
   vertices[j]=x+s.positionX;vertices[j+1]=y+s.positionY;vertices[j+2]=z;vertices[j+6]=u;vertices[j+7]=v;vertices[j+8]=l/Math.max(1,mesh.layers-1);
  }

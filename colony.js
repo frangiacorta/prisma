@@ -1,10 +1,10 @@
-import {stemProfile,botanicalAges} from './botanical-model.js?v=aade9976d11e';
-import {rng} from './particle-model.js?v=aade9976d11e';
-import {screen,add,deposit,diffuse,update} from './colony-kernels.js?v=aade9976d11e';
-import {parameters} from './ultra.js?v=aade9976d11e';
-import {sampleWarp,warpField,sharedWarpGLSL} from './optical-colony.js?v=aade9976d11e';
-import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=aade9976d11e';
-import {TraceLight} from './trace-light.js?v=aade9976d11e';
+import {stemProfile,botanicalAges} from './botanical-model.js?v=6b251bbf4cf8';
+import {rng} from './particle-model.js?v=6b251bbf4cf8';
+import {screen,add,deposit,diffuse,update} from './colony-kernels.js?v=6b251bbf4cf8';
+import {parameters} from './ultra.js?v=6b251bbf4cf8';
+import {sampleWarp,warpField,sharedWarpGLSL} from './optical-colony.js?v=6b251bbf4cf8';
+import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=6b251bbf4cf8';
+import {TraceLight} from './trace-light.js?v=6b251bbf4cf8';
 
 const fields=new WeakMap();
 export const currentColony=g=>fields.get(g);
