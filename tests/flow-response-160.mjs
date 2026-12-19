@@ -1,10 +1,10 @@
 // Numeric controller inputs only. No audio devices, playback or GL.
 import assert from 'node:assert/strict';
-import {FlowMusic} from '../flow-music.js?v=ceb9788a771e';
-import {flowScene} from '../playground-flow.js?v=ceb9788a771e';
-import {normalizeFlow} from '../flow-model.js?v=ceb9788a771e';
-import {musicScene,normalizeMusic} from '../pc-music.js?v=ceb9788a771e';
-import {stepLinks} from '../music-matrix.js?v=ceb9788a771e';
+import {FlowMusic} from '../flow-music.js?v=6a42f620a142';
+import {flowScene} from '../playground-flow.js?v=6a42f620a142';
+import {normalizeFlow} from '../flow-model.js?v=6a42f620a142';
+import {musicScene,normalizeMusic} from '../pc-music.js?v=6a42f620a142';
+import {stepLinks} from '../music-matrix.js?v=6a42f620a142';
 
 const settings=normalizeMusic();
 const config=normalizeFlow({enabled:true,mood:'organic',seed:1237,intensity:.8});

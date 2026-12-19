@@ -1,5 +1,6 @@
-import {onlineDirector} from './director-connection.js?v=ceb9788a771e';
-import {DIRECTOR_BRIEF,validateDirectorPlan} from './director-model.js?v=ceb9788a771e';
+import {directorFetch} from './private-cloud.js?v=6a42f620a142';
+import {onlineDirector} from './director-connection.js?v=6a42f620a142';
+import {DIRECTOR_BRIEF,validateDirectorPlan} from './director-model.js?v=6a42f620a142';
 
 async function readReply(response){
  try{return await response.json();}
@@ -7,7 +8,7 @@ async function readReply(response){
 }
 const wait=(ms,signal)=>new Promise((resolve,reject)=>{if(signal.aborted)return reject(new DOMException('Interrotto','AbortError'));const done=()=>{signal.removeEventListener('abort',abort);resolve();},timer=setTimeout(done,ms),abort=()=>{clearTimeout(timer);signal.removeEventListener('abort',abort);reject(new DOMException('Interrotto','AbortError'));};signal.addEventListener('abort',abort,{once:true});});
 export class PlaygroundDirector{
- constructor(engine,{notify=()=>{},save=()=>{},request=(...args)=>fetch(...args)}={}){this.engine=engine;this.notify=notify;this.save=save;this.request=request;this.running=false;this.phase='idle';this.controller=null;this.loading=null;this.turn=0;this.sessionRevision=0;}
+ constructor(engine,{notify=()=>{},save=()=>{},request=directorFetch}={}){this.engine=engine;this.notify=notify;this.save=save;this.request=request;this.running=false;this.phase='idle';this.controller=null;this.loading=null;this.turn=0;this.sessionRevision=0;}
  status(text){this.text=text;this.notify(this);}
  stop(text='Regia interrotta. Hai il controllo del mix attuale.'){
   this.running=false;this.controller?.abort();this.controller=null;this.endOnlineSession();
@@ -16,7 +17,7 @@ export class PlaygroundDirector{
  }
  async start(){
   if(this.running)return;
-  if(!onlineDirector()&&!['localhost','127.0.0.1','[::1]'].includes(location.hostname)){this.phase='unavailable';this.status('Apri la sessione nella Regia online per usarla anche dal telefono, oppure sul PC con Codex.');return;}
+  if(!onlineDirector()&&!['localhost','127.0.0.1','[::1]'].includes(location.hostname)){this.phase='unavailable';this.status('Collega la Regia AI dal pannello oppure apri Prisma sul PC con Codex.');return;}
   const controller=new AbortController(),signal=controller.signal;this.sessionRevision++;this.controller=controller;this.running=true;
   try{
    const engine=this.engine;

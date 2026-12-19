@@ -1,4 +1,4 @@
-import {botanicalActive,botanicalMotion} from './botanical-model.js?v=ceb9788a771e';
+import {botanicalActive,botanicalMotion} from './botanical-model.js?v=6a42f620a142';
 
 // Tensioned strands and free tips are different layers. A connected
 // sheet can grow tips even when the free particle population is empty.
@@ -35,7 +35,7 @@ export function surfaceWebWeights(s){
  return [(s.structWeaveCradle||0)*(1-cradle),(s.structWeaveNodes||0)*(1-junctions),(s.structWeaveMembrane||0)*(1-membrane)];
 }
 export const surfaceWebStrength=s=>Math.max(...surfaceWebWeights(s));
-import {growing,followsStructure} from './growth-model.js?v=ceb9788a771e';
+import {growing,followsStructure} from './growth-model.js?v=6a42f620a142';
 export const surfaceDecorationActive=s=>growing(s)||followsStructure(s)||botanicalActive(s)||surfaceWebStrength(s)>0||s.filLength>0&&usesCloudFilaments(s);
 
 // Build in rest coordinates, once per topology. Vertex numbers remain

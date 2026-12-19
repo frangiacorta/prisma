@@ -1,3 +1,4 @@
+import {configured,privateTransport} from './private-cloud.js?v=6a42f620a142';
 // The private Site authenticates the visitor. GitHub never receives a login token.
 export const SITE_ORIGIN = 'https://prisma-regia.francesco-gioia.chatgpt.site';
 const PAGES_ORIGIN = 'https://frangiacorta.github.io';
@@ -52,6 +53,9 @@ export function servePresetBridge(button, status) {
 }
 
 export function createPresetTransport(onConnection) {
+  return configured()?privateTransport(onConnection):createSiteTransport(onConnection);
+}
+export function createSiteTransport(onConnection) {
   const localSite = location.origin === SITE_ORIGIN;
   const supported = localSite || location.origin === PAGES_ORIGIN;
   let peer = null, frame = null, connected = localSite, timer = null;

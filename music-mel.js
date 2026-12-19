@@ -1,5 +1,5 @@
-import {SourceLevels} from './source-levels.js?v=ceb9788a771e';
-import {InstrumentMasks} from './music-structure.js?v=ceb9788a771e';
+import {SourceLevels} from './source-levels.js?v=6a42f620a142';
+import {InstrumentMasks} from './music-structure.js?v=6a42f620a142';
 // 16 kHz, periodic Hann 25 ms, 10 ms hop, 512 point magnitude FFT.
 // Keep the original samples in the analyser. Only spectrogram patches
 // are consumed by the local worker, independently of the beat clock.

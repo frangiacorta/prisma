@@ -1,4 +1,4 @@
-import {createPresetTransport,SITE_ORIGIN} from '../preset-sync-transport.js?v=ceb9788a771e';
+import {createPresetTransport,SITE_ORIGIN} from '../preset-sync-transport.js?v=6a42f620a142';
 const queueKey='prisma-likes-outbox-1',scopeKey='prisma-likes-scope-1';
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -6,13 +6,16 @@ export function connectLikes({choices,changed,ids}){
  const row=document.createElement('section'),message=document.createElement('span'),connect=document.createElement('button'),direct=document.createElement('a');
  row.className='like-link';message.role='status';connect.textContent='Collega account';direct.textContent='Apri nel Site privato';
  direct.href=SITE_ORIGIN+'/studio/moodboard/index.html';direct.target='_blank';direct.rel='noopener';
- row.append(message,connect,direct);document.querySelector('.tools').before(row);
+ row.append(message,connect,direct);
+ if(location.origin==='https://frangiacorta.github.io'){
+   const account=document.createElement('a');account.href='../account.html';account.textContent='Dispositivi e backup';row.append(account);
+ }document.querySelector('.tools').before(row);
  let busy=false,again=false,scope='',pending=read(queueKey,{}),timer;
  const transport=createPresetTransport(ok=>ok?run():offline());
  if(!transport.supported){row.hidden=true;return ()=>{}}
- direct.hidden=connect.hidden=transport.localSite;
+ direct.hidden=transport.localSite||transport.privateCloud;connect.hidden=transport.localSite;
  const status=text=>{message.textContent=text};
- function offline(){status('Cuori su questo dispositivo');connect.hidden=transport.localSite;direct.hidden=transport.localSite;}
+ function offline(){status('Cuori su questo dispositivo');connect.hidden=transport.localSite;direct.hidden=transport.localSite||transport.privateCloud;}
  const store=()=>write(queueKey,pending);
  function enqueue(id,p){
   const stamp=Math.max(Date.now(),(pending[id]?.stamp||p.likeStamp||0)+1);
@@ -47,11 +50,11 @@ export function connectLikes({choices,changed,ids}){
    connect.hidden=direct.hidden=true;
    again ||= Object.keys(pending).length>0;
    status(again?'Sincronizzo…':'Cuori sincronizzati · '+rows.filter(r=>r.saved).length);
-  }catch{status('Offline · ritento appena possibile');connect.hidden=direct.hidden=transport.localSite}
+  }catch{status('Offline · ritento appena possibile');connect.hidden=transport.localSite;direct.hidden=transport.localSite||transport.privateCloud}
   finally{busy=false;if(again){again=false;clearTimeout(timer);timer=setTimeout(run,80)}}
  }
  const reload=()=>{if(!document.hidden){if(transport.connected)run();else if(!transport.connecting)transport.connect(false)}};
- connect.onclick=()=>{try{transport.connect(true)}catch{status('Apri il Site privato per collegarti')}};
+ connect.onclick=()=>{try{transport.connect(true)}catch{status('Ricollega il dispositivo')}};
  window.addEventListener('focus',reload);document.addEventListener('visibilitychange',reload);window.addEventListener('online',reload);
  window.addEventListener('storage',e=>{if(e.key===queueKey&&e.newValue){const updates=read(queueKey,{});for(const [id,p] of Object.entries(updates))if(!pending[id]||p.stamp>pending[id].stamp)pending[id]=p;}});
  setInterval(reload,30000);status('Collegamento…');transport.connect(false);

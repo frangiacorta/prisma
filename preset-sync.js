@@ -1,5 +1,5 @@
-import {createPresetTransport} from './preset-sync-transport.js?v=ceb9788a771e';
-import {favoriteName} from './preset-files.js?v=ceb9788a771e';
+import {createPresetTransport} from './preset-sync-transport.js?v=6a42f620a142';
+import {favoriteName} from './preset-files.js?v=6a42f620a142';
 
 const LEGACY = 'prisma-favorites-v2';
 const ENABLED = 'prisma-preset-sync-enabled';
@@ -79,6 +79,10 @@ export function mountPresetSync({panel,button,status,onChange}) {
     renderStatus();
   });
   if (transport.localSite) enabled = true;
+  if(location.origin==='https://frangiacorta.github.io'){
+    const a=document.createElement('a');a.href='./account.html';a.textContent='Dispositivi e backup';a.style.color='inherit';
+    panel.querySelector('div')?.append(a);
+  }
   const pendingCount = () => [...items.values()].filter(row=>row.change).length;
   function renderStatus() {
     const count = pendingCount(), linked = enabled && transport.connected;
@@ -91,8 +95,8 @@ export function mountPresetSync({panel,button,status,onChange}) {
     else if (linked && last && !count) status.textContent = 'Sincronizzata alle '+last;
     else if (linked && count) status.textContent = count+' modifiche da sincronizzare';
     else if (enabled && !linked && !requiresLink && !last) status.textContent = 'Collegamento alla libreria…';
-    else if (requiresLink || enabled && !linked) status.textContent = 'Preset disponibili sul dispositivo. Ricollega il Site per aggiornarli.';
-    else status.textContent = 'Collega il tuo account per ritrovare i preset su GitHub, sul Site e sul telefono.';
+    else if (requiresLink || enabled && !linked) status.textContent = 'Preset su questo dispositivo. Ricollega la libreria per sincronizzarli.';
+    else status.textContent = 'Ritrova i progetti su tutti i tuoi dispositivi.';
   }
   const reload = async () => {if (store) items = new Map((await store.all()).map(row=>[row.id,row]));};
   const ready = openStore().then(async db=>{
@@ -171,7 +175,7 @@ export function mountPresetSync({panel,button,status,onChange}) {
   button.onclick = () => {
     error='';
     if (transport.connected) {enabled=true;void sync();return;}
-    try {transport.connect(true);status.textContent='Completa il collegamento nella finestra del Site.';}
+    try {transport.connect(true);status.textContent='Completa il collegamento nella nuova finestra.';}
     catch(failure) {error=failure.message;renderStatus();}
   };
   if (typeof BroadcastChannel !== 'undefined') {
@@ -186,7 +190,7 @@ export function mountPresetSync({panel,button,status,onChange}) {
   window.addEventListener('online',resume);
   window.addEventListener('focus',resume);
   document.addEventListener('visibilitychange',()=>{if (!document.hidden) resume();});
-  setInterval(()=>{if (!document.hidden && panel.closest('dialog')?.open) {schedule();renderStatus();}},45000);
+  setInterval(()=>{if (!document.hidden && (transport.privateCloud || panel.closest('dialog')?.open)) {schedule();renderStatus();}},45000);
   renderStatus();
   return {
     list:()=>[...items.values()].map(row=>row.item).filter(Boolean),

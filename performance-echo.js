@@ -1,7 +1,7 @@
 // Recording may start halfway through an echo. Capture the *result* of
 // the feedback pass visible at that instant, never earlier scene states.
 // The read is queued once, on a separate pack buffer. No device input.
-import {canvasColorFormat} from './playground-deck-buffer.js?v=ceb9788a771e';
+import {canvasColorFormat} from './playground-deck-buffer.js?v=6a42f620a142';
 const invalid=()=>new Error('Memoria delle scie incompleta.');
 async function capture(g,texture,w,h,floating){
  const fb=g.createFramebuffer(),buf=g.createBuffer();

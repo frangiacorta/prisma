@@ -53,7 +53,7 @@ export async function handlePresets(request,env) {
     const body = await readCommand(request);
     if (!body || typeof body !== 'object') throw failure('Richiesta non valida.');
     const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode('prisma-library:'+owner)));
-    const scope = Array.from(digest,byte=>byte.toString(16).padStart(2,'0')).join('');
+    const scope = env.PRISMA_LIBRARY_SCOPE || Array.from(digest,byte=>byte.toString(16).padStart(2,'0')).join('');
     if (body.action === 'identity') return json({scope});
     if (body.scope !== scope) throw failure('Account cambiato. Riapri la libreria con il tuo account.',403);
     if(body.action==='moodboard')return json(await syncLikes(env.DB,owner,body.changes));
@@ -81,3 +81,5 @@ export async function handlePresets(request,env) {
     return json({error:error.status ? error.message : 'La libreria privata non ha completato la richiesta.'},error.status || 503);
   }
 }
+
+export {readCommand,pack};

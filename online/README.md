@@ -1,4 +1,9 @@
-# Prisma · Regia online
+# Prisma su GitHub Pages
+
+[Installazione e migrazione della libreria privata](deploy.md)
+
+## Sistema precedente per il recupero dei dati
+
 
 Site privato, accessibile al proprietario tramite l'accesso gestito da Sites.
 Il Playground è lo stesso codice pubblicato su GitHub: il renderer resta nel browser.

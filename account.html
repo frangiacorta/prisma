@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Prisma · Libreria privata</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:clamp(18px,5vw,56px);max-width:780px;background:#101215;color:#edf0f1;font:16px/1.5 system-ui;color-scheme:dark}nav,section{border-bottom:1px solid #34383e;padding:22px 0}nav{display:flex;flex-wrap:wrap;gap:24px}a{color:#cbeca5;text-underline-offset:4px}nav a:first-child{margin-right:auto;font-weight:bold;text-decoration:none}h1{font-size:clamp(25px,6vw,36px);letter-spacing:-.04em;margin-bottom:0}h2{font-size:18px;margin:0}p{color:#bcc3cc;max-width:62ch}button,input{font:inherit;border:1px solid #555e68;background:#24282d;border-radius:6px;padding:9px 14px;max-width:100%;margin:4px 5px 4px 0}input{width:100%}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button.primary{background:#ccf39d;color:#181d19;border-color:transparent;font-weight:600}output{color:#ccf39d;display:block;margin:.7em 0;overflow-wrap:anywhere}button:focus-visible,input:focus-visible{outline:2px solid white;outline-offset:3px}
+</style>
+<nav><a href="./">PRISMA</a><a href="./">Editor</a><a href="./moodboard/">Moodboard</a><a href="./moodboard/?view=roadmap">Roadmap</a></nav>
+<h1>Libreria privata</h1>
+<p>Progetti salvati come preset, banchi del Playground, animazioni e preferiti. Salva le modifiche aperte prima di cambiare dispositivo.</p>
+<section><h2>Questo dispositivo</h2><output id="connection" role="status">Verifica in corso…</output>
+<form id="pairing" hidden><label>Codice di abbinamento<input type="password" id="code" required autocomplete="off" minlength="64" maxlength="64" pattern="[a-f0-9]{64}"></label>
+<p>Usa solo il codice personale di Prisma. Questo browser resterà collegato per 30 giorni. Usa un dispositivo privato.</p><button class="primary">Collega</button></form>
+<button id="unlink" hidden>Scollega dispositivo</button>
+<button id="backup" hidden>Scarica copia aggiornata</button>
+</section>
+<section id="transfer"><h2>Trasferisci da Sites</h2>
+<p>Apri la libreria originale e conferma l’accesso. Lascia aperta la finestra fino alla verifica. I dati originali restano su Sites.</p>
+<button class="primary" id="read">Leggi da Sites</button>
+<button id="save" hidden>Scarica archivio privato</button>
+<button class="primary" id="move" hidden>Trasferisci e verifica</button>
+<details id="restore" hidden><summary>Usa un archivio già scaricato</summary><label>Archivio privato di Prisma<input type="file" accept=".json,application/json" id="archive"></label><p>Usa solo una tua copia recente. Verificheremo il contenuto del file, senza un nuovo confronto con Sites.</p></details>
+<output id="result" role="status"></output><p>Il file JSON contiene i progetti e le preferenze personali in chiaro. Conservalo in una cartella privata.</p></section>
+<script type="module" src="./account.js?v=6a42f620a142"></script></html>
