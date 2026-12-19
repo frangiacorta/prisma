@@ -1,5 +1,9 @@
-import {axisValue,catchesValue,normalizeBinding} from './playground-model.js?v=0c194c4c59e0';
-import {LIVE_LFOS,mappedSequenceControl,setLfoControl,setSequenceUnit} from './playground-signals.js?v=0c194c4c59e0';
+import {axisValue,catchesValue,normalizeBinding} from './playground-model.js?v=0ed022db8ea9';
+import {LIVE_LFOS,mappedSequenceControl,setLfoControl,setSequenceUnit} from './playground-signals.js?v=0ed022db8ea9';
+// Switches quantize every write to 0 or 1. Sending a tenth of their range
+// on each key press or wheel tick would always round back to the same value.
+const switchControl=/^(?:sequence|step:\d+|sequence\.[1-3]\.(?:muted|step\.\d+)|lfo\.[12]\.enabled|play:[AB]|blackout|freeze|strobe|invert|quantize|preview\.B|flow\.(?:enabled|paused|musicAuto))$/;
+const intervalsFor=(key,target)=>target.steps>1?target.steps-1:switchControl.test(key)?1:0;
 export class PlaygroundInputs{
  pressedKeys=new Set();
  constructor(config,targets,notify=()=>{},surface=null){this.config=config;this.targets=targets;this.notify=notify;this.previous=new Map();this.picked=new Set();this.held=new Map();this.padBaseline=new Map();this.learning=null;this.closed=false;this.controller=new AbortController();const signal=this.controller.signal;
@@ -73,7 +77,10 @@ export class PlaygroundInputs{
     const delta=b.invert?-value:value;
     if(delta===0)continue;
     if(target.kind==='action')target.set(1);
-    else target.set(Math.max(0,Math.min(1,target.get()+(target.steps>1?Math.sign(delta)/(target.steps-1):delta))));
+    else {
+     const intervals=intervalsFor(key,target);
+     target.set(Math.max(0,Math.min(1,target.get()+(intervals?Math.sign(delta)/intervals:delta))));
+    }
     continue;
    }
    const analog=['axis','cc','pointer'].includes(input.kind),v=analog&&b.invert?1-value:value,old=this.previous.get(key);this.previous.set(key,v);
@@ -87,7 +94,7 @@ export class PlaygroundInputs{
     }else if(down){
      if(target.kind==='action')target.set(1);
      else if(b.mode==='step'){
-      const intervals=target.steps>1?target.steps-1:10;
+      const intervals=intervalsFor(key,target)||10;
       const next=Math.round(target.get()*intervals)+(b.invert?-1:1);
       target.set((next+intervals+1)%(intervals+1)/intervals);
      }else target.set(target.get()>.5?0:1);
@@ -95,13 +102,17 @@ export class PlaygroundInputs{
    }
   }
  }
- manual(key){this.picked.delete(key);this.previous.delete(key);}
+ // A hand edit takes ownership from a momentary key. Its release or a
+ // later window blur must not restore a stale value over the new edit.
+ manual(key){this.held.delete(key);this.picked.delete(key);this.previous.delete(key);}
  snapshot(snapshot){
   if(!snapshot)return snapshot;
   for(const [key,held]of this.held){
    if(key.startsWith('fx.')){const [,bus,effect]=key.split('.');if(snapshot.liveFx?.[bus])snapshot.liveFx[bus][effect]=held.value;}
-   if(['blackout','freeze','invert','strobe'].includes(key))snapshot[key]=held.value>=.5;
-   if(key==='master')snapshot.master=held.value;
+   if(['blackout','freeze','invert','strobe','quantize'].includes(key))snapshot[key]=held.value>=.5;
+   if(['master','mix','bDesaturation'].includes(key))snapshot[key]=held.value;
+   if(key==='bSignal')snapshot.bSignal=2*held.value-1;
+   if(key==='preview.B')snapshot.previewB=held.value>=.5;
    if(key==='sequence'||key.startsWith('sequence.')||key.startsWith('step:')){
     const control=mappedSequenceControl(snapshot.sequence,key);
     if(control)setSequenceUnit(control.track,control.field,held.value);

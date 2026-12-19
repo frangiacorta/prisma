@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {newCreation,normalizeCreation} from '../creative-model.js';
 import {flowChoice,flowTiming,flowPalette,normalizeFlow} from '../flow-model.js';
 import {FlowDirector,flowScene} from '../playground-flow.js';
+import {waitForFlow} from './helpers/flow-scenarios.mjs';
 
 const moods=['calm','organic','electric'],n=15,fx=new Set(),hybrids=new Set();
 let decisions=0;
@@ -41,7 +42,7 @@ const definition=()=>({name:'Manuale',state:newCreation(),revision:0,ratio:16/9,
 const e={config:{mix:0,flow:normalizeFlow({seed:417})},ratio:16/9,decks:{A:definition(),B:definition()},pending:{A:false,B:false},generation:{A:0,B:0},job:null,
  async load(id,d){this.decks[id]={...d,state:normalizeCreation(d.state),revision:0};return true;},take(to){this.job={to,start:0};return true;},notify(){}};
 const director=new FlowDirector(e);director.start();
-director.tick(.03);await new Promise(r=>setTimeout(r,0));assert.equal(director.phase,'ready');
+director.tick(.03);await waitForFlow(()=>director.phase!=='loading','opening ready');assert.equal(director.phase,'ready');
 director.tick(.03);assert.equal(director.phase,'transition');assert(e.config.flowMixStyle.id);
 e.config.mix=1;e.job=null;director.tick(.03);assert.equal(e.config.flow.step,1);
 const d=e.decks.B,original=[...d.state.palette];
@@ -55,13 +56,14 @@ e.config.flow.colors='auto';for(let i=0;i<200;i++)director.tick(.025);
 assert.deepEqual(d.state.lights.map(lamp=>lamp.color),originalLights);
 assert.deepEqual(d.state.palette,original);assert.equal(e.config.flow.step,1);
 assert.deepEqual(normalizeFlow(JSON.parse(JSON.stringify(e.config.flow))).mixHistory,e.config.flow.mixHistory);
-director.next();director.tick(.03);await new Promise(r=>setTimeout(r,0));director.tick(.03);
+director.next();director.tick(.03);await waitForFlow(()=>director.phase!=='loading','next deck ready');director.tick(.03);
 assert.equal(director.phase,'transition');
 e.config.flow.seed=93;e.config.flow.step=0;e.config.mix=0;e.job=null;director.tick(.03);
 assert.equal(e.config.flow.step,0,'a new sequence requested during a transition starts with its opening');
 director.stop();assert(!e.config.flowMixStyle);
 director.start();let finishLoad;
 e.load=()=>new Promise(resolve=>{finishLoad=resolve;});director.tick(.03);assert.equal(director.phase,'loading');
+await waitForFlow(()=>finishLoad,'load callback');
 const generation=e.generation.B;director.stop();finishLoad(false);await new Promise(r=>setTimeout(r,0));
 assert.equal(director.phase,'idle');assert.equal(e.generation.B,generation+1);
 console.log({decisions,moods:moods.length,activeEffects:fx.size,livePaletteAndHold:'passed'});

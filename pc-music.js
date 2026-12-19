@@ -1,13 +1,13 @@
-import {hasBotanicalGrowth} from './botanical-model.js?v=0c194c4c59e0';
-import {rhythms,rhythmFrame} from './music-audition.js?v=0c194c4c59e0';
-import {impactPose,impactScene,musicTravel,hasMusicWeb} from './music-impact.js?v=0c194c4c59e0';
-import {FlowMusic} from './flow-music.js?v=0c194c4c59e0';
-import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=0c194c4c59e0';
+import {hasBotanicalGrowth} from './botanical-model.js?v=0ed022db8ea9';
+import {rhythms,rhythmFrame} from './music-audition.js?v=0ed022db8ea9';
+import {impactPose,impactScene,musicTravel,hasMusicWeb} from './music-impact.js?v=0ed022db8ea9';
+import {FlowMusic} from './flow-music.js?v=0ed022db8ea9';
+import {applyLinks,stepLinks,cleanLinks,sources} from './music-matrix.js?v=0ed022db8ea9';
 // A single live source for Studio, both decks and Flow. Capture is always opt-in.
-import {fileGenre} from './music-genre.js?v=0c194c4c59e0';
-import {analyzeTimbre,styleAt,forgetStyle} from './music-listener.js?v=0c194c4c59e0';
-import {PulseMeter} from './music-meter.js?v=0c194c4c59e0';
-import {audioPreviewState} from './audio-model.js?v=0c194c4c59e0';
+import {fileGenre} from './music-genre.js?v=0ed022db8ea9';
+import {analyzeTimbre,styleAt,forgetStyle} from './music-listener.js?v=0ed022db8ea9';
+import {PulseMeter} from './music-meter.js?v=0ed022db8ea9';
+import {audioPreviewState} from './audio-model.js?v=0ed022db8ea9';
 const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x));
 let capture=null,opening=null,epoch=0,offline='idle',message='',source='',packet,stamp=0,queue=[],frame,previous=null;
 export const musicSettings={strength:75,impact:100,stemImpact:100,branchImpact:100,leafImpact:100,flowerImpact:100,evolution:100,zoom:65,light:55,motion:60,release:160,delay:0,tempo:true,sceneScore:true,custom:false,links:[],quick:true,followSections:false};
@@ -243,7 +243,7 @@ export async function changeMusicSource(){
    c.input=c.ctx.createMediaStreamSource(new MediaStream([track]));
    if(c.ctx.audioWorklet){
     try{
-     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=0c194c4c59e0',import.meta.url));
+     await c.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=0ed022db8ea9',import.meta.url));
      if(opening!==c){dispose(c);return;}
      c.node=new AudioWorkletNode(c.ctx,'prisma-pulse',{outputChannelCount:[1]});
      c.node.port.onmessage=e=>{
@@ -415,7 +415,7 @@ export class LocalPulse{
  async attach(){
   try{
    if(!this.ctx?.audioWorklet)return;
-   await this.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=0c194c4c59e0',import.meta.url));
+   await this.ctx.audioWorklet.addModule(new URL('./music-meter.js?v=0ed022db8ea9',import.meta.url));
    if(this.events.signal.aborted||this.ctx.state==='closed')return;
    const node=this.node=new AudioWorkletNode(this.ctx,'prisma-pulse',{outputChannelCount:[1]});
    if(this.generation)node.port.postMessage({reset:this.generation});
@@ -492,9 +492,29 @@ export function musicScene(state,p,editor=false,deck){
  const gain=(p.impactGain??1)*settings.impact/100*settings.strength/75;
  return impactScene(view,impactPose(p,settings.release),gain,deck,settings.links,settings,p.impactDepths);
 }
+// Same order as the four direct sound inputs consumed by ultra.js.
+const simulationInputs=[
+ ['low','ultra.config.physics.axial_force'],['mid','ultra.config.physics.lateral_force'],
+ ['high','ultra.config.physics.sensor_gain'],['onset','ultra.length']
+];
 function scoredScene(state,p,editor,deck){
  if(!p?.active)return state;
- if(state.ultra?.enabled&&!(editor&&settings.custom))state={...state,_ultraAudio:[p.low||0,p.mid||0,p.high||0,p.onset||0]};
+ // The raw spectrum feeds axial/lateral forces and sensor gain directly.
+ // It must follow the same shape fader as the authored simulation links.
+ // Explicit links remain independent and are applied below.
+ if(state.ultra?.enabled&&state.ultra.freeze==null&&!(editor&&settings.custom)&&!state.controlLocks?.includes('ultra')){
+  const automatic=p.simulationGain??p.impactGain??(settings.quick?1:0);
+  const gain=automatic*settings.strength/75;
+  if(gain>0&&(!deck||!p.impactDeck||deck===p.impactDeck)){
+   const bands=simulationInputs.map(([source,path])=>{
+    if(state.controlLocks?.includes(path)||state.ultra.motions?.[path.slice(path.lastIndexOf('.')+1)]?.enabled||
+       state.parameterRoutes?.some(r=>r.enabled!==false&&r.target===path)||
+       settings.links.some(r=>r.enabled!==false&&r.target===path&&(!deck||!r.deck||r.deck==='both'||r.deck===deck)))return 0;
+    return clamp((p[source]||0)*gain);
+   });
+   if(bands.some(Boolean))state={...state,_ultraAudio:bands};
+  }
+ }
  const morph=p.evolution;
  if(!morph||deck&&morph.deck!==deck)return applyLinks(quickScene(state,p,editor),p.links,deck);
  const next=applyLinks(quickScene(state,p,editor),morph.links.concat(p.links||[]),deck);

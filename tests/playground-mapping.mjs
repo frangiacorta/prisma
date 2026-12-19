@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {newCreation} from '../creative-model.js';
 import {defaultPlayground,normalizePlayground} from '../playground-model.js';
+import {PlaygroundInputs} from '../playground-inputs.js';
+import {sequenceControl,mappedSequenceControl,sequenceUnit,setSequenceUnit} from '../playground-signals.js';
 import {FACTORY_MAP,exportMapping,importMapping,installRhythmShortcuts,renameMapping,saveMappingAs,selectMapping,unlistMapping} from '../playground-mapping.js';
 
 const fresh=()=>defaultPlayground({state:newCreation(),name:'Prova',phase:0,ratio:1});
@@ -45,6 +47,49 @@ assert(unlistMapping(destination));assert.deepEqual(destination.bindings,prior);
 assert.equal(normalizePlayground(destination).mappingProfiles.length,0);
 assert.throws(()=>importMapping(destination,{prismaMapping:1,bindings:JSON.parse('{"__proto__":{}}')}));
 assert.deepEqual(selectMapping(destination,FACTORY_MAP),true);
+{
+ // Exercise the same input dispatch as key, MIDI and wheel events without
+ // attaching listeners, requesting hardware or starting a graphics context.
+ globalThis.document={hidden:false};
+ try{
+  const config=fresh(),keyboard={kind:'key',code:'KeyI'},wheel={kind:'pointer',control:'wheel'};
+  const inputs=Object.assign(Object.create(PlaygroundInputs.prototype),{
+   config,previous:new Map(),picked:new Set(),held:new Map(),pressedKeys:new Set(),
+   targets:key=>{
+    if(key==='mix')return {kind:'value',get:()=>config.mix,set:v=>config.mix=v};
+    const {track,field}=mappedSequenceControl(config.sequence,key);
+    return {kind:'value',get:()=>sequenceUnit(track,field),set:v=>setSequenceUnit(track,field,v),steps:field==='division'?4:undefined};
+   }
+  });
+  const switches=['sequence'];
+  for(let track=0;track<3;track++){
+   switches.push(sequenceControl(track,'muted'));
+   for(let i=0;i<16;i++)switches.push(sequenceControl(track,i));
+  }
+  for(const key of switches){
+   const target=inputs.targets(key);
+   config.bindings={[key]:{input:keyboard,mode:'step'}};
+   target.set(0);
+   inputs.receive(keyboard,1);inputs.receive(keyboard,0);
+   assert.equal(target.get(),1,key);
+   inputs.receive(keyboard,1);inputs.receive(keyboard,0);
+   assert.equal(target.get(),0,key);
+   config.bindings={[key]:{input:wheel}};
+   inputs.receive(wheel,.02);assert.equal(target.get(),1,key);
+   inputs.receive(wheel,-.02);assert.equal(target.get(),0,key);
+  }
+  config.bindings={'sequence.division':{input:keyboard,mode:'step'}};
+  for(const division of [8,1,2,4]){
+   inputs.receive(keyboard,1);inputs.receive(keyboard,0);
+   assert.equal(config.sequence.division,division);
+  }
+  config.bindings={mix:{input:keyboard,mode:'hold'}};
+  config.mix=.37;inputs.receive(keyboard,1);
+  assert.equal(config.mix,1);assert.equal(inputs.snapshot(structuredClone(config)).mix,.37);
+  inputs.manual('mix');config.mix=.64;inputs.receive(keyboard,0);inputs.release();
+  assert.equal(config.mix,.64);assert.equal(inputs.held.size,0);
+ }finally{delete globalThis.document;}
+}
 console.log('PASS unique factory inputs, old defaults migrate, custom keys survive rhythm setup, mapping-only JSON round trip');
 
 if(process.argv.includes('--ui')){

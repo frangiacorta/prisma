@@ -1,17 +1,20 @@
 import assert from 'node:assert/strict';
-import {newCreation} from '../creative-model.js?v=0c194c4c59e0';
-import {implicitSurfaceSource,weaveLayerProfile} from '../solid-renderer.js?v=0c194c4c59e0';
+import {newCreation} from '../creative-model.js?v=0ed022db8ea9';
+import {implicitSurfaceSource,weaveLayerProfile} from '../solid-renderer.js?v=0ed022db8ea9';
 
 const start=newCreation();
 const s={...start,structShell:1,structFibres:1,structWeft:1,structWeaveBranching:1,
- structWeaveTension:1,fiberTarget:'nodes',cellMorph:0,cellPearl:0,fieldTint:0};
+ structWeaveTension:1,fiberPile:.5,fiberTarget:'nodes',cellMorph:0,cellPearl:0,fieldTint:0};
 const fast=scene=>weaveLayerProfile(scene,{preview:true});
 const source=scene=>implicitSurfaceSource(scene,{accumulate:true,layerProfile:fast(scene)});
 assert.equal(fast(start),0);
-assert.equal(weaveLayerProfile(s,{preview:false}),0);
+// Preview and export share the exact same network layout.
+assert.equal(weaveLayerProfile(s,{preview:false}),fast(s));
+assert.equal(implicitSurfaceSource(s,{accumulate:true,layerProfile:weaveLayerProfile(s,{preview:false})}),source(s));
 assert.ok(fast(s)>0);
 assert.match(source(s),/layer<1;layer\+\+/);
-assert.match(implicitSurfaceSource(s,{accumulate:true}),/layer<int\(min\(4\./);
+assert.match(implicitSurfaceSource(s,{accumulate:true}),/layer<1;layer\+\+/);
+assert.match(implicitSurfaceSource({...s,transparency:.5},{accumulate:true}),/layer<int\(min\(4\./);
 assert.equal(fast({...s,structShell:.65}),0);
 for(const [key,value,fragment] of [
  ['cellPearl',.2,'if(max(uCellOptics.x,uCellOptics.w)>.0001){'],

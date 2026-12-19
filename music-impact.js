@@ -1,10 +1,10 @@
-import {hasBotanicalGrowth} from './botanical-model.js?v=0c194c4c59e0';
-import {sculptTargets} from './music-sculpt.js?v=0c194c4c59e0';
-import {mediumSource} from './particle-medium.js?v=0c194c4c59e0';
-import {cloudBody} from './body-layers.js?v=0c194c4c59e0';
-import {routeTarget,routeValue} from './parameter-routing.js?v=0c194c4c59e0';
-import {ultraParameters} from './ultra.js?v=0c194c4c59e0';
-import {META} from './model.js?v=0c194c4c59e0';
+import {hasBotanicalGrowth} from './botanical-model.js?v=0ed022db8ea9';
+import {sculptTargets} from './music-sculpt.js?v=0ed022db8ea9';
+import {mediumSource} from './particle-medium.js?v=0ed022db8ea9';
+import {cloudBody} from './body-layers.js?v=0ed022db8ea9';
+import {routeTarget,routeValue} from './parameter-routing.js?v=0ed022db8ea9';
+import {ultraParameters} from './ultra.js?v=0ed022db8ea9';
+import {META} from './model.js?v=0ed022db8ea9';
 const unit=x=>Math.max(0,Math.min(1,x||0));
 
 // Analytic damped response sampled against the sound clock. Its first crest
@@ -347,7 +347,7 @@ export function impactScene(s,pose,gain,id,links=[],settings={},depths={}){
   if(fixed.has(key)||played.has(key)||!Number.isFinite(s[key]+delta+min+max))return;
   const depth=key==='gradientOffset'?depths.colorDepth:
    /^(emission|glow|structWeaveCupLight|pVolumeBounce)/.test(key)?depths.lightDepth:
-   /^(roughness|transparency|iridescence|film|thinFilm|coat|metal|scattering|thickness|filRootShade|pSoftness)/.test(key)?depths.finishDepth:1;
+   /^(roughness|transparency|iridescence|film|pFilm|thinFilm|coat|metal|scattering|thickness|filRootShade|pSoftness)/.test(key)?depths.finishDepth:1;
   const amount=delta*gain*(depth??1)*musicTravel(s,key);
   if(overlay)played.add(key);
   if(!amount)return;
@@ -443,14 +443,21 @@ export function impactScene(s,pose,gain,id,links=[],settings={},depths={}){
  if(!s.pLinks&&(!plant||s.botAttach>0)){
   // Stretch and compress across opposing axes. The reciprocal Z term
   // compensates projected area rather than pulsing camera magnification.
-  const x=.48*open-.21*reach,y=.56*reach-.21*open;
+  // Use the crest, return and lateral slip of the same liquid that
+  // drives cell magnets. Opposing axes keep a kick from scaling the frame.
+  const fluid=pose.liquid;
+  const jet=fluid?Math.tanh(fluid.pull-.55*fluid.width):0;
+  const x=.48*open-.21*reach-.15*jet,y=.56*reach-.21*open+.21*jet;
   for(const [k,v] of [['stretchX',x],['stretchY',y],['stretchZ',-(x+y)*.81]])
    put(k,s[k]*Math.expm1(Math.tanh(v*gain)*.96)/gain);
  }
  if(s._musicShell||s._flowProfile&&!hasMusicWeb(s)||s.shellFlute||s.shellRing){
+  const fluid=pose.liquid;
+  const jet=fluid?Math.tanh(fluid.pull):0,roll=fluid?Math.tanh(fluid.lean):0;
+  const impact=[.46*split-.16*jet,.76*fold+.32*jet,.78*curl+.21*roll,.7*drift+.31*roll];
   out._musicShell=(s._musicShell||[s.shellRing,s.shellFlute,s.shellRoll,s.shellBend]).map((v,i)=>{
    const key=['shellRing','shellFlute','shellRoll','shellBend'][i];
-   return fixed.has(key)||s.motions?.[key]?.enabled?v:Math.max(i?-1:0,Math.min(1,v+gain*[.46*split,.76*fold,.78*curl,.7*drift][i]));
+   return fixed.has(key)||s.motions?.[key]?.enabled?v:Math.max(i?-1:0,Math.min(1,v+gain*impact[i]));
   });
  }
  return out;

@@ -1,35 +1,35 @@
-import {readyGarden,releaseGarden} from './growth-pass.js?v=0c194c4c59e0';
-import {growing} from './growth-model.js?v=0c194c4c59e0';
-import {prepareGrowth,prepareGrowthAsync} from './growth-material.js?v=0c194c4c59e0';
-import {Colony,flowing} from './colony.js?v=0c194c4c59e0';
-import {profileActive} from './phrase-shell.js?v=0c194c4c59e0';
-import {CooperativePreview} from './cooperative-preview.js?v=0c194c4c59e0';
-import {SceneRadiance} from './scene-radiance.js?v=0c194c4c59e0';
-import {stillRasterSize,resolveStillRaster} from './still-antialias.js?v=0c194c4c59e0';
-import {deckCanvasIsFloat,enableDeckPrecision,readFloatCanvasBytes} from './playground-deck-buffer.js?v=0c194c4c59e0';
-import {applyParameterRoutes,colonyKeys,sceneSignal} from './parameter-routing.js?v=0c194c4c59e0';
-import {sampleImageGraph} from './image-graph.js?v=0c194c4c59e0';
-import {ImageGraphGPU} from './image-graph-gpu.js?v=0c194c4c59e0';
-import {surfaceDecorationActive} from './surface-web-model.js?v=0c194c4c59e0';
-import {botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=0c194c4c59e0';
-import {PaletteFinishPass} from './finish-palette.js?v=0c194c4c59e0';
-import {Dynamics,disposeDynamics} from './dynamics.js?v=0c194c4c59e0';
-import {motionPeriod} from './animation-clock.js?v=0c194c4c59e0';
-import {animationPhase} from './animation-clock.js?v=0c194c4c59e0';
-import {WARP_TRACK_KEYS} from './warp-map.js?v=0c194c4c59e0';
-import {ScanlinePass} from './finish-scanlines.js?v=0c194c4c59e0';
-import {FilamentPass} from './filament-renderer.js?v=0c194c4c59e0';
-import {VeilTransition} from './veil-transition.js?v=0c194c4c59e0';
-import {BodySamples} from './body-samples.js?v=0c194c4c59e0';
-import {BodyComposite} from './body-composite.js?v=0c194c4c59e0';
-import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=0c194c4c59e0';
-import {spatialDeformationVariant} from './spatial-deformation.js?v=0c194c4c59e0';
-import {hasOtherSolidForces} from './solid-forces.js?v=0c194c4c59e0';
-import {lightRigProfile,analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=0c194c4c59e0';
-import {ParticleRenderer} from './particle-renderer.js?v=0c194c4c59e0';
-import {mediumAmount,mediumSource} from './particle-medium.js?v=0c194c4c59e0';
-import {prepareFinishPrograms,disposeFinishPrograms,FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=0c194c4c59e0';
-export {fieldAt,sampleFrame} from './solid-renderer.js?v=0c194c4c59e0';
+import {readyGarden,releaseGarden} from './growth-pass.js?v=0ed022db8ea9';
+import {growing} from './growth-model.js?v=0ed022db8ea9';
+import {prepareGrowth,prepareGrowthAsync} from './growth-material.js?v=0ed022db8ea9';
+import {Colony,flowing} from './colony.js?v=0ed022db8ea9';
+import {profileActive} from './phrase-shell.js?v=0ed022db8ea9';
+import {CooperativePreview} from './cooperative-preview.js?v=0ed022db8ea9';
+import {SceneRadiance} from './scene-radiance.js?v=0ed022db8ea9';
+import {stillRasterSize,resolveStillRaster} from './still-antialias.js?v=0ed022db8ea9';
+import {deckCanvasIsFloat,enableDeckPrecision,readFloatCanvasBytes} from './playground-deck-buffer.js?v=0ed022db8ea9';
+import {applyParameterRoutes,colonyKeys,sceneSignal} from './parameter-routing.js?v=0ed022db8ea9';
+import {sampleImageGraph} from './image-graph.js?v=0ed022db8ea9';
+import {ImageGraphGPU} from './image-graph-gpu.js?v=0ed022db8ea9';
+import {surfaceDecorationActive} from './surface-web-model.js?v=0ed022db8ea9';
+import {botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=0ed022db8ea9';
+import {PaletteFinishPass} from './finish-palette.js?v=0ed022db8ea9';
+import {Dynamics,disposeDynamics} from './dynamics.js?v=0ed022db8ea9';
+import {motionPeriod} from './animation-clock.js?v=0ed022db8ea9';
+import {animationPhase} from './animation-clock.js?v=0ed022db8ea9';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=0ed022db8ea9';
+import {ScanlinePass} from './finish-scanlines.js?v=0ed022db8ea9';
+import {FilamentPass} from './filament-renderer.js?v=0ed022db8ea9';
+import {VeilTransition} from './veil-transition.js?v=0ed022db8ea9';
+import {BodySamples} from './body-samples.js?v=0ed022db8ea9';
+import {BodyComposite} from './body-composite.js?v=0ed022db8ea9';
+import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=0ed022db8ea9';
+import {spatialDeformationVariant} from './spatial-deformation.js?v=0ed022db8ea9';
+import {hasOtherSolidForces} from './solid-forces.js?v=0ed022db8ea9';
+import {lightRigProfile,analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=0ed022db8ea9';
+import {ParticleRenderer} from './particle-renderer.js?v=0ed022db8ea9';
+import {mediumAmount,mediumSource} from './particle-medium.js?v=0ed022db8ea9';
+import {prepareFinishPrograms,disposeFinishPrograms,FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=0ed022db8ea9';
+export {fieldAt,sampleFrame} from './solid-renderer.js?v=0ed022db8ea9';
 function printPreviewOptions(s,o){
  return o.preview&&s.bgMode==='transparent'&&!finishingOff(s,o)&&s.finishFeedback&&s.finishFeedbackMix>0&&luminousPrintEnabled(s)?{...o,alphaPreview:true}:o;
 }
@@ -397,7 +397,7 @@ export class Renderer{
  prepare(s,p,o={}){
   s=routedScene(s,p);
   // Start independent programs together. Only the draw needs the finished mesh.
-  const gardenReady=readyGarden(this.gl,gardenFrame(s,p),false,o.gardenChanged);
+  const gardenReady=readyGarden(this.gl,gardenFrame(s,p),false,o.gardenChanged,o.standIn,o.retainFields);
   if(flowing(s))this.ultra??=new Colony(this);
   if(this.needsCooperative(s,p,o))return this.cooperative().prepare(s,p,o);
   p=animationPhase(s,p||0);s=this.physicalState(s,p*motionPeriod(s)/(Math.PI*2),o);
@@ -514,7 +514,11 @@ export class Renderer{
   const ellipsoid=!profileActive(s)&&!s.loopAmount&&rigid&&!s.dynAmount&&!s.flowWarpAmount&&
    !motion&&analyticShape(s)&&plain;
   const spatial=motion||(!ellipsoid&&rigid?5:0);
-  const features=Number(rigid)+2*Number(plain)+4*Number(!s.fractalAmount&&!s.motions?.fractalAmount?.enabled)+8*lightRigProfile(s);
+  // D3D11 compiles the multi-target strand pass again at the first
+  // draw. Keep a single coating-capable program in a prewarmed Flow bank.
+  // At zero relief/film/pearl its material branches are gated by uniforms.
+  const plainProgram=plain&&(ellipsoid||!this.liveFilamentFinish);
+  const features=Number(rigid)+2*Number(plainProgram)+4*Number(!s.fractalAmount&&!s.motions?.fractalAmount?.enabled)+8*lightRigProfile(s);
   this.filamentPass?.switchPose(ellipsoid,spatial,features,primeOnly,!!(s.filWrap||s.motions?.filWrap?.enabled));
   return this.filamentPass??=new FilamentPass(this.gl,ellipsoid,spatial,features);
  }
@@ -640,7 +644,7 @@ export class Renderer{
   }
   if(!o.eye)this.freePair();
   s=routedScene(s,p);
-  if(!readyGarden(this.gl,gardenFrame(s,p),false,o.gardenChanged))return false;
+  if(!readyGarden(this.gl,gardenFrame(s,p),false,o.gardenChanged,o.standIn))return false;
   if(this.needsCooperative(s,p,o))return this.cooperative().submit(s,p,w,h,o);
   const timeline=p;p=animationPhase(s,p);s=this.physicalState(s,p*motionPeriod(s)/(Math.PI*2),o);if(!s)return false;s=this.veilFrame(s,p);
   // Mix at zero only hides the colony. Keep it paused, so that a fade back in

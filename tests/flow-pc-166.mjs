@@ -1,14 +1,18 @@
 // CPU-only integration. Both browser audio I/O and classifier replies are
 // fixtures. Exercise PC packet handling, style, clock, score and single deck together.
 import assert from 'node:assert/strict';
+import {impactPose,impactScene} from '../music-impact.js?v=0ed022db8ea9';
 import {readFileSync} from 'node:fs';
-import {readPreset} from '../preset-files.js?v=0c194c4c59e0';
-import {REFERENCE_PRESETS} from '../reference-presets.js?v=0c194c4c59e0';
-import {newCreation} from '../creative-model.js?v=0c194c4c59e0';
-import {defaultPlayground} from '../playground-model.js?v=0c194c4c59e0';
-import {FlowDirector} from '../playground-flow.js?v=0c194c4c59e0';
-import {FLOW_DEPTHS} from '../flow-model.js?v=0c194c4c59e0';
-import {listenForStyle} from '../music-listener.js?v=0c194c4c59e0';
+import {readPreset} from '../preset-files.js?v=0ed022db8ea9';
+import {REFERENCE_PRESETS} from '../reference-presets.js?v=0ed022db8ea9';
+import {newCreation} from '../creative-model.js?v=0ed022db8ea9';
+import {defaultPlayground} from '../playground-model.js?v=0ed022db8ea9';
+import {FlowDirector} from '../playground-flow.js?v=0ed022db8ea9';
+import {FLOW_DEPTHS} from '../flow-model.js?v=0ed022db8ea9';
+import {FlowMusic} from '../flow-music.js?v=0ed022db8ea9';
+import {sampleFrame} from '../solid-renderer.js?v=0ed022db8ea9';
+import {parameters as simulationParameters} from '../ultra.js?v=0ed022db8ea9';
+import {listenForStyle} from '../music-listener.js?v=0ed022db8ea9';
 
 let now=20,stream,node,voice;
 const stub=(key,value)=>Object.defineProperty(globalThis,key,{value,configurable:true});
@@ -55,7 +59,7 @@ stub('Worker',class{
  postMessage({revision,t,scope}){this.onmessage({data:{revision,t,voice:{...voice,scope}}});}
  terminate(){}
 });
-const {startMusic,stopMusic,musicClock,musicStatus,musicFrame,musicScene,changeMusic}=await import('../pc-music.js?v=0c194c4c59e0');
+const {startMusic,stopMusic,musicClock,musicStatus,musicFrame,musicScene,changeMusic,musicSettings}=await import('../pc-music.js?v=0ed022db8ea9');
 const hard={id:'hardtek',family:'club',clock:180,energy:0,confidence:.95,anchor:0};
 const psy={...hard,id:'psytrance',clock:148};
 for(const id of ['A','B']){
@@ -245,4 +249,61 @@ for(const {file,slug} of [{slug:'sphere'},...REFERENCE_PRESETS]){
  }
 }
 stopMusic();listenForStyle(false);
+// Check the values that the simulation actually consumes. Its four direct
+// controls must respect faders, manual routes, timeline curves and locks.
+const reference=slug=>readPreset(readFileSync(new URL('../previews/'+slug+'.prisma.json',import.meta.url),'utf8')).state;
+{
+ const state=reference('fluoddity-208');
+ const pulse={active:true,impactDeck:'A',impactGain:0,low:.8,mid:.6,high:.4,onset:.2,links:[],motion:0,routes:{}};
+ const sample=(gain,scene=state,deck='A')=>musicScene(scene,{...pulse,simulationGain:gain},false,deck);
+ assert.equal(sample(0),state);
+ assert.equal(sample(1,state,'B'),state);
+ const physics=scene=>simulationParameters(scene,0).config.physics;
+ const rest=physics(state),half=physics(sample(.5)),full=physics(sample(1));
+ for(const field of ['axial_force','lateral_force','sensor_gain']){
+  assert.notEqual(full[field],rest[field],field);
+  assert.ok(Math.abs((half[field]-rest[field])*2-(full[field]-rest[field]))<1e-6,field);
+ }
+ const locked={...state,controlLocks:['ultra.config.physics.axial_force'],
+  parameterRoutes:[{source:'waves',target:'ultra.config.physics.lateral_force',depth:1}],
+  ultra:{...state.ultra,motions:{sensor_gain:{enabled:true}}}};
+ assert.deepEqual(sample(1,locked)._ultraAudio,[0,0,0,.2]);
+ changeMusic('links',[{source:'low',target:'ultra.length',amount:30,deck:'A'}]);
+ assert.equal(sample(1,locked),locked);
+ changeMusic('links',[]);
+}
+// A keyed macro shot remains poseable without rewriting a key or moving
+// the focus plane. The original framing is exact with the fader down.
+{
+ const state=reference('reticolo-giunzioni'),tracks=structuredClone(state.motions);
+ const config=defaultPlayground({state,name:'Macro',phase:0,ratio:1});
+ const flow=Object.assign(config.flow,{mode:'single',shapeDepth:0,finishDepth:0,colorDepth:0,lightDepth:0});
+ const player=new FlowMusic(),deck={state};
+ const beat={active:true,signal:true,bpm:120,low:.8,high:.1,mid:.3,onset:.7,all:.85,links:[]};
+ const gesture={energy:.7,pose:[0,0,.3,0,0,0,0,.8]};
+ function render(turnDepth){
+  flow.turnDepth=turnDepth;
+  const pulse=player.sample(deck,'A',beat,.04,flow,musicSettings,{},gesture);
+  return sampleFrame(musicScene(state,pulse,false,'A'),.7);
+ }
+ const base=sampleFrame(state,.7),music=render(1);
+ assert.notEqual(music.rotateZ,base.rotateZ);
+ assert.equal(music.scale,base.scale);
+ assert.equal(render(0).rotateZ,base.rotateZ);
+ state.controlLocks=['rotateX','rotateY','rotateZ'];
+ assert.equal(render(1).rotateZ,base.rotateZ);
+ assert.deepEqual(state.motions,tracks);
+}
+{
+ const scene={...newCreation(),_musicShell:[.3,0,0,0]};
+ const pose=impactPose({all:0});
+ const hit={...pose,liquid:{pull:.9,width:.05,lean:.7}};
+ const move=s=>impactScene(s,hit,1,'A');
+ const response=move(scene);
+ assert.ok(response.stretchX<.95&&response.stretchY>1.1);
+ assert.ok(response._musicShell[1]>.19&&response._musicShell[3]>.14);
+ assert.equal(move({...scene,controlLocks:['shellFlute']})._musicShell[1],0);
+ assert.equal(impactScene(scene,hit,1,'A',[{target:'stretchX',deck:'A'}]).stretchX,scene.stretchX);
+ assert.equal(impactScene(scene,hit,0,'A'),scene);
+}
 console.log('OK · Audio PC, Scena unica A/B, stile, clock, pausa, ripresa e livelli su '+(1+REFERENCE_PRESETS.length)+' scene');

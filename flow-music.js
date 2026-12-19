@@ -1,10 +1,10 @@
-import {journeyDepth} from './flow-journey.js?v=0c194c4c59e0';
-import {evolutionPlan,evolve} from './music-evolution.js?v=0c194c4c59e0';
-import {flowRandom} from './flow-model.js?v=0c194c4c59e0';
-import {sources,stepLinks} from './music-matrix.js?v=0c194c4c59e0';
-import {routeTarget} from './parameter-routing.js?v=0c194c4c59e0';
-import {cloudBody,grainMix} from './body-layers.js?v=0c194c4c59e0';
-import {mediumSource} from './particle-medium.js?v=0c194c4c59e0';
+import {journeyDepth} from './flow-journey.js?v=0ed022db8ea9';
+import {evolutionPlan,evolve} from './music-evolution.js?v=0ed022db8ea9';
+import {flowRandom} from './flow-model.js?v=0ed022db8ea9';
+import {sources,stepLinks} from './music-matrix.js?v=0ed022db8ea9';
+import {routeTarget} from './parameter-routing.js?v=0ed022db8ea9';
+import {cloudBody,grainMix} from './body-layers.js?v=0ed022db8ea9';
+import {mediumSource} from './particle-medium.js?v=0ed022db8ea9';
 
 const clamp=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
 const timing={
@@ -415,7 +415,7 @@ function articulate(state,values,measure,p,dt,soft,electric,act){
 
 // The raw analyser and the user's manual links are shared; the attacks,
 // releases and rate of a particular generated scene belong only to its deck.
-import {arrangeStyle,emphasis as styleEmphasis} from './flow-style.js?v=0c194c4c59e0';
+import {arrangeStyle,emphasis as styleEmphasis} from './flow-style.js?v=0ed022db8ea9';
 // Follow a solo or breakdown even if this deck stays on screen for hours.
 // A candidate has to keep beating the previous source, so a single
 // hi-hat can never flip the assignment. Preserve all manual destinations.
@@ -552,7 +552,7 @@ export class FlowMusic{
    }
    state={voiceId:flow.musicVoice?.id,rows,scene:d.state,links:settings.links,id,mood:flow.mood,colors:flow.colors,cameraMode:flow.cameraMode,
     locks:d.state.controlLocks,routes:d.state.parameterRoutes,recipe,values:retain?state.values.slice():[],beatMs:0,profile,occupied,
-    evolution,relief:retain?state.relief:null,
+    evolution,relief:retain?state.relief:null,cameraArc:retain?state.cameraArc:0,
     motif:flowRandom(d.state.seed??flow.seed,719),gains:retain?state.gains:{}};
    this.decks.set(d,state);
   }
@@ -616,7 +616,24 @@ export class FlowMusic{
   }
   const active=p.active||!!evolution||values.some(v=>Math.abs(v.depth)>.00001);
   const drive=active?this.dynamics.drive*(journey&&flow.mode==='single'?(flow.turnDepth??1):1)*(.65+.55*level(act?.energy??.61)):0;
-  return {...p,impactDeck:id,impactDepths:{finishDepth:flow.finishDepth,colorDepth:flow.colorDepth,lightDepth:flow.lightDepth},impactLinks:p.links||[],impactGain:!p.active?0:Math.min(1.65,1.28*Math.sqrt(Math.max(0,flow.intensity)/.65))*(flow.shapeDepth??1),routes:{},motion:0,active,evolution,links:values.concat(p.links||[]),
+  const links=values.concat(p.links||[]);
+  // An authored macro shot can occupy all three rotations and zoom. Add
+  // one low-pass roll to the base of its curves, preserving the keyframes,
+  // focal distance and framing. A manual assignment still owns the axis.
+  const tracks=d.state.motions;
+  if(journey?.pose&&flow.mode==='single'&&flow.turnDepth>0&&gain>0&&
+     tracks?.scale?.enabled&&tracks.rotateX?.enabled&&tracks.rotateY?.enabled&&tracks.rotateZ?.enabled){
+   const target=['rotateZ','rotateY','rotateX'].find(k=>!state.occupied.has(k));
+   if(target){
+    const arc=quiet?0:Math.tanh(.78*journey.pose[7]+.52*(p.low||0)-.46*(p.high||0)+.33*journey.pose[2]);
+    state.cameraArc=follow(state.cameraArc||0,arc,dt,soft?.61:.38);
+    const depth=state.cameraArc*flow.turnDepth*level(gain)*.037;
+    if(depth)links.push({row:{enabled:true,target,deck:id},depth});
+   }
+  }else state.cameraArc=0;
+  const shape=p.active?flow.shapeDepth??1:0;
+  const intensity=Math.sqrt(Math.max(0,flow.intensity)/.65);
+  return {...p,impactDeck:id,impactDepths:{finishDepth:flow.finishDepth,colorDepth:flow.colorDepth,lightDepth:flow.lightDepth},impactLinks:p.links||[],impactGain:Math.min(1.65,1.28*intensity)*shape,simulationGain:intensity*shape,routes:{},motion:0,active,evolution,links,
    rate:1+.83*Math.tanh(drive*gain*(v?.speed??1)*(electric?1.04:soft?.19:.61))};
  }
 }

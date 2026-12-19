@@ -30,13 +30,16 @@ function connectDefault(config,spec){
  config.modulations.push({source:spec.source,target:spec.target,depth:1,rate:config.lfos[spec.source].rate});
 }
 
-export function normalizeSequence(saved, isTarget){
- const track=(raw,fallback)=>({
-  target:isTarget(raw?.target)?raw.target:fallback.target,
-  depth:bounded(raw?.depth,fallback.depth,0,1),
-  muted:raw?.muted===true,
-  steps:Array.from({length:SEQ_LENGTH},(_,i)=>raw?.steps?.[i]===true)
- });
+export function normalizeSequence(saved, isTarget, destination=value=>value){
+ const track=(raw,fallback)=>{
+  const target=destination(raw?.target);
+  return {
+   target:isTarget(target)?target:fallback.target,
+   depth:bounded(raw?.depth,fallback.depth,0,1),
+   muted:raw?.muted===true,
+   steps:Array.from({length:SEQ_LENGTH},(_,i)=>raw?.steps?.[i]===true)
+  };
+ };
  return {
   ...track(saved,RHYTHM_TRACKS[0]),
   enabled:saved?.enabled===true,
@@ -109,7 +112,7 @@ export function lfoWave(source,turns){
 
 // Flow owns the crossfade. Direct parameter bindings still belong to the
 // physical A/B deck in a mix, or to the pinned deck of a single scene.
-import {growthTarget} from './growth-model.js?v=0c194c4c59e0';
+import {growthTarget} from './growth-model.js?v=0ed022db8ea9';
 export function flowSoloUnavailable(key,deck){
  if(!deck)return false;
  if(key.startsWith('param:'))return !key.startsWith('param:'+deck+':');

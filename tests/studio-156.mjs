@@ -1,19 +1,25 @@
 import assert from 'node:assert/strict';
-import {newCreation} from '../creative-model.js?v=0c194c4c59e0';
-import {sources,patches,cleanLinks,stepLinks,applyLinks,linkShape,linkTargets} from '../music-matrix.js?v=0c194c4c59e0';
-import {PulseMeter} from '../music-meter.js?v=0c194c4c59e0';
-import {normalizeMusic} from '../pc-music.js?v=0c194c4c59e0';
-import {readPreset,presetDocument} from '../preset-files.js?v=0c194c4c59e0';
-import {planAutoScene,visualSignature} from '../playground-flow.js?v=0c194c4c59e0';
-import {normalizeFlow} from '../flow-model.js?v=0c194c4c59e0';
-import {META} from '../model.js?v=0c194c4c59e0';
-import {sliderTransfer} from '../parameter-scales.js?v=0c194c4c59e0';
-import {parameterUnits} from '../parameter-units.js?v=0c194c4c59e0';
+import {newCreation} from '../creative-model.js?v=0ed022db8ea9';
+import {sources,patches,cleanLinks,stepLinks,applyLinks,linkShape,linkTargets} from '../music-matrix.js?v=0ed022db8ea9';
+import {PulseMeter} from '../music-meter.js?v=0ed022db8ea9';
+import {normalizeMusic} from '../pc-music.js?v=0ed022db8ea9';
+import {readPreset,presetDocument} from '../preset-files.js?v=0ed022db8ea9';
+import {planAutoScene,visualSignature} from '../playground-flow.js?v=0ed022db8ea9';
+import {normalizeFlow} from '../flow-model.js?v=0ed022db8ea9';
+import {META} from '../model.js?v=0ed022db8ea9';
+import {sliderTransfer} from '../parameter-scales.js?v=0ed022db8ea9';
+import {parameterUnits} from '../parameter-units.js?v=0ed022db8ea9';
+import {routeValue} from '../parameter-routing.js?v=0ed022db8ea9';
+import {colonyDefaults} from '../ultra.js?v=0ed022db8ea9';
 
-const s=newCreation(),source=JSON.stringify(s),catalog=linkTargets([s]);
-assert.equal(Object.keys(sources).length,22);
+const s={...newCreation(),ultra:colonyDefaults({enabled:true})},source=JSON.stringify(s),catalog=linkTargets([s]);
+assert.ok(Object.keys(sources).length>=30);
+for(const source of ['bassLine','harmonic','drums','cymbals','barLift','barRest','anticipation','releaseCue']){
+ const rows=cleanLinks([{source,target:'twist',amount:100}]);
+ assert.equal(rows[0]?.source,source);
+ assert.ok(stepLinks(rows,{[source]:1},50)[0].value>0,source);
+}
 assert.ok(catalog.length>620);
-const read=(state,t)=>t.collection?state[t.collection].find(x=>x.id===t.id)[t.key]:state[t.path];
 for(const t of catalog){
  const results=[-100,100].map(amount=>{
   const rows=cleanLinks([{target:t.path,source:'low',amount,deck:'B'}]);
@@ -22,7 +28,7 @@ for(const t of catalog){
   assert.equal(applyLinks(s,links,'A'),s);
   const out=applyLinks(s,links,'B');
   if(/^finish.*Mix$/.test(t.path)&&out[t.path.slice(0,-3)]===false)return 0;
-  return t.path==='sceneGrains'?(out.sceneGrains??0):read(out,t);
+  return routeValue(out,t);
  });
  assert.ok(results[0]<results[1],t.path+' '+results.join(' '));
 }

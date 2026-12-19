@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import {PhraseMemory} from '../music-structure.js?v=0c194c4c59e0';
-import {ArtDirection,inspectImage} from '../flow-vision.js?v=0c194c4c59e0';
-import {newCreation} from '../creative-model.js?v=0c194c4c59e0';
-import {evolveScene} from '../flow-evolution.js?v=0c194c4c59e0';
-import {journeyAt} from '../flow-journey.js?v=0c194c4c59e0';
-import {normalizeFlow} from '../flow-model.js?v=0c194c4c59e0';
+import {PhraseMemory} from '../music-structure.js?v=0ed022db8ea9';
+import {ArtDirection,inspectImage} from '../flow-vision.js?v=0ed022db8ea9';
+import {newCreation} from '../creative-model.js?v=0ed022db8ea9';
+import {evolveScene} from '../flow-evolution.js?v=0ed022db8ea9';
+import {journeyAt} from '../flow-journey.js?v=0ed022db8ea9';
+import {normalizeFlow} from '../flow-model.js?v=0ed022db8ea9';
 const m=new PhraseMemory();
 let good=0;
 for(let i=0;i<128;i++){

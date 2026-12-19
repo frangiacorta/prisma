@@ -24,6 +24,22 @@ for(const creation of [state,newCreation()]){
  assert.deepEqual(payload.palette,creation.palette);
  const original={...creation,sceneGrains:0,scale:.73,baseForm:2,seed:820,forcePaths:[]};
  const values=text=>applyDescriptionPlan(original,interpretDescription(text,original)).state;
+ const tree=values('Crea un albero di colore rosso su tutta la superficie');
+ assert.equal(tree.bioTree,1);assert.equal(tree.bioSites,12);assert.equal(tree.bioAttach,1);
+ assert.deepEqual(tree.palette,['#ff305e']);
+ const coral=values('Gray Scott al 50% di colore corallo');
+ assert.equal(coral.bioCoral,.5);assert.deepEqual(coral.palette,['#ff736d']);
+ assert.equal(values('colore corallo').bioCoral,original.bioCoral);
+ assert.equal(values('Fola a 60%').bioFan,.6);
+ for(const [text,amount] of [['Fola al60%',.6],['Fola al 20,5%',.205],['Fola al 20.5%',.205],['Fola al 20,5 per cento',.205],['Fola a 0,6',.6],['Fola 0.6',.6],['Fola a 0%',0]]){
+  assert.equal(values(text).bioFan,amount,text);
+  assert.deepEqual(interpretDescription(text,original).unrecognized,[],text);
+ }
+ const tinted=values('corallo di colore corallo');
+ assert.equal(tinted.bioCoral,1);assert.deepEqual(tinted.palette,['#ff736d']);
+ const roots=values('Fola al 25% con 8 germogli');
+ assert.equal(roots.bioFan,.25);assert.equal(roots.bioSites,8);
+ assert.equal(values('Fola al massimo, Fola al minimo').bioFan,0);
  const added=values('aggiungi granelli grandi');
  assert.equal(added.sceneGrains,.5);assert.equal(added.pSize,4);
  assert.equal(added.baseForm,2);assert.equal(added.scale,.73);

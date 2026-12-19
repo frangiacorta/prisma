@@ -1,15 +1,15 @@
-import {FlowPacing,paceTake} from './flow-pacing.js?v=0c194c4c59e0';
-import {LiveTake} from './live-take.js?v=0c194c4c59e0';
-import {PerformanceTake} from './performance-take.js?v=0c194c4c59e0';
-import {FlowProbe} from './flow-vision.js?v=0c194c4c59e0';
-import {LocalPulse,musicInputs,musicSettings,musicFrame,musicScene,musicClock,stopMusic,followMusicClock} from './pc-music.js?v=0c194c4c59e0';
-import {shareProgram} from './program-output.js?v=0c194c4c59e0';
-import {liveSignal,advanceMemory,liveClock} from './performance-state.js?v=0c194c4c59e0';
-import {Renderer,routedScene,sampleFrame} from './renderer.js?v=0c194c4c59e0';
-import {animationPhase,usesFixedCadence,loopStatus} from './animation-clock.js?v=0c194c4c59e0';
-import {FINISH_DEFAULTS,FINISH_FILTERS} from './finishing.js?v=0c194c4c59e0';
-import {hasBotanicalGrowth} from './botanical-model.js?v=0c194c4c59e0';
-import {hasFibres} from './ultra.js?v=0c194c4c59e0';
+import {FlowPacing,paceTake} from './flow-pacing.js?v=0ed022db8ea9';
+import {LiveTake} from './live-take.js?v=0ed022db8ea9';
+import {PerformanceTake} from './performance-take.js?v=0ed022db8ea9';
+import {FlowProbe} from './flow-vision.js?v=0ed022db8ea9';
+import {LocalPulse,musicInputs,musicSettings,musicFrame,musicScene,musicClock,stopMusic,followMusicClock} from './pc-music.js?v=0ed022db8ea9';
+import {shareProgram} from './program-output.js?v=0ed022db8ea9';
+import {liveSignal,advanceMemory,liveClock} from './performance-state.js?v=0ed022db8ea9';
+import {Renderer,routedScene,sampleFrame} from './renderer.js?v=0ed022db8ea9';
+import {animationPhase,usesFixedCadence,loopStatus} from './animation-clock.js?v=0ed022db8ea9';
+import {FINISH_DEFAULTS,FINISH_FILTERS} from './finishing.js?v=0ed022db8ea9';
+import {hasBotanicalGrowth} from './botanical-model.js?v=0ed022db8ea9';
+import {hasFibres} from './ultra.js?v=0ed022db8ea9';
 
 // Stage a new seed without blocking the mix in the compositor's thread.
 // A blocked module worker (local file, CSP) falls back to the same builder.
@@ -19,7 +19,7 @@ function prepareLivePlant(state,cancelled,performancePlant){
   let worker,timer;
   const done=result=>{clearInterval(timer);worker?.terminate();resolve(result);};
   try{
-   worker=new Worker(new URL('./botanical-worker.js?v=0c194c4c59e0',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./botanical-worker.js?v=0ed022db8ea9',import.meta.url),{type:'module'});
    const start=performance.now();
    timer=setInterval(()=>{if(cancelled()||performance.now()-start>6000)done(null);},80);
    worker.onmessage=e=>done(e.data);
@@ -29,23 +29,23 @@ function prepareLivePlant(state,cancelled,performancePlant){
   }catch{done(null);}
  });
 }
-import {enableDeckPrecision} from './playground-deck-buffer.js?v=0c194c4c59e0';
-import {activateEditedTint} from './studio-model.js?v=0c194c4c59e0';
-import {FlowDirector,manualFlowScene} from './playground-flow.js?v=0c194c4c59e0';
-import {passageLens} from './flow-camera.js?v=0c194c4c59e0';
-import {PlaygroundMixer,bDesaturationAmount} from './playground-mixer.js?v=0c194c4c59e0';
-import {hasMotion,normalizeCreation} from './creative-model.js?v=0c194c4c59e0';
-import {LoopResolution,stillRefinementEnabled} from './still-preview.js?v=0c194c4c59e0';
-import {PlaygroundStill} from './playground-still.js?v=0c194c4c59e0';
-import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=0c194c4c59e0';
-import {filterOverlay,mutationBetween} from './playground-performance.js?v=0c194c4c59e0';
-import {BIO_META,bioValue,growthTarget,growing,sources as growthSources} from './growth-model.js?v=0c194c4c59e0';
-import {parameterUnits} from './parameter-units.js?v=0c194c4c59e0';
+import {enableDeckPrecision} from './playground-deck-buffer.js?v=0ed022db8ea9';
+import {activateEditedTint} from './studio-model.js?v=0ed022db8ea9';
+import {FlowDirector,manualFlowScene} from './playground-flow.js?v=0ed022db8ea9';
+import {passageLens} from './flow-camera.js?v=0ed022db8ea9';
+import {PlaygroundMixer,bDesaturationAmount} from './playground-mixer.js?v=0ed022db8ea9';
+import {hasMotion,normalizeCreation} from './creative-model.js?v=0ed022db8ea9';
+import {LoopResolution,stillRefinementEnabled} from './still-preview.js?v=0ed022db8ea9';
+import {PlaygroundStill} from './playground-still.js?v=0ed022db8ea9';
+import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=0ed022db8ea9';
+import {filterOverlay,mutationBetween} from './playground-performance.js?v=0ed022db8ea9';
+import {BIO_META,bioValue,growthTarget,sources as growthSources} from './growth-model.js?v=0ed022db8ea9';
+import {parameterUnits} from './parameter-units.js?v=0ed022db8ea9';
 const modulationScales=new WeakMap();
-import {LIVE_LFOS,lfoWave,flowModulationAllowed,flowSoloUnavailable,sequenceTracks} from './playground-signals.js?v=0c194c4c59e0';
+import {LIVE_LFOS,lfoWave,flowModulationAllowed,flowSoloUnavailable,sequenceTracks} from './playground-signals.js?v=0ed022db8ea9';
 
-import {autoStyle} from './music-style.js?v=0c194c4c59e0';
-import {listenForStyle} from './music-listener.js?v=0c194c4c59e0';
+import {autoStyle} from './music-style.js?v=0ed022db8ea9';
+import {listenForStyle} from './music-listener.js?v=0ed022db8ea9';
 const effects=Object.values(FINISH_FILTERS);
 const effectGain=f=>!f?.enabled?1:f.fxEnabled===false?0:clamp(f.fxAmount??1);
 
@@ -197,7 +197,7 @@ export class PlaygroundEngine{
  async startAudio(file,host){
   stopMusic();this.stopAudio();
   const token=this.audioRevision=(this.audioRevision||0)+1;
-  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=0c194c4c59e0');
+  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=0ed022db8ea9');
   if(this.closed||token!==this.audioRevision)return false;
   this.audio??=new OrbAudioInput();
   this.audio.attack=.055;this.audio.release=.2;
@@ -494,7 +494,56 @@ export class PlaygroundEngine{
    }
    const fxGain=effectGain(flow);
    firstView=flowFilters(firstView,fxGain,phase);
+   // ANGLE/D3D11 links for one output, then compiles a second time on
+   // the first OIT draw. Prepare the real strand passes on the unpublished
+   // canvas. Only the probes use fewer roots. The show uses its full budget.
+   const warmHair=this.flow.single&&flow.enabled&&flow.intensity>0&&flow.variety>0&&flow.shapeDepth>0&&
+    !definition.recovering&&!this.decks.A&&!this.decks.B&&firstView.engine==='solid'&&!firstView.pLiving&&
+    !firstView.filLength&&!firstView.motions?.filLength?.enabled&&!firstView.controlLocks?.includes('filLength')&&
+    /Direct3D/i.test(r.hardwareInfo().name);
+   const hair=warmHair?{...firstView,_flowProfile:[.025,0,0,0],filLength:.2,filWrap:.1,filCount:120}:null;
+   let strands=hair;
+   // Optional preflight must not prevent a non-filament scene from opening
+   // on hardware without float render targets.
+   if(strands&&!r.gl.getExtension('EXT_color_buffer_float'))strands=null;
+   // Issue the independent veil program while the body links. Drawing a
+   // tiny full veil off air also primes D3D's second render target. Avoid
+   // stepping any running simulation, dynamic field or feedback history.
+   const warmVeil=strands&&!firstView.dynAmount&&!firstView.ultra&&!firstView.finishFeedback&&
+    !firstView.growthAmount&&!firstView.botGrowth&&!firstView.bioTree&&!firstView.bioFan&&
+    !firstView.bioSmoke&&!firstView.bioCoral&&!firstView.bioLenia&&!firstView.bioCubes&&
+    !firstView.veilAmount&&!firstView.motions?.veilAmount?.enabled&&!firstView.controlLocks?.includes('veilAmount');
+   const veil=warmVeil?{...firstView,veilAmount:1,pVeilMemory:0,pVolumeContinuity:0,pCount:120}:null;
+   if(strands){
+    r.liveFilamentFinish=true;
+    r.prepareFilaments(strands,phase);
+    if(veil){
+     const layer=r.veilFrame(veil,phase);
+     r.select(layer).prepare(layer,phase,options);
+     r.select(firstView);
+    }
+   }
    if(cancelled()||!await r.prepareAsync(firstView,phase,options)||cancelled())return false;
+   if(strands&&r.kind==='solid'){
+    const deadline=performance.now()+3200;
+    while(performance.now()<deadline&&!r.prepareFilaments(strands,phase)){
+     if(cancelled()||r.gl.isContextLost())return false;
+     await yieldLive();
+    }
+    if(performance.now()<deadline){
+     r.filamentPass.draw(strands,phase,32,32,r.impl,options);
+     r.filamentPass.draw({...strands,filWrap:0},phase,32,32,r.impl,options);
+     r.fence();
+     if(!await r.waitForGpu(options)||cancelled())return false;
+    }
+   }
+   if(veil){
+    if(r.prepare(veil,phase,options)&&r.draw(veil,phase,48,32,options)){
+     r.fence();
+     if(!await r.waitForGpu(options)||cancelled())return false;
+    }
+    r.select(firstView);
+   }
    if(pendingPlant)options.botanicalData=await pendingPlant;
    if(definition.score){await yieldLive();if(cancelled())return false;}
    const ratio=definition.ratio||this.ratio;
@@ -1009,9 +1058,8 @@ export class PlaygroundEngine{
      // frame. Keep the current lights, camera and trajectory on the hot path.
      let waiting;
      const readyScene=d.drawRevision===d.revision&&d.lastScene||d.state;
-     if(single&&readyScene&&!growing(readyScene)){
-      // Reuse only the live deck's last prepared geometry. Preparing an old
-      // garden here would cancel the new mesh being built in its worker.
+     if(single&&readyScene){
+      // Stand-ins read completed buffers without replacing a pending garden job.
       waiting={...readyScene};opts.standIn=true;
       for(const k of ['stretchX','stretchY','stretchZ','rotateX','rotateY','rotateZ','scale','positionX','positionY','palette','gradientAngle','gradientOffset','gradientScale','environmentAngle','environmentPower','exposure','roughness','metal','gloss']){
        waiting[k]=renderState[k];
@@ -1026,7 +1074,16 @@ export class PlaygroundEngine{
       waiting={...renderState,_matrixMotion:false};
       for(const k in soundState)if(k.startsWith('pVolume'))waiting[k]=soundState[k];
      }else continue;
-     if(!r.prepare(waiting,d.phase,opts))continue;
+     if(!r.prepare(waiting,d.phase,opts)){
+      if(!single||!readyScene)continue;
+      // Even a material or palette edit can change the shader signature.
+      // Keep the last compiled inputs and move its camera and axes only.
+      waiting={...readyScene};
+      for(const k of ['rotateX','rotateY','rotateZ','scale','positionX','positionY','stretchX','stretchY','stretchZ']){
+       if(Number.isFinite(renderState[k]))waiting[k]=renderState[k];
+      }
+      if(!r.prepare(waiting,d.phase,opts))continue;
+     }
      renderState=waiting;
     }
     d.drawPasses=opts.deferDeckFinish?2:1;

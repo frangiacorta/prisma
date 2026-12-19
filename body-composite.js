@@ -1,6 +1,6 @@
 // The surface writes shaded color and its first visible intersection. Particle
 // fragments read the latter while drawing into their own light buffer.
-import {allocateCanvasColor} from './playground-deck-buffer.js?v=0c194c4c59e0';
+import {allocateCanvasColor} from './playground-deck-buffer.js?v=0ed022db8ea9';
 export class BodyComposite{
  constructor(gl){this.gl=gl;}
  target(width,height){
@@ -26,6 +26,27 @@ export class BodyComposite{
  }
  get color(){return this.textures[0];}
  get depth(){return this.textures[1];}
+ // A single colour target + hardware depth avoids a second compilation of
+ // the complete optical shader at the first MRT draw on ANGLE/D3D11.
+ beginDepth(){
+  const g=this.gl;
+  if(!this.precise){
+   this.precise=g.createTexture();
+   g.activeTexture(g.TEXTURE0);const bound=g.getParameter(g.TEXTURE_BINDING_2D);
+   g.bindTexture(g.TEXTURE_2D,this.precise);
+   g.texStorage2D(g.TEXTURE_2D,1,g.DEPTH_COMPONENT32F,this.width,this.height);
+   g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);
+   g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.NEAREST);
+   g.bindTexture(g.TEXTURE_2D,bound);
+   this.single=g.createFramebuffer();this.pack=g.createFramebuffer();
+   g.bindFramebuffer(g.FRAMEBUFFER,this.pack);
+   g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,this.depth,0);
+   g.bindFramebuffer(g.FRAMEBUFFER,this.single);
+   g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,this.color,0);
+   g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.TEXTURE_2D,this.precise,0);
+  }else g.bindFramebuffer(g.FRAMEBUFFER,this.single);
+  g.enable(g.DEPTH_TEST);g.depthFunc(g.ALWAYS);g.depthMask(true);
+ }
  captureColor(){
   const g=this.gl;
   g.bindFramebuffer(g.READ_FRAMEBUFFER,null);
@@ -36,6 +57,10 @@ export class BodyComposite{
  release(){
   if(!this.framebuffer)return;
   const g=this.gl;for(const texture of this.textures)g.deleteTexture(texture);g.deleteFramebuffer(this.framebuffer);
+  if(this.precise){
+   g.deleteTexture(this.precise);g.deleteFramebuffer(this.single);g.deleteFramebuffer(this.pack);
+   this.precise=this.single=this.pack=null;
+  }
   this.framebuffer=null;this.textures=null;
  }
 }

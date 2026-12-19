@@ -1,11 +1,11 @@
-import {META,MOODS,GROUPS} from './model.js?v=0c194c4c59e0';
-import {isBotanicalAzimuth} from './motion-keyframes.js?v=0c194c4c59e0';
-import {BASE_FORMS} from './base-forms.js?v=0c194c4c59e0';
-import {particleSphere} from './particle-model.js?v=0c194c4c59e0';
-import {cloudBody,grainMix} from './body-layers.js?v=0c194c4c59e0';
-import {PATH_META} from './particle-paths.js?v=0c194c4c59e0';
-import {newLight,MAX_LIGHTS,MAX_COLORS,LIGHT_META,LIGHT_TYPES,MATERIAL_STYLES,SHAPE_TRACKS,TRACK_META,track,TEXTURE_STYLES,syncMaterialControl} from './studio-model.js?v=0c194c4c59e0';
-import {material,sculpt,motionPreset,upgrade,SCULPT_EXAMPLES,MOTION_PRESETS,textureStyle} from './creative-model.js?v=0c194c4c59e0';
+import {META,MOODS,GROUPS} from './model.js?v=0ed022db8ea9';
+import {isBotanicalAzimuth} from './motion-keyframes.js?v=0ed022db8ea9';
+import {BASE_FORMS} from './base-forms.js?v=0ed022db8ea9';
+import {particleSphere} from './particle-model.js?v=0ed022db8ea9';
+import {cloudBody,grainMix} from './body-layers.js?v=0ed022db8ea9';
+import {PATH_META} from './particle-paths.js?v=0ed022db8ea9';
+import {newLight,MAX_LIGHTS,MAX_COLORS,LIGHT_META,LIGHT_TYPES,MATERIAL_STYLES,SHAPE_TRACKS,TRACK_META,track,TEXTURE_STYLES,syncMaterialControl} from './studio-model.js?v=0ed022db8ea9';
+import {material,sculpt,motionPreset,upgrade,SCULPT_EXAMPLES,MOTION_PRESETS,textureStyle} from './creative-model.js?v=0ed022db8ea9';
 
 const normalize=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').trim();
 const primitiveNames=BASE_FORMS.map(normalize);
@@ -147,18 +147,29 @@ export function interpretDescription(text,current){
   };
   if(/\b(?:non (?:cambiare|toccare|modificare)|mantieni|conserva|lascia invariat)/.test(clause))continue;
   // Map plain-language growth requests onto the same validated editor paths.
-  if(!/\b(?:palette|mood|colore|sfondo)\b/.test(clause))for(const [key,term] of [
+  // Only «corallo» is ambiguous with a colour. Other growth names can
+  // coexist with a colour request in the same sentence.
+  const colorContext=/\b(?:palette|mood|color[ei]?|sfondo|fondale|background)\b(?:\s*[:=]?\s*|\s+\w+(?:\s+e\s+\w+)*\s+e\s+)$/;
+  for(const [key,term] of [
    ['bioTree',/\b(?:ez[ -]?tree|ramificazion[ei]|alberi|albero)\b/],
    ['bioFan',/\b(?:fola|crescita differenziale)\b/],
    ['bioSmoke',/\b(?:colonn[ae] di fumo)\b/],
    ['bioCoral',/\b(?:corall[oi]|gr[ae]y[ -]?scott)\b/],
    ['bioLenia',/\bflow[ -]?lenia\b/]
   ]){
-   claim(term,m=>{
-    const f=flags(m.index),suffix=clause.slice(m.index+m[0].length).match(/^\s*(?:al\s*)?(\d{1,3})\s*%/);
-    if(suffix)consume(m.index+m[0].length,suffix[0].length);
-    push(setting(key,f.negative?0:suffix?+suffix[1]/100:f.less?(working[key]||0)-.25:1));
-   });
+   for(const m of remaining().matchAll(new RegExp(term,'g'))){
+    // In «corallo di colore corallo» only the second word names the tint.
+    if(m[0]==='corallo'&&colorContext.test(clause.slice(0,m.index)))continue;
+    const f=flags(m.index),tail=clause.slice(m.index+m[0].length);
+    const suffix=tail.match(/^\s*(?:(?:al|a|=|:)\s*)?(?:(?<percent>\d+(?:[.,]\d+)?)\s*(?:%|percento\b|per cento\b)|(?<unit>[01](?:[.,]\d+)?)\b(?!\s+(?:punt[io]|radici|innesti|germogli)\b)|(?<limit>minim[ao]|massim[ao])\b)/);
+    consume(m.index,m[0].length+(suffix?.[0].length||0));
+    const {percent,unit,limit}=suffix?.groups||{};
+    let amount=f.less?(working[key]||0)-.25:1;
+    if(percent)amount=Number(percent.replace(',','.'))/100;
+    else if(unit)amount=Number(unit.replace(',','.'));
+    else if(limit)amount=Number(limit.startsWith('massim'));
+    push(setting(key,f.negative?0:amount));
+   }
   }
   claim(/\b(\d{1,2})\s+(?:punt[io] di germinazione|radici distribuite|innesti|germogli)\b/,m=>push(setting('bioSites',+m[1])));
   claim(/\b(?:su tutta la (?:forma|superficie|struttura)|distribuisci (?:le )?radici)\b/,()=>{

@@ -1,9 +1,9 @@
 /* Streaming MP4 export. Raw frames never accumulate; encoded media is written
  * to OPFS when available. The software fallback restarts every second so its
  * WASM filesystem never contains the entire movie. */
-importScripts('./vendor/mp4-muxer.js?v=0c194c4c59e0');
+importScripts('./vendor/mp4-muxer.js?v=0ed022db8ea9');
 const BLOCK=1024*1024, MEMORY_LIMIT=512*1024*1024;
-let encoder=null,muxer=null,sink=null,config=null,frameNumber=0,segmentFrames=0,segmentStart=0,encoderError=null,nativePending=0;
+let encoder=null,muxer=null,sink=null,config=null,frameNumber=0,segmentFrames=0,segmentStart=0,encoderError=null,muxerError=null,nativePending=0;
 let stats={};
 class OutputSink{
  async open(name,memoryOnly){
@@ -29,10 +29,15 @@ class OutputSink{
  }
  async discard(){try{this.access?.close()}catch{}this.access=null;this.blocks=[];try{await this.directory?.removeEntry(this.name)}catch{}}
 }
-function closeEncoder(){if(!encoder)return;if(stats.backend==='native'){try{encoder.close()}catch{}}else{const fs=encoder.FS,name=encoder.outputFilename;try{encoder.delete()}catch{}try{fs.unlink(name)}catch{}}encoder=null;}
-function check(){if(encoderError)throw encoderError;}
+function closeEncoder(){
+ const previous=encoder;encoder=null;
+ if(!previous)return;
+ if(stats.backend==='native'){try{previous.close()}catch{}}
+ else{const fs=previous.FS,name=previous.outputFilename;try{previous.delete()}catch{}try{fs.unlink(name)}catch{}}
+}
+function check(){if(muxerError||encoderError)throw muxerError||encoderError;}
 async function softwareEncoder(){
- if(!self.HME)importScripts('./vendor/h264-mp4-encoder.web.js?v=0c194c4c59e0');
+ if(!self.HME)importScripts('./vendor/h264-mp4-encoder.web.js?v=0ed022db8ea9');
  encoder=await HME.createH264MP4Encoder();encoder.width=config.width;encoder.height=config.height;encoder.frameRate=config.fps;encoder.speed=8;encoder.quantizationParameter=20;encoder.groupOfPictures=config.fps;encoder.initialize();segmentFrames=0;segmentStart=frameNumber;
 }
 async function nativeEncoder(){
@@ -40,8 +45,23 @@ async function nativeEncoder(){
  const pixels=config.width*config.height,mb=Math.ceil(config.width/16)*Math.ceil(config.height/16),rate=mb*config.fps;
  const level=mb>36864||rate>2073600?'3e':mb>8704||rate>522240?'34':mb>8192||rate>245760?'2a':'28';
  const candidate={codec:`avc1.4200${level}`,width:config.width,height:config.height,framerate:config.fps,bitrate:Math.round(Math.max(2e6,Math.min(90e6,pixels*config.fps*.14))),latencyMode:'realtime',avc:{format:'avc'}};
- try{const supported=await VideoEncoder.isConfigSupported(candidate);if(!supported.supported)return false;encoder=new VideoEncoder({output:(chunk,meta)=>{try{muxer.addVideoChunk(chunk,meta);stats.encodedFrames++;nativePending=Math.max(0,nativePending-1);}catch(e){encoderError=e;}},error:e=>{encoderError=e;}});encoder.configure(supported.config);return true;}
- catch{try{encoder?.close()}catch{}encoder=null;return false;}
+ try{
+  const supported=await VideoEncoder.isConfigSupported(candidate);
+  if(!supported.supported)return false;
+  // The driver can report an error or return a chunk after its flush rejected.
+  // Never let an old instance write into a replacement MP4.
+  const current=new VideoEncoder({
+   output:(chunk,meta)=>{
+    if(encoder!==current)return;
+    try{muxer.addVideoChunk(chunk,meta);stats.encodedFrames++;nativePending=Math.max(0,nativePending-1);}
+    catch(e){muxerError=e;}
+   },
+   error:e=>{if(encoder===current)encoderError=e;}
+  });
+  encoder=current;
+  current.configure(supported.config);
+  return true;
+ }catch{const previous=encoder;encoder=null;try{previous?.close()}catch{}return false;}
 }
 function remuxSegment(bytes){
  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),u32=p=>view.getUint32(p),type=p=>String.fromCharCode(...bytes.subarray(p,p+4));
@@ -73,7 +93,7 @@ async function finishSegment(restart){
  encoder.finalize();const fs=encoder.FS,name=encoder.outputFilename,bytes=fs.readFile(name);stats.largestSoftwareSegment=Math.max(stats.largestSoftwareSegment,bytes.length);remuxSegment(bytes);closeEncoder();stats.softwareSegments++;if(restart)await softwareEncoder();
 }
 async function initialize(data){
- closeEncoder();await sink?.discard();frameNumber=0;segmentFrames=0;encoderError=null;nativePending=0;
+ closeEncoder();await sink?.discard();frameNumber=0;segmentFrames=0;encoderError=null;muxerError=null;nativePending=0;
  if(!Number.isInteger(data.width)||!Number.isInteger(data.height)||data.width<64||data.height<64||data.width>4096||data.height>4096||data.width%2||data.height%2||![30,60].includes(data.fps))throw new Error('Dimensioni o frequenza video non valide.');
  // A tab opened before streaming export was deployed sends no frame count and
  // expects `buffer` at finish. Keep that wire protocol working across deploys.
@@ -92,20 +112,48 @@ async function initialize(data){
  return {ready:true,storageName:sink.access?name:null,stats:{...stats}};
 }
 async function addFrame(data){
- check();if(!encoder)throw new Error('La codifica del video non è attiva.');
+ const fromCanvas=typeof VideoFrame!=='undefined'&&data.videoFrame instanceof VideoFrame;
+ try{return await processFrame(data,fromCanvas);}
+ finally{if(fromCanvas)data.videoFrame.close();}
+}
+async function processFrame(data,fromCanvas){
+ if(!encoder)throw new Error('La codifica del video non è attiva.');
  if(frameNumber>=(config.totalFrames??config.maxFrames))throw new Error(config.legacy?'Il video supera un’ora. Riduci la durata del loop o aumenta la velocità.':'Sono arrivati più fotogrammi del previsto.');
- const pixels=data.pixels,videoFrame=data.videoFrame,fromCanvas=typeof VideoFrame!=='undefined'&&videoFrame instanceof VideoFrame;
+ const {pixels,videoFrame}=data;
  if(fromCanvas){
-  if(stats.backend!=='native'||videoFrame.codedWidth!==config.width||videoFrame.codedHeight!==config.height){videoFrame.close();throw new Error('Dimensioni del fotogramma non valide.');}
+  if(stats.backend!=='native'||videoFrame.codedWidth!==config.width||videoFrame.codedHeight!==config.height)throw new Error('Dimensioni del fotogramma non valide.');
  }else if(!(pixels instanceof Uint8Array)||pixels.length!==config.width*config.height*4)throw new Error('Fotogramma video non valido.');
  if(stats.backend==='native'){
-  const timestamp=Math.round(frameNumber*1e6/config.fps),duration=Math.round((frameNumber+1)*1e6/config.fps)-timestamp,frame=fromCanvas?videoFrame:new VideoFrame(pixels,{format:'RGBA',codedWidth:config.width,codedHeight:config.height,timestamp,duration});
-  try{encoder.encode(frame,{keyFrame:frameNumber%(config.fps*2)===0});nativePending++;stats.maxPendingFrames=Math.max(stats.maxPendingFrames,nativePending);}finally{frame.close();}
-  const queueLimit=Math.max(1,Math.min(8,Math.floor(64*1024*1024/(config.width*config.height*4))));
-  if(nativePending>=queueLimit){await encoder.flush();check();}
+  let flushing=false;
+  try{
+   check();
+   const timestamp=Math.round(frameNumber*1e6/config.fps),duration=Math.round((frameNumber+1)*1e6/config.fps)-timestamp,frame=fromCanvas?videoFrame:new VideoFrame(pixels,{format:'RGBA',codedWidth:config.width,codedHeight:config.height,timestamp,duration});
+   try{encoder.encode(frame,{keyFrame:frameNumber%(config.fps*2)===0});nativePending++;stats.maxPendingFrames=Math.max(stats.maxPendingFrames,nativePending);}finally{if(!fromCanvas)frame.close();}
+   // A supported WebCodecs configuration may still reject an ANGLE-backed
+   // canvas. Test the actual first frame before the renderer advances.
+   const queueLimit=Math.max(1,Math.min(8,Math.floor(64*1024*1024/(config.width*config.height*4))));
+   if(frameNumber===0||nativePending>=queueLimit){
+    flushing=true;await encoder.flush();flushing=false;check();
+   }
+   if(frameNumber===0&&!stats.encodedFrames)throw new DOMException('Il primo fotogramma non è stato codificato.','EncodingError');
+  }catch(error){
+   const cause=muxerError||encoderError||error;
+   // Some drivers reject flush before calling the error handler. User abort
+   // terminates this worker entirely and never passes through this branch.
+   const abortedFlush=flushing&&cause.name==='AbortError';
+   if(frameNumber!==0||config.legacy||muxerError||(!abortedFlush&&!['EncodingError','NotSupportedError','OperationError','DataError'].includes(cause.name)))throw cause;
+   // Discard any partial MP4 before switching paths, never a successful frame.
+   if(fromCanvas){
+    if(!data.allowPixelFallback)throw cause;
+    await initialize(config);
+    return {needsPixels:true};
+   }
+   await initialize({...config,forceSoftware:true});
+   return processFrame(data,false);
+  }
   frameNumber++;
  }else{encoder.addFrameRgba(pixels);segmentFrames++;frameNumber++;stats.maxPendingFrames=Math.max(stats.maxPendingFrames,segmentFrames);if(segmentFrames>=config.fps)await finishSegment(config.totalFrames===null||frameNumber<config.totalFrames);}
- stats.frames=frameNumber;check();return {frame:true,frames:frameNumber};
+ stats.frames=frameNumber;check();return {frame:true,frames:frameNumber,backend:stats.backend};
 }
 async function finish(){
  check();if(!frameNumber)throw new Error('Il video non contiene fotogrammi.');

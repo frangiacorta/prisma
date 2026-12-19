@@ -1,6 +1,6 @@
-import {mixSwatches} from './material-color.js?v=0c194c4c59e0';
-import {rng} from './particle-model.js?v=0c194c4c59e0';
-import {lightFlowStudy} from './flow-lighting.js?v=0c194c4c59e0';
+import {mixSwatches} from './material-color.js?v=0ed022db8ea9';
+import {rng} from './particle-model.js?v=0ed022db8ea9';
+import {lightFlowStudy} from './flow-lighting.js?v=0ed022db8ea9';
 
 // Keep the physical lobe and the particle response together. A satin jet
 // needs directional fibre sheen even when it has no solid surface.
@@ -13,6 +13,7 @@ const finishes={
  glass:{roughness:.17,gloss:.93,coat:.50,transparency:.34,refraction:1.42,tintStrength:.27,translucency:.32,pFilm:.44},
  phosphor:{roughness:.50,metal:.11,emission:.48,glow:.085,translucency:.33,pFiberSheen:.63}
 };
+const finishVariation=[['metal',.12],['coat',.10],['thinFilm',.14],['pFilm',.14],['pFiberSheen',.09]];
 export function composeFlowLook(s,recipe,palette){
  const {material,lighting,medium,distance,seed,mood,intensity}=recipe;
  const random=rng(seed^0x8becae95),r=(lo,hi)=>lo+(hi-lo)*random(),grains=medium==='cloud';
@@ -24,7 +25,16 @@ export function composeFlowLook(s,recipe,palette){
   gradientOffset:r(.03,.78),colorSoftness:r(.56,.89),colorWaveAmount:r(.17,.57),colorWaveBands:r(.66,2.4),
   colorWaveSwirl:r(-.65,.65),colorLayers:r(.15,.55),colorLayerScale:r(.85,1.80),
   pLighting:r(.72,.96),filTintColor:middle,botPetalTintColor:bright},finishes[material]);
- s.roughness=Math.min(.99,Math.max(.06,s.roughness+r(-.06,.08)));
+ // Polished and brushed variants of the same finish. Reuse the roughness
+ // draw so the seed still selects the same rig, background and camera.
+ const texture=r(-.06,.08),polish=(.01-texture)/.07*Math.max(0,Math.min(1,recipe.variety??.65));
+ s.roughness=Math.min(.99,Math.max(.06,s.roughness+texture));
+ // Only vary lobes already in this recipe. A glass take stays dielectric,
+ // a chalk take stays uncoated, and grains and surfaces keep a shared tint.
+ for(const [key,span] of finishVariation){
+  const base=finishes[material]?.[key];
+  if(base>0)s[key]=base+polish*Math.min(span,base*.35,1-base);
+ }
  // Set value independently from hue, maintaining a legible silhouette even
  // with a one-colour palette. Scattering clouds need a darker rear plane.
  const pale=!grains && medium!=='botanical' && ['metal','chalk','lacquer'].includes(material) && random()<.58;

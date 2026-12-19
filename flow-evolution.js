@@ -1,12 +1,12 @@
-import {instrument,conductColony,musicTravel,hasMusicWeb} from './music-impact.js?v=0c194c4c59e0';
-import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=0c194c4c59e0';
-import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=0c194c4c59e0';
-import {flowLampColors} from './flow-lighting.js?v=0c194c4c59e0';
-import {journeyAt,journeyDepth} from './flow-journey.js?v=0c194c4c59e0';
-import {swatch,takeSeed} from './flow-recipe.js?v=0c194c4c59e0';
-import {sculptTargets,isPlainBody} from './music-sculpt.js?v=0c194c4c59e0';
-import {routeTarget} from './parameter-routing.js?v=0c194c4c59e0';
-import {grainMix,cloudBody} from './body-layers.js?v=0c194c4c59e0';
+import {instrument,conductColony,musicTravel,hasMusicWeb} from './music-impact.js?v=0ed022db8ea9';
+import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=0ed022db8ea9';
+import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=0ed022db8ea9';
+import {flowLampColors} from './flow-lighting.js?v=0ed022db8ea9';
+import {journeyAt,journeyDepth} from './flow-journey.js?v=0ed022db8ea9';
+import {swatch,takeSeed} from './flow-recipe.js?v=0ed022db8ea9';
+import {sculptTargets,isPlainBody} from './music-sculpt.js?v=0ed022db8ea9';
+import {routeTarget} from './parameter-routing.js?v=0ed022db8ea9';
+import {grainMix,cloudBody} from './body-layers.js?v=0ed022db8ea9';
 
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
 const ease=t=>t*t*(3-2*t);
@@ -370,7 +370,7 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
  move('rotateZ',pan*(23*view.curl-17*view.open));
  if(playing){
   const {motion,open,curl,fold,reach,split,drift}=playing;
-  const amount=motion*profileDepth*(plain?.64:.5);
+  const amount=clamp(motion*profileDepth*(plain?.79:.54));
   if(out._musicShell&&out._flowProfile&&out._flowProfile!==s._flowProfile&&amount){
    const edge=[
     Math.tanh(1.23*split+.81*fold+.44*reach+.76*j.strokes.sync),Math.tanh(1.34*drift+.57*curl-.71*reach),
@@ -454,8 +454,15 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
  }
  const polish=.34*((style?.impact??1)-1)+.26*((style?.fold??1)-1);
  const luster=clamp(.44+.58*shine+.12*open+polish);
- move('metal',.88*luster-.52*s.metal);move('roughness',.35-.89*luster);
- move('gloss',.69*luster-.22*s.gloss);
+ // move() always starts from the original material. Combine the two
+ // contributions before applying it, or the slower polish erases the
+ // whole change in roughness when the single journey is silent.
+ const glaze=current&&!playing&&!(s.coat>0)?current.weight:0;
+ const surfaceRoughness=.35-.89*luster;
+ move('metal',.88*luster-.52*s.metal);
+ move('roughness',playing?surfaceRoughness*(1-.55*playing.motion)+.55*playing.motion*((.29-s.roughness)+.17*shine-.12*j.strokes.glint):
+  surfaceRoughness+glaze*(.12*(.25-s.roughness)+.22*(current?.surge||0)));
+ move('gloss',.69*luster-.22*s.gloss+glaze*(.16*(.76-s.gloss)+.06*(current?.wake||0)));
  if(s.coat>0)move('coat',.5*shine,.001);
  if(s.iridescence>0)move('iridescence',.46*drift,.001);
  if(s.thinFilm>0||s.pFilm>0)move('filmThickness',205*curl);
@@ -463,7 +470,6 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
  move('environmentAngle',83*j.lamp);move('environmentPower',.25*j.lamp+(j.assist||0));
  if(playing){
   move('exposure',playing.motion*(.19+.11*playing.open+.21*j.strokes.glint));
-  move('roughness',(.35-.89*luster)*(1-.55*playing.motion)+.55*playing.motion*((.29-s.roughness)+.17*shine-.12*j.strokes.glint));
   move('gradientAngle',71*drift+playing.motion*59*playing.tint);
  }
  if(current){
@@ -476,9 +482,6 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
   if(s.coat>0){
    polish('coat',(.33+.34*film)*(1-s.coat));
    polish('coatRoughness',.12*current.surge);
-  }else if(!playing){
-   polish('roughness',(.25-s.roughness)+.22*current.surge);
-   polish('gloss',(.76-s.gloss)+.18*current.wake);
   }
   polish('environmentAngle',84*current.wake+34*current.spin);
   polish('gradientAngle',60*current.tide+48*drift);

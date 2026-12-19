@@ -76,7 +76,9 @@ try {
  await b.locator('#project-file').setInputFiles({name:'prova.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(imported))});
  await b.waitForFunction(()=>!document.querySelector('#gallery-dialog').open);
  await b.locator('#favorite').evaluate(button=>button.click());
- await b.waitForFunction(()=>!document.querySelector('#favorite').disabled,{},{timeout:90000});
+ await b.locator('#save-scene input').fill(imported.name);
+ await b.locator('#save-scene [value=save]').click();
+ await b.waitForFunction(()=>document.querySelector('#favorite').textContent.includes('Salvato'),{},{timeout:10000});
  await gallery(b);
  await b.waitForFunction(()=>[...document.querySelectorAll('.favorite-name')].some(input=>input.value.startsWith('Verifica importazione')));
  await b.waitForFunction(()=>document.querySelector('#preset-sync-status').textContent.startsWith('Sincronizzata alle'));

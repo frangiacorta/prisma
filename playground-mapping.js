@@ -61,6 +61,16 @@ export function migrateMacroRoute(config,route){
  if(next.base){route.min/=next.base;route.max/=next.base;}
 }
 
+// Unlike macro or hardware ranges, a modulation depth already represents
+// a fraction of the full slider. Only its destination needs migration.
+export function migrateModulationTarget(config,target){
+ if(typeof target!=='string')return target;
+ const match=/^param:([AB]):(.+)$/.exec(target);
+ if(!match)return target;
+ const next=legacyParameter(config,match[1],match[2]);
+ return next?'param:'+match[1]+':'+next.path:target;
+}
+
 function projectBindings(config,raw){
  const result=normalizedBindings(raw);
  for(const [key,binding] of Object.entries(result)){

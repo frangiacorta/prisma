@@ -1,12 +1,48 @@
 import assert from 'node:assert/strict';
 import {newCreation} from '../creative-model.js';
-import {defaultPlayground,normalizePlayground,parameterCatalog} from '../playground-model.js';
+import {defaultPlayground,normalizePlayground,parameterCatalog,MOD_SOURCES} from '../playground-model.js';
+import {musicInputs} from '../pc-music.js';
 import {PlaygroundEngine} from '../playground-engine.js';
 import {LIVE_LFOS,mappedSequenceControl,seedLivePatches,setSequenceUnit,setLfoControl,lfoWave} from '../playground-signals.js';
 import {filterOverlay} from '../playground-performance.js';
 
 const config=defaultPlayground({state:newCreation(),name:'Performance',ratio:16/9,phase:0});
 const engine=Object.assign(Object.create(PlaygroundEngine.prototype),{clock:0,beats:0,config,lfoTurns:{sine:0,triangle:0}});
+assert.equal(new Set(MOD_SOURCES.map(([id])=>id)).size,MOD_SOURCES.length);
+for(const source of Object.keys(musicInputs)){
+ const address='param:A:twist';
+ const linked=normalizePlayground({modulations:[{source,target:address,depth:-.8}]});
+ const restored=normalizePlayground(JSON.parse(JSON.stringify(linked)));
+ assert.equal(restored.modulations[0]?.source,source);
+ const live=Object.assign(Object.create(PlaygroundEngine.prototype),{clock:0,beats:0,config:restored,lfoTurns:{sine:0,triangle:0},audioLevels:{[source]:.75}});
+ assert.ok(Math.abs(live.modulations()[address]+.6)<1e-8,source);
+ live.audioLevels=null;
+ assert.deepEqual(live.modulations(),{},source+' must release to neutral');
+}
+{
+ const old=['param:A:pFilm','param:A:pVeilMorph','param:B:pLargeSize','param:B:pLinkNodeSize','param:B:light2Power','param:A:motions.pVeilMorph.phase'];
+ const next=['param:A:thinFilm','param:A:veilAmount','param:B:pSizeRatio','param:B:pNodeRatio','param:B:lights.1.power','param:A:motions.veilAmount.phase'];
+ const raw={modulations:old.map(target=>({source:'kick',target,depth:-.4})),sequence:{target:old[0],tracks:[{target:old[1]},{target:old[4]}]}};
+ const upgraded=normalizePlayground(raw);
+ assert.deepEqual(upgraded.modulations.map(m=>m.target),next);
+ assert.ok(upgraded.modulations.every(m=>m.depth===-.4));
+ assert.equal(upgraded.sequence.target,next[0]);
+ assert.deepEqual(upgraded.sequence.tracks.map(t=>t.target),[next[1],next[4]]);
+ assert.deepEqual(normalizePlayground(upgraded).modulations,upgraded.modulations);
+ assert.deepEqual(raw.modulations.map(m=>m.target),old);
+}
+{
+ const state=newCreation();
+ state.parameterRoutes=[{source:'waves',target:'ultra.config.physics.mutation_scale',depth:.1}];
+ const destination='param:A:signal:waves:ultra.config.physics.mutation_scale:depth';
+ const template={sequence:{enabled:true,target:destination,depth:.3,steps:[true]}};
+ const config=normalizePlayground(template);
+ assert.equal(config.sequence.target,destination);
+ const live=Object.assign(Object.create(PlaygroundEngine.prototype),{clock:0,beats:0,config,lfoTurns:{sine:0,triangle:0}});
+ const changed=live.modulatedDeck('A',{state,catalog:parameterCatalog(state)},live.modulations());
+ assert.ok(changed.parameterRoutes[0].depth>.1);
+ assert.equal(state.parameterRoutes[0].depth,.1);
+}
 assert.deepEqual(engine.modulations(),{});
 assert(config.sequence.steps.some(Boolean));
 const sine=LIVE_LFOS[0],target=sine.target;

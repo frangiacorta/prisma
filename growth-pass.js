@@ -1,8 +1,8 @@
-import {linearRgb} from './material-color.js?v=0c194c4c59e0';
-import {growing,meshConfig} from './growth-model.js?v=0c194c4c59e0';
-import {livingOcclusionGLSL} from './living-composition.js?v=0c194c4c59e0';
-import {BOTANICAL_SPACE_GLSL} from './botanical-space.js?v=0c194c4c59e0';
-import {probe,picking} from './scene-pick.js?v=0c194c4c59e0';
+import {linearRgb} from './material-color.js?v=0ed022db8ea9';
+import {growing,meshConfig} from './growth-model.js?v=0ed022db8ea9';
+import {livingOcclusionGLSL} from './living-composition.js?v=0ed022db8ea9';
+import {BOTANICAL_SPACE_GLSL} from './botanical-space.js?v=0ed022db8ea9';
+import {probe,picking} from './scene-pick.js?v=0ed022db8ea9';
 // Each bank keeps one completed graph and at most one job. Do not start a
 // job at all for a scene without growth. Only changes to topology invalidate it.
 const bank=new WeakMap();
@@ -45,20 +45,31 @@ function submit(gl,job,task){
  const fallback=async()=>{
   job.worker?.terminate();job.worker=null;
   try{
-   const {makeGrowth}=await import('./growth-mesh.js?v=0c194c4c59e0');
+   const {makeGrowth}=await import('./growth-mesh.js?v=0ed022db8ea9');
    if(bank.get(gl)===job)finish(makeGrowth(task.config,job.cache??={}));
   }catch(error){finish(null,error)}
  };
  try{
-  const w=job.worker??=new Worker(new URL('./growth-worker.js?v=0c194c4c59e0',import.meta.url),{type:'module'});
+  const w=job.worker??=new Worker(new URL('./growth-worker.js?v=0ed022db8ea9',import.meta.url),{type:'module'});
   w.onmessage=e=>finish(e.data);w.onerror=fallback;w.postMessage(task.config);
  }catch{fallback()}
 }
-export function readyGarden(gl,s,wait=false,invalidate){
- if(!growing(s)){if(bank.has(gl))releaseGarden(gl);return true}
+export function readyGarden(gl,s,wait=false,invalidate,standIn=false,keepDisplayed=false){
+ // While a new family is being built, drawing the previous frame must
+ // never replace the requested geometry or terminate the worker.
+ if(standIn&&!wait){
+  if(!growing(s))return true;
+  const job=bank.get(gl);
+  const family=meshConfig(s).on.join(',');
+  if(!job)return false;
+  job.useDisplayed=!!job.displayed&&family===job.displayedFamily;
+  return job.useDisplayed||!!job.mesh&&job.family===family;
+ }
+ if(!growing(s)){if(!keepDisplayed&&bank.has(gl))releaseGarden(gl);return true}
  const config=meshConfig(s),key=JSON.stringify(config);
  let job=bank.get(gl);
  if(!job){job={recent:new Map(),cacheBytes:0};bank.set(gl,job)}
+ job.useDisplayed=false;
  if(job.error)throw job.error;
  job.desired=key;job.invalidate=invalidate;
  if(job.next&&job.next.key!==key){job.next.resolve?.(false);job.next=null}
@@ -719,9 +730,12 @@ export class GrowthPass{
   g.activeTexture(g.TEXTURE0);g.bindVertexArray(null);this.mesh=mesh;
  }
  draw(s,phase,web,parent,deposit){
-  const o=this.o,g=o.gl,p=this.program,mesh=bank.get(g)?.mesh;
+  const o=this.o,g=o.gl,p=this.program,entry=bank.get(g),mesh=entry?.useDisplayed?entry.displayed:entry?.mesh;
   if(!mesh)return;
   if(mesh!==this.mesh)this.upload(mesh);
+  // A worker can finish before the new material is linked. Remember
+  // which geometry was actually seen, not the last one to arrive.
+  if(!entry.useDisplayed){entry.displayed=mesh;entry.displayedFamily=entry.family;}
   const roots=Math.min(Math.round(s.bioSites),parent||o.studioLayer?.webAttachment||o.studioLayer?.attachment||s.pLiving?24:Math.max(1,s.pCount));
   web.resize(s,roots);web.sample(s,phase,false);
   o.settings(p,s,phase);if(s._bioOpacity!=null)o.u(p,'uPoints',s.pSize,s.pSizeVar,s._bioOpacity,s.pSoftness);o.tex(p,'uRoots',web.texture,3);o.tex(p,'uSwarm',this.swarm,27);

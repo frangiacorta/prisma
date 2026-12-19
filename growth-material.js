@@ -233,7 +233,7 @@ vec4 growthVolume(vec3 q){
  vec3 w0=one*one*one/6.,w1=(3.*f*f*f-6.*f*f+4.)/6.;
  vec3 w2=(-3.*f*f*f+3.*f*f+3.*f+1.)/6.,w3=f*f*f/6.;
  vec3 g0=w0+w1,g1=w2+w3,a=(i-1.+w1/g0+.5)/uGrowthMotion.z,b=(i+1.+w3/g1+.5)/uGrowthMotion.z;
- return mix(mix(mix(texture(uGrowthVolume,vec3(a.x,a.y,a.z)),texture(uGrowthVolume,vec3(b.x,a.y,a.z)),g1.x),mix(texture(uGrowthVolume,vec3(a.x,b.y,a.z)),texture(uGrowthVolume,vec3(b.x,b.y,a.z)),g1.x),g1.y),mix(mix(texture(uGrowthVolume,vec3(a.x,a.y,b.z)),texture(uGrowthVolume,vec3(b.x,a.y,b.z)),g1.x),mix(texture(uGrowthVolume,vec3(a.x,b.y,b.z)),texture(uGrowthVolume,vec3(b.x,b.y,b.z)),g1.x),g1.y),g1.z);
+ return mix(mix(mix(textureLod(uGrowthVolume,vec3(a.x,a.y,a.z),0.),textureLod(uGrowthVolume,vec3(b.x,a.y,a.z),0.),g1.x),mix(textureLod(uGrowthVolume,vec3(a.x,b.y,a.z),0.),textureLod(uGrowthVolume,vec3(b.x,b.y,a.z),0.),g1.x),g1.y),mix(mix(textureLod(uGrowthVolume,vec3(a.x,a.y,b.z),0.),textureLod(uGrowthVolume,vec3(b.x,a.y,b.z),0.),g1.x),mix(textureLod(uGrowthVolume,vec3(a.x,b.y,b.z),0.),textureLod(uGrowthVolume,vec3(b.x,b.y,b.z),0.),g1.x),g1.y),g1.z);
 }
 vec3 growthPosition(vec3 p){
  // On a hollow convex surface, extruded vein contours share a common chart
@@ -251,7 +251,7 @@ float growthHeight(float value){
 }
 float growthGeometryField(float d,vec3 p){
  if(uGrowthGeometry.x+uGrowthGeometry.y<=0.||d>.24)return d;
- float height=growthHeight(texture(uGrowthVolume,growthPosition(p)).r);
+ float height=growthHeight(textureLod(uGrowthVolume,growthPosition(p),0.).r);
  float raised=d-uGrowthGeometry.x*.21*height;
  return max(raised,(.32+.50*uGrowthGeometry.y-height)*.17-(1.-uGrowthGeometry.y)*(.44+max(0.,-raised)))*(1.-.38*max(uGrowthGeometry.x,uGrowthGeometry.y))/(max(1.,uGrowthShape.y/3.)*(1.+uGrowthMotion.w*.5));
 }

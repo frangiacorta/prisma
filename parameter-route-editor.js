@@ -1,5 +1,5 @@
-import {MAX_ROUTES,ROUTE_CURVES,routeResponse,routeCatalog,routeProblem} from './parameter-routing.js?v=0c194c4c59e0';
-import {parameterRow,fieldRaw,schemaFor,syncField} from './parameter-fields.js?v=0c194c4c59e0';
+import {MAX_ROUTES,ROUTE_CURVES,routeResponse,routeCatalog,routeProblem} from './parameter-routing.js?v=0ed022db8ea9';
+import {parameterRow,fieldRaw,schemaFor,syncField} from './parameter-fields.js?v=0ed022db8ea9';
 
 const element=(tag,cls,text)=>{
  const node=document.createElement(tag);
@@ -9,7 +9,7 @@ const element=(tag,cls,text)=>{
  return node;
 };
 const words=text=>text.trim().toLocaleLowerCase('it');
-import {CATEGORIES as groups} from './parameter-directory.js?v=0c194c4c59e0';
+import {CATEGORIES as groups} from './parameter-directory.js?v=0ed022db8ea9';
 export const canRouteParameter=(state,key)=>routeCatalog(state).some(entry=>entry.path===key);
 
 let responseId=0;

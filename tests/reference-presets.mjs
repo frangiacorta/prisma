@@ -17,7 +17,15 @@ for(const entry of REFERENCE_PRESETS){
  presets.set(entry.file,project);
 }
 const files=await readdir(path.join(root,'previews'));
-assert.deepEqual([...presets.keys()].sort(),files.filter(file=>file.endsWith('.prisma.json')).map(file=>'previews/'+file).sort());
+// These two comparison downloads are complete live performances. They
+// cannot be applied as a single reference to a deck. Verify both imports.
+const performances=['due-ritmi-flusso','due-ritmi-profilo'].map(slug=>'previews/'+slug+'.prisma.json');
+for(const file of performances){
+ const live=readPreset(await readFile(path.join(root,file),'utf8'));
+ assert.equal(live.openIn,'playground',file);
+ assert.equal(Object.keys(live.state.playground.decks).length,2,file);
+}
+assert.deepEqual([...presets.keys(),...performances].sort(),files.filter(file=>file.endsWith('.prisma.json')).map(file=>'previews/'+file).sort());
 const latestFiles=CREATION_GROUPS[0][2].map(entry=>entry.file);
 assert.deepEqual(CREATION_GROUPS.flatMap(([, ,entries])=>entries.map(entry=>entry.file)).sort(),[...presets.keys()].sort());
 console.log(`${presets.size} reconstructions have valid editable projects and thumbnails`);
@@ -61,6 +69,12 @@ if(process.argv.includes('--ui')){
    await page.goto(origin+'?engine='+engine,{waitUntil:'domcontentloaded',timeout:90000});
    await page.waitForFunction(()=>window.prismaReady,null,{timeout:60000});
    await page.locator('#tabs').getByRole('button',{name:'Libreria',exact:true}).click();
+   const openGallery=async()=>{
+    const button=page.locator('#gallery-open');
+    if(await button.isVisible())return button.click();
+    await page.locator('#pr-tools').click();
+    await page.locator('#pr-project').getByRole('button',{name:'Apri o importa preset',exact:true}).click();
+   };
    const library=page.locator('#controls');
    await checkCatalog(library);
    if(!mobile&&engine==='solid'){
@@ -98,11 +112,11 @@ if(process.argv.includes('--ui')){
    await page.setViewportSize({...viewport,height:viewport.height-10});
    await checkAdopted(page,'previews/reticolo-granelli.prisma.json');
 
-   await page.locator('#gallery-open').click();
+   await openGallery();
    const dialog=page.locator('#gallery-dialog'),grid=dialog.locator('#gallery-reference-grid');
    const referenceTab=dialog.locator('#gallery-tab-reference'),savedTab=dialog.locator('#gallery-tab-saved');
    assert(await referenceTab.isVisible());
-   assert.match(await referenceTab.textContent(),/creazioni prisma/i);
+   assert.match(await referenceTab.textContent(),/preset prisma/i);
    await checkCatalog(grid); // On first use the empty private store must not hide the catalog.
    if(screenshotDir&&engine==='particles'&&mobile)await page.screenshot({path:path.join(screenshotDir,'preset-telefono.png')});
    await dialog.locator('#gallery-reference-family').selectOption('filters');
@@ -139,15 +153,17 @@ if(process.argv.includes('--ui')){
 
    // Import through the file chooser, save the scene, and confirm the private
    // entry is accessible separately while the built-in catalog still works.
-   await page.locator('#gallery-open').click();
+   await openGallery();
    const sample={prismaProject:2,name:'Scena personale di prova',ratio:1,phase:0,state:{engine,volume:.7,scale:.64,seed:217,transparency:.1,pCount:180}};
    const chooser=page.waitForEvent('filechooser');
    await dialog.locator('#project-import').click();
    await (await chooser).setFiles({name:'progetto.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(sample))});
    await current(page,sample.name);
    await page.locator('#favorite').click();
-   await page.waitForFunction(()=>!document.getElementById('favorite').disabled,null,{timeout:120000});
-   await page.locator('#gallery-open').click();
+   await page.locator('#save-scene input').fill(sample.name);
+   await page.locator('#save-scene [value=save]').click();
+   await page.waitForFunction(()=>document.getElementById('favorite').textContent.includes('Salvato'),null,{timeout:10000});
+   await openGallery();
    await savedTab.click();
    const record=dialog.locator('#gallery-grid [data-favorite-id]');
    await record.waitFor();
@@ -169,7 +185,7 @@ if(process.argv.includes('--ui')){
    await gallerySearch.fill('nessun risultato qui');
    await dialog.locator('#gallery-tab-palette').click();
    await dialog.getByRole('button',{name:'Chiudi galleria'}).click();
-   await page.locator('#gallery-open').click();
+   await openGallery();
    assert.equal(await referenceTab.getAttribute('aria-selected'),'true','Preset opens creations despite personal entries or a previous palette visit');
    assert.equal(await gallerySearch.inputValue(),'');
    await checkCatalog(grid);
@@ -177,7 +193,7 @@ if(process.argv.includes('--ui')){
     await grid.locator('[data-recipe-file="'+file+'"]').click();
     await checkAdopted(page,file);
     await dialog.waitFor({state:'hidden'});
-    await page.locator('#gallery-open').click();
+    await openGallery();
    }
    assert.deepEqual(errors,[]);
    console.log('Libreria, Preset and private import/save verified: '+(mobile?'mobile':'desktop')+' '+engine);

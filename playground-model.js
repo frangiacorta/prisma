@@ -1,28 +1,36 @@
-import {ultraParameters,ULTRA_PARAMS,colonyDefaults} from './ultra.js?v=0c194c4c59e0';
-import {tdSources,cleanMemory} from './performance-state.js?v=0c194c4c59e0';
+import {ultraParameters,ULTRA_PARAMS,colonyDefaults} from './ultra.js?v=0ed022db8ea9';
+import {tdSources,cleanMemory} from './performance-state.js?v=0ed022db8ea9';
+import {sources as musicSources} from './music-matrix.js?v=0ed022db8ea9';
 // Project-only data: never retain devices, canvases or a nested performance.
-import {locationFor,LEGACY_KEYS} from './parameter-directory.js?v=0c194c4c59e0';
-import {META} from './model.js?v=0c194c4c59e0';
-import {setDuration,setKeepMotionSpeed} from './animation-clock.js?v=0c194c4c59e0';
-import {cloudBody,grainMix,setGrainMotion} from './body-layers.js?v=0c194c4c59e0';
-import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=0c194c4c59e0';
-import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=0c194c4c59e0';
-import {migrateFiberMaterial} from './fiber-material.js?v=0c194c4c59e0';
-import {LIGHT_META,LIGHT_TYPES,ENVIRONMENTS,syncMaterialControl} from './studio-model.js?v=0c194c4c59e0';
-import {pathMeta} from './path-meta.js?v=0c194c4c59e0';
-import {IMAGE_OPERATORS} from './image-graph.js?v=0c194c4c59e0';
-import {FORCE_META} from './particle-forces.js?v=0c194c4c59e0';
-import {PATH_META} from './particle-paths.js?v=0c194c4c59e0';
-import {normalizeFlow} from './flow-model.js?v=0c194c4c59e0';
-import {normalizeMapping,migrateMacroRoute} from './playground-mapping.js?v=0c194c4c59e0';
-import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=0c194c4c59e0';
-export {normalizeBinding,bindingName} from './playground-mapping.js?v=0c194c4c59e0';
+import {locationFor,LEGACY_KEYS} from './parameter-directory.js?v=0ed022db8ea9';
+import {META} from './model.js?v=0ed022db8ea9';
+import {setDuration,setKeepMotionSpeed} from './animation-clock.js?v=0ed022db8ea9';
+import {cloudBody,grainMix,setGrainMotion} from './body-layers.js?v=0ed022db8ea9';
+import {CONTROL_NAMES,FIBER_TARGETS} from './control-vocabulary.js?v=0ed022db8ea9';
+import {PARTICLE_META,migrateGrainSizes} from './particle-model.js?v=0ed022db8ea9';
+import {migrateFiberMaterial} from './fiber-material.js?v=0ed022db8ea9';
+import {LIGHT_META,LIGHT_TYPES,ENVIRONMENTS,syncMaterialControl} from './studio-model.js?v=0ed022db8ea9';
+import {pathMeta} from './path-meta.js?v=0ed022db8ea9';
+import {IMAGE_OPERATORS} from './image-graph.js?v=0ed022db8ea9';
+import {FORCE_META} from './particle-forces.js?v=0ed022db8ea9';
+import {PATH_META} from './particle-paths.js?v=0ed022db8ea9';
+import {normalizeFlow} from './flow-model.js?v=0ed022db8ea9';
+import {normalizeMapping,migrateMacroRoute,migrateModulationTarget} from './playground-mapping.js?v=0ed022db8ea9';
+import {normalizeLfos,normalizeSequence,seedLivePatches} from './playground-signals.js?v=0ed022db8ea9';
+export {normalizeBinding,bindingName} from './playground-mapping.js?v=0ed022db8ea9';
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const number=(x,f,a,b)=>Number.isFinite(x)?clamp(x,a,b):f;
 const label=(x,f='',n=80)=>typeof x==='string'?x.replace(/[\x00-\x1f<>]/g,'').slice(0,n):f;
 const forbidden=new Set(['__proto__','prototype','constructor','playground']);
 const legacyLight=/^light(?:2)?(?:Angle|Height|Power|Size|Color)?$/;
-export const MOD_SOURCES=[['sine','LFO 1'],['triangle','LFO 2'],['beat','Battito'],['low','Bassi'],['mid','Medi'],['high','Alti'],['onset','Colpi'],['kick','Audio PC · Cassa'],['snare','Audio PC · Rullante'],['hat','Audio PC · Hi-hat'],['accent','Audio PC · Accenti'],['density','Audio PC · Densità'],['brightness','Audio PC · Brillantezza'],['rise','Audio PC · Crescendo'],['drop','Audio PC · Ripresa'],['space','Audio PC · Ampiezza stereo'],['phase','Audio PC · Fase del beat'],['swing','Audio PC · Onda sul beat'],['offbeat','Audio PC · Levare'],['percussion','Audio PC · Percussioni'],['melody','Audio PC · Registro melodico'],['harmony','Audio PC · Cambio armonico'],['voiced','Audio PC · Presenza vocale stimata'],['ambience','Audio PC · Coda ambientale'],['all','Volume audio'],['x','Pad X'],['y','Pad Y'],...tdSources];
+// Source IDs also validate saved modulation routes. Derive these from the
+// same registry as Audio PC so new channels survive a project round-trip.
+const shortAudioNames={low:'Bassi',mid:'Medi',high:'Alti',onset:'Colpi',all:'Volume audio',space:'Audio PC · Ampiezza stereo'};
+export const MOD_SOURCES=[
+ ['sine','LFO 1'],['triangle','LFO 2'],['beat','Battito'],
+ ...Object.entries(musicSources).map(([id,name])=>[id,shortAudioNames[id]??'Audio PC · '+name]),
+ ['x','Pad X'],['y','Pad Y'],...tdSources
+];
 // The catalog is authoritative for the actual deck. Preserve addresses of
 // optional elements when a scene that doesn't contain them is on the other deck.
 const simulationPaths=new Set(ULTRA_PARAMS.map(p=>p.path));
@@ -35,7 +43,7 @@ export function numericTarget(key){
   const prop=path.split('.')[1];return Object.hasOwn(META,prop)&&!LEGACY_KEYS.has(prop);
  }
  if(/^(?:lights|forcePoints|forcePaths)\.\d{1,5}\.(?:(?:orbit|pulse)\.)?[a-zA-Z0-9]+$/.test(path))return true;
- return /^imageGraph\.node\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9]+$/.test(path)||/^signal:[a-zA-Z0-9.]+:[a-zA-Z0-9.]+:(?:depth|delayMs)$/.test(path);
+ return /^imageGraph\.node\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9]+$/.test(path)||/^signal:[a-zA-Z0-9._]+:[a-zA-Z0-9._]+:(?:depth|delayMs)$/.test(path);
 }
 export const modTarget=key=>numericTarget(key)||typeof key==='string'&&/^(?:macro:[0-7]|mix|master|bDesaturation|bSignal|variant\.[AB]|fx\.(?:A|B|output)\.(?:mosaic|rgb|glitch|glyph|edge|warp|glass|feedback|scan|palette))$/.test(key);
 export const MIX_CHOICES=[
@@ -98,11 +106,14 @@ export function normalizePlayground(raw){
  c.memories=Array.from({length:8},(_,i)=>cleanMemory(raw.memories?.[i],c));
  c.memoryBeats=number(raw.memoryBeats,2,0,32);
  c.memoryLocks=Array.from({length:9},(_,i)=>!!raw.memoryLocks?.[i]);
+ const destination=target=>migrateModulationTarget(c,target);
  c.modulations=(Array.isArray(raw.modulations)?raw.modulations:[]).slice(0,252)
-  .filter(m=>MOD_SOURCES.some(([source])=>m?.source===source)&&modTarget(m.target))
+  .filter(m=>MOD_SOURCES.some(([source])=>m?.source===source))
+  .map(m=>({...m,target:destination(m.target)}))
+  .filter(m=>modTarget(m.target))
   .map(m=>({source:m.source,target:m.target,depth:number(m.depth,.35,-1,1),...(m.source.startsWith('td')?{low:number(m.low,0,0,1),high:number(m.high,1,0,1),smooth:!!m.smooth,hold:!!m.hold}:{}),rate:number(m.rate,.25,.03,4)}));
  c.lfos=normalizeLfos(raw.lfos,c.modulations);
- c.sequence=normalizeSequence(raw.sequence,modTarget);
+ c.sequence=normalizeSequence(raw.sequence,modTarget,destination);
  c.director={brief:typeof raw.director?.brief==='string'?raw.director.brief.slice(0,4000):'',memory:typeof raw.director?.memory==='string'?raw.director.memory.slice(0,3000):'',history:Array.isArray(raw.director?.history)?raw.director.history.slice(-8).map(h=>({at:label(h.at,'',40),observation:label(h.observation,'',1000),intent:label(h.intent,'',1000),name:label(h.name),source:label(h.source,'',20)})):[]};
  c.macros=Array.from({length:8},(_,i)=>{const v=raw.macros?.[i]||old[i]||{};return {name:label(v.name||v.label,'Macro '+(i+1),40),value:number(v.value,0,0,1),routes:(Array.isArray(v.routes)?v.routes:old[i]?[{deck:'A',path:v.param,min:v.min,max:v.max}]:[]).slice(0,16).map(route)};});
  for(const macro of c.macros)for(const route of macro.routes)migrateMacroRoute(c,route);
@@ -119,8 +130,8 @@ export function defaultPlayground(snapshot){
  c.macros[7].value=grainMix(s);
  seedLivePatches(c);return c;
 }
-import {isMotionAngle} from './motion-keyframes.js?v=0c194c4c59e0';
-import {CELLULAR_PHASES} from './cellular-form.js?v=0c194c4c59e0';
+import {isMotionAngle} from './motion-keyframes.js?v=0ed022db8ea9';
+import {CELLULAR_PHASES} from './cellular-form.js?v=0ed022db8ea9';
 const enumValues={environment:ENVIRONMENTS.map(([v])=>v),fiberTarget:Object.keys(FIBER_TARGETS),bgMode:['solid','gradient','studio','transparent'],blendMode:['normal','add','screen'],curve:['sine','triangle','soft'],mode:['wave','cycle'],axis:['x','y','z']};
 export function parameterCatalog(s){
  const entries=[];
