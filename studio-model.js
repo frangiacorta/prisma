@@ -1,20 +1,20 @@
-import {SHELL_META,shellKeys} from './phrase-shell.js?v=6a42f620a142';
-import {LAST_BASE_FORM} from './base-forms.js?v=6a42f620a142';
-import {BOTANICAL_META,BOTANICAL_TRACKS,BOTANICAL_DEFAULTS} from './botanical-model.js?v=6a42f620a142';
-import {DEFORM_DEFAULTS,DEFORM_META,DEFORM_TRACKS} from './deformation-stack.js?v=6a42f620a142';
-import {SPATIAL_DEFAULTS,SPATIAL_META} from './spatial-field.js?v=6a42f620a142';
-import {FLOW_WARP_DEFAULTS,FLOW_WARP_META,FLOW_WARP_TRACKS} from './flow-warp-model.js?v=6a42f620a142';
-import {VEIL_META,VEIL_TRACK_KEYS} from './veil-model.js?v=6a42f620a142';
-import {WARP_TRACK_KEYS} from './warp-map.js?v=6a42f620a142';
-import {PALETTE_TRACKS} from './finish-palette.js?v=6a42f620a142';
-import {BIO_META,BIO_DEFAULTS,BIO_TRACKS} from './growth-model.js?v=6a42f620a142';
-import {GROWTH_DEFAULTS,GROWTH_META,GROWTH_TRACKS} from './growth-material.js?v=6a42f620a142';
-import {STRUCTURE_DEFAULTS,STRUCTURE_META,STRUCTURE_TRACKS} from './structure-model.js?v=6a42f620a142';
-import {FRACTAL_DEFAULTS,FRACTAL_META,FRACTAL_TRACKS} from './fractal-form.js?v=6a42f620a142';
-import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META,CELLULAR_TRACKS} from './cellular-form.js?v=6a42f620a142';
-import {FINISH_DEFAULTS,FINISH_META} from './finishing.js?v=6a42f620a142';
-import {PARTICLE_CELL_TRACKS,PARTICLE_META,PARTICLE_VOLUME_TRACKS,PARTICLE_SHEET_TRACKS,PARTICLE_TRAIL_TRACKS} from './particle-model.js?v=6a42f620a142';
-import {BODY_LAYER_META,GRAIN_MOTION_DEFAULTS} from './body-layers.js?v=6a42f620a142';
+import {SHELL_META,shellKeys} from './phrase-shell.js?v=37b179e67bde';
+import {LAST_BASE_FORM} from './base-forms.js?v=37b179e67bde';
+import {BOTANICAL_META,BOTANICAL_TRACKS,BOTANICAL_DEFAULTS} from './botanical-model.js?v=37b179e67bde';
+import {DEFORM_DEFAULTS,DEFORM_META,DEFORM_TRACKS} from './deformation-stack.js?v=37b179e67bde';
+import {SPATIAL_DEFAULTS,SPATIAL_META} from './spatial-field.js?v=37b179e67bde';
+import {FLOW_WARP_DEFAULTS,FLOW_WARP_META,FLOW_WARP_TRACKS} from './flow-warp-model.js?v=37b179e67bde';
+import {VEIL_META,VEIL_TRACK_KEYS} from './veil-model.js?v=37b179e67bde';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=37b179e67bde';
+import {PALETTE_TRACKS} from './finish-palette.js?v=37b179e67bde';
+import {BIO_META,BIO_DEFAULTS,BIO_TRACKS} from './growth-model.js?v=37b179e67bde';
+import {GROWTH_DEFAULTS,GROWTH_META,GROWTH_TRACKS} from './growth-material.js?v=37b179e67bde';
+import {STRUCTURE_DEFAULTS,STRUCTURE_META,STRUCTURE_TRACKS} from './structure-model.js?v=37b179e67bde';
+import {FRACTAL_DEFAULTS,FRACTAL_META,FRACTAL_TRACKS} from './fractal-form.js?v=37b179e67bde';
+import {CELLULAR_DEFAULTS,CELLULAR_FIELD_KEYS,CELLULAR_META,CELLULAR_TRACKS} from './cellular-form.js?v=37b179e67bde';
+import {FINISH_DEFAULTS,FINISH_META} from './finishing.js?v=37b179e67bde';
+import {PARTICLE_CELL_TRACKS,PARTICLE_META,PARTICLE_VOLUME_TRACKS,PARTICLE_SHEET_TRACKS,PARTICLE_TRAIL_TRACKS} from './particle-model.js?v=37b179e67bde';
+import {BODY_LAYER_META,GRAIN_MOTION_DEFAULTS} from './body-layers.js?v=37b179e67bde';
 export const MAX_COLORS=12,MAX_LIGHTS=8;
 export const LIGHT_TYPES=[['circle','Circolare'],['bar','Barra'],['spot','Faro'],['diffuser','Diffusore'],['grid','Griglia'],['ring','Anello luminoso'],['orb','Sfera omnidirezionale']];
 export const LIGHT_META={x:['X · destra / sinistra',-5,5,.01],y:['Y · alto / basso',-5,5,.01],z:['Z · davanti / dietro',-5,5,.01],power:['Intensità',0,6,.01],range:['Raggio di illuminazione',0,8,.01],size:['Larghezza sorgente',.05,3,.01],length:['Altezza sorgente',.05,3,.01],roll:['Rotazione sorgente',-180,180,1],softness:['Diffusione',.01,1,.01],cone:['Apertura faro',5,85,1],grid:['Divisioni griglia',2,12,1]};
@@ -129,11 +129,11 @@ export const EXTRA_META={
  petalAmount:['Petali e punte',0,1,.01],petalCount:['Numero di petali / punte',3,24,1],petalOpen:['Apertura',0,1,.01],petalCurl:['Arricciatura',-1,1,.01],petalLength:['Lunghezza',.15,1.8,.01],petalWidth:['Larghezza dei petali',.025,.45,.005],petalInflate:['Gonfiore',0,1,.01],petalSharp:['Acutezza delle punte',0,1,.01],petalCoverage:['Corona / superficie sferica',0,1,.01],petalRows:['File sulla sfera',2,8,1],petalPhase:['Rotazione della corona',0,360,1],petalBlend:['Fusione con la sfera',0,1,.01],petalRoot:['Ampiezza delle radici',0,1,.01],petalRandom:['Irregolarità delle punte',0,1,.01],stemAmount:['Lunghezza del gambo',0,1,.01],stemRadius:['Spessore del gambo',.015,.2,.005],stemBend:['Curvatura del gambo',-3,3,.01],
  colorWaveAmount:['Onde di colore',0,1,.01],colorWaveHeight:['Fasce lungo la figura',-2,2,.01],colorWaveRadius:['Fasce radiali',-2,2,.01],colorWaveSwirl:['Vortice cromatico',-1,1,.01],colorWaveBands:['Numero delle fasce',.25,4,.01],colorWaveWarp:['Ondulazione dei colori',0,1,.01],colorWavePhase:['Posizione delle onde',0,1,.001],groundShadow:['Ombra sul fondale',0,1,.01],groundCaustic:['Caustica luminosa',0,1,.01],
  bgHeight:['Altezza della sfumatura',-2,2,.01],bgSoftness:['Morbidezza del fondale',.15,2.5,.01],bgWash:['Luce centrale',0,1,.01],bgShade:['Ombra ai bordi',0,.5,.01],
- roundness:['Sfera / cubo morbido',0,1,.01],taper:['Affusolamento',-.8,.8,.01],bendX:['Curvatura orizzontale',-.7,.7,.01],bendY:['Curvatura verticale',-.7,.7,.01],lobeAmount:['Petali e lobi',0,.4,.01],lobes:['Numero di lobi',2,12,1],pinch:['Strozzatura centrale',0,.65,.01],rimRound:['Raccordo dei ritagli',0,.15,.005],holeAspect:['Proporzioni del vuoto',.3,2.5,.01],cutAspect:['Proporzioni del ritaglio',.3,2.5,.01],rotateZ:['Rotazione sul piano',-180,180,1],
+ roundness:['Sfera / cubo morbido',0,1,.01],taper:['Affusolamento',-.8,.8,.01],bendX:['Curvatura orizzontale',-.7,.7,.01],bendY:['Curvatura verticale',-.7,.7,.01],lobeAmount:['Petali e lobi',0,.4,.01],lobes:['Numero di lobi',2,12,1],pinch:['Strozzatura centrale',0,.65,.01],rimRound:['Raccordo dei ritagli',0,.15,.005],holeAspect:['Proporzioni del vuoto',.3,2.5,.01],cutAspect:['Proporzioni del ritaglio',.3,2.5,.01],rotateZ:['Rotazione sul piano',-180,180,.1],
  coat:['Vernice trasparente',0,1,.01],coatRoughness:['Rugosità della vernice',0,1,.01],fresnel:['Riflessi sui bordi',0,2,.01],iridShift:['Tinta iridescente',0,1,.01],iridScale:['Ampiezza iridescenza',.1,4,.01],dispersion:['Dispersione cromatica',0,1,.01],absorption:['Assorbimento',0,2,.01],tintStrength:['Tinta interna',0,1,.01],anisotropy:['Riflessi allungati',0,1,.01],anisotropyAngle:['Direzione della satinatura',-180,180,1],surfaceTexture:['Microtexture',0,1,.01],
  hollow:['Cavità nella materia di ogni elemento',0,1,.01],wallThickness:['Parete della cavità nella materia',.003,1,.001],translucency:['Traslucenza / controluce',0,1,.01],scattering:['Diffusione interna · scattering',0,1,.01],scatterDirection:['Direzione della diffusione',-.8,.8,.01],thinFilm:['Pellicola iridescente',0,1,.01],filmThickness:['Spessore pellicola (nm)',80,1200,1],
  subsurface:['Subsurface scattering · SSS',0,1,.01],sssRadius:['Distanza di diffusione SSS',.03,2,.01],
- exposure:['Esposizione (EV)',-3,3,.05],brightness:['Luminosità',-.5,.5,.01],contrast:['Contrasto',.2,2.5,.01],saturation:['Saturazione',0,2.5,.01],temperature:['Temperatura',-1,1,.01],photoTint:['Tinta verde / magenta',-1,1,.01],gamma:['Gamma',.5,2,.01],blacks:['Ombre',-.4,.4,.01],highlights:['Alte luci',-.6,.6,.01],vignette:['Vignettatura',0,1,.01],lensDistortion:['Distorsione lente',-.6,.6,.01],grainSize:['Dimensione grana',.5,5,.1]
+ exposure:['Esposizione (EV)',-4,4,.01],brightness:['Luminosità',-.5,.5,.01],contrast:['Contrasto',.2,2.5,.01],saturation:['Saturazione',0,2.5,.01],temperature:['Temperatura',-1,1,.01],photoTint:['Tinta verde / magenta',-1,1,.01],gamma:['Gamma',.5,2,.01],blacks:['Ombre',-.4,.4,.01],highlights:['Alte luci',-.6,.6,.01],vignette:['Vignettatura',0,1,.01],lensDistortion:['Distorsione lente',-.6,.6,.01],grainSize:['Dimensione grana',.5,5,.1]
 };
 const textureBase={textureDepth:.35,textureScale:1,textureOrganic:.65,textureAngle:0,textureWrinkles:0,textureFolds:0,textureWear:0,textureRipples:0,surfaceTexture:0};
 export const TEXTURE_STYLES=[

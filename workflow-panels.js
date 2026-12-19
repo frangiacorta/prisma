@@ -1,12 +1,12 @@
-import {paletteCollectionMarkup} from './palette-workbench.js?v=6a42f620a142';
-import {organizeSections as arrangeSections} from './inspector-navigation.js?v=6a42f620a142';
-import {PARAMETER_FAMILIES} from './control-vocabulary.js?v=6a42f620a142';
-import {BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth} from './botanical-model.js?v=6a42f620a142';
-import {VEIL_GROUPS} from './veil-model.js?v=6a42f620a142';
-import {clockStatus} from './animation-clock.js?v=6a42f620a142';
-import {hasMotionPoints} from './motion-keyframes.js?v=6a42f620a142';
-import {ultraParameters} from './ultra.js?v=6a42f620a142';
-import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=6a42f620a142';
+import {paletteCollectionMarkup} from './palette-workbench.js?v=37b179e67bde';
+import {organizeSections as arrangeSections} from './inspector-navigation.js?v=37b179e67bde';
+import {PARAMETER_FAMILIES} from './control-vocabulary.js?v=37b179e67bde';
+import {BOTANICAL_MOTION_GROUPS,hasBotanicalGrowth} from './botanical-model.js?v=37b179e67bde';
+import {VEIL_GROUPS} from './veil-model.js?v=37b179e67bde';
+import {clockStatus} from './animation-clock.js?v=37b179e67bde';
+import {hasMotionPoints} from './motion-keyframes.js?v=37b179e67bde';
+import {ultraParameters} from './ultra.js?v=37b179e67bde';
+import {nameControls,CONTROL_NAMES,recipeKey,essentialKeys,EXPERT_KEYS,ESSENTIAL_FLAGS,ESSENTIAL_FIELDS,ESSENTIAL_BUTTONS} from './control-vocabulary.js?v=37b179e67bde';
 export const WORK_TABS=[['shape','Forma'],['material','Materiale'],['color','Colori'],['light','Luci'],['background','Scena'],['photo','Filtri'],['motion','Movimento'],['library','Preset']];
 const html=s=>{const d=document.createElement('div');d.innerHTML=s;return d;};
 const section=(title,id)=>{const d=document.createElement('details');d.className='control-details';if(id)d.id=id;const h=document.createElement('summary');h.textContent=title;d.append(h);return d;};
@@ -67,11 +67,11 @@ function listMotionTracks(list,tracks,state){
  if(plant)add.append(botany,spatial,common);else add.append(common,spatial,botany);
  // Fluoddity keys need the saved simulation, switched on or off, and a value to start from.
  if(state.ultra){
-  const options=document.createElement('optgroup');options.label='Fluoddity';add.append(options);
+  const options=document.createElement('optgroup');options.label='Simulazione organica';add.append(options);
   for(const entry of ultraParameters({...state.ultra,enabled:true},state)){
    const key=entry.ultra.at(-1),path='ultra.motions.'+key,value=state.ultra.motions?.[key];
    if(!Number.isFinite(entry.ultra.reduce((obj,k)=>obj?.[k],state.ultra)))continue;
-   options.append(new Option(entry.name.slice(12),path));
+   options.append(new Option(entry.label,path));
    if(!hasMotionPoints(value))continue;
    const button=document.createElement('button');
    button.className='animation-link';button.dataset.animatePath=path;button.dataset.animationLabel=entry.name;

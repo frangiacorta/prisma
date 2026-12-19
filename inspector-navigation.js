@@ -1,10 +1,10 @@
-import {META} from './model.js?v=6a42f620a142';
-import {controlCondition,controlHelp} from './control-help.js?v=6a42f620a142';
-import {controlValue,formatControl} from './inspector-shelf.js?v=6a42f620a142';
-import {PANEL_GUIDES} from './workspace-layout.js?v=6a42f620a142';
-import {referenceCards} from './preset-library.js?v=6a42f620a142';
-import {hasBotanicalGrowth} from './botanical-model.js?v=6a42f620a142';
-import {CONTROL_NAMES,BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=6a42f620a142';
+import {META} from './model.js?v=37b179e67bde';
+import {controlCondition,controlHelp} from './control-help.js?v=37b179e67bde';
+import {controlValue,formatControl} from './inspector-shelf.js?v=37b179e67bde';
+import {PANEL_GUIDES} from './workspace-layout.js?v=37b179e67bde';
+import {referenceCards} from './preset-library.js?v=37b179e67bde';
+import {hasBotanicalGrowth} from './botanical-model.js?v=37b179e67bde';
+import {CONTROL_NAMES,BOTANICAL_SEARCH_ALIASES,FORM_SEARCH_ALIASES,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=37b179e67bde';
 // An intent points to existing controls, never to a replacement preset.
 // Keep the first result actionable and leave related controls after it.
 const intentGroups=[
@@ -327,7 +327,7 @@ export function mountControlSearch({assets=()=>[],getState=()=>null,getEngine,ge
    if(terms.length&&entry.help&&terms.every(w=>entry.haystack.includes(w)||entry.help.includes(w)))return 12;
    return 0;
   };
-  const actions=[['Flow','#single-flow-open','evoluzione scena unica mix'],['Nuova creazione','#reset','ricomincia sfera semplice'],['Salva preset','#favorite','aggiungi alla libreria'],['Fluoddity','.topbar .ultra-open','simulazione particelle'],['TouchDesigner','#td-open','connessione td'],['Rifai','#redo','ripeti redo'],['Guida pratica','#guide-open','tutorial'],['Prestazioni','#performance-open','gpu qualità risoluzione'],['Audio PC','.pc-options','suono musica modula audio pc spotify ritardo tempo cassa'],['Esporta','#export-open','scarica video video mp4 immagine png'],['Playground','#playground-open','live performance consolle'],['Preset','#gallery-open','reference dalla moodboard i miei preset importa json apri salva'],['Annulla','#undo','indietro annulla undo'],['Variazione casuale','#randomize','varia casuale'],['Schermo intero','#fullscreen','grande fullscreen']].map(([label,selector,aliases])=>({label,selector,path:'Comando',haystack:clean(label+' '+aliases),action:true}));
+  const actions=[['Flow','#single-flow-open','evoluzione scena unica mix'],['Nuova creazione','#reset','ricomincia sfera semplice'],['Salva preset','#favorite','aggiungi alla libreria'],['TouchDesigner','#td-open','connessione td'],['Rifai','#redo','ripeti redo'],['Guida pratica','#guide-open','tutorial'],['Prestazioni','#performance-open','gpu qualità risoluzione'],['Audio PC','.pc-options','suono musica modula audio pc spotify ritardo tempo cassa'],['Esporta','#export-open','scarica video video mp4 immagine png'],['Playground','#playground-open','live performance consolle'],['Preset','#gallery-open','reference dalla moodboard i miei preset importa json apri salva'],['Annulla','#undo','indietro annulla undo'],['Variazione casuale','#randomize','varia casuale'],['Schermo intero','#fullscreen','grande fullscreen']].map(([label,selector,aliases])=>({label,selector,path:'Comando',haystack:clean(label+' '+aliases),action:true}));
   const found=[...entries.filter(e=>!e.selector.includes('data-recipe-file')&&!e.selector.includes('data-mood=')),...actions,...resources]
    .filter(e=>!group||group===(e.group||'parameter')).map(entry=>({entry,rank:score(entry)})).filter(x=>x.rank>0).sort((a,b)=>b.rank-a.rank).map(x=>x.entry);
   const top=results.scrollTop;

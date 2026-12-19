@@ -18,7 +18,7 @@ export function mountStudio220(){
   for(const [heading,items] of [
    ['Progetto',[['#reset','Nuova creazione'],['#gallery-open','Apri o importa preset'],['#compare-pin','Conserva versione'],['#compare-open','Confronta versioni']]],
    ['Varianti',[['#similar','Esplora varianti'],['#randomize','Variazione casuale'],['#random-settings','Imposta casualità']]],
-   ['Studio',[['.topbar .ultra-open','Fluoddity e RTX'],['.topbar .moodboard-link','Moodboard'],['#td-open','TouchDesigner'],['#performance-open','Prestazioni'],['#guide-open','Guida pratica'],['.rack-assistant','Assistente']]],
+   ['Studio',[['.topbar .moodboard-link','Moodboard'],['#td-open','TouchDesigner'],['#performance-open','Prestazioni'],['#guide-open','Guida pratica'],['.rack-assistant','Assistente']]],
    ['Strumenti',[...document.querySelectorAll('.workflow-menu-body button')].map(b=>[b,b.textContent])]
   ]){
    const section=document.createElement('section'),title=document.createElement('strong');title.textContent=heading;section.append(title);

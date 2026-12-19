@@ -17,7 +17,7 @@
  #pr-tools::after{content:'+';color:var(--pr-edit);font:16px/1 monospace}
  #pr-tools[aria-pressed=true]::after{content:'−'}
  .pr-studio :is(#pr-library,#pr-tools):is(:hover,[aria-pressed=true],[aria-expanded=true]){background:#233431;color:var(--pr-edit);border-color:#47615f}
- .pr-studio:not(.pr-tools-open) .topbar :is(.random-bar>:not(.workspace-action-group),.random-bar .workspace-action-group>:not(#favorite),.moodboard-link,.ultra-open,.workflow-menu),
+ .pr-studio:not(.pr-tools-open) .topbar :is(.random-bar>:not(.workspace-action-group),.random-bar .workspace-action-group>:not(#favorite),.moodboard-link,.workflow-menu),
  .pr-studio:not(.pr-tools-open) .studio-desk :is(.frame-jog,.preview-performance>:not(.still-switch,#quality-status,#render-stats),.rack-assistant,#motion-tab,#control-level,#base-inspect,[data-edit-scene-seed]),
  .pr-studio:not(.pr-tools-open) .stage-toolbar .canvas-tools>:not(.scene-interactions),
  .pr-studio:not(.pr-collections) #controls:not(.only-changed) .inspector-overview:not(:has(.control-shelf-results:not([hidden]))) .control-shelf-bar,
@@ -60,7 +60,7 @@
  .pr-studio:not(.pr-collections) #controls:not(.only-changed):not(:has(.control-shelf-results:not([hidden])))>details.control-details[open]>summary{top:0!important}
  .pr-studio .studio-desk .rack-head:has(.rack-toggle[aria-expanded=true]) .rack-add{display:inline-flex!important}
  .pr-studio .pg-desk .pg-header details.pg-menu{margin-left:auto}
- .pr-studio .pg-desk .pg-header .pg-menu-items :is(.pg-header-mapping,.ultra-open){width:100%;margin:0;justify-content:flex-start;text-align:left}
+ .pr-studio .pg-desk .pg-header .pg-menu-items :is(.pg-header-mapping){width:100%;margin:0;justify-content:flex-start;text-align:left}
  .pr-studio .pg-desk .pg-header .pg-menu-items{min-width:215px}
  .pr-studio .studio-desk #controls .param input[type=range]::-webkit-slider-thumb{border-radius:50%!important;width:13px!important;height:13px!important;margin-top:-5px!important}
  .pr-studio .studio-desk #controls .param input[type=range]::-webkit-slider-runnable-track{height:3px!important}

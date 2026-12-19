@@ -1,14 +1,14 @@
-import {growing} from './growth-model.js?v=6a42f620a142';
-import {stopMusic,musicActive,musicSettings,subscribeMusic} from './pc-music.js?v=6a42f620a142';
-import {parameterRow,fieldRaw,syncField} from './parameter-fields.js?v=6a42f620a142';
-import {parameterUnits} from './parameter-units.js?v=6a42f620a142';
-import {icon} from './studio-icons.js?v=6a42f620a142';
-import {SignalRecorder,sampleAudioClip,emptySignals} from './audio-recording.js?v=6a42f620a142';
-import {RhythmClock,TapTempo} from './audio-rhythm.js?v=6a42f620a142';
-import {OrbAudioInput,silentBands} from './vendor/orb/orb-audio.js?v=6a42f620a142';
-import {AUDIO_BANDS,AUDIO_META,normalizeAudio,audioPreset,audioTargets,audioTargetGroups,audioMappingHint,audioPreviewState} from './audio-model.js?v=6a42f620a142';
-import {META} from './model.js?v=6a42f620a142';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=6a42f620a142';
+import {growing} from './growth-model.js?v=37b179e67bde';
+import {stopMusic,musicActive,musicSettings,subscribeMusic} from './pc-music.js?v=37b179e67bde';
+import {parameterRow,fieldRaw,syncField} from './parameter-fields.js?v=37b179e67bde';
+import {parameterUnits} from './parameter-units.js?v=37b179e67bde';
+import {icon} from './studio-icons.js?v=37b179e67bde';
+import {SignalRecorder,sampleAudioClip,emptySignals} from './audio-recording.js?v=37b179e67bde';
+import {RhythmClock,TapTempo} from './audio-rhythm.js?v=37b179e67bde';
+import {OrbAudioInput,silentBands} from './vendor/orb/orb-audio.js?v=37b179e67bde';
+import {AUDIO_BANDS,AUDIO_META,normalizeAudio,audioPreset,audioTargets,audioTargetGroups,audioMappingHint,audioPreviewState} from './audio-model.js?v=37b179e67bde';
+import {META} from './model.js?v=37b179e67bde';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=37b179e67bde';
 const targetName=key=>CONTROL_NAMES[key]||META[key][0];
 const targetUnits=new Map();
 function audioTargetUnits(key){if(!targetUnits.has(key))targetUnits.set(key,parameterUnits(key,META[key]));return targetUnits.get(key);}

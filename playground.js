@@ -1,41 +1,42 @@
-import {mountUltra} from './ultra-panel.js?v=6a42f620a142';
-import {reviewPerformance} from './performance-review.js?v=6a42f620a142';
-import {SessionRecorder,openSession} from './performance-session.js?v=6a42f620a142';
-import {saveTake} from './performance-take.js?v=6a42f620a142';
-import {makeFlowRecorder} from './flow-record.js?v=6a42f620a142';
-import {MUSIC_MODES,autoStyle} from './music-style.js?v=6a42f620a142';
-import {prepareMixer} from './playground-mixer.js?v=6a42f620a142';
-import {stopMusic,startMusic,musicStatus,musicSettings} from './pc-music.js?v=6a42f620a142';
-import {musicRowLabel} from './flow-music.js?v=6a42f620a142';
-import {mountMusic} from './music-panel.js?v=6a42f620a142';
-import {readPerformance,recallMemory} from './performance-state.js?v=6a42f620a142';
-import {FIBER_TARGETS,PARAMETER_FAMILIES} from './control-vocabulary.js?v=6a42f620a142';
-import {configured,linked,CLOUD_PAGE} from './private-cloud.js?v=6a42f620a142';
-import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=6a42f620a142';
-import {openPCHandoff} from './assistant-handoff.js?v=6a42f620a142';
-import {PlaygroundDirector} from './playground-director.js?v=6a42f620a142';
-import {BIO_META,FLOW_GROWTH,growthTarget} from './growth-model.js?v=6a42f620a142';
-import {FLOW_DEPTHS,FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,FLOW_CAMERA_MODES,flowPalette} from './flow-model.js?v=6a42f620a142';
-import {familyName,presetFamily} from './preset-families.js?v=6a42f620a142';
-import {CREATION_GROUPS} from './reference-presets.js?v=6a42f620a142';
-import {bindDesktopMenu} from './desktop-menu.js?v=6a42f620a142';
-import {parameterEditor} from './playground-values.js?v=6a42f620a142';
-import {closeLivingSkin} from './living-panel.js?v=6a42f620a142';
-import {PlaygroundEngine} from './playground-engine.js?v=6a42f620a142';
-import {bindStillButton} from './still-preview.js?v=6a42f620a142';
-import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=6a42f620a142';
-import {PlaygroundInputs} from './playground-inputs.js?v=6a42f620a142';
-import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=6a42f620a142';
-import {drawMappingDialog} from './playground-mapping-view.js?v=6a42f620a142';
-import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=6a42f620a142';
-import {particleCreation} from './particle-model.js?v=6a42f620a142';
-import {readPreset} from './preset-files.js?v=6a42f620a142';
-import {controlHelp,conditionPlan,conditionChangeTitle,applyConditionPatch} from './control-help.js?v=6a42f620a142';
-import {MUTATIONS} from './playground-performance.js?v=6a42f620a142';
-import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=6a42f620a142';
-import {FINISH_ORDER} from './finishing.js?v=6a42f620a142';
-import {mixPads} from './mix-pads.js?v=6a42f620a142';
-import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,MIX_CHOICES,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=6a42f620a142';
+import {simulationPanel,simulationMatches,pickRule} from './ultra-panel.js?v=37b179e67bde';
+import {SIM_SECTIONS} from './ultra.js?v=37b179e67bde';
+import {reviewPerformance} from './performance-review.js?v=37b179e67bde';
+import {SessionRecorder,openSession} from './performance-session.js?v=37b179e67bde';
+import {saveTake} from './performance-take.js?v=37b179e67bde';
+import {makeFlowRecorder} from './flow-record.js?v=37b179e67bde';
+import {MUSIC_MODES,autoStyle} from './music-style.js?v=37b179e67bde';
+import {prepareMixer} from './playground-mixer.js?v=37b179e67bde';
+import {stopMusic,startMusic,musicStatus,musicSettings} from './pc-music.js?v=37b179e67bde';
+import {musicRowLabel} from './flow-music.js?v=37b179e67bde';
+import {mountMusic} from './music-panel.js?v=37b179e67bde';
+import {readPerformance,recallMemory} from './performance-state.js?v=37b179e67bde';
+import {FIBER_TARGETS,PARAMETER_FAMILIES} from './control-vocabulary.js?v=37b179e67bde';
+import {configured,linked,CLOUD_PAGE} from './private-cloud.js?v=37b179e67bde';
+import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=37b179e67bde';
+import {openPCHandoff} from './assistant-handoff.js?v=37b179e67bde';
+import {PlaygroundDirector} from './playground-director.js?v=37b179e67bde';
+import {BIO_META,FLOW_GROWTH,growthTarget} from './growth-model.js?v=37b179e67bde';
+import {FLOW_DEPTHS,FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,FLOW_CAMERA_MODES,flowPalette} from './flow-model.js?v=37b179e67bde';
+import {familyName,presetFamily} from './preset-families.js?v=37b179e67bde';
+import {CREATION_GROUPS} from './reference-presets.js?v=37b179e67bde';
+import {bindDesktopMenu} from './desktop-menu.js?v=37b179e67bde';
+import {parameterEditor} from './playground-values.js?v=37b179e67bde';
+import {closeLivingSkin} from './living-panel.js?v=37b179e67bde';
+import {PlaygroundEngine} from './playground-engine.js?v=37b179e67bde';
+import {bindStillButton} from './still-preview.js?v=37b179e67bde';
+import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=37b179e67bde';
+import {PlaygroundInputs} from './playground-inputs.js?v=37b179e67bde';
+import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=37b179e67bde';
+import {drawMappingDialog} from './playground-mapping-view.js?v=37b179e67bde';
+import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=37b179e67bde';
+import {particleCreation} from './particle-model.js?v=37b179e67bde';
+import {readPreset} from './preset-files.js?v=37b179e67bde';
+import {controlHelp,conditionPlan,conditionChangeTitle,applyConditionPatch} from './control-help.js?v=37b179e67bde';
+import {MUTATIONS} from './playground-performance.js?v=37b179e67bde';
+import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=37b179e67bde';
+import {FINISH_ORDER} from './finishing.js?v=37b179e67bde';
+import {mixPads} from './mix-pads.js?v=37b179e67bde';
+import {LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,MIX_CHOICES,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=37b179e67bde';
 
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const button=(text,fn,cls='outline')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b;};
@@ -155,11 +156,12 @@ export function mountPlayground(api){
  }
  header.append(studioButton,title,modeSwitch,mountMusic(false,()=>[engine?.decks.A?.state,engine?.decks.B?.state],undefined,()=>engine?.flow.autoMusic),more);
  window.addEventListener('prisma-music-start',()=>engine?.stopAudio());
- mountUltra({parent:shell,before:mappingButton,readScene:id=>engine?.decks[id]?.state,
- editScene:(id,patch)=>{const d=engine?.decks[id];if(!d)return;Object.assign(d.state,patch);if(patch.ultra)(config.ultraBanks??={})[id]=patch.ultra;d.catalog=parameterCatalog(d.state);d.dirty=true;d.motionRevision=-1;changed()},
- read:id=>config?.ultraBanks?.[id]??engine?.decks[id]?.state.ultra,getPass:id=>engine?.decks[id]?.renderer?.ultra,
- write:(u,id)=>{if(!active||!engine)return;(config.ultraBanks??={})[id]=u;const d=engine.decks[id];if(d){d.state.ultra=u;d.catalog=parameterCatalog(d.state);d.dirty=true;d.motionRevision=-1}changed()}});
- window.addEventListener('prisma-ultra-frame',e=>{if(active&&engine)for(const d of Object.values(engine.decks))if(d?.renderer?.ultra===e.detail.pass)d.dirty=true});
+ window.addEventListener('prisma-ultra-frame',e=>{
+  if(active&&engine)for(const d of Object.values(engine.decks))if(d?.renderer?.ultra===e.detail.pass){
+   d.dirty=true;
+   if(e.detail.msg&&parameterDialog.open&&engine.decks[focusedDeck]===d)parameterDialog.querySelectorAll('.simulation-section[open]').forEach(s=>s.notify?.(e.detail.msg));
+  }
+ });
  stage.append(canvas,button('Controlli',()=>{shell.classList.remove('pg-clean');screenMenu.querySelector('summary').focus();},'pg-reveal'));shell.append(header,stage,status,consolePanel,mapDialog,macroDialog,parameterDialog);consolePanel.append(mixPanel,macrosPanel,top,effectsPanel,modulationPanel,details);document.body.append(shell);
  const directorPanel=el('section','pg-director-panel');directorPanel.hidden=true;consolePanel.prepend(directorPanel);
  const black=button('Nero',()=>touch('blackout',config.blackout?0:1),'pg-monitor-blackout');black.dataset.blackout='';black.title='Oscura l’uscita video';
@@ -1498,7 +1500,7 @@ export function mountPlayground(api){
    [/^(fil[A-Z]|fiber)/,'Filamenti'],[/^(petal|stem)/,'Corolla e stelo'],[/^loop/,'Anelli e nodi'],
    [/^fractal/,'Frattali'],[/^field/,'Campo spaziale'],[/^dyn/,'Dinamica'],
    [/^bot(Flower|Petal|Bloom)/,'Fiori'],[/^botLea/,'Foglie'],[/^bot/,'Steli e rami'],
-   [/^bio/,'Sviluppo procedurale'],[/^growth/,'Reazione e diffusione'],[/^ultra/,'Fluoddity'],
+   [/^bio/,'Sviluppo procedurale'],[/^growth/,'Reazione e diffusione'],
    [/^texture/,'Texture'],[/^(film|irid|thinFilm)/,'Iridescenza'],[/^environment/,'Ambiente'],
    [/^motions\./,'Automazioni'],[/^signal:/,'Collegamenti'],[/^imageGraph/,'Rete di filtri'],
    [/^finishGlitch/,'Glitch'],[/^finishGlyph/,'Segni e caratteri'],[/^finish(Feedback|Print|Brush)/,'Impronte'],
@@ -1511,10 +1513,12 @@ export function mountPlayground(api){
    section.set(k,light?'Luce '+(+light[1]+1):families.find(([test])=>test.test(k))?.[1]||'Generali');
   }
   for(const f of PARAMETER_FAMILIES)for(const k of f.keys)alias.set(k,f.title);
+  const sections=()=>SIM_SECTIONS.filter(s=>group.value==='all'||group.value===s.group||group.value==='growth'&&s.group==='shape');
   const family=el('select');family.onchange=()=>{page=0;search.value='';draw();};
   function showFamilies(){
    family.replaceChildren(new Option('Tutte le sezioni',''));
-   const names=new Set(engine.decks[id].catalog.filter(p=>group.value==='all'||group.value===p.group).map(p=>section.get(p.path)||'Generali'));
+   const names=new Set(engine.decks[id].catalog.filter(p=>!p.path.startsWith('ultra.')&&(group.value==='all'||group.value===p.group)).map(p=>section.get(p.path)||'Generali'));
+   for(const s of sections())names.add(s.title);
    for(const name of [...names].sort((a,b)=>a.localeCompare(b,'it')))family.add(new Option(name,name));
    family.disabled=names.size<2;
   }
@@ -1547,12 +1551,38 @@ export function mountPlayground(api){
    const d=engine.decks[id];if(d){motionPreset(d.state,'turn');d.catalog=parameterCatalog(d.state);engine.refresh(id);d.playing=true;changed();draw();}
   }));
   parameterDialog.append(filters,pager,list,actions);
-  let page=0;const limit=36;
+  let page=0;const limit=36,expanded=new Set();
+  function addSimulation(section,auto){
+   const valid=()=>active&&engine?.decks[id]===deck;
+   const box=simulationPanel({section,live:true,read:()=>valid()?deck.state:null,
+    pass:()=>deck.renderer?.ultra,
+    learn:path=>deck.catalog.some(e=>e.path===path)?learnButton('param:'+id+':'+path):null,
+    pick:async pass=>{
+     parameterDialog.close();
+     message('Seleziona una particella sul video. Esc per annullare.');
+     try{return await pickRule(canvas,pass,()=>valid()&&deck.renderer?.ultra===pass)}
+     finally{if(valid()&&!parameterDialog.open)parameterDialog.showModal()}
+    },
+    commit:(patch,history,redraw)=>{
+     if(!valid()){parameterDialog.close();return}
+     Object.assign(deck.state,patch);
+     (config.ultraBanks??={})[id]=deck.state.ultra;
+     if(redraw)deck.catalog=parameterCatalog(deck.state);
+     deck.motionRevision=-1;engine.refresh(id);changed();
+     if(redraw){const y=list.scrollTop,previous=family.value;expanded.add(section.id);showFamilies();family.value=previous;draw();list.scrollTop=y;}
+    }
+   });
+   box.open=auto||expanded.has(section.id);
+   box.ontoggle=()=>{if(box.isConnected)box.open?expanded.add(section.id):expanded.delete(section.id)};
+   list.append(box);
+  }
   function draw(){
    if(engine.decks[id]!==deck){parameterDialog.close();return;}
    list.replaceChildren();const query=search.value.trim().toLocaleLowerCase();
    family.disabled=!!query||family.options.length<3;group.disabled=!!query;
+   const sim=(query?SIM_SECTIONS:sections()).filter(s=>query?simulationMatches(s,query):!family.value||family.value===s.title);
    const matches=deck.catalog.filter(p=>{
+    if(p.path.startsWith('ultra.'))return false;
     const k=p.path,part=section.get(k)||'Generali';
     if(query){
      if(!(p.name+' '+k+' '+part+' '+(alias.get(k)||'')).toLocaleLowerCase().includes(query))return false;
@@ -1567,9 +1597,10 @@ export function mountPlayground(api){
    }
    page=Math.max(0,Math.min(page,Math.ceil(matches.length/limit)-1));
    const start=page*limit,end=Math.min(start+limit,matches.length);
-   count.textContent=matches.length?(start+1)+'–'+end+' di '+matches.length:'Nessun parametro trovato';
+   count.textContent=matches.length?(start+1)+'–'+end+' di '+matches.length:sim.length?(sim.length===1?sim[0].title:sim.length+' sezioni'):'Nessun parametro trovato';
    first.hidden=last.hidden=matches.length<=limit;first.disabled=!page;last.disabled=end>=matches.length;
    list.scrollTop=0;
+   if(!page)for(const s of sim)addSimulation(s,(!query&&!!family.value)||!!query&&sim.length===1);
    for(const p of matches.slice(start,end)){const row=el('div','pg-param'),value=readParameter(engine.decks[id].state,p.path),key='param:'+id+':'+p.path;let control;
     if(p.kind==='color'){control=el('input');control.type='color';control.value=value;control.oninput=()=>stageValue(p.path,control.value);}
     else if(p.kind==='enum')control=select(p.values.map(x=>[x,p.path==='fiberTarget'?FIBER_TARGETS[x]:x]),value,v=>stageValue(p.path,v));

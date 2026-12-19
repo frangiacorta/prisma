@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {newCreation} from '../creative-model.js?v=6a42f620a142';
-import {readPreset} from '../preset-files.js?v=6a42f620a142';
-import {normalizeFlow} from '../flow-model.js?v=6a42f620a142';
-import {evolveScene} from '../flow-evolution.js?v=6a42f620a142';
-import {FlowDirector} from '../playground-flow.js?v=6a42f620a142';
-import {musicScene} from '../pc-music.js?v=6a42f620a142';
-import {shellVectors} from '../phrase-shell.js?v=6a42f620a142';
+import {newCreation} from '../creative-model.js?v=37b179e67bde';
+import {readPreset} from '../preset-files.js?v=37b179e67bde';
+import {normalizeFlow} from '../flow-model.js?v=37b179e67bde';
+import {evolveScene} from '../flow-evolution.js?v=37b179e67bde';
+import {FlowDirector} from '../playground-flow.js?v=37b179e67bde';
+import {musicScene} from '../pc-music.js?v=37b179e67bde';
+import {shellVectors} from '../phrase-shell.js?v=37b179e67bde';
 
 const keys=['shellRays','shellPleat','shellRibbon','shellSweep'];
 function take(pattern,config={},patch={}){

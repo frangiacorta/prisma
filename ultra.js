@@ -10,17 +10,40 @@ const firstRule={"version":7,"physics":{"axial_force":0.164000004529953,"lateral
 export function colonyDefaults(value){
  return {...DEFAULTS,...value,config:value?.config||structuredClone(firstRule)};
 }
+// The section, short label and stable path are shared by the inspector, live desks and automation.
+export const SIM_SECTIONS=[
+ ['shape','shape','Forma','Simulazione organica','Fluoddity Colonia regola influenza risposta adesione granelli volume punti sfere fili muta seme SIM7'],
+ ['birth','shape','Forma','Distribuzione iniziale','nascita guscio gruppi spaziatura piano griglia ricambio'],
+ ['time','motion','Movimento','Tempo della simulazione','passi iniziali velocità fine ciclo congelare riprendi armoniche Fourier'],
+ ['trails','motion','Movimento','Scie e sensori','griglia persistenza diffusione distanza angolo sensibilità curvatura estensione'],
+ ['forces','fields','Campi','Forze sulle particelle','spinta attrito gravità laterale assiale vincolo confini deriva collisione vasca rigenera'],
+ ['variation','fields','Campi','Variazioni spaziali','gradiente asse gruppo casualità mutazione asimmetria'],
+ ['tint','color','Colori','Colore dei gruppi','sensibilità soglia visibilità'],
+ ['rays','light','Luci','Tracciamento OptiX','RTX denoiser ombre raggi campioni rimbalzi emissione apertura piano focale punta'],
+ ['camera','background','Scena','Ripresa e stereoscopia','gamepad scia di movimento parallela incrociata']
+].map(([id,tab,category,title,keywords])=>({id,tab,category,title,keywords,group:tab==='fields'?'interaction':tab}));
+export function simulationSection(path){
+ const k=path.split('.').at(-1);
+ const id=({mix:'shape',enabled:'shape',bind:'shape',follow:'shape',turn:'shape',hazard_rate:'birth',mod:'time',length:'trails',bend:'trails',mutation_scale:'variation',shutter:'camera',gravity_force:'forces',gravity_strafe:'forces',hue_sensitivity:'tint',hide_threshold:'tint'})[k]||
+ (/^(sensor_|trail_)/.test(k)?'trails':path.includes('physics.')||k==='contain'?'forces':'rays');
+ return SIM_SECTIONS.find(s=>s.id===id);
+}
 export const ULTRA_PARAMS=Object.entries({
  contain:['Vincolo alla superficie',0,1],mix:['Influenza',0,1],bind:['Adesione alla forma',0,1],follow:['Risposta alla scena',0,1],mod:['Modulazione Fourier',0,1],
- turn:['Torsione',-12,12],radius:['Diametro',.05,16],length:['Lunghezza',.01,60],bend:['Curvatura',-2,2],tip:['Punta',.01,2],
- power:['Luce principale',0,12],sky:['Cielo',0,4],emit:['Emissione',0,12],gain:['Contributo OptiX',.01,12],shutter:['Scia di movimento',0,1],
- 'config.physics.strafe_power':['Scorrimento',0,1],'config.physics.global_force_mult':['Forza globale',0,2],
+ turn:['Torsione della distribuzione',-12,12],radius:['Raggio di campionamento',.05,16],length:['Estensione del moto',.01,60],bend:['Curvatura delle scie',-2,2],tip:['Punta delle fibre',.01,2],
+ power:['Intensità diretta',0,12],sky:['Luce indiretta',0,4],emit:['Emissione dei raggi',0,12],gain:['Contributo OptiX',.01,12],shutter:['Scia di movimento',0,1],
+ 'config.settings.gravity_force':['Gravità delle particelle',-2,2],'config.settings.gravity_strafe':['Deriva',-2,2],
+ 'config.appearance.hue_sensitivity':['Sensibilità colore',0,2],'config.settings.hide_threshold':['Soglia di visibilità',0,1],
+ 'config.physics.strafe_power':['Scarto laterale',0,1],'config.physics.global_force_mult':['Forza globale',0,2],
  'config.physics.trail_diffusion':['Diffusione delle scie',0,1],'config.physics.hazard_rate':['Rigenerazione',0,.05],
- 'config.physics.sensor_gain':['Sensibilità',0,10],'config.physics.sensor_distance':['Distanza sensori',0,3],
- 'config.physics.sensor_angle':['Angolo sensori',-1,1],'config.physics.trail_persistence':['Persistenza',0,1],
+ 'config.physics.sensor_gain':['Sensibilità dei sensori',0,10],'config.physics.sensor_distance':['Distanza sensori',0,3],
+ 'config.physics.sensor_angle':['Angolo sensori',-1,1],'config.physics.trail_persistence':['Persistenza delle scie',0,1],
  'config.physics.axial_force':['Spinta assiale',-1,1],'config.physics.lateral_force':['Spinta laterale',-1,1],
  'config.physics.mutation_scale':['Mutazione',0,1],'config.physics.drag':['Attrito',-1,1]
-}).map(([key,[name,min,max]])=>({path:'ultra.'+key,name:'Colonia / '+name,ultra:key.split('.'),min,max,step:.001,group:/^(radius|tip|power|sky|gain|emit)$/.test(key)?'light':/^(contain|bind|mix|turn|follow)$/.test(key)?'shape':'motion'}));
+}).map(([key,[label,min,max]])=>{
+ const path='ultra.'+key,section=simulationSection(path);
+ return {path,name:section.title+' / '+label,label,ultra:key.split('.'),min,max,step:.001,group:section.group,section:section.id};
+});
 export function ultraParameters(u,scene){
  if(!u?.enabled)return [];
  const kind=scene?hasFibres(scene)?'curves':'points':u.mode;
@@ -56,7 +79,7 @@ export function brain(rule,t){
  }
  return a.map(x=>Math.tanh(x*.38));
 }
-const hasFibres=s=>s.filLength>0||s.pTrailCount>0&&s.pTrailLength>0&&s.pTrailOpacity>0;
+export const hasFibres=s=>s.filLength>0||s.pTrailCount>0&&s.pTrailLength>0&&s.pTrailOpacity>0;
 export function parameters(s,timeline){
  const u={...DEFAULTS,...s.ultra},f=u.config?.physics;
  u.n=Math.min(4000000,Math.max(1,Math.round(s.pCount??u.n)));if(!Number.isSafeInteger(u.n)||u.n<1||u.n>4000000||![128,256].includes(u.res))throw Error('Dimensione della simulazione non valida');

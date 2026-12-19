@@ -1,7 +1,7 @@
-import {META} from './model.js?v=6a42f620a142';
-import {LIGHT_META} from './studio-model.js?v=6a42f620a142';
-import {PATH_META} from './particle-paths.js?v=6a42f620a142';
-import {parameterUnits,italianNumber} from './parameter-units.js?v=6a42f620a142';
+import {META} from './model.js?v=37b179e67bde';
+import {LIGHT_META} from './studio-model.js?v=37b179e67bde';
+import {PATH_META} from './particle-paths.js?v=37b179e67bde';
+import {parameterUnits,italianNumber} from './parameter-units.js?v=37b179e67bde';
 
 const text=(value,limit)=>typeof value==='string'?value.slice(0,limit):'';
 const outcomes=['applied','unchanged','question','error'];

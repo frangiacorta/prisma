@@ -98,7 +98,7 @@
 /* The Project menu already exposes these actions. Keep its trigger reachable
    when secondary tools are enabled on a narrow desktop. */
 @media(min-width:901px) and (max-width:1450px){
- .pr-studio.pr-tools-open .topbar :is(.workspace-action-menu,.moodboard-link,.ultra-open,.workflow-menu){display:none!important}
+ .pr-studio.pr-tools-open .topbar :is(.workspace-action-menu,.moodboard-link,.workflow-menu){display:none!important}
 }
 @media(min-width:901px) and (max-width:1120px){
  .pr-studio.pr-tools-open .topbar :is(#reset,#gallery-open){display:none!important}

@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {newCreation} from '../creative-model.js?v=6a42f620a142';
-import {readPreset} from '../preset-files.js?v=6a42f620a142';
-import {Renderer} from '../renderer.js?v=6a42f620a142';
-import {fieldAt,Renderer as SolidRenderer} from '../solid-renderer.js?v=6a42f620a142';
-import {activeSculptPoints,bindPointSculpt,ellipsoidPoints,pointsOnly} from '../solid-forces.js?v=6a42f620a142';
-import {ParticleMedium,mediumPointBasis} from '../particle-medium.js?v=6a42f620a142';
-import {ParticleRenderer} from '../particle-renderer.js?v=6a42f620a142';
+import {newCreation} from '../creative-model.js?v=37b179e67bde';
+import {readPreset} from '../preset-files.js?v=37b179e67bde';
+import {Renderer} from '../renderer.js?v=37b179e67bde';
+import {fieldAt,Renderer as SolidRenderer} from '../solid-renderer.js?v=37b179e67bde';
+import {activeSculptPoints,bindPointSculpt,ellipsoidPoints,pointsOnly} from '../solid-forces.js?v=37b179e67bde';
+import {ParticleMedium,mediumPointBasis} from '../particle-medium.js?v=37b179e67bde';
+import {ParticleRenderer} from '../particle-renderer.js?v=37b179e67bde';
 
 // Accept an optional local reproduction file. The default fixture is synthetic.
 const input=process.argv[2]?readPreset(readFileSync(process.argv[2],'utf8')):{

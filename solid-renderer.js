@@ -1,32 +1,32 @@
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=6a42f620a142';
-import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=6a42f620a142';
-import {probe,picking} from './scene-pick.js?v=6a42f620a142';
-import {phraseGLSL,shellVectors,shellKeys,profileActive,profilePoint} from './phrase-shell.js?v=6a42f620a142';
-import {gpuDeadline} from './render-guard.js?v=6a42f620a142';
-import {PHOTO_GAMMA_GLSL} from './material-color.js?v=6a42f620a142';
-import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=6a42f620a142';
-import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=6a42f620a142';
-import {ImplicitRayStatus} from './implicit-ray-status.js?v=6a42f620a142';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=6a42f620a142';
-import {WARP_TRACK_KEYS} from './warp-map.js?v=6a42f620a142';
-import {focusSlope} from './finishing.js?v=6a42f620a142';
-import {pouchWeight} from './weave-pouch.js?v=6a42f620a142';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=6a42f620a142';
-import {INDEPENDENT_FAN_HIT_MAIN,INDEPENDENT_FAN_ACCUMULATE_MAIN,independentFanGeometry,independentFanMaterialPoint} from './implicit-fan-geometry.js?v=6a42f620a142';
-import {GROWTH_GLSL,GROWTH_GEOMETRY_KEYS,growthGeometryEnabled,growthFieldAt,growthNormalOffset,prepareGrowth,prepareGrowthAsync,bindGrowth,disposeGrowth} from './growth-material.js?v=6a42f620a142';
-import {IMPLICIT_SURFACE_UNIFORMS,IMPLICIT_SURFACE_MAIN,IMPLICIT_ACCUMULATE_MAIN} from './implicit-surface-pass.js?v=6a42f620a142';
-import {ImplicitHitPass,IMPLICIT_HIT_MAIN,FRACTAL_HIT_MAIN} from './implicit-hit-pass.js?v=6a42f620a142';
-import {deformationActive} from './deformation-stack.js?v=6a42f620a142';
-import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=6a42f620a142';
-import {hasOtherSolidForces,hasSolidForces,solidForceSlope,solidForceMap,withSolidForces,uploadSolidForces,pointsOnly,pointSculptShader,activeSculptPoints,bindPointSculpt,ellipsoidPoints} from './solid-forces.js?v=6a42f620a142';
-import {flowWarpInversePoint} from './flow-warp.js?v=6a42f620a142';
-import {baseFormField,baseFormUniforms,BASE_FORM_GLSL,FIGURE_SCALE,LAST_BASE_FORM,baseProgramKey,ROUND_BASE_FIELDS} from './base-forms.js?v=6a42f620a142';
-import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META,STRUCTURE_GLSL,hasStructure,structureMayChange,structureBounds,structureUniforms,structureWarp,structureField,loopBlend} from './structure-model.js?v=6a42f620a142';
-import {CELLULAR_FIELD_KEYS,CELLULAR_GLSL,CELLULAR_META,CELLULAR_PHASES,cellularBounds,cellularField,cellularMayChange,uploadCellular} from './cellular-form.js?v=6a42f620a142';
-import {FRACTAL_GLSL,FRACTAL_KEYS,FRACTAL_META,fractalBounds,fractalField,uploadFractal} from './fractal-form.js?v=6a42f620a142';
-import {META} from './model.js?v=6a42f620a142';
-import {hasMotionPoints,isBotanicalAzimuth,isMotionAngle,LIGHT_PULSE_RANGE,motionPointOffset,motionPointValue,pointTurns} from './motion-keyframes.js?v=6a42f620a142';
-import {loopStatus,motionPeriod,trackCycles} from './animation-clock.js?v=6a42f620a142';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=37b179e67bde';
+import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=37b179e67bde';
+import {probe,picking} from './scene-pick.js?v=37b179e67bde';
+import {phraseGLSL,shellVectors,shellKeys,profileActive,profilePoint} from './phrase-shell.js?v=37b179e67bde';
+import {gpuDeadline} from './render-guard.js?v=37b179e67bde';
+import {PHOTO_GAMMA_GLSL} from './material-color.js?v=37b179e67bde';
+import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=37b179e67bde';
+import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=37b179e67bde';
+import {ImplicitRayStatus} from './implicit-ray-status.js?v=37b179e67bde';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=37b179e67bde';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=37b179e67bde';
+import {focusSlope} from './finishing.js?v=37b179e67bde';
+import {pouchWeight} from './weave-pouch.js?v=37b179e67bde';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=37b179e67bde';
+import {INDEPENDENT_FAN_HIT_MAIN,INDEPENDENT_FAN_ACCUMULATE_MAIN,independentFanGeometry,independentFanMaterialPoint} from './implicit-fan-geometry.js?v=37b179e67bde';
+import {GROWTH_GLSL,GROWTH_GEOMETRY_KEYS,growthGeometryEnabled,growthFieldAt,growthNormalOffset,prepareGrowth,prepareGrowthAsync,bindGrowth,disposeGrowth} from './growth-material.js?v=37b179e67bde';
+import {IMPLICIT_SURFACE_UNIFORMS,IMPLICIT_SURFACE_MAIN,IMPLICIT_ACCUMULATE_MAIN} from './implicit-surface-pass.js?v=37b179e67bde';
+import {ImplicitHitPass,IMPLICIT_HIT_MAIN,FRACTAL_HIT_MAIN} from './implicit-hit-pass.js?v=37b179e67bde';
+import {deformationActive} from './deformation-stack.js?v=37b179e67bde';
+import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=37b179e67bde';
+import {hasOtherSolidForces,hasSolidForces,solidForceSlope,solidForceMap,withSolidForces,uploadSolidForces,pointsOnly,pointSculptShader,activeSculptPoints,bindPointSculpt,ellipsoidPoints} from './solid-forces.js?v=37b179e67bde';
+import {flowWarpInversePoint} from './flow-warp.js?v=37b179e67bde';
+import {baseFormField,baseFormUniforms,BASE_FORM_GLSL,FIGURE_SCALE,LAST_BASE_FORM,baseProgramKey,ROUND_BASE_FIELDS} from './base-forms.js?v=37b179e67bde';
+import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META,STRUCTURE_GLSL,hasStructure,structureMayChange,structureBounds,structureUniforms,structureWarp,structureField,loopBlend} from './structure-model.js?v=37b179e67bde';
+import {CELLULAR_FIELD_KEYS,CELLULAR_GLSL,CELLULAR_META,CELLULAR_PHASES,cellularBounds,cellularField,cellularMayChange,uploadCellular} from './cellular-form.js?v=37b179e67bde';
+import {FRACTAL_GLSL,FRACTAL_KEYS,FRACTAL_META,fractalBounds,fractalField,uploadFractal} from './fractal-form.js?v=37b179e67bde';
+import {META} from './model.js?v=37b179e67bde';
+import {hasMotionPoints,isBotanicalAzimuth,isMotionAngle,LIGHT_PULSE_RANGE,motionPointOffset,motionPointValue,pointTurns} from './motion-keyframes.js?v=37b179e67bde';
+import {loopStatus,motionPeriod,trackCycles} from './animation-clock.js?v=37b179e67bde';
 // This module is intentionally self-contained: exported HTML wallpapers run offline.
 // Shared procedural coating; reuses Prisma's spectral thin-film reflection below.
 // Periodic 3D domain warp changes optical thickness, never screen-space pigment.
@@ -2865,7 +2865,7 @@ function stackShader(shader,field,localOnly){
 function localImplicit(s){
  return !!spatialDeformationVariant(s)&&!s.motions?.dynAmount?.enabled&&!hasOtherSolidForces(s);
 }
-import {advectOpticalSurface,opticalField,bindNativeField} from './optical-colony.js?v=6a42f620a142';
+import {advectOpticalSurface,opticalField,bindNativeField} from './optical-colony.js?v=37b179e67bde';
 export function implicitGeometrySource(source,{main,floatAtlas=true,independentFan=false}={}){
  let shader=specializeTissue(variantSource(implicitGeometryKey(source),floatAtlas,weaveKernel(source),extraBase(source)),source);
  if(profileActive(source))shader=applyProfile(shader);
