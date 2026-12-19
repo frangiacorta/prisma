@@ -1,5 +1,5 @@
-import {CONTROL_SETS,controlLocation} from './parameter-directory.js?v=3946676ab150';
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=3946676ab150';
+import {CONTROL_SETS,controlLocation} from './parameter-directory.js?v=8ebd98b0900c';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=8ebd98b0900c';
 
 // Public wording and search aliases share one source. State/preset keys stay stable.
 export const FIBER_TARGETS={all:'Tutta la superficie',nodes:'Solo noduli'};

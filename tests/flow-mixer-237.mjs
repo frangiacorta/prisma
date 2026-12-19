@@ -1,6 +1,6 @@
 // node tests/flow-mixer-237.mjs [--browser]
 import assert from 'node:assert/strict';
-import {PlaygroundMixer} from '../playground-mixer.js?v=3946676ab150';
+import {PlaygroundMixer} from '../playground-mixer.js?v=8ebd98b0900c';
 
 // Keep a raw-bus reader functional and test that status polling and changing
 // the source in place cannot expose a future frame or force an extra pass.

@@ -1,16 +1,16 @@
-import {GrowthPass,SiteStream,Attachments} from './growth-pass.js?v=3946676ab150';
-import {growing,emitters,followsStructure,structureVolume} from './growth-model.js?v=3946676ab150';
-import {strandSitesGLSL,strandSites} from './hosted-grains.js?v=3946676ab150';
-import {probe,picking} from './scene-pick.js?v=3946676ab150';
-import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=3946676ab150';
-import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=3946676ab150';
-import {plantMedium,surfaceWebAnchorCount,surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsMayAppear,trailTips} from './surface-web-model.js?v=3946676ab150';
-import {grainSizingGLSL} from './particle-field.js?v=3946676ab150';
-import {BotanicalPass} from './botanical-renderer.js?v=3946676ab150';
-import {botanicalActive} from './botanical-model.js?v=3946676ab150';
-import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=3946676ab150';
-import {AnchoredFilaments} from './anchored-filaments.js?v=3946676ab150';
-import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace,botanicalRootCount} from './botanical-space.js?v=3946676ab150';
+import {GrowthPass,SiteStream,Attachments} from './growth-pass.js?v=8ebd98b0900c';
+import {growing,emitters,followsStructure,structureVolume} from './growth-model.js?v=8ebd98b0900c';
+import {strandSitesGLSL,strandSites} from './hosted-grains.js?v=8ebd98b0900c';
+import {probe,picking} from './scene-pick.js?v=8ebd98b0900c';
+import {bodyFieldGLSL,bindBodyField} from './body-samples.js?v=8ebd98b0900c';
+import {livingAttachmentGLSL,livingOcclusionGLSL} from './living-composition.js?v=8ebd98b0900c';
+import {plantMedium,surfaceWebAnchorCount,surfaceWebGraph,surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments,cloudFilamentsMayAppear,trailTips} from './surface-web-model.js?v=8ebd98b0900c';
+import {grainSizingGLSL} from './particle-field.js?v=8ebd98b0900c';
+import {BotanicalPass} from './botanical-renderer.js?v=8ebd98b0900c';
+import {botanicalActive} from './botanical-model.js?v=8ebd98b0900c';
+import {BotanicalWebAnchors} from './botanical-web-anchors.js?v=8ebd98b0900c';
+import {AnchoredFilaments} from './anchored-filaments.js?v=8ebd98b0900c';
+import {BOTANICAL_SPACE_GLSL,BOTANICAL_SECTION_GLSL,BOTANICAL_TANGENT_GLSL,bindBotanicalSpace,botanicalRootCount} from './botanical-space.js?v=8ebd98b0900c';
 
 // Three fibres meet on one actual surface patch. Sampling the same stable
 // anchor IDs for membranes, stalks and fruit keeps the junctions sewn in motion.
@@ -459,7 +459,8 @@ export class SurfaceWeb{
   }else{gl.disableVertexAttribArray(1);gl.vertexAttrib4f(1,0,0,0,0);}
   gl.bindVertexArray(null);
  }
- sample(s,phase,rest,cloudFilaments=false,reference=rest){
+ sample(s,phase,rest,cloudFilaments=false,reference=rest,beforeRead){
+  if(rest&&beforeRead?.captured?.has(this.positions))return beforeRead.captured.get(this.positions);
   const path=cloudFilaments&&trailTips(s);
   if(path&&!this.pathCapture)this.programs(s);
   const gl=this.gl,o=this.owner,p=path?this.pathCapture:this.capture,layer=o.studioLayer,attachment=(reference&&layer?.webRestAttachment)||layer?.webAttachment;
@@ -481,7 +482,16 @@ export class SurfaceWeb{
   gl.beginTransformFeedback(gl.POINTS);gl.drawArrays(gl.POINTS,0,this.capacity);gl.endTransformFeedback();
   gl.disable(gl.RASTERIZER_DISCARD);gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER,0,null);gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,null);gl.bindVertexArray(null);
   if(rest){
-   const data=new Float32Array(this.capacity*8);gl.bindBuffer(gl.ARRAY_BUFFER,this.positions);gl.getBufferSubData(gl.ARRAY_BUFFER,0,data);gl.bindBuffer(gl.ARRAY_BUFFER,null);return data;
+   // During off-air preparation, yield the first transform feedback to
+   // the mixer before synchronously reading the neighbourhood positions.
+   const buffer=this.positions,read=()=>{
+    const data=new Float32Array(this.capacity*8);
+    gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+    try{gl.getBufferSubData(gl.ARRAY_BUFFER,0,data);}finally{gl.bindBuffer(gl.ARRAY_BUFFER,null);}
+    return data;
+   };
+   beforeRead?.(gl,buffer,()=>beforeRead.captured.set(buffer,read()));
+   return read();
   }
   gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER,this.positions);gl.bindTexture(gl.TEXTURE_2D,this.texture);
   gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,this.capacity*2,1,gl.RGBA,gl.FLOAT,0);gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER,null);
@@ -597,7 +607,8 @@ export class SurfaceWeb{
   }
   // Topology belongs to the rest scene. Pitch, stem direction and lights
   // may move every frame without a blocking GPU-to-CPU graph download.
-  const pitch=(o.liveWeb?o.webRestSource?.structWeavePitch:s.structWeavePitch)??1;
+  const pitch=(o.liveWeb&&!o.webRestSource?.motions?.structWeavePitch?.enabled?
+   o.webRestSource?.structWeavePitch:s.structWeavePitch)??1;
   const attached=!!o.studioLayer?.webAttachment;
   if(onPlant&&!plants||!onPlant&&!attached&&!(s.pLiving>0)&&!(s.pCount>0))return this.follow(s,phase);
   // Map the full density slider to a bounded number of material anchors.
@@ -616,7 +627,7 @@ export class SurfaceWeb{
    this.resize(s,Math.max(n,cloudAnchorCount));
    const reference=o.studioLayer?.webRestAttachment||o.studioLayer?.webAttachment,base=o.webRestSource||s;
    const key=JSON.stringify([n,attached,o.liveWeb?reference?.kind:reference?.key||reference?.kind,pitch,connect,...graphKeys.map(k=>base[k])]);
-   if(this.key!==key)this.uploadGraph(key,this.sample({...s,...base},0,true),n,pitch,connect);
+   if(this.key!==key)this.uploadGraph(key,this.sample({...s,...base},0,true,false,true,beforeRead),n,pitch,connect);
    this.sample(s,phase,false,cloudFilaments&&!trailTips(s));
    anchors=this.texture;
   }

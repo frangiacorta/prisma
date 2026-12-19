@@ -1,12 +1,12 @@
-import {controlCondition} from './control-help.js?v=3946676ab150';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=3946676ab150';
-import {sceneEffects} from './inspector-shelf.js?v=3946676ab150';
-import {trackSampler} from './modulation-view.js?v=3946676ab150';
-import {lightLabel} from './studio-model.js?v=3946676ab150';
-import {timelineGraph} from './timeline-lane.js?v=3946676ab150';
-import {controlLocation,editorTab} from './parameter-directory.js?v=3946676ab150';
-import {mountWorkspaceNavigation} from './workspace-navigation.js?v=3946676ab150';
-import {bindDesktopMenu} from './desktop-menu.js?v=3946676ab150';
+import {controlCondition} from './control-help.js?v=8ebd98b0900c';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=8ebd98b0900c';
+import {sceneEffects} from './inspector-shelf.js?v=8ebd98b0900c';
+import {trackSampler} from './modulation-view.js?v=8ebd98b0900c';
+import {lightLabel} from './studio-model.js?v=8ebd98b0900c';
+import {timelineGraph} from './timeline-lane.js?v=8ebd98b0900c';
+import {controlLocation,editorTab} from './parameter-directory.js?v=8ebd98b0900c';
+import {mountWorkspaceNavigation} from './workspace-navigation.js?v=8ebd98b0900c';
+import {bindDesktopMenu} from './desktop-menu.js?v=8ebd98b0900c';
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('prisma-desk-'+key))??fallback;}catch{return fallback;}};

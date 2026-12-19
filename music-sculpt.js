@@ -1,15 +1,15 @@
-import {cloudBody,grainMix} from './body-layers.js?v=3946676ab150';
-import {routeTarget} from './parameter-routing.js?v=3946676ab150';
-import {hasStructure} from './structure-model.js?v=3946676ab150';
-import {growthGeometryEnabled} from './growth-material.js?v=3946676ab150';
-import {mediumSource} from './particle-medium.js?v=3946676ab150';
-import {deformationActive} from './deformation-stack.js?v=3946676ab150';
-import {spatialDeformationActive} from './spatial-deformation.js?v=3946676ab150';
+import {cloudBody,grainMix} from './body-layers.js?v=8ebd98b0900c';
+import {routeTarget} from './parameter-routing.js?v=8ebd98b0900c';
+import {hasStructure} from './structure-model.js?v=8ebd98b0900c';
+import {growthGeometryEnabled} from './growth-material.js?v=8ebd98b0900c';
+import {mediumSource} from './particle-medium.js?v=8ebd98b0900c';
+import {deformationActive} from './deformation-stack.js?v=8ebd98b0900c';
+import {spatialDeformationActive} from './spatial-deformation.js?v=8ebd98b0900c';
 
 const relief=['deform','asymmetry','twist','waves','hole','cut','roundness','taper','bendX','bendY','lobeAmount','pinch','petalAmount','stemAmount'];
 // The untouched analytic ellipsoid has no distance-field atlas. Do not build
 // one at every zero crossing. Keep the reciprocal stretch available to it.
-import {growing,sources as growthSources} from './growth-model.js?v=3946676ab150';
+import {growing,sources as growthSources} from './growth-model.js?v=8ebd98b0900c';
 export function isPlainBody(s){
  if(growing(s))return false;
  return !cloudBody(s)&&grainMix(s)===0&&!s.botGrowth&&!s.filLength&&!s.pLiving&&!s.veilAmount&&

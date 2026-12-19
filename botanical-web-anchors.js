@@ -1,5 +1,5 @@
-import {botanicalVertex,bindBotanicalPose} from './botanical-renderer.js?v=3946676ab150';
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=3946676ab150';
+import {botanicalVertex,bindBotanicalPose} from './botanical-renderer.js?v=8ebd98b0900c';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=8ebd98b0900c';
 
 const fragment=`#version 300 es
 precision mediump float;
@@ -83,6 +83,7 @@ export class BotanicalWebAnchors{
  }
  sample(state,phase,roots,{rest=false,beforeRead}={}){
   const gl=this.gl,o=this.owner,p=this.program;
+  if(rest&&beforeRead?.captured?.has(this.output))return beforeRead.captured.get(this.output);
   let frame=state;
   if(rest){
    frame={...state,cut:0,hole:0};
@@ -103,12 +104,14 @@ export class BotanicalWebAnchors{
   gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,null);
   gl.bindVertexArray(null);
   if(rest){
-   beforeRead?.(gl,'botanical');
-   const coords=new Float32Array(this.count*8);
-   gl.bindBuffer(gl.ARRAY_BUFFER,this.output);
-   gl.getBufferSubData(gl.ARRAY_BUFFER,0,coords);
-   gl.bindBuffer(gl.ARRAY_BUFFER,null);
-   return coords;
+   const buffer=this.output,read=()=>{
+    const coords=new Float32Array(this.count*8);
+    gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+    try{gl.getBufferSubData(gl.ARRAY_BUFFER,0,coords);}finally{gl.bindBuffer(gl.ARRAY_BUFFER,null);}
+    return coords;
+   };
+   beforeRead?.(gl,buffer,()=>beforeRead.captured.set(buffer,read()));
+   return read();
   }
   gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER,this.output);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.texture);

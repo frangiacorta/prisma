@@ -1,4 +1,4 @@
-import {botanicalActive,botanicalMotion} from './botanical-model.js?v=3946676ab150';
+import {botanicalActive,botanicalMotion} from './botanical-model.js?v=8ebd98b0900c';
 
 // Tensioned strands and free tips are different layers. A connected
 // sheet can grow tips even when the free particle population is empty.
@@ -38,7 +38,7 @@ export const surfaceWebStrength=s=>Math.max(...surfaceWebWeights(s));
 // Shared by the seed sampler and the actual web mesh. Attached web anchors
 // always use the first N seed IDs, independently of the visible grain count.
 export const surfaceWebAnchorCount=s=>Math.max(1,Math.min(650,Math.round(12+638*Math.pow((s.structDensity??20)/256,.704))));
-import {growing,followsStructure} from './growth-model.js?v=3946676ab150';
+import {growing,followsStructure} from './growth-model.js?v=8ebd98b0900c';
 export const surfaceDecorationActive=s=>growing(s)||followsStructure(s)||botanicalActive(s)||surfaceWebStrength(s)>0||s.filLength>0&&usesCloudFilaments(s);
 
 // Build in rest coordinates, once per topology. Vertex numbers remain

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import {VideoExportSession} from '../video-export.js?v=3946676ab150';
+import {VideoExportSession} from '../video-export.js?v=8ebd98b0900c';
 
 const studio=new URL('../',import.meta.url);
 const canvas={width:64,height:64};

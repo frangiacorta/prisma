@@ -1,5 +1,5 @@
-import {FINISH_FILTERS} from './finishing.js?v=3946676ab150';
-import {flowMood,mistWeight} from './flow-mood.js?v=3946676ab150';
+import {FINISH_FILTERS} from './finishing.js?v=8ebd98b0900c';
+import {flowMood,mistWeight} from './flow-mood.js?v=8ebd98b0900c';
 
 // Prefer treatments that follow the structure of the incoming image.
 const treatments={

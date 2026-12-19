@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
-import {newCreation} from '../creative-model.js?v=3946676ab150';
-import {FlowPacing} from '../flow-pacing.js?v=3946676ab150';
-import {PlaygroundEngine} from '../playground-engine.js?v=3946676ab150';
-import {Renderer} from '../renderer.js?v=3946676ab150';
-import {localVeilGrid,veilPoint} from '../veil-geometry.js?v=3946676ab150';
-import {makeSourceVeilMesh,resampleSourceVeil,updateSourceVeilMesh} from '../veil-source.js?v=3946676ab150';
-import {BodySamples,rootSampleTexels} from '../body-samples.js?v=3946676ab150';
-import {rng} from '../particle-model.js?v=3946676ab150';
-import {surfaceWebAnchorCount} from '../surface-web-model.js?v=3946676ab150';
-import {botanicalRootCount} from '../botanical-space.js?v=3946676ab150';
+import {newCreation} from '../creative-model.js?v=8ebd98b0900c';
+import {FlowPacing} from '../flow-pacing.js?v=8ebd98b0900c';
+import {PlaygroundEngine} from '../playground-engine.js?v=8ebd98b0900c';
+import {Renderer} from '../renderer.js?v=8ebd98b0900c';
+import {localVeilGrid,veilPoint} from '../veil-geometry.js?v=8ebd98b0900c';
+import {makeSourceVeilMesh,resampleSourceVeil,updateSourceVeilMesh} from '../veil-source.js?v=8ebd98b0900c';
+import {BodySamples,rootSampleTexels} from '../body-samples.js?v=8ebd98b0900c';
+import {rng} from '../particle-model.js?v=8ebd98b0900c';
+import {surfaceWebAnchorCount} from '../surface-web-model.js?v=8ebd98b0900c';
+import {botanicalRootCount} from '../botanical-space.js?v=8ebd98b0900c';
 
 // CPU-only facsimile. Keep real routing, veil conversion, endpoint selection
 // and layer plans. Only hooks that issue GL commands are substituted.

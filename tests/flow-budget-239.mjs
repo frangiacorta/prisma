@@ -1,9 +1,18 @@
 import assert from 'node:assert/strict';
-import {FlowCost} from '../flow-cost.js?v=3946676ab150';
-import {backgroundOf,liveBackdrop,adjustBackdrop,RandomStandby,drawTicket} from '../flow-stage.js?v=3946676ab150';
+import {FlowCost} from '../flow-cost.js?v=8ebd98b0900c';
+import {backgroundOf,liveBackdrop,adjustBackdrop,RandomStandby,drawTicket} from '../flow-stage.js?v=8ebd98b0900c';
 
 const source={filLength:0,filCount:18000,transparency:.75,scale:.92,background:'#100022',bgMode:'solid',bgAngle:125};
 const slow={...source,filLength:.82,filWidth:.0037};
+{
+ const cost=new FlowCost(),all=Array(9).fill(.8);
+ cost.departing={...source,botGrowth:.22,structWeaveNodes:.5};
+ const peaks=all.slice();
+ cost.continueLayers(peaks,{...source,filLength:.3,motions:{cellMorph:{enabled:true}},controlLocks:['bioCubes']});
+ assert.deepEqual(peaks,[0,0,.8,.8,.8,.8,0,0,.8]);
+ cost.reset();const fresh=all.slice();cost.continueLayers(fresh,source);
+ assert.deepEqual(fresh,all);
+}
 function exercise(base,frame,delta){
  const control=new FlowCost();
  let previous=0;

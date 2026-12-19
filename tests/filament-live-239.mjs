@@ -1,6 +1,6 @@
 // Exercise the real render pass sequencing without requiring a graphics device.
 import assert from 'node:assert/strict';
-import {FilamentPass} from '../filament-renderer.js?v=3946676ab150';
+import {FilamentPass} from '../filament-renderer.js?v=8ebd98b0900c';
 
 function frame(overrides={}, options={}) {
  const output={copies:0,depth:0,hairs:[],msaa:0};

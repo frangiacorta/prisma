@@ -1,13 +1,13 @@
-import {instrument,conductColony,musicTravel,hasMusicWeb} from './music-impact.js?v=3946676ab150';
-import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=3946676ab150';
-import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=3946676ab150';
-import {flowMood} from './flow-mood.js?v=3946676ab150';
-import {flowLampColors} from './flow-lighting.js?v=3946676ab150';
-import {journeyAt,journeyDepth} from './flow-journey.js?v=3946676ab150';
-import {swatch,takeSeed} from './flow-recipe.js?v=3946676ab150';
-import {sculptTargets,isPlainBody} from './music-sculpt.js?v=3946676ab150';
-import {routeTarget} from './parameter-routing.js?v=3946676ab150';
-import {grainMix,cloudBody} from './body-layers.js?v=3946676ab150';
+import {instrument,conductColony,musicTravel,hasMusicWeb} from './music-impact.js?v=8ebd98b0900c';
+import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=8ebd98b0900c';
+import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=8ebd98b0900c';
+import {flowMood} from './flow-mood.js?v=8ebd98b0900c';
+import {flowLampColors} from './flow-lighting.js?v=8ebd98b0900c';
+import {journeyAt,journeyDepth} from './flow-journey.js?v=8ebd98b0900c';
+import {swatch,takeSeed} from './flow-recipe.js?v=8ebd98b0900c';
+import {sculptTargets,isPlainBody} from './music-sculpt.js?v=8ebd98b0900c';
+import {routeTarget} from './parameter-routing.js?v=8ebd98b0900c';
+import {grainMix,cloudBody} from './body-layers.js?v=8ebd98b0900c';
 
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
 const ease=t=>t*t*(3-2*t);
@@ -610,6 +610,7 @@ export function evolveMatter(s,out,f,j,assigned,otherDeckPresence,cost){
   const margin=ease(clamp((score[i]-ranked[1])/.16));
   return peak*(1-overlap*(1-margin));
  }):solo;
+ cost?.continueLayers?.(peaks,s);
  const [points,fog,hair,thread,bloom,cell,veil,wild,crystal]=peaks;
  const travel=amount*Math.max(...peaks);
  const lift=(k,x,force=travel)=>pull(k,x,force);

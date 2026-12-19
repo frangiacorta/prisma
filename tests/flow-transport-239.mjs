@@ -1,10 +1,10 @@
 // Exercise the real fader, job clock, save path, automatic planner and
 // scene evolution. Only GPU preparation and frame presentation are stubbed.
 import assert from 'node:assert/strict';
-import {newCreation} from '../creative-model.js?v=3946676ab150';
-import {PlaygroundEngine} from '../playground-engine.js?v=3946676ab150';
-import {FlowDirector} from '../playground-flow.js?v=3946676ab150';
-import {defaultPlayground,normalizePlayground,transitionValue} from '../playground-model.js?v=3946676ab150';
+import {newCreation} from '../creative-model.js?v=8ebd98b0900c';
+import {PlaygroundEngine} from '../playground-engine.js?v=8ebd98b0900c';
+import {FlowDirector} from '../playground-flow.js?v=8ebd98b0900c';
+import {defaultPlayground,normalizePlayground,transitionValue} from '../playground-model.js?v=8ebd98b0900c';
 import {waitForFlow} from './helpers/flow-scenarios.mjs';
 
 const source=id=>({state:{...newCreation(),seed:id==='A'?415:921},ratio:16/9,name:id,phase:id==='A'?.25:1.75,playing:true});

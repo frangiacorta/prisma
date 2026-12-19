@@ -1,27 +1,27 @@
-import {sectionOnlyGLSL,geometryUniforms} from './geometry-operators.js?v=3946676ab150';
-import {strandSitesGLSL,strandSites} from './hosted-grains.js?v=3946676ab150';
-import {probe,picking} from './scene-pick.js?v=3946676ab150';
-import {gpuDeadline} from './render-guard.js?v=3946676ab150';
-import {canvasColorFormat,canvasColorType} from './playground-deck-buffer.js?v=3946676ab150';
-import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=3946676ab150';
-import {linearRgb as rgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=3946676ab150';
-import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=3946676ab150';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=3946676ab150';
-import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=3946676ab150';
-import {BASE_FORM_GLSL} from './base-forms.js?v=3946676ab150';
-import {flowWarpBound} from './flow-warp.js?v=3946676ab150';
-import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=3946676ab150';
-import {specializeLightRig,FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=3946676ab150';
-import {FILAMENT_DEFAULTS} from './filament-model.js?v=3946676ab150';
-import {materialCavity} from './particle-shading.js?v=3946676ab150';
-import {focusSlope} from './finishing.js?v=3946676ab150';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=3946676ab150';
-import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=3946676ab150';
-import {spatialFieldGLSL,spatialFieldScale,setSpatialFieldUniforms} from './spatial-field.js?v=3946676ab150';
+import {sectionOnlyGLSL,geometryUniforms} from './geometry-operators.js?v=8ebd98b0900c';
+import {strandSitesGLSL,strandSites} from './hosted-grains.js?v=8ebd98b0900c';
+import {probe,picking} from './scene-pick.js?v=8ebd98b0900c';
+import {gpuDeadline} from './render-guard.js?v=8ebd98b0900c';
+import {canvasColorFormat,canvasColorType} from './playground-deck-buffer.js?v=8ebd98b0900c';
+import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=8ebd98b0900c';
+import {linearRgb as rgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=8ebd98b0900c';
+import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=8ebd98b0900c';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=8ebd98b0900c';
+import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=8ebd98b0900c';
+import {BASE_FORM_GLSL} from './base-forms.js?v=8ebd98b0900c';
+import {flowWarpBound} from './flow-warp.js?v=8ebd98b0900c';
+import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=8ebd98b0900c';
+import {specializeLightRig,FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=8ebd98b0900c';
+import {FILAMENT_DEFAULTS} from './filament-model.js?v=8ebd98b0900c';
+import {materialCavity} from './particle-shading.js?v=8ebd98b0900c';
+import {focusSlope} from './finishing.js?v=8ebd98b0900c';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=8ebd98b0900c';
+import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=8ebd98b0900c';
+import {spatialFieldGLSL,spatialFieldScale,setSpatialFieldUniforms} from './spatial-field.js?v=8ebd98b0900c';
 
 // Instanced tapered strands attached to the existing implicit surface. Geometry,
 // depth, shadows and colour share the same pass for preview and export.
-import {spatialDeformationDefines,SPATIAL_DEFORM_GLSL} from './spatial-deformation.js?v=3946676ab150';
+import {spatialDeformationDefines,SPATIAL_DEFORM_GLSL} from './spatial-deformation.js?v=8ebd98b0900c';
 const HEADER='#version 300 es\nprecision highp float;precision highp int;\n';
 const QUAD=HEADER+`void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
 const SPACE=`
@@ -146,7 +146,7 @@ void main(){
  axisPoint=vec4(p,t);axisTangent=vec4(tangent,0.);
 }
 `;
-import {filamentField,useField,flowing} from './colony.js?v=3946676ab150';
+import {filamentField,useField,flowing} from './colony.js?v=8ebd98b0900c';
 const hairVertex=(cached,wrap=false)=>HEADER+'#define AXIS_CACHE '+Number(cached)+'\n#define WRAPPED_STRANDS '+Number(wrap)+'\n'+SPACE+GROOM+strandMask+`
 ${filamentField}
 flat out float vSpatialMask;

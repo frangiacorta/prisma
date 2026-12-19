@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import {newCreation} from '../creative-model.js?v=3946676ab150';
-import {Renderer} from '../renderer.js?v=3946676ab150';
-import {Renderer as Solid} from '../solid-renderer.js?v=3946676ab150';
-import {ParticleRenderer} from '../particle-renderer.js?v=3946676ab150';
-import {PlaygroundEngine} from '../playground-engine.js?v=3946676ab150';
+import {newCreation} from '../creative-model.js?v=8ebd98b0900c';
+import {Renderer} from '../renderer.js?v=8ebd98b0900c';
+import {Renderer as Solid} from '../solid-renderer.js?v=8ebd98b0900c';
+import {ParticleRenderer} from '../particle-renderer.js?v=8ebd98b0900c';
+import {PlaygroundEngine} from '../playground-engine.js?v=8ebd98b0900c';
 const opts={preview:true,quality:'fast',liveDynamics:true,reuseLivePlan:true,primeOpticalMRT:true,retainFields:true,steadyFields:true,liveBotany:true,dynamicsFrame:{}};
 const base={...newCreation(),engine:'solid',grainSource:'body',renderVersion:2,sceneGrains:0,pCount:5000,pOpacity:.8,transparency:.72, flowWarpAmount:.35, dynAmount:.24};
 const later={...base,sceneGrains:.5,pVolumeContinuity:.82,pVolumeDensity:1,pVolumeSource:0,thinFilm:.7,pFilm:.9};
@@ -94,7 +94,7 @@ async function rehearse(mode){
 }
 for(const m of ['go','error','cancel'])await rehearse(m);
 console.log('Journey linking: bounded lookahead, unchanged fields and camera, ordered Full HD draws, fallback and cancellation OK.');
-import {warmVeilVolume} from '../playground-flow.js?v=3946676ab150';
+import {warmVeilVolume} from '../playground-flow.js?v=8ebd98b0900c';
 const veil=Object.freeze({veilAmount:.77,pVolumeContinuity:0,seed:9,filCount:18000});
 const fog=Object.freeze({pVolumeContinuity:.02,pVolumeSmoke:.84,seed:4,_matrixMotion:true});
 const separated=[veil,fog];

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {newCreation} from '../creative-model.js?v=3946676ab150';
-import {ParticleRenderer} from '../particle-renderer.js?v=3946676ab150';
+import {newCreation} from '../creative-model.js?v=8ebd98b0900c';
+import {ParticleRenderer} from '../particle-renderer.js?v=8ebd98b0900c';
 
 // Model asynchronous program links without a GPU. Only the programs that
 // existed at the beginning of a transition can be used by the stand-in.

@@ -13,7 +13,17 @@ export class FlowCost{
  last=0;
  window=0;
  frames=0;
- reset(){this.last=this.window=this.frames=0;}
+ reset(){this.last=this.window=this.frames=0;this.departing=null;}
+ // Don't start an entirely new material pipeline on the outgoing deck
+ // during an automatic crossfade. Existing layers, project animations,
+ // explicit assignments and incoming gestures keep their full envelope.
+ continueLayers(peaks,source){
+  if(!this.departing)return;
+  for(let i=0;i<peaks.length;i++){
+   if(peaks[i]&&!layers[i].some(k=>this.departing[k]>0||source[k]>0||source.motions?.[k]?.enabled||
+    source.controlLocks?.includes(k)))peaks[i]=0;
+  }
+ }
  sample(now,source,scene){
   const gap=now-this.last;this.last=now;
   if(gap<=0||gap>130||!source||!scene){this.reset();this.last=now;return;}

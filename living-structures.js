@@ -1,8 +1,8 @@
-import {probe,picking} from './scene-pick.js?v=3946676ab150';
-import {spatialDeformationActive} from './spatial-deformation.js?v=3946676ab150';
-import {deformationActive} from './deformation-stack.js?v=3946676ab150';
-import {makeLivingTopology,setLivingRest,relaxLiving,preserveLivingVolume,separateLivingContacts,separateLivingFaces,separateLivingSurfaceEdges} from './living-topology.js?v=3946676ab150';
-import {excludeForcePositions,scenePointFields} from './particle-forces.js?v=3946676ab150';
+import {probe,picking} from './scene-pick.js?v=8ebd98b0900c';
+import {spatialDeformationActive} from './spatial-deformation.js?v=8ebd98b0900c';
+import {deformationActive} from './deformation-stack.js?v=8ebd98b0900c';
+import {makeLivingTopology,setLivingRest,relaxLiving,preserveLivingVolume,separateLivingContacts,separateLivingFaces,separateLivingSurfaceEdges} from './living-topology.js?v=8ebd98b0900c';
+import {excludeForcePositions,scenePointFields} from './particle-forces.js?v=8ebd98b0900c';
 
 const controls=`uniform vec4 uLivingShape,uLivingFold;uniform float uLivingMode;
 uniform float uBundleAmount;uniform vec3 uLivingMotion,uSkinFit;uniform int uSkinSamples;`;
@@ -116,18 +116,19 @@ void main(){vec3 barrierPoint=guidePixelPosition(gl_FragCoord.xy,vPosition);if(d
   gl.bindVertexArray(this.vao);gl.bindBuffer(gl.ARRAY_BUFFER,this.seedBuffer);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,this.anchorBuffer);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,this.indices);gl.bindVertexArray(null);
  }
  needsConstraint(s){return spatialDeformationActive(s)||deformationActive(s)||!!s.flowWarpAmount||s.dynAmount>0||(s.forcePaths||[]).some(p=>p.enabled&&(p.mode==='avoid'?p.strength>1.2:p.strength>=2.99999));}
- programs(s){
+ programs(s,positionsOnly=false){
   const required=[this.capture];
   if(this.needsConstraint(s))required.push(this.constrain??=this.makeConstraint());
   // Compile the drag pass alongside the sheet, without blocking its first
   // frame on this optional link. Do not solve constraints on an idle sheet.
   else if(this.owner.parallelExtension&&this.owner.featureVariant?.spatialMotion===5)this.constrain??=this.makeConstraint();
+  if(positionsOnly)return required;
   if(s.pSkin>0)required.push(this.skin??=this.makeSkin());
   if(s.pThreadOpacity>0)required.push(this.fibres??=this.makeFibres());
   return required;
  }
  capturePositions(s,phase,constrain=false){
-  const o=this.owner,gl=this.gl,p=constrain?this.constrain:this.capture,t=this.topology;o.settings(p,s,phase);
+  const o=this.owner,gl=this.gl,p=constrain?(this.constrain??=this.makeConstraint()):this.capture,t=this.topology;o.settings(p,s,phase);
   if(constrain){o.tex(p,'uConstraintPositions',this.texture,6);gl.uniform1i(o.loc(p,'uConstraintColumns'),t.columns);}
   o.u(p,'uSkinFit',s.pSkinScale??1,s.pCount>0?s.pSkinFollow||0:0,0);gl.uniform1i(o.loc(p,'uSkinSamples'),s.pSkinFollow>0&&s.pCount>0?2:1);
   o.u(p,'uBundleAmount',s.pBundleAmount??(s.pLiving===1?1:0));o.u(p,'uLivingMode',s.pLiving);o.u(p,'uLivingMotion',s.pBundleDelay,s.pFray,0);o.u(p,'uLivingShape',s.pBundles,s.pBundleSpread,s.pSkinOpening,s.pSkinOffset);o.u(p,'uLivingFold',s.pFoldCount,s.pFoldDepth,s.pInflate,s.pContract);
@@ -147,6 +148,10 @@ void main(){vec3 barrierPoint=guidePixelPosition(gl_FragCoord.xy,vPosition);if(d
    this.topologyKey=topologyKey;this.key='';this.builds++;
   }
   this.prepareAnchors(s);
+  // A veil sampled from a free cloud disables all rest-pose solvers. It
+  // still needs its live positions and any path constraints. A later
+  // activation below will check the rest key against the new controls.
+  if(s.pElastic<=0&&s.pBend<=0&&s.pSelfContact<=0&&s.pVolumeHold<=0)return;
   // Rest geometry changes only when its controls change, never with elapsed time.
   const key=JSON.stringify(Object.entries(s).filter(([k])=>k.startsWith('p')&&!['pSelfContact','pContactClearance','pSize','pSizeVar','pOpacity','pThreadOpacity','pThreadWidth','pLivingBlend','pPores','pPoreCount','pSkin','pSkinThickness','pTrailFork','pTrailForkSpread'].includes(k)||['seed','volume','stretchX','stretchY','stretchZ','deform','twist','waves','waveScale','scale','rotateX','rotateY','rotateZ'].includes(k)));
   if(key!==this.key){const paths=this.owner.guides.paths;this.owner.guides.paths=[];try{setLivingRest(this.topology,this.capturePositions({...s,forcePoints:[],bodyForces:[],forcePaths:[],dynAmount:0,flowWarpAmount:0,_undeformedSource:true,_dynamics:null},0));}finally{this.owner.guides.paths=paths;}this.key=key;}

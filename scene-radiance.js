@@ -1,4 +1,4 @@
-import {canvasColorFormat} from './playground-deck-buffer.js?v=3946676ab150';
+import {canvasColorFormat} from './playground-deck-buffer.js?v=8ebd98b0900c';
 
 // Screen-space complement to the light probes inside volumes and the
 // per-surface BRDF. The pyramid carries linear outgoing colour, weighted

@@ -1,8 +1,8 @@
-import {META} from './model.js?v=3946676ab150';
-import {routeTarget} from './parameter-routing.js?v=3946676ab150';
-import {pathValue,pathMeta} from './path-meta.js?v=3946676ab150';
-import {parameterRow,escapeMarkup as esc} from './parameter-fields.js?v=3946676ab150';
-import {lightLabel} from './studio-model.js?v=3946676ab150';
+import {META} from './model.js?v=8ebd98b0900c';
+import {routeTarget} from './parameter-routing.js?v=8ebd98b0900c';
+import {pathValue,pathMeta} from './path-meta.js?v=8ebd98b0900c';
+import {parameterRow,escapeMarkup as esc} from './parameter-fields.js?v=8ebd98b0900c';
+import {lightLabel} from './studio-model.js?v=8ebd98b0900c';
 
 // Lists are paths into the creation. Context never owns a copy of a value.
 export function selectionGroups(s,id,light){

@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
-import {flowChoice,flowMood,flowTiming,normalizeFlow,randomFlowSettings,sceneSeed,setFlowMood} from '../flow-model.js?v=3946676ab150';
-import {journeyAt} from '../flow-journey.js?v=3946676ab150';
-import {evolveMatter,evolveScene} from '../flow-evolution.js?v=3946676ab150';
-import {liveVariation} from '../flow-ready.js?v=3946676ab150';
-import {manualFlowScene,openingSculpture} from '../playground-flow.js?v=3946676ab150';
-import {normalizePlayground} from '../playground-model.js?v=3946676ab150';
-import {newCreation} from '../creative-model.js?v=3946676ab150';
-import {shellKeys} from '../phrase-shell.js?v=3946676ab150';
-import {implicitGeometryKey} from '../solid-renderer.js?v=3946676ab150';
+import {flowChoice,flowMood,flowTiming,normalizeFlow,randomFlowSettings,sceneSeed,setFlowMood} from '../flow-model.js?v=8ebd98b0900c';
+import {journeyAt} from '../flow-journey.js?v=8ebd98b0900c';
+import {evolveMatter,evolveScene} from '../flow-evolution.js?v=8ebd98b0900c';
+import {liveVariation} from '../flow-ready.js?v=8ebd98b0900c';
+import {manualFlowScene,openingSculpture} from '../playground-flow.js?v=8ebd98b0900c';
+import {normalizePlayground} from '../playground-model.js?v=8ebd98b0900c';
+import {newCreation} from '../creative-model.js?v=8ebd98b0900c';
+import {shellKeys} from '../phrase-shell.js?v=8ebd98b0900c';
+import {implicitGeometryKey} from '../solid-renderer.js?v=8ebd98b0900c';
 
 const backgroundStyle={background:'#030509',background2:'#0a172b',bgMode:'gradient',bgAngle:27,
  bgHeight:-.35,bgSoftness:1,bgWash:.3,bgShade:.28};

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {setTimeout as delay} from 'node:timers/promises';
-import {normalizeFlow} from '../../flow-model.js?v=3946676ab150';
-import {planAutoScene,visualSignature} from '../../playground-flow.js?v=3946676ab150';
+import {normalizeFlow} from '../../flow-model.js?v=8ebd98b0900c';
+import {planAutoScene,visualSignature} from '../../playground-flow.js?v=8ebd98b0900c';
 
 // livePlan yields between candidates once it spends 5 ms on a slice. Wait for
 // the event rather than guessing how many event-loop turns the machine needs.

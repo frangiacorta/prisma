@@ -1,9 +1,9 @@
-import {veilDomainGLSL} from './veil-domain.js?v=3946676ab150';
-import {grainSizingGLSL} from './particle-field.js?v=3946676ab150';
-import {LivingStructures} from './living-structures.js?v=3946676ab150';
-import {veilFieldVertex,veilFieldFragment,readVeilField,VEIL_SOURCE_KEYS,extractVeilSource,makeSourceVeilMesh,resampleSourceVeil,updateSourceVeilMesh,sampleLivingVeilSource} from './veil-source.js?v=3946676ab150';
-import {makeVeilMesh,updateVeilMesh} from './veil-geometry.js?v=3946676ab150';
-import {probe,picking} from './scene-pick.js?v=3946676ab150';
+import {veilDomainGLSL} from './veil-domain.js?v=8ebd98b0900c';
+import {grainSizingGLSL} from './particle-field.js?v=8ebd98b0900c';
+import {LivingStructures} from './living-structures.js?v=8ebd98b0900c';
+import {veilFieldVertex,veilFieldFragment,readVeilField,VEIL_SOURCE_KEYS,extractVeilSource,makeSourceVeilMesh,resampleSourceVeil,updateSourceVeilMesh,sampleLivingVeilSource} from './veil-source.js?v=8ebd98b0900c';
+import {makeVeilMesh,updateVeilMesh} from './veil-geometry.js?v=8ebd98b0900c';
+import {probe,picking} from './scene-pick.js?v=8ebd98b0900c';
 // Weighted transparency on the actual warped fragments. Accumulate colour
 // and transmittance separately so an intersecting fold never swaps an
 // entire triangle's opacity when its centroid passes another triangle.
@@ -182,6 +182,13 @@ void main(){
  alpha*=sectionAlpha;
  if(uStudioPick){if(alpha<.005)discard;color=vec4(vPosition,uVeilMix.y>.5?2.:11.);return;}deposit(lit,alpha);
 }`,null,true);this.vao=gl.createVertexArray();this.buffer=gl.createBuffer();this.indices=gl.createBuffer();this.validBuffer=gl.createBuffer();gl.bindVertexArray(this.vao);gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);for(let k=0;k<3;k++){gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,3,gl.FLOAT,false,36,k*12);}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,this.indices);gl.bindVertexArray(null);}
+ // A veil can sample a living body without ever drawing that body's skin.
+ // Its path constraints still need a program, including on a guide crossing.
+ sourcePrograms(s){
+  if(!s.pVeilFromForm||!(s.pVeilSourceKind>0)||s._veilSource&&s.pVeilMorph>=1&&s.pVeilMemory===0)return [];
+  this.sourceLiving??=new LivingStructures(this.owner,this.common);
+  return this.sourceLiving.programs({...s,dynAmount:0,flowWarpAmount:0,_undeformedSource:true,_dynamics:null},true);
+ }
  prepareField(){
   this.fieldProgram??=this.owner.program(veilFieldVertex,veilFieldFragment);
  }
