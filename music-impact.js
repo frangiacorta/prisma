@@ -1,10 +1,10 @@
-import {hasBotanicalGrowth} from './botanical-model.js?v=718f362643c8';
-import {sculptTargets} from './music-sculpt.js?v=718f362643c8';
-import {mediumSource} from './particle-medium.js?v=718f362643c8';
-import {cloudBody} from './body-layers.js?v=718f362643c8';
-import {routeTarget,routeValue} from './parameter-routing.js?v=718f362643c8';
-import {ultraParameters} from './ultra.js?v=718f362643c8';
-import {META} from './model.js?v=718f362643c8';
+import {hasBotanicalGrowth} from './botanical-model.js?v=0c194c4c59e0';
+import {sculptTargets} from './music-sculpt.js?v=0c194c4c59e0';
+import {mediumSource} from './particle-medium.js?v=0c194c4c59e0';
+import {cloudBody} from './body-layers.js?v=0c194c4c59e0';
+import {routeTarget,routeValue} from './parameter-routing.js?v=0c194c4c59e0';
+import {ultraParameters} from './ultra.js?v=0c194c4c59e0';
+import {META} from './model.js?v=0c194c4c59e0';
 const unit=x=>Math.max(0,Math.min(1,x||0));
 
 // Analytic damped response sampled against the sound clock. Its first crest
@@ -104,14 +104,19 @@ export function instrument(s,pose,put){
  }
  if(active('bioTree')||active('bioFan')||active('bioSmoke')||active('bioCoral')||active('bioLenia')||active('bioWater')||active('bioSwarm')){
   // The field, not the mesh recipe, moves during performance.
-  scale('bioTree',.54*pressure+.22*recoil);
-  scale('bioFan',.63*swell+.34*flick);
-  scale('bioSmoke',.49*pressure+.33*swell);
-  scale('bioCoral',.49*recoil+.32*swell);
-  scale('bioLenia',.52*spread+.38*flick);
-  scale('bioWater',.72*arc+.23*recoil);
-  scale('bioSwarm',.66*flick+.43*pressure);
-  mod('bioFlex',.54*arc-.18*pressure);
+  // Full-grown shoots have no positive travel left. Contract on the
+  // attack and unfold on release rather than clipping the whole gesture.
+  const sprout=(k,x)=>scale(k,s[k]>.8?-x:x);
+  sprout('bioTree',.64*pressure+.29*recoil);
+  sprout('bioFan',.63*swell+.34*flick);
+  sprout('bioSmoke',.49*pressure+.33*swell);
+  sprout('bioCoral',.49*recoil+.32*swell);
+  sprout('bioLenia',.52*spread+.38*flick);
+  sprout('bioWater',.72*arc+.23*recoil);
+  sprout('bioSwarm',.66*flick+.43*pressure);
+  scale('bioScale',.41*pressure-.26*recoil+.24*swell,.04);
+  mod('bioTurn',40*arc+24*spread);
+  mod('bioFlex',.73*arc-.31*pressure);
   if(s.bioFan)mod('bioFold',.66*spread-.27*pressure);
   if(s.bioTree)mod('bioLeaves',.49*swell-.31*pressure);
   if(s.bioSmoke){mod('bioLift',.52*pressure+.25*arc);mod('bioNet',.38*flick-.21*recoil);}
@@ -432,13 +437,13 @@ export function impactScene(s,pose,gain,id,links=[],settings={},depths={}){
  for(const {key,span,axis,min,max} of sculptTargets(s,{},s.seed,Infinity)){
   if(magnet&&key.startsWith('cell')||plant&&key.startsWith('bot')||key==='pCohesion'&&out.pCohesion!==s.pCohesion)continue;
   if(key.startsWith('stretch')||key==='volume'||key.includes('.'))continue;
-  const delta=span*pose[axis]*.82;
+  const delta=span*pose[axis]*1.12;
   put(key,delta,min,max,true);
  }
  if(!s.pLinks&&(!plant||s.botAttach>0)){
   // Stretch and compress across opposing axes. The reciprocal Z term
   // compensates projected area rather than pulsing camera magnification.
-  const x=.39*open-.15*reach,y=.42*reach-.16*open;
+  const x=.48*open-.21*reach,y=.56*reach-.21*open;
   for(const [k,v] of [['stretchX',x],['stretchY',y],['stretchZ',-(x+y)*.81]])
    put(k,s[k]*Math.expm1(Math.tanh(v*gain)*.96)/gain);
  }

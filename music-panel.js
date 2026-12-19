@@ -1,7 +1,7 @@
-import {hasBotanicalGrowth} from './botanical-model.js?v=718f362643c8';
-import {rhythms} from './music-audition.js?v=718f362643c8';
-import {rehearse,musicInputs,musicRoutes,subscribeMusic,musicStatus,startMusic,changeMusicSource,musicSettings,changeMusic} from './pc-music.js?v=718f362643c8';
-import {mountLinks} from './music-links-view.js?v=718f362643c8';
+import {hasBotanicalGrowth} from './botanical-model.js?v=0c194c4c59e0';
+import {rhythms} from './music-audition.js?v=0c194c4c59e0';
+import {rehearse,musicInputs,musicRoutes,subscribeMusic,musicStatus,startMusic,changeMusicSource,musicSettings,changeMusic} from './pc-music.js?v=0c194c4c59e0';
+import {mountLinks} from './music-links-view.js?v=0c194c4c59e0';
 export function mountMusic(editor=false,getStates=()=>[],enable,flowAuto=()=>false){
  const wrap=document.createElement('div');wrap.className='pc-music';
  wrap.innerHTML='<button type="button" class="pc-listen" aria-pressed="false"><span class="pc-meter" aria-hidden="true"><i></i><i></i><i></i></span><span>Audio PC</span></button><button type="button" class="pc-options" aria-label="Regola risposta alla musica" title="Regola risposta alla musica">⌄</button>';
@@ -82,7 +82,10 @@ export function mountMusic(editor=false,getStates=()=>[],enable,flowAuto=()=>fal
   input.ondblclick=()=>changeMusic(key,100);
   partsResponse.append(row);
  }
- params.append(autoNote,partsResponse,base,quick,routing,links.root);
+ const advanced=document.createElement('details');advanced.className='pc-advanced';
+ advanced.innerHTML='<summary>Risposta, assegnazioni e prove</summary>';
+ advanced.append(autoNote,partsResponse,base,quick,routing,links.root,test);
+ params.append(advanced);
  function showPlantControls(){
   const hidden=impact.hidden||!getStates().some(s=>s&&hasBotanicalGrowth(s));
   if(partsResponse.hidden!==hidden)partsResponse.hidden=hidden;
@@ -130,7 +133,7 @@ export function mountMusic(editor=false,getStates=()=>[],enable,flowAuto=()=>fal
   const item=document.createElement('span');
   item.dataset.part=key;item.textContent=name;item.title=hint;stems.append(item);
  }
- levels.after(stems);
+ advanced.append(stems);
  function showParts(p){
   for(let i=0;i<parts.length;i++){
    const k=parts[i][0],item=stems.children[i];

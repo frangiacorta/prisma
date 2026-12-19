@@ -1,7 +1,7 @@
-import {shiftForDistance} from './spatial-deformation.js?v=718f362643c8';
-import {pickLocal} from './scene-pick.js?v=718f362643c8';
-import {screenToForce} from './particle-forces.js?v=718f362643c8';
-import {parameterUnits} from './parameter-units.js?v=718f362643c8';
+import {shiftForDistance} from './spatial-deformation.js?v=0c194c4c59e0';
+import {pickLocal} from './scene-pick.js?v=0c194c4c59e0';
+import {screenToForce} from './particle-forces.js?v=0c194c4c59e0';
+import {parameterUnits} from './parameter-units.js?v=0c194c4c59e0';
 
 const make=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
 function meter(canvas,x,y){
@@ -112,7 +112,7 @@ export function spotControls(canvas,x,y,api){
  }
  target.onchange=choose;
  function pull(){
-  if(!lastDrag||!active?.id||!panel.isConnected)return;
+  if(!lastDrag||!active||!panel.isConnected)return;
   const [dx,dy]=lastDrag;
   if(!tracking){center();tracking=true;}
   const z=active.world[2],aspect=rect.width/rect.height;
@@ -127,6 +127,12 @@ export function spotControls(canvas,x,y,api){
   hint.textContent=shift>=1?'Limite del campo. Aumenta il raggio per spostare di più.':'Alt + trascina sulla scena per deformare qui.';
   refreshers.forEach(f=>f());
  }
+ let ended=false;
+ function showPanel(){
+  panel.show();
+  const px=rect.left+x*rect.width;place(px+panel.offsetWidth+20>innerWidth?px-panel.offsetWidth-16:px+16,rect.top+y*rect.height-58);
+ }
+ document.body.append(panel);
  if(api.gesture){
   const first=api.gesture;
   function drag(e){
@@ -137,14 +143,16 @@ export function spotControls(canvas,x,y,api){
   }
   function stop(e){
    if(e.pointerId!==first.pointerId)return;
+   if(e.type==='pointerup')drag(e);
+   ended=true;
+   if(e.type==='pointercancel'||lastDrag&&active)panel.remove();
+   else if(!lastDrag&&panel.isConnected)showPanel();
    api.art.removeEventListener('pointermove',drag);
    api.art.removeEventListener('pointerup',stop);api.art.removeEventListener('pointercancel',stop);
   }
   api.art.addEventListener('pointermove',drag);api.art.addEventListener('pointerup',stop);api.art.addEventListener('pointercancel',stop);
   api.art.setPointerCapture(first.pointerId);
- }
- document.body.append(panel);panel.show();
- const px=rect.left+x*rect.width;place(px+panel.offsetWidth+20>innerWidth?px-panel.offsetWidth-16:px+16,rect.top+y*rect.height-58);
+ }else showPanel();
  api.pick((found,pose)=>{
   if(!panel.isConnected)return;
   frame=pose;hits=found;
@@ -154,6 +162,6 @@ export function spotControls(canvas,x,y,api){
   }
   for(const h of hits)target.append(make('option',h.name));
   target.disabled=hits.length===1;
-  choose();pull();place(panel.offsetLeft,panel.offsetTop);
+  choose();pull();if(ended&&lastDrag)panel.remove();else if(panel.open)place(panel.offsetLeft,panel.offsetTop);
  });
 }

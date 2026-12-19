@@ -1,10 +1,10 @@
-import {stemProfile,botanicalAges} from './botanical-model.js?v=718f362643c8';
-import {rng} from './particle-model.js?v=718f362643c8';
-import {screen,add,deposit,diffuse,update} from './colony-kernels.js?v=718f362643c8';
-import {parameters} from './ultra.js?v=718f362643c8';
-import {sampleWarp,warpField,sharedWarpGLSL} from './optical-colony.js?v=718f362643c8';
-import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=718f362643c8';
-import {TraceLight} from './trace-light.js?v=718f362643c8';
+import {stemProfile,botanicalAges} from './botanical-model.js?v=0c194c4c59e0';
+import {rng} from './particle-model.js?v=0c194c4c59e0';
+import {screen,add,deposit,diffuse,update} from './colony-kernels.js?v=0c194c4c59e0';
+import {parameters} from './ultra.js?v=0c194c4c59e0';
+import {sampleWarp,warpField,sharedWarpGLSL} from './optical-colony.js?v=0c194c4c59e0';
+import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=0c194c4c59e0';
+import {TraceLight} from './trace-light.js?v=0c194c4c59e0';
 
 const fields=new WeakMap();
 export const currentColony=g=>fields.get(g);
@@ -55,7 +55,7 @@ vec3 colonyPoint(vec3 root,vec4 seed,float phase){
   offset+=uWarp.x*.4*vec3(sin(offset.y*2.6),cos(offset.z*3.),sin(offset.x*3.4));
   offset+=uWarp.z*.3*sin(offset.yzx*uWarp.w);
  }
- vec3 displaced=root+offset*w*(1.-.91*uColonyGain.y)-root*w*(.985-.985*uColonyGain.y);
+ vec3 displaced=root+offset*w*(1.-.76*uColonyGain.y)-root*w*(.985-.985*uColonyGain.y);
  if(uStudioBody.x>0.&&uGeometryEnabled.y>0.&&geometrySection(displaced)>.24*uGeometryDetail.y*seed.w)return vec3(0.,0.,-1200.);
  return displaced;
 }
@@ -144,11 +144,12 @@ export class Colony{
   if(this.fence){g.deleteSync(this.fence);this.fence=null;}
   this.buffers=[];this.key=null;this.history=[];this.replay=null;
  }
+ activate(){fields.set(this.g,this);}
  dispose(){
   this.release();this.light.dispose();this.g.deleteVertexArray(this.empty);
   if(this.warpProgram)this.g.deleteProgram(this.warpProgram.p);
   for(const {p} of this.programs)this.g.deleteProgram(p);
-  fields.delete(this.g);
+  if(fields.get(this.g)===this)fields.delete(this.g);
  }
  target(w,h,n=1,precision=this.g.RGBA16F){
   const g=this.g,a=[];a.fb=g.createFramebuffer();this.buffers.push(a);
@@ -290,7 +291,7 @@ export class Colony{
   const liveCount=!offline&&d.freeze==null&&d.loop!=='swing';
   // A paused edit changes the trajectory too. Recompute the same tick instead
   // of reusing a stale simulation or advancing time to fake a response.
-  const key=[liveCount?'live':d.n,d.res,d.seed,d.warm,d.name,d.loop,d.loop==='swing'?d.span:0,
+  const key=[liveCount?'live':d.n,d.res,d.seed,d.warm,d.name,d.config.rule.join(','),d.loop,d.loop==='swing'?d.span:0,
    d.freeze!=null?JSON.stringify([d.config,d.forcePoints,d.dish,d.envelope,d.sculpt,d.boundary,d.baseForm]):''].join('/');
   if(this.fence){
    const status=g.clientWaitSync(this.fence,0,0);

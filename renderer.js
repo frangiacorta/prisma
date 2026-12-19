@@ -1,35 +1,35 @@
-import {readyGarden,releaseGarden} from './growth-pass.js?v=718f362643c8';
-import {growing} from './growth-model.js?v=718f362643c8';
-import {prepareGrowth,prepareGrowthAsync} from './growth-material.js?v=718f362643c8';
-import {Colony,flowing} from './colony.js?v=718f362643c8';
-import {profileActive} from './phrase-shell.js?v=718f362643c8';
-import {CooperativePreview} from './cooperative-preview.js?v=718f362643c8';
-import {SceneRadiance} from './scene-radiance.js?v=718f362643c8';
-import {stillRasterSize,resolveStillRaster} from './still-antialias.js?v=718f362643c8';
-import {deckCanvasIsFloat,enableDeckPrecision,readFloatCanvasBytes} from './playground-deck-buffer.js?v=718f362643c8';
-import {applyParameterRoutes,colonyKeys,sceneSignal} from './parameter-routing.js?v=718f362643c8';
-import {sampleImageGraph} from './image-graph.js?v=718f362643c8';
-import {ImageGraphGPU} from './image-graph-gpu.js?v=718f362643c8';
-import {surfaceDecorationActive} from './surface-web-model.js?v=718f362643c8';
-import {botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=718f362643c8';
-import {PaletteFinishPass} from './finish-palette.js?v=718f362643c8';
-import {Dynamics,disposeDynamics} from './dynamics.js?v=718f362643c8';
-import {motionPeriod} from './animation-clock.js?v=718f362643c8';
-import {animationPhase} from './animation-clock.js?v=718f362643c8';
-import {WARP_TRACK_KEYS} from './warp-map.js?v=718f362643c8';
-import {ScanlinePass} from './finish-scanlines.js?v=718f362643c8';
-import {FilamentPass} from './filament-renderer.js?v=718f362643c8';
-import {VeilTransition} from './veil-transition.js?v=718f362643c8';
-import {BodySamples} from './body-samples.js?v=718f362643c8';
-import {BodyComposite} from './body-composite.js?v=718f362643c8';
-import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=718f362643c8';
-import {spatialDeformationVariant} from './spatial-deformation.js?v=718f362643c8';
-import {hasOtherSolidForces} from './solid-forces.js?v=718f362643c8';
-import {lightRigProfile,analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=718f362643c8';
-import {ParticleRenderer} from './particle-renderer.js?v=718f362643c8';
-import {mediumAmount,mediumSource} from './particle-medium.js?v=718f362643c8';
-import {prepareFinishPrograms,disposeFinishPrograms,FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=718f362643c8';
-export {fieldAt,sampleFrame} from './solid-renderer.js?v=718f362643c8';
+import {readyGarden,releaseGarden} from './growth-pass.js?v=0c194c4c59e0';
+import {growing} from './growth-model.js?v=0c194c4c59e0';
+import {prepareGrowth,prepareGrowthAsync} from './growth-material.js?v=0c194c4c59e0';
+import {Colony,flowing} from './colony.js?v=0c194c4c59e0';
+import {profileActive} from './phrase-shell.js?v=0c194c4c59e0';
+import {CooperativePreview} from './cooperative-preview.js?v=0c194c4c59e0';
+import {SceneRadiance} from './scene-radiance.js?v=0c194c4c59e0';
+import {stillRasterSize,resolveStillRaster} from './still-antialias.js?v=0c194c4c59e0';
+import {deckCanvasIsFloat,enableDeckPrecision,readFloatCanvasBytes} from './playground-deck-buffer.js?v=0c194c4c59e0';
+import {applyParameterRoutes,colonyKeys,sceneSignal} from './parameter-routing.js?v=0c194c4c59e0';
+import {sampleImageGraph} from './image-graph.js?v=0c194c4c59e0';
+import {ImageGraphGPU} from './image-graph-gpu.js?v=0c194c4c59e0';
+import {surfaceDecorationActive} from './surface-web-model.js?v=0c194c4c59e0';
+import {botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=0c194c4c59e0';
+import {PaletteFinishPass} from './finish-palette.js?v=0c194c4c59e0';
+import {Dynamics,disposeDynamics} from './dynamics.js?v=0c194c4c59e0';
+import {motionPeriod} from './animation-clock.js?v=0c194c4c59e0';
+import {animationPhase} from './animation-clock.js?v=0c194c4c59e0';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=0c194c4c59e0';
+import {ScanlinePass} from './finish-scanlines.js?v=0c194c4c59e0';
+import {FilamentPass} from './filament-renderer.js?v=0c194c4c59e0';
+import {VeilTransition} from './veil-transition.js?v=0c194c4c59e0';
+import {BodySamples} from './body-samples.js?v=0c194c4c59e0';
+import {BodyComposite} from './body-composite.js?v=0c194c4c59e0';
+import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=0c194c4c59e0';
+import {spatialDeformationVariant} from './spatial-deformation.js?v=0c194c4c59e0';
+import {hasOtherSolidForces} from './solid-forces.js?v=0c194c4c59e0';
+import {lightRigProfile,analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=0c194c4c59e0';
+import {ParticleRenderer} from './particle-renderer.js?v=0c194c4c59e0';
+import {mediumAmount,mediumSource} from './particle-medium.js?v=0c194c4c59e0';
+import {prepareFinishPrograms,disposeFinishPrograms,FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=0c194c4c59e0';
+export {fieldAt,sampleFrame} from './solid-renderer.js?v=0c194c4c59e0';
 function printPreviewOptions(s,o){
  return o.preview&&s.bgMode==='transparent'&&!finishingOff(s,o)&&s.finishFeedback&&s.finishFeedbackMix>0&&luminousPrintEnabled(s)?{...o,alphaPreview:true}:o;
 }
@@ -117,6 +117,19 @@ export class Renderer{
  get recoveryExtension(){return this.context.getExtension('WEBGL_lose_context');}
  get completionSync(){return this.cooperativePreview?.busy||this.impl?.completionSync;}get completedFrames(){return this.impl?.completedFrames||0;}
  get gpuSample(){return this.frameGpuSample;}get gpuMilliseconds(){return this.frameGpuMs;}get timerExtension(){return this.frameTimer;}get bakeUploads(){return this.impl?.bakeUploads||0;}
+ // A gallery can borrow the linked programs without rewinding the live field.
+ borrowForGallery(){
+  const live=this.ultra,stamp=this.canvas.dataset.ultraTick;
+  const field=this.galleryField??=new Colony(this);
+  this.ultra=field;field.activate();
+  return ()=>{
+   this.ultra=live;live?.activate();
+   if(stamp==null)delete this.canvas.dataset.ultraTick;else this.canvas.dataset.ultraTick=stamp;
+  };
+ }
+ closeGallery(){
+  this.galleryField?.dispose();this.galleryField=null;
+ }
  prepareColonyField(s,plan){
   if(!flowing(s)||!this.ultra?.frame)return;
   if(growing(s)||hasBotanicalGrowth(s)||plan?.surface?._colonySurface||plan?.grains||s.filLength>0||s.pLiving||s.pVolumeContinuity>0||s.motions?.pVolumeContinuity?.enabled){
@@ -275,7 +288,12 @@ export class Renderer{
   const {surface,solid,studioLayer}=frame;
   if(depthEffectsEnabled(focusFrame(surface,p))){
    const g=this.gl;g.bindFramebuffer(g.READ_FRAMEBUFFER,frame.layers.framebuffer);g.readBuffer(g.COLOR_ATTACHMENT0);g.bindFramebuffer(g.DRAW_FRAMEBUFFER,null);g.blitFramebuffer(0,0,w,h,0,0,w,h,g.COLOR_BUFFER_BIT,g.NEAREST);g.bindFramebuffer(g.FRAMEBUFFER,null);
-   this.applyFocus(surface,p,w,h,null,{...o,beforeFilaments:true});frame.layers.captureColor();
+   // The layered preview already has packed depth at output resolution.
+   // Alpha records geometric coverage even when the surface is translucent.
+   if(o.preview&&surface.renderVersion>=2&&!solid.canUseImplicit(surface,o))
+    this.focusPass.draw(focusFrame(surface,p),w,h,frame.layers.depth,-1);
+   else this.applyFocus(surface,p,w,h,null,{...o,beforeFilaments:true});
+   frame.layers.captureColor();
   }
   const ok=this.select(plan.grains).draw(finishingSource(plan.grains,o),p,w,h,{...o,studioLayer});
   if(ok&&this.needsFilaments(surface,p)){
@@ -337,10 +355,10 @@ export class Renderer{
   return {...source,renderVersion:2};
  }
  prepareFocus(s,p,o,async=false){
-  const source=this.focusBody(s,p);
+  const plan=this.layerPlan(s,p),source=this.focusBody(s,p,plan);
   if(!source)return true;
   this.focusPass??=new FocusPass(this.gl);
-  if(this.select(source).canUseImplicit(source,o))return true;
+  if(o.preview&&plan?.grains&&plan.surface?.renderVersion>=2||this.select(source).canUseImplicit(source,o))return true;
   return this.select(source)[async?'prepareAsync':'prepare'](source,p,{...focusOptions,cancelled:o?.cancelled});
  }
  applyFocus(s,p,w,h,plan,o={}){
@@ -378,12 +396,15 @@ export class Renderer{
  }
  prepare(s,p,o={}){
   s=routedScene(s,p);
-  if(!readyGarden(this.gl,gardenFrame(s,p),false,o.gardenChanged))return false;
+  // Start independent programs together. Only the draw needs the finished mesh.
+  const gardenReady=readyGarden(this.gl,gardenFrame(s,p),false,o.gardenChanged);
+  if(flowing(s))this.ultra??=new Colony(this);
   if(this.needsCooperative(s,p,o))return this.cooperative().prepare(s,p,o);
   p=animationPhase(s,p||0);s=this.physicalState(s,p*motionPeriod(s)/(Math.PI*2),o);
   if(!s)return false;
   s=this.veilFrame(s,p);const graphReady=this.prepareImageGraph(s,o),focusReady=this.prepareFocus(s,p,o)&&graphReady,plan=this.layerPlan(s,p,o);
-  if(plan)return this.prepareLayers(plan,p,o)&&focusReady;
+  if(plan)return this.prepareLayers(plan,p,o)&&focusReady&&gardenReady;
+  if(!gardenReady)return false;
   s=this.endpoint(s,p);
   if(this.veilNeedsBody(s,p)){
    const body=solidBody(s._veilSource);
@@ -745,5 +766,5 @@ export class Renderer{
  pollGpuTime(){this.impl?.pollGpuTime();const g=this.gl,e=this.frameTimer;if(!e||g.isContextLost())return;const disjoint=g.getParameter(e.GPU_DISJOINT_EXT);while(this.frameQueries.length&&(disjoint||g.getQueryParameter(this.frameQueries[0],g.QUERY_RESULT_AVAILABLE))){const q=this.frameQueries.shift();if(!disjoint){const ms=g.getQueryParameter(q,g.QUERY_RESULT)/1e6;if(Number.isFinite(ms)&&ms>0){this.frameGpuMs=ms;this.frameGpuSample++;}}g.deleteQuery(q);}if(disjoint)this.frameGpuMs=null;}pollCompletion(){this.cooperativePreview?.checkError();return this.impl?.pollCompletion();}async waitForGpu(o){if(this.cooperativePreview?.job)await this.cooperativePreview.job.promise;this.cooperativePreview?.checkError();return this.impl?this.impl.waitForGpu(o):true;}
  hardwareInfo(){if(this.impl)return this.impl.hardwareInfo();const gl=this.gl,e=gl.getExtension('WEBGL_debug_renderer_info'),name=gl.getParameter(e?e.UNMASKED_RENDERER_WEBGL:gl.RENDERER);return {name,software:/swiftshader|llvmpipe/i.test(name)};}
  pixels(){return deckCanvasIsFloat(this.canvas)?readFloatCanvasBytes(this.gl):this.impl.pixels();}releaseSurface(){if(this.cooperativePreview?.busy)return false;this.cooperativePreview?.worker.releaseSurface();const ok=this.impl?.releaseSurface()??true;if(ok){this.focusPass?.release();this.focusDepthTarget?.release();this.bodyComposite?.release();this.filamentPass?.release();this.feedbackFinishing?.release();this.finishing?.release();this.glyphFinishing?.release();this.detailFinishing?.release();this.opticalFinishing?.release();this.scanFinishing?.release();this.paletteFinishing?.release();this.imageGraphPass?.release();}return ok;}
- dispose(o){clearTimeout(this.releaseDormant);releaseGarden(this.gl);this.freePair();this.ultra?.dispose();this.ultra=null;this.radiance?.dispose();disposeFinishPrograms(this.gl);this.cooperativePreview?.dispose();this.cooperativePreview=null;disposeDynamics(this.gl);if(!this.gl.isContextLost())for(const q of this.frameQueries)this.gl.deleteQuery(q);this.frameQueries=[];this.focusPass?.dispose();this.focusDepthTarget?.release();this.bodyComposite?.release();this.bodySamples?.dispose();this.bodySamples=null;this.webSamples?.dispose();this.webSamples=null;this.webRestSamples?.dispose();this.webRestSamples=null;this.filamentPass?.dispose();this.filamentPass=null;this.veilTransition?.dispose();this.veilTransition=null;this.scanFinishing?.dispose();this.scanFinishing=null;this.paletteFinishing?.dispose();this.paletteFinishing=null;this.imageGraphPass?.dispose();this.imageGraphPass=null;this.opticalFinishing?.dispose();this.opticalFinishing=null;this.detailFinishing?.dispose();this.detailFinishing=null;this.feedbackFinishing?.dispose();this.feedbackFinishing=null;this.finishing?.dispose();this.finishing=null;this.glyphFinishing?.dispose();this.glyphFinishing=null;const implementations=new Set([...Object.values(this.implementations||{}),this.impl].filter(Boolean));for(const renderer of implementations)renderer.dispose({loseContext:false});if(o?.loseContext!==false)this.recoveryExtension?.loseContext();this.implementations={};this.impl=null;this.slot=null;this.kind=null;}
+ dispose(o){clearTimeout(this.releaseDormant);releaseGarden(this.gl);this.freePair();this.closeGallery();this.ultra?.dispose();this.ultra=null;this.radiance?.dispose();disposeFinishPrograms(this.gl);this.cooperativePreview?.dispose();this.cooperativePreview=null;disposeDynamics(this.gl);if(!this.gl.isContextLost())for(const q of this.frameQueries)this.gl.deleteQuery(q);this.frameQueries=[];this.focusPass?.dispose();this.focusDepthTarget?.release();this.bodyComposite?.release();this.bodySamples?.dispose();this.bodySamples=null;this.webSamples?.dispose();this.webSamples=null;this.webRestSamples?.dispose();this.webRestSamples=null;this.filamentPass?.dispose();this.filamentPass=null;this.veilTransition?.dispose();this.veilTransition=null;this.scanFinishing?.dispose();this.scanFinishing=null;this.paletteFinishing?.dispose();this.paletteFinishing=null;this.imageGraphPass?.dispose();this.imageGraphPass=null;this.opticalFinishing?.dispose();this.opticalFinishing=null;this.detailFinishing?.dispose();this.detailFinishing=null;this.feedbackFinishing?.dispose();this.feedbackFinishing=null;this.finishing?.dispose();this.finishing=null;this.glyphFinishing?.dispose();this.glyphFinishing=null;const implementations=new Set([...Object.values(this.implementations||{}),this.impl].filter(Boolean));for(const renderer of implementations)renderer.dispose({loseContext:false});if(o?.loseContext!==false)this.recoveryExtension?.loseContext();this.implementations={};this.impl=null;this.slot=null;this.kind=null;}
 }

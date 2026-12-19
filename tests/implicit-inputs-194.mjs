@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {implicitSurfaceSource} from '../solid-renderer.js?v=718f362643c8';
-import {newCreation} from '../creative-model.js?v=718f362643c8';
+import {implicitSurfaceSource} from '../solid-renderer.js?v=0c194c4c59e0';
+import {newCreation} from '../creative-model.js?v=0c194c4c59e0';
 
 // An inactive operator newly optimized away should never introduce a new
 // material program when turning on any of these live controls.

@@ -1,6 +1,6 @@
 // The surface writes shaded color and its first visible intersection. Particle
 // fragments read the latter while drawing into their own light buffer.
-import {allocateCanvasColor} from './playground-deck-buffer.js?v=718f362643c8';
+import {allocateCanvasColor} from './playground-deck-buffer.js?v=0c194c4c59e0';
 export class BodyComposite{
  constructor(gl){this.gl=gl;}
  target(width,height){
@@ -17,7 +17,10 @@ export class BodyComposite{
    g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0+i,g.TEXTURE_2D,texture,0);
   });
   g.drawBuffers([g.COLOR_ATTACHMENT0,g.COLOR_ATTACHMENT1]);
-  if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE)throw Error('Composizione dei livelli non disponibile.');
+  if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE){
+   g.bindFramebuffer(g.FRAMEBUFFER,null);this.release();
+   throw Error('Composizione dei livelli non disponibile.');
+  }
   g.bindFramebuffer(g.FRAMEBUFFER,null);
   return this;
  }

@@ -1,44 +1,44 @@
-import {simulationPanel,simulationMatches,pickRule} from './ultra-panel.js?v=718f362643c8';
-import {SIM_SECTIONS} from './ultra.js?v=718f362643c8';
-import {reviewPerformance} from './performance-review.js?v=718f362643c8';
-import {SessionRecorder,openSession} from './performance-session.js?v=718f362643c8';
-import {saveTake} from './performance-take.js?v=718f362643c8';
-import {makeFlowRecorder} from './flow-record.js?v=718f362643c8';
-import {MUSIC_MODES,autoStyle} from './music-style.js?v=718f362643c8';
-import {prepareMixer} from './playground-mixer.js?v=718f362643c8';
-import {stopMusic,startMusic,musicStatus,musicSettings} from './pc-music.js?v=718f362643c8';
-import {musicRowLabel} from './flow-music.js?v=718f362643c8';
-import {mountMusic} from './music-panel.js?v=718f362643c8';
-import {readPerformance,recallMemory} from './performance-state.js?v=718f362643c8';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=718f362643c8';
-import {CATEGORIES} from './parameter-directory.js?v=718f362643c8';
-import {indexParameter,orderedControls,pageStarts,optionLabel,macroPicker,wallKeys,attachReadout,refreshReadouts} from './parameter-browser.js?v=718f362643c8';
-import {configured,linked,CLOUD_PAGE} from './private-cloud.js?v=718f362643c8';
-import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=718f362643c8';
-import {openPCHandoff} from './assistant-handoff.js?v=718f362643c8';
-import {PlaygroundDirector} from './playground-director.js?v=718f362643c8';
-import {BIO_META,FLOW_GROWTH,growthTarget} from './growth-model.js?v=718f362643c8';
-import {FLOW_DEPTHS,FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,FLOW_CAMERA_MODES,flowPalette} from './flow-model.js?v=718f362643c8';
-import {familyName,presetFamily} from './preset-families.js?v=718f362643c8';
-import {CREATION_GROUPS} from './reference-presets.js?v=718f362643c8';
-import {bindDesktopMenu} from './desktop-menu.js?v=718f362643c8';
-import {parameterEditor} from './playground-values.js?v=718f362643c8';
-import {closeLivingSkin} from './living-panel.js?v=718f362643c8';
-import {PlaygroundEngine} from './playground-engine.js?v=718f362643c8';
-import {bindStillButton} from './still-preview.js?v=718f362643c8';
-import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=718f362643c8';
-import {PlaygroundInputs} from './playground-inputs.js?v=718f362643c8';
-import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=718f362643c8';
-import {drawMappingDialog} from './playground-mapping-view.js?v=718f362643c8';
-import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=718f362643c8';
-import {particleCreation} from './particle-model.js?v=718f362643c8';
-import {readPreset} from './preset-files.js?v=718f362643c8';
-import {controlHelp,conditionPlan,conditionChangeTitle,applyConditionPatch} from './control-help.js?v=718f362643c8';
-import {MUTATIONS} from './playground-performance.js?v=718f362643c8';
-import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,flowSoloUnavailable,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=718f362643c8';
-import {FINISH_ORDER} from './finishing.js?v=718f362643c8';
-import {mixPads} from './mix-pads.js?v=718f362643c8';
-import {numericTarget,LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,MIX_CHOICES,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=718f362643c8';
+import {simulationPanel,simulationMatches,pickRule} from './ultra-panel.js?v=0c194c4c59e0';
+import {SIM_SECTIONS} from './ultra.js?v=0c194c4c59e0';
+import {reviewPerformance} from './performance-review.js?v=0c194c4c59e0';
+import {SessionRecorder,openSession} from './performance-session.js?v=0c194c4c59e0';
+import {saveTake} from './performance-take.js?v=0c194c4c59e0';
+import {makeFlowRecorder} from './flow-record.js?v=0c194c4c59e0';
+import {MUSIC_MODES,autoStyle} from './music-style.js?v=0c194c4c59e0';
+import {prepareMixer} from './playground-mixer.js?v=0c194c4c59e0';
+import {stopMusic,startMusic,musicStatus,musicSettings} from './pc-music.js?v=0c194c4c59e0';
+import {musicRowLabel} from './flow-music.js?v=0c194c4c59e0';
+import {mountMusic} from './music-panel.js?v=0c194c4c59e0';
+import {readPerformance,recallMemory} from './performance-state.js?v=0c194c4c59e0';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=0c194c4c59e0';
+import {CATEGORIES} from './parameter-directory.js?v=0c194c4c59e0';
+import {indexParameter,orderedControls,pageStarts,optionLabel,macroPicker,wallKeys,attachReadout,refreshReadouts} from './parameter-browser.js?v=0c194c4c59e0';
+import {configured,linked,CLOUD_PAGE} from './private-cloud.js?v=0c194c4c59e0';
+import {onlineDirector,DIRECTOR_ONLINE_URL} from './director-connection.js?v=0c194c4c59e0';
+import {openPCHandoff} from './assistant-handoff.js?v=0c194c4c59e0';
+import {PlaygroundDirector} from './playground-director.js?v=0c194c4c59e0';
+import {BIO_META,FLOW_GROWTH,growthTarget} from './growth-model.js?v=0c194c4c59e0';
+import {FLOW_DEPTHS,FLOW_MOODS,FLOW_COLORS,FLOW_PALETTES,FLOW_CAMERA_MODES,flowPalette} from './flow-model.js?v=0c194c4c59e0';
+import {familyName,presetFamily} from './preset-families.js?v=0c194c4c59e0';
+import {CREATION_GROUPS} from './reference-presets.js?v=0c194c4c59e0';
+import {bindDesktopMenu} from './desktop-menu.js?v=0c194c4c59e0';
+import {parameterEditor} from './playground-values.js?v=0c194c4c59e0';
+import {closeLivingSkin} from './living-panel.js?v=0c194c4c59e0';
+import {PlaygroundEngine} from './playground-engine.js?v=0c194c4c59e0';
+import {bindStillButton} from './still-preview.js?v=0c194c4c59e0';
+import {mountPerformanceDesk,createMixScore,updateKeycaps} from './playground-desk.js?v=0c194c4c59e0';
+import {PlaygroundInputs} from './playground-inputs.js?v=0c194c4c59e0';
+import {installRhythmShortcuts,recordMappingEdit} from './playground-mapping.js?v=0c194c4c59e0';
+import {drawMappingDialog} from './playground-mapping-view.js?v=0c194c4c59e0';
+import {newCreation,normalizeCreation,motionPreset} from './creative-model.js?v=0c194c4c59e0';
+import {particleCreation} from './particle-model.js?v=0c194c4c59e0';
+import {readPreset} from './preset-files.js?v=0c194c4c59e0';
+import {controlHelp,conditionPlan,conditionChangeTitle,applyConditionPatch} from './control-help.js?v=0c194c4c59e0';
+import {MUTATIONS} from './playground-performance.js?v=0c194c4c59e0';
+import {LIVE_LFOS,LFO_RATE,RHYTHM_NAME,SEQ_DIVISIONS,mappedSequenceControl,seedLivePatches,sequenceControl,sequenceTracks,sequenceUnit,setSequenceUnit,setLfoControl,lfoWave,flowControlAllowed,flowSoloUnavailable,directorOverlayControl,flowModulationAllowed} from './playground-signals.js?v=0c194c4c59e0';
+import {FINISH_ORDER} from './finishing.js?v=0c194c4c59e0';
+import {mixPads} from './mix-pads.js?v=0c194c4c59e0';
+import {numericTarget,LIVE_FILTERS,LIVE_BUSES,MOD_SOURCES,TRANSITIONS,MIX_CHOICES,normalizePlayground,defaultPlayground,sceneOnly,bindingName,readParameter,parameterFromUnit,parameterCatalog,clamp} from './playground-model.js?v=0c194c4c59e0';
 
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const button=(text,fn,cls='outline')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b;};
@@ -510,7 +510,7 @@ export function mountPlayground(api){
    if(document.activeElement!==c&&c.value!==hex)c.value=hex;
   }
  }
- let musicDetailsOpen=true;
+ let musicDetailsOpen=false;
  function flowMusicControl(){
   const box=el('section','pg-flow-music'),line=el('div','pg-flow-audio-line');
   const auto=el('input');auto.type='checkbox';auto.dataset.flowMusic='';
@@ -760,8 +760,8 @@ export function mountPlayground(api){
   rec.dataset.flowRecord='';rec.disabled=!engine.decks[config.mix<.5?'A':'B'];
   recording.append(rec,el('span','','Uscita live · senza audio'));
   const audio=flowMusicControl();
-  if(single){
-   // Keep the source, automatic response and transport within the first screen.
+  {
+   // Show the source, automatic response and transport within the first screen.
    const sources=audio.querySelector('.pg-flow-audio-line');
    if(sources){
     const body=el('details','flow-listening');
@@ -769,8 +769,8 @@ export function mountPlayground(api){
     for(const node of [...audio.children])if(node!==sources)body.append(node);
     audio.replaceChildren(sources,body);
    }
-   motion.before(audio);
-  }else flowPanel.append(audio);
+   if(single)motion.before(audio);else flowPanel.append(audio);
+  }
   const music=fold('Musica',audio);
   if(lookSource)variants.append(lookSource);
   const signal=el('output');
@@ -1737,7 +1737,7 @@ export function mountPlayground(api){
    const {fps,sourceFps,outputFps,sceneGapMs}=engine.stats;
    const mix=Math.round(outputFps??fps),scene=Math.round(sourceFps??fps);
    const detail=sceneGapMs>80?' · pausa '+sceneGapMs+' ms':engine.scale<1||engine.workload<1?' · anteprima adattiva':'';
-   status.textContent=scene+' fps scena · '+mix+' fps mix'+detail;}}
+    status.textContent=scene+' fps scena · '+mix+' fps mix'+detail;}}
  async function open(source){if(active||opening)return;opening=true;directorView=false;opener.disabled=true;try{
    const fresh=canvas.cloneNode();
    const note=setTimeout(()=>api.toast('Preparo il mixer…'),350);
@@ -1759,11 +1759,22 @@ export function mountPlayground(api){
     else{message(text);const status=mapDialog.querySelector('[role=status]');if(mapDialog.open&&status)status.textContent=text;}
    },canvas);
    const solo=engine.flow.single;
-   if(solo)engine.flow.start();
+   if(solo){
+    engine.flow.start();
+    if(source==='single'){
+     const src=api.previewSource?.();
+     if(src){engine.holdSource=src;engine.mixer.upload(config.flow.singleDeck==='A'?0:1,src);}
+    }
+   }
    render();message(solo?'Preparo la scena…':'Preparo le due scene vive…');syncTimer=setInterval(sync,150);
    if(solo){
     const id=config.flow.singleDeck;
-    await loadScene(id,config.singleScene||config.decks[id]);
+    const started=engine;
+    if(!await loadScene(id,config.singleScene||config.decks[id])&&active&&engine===started&&!started.decks[id]&&!started.pending[id]){
+     message('Riprovo dalla scena originale…');
+     const ok=await started.load(id,{...(config.singleScene||config.decks[id]),recovering:true});
+     if(!ok&&active&&engine===started)message('Scena sospesa · premi Evolvi per riprovare');
+    }
    }else{
     await loadScene('A',config.decks.A);
     if(active&&engine&&!engine.flow.single&&!engine.decks.B&&!engine.pending.B){

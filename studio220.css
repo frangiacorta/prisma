@@ -18,7 +18,7 @@
  #pr-tools[aria-pressed=true]::after{content:'−'}
  .pr-studio :is(#pr-library,#pr-tools):is(:hover,[aria-pressed=true],[aria-expanded=true]){background:#233431;color:var(--pr-edit);border-color:#47615f}
  .pr-studio:not(.pr-tools-open) .topbar :is(.random-bar>:not(.workspace-action-group),.random-bar .workspace-action-group>:not(#favorite),.moodboard-link,.workflow-menu),
- .pr-studio:not(.pr-tools-open) .studio-desk :is(.frame-jog,.preview-performance>:not(.still-switch,#quality-status,#render-stats),.rack-assistant,#motion-tab,#control-level,#base-inspect,[data-edit-scene-seed]),
+ .pr-studio:not(.pr-tools-open) .studio-desk :is(.frame-jog,.preview-performance>:not(.still-switch,#quality-status,#render-stats),#motion-tab,#control-level,#base-inspect,[data-edit-scene-seed]),
  .pr-studio:not(.pr-tools-open) .stage-toolbar .canvas-tools>:not(.scene-interactions),
  .pr-studio:not(.pr-collections) #controls:not(.only-changed) .inspector-overview:not(:has(.control-shelf-results:not([hidden]))) .control-shelf-bar,
  .pr-studio #controls .section-shortcuts{display:none!important}
@@ -124,3 +124,19 @@
  .pr-studio .pg-shell.pg-desk .pg-flow-panel .vj-controls>.pg-control{min-height:37px}
  .pr-studio .pg-shell.pg-desk .pg-console .pr-fold>summary{min-height:40px}
 }
+#playground .pg-status[data-preview]:not([data-preview=""])::before{content:attr(data-preview) '  ·  ';font-variant-numeric:tabular-nums;color:#ccd8df}
+#actual-resolution{white-space:nowrap;flex:none;color:#ccd8df;font:12px ui-monospace,monospace;margin-left:auto;padding:0 10px}
+#save-scene{width:min(380px,92vw);color:#e1e6eb;padding:22px;border:1px solid #444d55;border-radius:8px;background:#1a1e22}
+#save-scene form,#save-scene label{display:grid;gap:12px}
+#save-scene input{width:100%;padding:10px;font-size:16px}
+#save-scene footer{display:flex;justify-content:end;gap:10px}
+#save-scene::backdrop{background:#07090d88}
+#save-scene button{padding:9px 16px}
+.pr-studio .studio-desk button.rack-assistant{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;width:auto;padding:0 10px}
+.pr-studio .studio-desk #assistant-section[open]{position:fixed;z-index:75;left:15px;top:104px;width:min(525px,85vw);max-height:calc(100vh - 138px);overflow:auto;border:1px solid #41494e;box-shadow:0 14px 36px #0006;background:#171b20}
+
+.bio-distribution{display:flex;align-items:center;gap:4px;padding-block:6px;flex-wrap:wrap;font-size:12px}
+.bio-distribution button{font-size:12px;padding:5px 7px}
+
+.pc-advanced{border-top:1px solid #394047;margin-top:8px;grid-column:1/-1}
+.pc-advanced>summary{cursor:pointer;color:#cdd7de;padding:10px 0}

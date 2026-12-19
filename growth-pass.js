@@ -1,8 +1,8 @@
-import {linearRgb} from './material-color.js?v=718f362643c8';
-import {growing,meshConfig} from './growth-model.js?v=718f362643c8';
-import {livingOcclusionGLSL} from './living-composition.js?v=718f362643c8';
-import {BOTANICAL_SPACE_GLSL} from './botanical-space.js?v=718f362643c8';
-import {probe,picking} from './scene-pick.js?v=718f362643c8';
+import {linearRgb} from './material-color.js?v=0c194c4c59e0';
+import {growing,meshConfig} from './growth-model.js?v=0c194c4c59e0';
+import {livingOcclusionGLSL} from './living-composition.js?v=0c194c4c59e0';
+import {BOTANICAL_SPACE_GLSL} from './botanical-space.js?v=0c194c4c59e0';
+import {probe,picking} from './scene-pick.js?v=0c194c4c59e0';
 // Each bank keeps one completed graph and at most one job. Do not start a
 // job at all for a scene without growth. Only changes to topology invalidate it.
 const bank=new WeakMap();
@@ -45,12 +45,12 @@ function submit(gl,job,task){
  const fallback=async()=>{
   job.worker?.terminate();job.worker=null;
   try{
-   const {makeGrowth}=await import('./growth-mesh.js?v=718f362643c8');
+   const {makeGrowth}=await import('./growth-mesh.js?v=0c194c4c59e0');
    if(bank.get(gl)===job)finish(makeGrowth(task.config,job.cache??={}));
   }catch(error){finish(null,error)}
  };
  try{
-  const w=job.worker??=new Worker(new URL('./growth-worker.js?v=718f362643c8',import.meta.url),{type:'module'});
+  const w=job.worker??=new Worker(new URL('./growth-worker.js?v=0c194c4c59e0',import.meta.url),{type:'module'});
   w.onmessage=e=>finish(e.data);w.onerror=fallback;w.postMessage(task.config);
  }catch{fallback()}
 }
@@ -235,19 +235,26 @@ void main(){
  q.xz=rot(uPose.w+h*(uWarp.y+.34*bend*uHabit.z))*q.xz;
  q.xz+=h*(.21*uHabit.z*vec2(bend,sin(clock+h*2.))+.16*vec2(energy,wave));
  q+=h*(uWarp.x*.3+uWarp.z*.15)*sin(q.yzx*uWarp.w+clock);
+ // Vary azimuth on each additional shoot, preserving the original root.
+ if(id>0.){
+  float turn=id*2.399963;
+  q.xz=rot(turn)*q.xz;
+
+ }
  vec3 local=q*plantAxes()*uFrame.x*uPose.z;
  vec3 p=root+basis*local;
  if(uForceCount>0||uDynAmount>0.||spatialWarpActive()){
   p=dynamicsForward(p+scenePointOffset(p))+(root-dynamicsForward(root+scenePointOffset(root)))*bindingGain;
  }
  vec3 nn=normal;
+ if(id>0.)nn.xz=rot(id*2.399963)*nn.xz;
  nn.xz=rot(uPose.w+h*(uWarp.y+.34*bend*uHabit.z))*nn.xz;
  vNormal=basis*normalize(nn/plantAxes()+vec3(1.e-10));
  vUV=kind==1.?trait.yw:vec2(theta,h);
  // Detach tips on contact with a neighbouring anchor. The root stays pinned.
  if(uContact.x>0.&&uContact.y>1.&&bindingGain>.0){
   float gap=.18*uFrame.x*uPose.z;
-  for(int j=0;j<12;j++){
+  for(int j=0;j<24;j++){
    if(float(j)>=uContact.y)break;
    if(j==gl_InstanceID)continue;
    vec3 ignored;vec4 other=rootAt(2*j,ignored);
@@ -715,7 +722,7 @@ export class GrowthPass{
   const o=this.o,g=o.gl,p=this.program,mesh=bank.get(g)?.mesh;
   if(!mesh)return;
   if(mesh!==this.mesh)this.upload(mesh);
-  const roots=Math.min(Math.round(s.bioSites),parent||o.studioLayer?.webAttachment||o.studioLayer?.attachment||s.pLiving?12:Math.max(1,s.pCount));
+  const roots=Math.min(Math.round(s.bioSites),parent||o.studioLayer?.webAttachment||o.studioLayer?.attachment||s.pLiving?24:Math.max(1,s.pCount));
   web.resize(s,roots);web.sample(s,phase,false);
   o.settings(p,s,phase);if(s._bioOpacity!=null)o.u(p,'uPoints',s.pSize,s.pSizeVar,s._bioOpacity,s.pSoftness);o.tex(p,'uRoots',web.texture,3);o.tex(p,'uSwarm',this.swarm,27);
   o.tex(p,'uParentSites',parent?.texture||web.texture,25);

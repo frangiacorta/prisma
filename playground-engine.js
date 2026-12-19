@@ -1,15 +1,15 @@
-import {FlowPacing,paceTake} from './flow-pacing.js?v=718f362643c8';
-import {LiveTake} from './live-take.js?v=718f362643c8';
-import {PerformanceTake} from './performance-take.js?v=718f362643c8';
-import {FlowProbe} from './flow-vision.js?v=718f362643c8';
-import {LocalPulse,musicInputs,musicSettings,musicFrame,musicScene,musicClock,stopMusic,followMusicClock} from './pc-music.js?v=718f362643c8';
-import {shareProgram} from './program-output.js?v=718f362643c8';
-import {liveSignal,advanceMemory,liveClock} from './performance-state.js?v=718f362643c8';
-import {Renderer,routedScene,sampleFrame} from './renderer.js?v=718f362643c8';
-import {animationPhase,usesFixedCadence,loopStatus} from './animation-clock.js?v=718f362643c8';
-import {FINISH_DEFAULTS,FINISH_FILTERS} from './finishing.js?v=718f362643c8';
-import {hasBotanicalGrowth} from './botanical-model.js?v=718f362643c8';
-import {hasFibres} from './ultra.js?v=718f362643c8';
+import {FlowPacing,paceTake} from './flow-pacing.js?v=0c194c4c59e0';
+import {LiveTake} from './live-take.js?v=0c194c4c59e0';
+import {PerformanceTake} from './performance-take.js?v=0c194c4c59e0';
+import {FlowProbe} from './flow-vision.js?v=0c194c4c59e0';
+import {LocalPulse,musicInputs,musicSettings,musicFrame,musicScene,musicClock,stopMusic,followMusicClock} from './pc-music.js?v=0c194c4c59e0';
+import {shareProgram} from './program-output.js?v=0c194c4c59e0';
+import {liveSignal,advanceMemory,liveClock} from './performance-state.js?v=0c194c4c59e0';
+import {Renderer,routedScene,sampleFrame} from './renderer.js?v=0c194c4c59e0';
+import {animationPhase,usesFixedCadence,loopStatus} from './animation-clock.js?v=0c194c4c59e0';
+import {FINISH_DEFAULTS,FINISH_FILTERS} from './finishing.js?v=0c194c4c59e0';
+import {hasBotanicalGrowth} from './botanical-model.js?v=0c194c4c59e0';
+import {hasFibres} from './ultra.js?v=0c194c4c59e0';
 
 // Stage a new seed without blocking the mix in the compositor's thread.
 // A blocked module worker (local file, CSP) falls back to the same builder.
@@ -19,7 +19,7 @@ function prepareLivePlant(state,cancelled,performancePlant){
   let worker,timer;
   const done=result=>{clearInterval(timer);worker?.terminate();resolve(result);};
   try{
-   worker=new Worker(new URL('./botanical-worker.js?v=718f362643c8',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./botanical-worker.js?v=0c194c4c59e0',import.meta.url),{type:'module'});
    const start=performance.now();
    timer=setInterval(()=>{if(cancelled()||performance.now()-start>6000)done(null);},80);
    worker.onmessage=e=>done(e.data);
@@ -29,23 +29,23 @@ function prepareLivePlant(state,cancelled,performancePlant){
   }catch{done(null);}
  });
 }
-import {enableDeckPrecision} from './playground-deck-buffer.js?v=718f362643c8';
-import {activateEditedTint} from './studio-model.js?v=718f362643c8';
-import {FlowDirector,manualFlowScene} from './playground-flow.js?v=718f362643c8';
-import {passageLens} from './flow-camera.js?v=718f362643c8';
-import {PlaygroundMixer,bDesaturationAmount} from './playground-mixer.js?v=718f362643c8';
-import {hasMotion,normalizeCreation} from './creative-model.js?v=718f362643c8';
-import {LoopResolution,stillRefinementEnabled} from './still-preview.js?v=718f362643c8';
-import {PlaygroundStill} from './playground-still.js?v=718f362643c8';
-import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=718f362643c8';
-import {filterOverlay,mutationBetween} from './playground-performance.js?v=718f362643c8';
-import {BIO_META,bioValue,growthTarget,growing,sources as growthSources} from './growth-model.js?v=718f362643c8';
-import {parameterUnits} from './parameter-units.js?v=718f362643c8';
+import {enableDeckPrecision} from './playground-deck-buffer.js?v=0c194c4c59e0';
+import {activateEditedTint} from './studio-model.js?v=0c194c4c59e0';
+import {FlowDirector,manualFlowScene} from './playground-flow.js?v=0c194c4c59e0';
+import {passageLens} from './flow-camera.js?v=0c194c4c59e0';
+import {PlaygroundMixer,bDesaturationAmount} from './playground-mixer.js?v=0c194c4c59e0';
+import {hasMotion,normalizeCreation} from './creative-model.js?v=0c194c4c59e0';
+import {LoopResolution,stillRefinementEnabled} from './still-preview.js?v=0c194c4c59e0';
+import {PlaygroundStill} from './playground-still.js?v=0c194c4c59e0';
+import {sceneOnly,parameterCatalog,readParameter,writeParameter,parameterFromUnit,colorMix,clamp,transitionSeconds,transitionValue} from './playground-model.js?v=0c194c4c59e0';
+import {filterOverlay,mutationBetween} from './playground-performance.js?v=0c194c4c59e0';
+import {BIO_META,bioValue,growthTarget,growing,sources as growthSources} from './growth-model.js?v=0c194c4c59e0';
+import {parameterUnits} from './parameter-units.js?v=0c194c4c59e0';
 const modulationScales=new WeakMap();
-import {LIVE_LFOS,lfoWave,flowModulationAllowed,flowSoloUnavailable,sequenceTracks} from './playground-signals.js?v=718f362643c8';
+import {LIVE_LFOS,lfoWave,flowModulationAllowed,flowSoloUnavailable,sequenceTracks} from './playground-signals.js?v=0c194c4c59e0';
 
-import {autoStyle} from './music-style.js?v=718f362643c8';
-import {listenForStyle} from './music-listener.js?v=718f362643c8';
+import {autoStyle} from './music-style.js?v=0c194c4c59e0';
+import {listenForStyle} from './music-listener.js?v=0c194c4c59e0';
 const effects=Object.values(FINISH_FILTERS);
 const effectGain=f=>!f?.enabled?1:f.fxEnabled===false?0:clamp(f.fxAmount??1);
 
@@ -91,16 +91,33 @@ export class PlaygroundEngine{
   this.still=new PlaygroundStill(this);
   shareProgram(canvas,this.listeners.signal);
   window.addEventListener('prisma-still-refinement',()=>{for(const id of ['A','B'])this.still.reset(id);},{signal:this.listeners.signal});
-  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();this.notify('notice','','Ripristino dell’uscita in corso…');},{signal:this.listeners.signal});
+  let stillFrame;
+  const clearStill=()=>{stillFrame?.remove();stillFrame=null;};
+  this.listeners.signal.addEventListener('abort',clearStill,{once:true});
+  canvas.addEventListener('webglcontextlost',e=>{
+   e.preventDefault();this.notify('notice','','Ripristino dell’uscita in corso…');
+   if(!this.flow.single||this.config.blackout||!canvas.parentElement)return;
+   const bank=this.decks[this.config.flow.singleDeck];
+   const src=bank&&!bank.renderer.gl.isContextLost()&&!bank.submitted?bank.canvas:this.holdSource;
+   if(!src?.width)return;
+   clearStill();
+   const cover=document.createElement('canvas');
+   cover.width=src.width;cover.height=src.height;cover.setAttribute('aria-hidden','true');
+   cover.getContext('2d').drawImage(src,0,0);
+   cover.style.cssText='position:absolute;inset:0;pointer-events:none;object-fit:contain;background:#000';
+   canvas.parentElement.style.position='relative';canvas.after(cover);stillFrame=cover;
+  },{signal:this.listeners.signal});
   canvas.addEventListener('webglcontextrestored',()=>{
    if(this.closed)return;
+   this.probe=null;this.probeDeck=null;
    this.mixer=new PlaygroundMixer(canvas);
+   if(this.holdSource&&this.flow.single)this.mixer.upload(this.config.flow.singleDeck==='A'?0:1,this.holdSource);
    for(const [i,id] of ['A','B'].entries()){
     const d=this.decks[id];if(!d)continue;this.still.reset(id);
-    this.mixer.aspects[i]=d.ratio/this.ratio;this.mixer.upload(i,d.canvas);
+    this.mixer.aspects[i]=d.ratio/this.ratio;d.dirty=true;if(!d.renderer.gl.isContextLost()&&!d.renderer.lost)this.mixer.upload(i,d.canvas);
     if(d.mutation?.fallback){d.mutation.fallback=false;d.mutation.start=Infinity;d.mutation.position=1;}
    }
-   this.notify('notice','','Uscita ripristinata');
+   clearStill();this.notify('notice','','Uscita ripristinata');
   },{signal:this.listeners.signal});
  }
  deckSnapshot(id){const d=this.decks[id];return d?{name:d.name,state:sceneOnly(d.state),phase:d.phase,ratio:d.ratio,playing:d.playing}:structuredClone(this.config.decks[id]);}
@@ -180,7 +197,7 @@ export class PlaygroundEngine{
  async startAudio(file,host){
   stopMusic();this.stopAudio();
   const token=this.audioRevision=(this.audioRevision||0)+1;
-  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=718f362643c8');
+  const {OrbAudioInput}=await import('./vendor/orb/orb-audio.js?v=0c194c4c59e0');
   if(this.closed||token!==this.audioRevision)return false;
   this.audio??=new OrbAudioInput();
   this.audio.attack=.055;this.audio.release=.2;
@@ -454,7 +471,7 @@ export class PlaygroundEngine{
     }
    }
    const canvas=r?.canvas||document.createElement('canvas');
-   if(!r){r=new Renderer(canvas);enableDeckPrecision(r.gl);}
+   if(!r){r=new Renderer(canvas);enableDeckPrecision(r.gl);canvas.addEventListener('webglcontextlost',()=>{r.lost=true;},{once:true});}
    r.flowPlayback=!!definition.score||this.flow.single;
    if(options.liveBotany)options.webRest=state;
    options.warmRadiance=this.config.flow.enabled&&this.config.flow.vision&&this.config.flow.lightDepth>0;
@@ -462,11 +479,11 @@ export class PlaygroundEngine{
    const pendingPlant=options.liveBotany&&hasBotanicalGrowth(state)&&r.flowPlantSeed!==state.seed?
     prepareLivePlant(state,cancelled,options.performancePlant):null;
    const initialDepth=definition.resumeCameraDepth??passageLens(definition.score?.recipe)?.entry;
-   let firstView=this.flow.single?this.flow.renderState(state):initialDepth!=null?{...state,flowCameraDepth:initialDepth,flowCameraOrigin:definition.resumeCameraOrigin??state.pVolumeDolly}:state;
+   let firstView=definition.recovering?state:this.flow.single?this.flow.renderState(state):initialDepth!=null?{...state,flowCameraDepth:initialDepth,flowCameraOrigin:definition.resumeCameraOrigin??state.pVolumeDolly}:state;
    // Prepare the actual volume program while the deck is still off air.
    // A trace of medium keeps its colour contribution below one 8-bit step.
    const flow=this.config.flow;
-   if(flow.enabled&&flow.matrix>0&&flow.intensity>0&&flow.shapeDepth>0&&
+   if(!definition.recovering&&flow.enabled&&flow.matrix>0&&flow.intensity>0&&flow.shapeDepth>0&&
       !state.motions?.pVolumeContinuity?.enabled&&!state.controlLocks?.includes('pVolumeContinuity'))
     firstView={...firstView,_matrixMotion:true,pVolumeContinuity:Math.max(.0005,firstView.pVolumeContinuity||0)};
    const yieldLive=()=>new Promise(resolve=>setTimeout(resolve,12));
@@ -485,7 +502,7 @@ export class PlaygroundEngine{
    // frames later would discard and recreate the entire HDR render chain.
    const warm=reused&&r.canvas.height&&definition.score&&this.config.autoQuality;
    const network=this.config.autoQuality&&firstView.structWeave>0&&firstView.structWeaveBranching>0;
-   const small=network?Math.round(192/Math.sqrt(Math.max(.5,ratio))):definition.score&&this.config.autoQuality?(this.pressure?180:324):540;
+   const small=definition.recovering?216:network?Math.round(192/Math.sqrt(Math.max(.5,ratio))):definition.score&&this.config.autoQuality?(this.pressure?180:324):540;
    const target=Math.min(Math.max(144,Math.round(this.config.resolution*this.scale)),Math.floor(2048/Math.max(1,ratio)));
    const h=warm?Math.min(r.canvas.height,target,network?small:Infinity):Math.min(small,Math.round(this.config.resolution*this.scale),Math.floor(960/Math.max(1,ratio))),w=Math.round(h*ratio);
    // The first density/anchor read can otherwise block the on-air deck while
@@ -536,6 +553,20 @@ export class PlaygroundEngine{
   this.config.decks[id]={state:d.state,name:d.name,phase:d.phase,ratio:d.ratio,playing:d.playing};
   if(old&&old!==this.manualDecks?.[id])this.recycleDeck(old);
  }
+ recoverBank(id,d){
+  if(this.closed||this.decks[id]!==d||this.pending[id]||this.clock<(d.recoverAt||0))return;
+  d.cancelWarm=true;d.recoverAt=this.clock+5;
+  this.notify('notice',id,'Ripristino scena '+id+'…');
+  const definition={...this.deckSnapshot(id),recovering:true,prepareBudget:150000,
+   score:this.flow.scores.get(d),resumeCameraDepth:this.flow.cameraDepth(d),resumeCameraOrigin:this.flow.camera.routes.get(d)?.manualOrigin};
+  void this.load(id,definition).then(ok=>{
+   if(ok&&!this.closed){
+    const fresh=this.decks[id];this.flow.recover(d,fresh);fresh.dirty=true;
+    fresh.recoverAt=this.clock+8;this.lastRenderError='';
+    this.notify('notice',id,'Scena '+id+' ripristinata');
+   }
+  });
+ }
  async load(id,definition){
   if(this.closed)return false;this.still.reset(id);const token=++this.generation[id];this.pending[id]=true;
   if(this.job&&(this.job.to>this.config.mix?'B':'A')===id)this.job=null;
@@ -547,7 +578,7 @@ export class PlaygroundEngine{
   try{
    const inherit=!definition.state?.ultra&&this.config.ultraBanks?.[id];
    const input=inherit?{...definition,state:{...definition.state,ultra:structuredClone(inherit)}}:definition;
-   d=await this.prepareScene(input,cancelled);if(!d||cancelled())return false;
+   d=await (definition.recovering?this.prepareCandidate(input,cancelled):this.prepareScene(input,cancelled));if(!d||cancelled()||d.renderer.gl.isContextLost()||this.mixer.gl.isContextLost())return false;
    if(!this.decks[id]&&!definition.score)this.startupMs=Math.max(this.startupMs||0,performance.now()-started);
    this.installDeck(id,d);this.pending[id]=false;this.notify('ready',id);return true;
   }catch(e){if(!cancelled()){this.pending[id]=false;this.notify('error',id,e.message);}return false;}
@@ -796,7 +827,7 @@ export class PlaygroundEngine{
    // deck uploads, filters and full-size draw. A signalled fence alone
    // cannot prevent getBufferSubData from waiting on *subsequent* work.
    const f=this.config.flow;
-   const inspectable=f.enabled&&f.vision&&!this.job&&!this.config.freeze&&!f.paused&&master>.2&&!this.config.blackout&&
+   const inspectable=!!this.decks[mix<.5?'A':'B']&&f.enabled&&f.vision&&!this.job&&!this.config.freeze&&!f.paused&&master>.2&&!this.config.blackout&&
     (!live||single||((!this.preparing||this.flow.phase==='loading'&&this.flow.progress<.46)&&!this.pressure&&dt<.05&&
      this.pacing.cost<37&&!(this.flow.phase==='ready'&&this.flow.progress>.48)));
    if(this.probe?.sync){
@@ -828,18 +859,18 @@ export class PlaygroundEngine{
      d.lastTime=this.clock;continue;
     }
     // The journey is being drawn ahead of the show (warmJourney). Its time stands still meanwhile.
+    if(r.lost||r.gl.isContextLost()||d.broken){
+     this.recoverBank(id,d);continue;
+    }
+    const expected=onAir(id)&&this.config.flow.enabled&&!d.warming&&!document.hidden&&!this.config.freeze&&!this.config.flow.paused&&
+     !this.config.blackout&&this.config.flow.intensity>0&&(d.dirty||d.submitted||single);
+    if(!expected||d.watchFrames!==d.frames){d.watchFrames=d.frames;d.watchAt=time;}
+    if(expected&&time-(d.watchAt??=time)>8500&&!this.pending[id]){
+     d.watchAt=time;this.recoverBank(id,d);
+    }
     if(d.warming){d.lastTime=this.clock;continue;}
     if((d.fxGain??1)!==fxGain)d.dirty=true;
     if(single&&(this.config.flow.paused||this.config.freeze)&&!d.submitted&&!d.dirty){d.lastTime=this.clock;continue;}
-    if(r.gl.isContextLost()){
-     if(!this.pending[id]&&this.clock>(d.recoverAt||0)){
-      d.recoverAt=this.clock+3;this.notify('notice',id,'Ripristino scena '+id+'…');
-      void this.load(id,{...this.deckSnapshot(id),score:this.flow.scores.get(d),resumeCameraDepth:this.flow.cameraDepth(d),resumeCameraOrigin:this.flow.camera.routes.get(d)?.manualOrigin}).then(ok=>{
-       if(ok)this.flow.recover(d,this.decks[id]);
-      });
-     }
-     continue;
-    }
     r.pollCompletion();
     if(!r.completionSync&&d.submitted)r.pollGpuTime();
     // On costly material passes, keep the last complete frame on air while
@@ -982,8 +1013,12 @@ export class PlaygroundEngine{
       // Reuse only the live deck's last prepared geometry. Preparing an old
       // garden here would cancel the new mesh being built in its worker.
       waiting={...readyScene};opts.standIn=true;
-      for(const k of ['rotateX','rotateY','rotateZ','scale','positionX','positionY','palette','gradientAngle','gradientOffset','gradientScale','environmentAngle','environmentPower','exposure','roughness','metal','gloss']){
+      for(const k of ['stretchX','stretchY','stretchZ','rotateX','rotateY','rotateZ','scale','positionX','positionY','palette','gradientAngle','gradientOffset','gradientScale','environmentAngle','environmentPower','exposure','roughness','metal','gloss']){
        waiting[k]=renderState[k];
+      }
+      // Keep moving in the already compiled family while a new one builds.
+      for(const k of ['deform','twist','waves','pWarp','pVortex','pOrganic','pTravel','structWeaveTension','bioScale','bioFlex','bioTurn','botStemLength','botBranchBend']){
+       if(waiting[k]&&Number.isFinite(renderState[k])&&renderState[k])waiting[k]=renderState[k];
       }
       if(waiting._musicShell&&renderState._musicShell)waiting._musicShell=renderState._musicShell;
       if(waiting._flowProfile&&renderState._flowProfile)waiting._flowProfile=renderState._flowProfile;
@@ -1070,6 +1105,9 @@ export class PlaygroundEngine{
    }
   }catch(e){
    const message=e.message||'Rendering momentaneamente sospeso.';
+   if(/Composizione dei livelli|framebuffer|contesto grafico/i.test(message)){
+    for(const id of ['A','B'])if(onAir(id)&&this.decks[id])this.decks[id].broken=true;
+   }
    if(this.lastRenderError!==message){this.lastRenderError=message;this.notify('error','',message);}
   }
  }

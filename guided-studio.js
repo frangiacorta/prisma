@@ -1,11 +1,11 @@
-import {BASE_FORMS} from './base-forms.js?v=718f362643c8';
-import {grainMix} from './body-layers.js?v=718f362643c8';
-import {newCreation} from './creative-model.js?v=718f362643c8';
-import {createImageNode,MAX_IMAGE_NODES,normalizeImageGraph} from './image-graph.js?v=718f362643c8';
-import {META} from './model.js?v=718f362643c8';
-import {MAX_MOTION_POINTS} from './motion-keyframes.js?v=718f362643c8';
-import {MAX_ROUTES,routeProblem} from './parameter-routing.js?v=718f362643c8';
-import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=718f362643c8';
+import {BASE_FORMS} from './base-forms.js?v=0c194c4c59e0';
+import {grainMix} from './body-layers.js?v=0c194c4c59e0';
+import {newCreation} from './creative-model.js?v=0c194c4c59e0';
+import {createImageNode,MAX_IMAGE_NODES,normalizeImageGraph} from './image-graph.js?v=0c194c4c59e0';
+import {META} from './model.js?v=0c194c4c59e0';
+import {MAX_MOTION_POINTS} from './motion-keyframes.js?v=0c194c4c59e0';
+import {MAX_ROUTES,routeProblem} from './parameter-routing.js?v=0c194c4c59e0';
+import {LIGHT_META,syncMaterialControl} from './studio-model.js?v=0c194c4c59e0';
 
 export function createGuidedProject(){
  const state=newCreation();

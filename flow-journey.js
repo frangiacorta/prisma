@@ -1,4 +1,4 @@
-import {takeSeed} from './flow-recipe.js?v=718f362643c8';
+import {takeSeed} from './flow-recipe.js?v=0c194c4c59e0';
 
 const clamp=(x,lo=0,hi=1)=>Math.min(hi,Math.max(lo,x));
 const rnd=(seed,k)=>takeSeed(seed,k)/4294967296;
@@ -210,6 +210,13 @@ export class JourneyMusic{
   const options=bands[band],force=manual?1:this.event;
   const n=manual?2+Math.floor(3*rnd(root,320)):1+Math.floor(2.6*clamp(force));
   const chosen=new Set(),before=journeyAt(f,f.elapsed).voices;
+  if(manual){
+   // Commit a new direction now. Ramp it in from the next rendered frame.
+   for(const i of [0,2,3,9]){
+    const sign=before[i]>0?-1:1;
+    m.goal[i]=sign*(1.12+.6*rnd(root,522+i));
+   }
+  }
   for(let k=0;k<n;k++){
    let slot=k?Math.floor(rnd(root,72+k)*options.length):manual?Math.floor(rnd(root,52)*3):0;
    while(chosen.has(options[slot]))slot=(slot+1)%options.length;
@@ -221,7 +228,7 @@ export class JourneyMusic{
   }
   m.count=(m.count+1)>>>0;
  }
- advance(f,step){
+ advance(f,step,push=0){
   if(this.event)this.steer(f);
   const m=f.steering;
   if(!m)return;
@@ -235,7 +242,7 @@ export class JourneyMusic{
    // Keep the framing and colour on long arcs, let folds travel further.
    const response=i===7||i===8||i===11?.16:.43;
    m.clock[i]+=step*this.presence*response*(speed-1);
-   const change=step/(.63+.9*rnd(f.seed,i+395));
+   const change=step*(1+3*push)/(.63+.9*rnd(f.seed,i+395));
    m.offset[i]=follow(m.offset[i],m.goal[i],change,1);
    m.goal[i]*=Math.exp(-step/(17+31*rnd(f.seed,i+490)));
   }

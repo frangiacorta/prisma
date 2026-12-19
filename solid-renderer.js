@@ -1,32 +1,32 @@
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=718f362643c8';
-import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=718f362643c8';
-import {probe,picking} from './scene-pick.js?v=718f362643c8';
-import {phraseGLSL,shellVectors,shellKeys,profileActive,profilePoint} from './phrase-shell.js?v=718f362643c8';
-import {gpuDeadline} from './render-guard.js?v=718f362643c8';
-import {PHOTO_GAMMA_GLSL} from './material-color.js?v=718f362643c8';
-import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=718f362643c8';
-import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=718f362643c8';
-import {ImplicitRayStatus} from './implicit-ray-status.js?v=718f362643c8';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=718f362643c8';
-import {WARP_TRACK_KEYS} from './warp-map.js?v=718f362643c8';
-import {focusSlope} from './finishing.js?v=718f362643c8';
-import {pouchWeight} from './weave-pouch.js?v=718f362643c8';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=718f362643c8';
-import {INDEPENDENT_FAN_HIT_MAIN,INDEPENDENT_FAN_ACCUMULATE_MAIN,independentFanGeometry,independentFanMaterialPoint} from './implicit-fan-geometry.js?v=718f362643c8';
-import {GROWTH_GLSL,GROWTH_GEOMETRY_KEYS,growthGeometryEnabled,growthFieldAt,growthNormalOffset,prepareGrowth,prepareGrowthAsync,bindGrowth,disposeGrowth} from './growth-material.js?v=718f362643c8';
-import {IMPLICIT_SURFACE_UNIFORMS,IMPLICIT_SURFACE_MAIN,IMPLICIT_ACCUMULATE_MAIN} from './implicit-surface-pass.js?v=718f362643c8';
-import {ImplicitHitPass,IMPLICIT_HIT_MAIN,FRACTAL_HIT_MAIN} from './implicit-hit-pass.js?v=718f362643c8';
-import {deformationActive} from './deformation-stack.js?v=718f362643c8';
-import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=718f362643c8';
-import {hasOtherSolidForces,hasSolidForces,solidForceSlope,solidForceMap,withSolidForces,uploadSolidForces,pointsOnly,pointSculptShader,activeSculptPoints,bindPointSculpt,ellipsoidPoints} from './solid-forces.js?v=718f362643c8';
-import {flowWarpInversePoint} from './flow-warp.js?v=718f362643c8';
-import {baseFormField,baseFormUniforms,BASE_FORM_GLSL,FIGURE_SCALE,LAST_BASE_FORM,baseProgramKey,ROUND_BASE_FIELDS} from './base-forms.js?v=718f362643c8';
-import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META,STRUCTURE_GLSL,hasStructure,structureMayChange,structureBounds,structureUniforms,structureWarp,structureField,loopBlend} from './structure-model.js?v=718f362643c8';
-import {CELLULAR_FIELD_KEYS,CELLULAR_GLSL,CELLULAR_META,CELLULAR_PHASES,cellularBounds,cellularField,cellularMayChange,uploadCellular} from './cellular-form.js?v=718f362643c8';
-import {FRACTAL_GLSL,FRACTAL_KEYS,FRACTAL_META,fractalBounds,fractalField,uploadFractal} from './fractal-form.js?v=718f362643c8';
-import {META} from './model.js?v=718f362643c8';
-import {hasMotionPoints,isBotanicalAzimuth,isMotionAngle,LIGHT_PULSE_RANGE,motionPointOffset,motionPointValue,pointTurns} from './motion-keyframes.js?v=718f362643c8';
-import {loopStatus,motionPeriod,trackCycles} from './animation-clock.js?v=718f362643c8';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=0c194c4c59e0';
+import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=0c194c4c59e0';
+import {probe,picking} from './scene-pick.js?v=0c194c4c59e0';
+import {phraseGLSL,shellVectors,shellKeys,profileActive,profilePoint} from './phrase-shell.js?v=0c194c4c59e0';
+import {gpuDeadline} from './render-guard.js?v=0c194c4c59e0';
+import {PHOTO_GAMMA_GLSL} from './material-color.js?v=0c194c4c59e0';
+import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=0c194c4c59e0';
+import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=0c194c4c59e0';
+import {ImplicitRayStatus} from './implicit-ray-status.js?v=0c194c4c59e0';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=0c194c4c59e0';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=0c194c4c59e0';
+import {focusSlope} from './finishing.js?v=0c194c4c59e0';
+import {pouchWeight} from './weave-pouch.js?v=0c194c4c59e0';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=0c194c4c59e0';
+import {INDEPENDENT_FAN_HIT_MAIN,INDEPENDENT_FAN_ACCUMULATE_MAIN,independentFanGeometry,independentFanMaterialPoint} from './implicit-fan-geometry.js?v=0c194c4c59e0';
+import {GROWTH_GLSL,GROWTH_GEOMETRY_KEYS,growthGeometryEnabled,growthFieldAt,growthNormalOffset,prepareGrowth,prepareGrowthAsync,bindGrowth,disposeGrowth} from './growth-material.js?v=0c194c4c59e0';
+import {IMPLICIT_SURFACE_UNIFORMS,IMPLICIT_SURFACE_MAIN,IMPLICIT_ACCUMULATE_MAIN} from './implicit-surface-pass.js?v=0c194c4c59e0';
+import {ImplicitHitPass,IMPLICIT_HIT_MAIN,FRACTAL_HIT_MAIN} from './implicit-hit-pass.js?v=0c194c4c59e0';
+import {deformationActive} from './deformation-stack.js?v=0c194c4c59e0';
+import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=0c194c4c59e0';
+import {hasOtherSolidForces,hasSolidForces,solidForceSlope,solidForceMap,withSolidForces,uploadSolidForces,pointsOnly,pointSculptShader,activeSculptPoints,bindPointSculpt,ellipsoidPoints} from './solid-forces.js?v=0c194c4c59e0';
+import {flowWarpInversePoint} from './flow-warp.js?v=0c194c4c59e0';
+import {baseFormField,baseFormUniforms,BASE_FORM_GLSL,FIGURE_SCALE,LAST_BASE_FORM,baseProgramKey,ROUND_BASE_FIELDS} from './base-forms.js?v=0c194c4c59e0';
+import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META,STRUCTURE_GLSL,hasStructure,structureMayChange,structureBounds,structureUniforms,structureWarp,structureField,loopBlend} from './structure-model.js?v=0c194c4c59e0';
+import {CELLULAR_FIELD_KEYS,CELLULAR_GLSL,CELLULAR_META,CELLULAR_PHASES,cellularBounds,cellularField,cellularMayChange,uploadCellular} from './cellular-form.js?v=0c194c4c59e0';
+import {FRACTAL_GLSL,FRACTAL_KEYS,FRACTAL_META,fractalBounds,fractalField,uploadFractal} from './fractal-form.js?v=0c194c4c59e0';
+import {META} from './model.js?v=0c194c4c59e0';
+import {hasMotionPoints,isBotanicalAzimuth,isMotionAngle,LIGHT_PULSE_RANGE,motionPointOffset,motionPointValue,pointTurns} from './motion-keyframes.js?v=0c194c4c59e0';
+import {loopStatus,motionPeriod,trackCycles} from './animation-clock.js?v=0c194c4c59e0';
 // This module is intentionally self-contained: exported HTML wallpapers run offline.
 // Shared procedural coating; reuses Prisma's spectral thin-film reflection below.
 // Periodic 3D domain warp changes optical thickness, never screen-space pigment.
@@ -2565,6 +2565,11 @@ const raisedWeave=source=>motionInterval(source,'structWeaveGrowth')[1]>.000001;
 const growthVariant=source=>source.renderVersion>=2&&growthGeometryEnabled(source)?GROWTH_GEOMETRY:0;
 const weaveVariant=source=>raisedWeave(source)||motionInterval(source,'structWeaveBranching')[1]>.000001||motionInterval(source,'structWeaveMembrane')[1]>.000001||
  motionInterval(source,'structWeaveNodes')[1]>.000001&&motionInterval(source,'structWeaveVariation')[1]>.000001?WEAVE_DETAIL:0;
+function opticalPreviewSource(s,o,phase){
+ if(!s._colonySurface||!o.preview||o.quality!=='fast'||!s.growthAmount||!s.growthExtrusion||s.transparency<=.0001||s.thinShell>=.999||fanVariant(s)||weaveVariant(s))return s;
+ if(!(renderKey(sampleFrame(s,phase),o,s)&ATLAS_PREVIEW))return s;
+ return {...s,_bakeTransport:true,_colonySurface:false};
+}
 function bakeVariant(source){
  const petals=motionInterval(source,'petalAmount')[1]>.000001,stem=motionInterval(source,'stemAmount')[1]>.000001;
  let key=ATLAS_BAKE|fanVariant(source)|growthVariant(source)|weaveVariant(source);
@@ -2782,7 +2787,7 @@ layout(location=1) out vec4 studioDepth;
 uniform float uStudioOpacity;`)
    .replace('coverage*=uFilCore;',`float z=clamp((16.-point.z)/32.,0.,.99999);
    vec2 packed=fract(z*vec2(1.,255.));packed.x-=packed.y/255.;
-   studioDepth=vec4(packed,hit?clamp(uStudioOpacity*uFilCore*(1.-uMat.x),0.,1.):0.,1.);
+   studioDepth=vec4(packed,hit?clamp(uStudioOpacity*uFilCore*(1.-uMat.x),0.,1.):0.,hit?1.:0.);
    coverage*=uFilCore*uStudioOpacity;halo*=uStudioOpacity;`);
  }
  if(key&FOCUS_DEPTH)source=source.replace('normal=hit?surfaceNormal(point):vec3(0,0,1);',`float focusZ=clamp((16.-point.z)/32.,0.,.99999);
@@ -2865,7 +2870,7 @@ function stackShader(shader,field,localOnly){
 function localImplicit(s){
  return !!spatialDeformationVariant(s)&&!s.motions?.dynAmount?.enabled&&!hasOtherSolidForces(s);
 }
-import {advectOpticalSurface,opticalField,bindNativeField} from './optical-colony.js?v=718f362643c8';
+import {advectBakedField,advectOpticalSurface,opticalField,bindNativeField} from './optical-colony.js?v=0c194c4c59e0';
 export function implicitGeometrySource(source,{main,floatAtlas=true,independentFan=false}={}){
  let shader=specializeTissue(variantSource(implicitGeometryKey(source),floatAtlas,weaveKernel(source),extraBase(source)),source);
  if(profileActive(source))shader=applyProfile(shader);
@@ -3177,6 +3182,12 @@ export class Renderer{
  endGpuTimer(q){if(!q)return;this.gl.endQuery(this.timerExtension.TIME_ELAPSED_EXT);this.timerQueries.push(q);}
  assertAvailable(){if(this.disposed||this.gl.isContextLost())throw new Error('La grafica è temporaneamente sospesa. La creazione è conservata.');}
  compileShader(type,source){const g=this.gl,shader=g.createShader(type);g.shaderSource(shader,source);g.compileShader(shader);if(!g.getShaderParameter(shader,g.COMPILE_STATUS)){const message=g.getShaderInfoLog(shader);g.deleteShader(shader);throw new Error(message||'Impossibile preparare questo effetto.');}return shader;}
+ bakeProgram(source){
+  const key=bakeVariant(source);
+  if(!source._bakeTransport)return this.variant(key);
+  const id='moving-atlas:'+key;
+  return this.variant(id,this.programs.has(id)?undefined:advectBakedField(variantSource(key,!!this.gl.getExtension('EXT_color_buffer_float'))));
+ }
  variant(key,sourceCode){
   this.assertAvailable();let v=this.programs.get(key);const g=this.gl;
   if(!v){const fragment=g.createShader(g.FRAGMENT_SHADER),program=g.createProgram();g.shaderSource(fragment,sourceCode??variantSource(key,!!g.getExtension('EXT_color_buffer_float')));g.compileShader(fragment);g.attachShader(program,this.vertexShader);g.attachShader(program,fragment);g.linkProgram(program);v={program,fragment,ready:false,used:0};this.programs.set(key,v);}
@@ -3230,7 +3241,7 @@ export class Renderer{
    1024*Number(!materialMayUse(source,'filmPattern'))+2048*Number(!materialMayUse(source,'colorWaveAmount'))+
    4096*Number(!matrix&&!materialMayUse(source,'colorLayers'))+8192*Number(!materialMayUse(source,'cellMorph'))+
    16384*Number(materialMayUse(source,'fieldTint')&&!materialMayUse(source,'fieldPattern')):0;
-  if(!inactive&&bits===127&&!extended&&!simpleMaterial&&!stackOnly&&!field&&!pointKernel&&!clear)return this.variant(key);
+  if(!source._colonySurface&&!inactive&&bits===127&&!extended&&!simpleMaterial&&!stackOnly&&!field&&!pointKernel&&!clear)return this.variant(key);
   // Keep the dynamic light kernels in the iterative field-motion solver.
   // Folding them into that solver miscompiles the background on ANGLE D3D11.
   const lighting=field?0:lightRigProfile(source);
@@ -3359,13 +3370,13 @@ export class Renderer{
   this.surfaceVariant(key,next);
  }
  prepare(source,phase=0,options={}){
-  source=solidSpatialSource(source);
+  source=opticalPreviewSource(solidSpatialSource(source),options,phase);
   if(this.hiddenSurface(source,options))return this.prepareHiddenSurface(source,phase);
   if(this.canUseImplicit(source,options))return this.prepareImplicit(source,phase,options);
   const growthReady=prepareGrowth(source);
   const frame=sampleFrame(source,phase),key=renderKey(frame,options,source),programs=[this.surfaceVariant(key,source)];
   // Prepare the field kernel only when this frame needs procedural geometry.
-  if(key&ATLAS_PREVIEW||options.bodyField&&!analyticShape(frame))programs.push(this.variant(bakeVariant(source)));
+  if(key&ATLAS_PREVIEW||options.bodyField&&!analyticShape(frame))programs.push(this.bakeProgram(source));
   let ready=growthReady;for(const v of programs){if(!v.ready&&this.parallelExtension&&!this.gl.getProgramParameter(v.program,this.parallelExtension.COMPLETION_STATUS_KHR)){ready=false;continue;}this.finishVariant(v);}return ready;
  }
  canUseImplicit(source,options={}){
@@ -3676,11 +3687,19 @@ export class Renderer{
   const warmup=!profileActive(frame)&&analyticShape({...frame,baseForm:0});this.cachedShapeAnalytic=warmup&&!(s.baseForm>0);this.cachedBasePrimitive=warmup;if(warmup&&this.fieldWarmed)return;
   const intricate=!!(fanVariant(source)||weaveVariant(source));
   const detailResolution=options.preview&&options.quality!=='full'?176:224;
-  const key=plan.descriptor+'|'+shellVectors(frame).flat().join('|')+'|'+(frame.structShell||0)+'|'+(s.seed>>>0)+'|'+FIELD_KEYS.concat(GROWTH_KEYS,plan.reactionKeys).map(k=>s[k]??0).join('|')+(plan.reactionKeys.length&&s.growthFlow>0?'|'+phase:''),fine=plan.fine,resolution=warmup?48:profileActive(frame)?(options.quality==='fast'?(fine?128:96):192):options.quality==='fast'?(this.deferredStructure?160:fine||cellularMayChange(source)?plan.fineResolution:48):(this.deferredStructure?224:intricate?detailResolution:fine||cellularMayChange(source)?144:96);
+  const key=(source._bakeTransport?'advect/'+source._colonyRevision:'')+plan.descriptor+'|'+shellVectors(frame).flat().join('|')+'|'+(frame.structShell||0)+'|'+(s.seed>>>0)+'|'+FIELD_KEYS.concat(GROWTH_KEYS,plan.reactionKeys).map(k=>s[k]??0).join('|')+(plan.reactionKeys.length&&s.growthFlow>0?'|'+phase:''),fine=plan.fine,resolution=warmup?48:profileActive(frame)?(options.quality==='fast'?(fine?128:96):192):options.quality==='fast'?(this.deferredStructure?160:fine||cellularMayChange(source)?plan.fineResolution:48):(this.deferredStructure?224:intricate?detailResolution:fine||cellularMayChange(source)?144:96);
   if(!warmup&&key===this.fieldKey&&this.fieldResolution>=resolution)return;
   const target=g.getParameter(g.DRAW_FRAMEBUFFER_BINDING),viewport=g.getParameter(g.VIEWPORT),scissor=g.isEnabled(g.SCISSOR_TEST),scissorBox=warmup||scissor?g.getParameter(g.SCISSOR_BOX):null,blend=g.isEnabled(g.BLEND),dither=g.isEnabled(g.DITHER);
   try{
-   this.useVariant(bakeVariant(source));if(growthGeometryEnabled(source))bindGrowth(g,this.program,s,phase);this.uploadGrowth(s);this.uploadRoots(s);
+   if(source._bakeTransport){
+    const v=this.bakeProgram(source);
+    this.finishVariant(v);this.program=v.program;this.locations=v.locations;g.useProgram(this.program);
+    bindNativeField(g,this.locations);
+    g.activeTexture(g.TEXTURE0+23);g.bindTexture(g.TEXTURE_2D,opticalField(g));g.uniform1i(this.locations.uAgentWarp,23);
+    g.uniform3f(this.locations.uWarpAxes,Math.max(.01,frame.stretchX),Math.max(.01,frame.stretchY),Math.max(.06,frame.volume*frame.stretchZ));
+    g.activeTexture(g.TEXTURE0);
+   }else this.useVariant(bakeVariant(source));
+   if(growthGeometryEnabled(source))bindGrowth(g,this.program,s,phase);this.uploadGrowth(s);this.uploadRoots(s);
    const bounds=profileActive(s)||s.cellMorph>0||s.fractalAmount>0?atlasBounds(s,this.growthRadius):this.motionBounds||atlasBounds(s,this.growthRadius),tiles=Math.ceil(Math.sqrt(resolution)),size=tiles*(resolution+2);
    this.fieldAtlas=[resolution,tiles,size,bounds.range];this.fieldMin=bounds.min;this.fieldMax=bounds.max;
    if(this.fieldSize!==size){this.fieldAllocations=(this.fieldAllocations||0)+1;g.activeTexture(g.TEXTURE2);g.bindTexture(g.TEXTURE_2D,this.fieldTexture);g.texImage2D(g.TEXTURE_2D,0,this.fieldHalfFloat?g.RG16F:g.RGBA8,size,size,0,this.fieldHalfFloat?g.RG:g.RGBA,this.fieldHalfFloat?g.HALF_FLOAT:g.UNSIGNED_BYTE,null);this.fieldSize=size;}
@@ -3717,7 +3736,7 @@ export class Renderer{
  bindPreviewField(){const g=this.gl;g.activeTexture(g.TEXTURE2);g.bindTexture(g.TEXTURE_2D,this.fieldTexture);g.uniform1i(this.locations.uFieldTexture,2);g.uniform1f(this.locations.uBasePrimitive,+this.cachedBasePrimitive);g.uniform1f(this.locations.uDeferredStructure,+this.deferredStructure);g.uniform2fv(this.locations.uFieldWarp,this.fieldWarp||[0,0]);g.uniform3fv(this.locations.uFilmResponse,FILM_SPECTRUM.data);g.uniform3fv(this.locations.uFilmWhite,FILM_SPECTRUM.white);g.uniform1f(this.locations.uFieldEncoding,+this.fieldHalfFloat);g.uniform4fv(this.locations.uFieldAtlas,this.fieldAtlas);g.uniform3fv(this.locations.uFieldMin,this.fieldMin);g.uniform3fv(this.locations.uFieldMax,this.fieldMax);g.activeTexture(g.TEXTURE0);}
  prepareBodyField(source,phase,requireAtlas=false){
   if(!requireAtlas&&analyticShape(sampleFrame(source,phase)))return true;
-  const v=this.variant(bakeVariant(source));
+  const v=this.bakeProgram(source);
   if(!v.ready&&this.parallelExtension&&!this.gl.getProgramParameter(v.program,this.parallelExtension.COMPLETION_STATUS_KHR))return false;
   this.finishVariant(v);return prepareGrowth(source);
  }
@@ -3743,7 +3762,7 @@ export class Renderer{
  async waitForGpu(options={}){const expired=gpuDeadline();let polls=0;while(this.completionSync){this.assertAvailable();if(this.pollCompletion())break;if(options.cancelled?.())return false;if(expired())throw new Error('Il calcolo richiede troppo tempo. La creazione è conservata.');if(polls++<12&&globalThis.scheduler?.yield)await globalThis.scheduler.yield();else await new Promise(r=>setTimeout(r,4));}return !options.cancelled?.();}
  draw(source,phase=0,width=this.canvas.width,height=this.canvas.height,options={}){
   this.liveStamp=options.preview&&options.liveDynamics&&!options.beforeRead?{}:null;
-  source=solidSpatialSource(source);this.assertAvailable();if(this.hiddenSurface(source,options))return this.drawHiddenSurface(source,phase,width,height,options);if(this.canUseImplicit(source,options))return this.drawImplicit(source,phase,width,height,options);const s=sampleFrame(source,phase),key=renderKey(s,options,source),c=this.canvas,g=this.gl;if(options.preview&&!this.prepare(source,phase,options))return false;if(!options.keepCanvas&&(c.width!==width||c.height!==height)){c.width=width;c.height=height}if(options.layers?.framebuffer)g.bindFramebuffer(g.FRAMEBUFFER,options.layers.framebuffer);g.viewport(0,0,width,height);let analytic=!!(key&32)||analyticShape(s);const timer=options.preview&&options.trackTiming!==false?this.beginGpuTimer():null;if(key&ATLAS_PREVIEW){this.ensurePreviewField(s,options,source,phase);analytic=this.cachedShapeAnalytic;}this.useVariant(key,source);this.bindFrame(source,s,phase,width,height,options,key,analytic);
+  source=opticalPreviewSource(solidSpatialSource(source),options,phase);this.assertAvailable();if(this.hiddenSurface(source,options))return this.drawHiddenSurface(source,phase,width,height,options);if(this.canUseImplicit(source,options))return this.drawImplicit(source,phase,width,height,options);const s=sampleFrame(source,phase),key=renderKey(s,options,source),c=this.canvas,g=this.gl;if(options.preview&&!this.prepare(source,phase,options))return false;if(!options.keepCanvas&&(c.width!==width||c.height!==height)){c.width=width;c.height=height}if(options.layers?.framebuffer)g.bindFramebuffer(g.FRAMEBUFFER,options.layers.framebuffer);g.viewport(0,0,width,height);let analytic=!!(key&32)||analyticShape(s);const timer=options.preview&&options.trackTiming!==false?this.beginGpuTimer():null;if(key&ATLAS_PREVIEW){this.ensurePreviewField(s,options,source,phase);analytic=this.cachedShapeAnalytic;}this.useVariant(key,source);this.bindFrame(source,s,phase,width,height,options,key,analytic);
  if(picking(g)&&!options.focusDepthOnly&&(options.layerOpacity??1)>.01)probe(g,()=>g.drawArrays(g.TRIANGLES,0,3));
  if(options.scissors){for(const rect of options.scissors){g.scissor(...rect);g.drawArrays(g.TRIANGLES,0,3);}}else g.drawArrays(g.TRIANGLES,0,3);
  this.endGpuTimer(timer);this.storeProgram();if(!options.deferCompletion){if(this.completionSync)g.deleteSync(this.completionSync);this.completionSync=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);g.flush();}return true;}
@@ -3785,7 +3804,7 @@ export class Renderer{
 
  pixels(){const {gl,canvas}=this,raw=new Uint8Array(canvas.width*canvas.height*4);gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,raw);const flipped=new Uint8Array(raw.length),row=canvas.width*4;for(let y=0;y<canvas.height;y++)flipped.set(raw.subarray(y*row,(y+1)*row),(canvas.height-y-1)*row);return flipped}
 async drawTiled(source,phase,width,height,options={}){
- source=solidSpatialSource(source);
+ source=opticalPreviewSource(solidSpatialSource(source),options,phase);
   if(this.hiddenSurface(source,options)){if(!this.drawHiddenSurface(source,phase,width,height,options))return false;return await this.waitForGpu(options);}
   if(this.canUseImplicit(source,options)){if(!await this.drawImplicitAsync(source,phase,width,height,options))return false;return await this.waitForGpu(options);}
   const g=this.gl,key=renderKey(sampleFrame(source,phase),options,source);
@@ -3832,7 +3851,7 @@ async drawTiled(source,phase,width,height,options={}){
   }finally{g.disable(g.SCISSOR_TEST);}
  }
  async drawAccumulated(source,phase,width,height,options={}){
-  source=solidSpatialSource(source);
+  source=opticalPreviewSource(solidSpatialSource(source),options,phase);
   const samples=Math.max(1,Math.min(64,options.samples||16)),g=this.gl;
   if(!await this.prepareAsync(source,phase,options))return false;
   if((source.renderVersion||1)<2||samples===1)return this.drawTiled(source,phase,width,height,{...options,tileProgress:options.progress});

@@ -1,6 +1,6 @@
-import {openPCHandoff} from './assistant-handoff.js?v=718f362643c8';
-import {assistantRequestState,sameAssistantSource} from './assistant-model.js?v=718f362643c8';
-import {assistantContext,assistantDifferences} from './assistant-history.js?v=718f362643c8';
+import {openPCHandoff} from './assistant-handoff.js?v=0c194c4c59e0';
+import {assistantRequestState,sameAssistantSource} from './assistant-model.js?v=0c194c4c59e0';
+import {assistantContext,assistantDifferences} from './assistant-history.js?v=0c194c4c59e0';
 const local=()=>['127.0.0.1','localhost','[::1]'].includes(location.hostname);
 export function mountCreativeAssistant({getState,applyPlan,quickCommand,setPlaying,getPlaying,getHistory,recordTurn,getSnapshot}){
  const $=id=>document.getElementById(id),status=$('description-status'),mode=$('description-engine'),submit=$('description-apply'),cancel=$('assistant-cancel'),connect=$('assistant-retry'),pc=$('assistant-open-pc');
@@ -132,12 +132,16 @@ export function mountCreativeAssistant({getState,applyPlan,quickCommand,setPlayi
  cancel.onclick=()=>controller?.abort();
  connect.onclick=async()=>{const problem=await connection();message(problem||'Codex collegato.',problem?'partial':'success');};
  mode.onchange=()=>{
+  if(mode.value==='codex'&&local())void connection();
+  $('description-mode').textContent=mode.value==='quick'?'Comandi integrati':'Codex sul PC';
   readyUI();
-  $('description-help').textContent=mode.value==='quick'?'Scrivi il nome di un controllo e il valore da applicare. Le parti non riconosciute vengono segnalate.':
+  $('description-help').textContent=mode.value==='quick'?'Funziona anche sul web. Prova “Crea un albero su tutta la superficie” o “Fola al 60%, 8 germogli”. Prisma segnala le parti non riconosciute.':
    local()?'Descrivi liberamente il risultato. Codex usa questa scena e le richieste precedenti. Puoi annullare ogni modifica.':
    'Scrivi la richiesta qui. Puoi trasferire la scena e il testo a Prisma sul PC, dove Codex lo interpreta.';
  };
  pc.onclick=()=>openPCHandoff(getSnapshot(),{prompt:$('creation-description').value});
- mode.onchange();renderHistory();void connection();window.addEventListener('pagehide',()=>controller?.abort());
+ mode.value='quick';$('creation-description').placeholder='Es. Crea un cubo rosso, metallico, con trasparenza 35%';
+  $('description-mode').textContent='Comandi integrati';
+  mode.onchange();renderHistory();if(local()&&mode.value==='codex')void connection();window.addEventListener('pagehide',()=>controller?.abort());
  return renderHistory;
 }

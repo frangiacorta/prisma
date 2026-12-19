@@ -6,7 +6,7 @@ export const BIO_META={
  bioSmoke:unit('Colonna di fumo'),bioCoral:unit('Corallo · Gray–Scott 3D'),
  bioLenia:unit('Colonie · Flow-Lenia'),bioWater:unit('Onde nel liquido'),bioSwarm:unit('Sciame'),
  bioTransfer:unit('Radici sui rami e sui fili'),bioCubes:['Lato dei cubi',0,1.2,.002],bioTrails:unit('Scie sulla struttura'),
- bioSupport:unit('Visibilità della sorgente'),bioAttach:unit('Adesione alla sorgente'),bioSites:['Punti di germinazione',1,12,1],
+ bioSupport:unit('Visibilità della sorgente'),bioAttach:unit('Adesione alla sorgente'),bioSites:['Punti di germinazione',1,24,1],
  bioScale:['Scala della crescita',.04,3,.01],bioTurn:['Orientamento (°)',-180,180,1],
  bioFlow:unit('Evoluzione del campo'),bioFlex:unit('Flessione elastica'),
  bioBranches:['Rami per livello',1,9,1],bioLevels:['Livelli dei rami',1,3,1],
@@ -40,7 +40,7 @@ export const BIO_HELP={
  bioLenia:'Trasporta due popolazioni che si contendono lo spazio. La massa di ogni specie si conserva.',
  bioWater:'Dà altezza alle onde e sposta le altre crescite nello stesso campo.',
  bioSwarm:'Distribuisce particelle lungo le correnti delle colonie. Diametro e opacità seguono i granelli.',
- bioSites:'Numero di radici campionate sulla forma o fra i granelli. Apri una crescita per usarle.',
+ bioSites:'Ogni punto ospita tutte le crescite attive. Aumenta il numero per coprire la forma. Con adesione a zero le radici coincidono al centro.',
  bioSupport:'A zero nasconde il supporto. Rami, fili e innesti restano agganciati alla geometria in movimento.',
  bioAttach:'A zero la crescita parte dal centro. A uno segue i punti mobili della forma.',
  bioScale:'Dimensione di ogni crescita rispetto alla forma di origine.',
@@ -64,7 +64,9 @@ export function bioPanel(s,h){
  const controls=keys=>keys.map(k=>h.slider(k)).join('');
  const group=(title,keys)=>h.details(title,controls(keys));
  return h.section('Crescita e simulazioni',
- controls(sources)+group('Innestare sulla struttura',['bioCubes','bioTrails','bioSites','bioTransfer'])+group('Origine e movimento',['bioSupport','bioAttach','bioScale','bioTurn','bioFlow','bioFlex','bioRepel'])+
+ controls(sources.slice(0,4))+controls(['bioSites','bioAttach','bioScale'])+
+ '<div class="bio-distribution"><span>Distribuisci</span><button type="button" data-roots="1">Singola</button><button type="button" data-roots="5">5 punti</button><button type="button" data-roots="12">12 punti</button><button type="button" data-roots="24">24 punti</button></div>'+
+ controls(sources.slice(4))+group('Innestare sulla struttura',['bioCubes','bioTrails','bioTransfer'])+group('Origine e movimento',['bioSupport','bioTurn','bioFlow','bioFlex','bioRepel'])+
  group('Albero',['bioBranches','bioLevels','bioAngle','bioLeaves'])+group('Lamine e strati',['bioLaminae','bioLayers','bioFold'])+
  group('Fumo e celle',['bioLift','bioNet'])+group('Colonie e corallo',['bioCompetition','bioIso'])+
  '<p class="help">Le radici seguono la forma o i granelli. Con adesione a zero crescono dal centro. Il corallo usa la reazione-diffusione di Materia.</p><button id="bio-glb" type="button">Esporta crescita in GLB</button>');

@@ -1,4 +1,4 @@
-import {clamp,ease} from './playground-model.js?v=718f362643c8';
+import {clamp,ease} from './playground-model.js?v=0c194c4c59e0';
 
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const makeButton=(cls,text,click)=>{const b=make('button',cls,text);b.type='button';b.onclick=click;return b;};
@@ -148,7 +148,12 @@ export function mountPerformanceDesk({shell,onFlowChannel,header,stage,status,co
    const label=(mode==='flow'?'Effetti scena ':'Controlli scena ')+id;
    if(n.card.getAttribute('aria-label')!==label)n.card.setAttribute('aria-label',label);
   }
-  const c=engine.mixer.canvas;const dimensions=c.width+' × '+c.height,elapsed=mmss(engine.clock),bpm=Math.round(engine.liveBpm||engine.config.bpm)+' BPM'+(engine.audioLevels?.test?' · TEST':engine.musicBpm?engine.localPulse?' · LOC':' · PC':engine.config.externalClock?' · EXT':' · INT');
+  const c=engine.mixer.canvas,air=engine.decks[engine.flow?.single?engine.config.flow.singleDeck:(engine.outputMix??engine.config.mix)<.5?'A':'B'];
+  const size=air?.presentedImage||air?.lastImage||engine.holdSource;
+  const w=size?.w||size?.width,h=size?.h||size?.height;
+  const sizeText=w&&h?w+' × '+h+' px':'';
+  if(status.dataset.preview!==sizeText)status.dataset.preview=sizeText;
+  const dimensions=c.width+' × '+c.height,elapsed=mmss(engine.clock),bpm=Math.round(engine.liveBpm||engine.config.bpm)+' BPM'+(engine.audioLevels?.test?' · TEST':engine.musicBpm?engine.localPulse?' · LOC':' · PC':engine.config.externalClock?' · EXT':' · INT');
   const source=engine.audioLevels?.test?'Prova muta':engine.musicBpm?engine.localPulse?'Audio locale':'Audio del PC':engine.config.externalClock?'Tempo esterno':'Tempo interno del progetto';
   if(transport.title!==source)transport.title=source;
   if(tempo.textContent!==bpm)tempo.textContent=bpm;

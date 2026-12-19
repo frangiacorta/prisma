@@ -5,6 +5,7 @@ precision highp float;precision highp int;
 uniform sampler2D agents,origin,flux;
 uniform vec4 shape;
 uniform vec2 influence;
+uniform vec4 ruleFlow;
 out vec4 displacement;
 void main(){
  ivec2 id=ivec2(gl_FragCoord.xy);
@@ -40,8 +41,22 @@ void main(){
   vec3 w=mix(1.-t,t,b);
   sway+=w.x*w.y*w.z*(a-vec3(0.,shape.z,0.));
  }
- displacement=vec4(influence.x*(1.-.85*influence.y)*(.43*sway+vector*edge*(1.-shape.y)),density*edge);
+ // Project the same Fourier rule through the sparse parts of the field.
+ // Bounded strains keep the contour legible even with strong adhesion.
+ vec3 strain=ruleFlow.xyz*p-.333333*dot(ruleFlow.xyz,vec3(1.))*p;
+ strain+=ruleFlow.w*vec3(p.y,-p.x,p.x)*sin(2.4*p.z+p.y);
+ vec3 flow=(.56*sway+vector*edge*(1.-shape.y))*(1.-.72*influence.y);
+ displacement=vec4(influence.x*(flow+.29*strain*(1.-.55*influence.y)),density*edge);
 }`;
+// In a live distance atlas, move the field once per voxel. The high quality
+// output still traces the transport at each ray sample.
+export function advectBakedField(shader){
+ const marker='vec3 p=mix(uFieldMin,uFieldMax,index/(n-1.));';
+ if(!shader.includes(marker))throw Error('Coordinate del campo non disponibili');
+ return shader.replace('uniform float uFieldEncoding,uBakeRadius;',sharedWarpGLSL+nativeVolume+
+  'uniform vec3 uWarpAxes;\nuniform float uFieldEncoding,uBakeRadius;')
+  .replace(marker,marker+'p=advectCoordinates(p*uWarpAxes)/uWarpAxes;');
+}
 export function advectOpticalSurface(shader,source){
  if(!source._colonySurface)return shader;
  return shader.replace(/vec3 transform\(vec3 p\)\{([^{}]*)return p;\}/,`${sharedWarpGLSL}${nativeVolume}
@@ -82,7 +97,8 @@ export function bindNativeField(g,loc){
 export const opticalField=g=>warpTextures.get(g);
 export function warpField(f,compile,screen){
  nativeFields.set(f.g,f);const g=f.g,d=f.frame,prog=f.warpProgram??=compile(g,screen,sampleWarp);
- if(!f.warp){if(!f.compiled)prog.check();f.warp=f.target(512,512);warpTextures.set(g,f.warp[0]);}
+ if(!f.warp){if(!f.compiled)prog.check();f.warp=f.target(512,512);}
+ warpTextures.set(g,f.warp[0]);
  g.disable(g.BLEND);g.disable(g.SCISSOR_TEST);g.disable(g.DEPTH_TEST);g.disable(g.CULL_FACE);
  g.bindVertexArray(f.empty);g.bindFramebuffer(g.FRAMEBUFFER,f.warp.fb);g.viewport(0,0,512,512);g.useProgram(prog.p);
  g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,(f.replay?.a||f.particles[f.index])[0]);
@@ -91,6 +107,7 @@ export function warpField(f,compile,screen){
  g.uniform1i(prog.at('agents'),0);g.uniform1i(prog.at('origin'),1);
  g.uniform4f(prog.at('shape'),d.n,d.back,d.fit,d.turn);
  g.uniform2f(prog.at('influence'),d.mix,d.bind);
+ g.uniform4fv(prog.at('ruleFlow'),d.ruleFlow);
  g.drawArrays(g.TRIANGLES,0,3);
  g.bindFramebuffer(g.FRAMEBUFFER,null);g.bindVertexArray(null);g.activeTexture(g.TEXTURE0);
  return f.warp[0];

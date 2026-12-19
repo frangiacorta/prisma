@@ -1,6 +1,6 @@
-import {allocateCanvasColor,canvasColorFormat} from './playground-deck-buffer.js?v=718f362643c8';
-import {shadowLight} from './particle-shadow.js?v=718f362643c8';
-import {PALETTE_DEFAULTS,PALETTE_META} from './finish-palette.js?v=718f362643c8';
+import {allocateCanvasColor,canvasColorFormat} from './playground-deck-buffer.js?v=0c194c4c59e0';
+import {shadowLight} from './particle-shadow.js?v=0c194c4c59e0';
+import {PALETTE_DEFAULTS,PALETTE_META} from './finish-palette.js?v=0c194c4c59e0';
 // One final image pass, after the complete frame (including tiled/accumulated exports).
 export const FINISH_DEFAULTS={finishEnabled:true,finishTone:true,finishRgb:false,finishMosaic:false,finishCompare:false,finishRgbR:8,finishRgbG:0,finishRgbB:-8,finishRgbAngle:0,finishRgbMix:1,finishCellX:12,finishCellY:12,finishMosaicMix:1};
 export const FINISH_META={finishRgbR:['Spostamento rosso',-60,60,.1],finishRgbG:['Spostamento verde',-60,60,.1],finishRgbB:['Spostamento blu',-60,60,.1],finishRgbAngle:['Direzione RGB',-180,180,1],finishRgbMix:['Intensità RGB',0,1,.01],finishCellX:['Larghezza celle',1,160,1],finishCellY:['Altezza celle',1,160,1],finishMosaicMix:['Intensità mosaico',0,1,.01]};
@@ -187,7 +187,7 @@ uniform vec4 uContact;uniform vec3 uContactLight;
 vec2 depthAt(vec2 uv){
  vec4 packed=texture(uDepth,uv);
  if(uExactDepth>.5)return vec2(4.8-packed.a,packed.a>=0.?1.:0.);
- return vec2(16.-32.*(packed.x+packed.y/255.),packed.z);
+ return vec2(16.-32.*(packed.x+packed.y/255.),uExactDepth<-.5?packed.a:packed.z);
 }
 float unfocused(float depth,vec2 uv){
  vec2 view=(uv-.5)*3.4*uSize/min(uSize.x,uSize.y);
