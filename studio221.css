@@ -133,3 +133,35 @@
 #pr-tracks button span{grid-column:span 2;color:#b1bac1;font-size:12px}
 #pr-tracks button:hover,#pr-tracks button:focus-visible{background:#2b3639;outline-offset:-1px}
 #pr-tracks .pr-track-list p{padding:12px;color:#b5c1c6}
+
+/* Shared families in the inspector and live racks. */
+#controls .pr-band{margin-block:5px 8px;padding:0;border-bottom:1px solid #ffffff0b}
+#controls .pr-band-heading,.pg-parameter-list .pr-family-head{
+ display:flex;align-items:center;gap:8px;min-height:28px;flex-wrap:wrap;
+ font-size:12px;font-weight:600;line-height:1.35;color:#a6d9d2
+}
+#controls .pr-band-heading{padding:5px 0 2px}
+#controls.only-changed .pr-band:not(:has(.is-changed)){display:none}
+#controls .pr-combined,.pg-parameter-list .pr-combined{font:400 12px/1.35 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#c5cfdb;margin-left:auto;white-space:normal}
+#controls #shape-proportions>summary{flex-wrap:wrap}
+.pg-parameter-list .pr-family-head{margin:12px 0 3px;padding:7px 0;border-bottom:1px solid #454951;font-size:13px}
+.pg-parameter-list .pr-family-head:first-child{margin-top:0}
+.pg-parameter-list .pr-subtitle{color:#c1c6d0;font-weight:400}
+.pg-desk .pg-parameter-list{scrollbar-gutter:stable;padding-right:6px}
+.pg-desk .pg-route{grid-template-columns:minmax(108px,1fr) minmax(0,2fr);align-items:end}
+.pr-macro-picker{display:grid;grid-template-columns:1fr;gap:6px;min-width:0}
+.pr-macro-picker>*{width:100%;min-width:0}
+.pg-shell .pr-more-bindings{font-size:12px}
+@media(min-width:1050px){
+ .pg-desk .pg-parameter-list .pg-param{padding:7px 0;align-items:center;gap:8px}
+ .pg-desk .pg-param>.pg-field:has(>.pg-param-value,>input[type=checkbox],>input[type=color],>select){display:grid;grid-template-columns:minmax(132px,41%) minmax(0,1fr);align-items:center;gap:8px;min-width:0}
+ .studio-desk #controls .param[data-scale-schema][data-parameter-cluster]::before{color:#a7d1cd;font-weight:600;padding:8px 0 5px}
+ .pg-desk .pg-param>.pg-field>select{min-width:0;width:100%}
+ .pg-desk .pg-param>.pg-field>.pg-param-value{min-width:0}
+ .pg-desk .pg-param-value input[type=number]{width:75px}
+ .pg-desk .pg-param>.pg-field>span:first-child{white-space:normal;overflow-wrap:anywhere;line-height:1.35;color:#dfe3e9}
+}
+
+.pg-parameter-list .pg-pick-param{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:10px 6px;text-align:left;background:transparent;color:#e5e9ec;border:0;border-bottom:1px solid #ffffff12;border-radius:0;font:500 13px/1.35 "Segoe UI",sans-serif}
+.pg-parameter-list .pg-pick-param:is(:hover,:focus-visible){background:#233b3b;color:#b1ebdf}
+.pg-desk .pg-parameter-list button.pg-pick-param small{color:#c1cbd4;font:400 12px/1.35 "Segoe UI",sans-serif;text-align:right;max-width:54%}

@@ -1,11 +1,11 @@
-import {animationPhase} from './animation-clock.js?v=37b179e67bde';
-import {META} from './model.js?v=37b179e67bde';
-import {motionParameterRange, motionPointOffset, motionPointValue, pointCycles, pointTurns} from './motion-keyframes.js?v=37b179e67bde';
-import {motionClock, motionWave, sampleFrame} from './solid-renderer.js?v=37b179e67bde';
-import {italianNumber,parameterUnits} from './parameter-units.js?v=37b179e67bde';
-import {bindDesktopMenu} from './desktop-menu.js?v=37b179e67bde';
-import {ULTRA_PARAMS} from './ultra.js?v=37b179e67bde';
-import {routeValue} from './parameter-routing.js?v=37b179e67bde';
+import {animationPhase} from './animation-clock.js?v=718f362643c8';
+import {META} from './model.js?v=718f362643c8';
+import {motionParameterRange, motionPointOffset, motionPointValue, pointCycles, pointTurns} from './motion-keyframes.js?v=718f362643c8';
+import {motionClock, motionWave, sampleFrame} from './solid-renderer.js?v=718f362643c8';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=718f362643c8';
+import {bindDesktopMenu} from './desktop-menu.js?v=718f362643c8';
+import {ULTRA_PARAMS} from './ultra.js?v=718f362643c8';
+import {routeValue} from './parameter-routing.js?v=718f362643c8';
 
 const TAU=Math.PI*2;
 const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));

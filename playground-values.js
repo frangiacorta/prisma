@@ -1,5 +1,5 @@
-import {parameterUnits} from './parameter-units.js?v=37b179e67bde';
-import {keyboardParameterValue,updateRangeReadout} from './parameter-fields.js?v=37b179e67bde';
+import {parameterUnits} from './parameter-units.js?v=718f362643c8';
+import {keyboardParameterValue,updateRangeReadout} from './parameter-fields.js?v=718f362643c8';
 
 // Only the editor uses these scales. MIDI, gamepad and saved macro endpoints
 // keep the native range declared by the scene's parameter catalogue.
@@ -8,9 +8,10 @@ export function parameterEditor(parameter,initial,write,{slider=true,label=param
  const scale=parameterUnits(path,[name,min,max,step]);
  const host=document.createElement('span');
  host.className=slider?'pg-param-value':'pg-route-value';
- if(scale.choices){
+ const choices=parameter.choices||scale.choices;
+ if(choices){
   const choice=document.createElement('select');
-  for(const item of scale.choices){
+  for(const item of choices){
    if(item.value>=min&&item.value<=max)choice.add(new Option(item.label,item.value));
   }
   choice.value=String(initial);
@@ -51,5 +52,6 @@ export function parameterEditor(parameter,initial,write,{slider=true,label=param
  };
  host.append(input);
  if(scale.unit){const unit=document.createElement('small');unit.className='pg-unit';unit.textContent=scale.unit;unit.setAttribute('aria-hidden','true');host.append(unit);}
+ host.syncValue=display;
  display(initial);return host;
 }

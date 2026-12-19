@@ -1,8 +1,9 @@
-import {FILAMENT_TRACKS} from './filament-model.js?v=37b179e67bde';
-import {WEAVE_TRACKS} from './structure-model.js?v=37b179e67bde';
-import {GROUPS,META} from './model.js?v=37b179e67bde';
-import {TRACK_META} from './studio-model.js?v=37b179e67bde';
-import {BOTANICAL_META} from './botanical-model.js?v=37b179e67bde';
+import {FILAMENT_TRACKS} from './filament-model.js?v=718f362643c8';
+import {WEAVE_TRACKS} from './structure-model.js?v=718f362643c8';
+import {controlLocation,CATEGORIES} from './parameter-directory.js?v=718f362643c8';
+import {GROUPS,META} from './model.js?v=718f362643c8';
+import {TRACK_META} from './studio-model.js?v=718f362643c8';
+import {BOTANICAL_META} from './botanical-model.js?v=718f362643c8';
 
 export const AUDIO_BANDS = {all:'Volume',low:'Bassi',mid:'Medi',high:'Alti',peak:'Picchi',onset:'Impulsi',brightness:'Brillantezza',texture:'Rumorosità',beat:'Ritmo'};
 export const AUDIO_META = {
@@ -35,9 +36,10 @@ const groups={
 // Keep one destination per parameter. Timeline targets follow their inspector category.
 const allowed=new Set();
 const targetGroups={};
+const displayTargets={};
 function addTargets(group,keys) {
   for(const key of keys){
-    if(allowed.has(key)||!META[key])continue;
+    if(key==='pVeilMorph'||allowed.has(key)||!META[key])continue;
     (targetGroups[group]??=[]).push(key);
     allowed.add(key);
   }
@@ -48,7 +50,12 @@ for(const [category,label] of Object.entries(categoryNames))addTargets(label,GRO
 // Camera travel lives on the stage toolbar, outside the inspector groups.
 addTargets('Scena e fuoco',['pVolumeDolly']);
 const targetKeys=Object.freeze([...allowed]);
-export const audioTargetGroups=()=>targetGroups;
+// Do not change the order of targets in recorded audio or preset data.
+for(const key of [...allowed].sort((a,b)=>controlLocation(a).order-controlLocation(b).order)){
+ const {group,section}=controlLocation(key);
+ (displayTargets[CATEGORIES[group]+' · '+section]??=[]).push(key);
+}
+export const audioTargetGroups=()=>displayTargets;
 export const audioTargets=()=>targetKeys;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const finite=(v,fallback,a,b)=>Number.isFinite(v)?clamp(v,a,b):fallback;
@@ -83,7 +90,7 @@ export function normalizeAudio(raw) {
   value.rhythmEvery=[.5,1,2,4,8].includes(raw.rhythmEvery)?raw.rhythmEvery:defaults.rhythmEvery;
   value.highCut=Math.max(value.lowCut+100,value.highCut);
   const rows=Array.isArray(raw.mappings)?raw.mappings:audioPreset('diretta').mappings;
-  value.mappings=rows.slice(0,24).filter(row=>row&&allowed.has(row.target)&&Object.hasOwn(AUDIO_BANDS,row.band)).map(row=>{
+  value.mappings=rows.slice(0,24).map(row=>row?.target==='pVeilMorph'?{...row,target:'veilAmount'}:row).filter(row=>row&&allowed.has(row.target)&&Object.hasOwn(AUDIO_BANDS,row.band)).map(row=>{
     const [,min,max]=META[row.target];
     return {band:row.band,target:row.target,amount:finite(row.amount,.3,0,2),reverse:row.reverse===true,enabled:row.enabled!==false,mode:row.mode==='range'?'range':'add',from:finite(row.from,min,min,max),to:finite(row.to,max,min,max),curve:finite(row.curve,1,.25,4)};
   });

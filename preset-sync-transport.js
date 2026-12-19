@@ -1,4 +1,4 @@
-import {configured,privateTransport} from './private-cloud.js?v=37b179e67bde';
+import {configured,privateTransport} from './private-cloud.js?v=718f362643c8';
 // The private Site authenticates the visitor. GitHub never receives a login token.
 export const SITE_ORIGIN = 'https://prisma-regia.francesco-gioia.chatgpt.site';
 const PAGES_ORIGIN = 'https://frangiacorta.github.io';

@@ -1,12 +1,12 @@
-import {controlCondition} from './control-help.js?v=37b179e67bde';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=37b179e67bde';
-import {sceneEffects} from './inspector-shelf.js?v=37b179e67bde';
-import {trackSampler} from './modulation-view.js?v=37b179e67bde';
-import {lightLabel} from './studio-model.js?v=37b179e67bde';
-import {timelineGraph} from './timeline-lane.js?v=37b179e67bde';
-import {GROUPS} from './model.js?v=37b179e67bde';
-import {mountWorkspaceNavigation} from './workspace-navigation.js?v=37b179e67bde';
-import {bindDesktopMenu} from './desktop-menu.js?v=37b179e67bde';
+import {controlCondition} from './control-help.js?v=718f362643c8';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=718f362643c8';
+import {sceneEffects} from './inspector-shelf.js?v=718f362643c8';
+import {trackSampler} from './modulation-view.js?v=718f362643c8';
+import {lightLabel} from './studio-model.js?v=718f362643c8';
+import {timelineGraph} from './timeline-lane.js?v=718f362643c8';
+import {controlLocation,editorTab} from './parameter-directory.js?v=718f362643c8';
+import {mountWorkspaceNavigation} from './workspace-navigation.js?v=718f362643c8';
+import {bindDesktopMenu} from './desktop-menu.js?v=718f362643c8';
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('prisma-desk-'+key))??fallback;}catch{return fallback;}};
@@ -386,7 +386,7 @@ export function mountDesk({getState,showTab,openTrack,motionPanel,createTrack,re
     bindDesktopMenu(lane,target=>({anchor:target.closest('button')||name,label:title,items:trackActions()}));
     const strip=timelineGraph(state,path,track,title,sampler,{openTrack,seek,getPosition,remember,mark,setPlaying,trackActions,editing:on=>{editingTimeline=on;if(!on)schedule();}});
     lane.dataset.kind=lightTrack?'light':track.mode||'wave';lane.classList.toggle('rack-muted',!track.enabled);
-    const group=Object.keys(GROUPS).find(name=>GROUPS[name].includes(key));if(group)lane.dataset.group=group;
+    const group=editorTab(controlLocation(key)?.group);if(group)lane.dataset.group=group;
     lane.append(heading,strip);fragment.append(lane);
     if(activeLane===path){
      if(active.matches('.rack-mute'))restoreFocus=toggleTrack;

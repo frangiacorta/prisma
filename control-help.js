@@ -1,23 +1,23 @@
-import {DEFORM_HELP} from './deformation-stack.js?v=37b179e67bde';
-import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=37b179e67bde';
-import {parameterHasSignal,structureSupport} from './structure-support.js?v=37b179e67bde';
-import {AUDIO_HELP} from './audio-model.js?v=37b179e67bde';
-import {EXTRA_HELP} from './control-help-extra.js?v=37b179e67bde';
-import {FRACTAL_HELP} from './fractal-form.js?v=37b179e67bde';
-import {CELLULAR_HELP} from './cellular-form.js?v=37b179e67bde';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=37b179e67bde';
-import {livingWeights} from './living-composition.js?v=37b179e67bde';
-import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=37b179e67bde';
-import {trailLightCompensation} from './particle-model.js?v=37b179e67bde';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=37b179e67bde';
-import {META} from './model.js?v=37b179e67bde';
-import {selectionSupport} from './control-help-context.js?v=37b179e67bde';
-import {pathValue} from './path-meta.js?v=37b179e67bde';
-import {syncMaterialControl} from './studio-model.js?v=37b179e67bde';
-import {FINISH_FILTERS} from './finishing.js?v=37b179e67bde';
-import {italianNumber,parameterUnits} from './parameter-units.js?v=37b179e67bde';
+import {DEFORM_HELP} from './deformation-stack.js?v=718f362643c8';
+import {BOTANICAL_HELP,botanicalActive,botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=718f362643c8';
+import {parameterHasSignal,structureSupport} from './structure-support.js?v=718f362643c8';
+import {AUDIO_HELP} from './audio-model.js?v=718f362643c8';
+import {EXTRA_HELP} from './control-help-extra.js?v=718f362643c8';
+import {FRACTAL_HELP} from './fractal-form.js?v=718f362643c8';
+import {CELLULAR_HELP} from './cellular-form.js?v=718f362643c8';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=718f362643c8';
+import {livingWeights} from './living-composition.js?v=718f362643c8';
+import {surfaceWebWeights,usesBotanicalWeb,usesCloudFilaments} from './surface-web-model.js?v=718f362643c8';
+import {trailLightCompensation} from './particle-model.js?v=718f362643c8';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=718f362643c8';
+import {META} from './model.js?v=718f362643c8';
+import {selectionSupport} from './control-help-context.js?v=718f362643c8';
+import {pathValue} from './path-meta.js?v=718f362643c8';
+import {syncMaterialControl} from './studio-model.js?v=718f362643c8';
+import {FINISH_FILTERS} from './finishing.js?v=718f362643c8';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=718f362643c8';
 // Short explanations shared by hover, keyboard focus and touch.
-import {BIO_HELP,growing,sources as bioSources,hasSource} from './growth-model.js?v=37b179e67bde';
+import {BIO_HELP,growing,sources as bioSources,hasSource} from './growth-model.js?v=718f362643c8';
 const HELP={...BIO_HELP,
  ...DEFORM_HELP,
  finishWarpChannelX:'Sceglie il segnale che sposta i pixel in orizzontale. Con Spostamento X a zero la scelta non ha effetto.',
@@ -1017,6 +1017,10 @@ const operationHelp={
  edge:'Sfuma il contorno esterno. A zero il profilo resta netto. Per la sfocatura della camera usa la profondità di campo.'
 };
 export function controlHelp(key,engine,state){
+ if(key==='volume')return 'Imposta la profondità di base. La scala Z moltiplica questo valore. Per esempio, 0,8 con Z a 0,5 dà 0,4. Ruota la forma per vederla di lato.';
+ if(key==='stretchZ')return 'Moltiplica la profondità di base. Lascia 1 per usare solo la profondità, oppure anima questo fattore su una seconda curva.';
+ if(key==='fullness')return 'Porta la materia da una parete sottile al pieno. Per regolare separatamente cavità e parete, usa i due valori sotto. Cambiandoli, il valore complessivo si aggiorna.';
+ if(key==='iridScale')return 'Allarga o restringe la gamma dei colori riflessi. Alza Iridescenza e ruota la luce per leggere la variazione sulla superficie.';
  if(state&&hasHostedGrains(state)){
   if(key==='pCount')return 'Regola la densità della grana sul materiale. A zero resta la superficie continua. Il numero è esatto solo per i punti liberi.';
   if(key==='pOpacity')return 'Regola i punti liberi. La grana sulla materia segue la trasparenza del suo supporto.';

@@ -1,13 +1,15 @@
-import {mountBaseSelector} from './base-form-selector.js?v=37b179e67bde';
-import {schemaFor,syncField} from './parameter-fields.js?v=37b179e67bde';
-import {sceneEffects,formatControl} from './inspector-shelf.js?v=37b179e67bde';
-import {applyConditionPatch,conditionChangeTitle,conditionPlan} from './control-help.js?v=37b179e67bde';
-import {cloudBody,grainMix} from './body-layers.js?v=37b179e67bde';
-import {syncMaterialControl} from './studio-model.js?v=37b179e67bde';
-import {hasMotionPoints} from './motion-keyframes.js?v=37b179e67bde';
-import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=37b179e67bde';
+import {controlLocation} from './parameter-directory.js?v=718f362643c8';
+import {attachReadout,refreshReadouts,wallKeys} from './parameter-browser.js?v=718f362643c8';
+import {mountBaseSelector} from './base-form-selector.js?v=718f362643c8';
+import {schemaFor,syncField} from './parameter-fields.js?v=718f362643c8';
+import {sceneEffects,formatControl} from './inspector-shelf.js?v=718f362643c8';
+import {applyConditionPatch,conditionChangeTitle,conditionPlan} from './control-help.js?v=718f362643c8';
+import {cloudBody,grainMix} from './body-layers.js?v=718f362643c8';
+import {syncMaterialControl} from './studio-model.js?v=718f362643c8';
+import {hasMotionPoints} from './motion-keyframes.js?v=718f362643c8';
+import {BOTANICAL_GROWTH_KEYS,BOTANICAL_META,botanicalSupportCount} from './botanical-model.js?v=718f362643c8';
 // Inspector actions are explicit state edits, recorded by the app's undo history.
-import {sources} from './growth-model.js?v=37b179e67bde';
+import {sources} from './growth-model.js?v=718f362643c8';
 export const SHAPE_ZERO=[...sources,'flowWarpAmount',...BOTANICAL_GROWTH_KEYS,'deform','asymmetry','twist','waves','hole','cut','roundness','taper','bendX','bendY','lobeAmount','pinch','rimRound','petalAmount','stemAmount','loopAmount','veilAmount','structWeaveCradle','structWeaveNodes','structWeaveMembrane','structShell','structFibres','structWeft','structSlices','structRadial','structLayers','structGrowth','structCurl','structFold','structBreath','structFlap','structScallop','structSpiral','structStagger','structRuffle','structTaper','filLength'];
 const PARTICLE_ZERO=['pOpening','pCloudCore','pCloudHalo','pCellAmount','pClumps','pLobeDepth','pOrganic','pWarp','pNeural','pTentacle','pOuter','pBundleAmount','pFoldDepth','pInflate','pContract','pPores','pSkinOpening'];
 export const MOTION_ZERO=['bioFlow','filWind','structWeaveFlex','pVeilFlow','pVeilBreath','dynAmount','growthFlow','filmFlow','filmSwirl','pTravel','pVortex','pReentry','pLife','pSignal','pBreath','pRandom','pJitter','pWander','pSpaceWarp','pOrbitPrecession','pOrbitDrift','pTentacleWave','pInflate','pContract','finishWarpMotion','finishGlassMotion','finishGlyphVariation'];
@@ -95,7 +97,7 @@ const shortcuts=[
  [['finishCellX','Mosaico'],['finishGlyphMix','Caratteri'],['finishScanMix','Linee'],['finishEdgeMix','Contorni']]
 ];
 const divisions={fieldX:'Centro e raggio',structWeaveFinesse:'Microfibre',structWeaveCupSize:'Noduli e coppe'};
-const linkedWall=new Set(['fullness','hollow','wallThickness']);
+const linkedWall=new Set(wallKeys);
 function organizeRows(root,entries){
  if(root.classList.contains('has-selection'))return;
  mountBaseSelector(root);
@@ -104,6 +106,17 @@ function organizeRows(root,entries){
   controls.set(key,el);
   const section=host.closest('details');
   if(section)lengths.set(section,(lengths.get(section)||0)+1);
+ }
+ // In long sections keep related rows together with the same subheading
+ // as the live desk. Do not add a disclosure or repeat the parent's title.
+ for(const {host,key} of entries){
+  if(!host.matches('.param')||host.closest('.pr-band,[data-parameter-group]'))continue;
+  const section=host.closest('details'),family=controlLocation(key);
+  if(!family||!section||lengths.get(section)<7)continue;
+  const previous=host.previousElementSibling,next=host.nextElementSibling;
+  const sameFamily=row=>row?.matches('.param')&&controlLocation(row.querySelector('[data-param]')?.dataset.param)?.rank===family.rank;
+  if(sameFamily(previous)||!sameFamily(next)||!previous||previous.matches('summary'))continue;
+  if(section.querySelector(':scope > summary')?.firstChild?.textContent.trim()!==family.title)host.dataset.parameterCluster=family.title;
  }
  for(const [key,title] of Object.entries(divisions)){
   const el=controls.get(key),host=el?.closest('.param');
@@ -217,7 +230,7 @@ export function decorateInspector({root,state,baseline,tab,edit}){
  const infos=[...root.querySelectorAll('[data-help-key]')];
  const helpNames=new Map(infos.map(info=>[info.dataset.helpKey,info.dataset.helpLabel]));
  for(const r of flags){
-  const base=at(baseline,r.key),reset=document.createElement('button');reset.type='button';reset.className='parameter-reset';reset.hidden=true;reset.textContent='Ripristina';reset.dataset.initialDisplay=formatControl(r.key,base);
+  const base=at(baseline,r.key),reset=document.createElement('button');reset.type='button';reset.className='parameter-reset';reset.hidden=true;reset.textContent='Ripristina';reset.dataset.initialDisplay=formatControl(r.key,base);reset.dataset.resetKey=r.key;
   reset.onclick=()=>edit(s=>assign(s,r.key,base),'Parametro ripristinato');
   r.reset=reset;(r.host.closest('.control-with-help')||r.host.parentElement).append(reset);
  }
@@ -228,9 +241,17 @@ export function decorateInspector({root,state,baseline,tab,edit}){
   const button=document.createElement('button');button.type='button';button.className='quiet section-defaults';button.textContent='Ripristina valori della sezione';button.onclick=()=>edit(s=>{for(const r of rows)assign(s,r.key,r.base);for(const r of checks)assign(s,r.key,at(baseline,r.key));},'Valori della sezione ripristinati · puoi annullare');d.append(button);sectionResets.push({d,button});
  }
  const empty=document.createElement('p');empty.className='help changed-empty';empty.textContent='Nessun parametro modificato rispetto ai valori iniziali.';root.append(empty);
+ for(const [key,name] of [['volume','Proporzioni'],['pSizeRatio','Diametro per gruppo e nodi']]){
+  const row=root.querySelector('[data-param="'+key+'"]')?.closest('.param');
+  const group=row?.closest('#shape-proportions,.pr-band');
+  const head=group?.querySelector(':scope > summary,:scope > .pr-band-heading');
+  if(head)attachReadout(head,name,state);
+ }
+ const readouts=root.querySelectorAll('[data-combined]');
  const priorInfo=new Map(),badgeMap=new Map();
  let lastToggle='';
  function refresh(){
+  refreshReadouts(readouts,state);
   if(supportStatus)supportStatus.hidden=(state.botAttach??1)<1||botanicalSupportCount(state,!cloudBody(state))>0;
   const conditions=new Map();
   function required(key){if(!conditions.has(key))conditions.set(key,conditionPlan(state,key));return conditions.get(key);}

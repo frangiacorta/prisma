@@ -40,6 +40,42 @@ export function normalizedBindings(raw) {
  return result;
 }
 
+// Names changed, but old project files, controller profiles and standalone
+// mapping files all address the same controls. Convert sizes exactly once,
+// against the addressed deck's grain diameter.
+function legacyParameter(config,deck,path){
+ if(path==='pVeilMorph'||path?.startsWith('motions.pVeilMorph.'))return {path:path.replace('pVeilMorph','veilAmount')};
+ if(path==='pFilm')return {path:'thinFilm'};
+ const light=/^light(2?)(Power|Size|Color)$/.exec(path);
+ if(light)return {path:'lights.'+(light[1]?1:0)+'.'+light[2].toLowerCase()};
+ if(path==='pLargeSize'||path==='pLinkNodeSize'){
+  const base=Math.max(.08,config.decks?.[deck]?.state?.pSize||1.1);
+  return {path:path==='pLargeSize'?'pSizeRatio':'pNodeRatio',base,range:[path==='pLargeSize'?.08:0,256]};
+ }
+}
+
+export function migrateMacroRoute(config,route){
+ const next=legacyParameter(config,route.deck,route.path);
+ if(!next)return;
+ route.path=next.path;
+ if(next.base){route.min/=next.base;route.max/=next.base;}
+}
+
+function projectBindings(config,raw){
+ const result=normalizedBindings(raw);
+ for(const [key,binding] of Object.entries(result)){
+  const match=/^param:([AB]):(.+)$/.exec(key);
+  if(!match)continue;
+  const next=legacyParameter(config,match[1],match[2]);
+  if(!next)continue;
+  if(next.base)binding.range=(binding.range||next.range).map(x=>x/next.base);
+  // An explicit modern assignment wins if a mixed-version file has both.
+  result['param:'+match[1]+':'+next.path]??=binding;
+  delete result[key];
+ }
+ return result;
+}
+
 const effectKeys = ['glitch','mosaic','rgb','feedback','glass','edge','glyph','warp','scan','palette'];
 export function factoryBindings() {
  const bindings = {};
@@ -67,13 +103,14 @@ function isPreviousFactory(map) {
 }
 
 export function normalizeMapping(config,raw) {
+ config.bindings=projectBindings(config,raw.bindings);
  const profiles = Array.isArray(raw.mappingProfiles) ? raw.mappingProfiles.slice(0,MAX_PROFILES) : [];
  const ids = new Set([FACTORY_MAP]);
  config.mappingProfiles=[];
  for(const profile of profiles) {
   if(!profile || !/^[a-zA-Z0-9_-]{1,64}$/.test(profile.id) || ids.has(profile.id) || !safeName(profile.name)) continue;
   ids.add(profile.id);
-  config.mappingProfiles.push({id:profile.id,name:safeName(profile.name),bindings:normalizedBindings(profile.bindings)});
+  config.mappingProfiles.push({id:profile.id,name:safeName(profile.name),bindings:projectBindings(config,profile.bindings)});
  }
  if(raw.mappingPreset==='' || (raw.mappingPreset && ids.has(raw.mappingPreset))) {
   config.mappingPreset=raw.mappingPreset;
@@ -126,7 +163,7 @@ export function saveMappingAs(config,name,bindings=config.bindings) {
  if(config.mappingProfiles.length>=MAX_PROFILES) throw new Error('Il progetto contiene già '+MAX_PROFILES+' mappature.');
  let index=1;
  while(config.mappingProfiles.some(p=>p.id==='map-'+index))index++;
- const saved={id:'map-'+index,name:uniqueName(config,name),bindings:normalizedBindings(bindings)};
+ const saved={id:'map-'+index,name:uniqueName(config,name),bindings:projectBindings(config,bindings)};
  config.mappingProfiles.push(saved);
  config.mappingPreset=saved.id;
  config.bindings=structuredClone(saved.bindings);
@@ -136,7 +173,7 @@ export function saveMappingAs(config,name,bindings=config.bindings) {
 export function selectMapping(config,id) {
  const bindings=id===FACTORY_MAP?factoryBindings():config.mappingProfiles.find(p=>p.id===id)?.bindings;
  if(!bindings)return false;
- config.mappingPreset=id;config.bindings=structuredClone(bindings);
+ config.mappingPreset=id;config.bindings=projectBindings(config,bindings);
  return true;
 }
 
@@ -157,13 +194,13 @@ export function unlistMapping(config){
 
 export function recordMappingEdit(config) {
  const profile=config.mappingProfiles.find(p=>p.id===config.mappingPreset);
- if(profile)profile.bindings=normalizedBindings(config.bindings);
+ if(profile)profile.bindings=projectBindings(config,config.bindings);
  else if(config.mappingPreset===FACTORY_MAP&&config.mappingProfiles.length<MAX_PROFILES)saveMappingAs(config,'Personale');
  else config.mappingPreset='';
 }
 
 export function exportMapping(config) {
- return {prismaMapping:1,name:mappingName(config),bindings:normalizedBindings(config.bindings)};
+ return {prismaMapping:1,name:mappingName(config),bindings:projectBindings(config,config.bindings)};
 }
 
 export function importMapping(config,document) {

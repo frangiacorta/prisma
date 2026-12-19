@@ -1,9 +1,9 @@
 // Fade / DirectionalWipe adapted from gl-transitions (gre), MIT.
 // Original shaders, license and pinned provenance: vendor/gl-transitions/.
-import {transportFragment,transportComposite} from './flow-transport.js?v=37b179e67bde';
-import {Renderer,studioContext} from './renderer.js?v=37b179e67bde';
-import {FLOW_MIX_STYLES,FLOW_GESTURES} from './flow-mix-style.js?v=37b179e67bde';
-import {deckCanvasIsFloat} from './playground-deck-buffer.js?v=37b179e67bde';
+import {transportFragment,transportComposite} from './flow-transport.js?v=718f362643c8';
+import {Renderer,studioContext} from './renderer.js?v=718f362643c8';
+import {FLOW_MIX_STYLES,FLOW_GESTURES} from './flow-mix-style.js?v=718f362643c8';
+import {deckCanvasIsFloat} from './playground-deck-buffer.js?v=718f362643c8';
 const flowKinds=Object.fromEntries(FLOW_MIX_STYLES.map(({id},index)=>[id,index+1]));
 flowKinds.passage=9;
 const passageMedia={cavity:0,smoke:1,fibres:2,canopy:3,grains:4};

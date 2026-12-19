@@ -107,11 +107,18 @@ export function lfoWave(source,turns){
  return source==='triangle'?1-4*Math.abs(phase-.5):Math.sin(phase*Math.PI*2);
 }
 
-// Flow owns the crossfade and generates new decks. Live gestures can still
-// treat the finished images while Flow prepares and mixes them.
-import {growthTarget} from './growth-model.js?v=37b179e67bde';
-export function flowControlAllowed(key){
- return key.startsWith('flow.')||directorOverlayControl(key);
+// Flow owns the crossfade. Direct parameter bindings still belong to the
+// physical A/B deck in a mix, or to the pinned deck of a single scene.
+import {growthTarget} from './growth-model.js?v=718f362643c8';
+export function flowSoloUnavailable(key,deck){
+ if(!deck)return false;
+ if(key.startsWith('param:'))return !key.startsWith('param:'+deck+':');
+ if(key.startsWith('fx.'))return !key.startsWith('fx.output.')&&!key.startsWith('fx.'+deck+'.');
+ return ['preview.B','bSignal','bDesaturation','flow.mixForce','flow.mixLength','flow.grainMix'].includes(key);
+}
+export function flowControlAllowed(key,soloDeck){
+ if(flowSoloUnavailable(key,soloDeck))return false;
+ return /^param:[AB]:.+/.test(key)||key.startsWith('flow.')||directorOverlayControl(key);
 }
 
 export function directorOverlayControl(key){
@@ -121,5 +128,5 @@ export function directorOverlayControl(key){
 }
 
 export function flowModulationAllowed(target){
- return growthTarget(target)||['master','bDesaturation','bSignal'].includes(target)||target.startsWith('fx.');
+ return /^param:[AB]:.+/.test(target)||['master','bDesaturation','bSignal'].includes(target)||target.startsWith('fx.');
 }

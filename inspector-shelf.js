@@ -1,14 +1,15 @@
-import {lightLabel} from './studio-model.js?v=37b179e67bde';
-import {DEFORM_KINDS,deformationOrder} from './deformation-stack.js?v=37b179e67bde';
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=37b179e67bde';
-import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=37b179e67bde';
-import {controlCondition} from './control-help.js?v=37b179e67bde';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=37b179e67bde';
-import {META,GROUPS} from './model.js?v=37b179e67bde';
-import {syncMaterialControl} from './studio-model.js?v=37b179e67bde';
-import {italianNumber,parameterUnits} from './parameter-units.js?v=37b179e67bde';
-import {pathMeta} from './path-meta.js?v=37b179e67bde';
-import {icon} from './studio-icons.js?v=37b179e67bde';
+import {lightLabel} from './studio-model.js?v=718f362643c8';
+import {DEFORM_KINDS,deformationOrder} from './deformation-stack.js?v=718f362643c8';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=718f362643c8';
+import {cloudBody,grainMix,hasGrainLayer} from './body-layers.js?v=718f362643c8';
+import {controlCondition} from './control-help.js?v=718f362643c8';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=718f362643c8';
+import {controlLocation,editorTab} from './parameter-directory.js?v=718f362643c8';
+import {META} from './model.js?v=718f362643c8';
+import {syncMaterialControl} from './studio-model.js?v=718f362643c8';
+import {italianNumber,parameterUnits} from './parameter-units.js?v=718f362643c8';
+import {pathMeta} from './path-meta.js?v=718f362643c8';
+import {icon} from './studio-icons.js?v=718f362643c8';
 
 const groups={
  shape:['sceneGrains','deform','asymmetry','twist','bendX','bendY','taper','roundness','pinch','hole','cut','lobeAmount','waves','filLength','petalAmount','stemAmount','veilAmount','cellMorph','fractalAmount','loopAmount','structShell','structFibres','structWeft','structRadial','structSlices','structLayers','structWeaveCradle','structWeaveNodes','structWeaveMembrane',...BOTANICAL_GROWTH_KEYS,'pCloudCore','pCloudHalo','pCellAmount','pClumps','pNeural','pLiving','pLinks','pTrailCount'],
@@ -22,9 +23,9 @@ const groups={
 const labels={sceneGrains:'Quota di granelli',pLiving:'Pelle',pLinks:'Connessioni',pTrailCount:'Scie',finishFeedback:'Persistenza',finishScan:'Linee modulate',finishWarp:'Distorsione ricorsiva',finishGlass:'Vetro ottico',finishGlitch:'Glitch',finishGlyph:'Segni e caratteri',finishEdge:'Contorni',finishMosaic:'Mosaico',finishRgb:'Separazione RGB',finishPalette:'Mappa tonale',environmentRotate:'Rotazione dei riflessi'};
 const tabLabels={shape:'Forma',material:'Materiale',color:'Colori',light:'Luci',background:'Scena',photo:'Filtri',motion:'Movimento',fields:'Campi',body:'Gesti',audio:'Audio'};
 const cloudEffects=new Set(['pCloudHalo','pClumps','pNeural']);
-import {sources as bioSources} from './growth-model.js?v=37b179e67bde';
+import {sources as bioSources} from './growth-model.js?v=718f362643c8';
 groups.shape.push(...bioSources,'fieldShift','fieldTwist','fieldGrainSize','fieldFiberLength','fieldDensity','fieldTint');
-const movedToMotion=new Set(['pOrganic','pFrequency','pDetail','pRough','pWarp','pTentacle','pTentacleCount','pTentacleLength','pTentacleTaper','pTentacleCurl','pOuter','pReach','pBranches']);
+const tabFor=(key,fallback)=>editorTab(controlLocation(key)?.group)||fallback;
 const nameFor=key=>labels[key]||CONTROL_NAMES[key]||META[key]?.[0]||key;
 const nonzero=v=>v===true||Number.isFinite(v)&&Math.abs(v)>1e-7;
 export function controlValue(s,key){
@@ -93,7 +94,7 @@ export function describeControl(row,tab){
  const words=label&&[...label.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(' ').trim();
  const title=info?.dataset.helpLabel||words||control.getAttribute('aria-label')||nameFor(key);
  if(row.closest('.scene-selection'))tab=key.startsWith('lights.')?'light':
-  Object.keys(GROUPS).find(t=>GROUPS[t].includes(key))||'shape';
+  tabFor(key,'shape');
  return {key,tab,title};
 }
 
@@ -105,7 +106,12 @@ export function createParameterShelf({root,getState,getTab,showTab,openTrack,rev
  const read=storage=>{
   const list=get(storage,[]);
   if(!Array.isArray(list))return [];
-  return list.filter(x=>x&&typeof x.key==='string'&&tabLabels[x.tab]).map(entry=>movedToMotion.has(entry.key)?{...entry,tab:'motion'}:entry);
+  const unique=new Map();
+  for(const entry of list){
+   if(!entry||typeof entry.key!=='string'||!tabLabels[entry.tab]||unique.has(entry.key))continue;
+   unique.set(entry.key,{...entry,tab:tabFor(entry.key,entry.tab),title:CONTROL_NAMES[entry.key]||entry.title});
+  }
+  return [...unique.values()];
  };
  const pinned=read('prisma-pinned-controls'),recent=read('prisma-recent-controls');
  let mode=null,host,strip,results,buttons={},effects=[],signature='',scope='';

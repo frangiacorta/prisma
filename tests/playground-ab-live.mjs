@@ -66,6 +66,7 @@ try{
  assert.ok(maxByteError<=1,'B preview versus program '+maxByteError);
  await setNumber(/Segnale di modulazione/,-1);await waitColor(0);
  assert.deepEqual(await image(monitor),originalB);
+ await pg.locator('.pg-menu').filter({has:page.locator('.pg-header-mapping')}).locator('summary').click();
  await pg.getByRole('button',{name:'Mappature',exact:true}).click();
  const mapping=pg.locator('dialog[open]');
  await mapping.getByRole('combobox',{name:'Controllo',exact:true}).selectOption('bSignal');

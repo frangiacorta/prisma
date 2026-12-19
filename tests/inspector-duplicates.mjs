@@ -65,6 +65,9 @@ try{
    localStorage.setItem('prisma-control-level','"expert"');
   },scene);
   await page.goto(origin);await page.waitForFunction(()=>window.prismaReady);
+  if(!await page.locator('#control-level').isVisible()){
+   await page.locator('#pr-tools').click();await page.locator('.pr-extras').click();
+  }
   for(const level of levelsFor(engine)){
   await page.locator('#control-level').selectOption(level);
   for(const tab of ['shape','material','color','light','background','photo','motion','fields','body','audio','library']){
@@ -91,7 +94,7 @@ try{
        const resets=[...owner.children].filter(el=>el.matches('.parameter-reset'));
        input=settings[resets.indexOf(button)];
       }
-      const key=input&&['param','path','check','color','particleSelect','pathCheck','pathSelect','finishSelect'].map(k=>input.dataset[k]).find(Boolean);
+      const key=button.dataset.resetKey||input&&['param','path','check','color','particleSelect','pathCheck','pathSelect','finishSelect'].map(k=>input.dataset[k]).find(Boolean);
       if(!key)throw Error('Ripristino senza parametro in '+owner.outerHTML.slice(0,200));
       actions.push({binding:'reset:'+key,label:button.textContent.trim()});continue;
      }
@@ -146,7 +149,7 @@ try{
   }
   if(level==='expert'){
    const search=page.locator('#control-search');
-   await search.fill('Rotazione');
+   await page.keyboard.press('Control+k');await search.fill('Rotazione');await page.waitForTimeout(300);
    const exact=page.locator('#control-search-results button').filter({has:page.locator('strong',{hasText:/^Rotazione$/})});
    assert.equal(await exact.count(),1,engine+' duplicate search results for the rotation recipe');
    await exact.click();

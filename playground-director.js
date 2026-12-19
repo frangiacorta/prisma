@@ -1,6 +1,6 @@
-import {directorFetch} from './private-cloud.js?v=37b179e67bde';
-import {onlineDirector} from './director-connection.js?v=37b179e67bde';
-import {DIRECTOR_BRIEF,validateDirectorPlan} from './director-model.js?v=37b179e67bde';
+import {directorFetch} from './private-cloud.js?v=718f362643c8';
+import {onlineDirector} from './director-connection.js?v=718f362643c8';
+import {DIRECTOR_BRIEF,validateDirectorPlan} from './director-model.js?v=718f362643c8';
 
 async function readReply(response){
  try{return await response.json();}

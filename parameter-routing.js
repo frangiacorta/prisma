@@ -1,13 +1,14 @@
-import {ultraParameters,ULTRA_PARAMS} from './ultra.js?v=37b179e67bde';
-import {GROUPS,META} from './model.js?v=37b179e67bde';
-import {CONTROL_NAMES} from './control-vocabulary.js?v=37b179e67bde';
-import {LIGHT_META,lightLabel,syncMaterialControl} from './studio-model.js?v=37b179e67bde';
-import {FORCE_META} from './particle-forces.js?v=37b179e67bde';
-import {PATH_META} from './particle-paths.js?v=37b179e67bde';
-import {cloudBody,grainMix} from './body-layers.js?v=37b179e67bde';
-import {parameterUnits} from './parameter-units.js?v=37b179e67bde';
-import {smoothUnit} from './animation-clock.js?v=37b179e67bde';
-import {hasMotionPoints,motionPointOffset,pointTurns} from './motion-keyframes.js?v=37b179e67bde';
+import {ultraParameters,ULTRA_PARAMS} from './ultra.js?v=718f362643c8';
+import {controlLocation} from './parameter-directory.js?v=718f362643c8';
+import {META} from './model.js?v=718f362643c8';
+import {CONTROL_NAMES} from './control-vocabulary.js?v=718f362643c8';
+import {LIGHT_META,lightLabel,syncMaterialControl} from './studio-model.js?v=718f362643c8';
+import {FORCE_META} from './particle-forces.js?v=718f362643c8';
+import {PATH_META} from './particle-paths.js?v=718f362643c8';
+import {cloudBody,grainMix} from './body-layers.js?v=718f362643c8';
+import {parameterUnits} from './parameter-units.js?v=718f362643c8';
+import {smoothUnit} from './animation-clock.js?v=718f362643c8';
+import {hasMotionPoints,motionPointOffset,pointTurns} from './motion-keyframes.js?v=718f362643c8';
 
 export const MAX_ROUTES=64;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
@@ -56,8 +57,8 @@ const excluded=new Set('duration speed motion motionPeriod baseForm pTarget pFam
 const parameters=new Map();
 for(const [key,meta] of Object.entries(META)){
  if(excluded.has(key)||/Version$|Seed$|^light2?(?:Angle|Height|Power|Size)$/.test(key)||parameterUnits(key,meta).choices)continue;
- const group=key==='pVolumeDolly'?'background':key.startsWith('finish')?'filters':key.startsWith('dyn')?'interaction':Object.entries(GROUPS).find(([,keys])=>keys.includes(key))?.[0]||'shape';
- parameters.set(key,{path:key,name:CONTROL_NAMES[key]||meta[0],min:meta[1],max:meta[2],step:meta[3],group});
+ const {group,section}=controlLocation(key);
+ parameters.set(key,{path:key,section,name:(CONTROL_NAMES[key]||meta[0]).replace(/ · [×°]$/,''),min:meta[1],max:meta[2],step:meta[3],group});
 }
 
 export function routeTarget(path){

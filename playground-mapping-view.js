@@ -1,5 +1,7 @@
-import {FACTORY_MAP,FACTORY_NAME,bindingName,exportMapping,importMapping,mappingName,recordMappingEdit,renameMapping,saveMappingAs,selectMapping,unlistMapping} from './playground-mapping.js?v=37b179e67bde';
-import {uniqueDownloadName} from './preset-files.js?v=37b179e67bde';
+import {controlAliases} from './control-vocabulary.js?v=718f362643c8';
+import {CATEGORIES,locationFor} from './parameter-directory.js?v=718f362643c8';
+import {FACTORY_MAP,FACTORY_NAME,bindingName,exportMapping,importMapping,mappingName,recordMappingEdit,renameMapping,saveMappingAs,selectMapping,unlistMapping} from './playground-mapping.js?v=718f362643c8';
+import {uniqueDownloadName} from './preset-files.js?v=718f362643c8';
 
 function element(tag,text,className){
  const node=document.createElement(tag);
@@ -84,13 +86,23 @@ export function drawMappingDialog({dialog,config,inputs,catalog,key,redraw,chang
  const edit=element('section',undefined,'pg-mapping-edit');
  const search=element('input');search.type='search';search.placeholder='Cerca mix, luce, LFO…';search.setAttribute('aria-label','Cerca controllo da assegnare');
  const choose=element('select');
+ const fold=text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+ const pool=catalog.map(([id,label])=>{
+  const path=id.replace(/^param:[AB]:/,''),part=locationFor(path);
+  return {id,label,order:part?.order??-1,haystack:fold([id,label,CATEGORIES[part?.group],part?.section,part?.title,controlAliases(path)].join(' '))};
+ });
+ const more=button('Mostra altri risultati',()=>{limit+=100;searchable(search.value);},'quiet pr-more-bindings');
+ let limit=60;
  const searchable=query=>{
-  const terms=query.toLocaleLowerCase('it').trim().split(/\s+/);
-  const matches=catalog.filter(([,label])=>terms.every(t=>label.toLocaleLowerCase('it').includes(t))).slice(0,60);
+  const terms=fold(query).split(/\s+/);
+  const hits=pool.filter(x=>terms.every(t=>x.haystack.includes(t))).sort((a,b)=>a.order-b.order);
+  const matches=hits.slice(0,limit).map(x=>[x.id,x.label]);
+  more.hidden=hits.length<=limit;more.textContent='Mostra altri '+Math.min(100,hits.length-limit)+' · '+hits.length+' risultati';
   if(names.has(key)&&!matches.some(([k])=>k===key))matches.unshift([key,names.get(key)]);
   options(choose,matches,key);
+  if(!hits.length){const none=new Option('Nessun risultato','');none.disabled=true;choose.append(none);}
  };
- search.oninput=()=>searchable(search.value);searchable('');
+ search.oninput=()=>{limit=60;searchable(search.value);};searchable('');
  choose.onchange=()=>reload('',choose.value);
  const mode=element('select');options(mode,[['toggle','Alterna'],['hold','Mentre premi'],['step','Avanza di un passo']],current?.mode||'toggle');
  const invert=element('input'),pickup=element('input');invert.type=pickup.type='checkbox';
@@ -111,7 +123,7 @@ export function drawMappingDialog({dialog,config,inputs,catalog,key,redraw,chang
  }
  const picked=element('p',undefined,'pg-current-input');
  picked.append(element('kbd',bindingName(current?.input)),element('strong',names.get(key)||key));
- edit.append(element('h3','Assegna un controllo'),search,field('Controllo',choose),picked,devices,mouse,settings);
+ edit.append(element('h3','Assegna un controllo'),search,field('Controllo',choose),more,picked,devices,mouse,settings);
  const scroll=dialog.querySelector('.pg-mapping-body')?.scrollTop||0;
  const body=element('div',undefined,'pg-mapping-body'),columns=element('div',undefined,'pg-mapping-columns');
  const guide=element('section',undefined,'pg-mapping-guide');

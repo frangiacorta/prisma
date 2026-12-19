@@ -1,12 +1,12 @@
-import {readVotes} from './flow-preferences.js?v=37b179e67bde';
-import {readSteering} from './flow-journey.js?v=37b179e67bde';
-import {MUSIC_MODES} from './music-style.js?v=37b179e67bde';
-import {actAt,flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=37b179e67bde';
-import {mixSwatches as flowColorMix} from './material-color.js?v=37b179e67bde';
+import {readVotes} from './flow-preferences.js?v=718f362643c8';
+import {readSteering} from './flow-journey.js?v=718f362643c8';
+import {MUSIC_MODES} from './music-style.js?v=718f362643c8';
+import {actAt,flowRecipe,recipePalette,takeSeed} from './flow-recipe.js?v=718f362643c8';
+import {mixSwatches as flowColorMix} from './material-color.js?v=718f362643c8';
 export {flowColorMix};
 
 export const FLOW_DEPTHS=[['shapeDepth','Forma'],['turnDepth','Camera e rotazione'],['finishDepth','Materia'],['colorDepth','Colore'],['lightDepth','Luci']];
-import {FLOW_GROWTH} from './growth-model.js?v=37b179e67bde';
+import {FLOW_GROWTH} from './growth-model.js?v=718f362643c8';
 export const FLOW_MOODS=[['calm','Calmo'],['organic','Organico'],['electric','Elettrico'],['atmosphere','Atmosferico']];
 export const FLOW_CAMERA_MODES=[['auto','Inquadrature variabili'],['forward','Avanti infinito']];
 export const FLOW_COLORS=[['auto','Colori in evoluzione'],['current','Palette iniziale'],['custom','Personalizzata'],['pearl','Perla'],['ocean','Oceano'],['warm','Caldi'],['neon','Neon'],['mono','Bianco e nero']];

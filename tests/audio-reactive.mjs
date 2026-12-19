@@ -67,7 +67,11 @@ check('Both legacy scene IDs apply and preserve the same mixed audio mapping',()
   const keys=Object.values(audioTargetGroups()).flat();
   assert.equal(new Set(keys).size,keys.length);
   assert.deepEqual(audioTargets('solid'),audioTargets('particles'));
-  for(const key of Object.keys(TRACK_META))assert(keys.includes(key),key);
+  for(const key of Object.keys(TRACK_META))assert(keys.includes(key==='pVeilMorph'?'veilAmount':key),key);
+  assert(!keys.includes('pVeilMorph'));
+  const veil=normalizeAudio({mappings:[{target:'pVeilMorph',band:'beat',mode:'range',from:0,to:.67,amount:1}]});
+  assert.equal(veil.mappings[0].target,'veilAmount');
+  assert.equal(audioPreviewState({...state,audioReactive:veil},{beat:1}).veilAmount,.67);
   for(const name of ['diretta','ritmo','respiro','impulsi','marea','timbro','tentacoli'])
     assert.deepEqual(audioPreset(name,'solid'),audioPreset(name,'particles'));
   const rows=['petalCurl','pSize','cellPearl','finishRgbMix'].map(target=>({target,band:'beat',mode:'range',from:0,to:.72,amount:1}));

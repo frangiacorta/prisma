@@ -1,4 +1,5 @@
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=37b179e67bde';
+import {CONTROL_SETS,controlLocation} from './parameter-directory.js?v=718f362643c8';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=718f362643c8';
 
 // Public wording and search aliases share one source. State/preset keys stay stable.
 export const FIBER_TARGETS={all:'Tutta la superficie',nodes:'Solo noduli'};
@@ -65,6 +66,21 @@ export const FORM_SEARCH_ALIASES={
  pOrganic:['irregolarità della nuvola','rumore della nuvola'],
  pWarp:['distorsione del rumore della nuvola','deformazione del campo di rumore']
 };
+const everydayNames={
+ pVolumeDolly:'zoom macro entra nella scena camera attraversamento',
+ focusBlur:'tutto a fuoco messa a fuoco sfocatura sfocato profondita di campo nitidezza',
+ pCount:'numero quantita punti particelle granelli densita',pSize:'punti diametro particelle',
+ structWeaveCradle:'spider spiderweb tela ragno ragnatela rete',structWeaveCupSize:'diametro noduli palline',
+ structWeaveFinesse:'microfibre sottili ragnatela',structWeaveTension:'elasticita tela tensione',
+ pLinks:'link linee legami fili fra particelle',filLength:'fili capelli spine peli filamenti',
+ botFlowerGrowth:'crescita fiori botanica',pVolumeContinuity:'nuvola nube fumo volumetrico',
+ pVolumeDensity:'fumo densita nebbia vaporosa',grainDispersal:'particelle ferme movimento granelli'
+};
+const parameterAliases={...BOTANICAL_SEARCH_ALIASES,structWeaveReach:['altezza dei rami','lunghezza dei germogli'],cellPearl:['cellule madreperlacee','madreperla','riflessi perlacei'],cellFilm:['spessore madreperla'],pAttract:['attrazione','campo orbitale','poli'],pRepel:['repulsione','campo orbitale','poli'],veilAmount:['veli','aureola','ventaglio','lamine','sfera in veli'],fiberGrowth:['peluria durante la crescita','pelo dei germogli'],fiberPile:['pelo','pelosità','cotone','lana','velluto'],fiberLength:['lunghezza peluria','fibrille'],structWeaveCradle:['ragnatele','tela','rete','fili'],structWeaveNodes:['palline','nodulo','giunzioni'],structWeaveCupSize:['grandezza delle palline'],structWeaveCupLight:['controluce','coppe illuminate'],lightBounce:['luce indiretta','riflessi vicini','rimbalzi','luce riflessa'],lightWrap:['luce morbida','ombra morbida'],pSelfShadow:['ombra di contatto','ombre reciproche'],hole:['buco','foro','buca','apertura'],rotateX:['gira','giro','ruota'],rotateY:['gira','giro','ruota'],rotateZ:['gira','giro','ruota'],transparency:['trasparente','vetro','opaco'],sceneGrains:['passaggio','morph','dissolvi','particelle','superficie'],pSize:['dimensione','grandezza','ingrandisci','spessore granelli'],pNodeRatio:['dimensione dei nodi'],structWeaveBranching:['ramificazione del reticolo','rami del reticolo'],pVeilTwist:['avvolgimento'],structDelay:['ritardo','sfasamento'],pReentry:['ricircolo','membrana particellare','ripiegamento','rivoltare','cavità'],growthFeed:['Nutrimento'],growthKill:['Consumo'],growthAge:['Sviluppo della trama'],growthDepth:['Incisione / rilievo'],filPhase:['Scorrimento'],filWind:['Oscillazione delle punte'],structBreath:['Dilatazione del respiro'],structFlap:['Apertura del battito'],glow:['Diffusione alone'],emission:['Luce propria']};
+export function controlAliases(key){
+ const legacy={filmThickness:'colore dell’iridescenza colore iridescenza',filmFlow:'colori che colano',translucency:'luce in controluce',pFilmVariation:'variazione dello spessore del film',volume:'volume profondità della forma',stretchZ:'scala sull’asse z inquadratura',thinFilm:'pFilm pellicola viva',veilAmount:'pVeilMorph',pSizeRatio:'pLargeSize',pNodeRatio:'pLinkNodeSize',finishGlitchAttack:'finishGlitchSoftness',finishGlitchRelease:'finishGlitchSoftness'};
+ return [...(Object.hasOwn(parameterAliases,key)?parameterAliases[key]:[]),...(Object.hasOwn(FORM_SEARCH_ALIASES,key)?FORM_SEARCH_ALIASES[key]:[]),everydayNames[key]||'',legacy[key]||''].join(' ');
+}
 // A shortcut and a library card can run the same command under different captions.
 const recipeAttributes=['data-sculpt','data-material','data-legacy-material','data-film-look','data-film-light','data-texture-style','data-motion-preset','data-mood','data-light-source','data-backdrop','data-audio-preset','data-growth-study','data-particle-material','data-particle-film','data-fiber-style','data-link-style','data-living-style','data-veil-look'];
 export function recipeKey(element){
@@ -73,10 +89,19 @@ export function recipeKey(element){
  return '';
 }
 export const CONTROL_NAMES={
+ thinShellMode:'Lamine trasparenti · senza rifrazione',perfectLoop:'Cicli interi per colori, luci e forma',keepMotionSpeed:'Mantieni la velocità dei moti procedurali',
+ environment:'Ambiente',bgMode:'Tipo di sfondo',gammaLuma:'Gamma sulla luminosità',nacreIndependent:'Madreperla indipendente dalle cellule',
+ finishCompare:'Confronta prima e dopo',finishScanColor:'Colore delle linee',finishEdgeColor:'Colore dei contorni',finishGlyphColor:'Colore dei segni',
+ finishScanOnly:'Solo linee',finishScanSource:'Colore della scena sulle linee',finishScanAnimate:'Anima le linee',finishEdgeOnly:'Solo contorni',finishEdgeSource:'Colore della scena sui contorni',finishGlyphSource:'Colore della scena sui segni',
+ finishGlitchAnimate:'Anima il glitch',finishGlitchFlash:'Durata del lampo in millisecondi',finishPrintOnly:'Solo impronte luminose',
+ finishRegionsEnabled:'Attiva le aree',finishRegionInvert:'Inverti le aree',
+ ...Object.fromEntries(Object.entries({Mosaic:'Mosaico',Rgb:'Separazione dei colori',Feedback:'Persistenza',Scan:'Linee modulate',Edge:'Contorni',Glyph:'Segni e caratteri',Glitch:'Glitch',Glass:'Vetro ottico',Warp:'Distorsione ricorsiva',Palette:'Mappa tonale'}).flatMap(([k,name])=>[['finish'+k,'Attiva '+name.toLocaleLowerCase('it')],['finishRegion'+k,name+' nelle aree']])),
+ fullness:'Spessore della materia',iridScale:'Ampiezza dell’iridescenza',iridShift:'Tinta dell’iridescenza',stretchX:'Larghezza · X',stretchY:'Altezza · Y',
+ pShadowLight:'Luce delle ombre',pThreadWidth:'Spessore dei fili della pelle',finishGlitchFlashMs:'Durata del lampo',finishGlitchWidth:'Larghezza del glitch',
  waveScale:'Frequenza delle onde sulla forma',finishScanFrequency:'Frequenza delle linee ondulate',
  structDelay:'Ritardo tra zone della struttura',finishGlitchScatter:'Sfasamento delle bande glitch',
  pVeilFeather:'Sfumatura del bordo dei veli',finishFeather:'Sfumatura della maschera',
- loopWave:'Variazione dello spessore del tubo',pFilmVariation:'Variazione dello spessore del film',
+ loopWave:'Variazione dello spessore del tubo',pFilmVariation:'Variazione dello spessore della pellicola',
  petalWidth:'Larghezza delle appendici',
  sceneGrains:'Quota di granelli',finishPrintLife:'Dimezzamento della luce',dynFrequency:'Frequenza delle raffiche',edge:'Sfumatura del contorno',pRadius:'Distanza dei poli dal centro',
  pTrailSoftness:'Sfumatura delle scie',pTrailWidth:'Larghezza delle scie',pLinkWidth:'Spessore dei collegamenti',
@@ -92,11 +117,11 @@ export const CONTROL_NAMES={
  structWeaveCradle:'Ragnatela',structWeaveNodes:'Noduli',structWeaveMembrane:'Membrana',structWeaveCupSize:'Diametro dei noduli e delle coppe',
  structWeaveCupLight:'Luce interna di noduli e coppe',pSelfShadow:'Ombre di contatto',
  grainDispersal:'Ampiezza del movimento',
- hollow:'Svuotamento degli elementi',wallThickness:'Spessore della parete',scattering:'Diffusione interna',translucency:'Luce in controluce',thinFilm:'Intensità della pellicola',coat:'Vernice trasparente',coatRoughness:'Rugosità della vernice',
+ hollow:'Svuotamento degli elementi',wallThickness:'Spessore della parete',scattering:'Diffusione interna',translucency:'Traslucenza in controluce',thinFilm:'Intensità della pellicola',coat:'Vernice trasparente',coatRoughness:'Rugosità della vernice',
  pSizeVar:'Variazione del diametro',filVariation:'Variazione della lunghezza',botStemVariation:'Variazione degli steli',botBranchVariation:'Variazione dei rami',botFlowerVariation:'Variazione dei fiori',botLeafVariation:'Variazione delle foglie',cellSizeVariation:'Variazione delle dimensioni',cellSpineVariation:'Variazione delle spine',
- volume:'Profondità della forma',stretchZ:'Scala sull’asse Z',deform:'Irregolarità',scale:'Scala della scena',positionX:'Posizione orizzontale',positionY:'Posizione verticale',
+ volume:'Profondità della forma',stretchZ:'Moltiplicatore di profondità · Z',deform:'Irregolarità',scale:'Scala della scena',positionX:'Posizione orizzontale',positionY:'Posizione verticale',
  structShell:'Svuotamento',structThickness:'Spessore del guscio',structWeave:'Intreccio della trama',petalWeave:'Intreccio delle appendici',filLength:'Lunghezza dei filamenti',petalLength:'Lunghezza delle appendici',
- pFilm:'Intensità della pellicola',pTrailLength:'Lunghezza della scia',pBundles:'Fasci di fibre',pBranches:'Rami esterni',filmThickness:'Colore dell’iridescenza',pCellDensity:'Suddivisione delle cellule',
+ pFilm:'Intensità della pellicola',pTrailLength:'Lunghezza della scia',pBundles:'Fasci di fibre',pBranches:'Rami esterni',filmThickness:'Spessore della pellicola',cellFilm:'Spessore della madreperla',filmFlow:'Scorrimento dei colori',pCellDensity:'Suddivisione delle cellule',
  subsurface:'Luce sotto la superficie',sssRadius:'Profondità della diffusione',textureDepth:'Intensità del rilievo',growthFeed:'Alimentazione',growthKill:'Rimozione',growthAge:'Iterazioni di crescita',fractalLevels:'Iterazioni del frattale',
  waves:'Onde della forma',textureRipples:'Increspature di superficie',cellSpineTaper:'Affusolamento delle spine',refraction:'Indice di rifrazione',finishGlassAmount:'Spostamento ottico · px',finishGlassRipple:'Ondulazione del vetro',finishScanWave:'Ondulazione delle linee',
  dynFloorY:'Altezza del piano di collisione',dynMargin:'Margine di collisione',finishGlitchSizeRandom:'Variabilità dei blocchi',
@@ -107,54 +132,13 @@ export const SECTION_NAMES={'Ombra e caustica':'Ombre e caustiche','Materia':'Su
 export const FILTER_NAMES={scan:'Linee modulate',warp:'Distorsione ricorsiva',glass:'Vetro ottico',glyph:'Segni e caratteri',rgb:'Separazione dei colori',edge:'Contorni',mosaic:'Mosaico',glitch:'Glitch'};
 // The first controls in each section remain available immediately. Group only
 // the secondary adjustments that belong together, using the original rows.
-export const PARAMETER_FAMILIES=[
- ['Curvatura e strozzatura','bendX bendY pinch'],
- ['Pieghe e bordi','structFold structFoldCount structRuffle'],
- ['Lobi e ondulazione','shellLobe shellRatio shellWave'],
- ['Bordo e raggi','shellCurl shellRays shellPleat shellRibbon shellSweep'],
- ['Trama e direzione','pTrailCoherence pTrailStraighten'],
- ['Profilo e distribuzione','filTaper filVariation filScatter filRibbon filCore'],
- ['Forma dei ponti','structWeaveSlope structWeaveArch structWeavePitch structWeaveRelease'],
- ['Flessione degli steli','structWeaveSpread structWeaveRootBend structWeaveTipBend'],
- ['Rami posteriori','structWeaveRearX structWeaveRearY'],
- ['Forma delle coppe','structWeaveCup structWeaveFlare'],
- ['Lamelle','structSlices structSliceCount structSliceWidth'],
- ['Gusci concentrici','structLayers structLayerCount structLayerWidth'],
- ['Nodo e nastro','loopKnot loopTurns loopFlat loopTwist loopWave'],
- ['Polarizzazione e trazione','cellMagnet cellPull cellLean'],
- ['Profilo delle spine','cellSpineTaper cellSpineVariation cellSpineBend'],
- ['Pianta e reticolo','structWeaveReach stemRadius stemBend'],
- ['Orientamento dei rami','botBranchDirection botBranchAzimuth botBranchVariation botBranchBend'],
- ['Orientamento delle foglie','botLeafDirection botLeafAzimuth botLeafVariation botLeafBend'],
- ['Orientamento dei fiori','botFlowerDirection botFlowerAzimuth botFlowerVariation botFlowerBend'],
- ['Colonie, onde e sciami','bioLenia bioWater bioSwarm'],
- ['Evoluzione e flessione','bioFlow bioFlex bioRepel'],
- ['Rifrazione e tinta','refraction thickness dispersion absorption tintStrength'],
- ['Diffusione interna','translucency scattering scatterDirection subsurface sssRadius'],
- ['Struttura del volume','pVolumeSkin pVolumeLattice pVolumeDroplets pVolumePitch pVolumeCohesion'],
- ['Volute e filamenti','pVolumePorosity pVolumeScale pVolumeTurbulence pVolumeFilaments'],
- ['Pieghe e grana','pVolumePleat pVolumeRoll pVolumeGrain'],
- ['Moto del fumo','pVolumeSmoke pVolumeViscosity'],
- ['Disegno delle venature','filmPattern filmPatternScale filmPatternWarp filmPatternDetail'],
- ['Colore del riflesso','filmChroma filmDuo iridShift'],
- ['Spessore della pellicola','pFilmVariation pFilmScale'],
- ['Grinze, pieghe e usura','textureWrinkles textureFolds textureRipples textureWear surfaceTexture'],
- ['Distribuzione della texture','texturePatch textureAngle textureSeed'],
- ['Aspetto delle zone','growthColor growthContrast growthCoverage growthRoughness growthWarp'],
- ['Forma delle fasce','colorWaveHeight colorWaveRadius colorWaveSwirl colorWaveWarp'],
- ['Rotazione','rotateX rotateY rotateZ'],
- ['Proporzioni','stretchX stretchY stretchZ'],
- ['Variabilità delle bande','finishGlitchSizeRandom finishGlitchDirectionRandom finishGlitchSeed'],
- ['Ritmo e rinnovo','finishGlitchRhythm finishGlitchScatter finishGlitchRenew'],
- ['Aspetto delle scanalature','finishGlassRipple finishGlassBlur finishGlassDispersion finishGlassShine'],
- ['Arricciamento e onde','pTentacleCurl pTentacleWave pTentacleCycles'],
- ['Vento e raffiche','dynWindAngle dynGust dynFrequency dynTurbulence']
-].map(([title,keys])=>({title,keys:keys.split(' ')}));
+const secondary=new Set(('bendX structFold shellLobe shellCurl pTrailCoherence filTaper structWeaveSlope structWeaveSpread structWeaveRearX structWeaveCup structSlices structLayers loopKnot cellMagnet cellSpineTaper structWeaveReach botBranchDirection botLeafDirection botFlowerDirection bioLenia bioFlow refraction translucency pVolumeSkin pVolumePorosity pVolumePleat pVolumeSmoke filmPattern iridShift pFilmVariation textureWrinkles texturePatch growthColor colorWaveHeight rotateX finishGlitchSizeRandom finishGlitchRhythm finishGlassRipple pTentacleCurl dynWindAngle').split(' '));
+export const PARAMETER_FAMILIES=CONTROL_SETS.filter(block=>secondary.has(block.keys[0]));
 
 // Similar effects can have different targets, units and animation tracks.
 // The pinned help opens the corresponding original control on its own tab.
 export const RELATED_PARAMETERS=[
- ['Profondità e dimensioni','shape.volume background.stretchZ background.scale background.pVolumeDolly'],
+ ['Profondità e dimensioni','shape.volume shape.stretchZ background.scale background.pVolumeDolly'],
  ['Cavità e spessore','shape.structShell material.hollow material.fullness'],
  ['Parete e luce','shape.structThickness material.wallThickness material.thickness'],
  ['Diametro dei granelli','shape.pSize shape.pSizeRatio shape.pNodeRatio shape.fieldGrainSize'],
@@ -186,42 +170,25 @@ export const RELATED_PARAMETERS=[
 })}));
 
 // Keep original identifiers and local labels for saved projects and search.
-const familyOrder=[
- ['sceneGrains','volume','deform','edge'],
- ['hole','holeShape','holeAspect','holeX','holeY'],['cut','cutAspect','cutX','cutY'],
- ['pCount','pSize','pSizeVar','pSizeSpread','pSizeBias','pOpacity','pSoftness'],
- ['textureDepth','textureScale','textureAngle','textureWrinkles','textureFolds','textureRipples','textureWear'],
- ['focusBlur','focusDepth','focusTilt'],['finishGlitchAmount','finishGlitchCoverage','finishGlitchBand','finishGlitchWidth'],
- ['botPetalCount','botPetalTip','botPetalSizeVariation','botPetalFoldVariation','botPetalOpacity'],
- ['pOrbitOval','pOrbitTilt','pOrbitPrecession','pOrbitSpread','pOrbitDrift'],
- ['pLinks','pLinkNodes','pLinkNeighbors','pLinkMinReach','pLinkReach','pLinkWidth','pLinkCurve','pLinkTurns'],
- ['pTrailCount','pTrailLength','pTrailWidth','pTrailTaper','pTrailScatter','pTrailOpacity'],
- ['filCount','filLength','filWidth','filTaper','filVariation','filScatter','filBend'],
- ['botShoots','botStemLength','botStemWidth','botStemVariation','botStemDirection','botStemAzimuth'],
- ['botBranching','botBranchDepth','botBranchLength','botBranchWidth','botBranchVariation','botBranchBend'],
- ['botLeaves','botLeafSize','botLeafWidth','botLeafVariation','botLeafBend'],
- ['botBloom','botFlowerSize','botFlowerDepth','botFlowerVariation','botFlowerBend'],
- ['cellCount','cellSize','cellSizeVariation','cellSpread','cellExposure','cellStretch','cellJoin'],
- ['cellSpineCount','cellSpineLength','cellSpineWidth','cellSpineTaper','cellSpineVariation','cellSpineBend'],
- ['petalCount','petalLength','petalWidth','petalRandom','petalOpen','petalCurl'],
- ['pTentacleCount','pTentacleLength','pTentacleTaper','pTentacleCurl','pTentacleWave','pTentacleCycles']
-];
 function orderFamilies(root){
- const rows=new Map([...root.querySelectorAll('.param [data-param]')].map(e=>[e.dataset.param,e.closest('.param')]));
- for(const keys of familyOrder){
-  const groups=new Map();
-  for(const key of keys){
-   const row=rows.get(key);if(!row)continue;
-   if(!groups.has(row.parentNode))groups.set(row.parentNode,[]);
-   groups.get(row.parentNode).push(row);
+ // Keep buttons, hints, selects and conditional blocks in place. Only sort
+ // consecutive parameter rows with the same parent and the same section.
+ const parents=new Set([...root.querySelectorAll('.param [data-param]')].map(e=>e.closest('.param').parentElement));
+ for(const parent of parents){
+  let group=[],section;
+  function flush(){
+   if(group.length>1&&group.some((r,i)=>i&&r.order<group[i-1].order)){
+    const after=group.at(-1).row.nextSibling;
+    for(const {row} of group.sort((a,b)=>a.order-b.order))parent.insertBefore(row,after);
+   }
+   group=[];
   }
-  for(const [parent,ordered] of groups){
-   if(ordered.length<2)continue;
-   const places=[...parent.children].filter(row=>ordered.includes(row)).map(row=>{
-    const slot=document.createComment('');row.replaceWith(slot);return slot;
-   });
-   places.forEach((slot,i)=>slot.replaceWith(ordered[i]));
+  for(const row of [...parent.children]){
+   const entry=row.matches('.param')&&controlLocation(row.querySelector('[data-param]')?.dataset.param);
+   if(!entry||entry.section!==section)flush();
+   if(entry){section=entry.section;group.push({row,order:entry.order});}
   }
+  flush();
  }
 }
 export function nameControls(root){
@@ -247,7 +214,7 @@ export const ESSENTIALS={
  shape:{
   botanical:basicBotanical,
   veils:['veilAmount','pVeilStyle','pVeilLayers'],
-  base:['volume','deform'],
+  base:['volume','stretchX','stretchY','stretchZ','deform'],
   spatialField:['fieldX','fieldY','fieldZ','fieldRadius','fieldSoftness','fieldAngle','fieldTilt','fieldShift','fieldTwist','fieldGrainSize','fieldFiberLength','fieldDensity','fieldTint'],
   profile:['twist','hole','cut'],
   shell:['structShell','structThickness'],
@@ -268,7 +235,7 @@ export const ESSENTIALS={
  material:{
   surface:['metal','roughness','gloss','fiberPile','fiberLength'],
   glass:['transparency','refraction'],
-  film:['iridescence','filmThickness','pFilm'],
+  film:['iridescence','filmThickness','thinFilm'],
   relief:['textureDepth','textureScale'],
   growth:['growthAmount','growthScale'],
   emission:['emission'],

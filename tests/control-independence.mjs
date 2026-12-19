@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
+import {conditionPlan} from '../control-help.js';
 import {newCreation} from '../creative-model.js';
 import {particleCreation} from '../particle-model.js';
 import {applyDescriptionPlan,interpretDescription} from '../description.js';
@@ -35,7 +36,9 @@ try{
   const page=await browser.newPage({viewport:{width:1366,height:900},serviceWorkers:'block'});
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
-  Object.assign(state,{pCount:1800,transparency:.65,grainMotion:false,grainDispersal:0,pTravel:0});
+  // With visible trails pCount still drives the material at zero point opacity.
+  if(name==='Granelli')assert.equal(conditionPlan({...state,pOpacity:0},'pCount').condition,'');
+  Object.assign(state,{pTrailCount:0,pCount:1800,transparency:.65,grainMotion:false,grainDispersal:0,pTravel:0});
   Object.assign(state.motions.sceneGrains,{enabled:false,mode:'points',amplitude:.31,phase:44,points:[{at:0,offset:0},{at:.5,offset:.28}]});
   await page.route(origin+'**',route=>{
    const file=new URL(route.request().url()).pathname.slice(1)||'index.html';
@@ -50,12 +53,12 @@ try{
   await page.locator('#tabs [data-tab="material"]').last().click();
   await setNumber(page,'thickness',.37);
   await page.locator('[data-check="thinShellMode"]').evaluate(input=>{if(!input.checked)input.click();});
-  await setNumber(page,'fullness',.4);
+  await setNumber(page,'fullness',40);
   await waitNumber(page,'fullness',.4);
   assert.equal((await saved(page)).thinShell,1,name+' conserva lamina attiva');
   assert.equal((await saved(page)).thickness,.37,name+' conserva lo spessore ottico');
   await page.locator('[data-check="thinShellMode"]').evaluate(input=>input.click());
-  await setNumber(page,'fullness',.01);
+  await setNumber(page,'fullness',1);
   await waitNumber(page,'fullness',.01);
   assert.equal((await saved(page)).thinShell,0,name+' conserva lamina disattivata');
   assert.equal((await saved(page)).thickness,.37,name+' conserva lo spessore ottico anche con una parete sottile');
@@ -73,7 +76,7 @@ try{
   await page.waitForFunction(storage=>JSON.parse(localStorage.getItem(storage)).state.motions.sceneGrains.enabled,storage);
   const after=await saved(page);
   assert.equal(after.sceneGrains,original.sceneGrains);
-  assert.deepEqual(after.motions.sceneGrains,{...original.motions.sceneGrains,enabled:true});
+  assert.deepEqual(after.motions.sceneGrains,{...original.motions.sceneGrains,enabled:true,inTimeline:true});
   if(name==='Granelli'){
    await page.locator('#animation-editor [aria-label="Chiudi editor"]').evaluate(button=>button.click());
    await setNumber(page,'pOpacity',0);

@@ -1,5 +1,5 @@
-import {MAX_ROUTES,ROUTE_CURVES,routeResponse,routeCatalog,routeProblem} from './parameter-routing.js?v=37b179e67bde';
-import {parameterRow,fieldRaw,schemaFor,syncField} from './parameter-fields.js?v=37b179e67bde';
+import {MAX_ROUTES,ROUTE_CURVES,routeResponse,routeCatalog,routeProblem} from './parameter-routing.js?v=718f362643c8';
+import {parameterRow,fieldRaw,schemaFor,syncField} from './parameter-fields.js?v=718f362643c8';
 
 const element=(tag,cls,text)=>{
  const node=document.createElement(tag);
@@ -9,7 +9,7 @@ const element=(tag,cls,text)=>{
  return node;
 };
 const words=text=>text.trim().toLocaleLowerCase('it');
-const groups={shape:'Forma',material:'Materiale',color:'Colori',motion:'Movimento',light:'Luci',background:'Scena',filters:'Filtri',tone:'Esposizione',interaction:'Interazione'};
+import {CATEGORIES as groups} from './parameter-directory.js?v=718f362643c8';
 export const canRouteParameter=(state,key)=>routeCatalog(state).some(entry=>entry.path===key);
 
 let responseId=0;
@@ -169,7 +169,7 @@ export function mountParameterRoutes(section,{getState,remember,mark}){
   const options=element('datalist');options.id='route-parameter-options';
   const paths=new Map();
   for(const [path,label] of labels){
-   const option=new Option('',label);
+   const option=new Option(entries.get(path)?.section||'',label);
    options.append(option);
    paths.set(words(label),path);paths.set(words(path),path);
   }
