@@ -1,4 +1,4 @@
-import {LIGHT_FALLOFF_GLSL} from './surface-light.js?v=df8263e987bb';
+import {LIGHT_FALLOFF_GLSL} from './surface-light.js?v=ceb9788a771e';
 // Light-space projections for surfaces and for the mass of a cloud in four depth slices.
 export const opticalGLSL=`
 uniform highp sampler2D uOpticalMap,uVolumeMap;

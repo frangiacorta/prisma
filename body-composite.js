@@ -1,6 +1,6 @@
 // The surface writes shaded color and its first visible intersection. Particle
 // fragments read the latter while drawing into their own light buffer.
-import {allocateCanvasColor} from './playground-deck-buffer.js?v=df8263e987bb';
+import {allocateCanvasColor} from './playground-deck-buffer.js?v=ceb9788a771e';
 export class BodyComposite{
  constructor(gl){this.gl=gl;}
  target(width,height){

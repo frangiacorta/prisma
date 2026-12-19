@@ -503,3 +503,15 @@ body.pg-open>.workspace,body.pg-open>.topbar{display:none!important}
 #controls input.number[data-number]{cursor:ew-resize}
 #controls input.number[data-number]:focus{cursor:text}
 #controls .parameter-unit{font-size:var(--pr-small);color:var(--pr-muted)}
+
+.proof-options{margin:14px 0;padding:14px 0;border-block:1px solid #ffffff20}
+.proof-options .help{margin:7px 0 11px;line-height:1.55}.proof-options #proof-run{margin-top:8px}
+dialog.loop-proof{width:min(96vw,1920px);max-width:100vw;max-height:100dvh;padding:0;background:#08090b;border:0;color:#e3e7ed}
+dialog.loop-proof::backdrop{background:rgba(0,0,0,.92)}
+.loop-proof section{display:grid;grid-template-rows:minmax(0,1fr) auto;max-height:96dvh}
+.loop-proof canvas{width:100%;height:100%;min-height:0;object-fit:contain;display:block}
+.loop-proof section>div{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#141518}
+.loop-proof output{flex:1;font-size:13px;font-variant-numeric:tabular-nums}
+.loop-proof section:fullscreen{background:#000;max-height:100dvh;grid-template-rows:1fr}
+.loop-proof section:fullscreen>div{position:absolute;bottom:0;left:0;right:0;opacity:0;transition:opacity .15s}
+.loop-proof section:fullscreen>div:hover,.loop-proof section:fullscreen>div:has(button:focus-visible){opacity:1}

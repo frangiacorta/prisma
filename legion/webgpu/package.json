@@ -1,0 +1,8 @@
+{
+  "name": "prisma-reticolo-test",
+  "private": true,
+  "dependencies": {
+    "@webgpu/glslang": "0.0.15",
+    "naga-wasi-cli": "0.1.0"
+  }
+}

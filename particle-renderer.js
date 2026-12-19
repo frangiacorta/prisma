@@ -1,41 +1,41 @@
-import {growing} from './growth-model.js?v=df8263e987bb';
-import {bindGrowth} from './growth-material.js?v=df8263e987bb';
-import {flowing,injectField,useField,currentColony} from './colony.js?v=df8263e987bb';
-import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=df8263e987bb';
-import {probe,picking} from './scene-pick.js?v=df8263e987bb';
-import {gpuDeadline} from './render-guard.js?v=df8263e987bb';
-import {bindDynamics,DYNAMICS_GLSL} from './dynamics.js?v=df8263e987bb';
-import {linearRgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=df8263e987bb';
-import {ParticleShadow,shadowProgram} from './particle-shadow.js?v=df8263e987bb';
-import {ParticleVolume,particleVolumeAmount,volumeResolveGLSL} from './particle-volume.js?v=df8263e987bb';
-import {activeVolumeTravel} from './volume-camera.js?v=df8263e987bb';
-import {ParticleMedium,mediumAmount,mediumSource} from './particle-medium.js?v=df8263e987bb';
-import {knotTurns} from './structure-model.js?v=df8263e987bb';
-import {nacreStrength,CELLULAR_DEFAULTS} from './cellular-form.js?v=df8263e987bb';
-import {ParticleOptics,usesCloudAbsorption} from './particle-optics.js?v=df8263e987bb';
-import {shadowLight} from './particle-shadow.js?v=df8263e987bb';
-import {sampleFrame,FILM_SPECTRUM,uploadFractalMaterial} from './solid-renderer.js?v=df8263e987bb';
-import {PARTICLE_DEFAULTS,rng,grainDiameters,migrateGrainSizes,trailLightCompensation} from './particle-model.js?v=df8263e987bb';
-import {GuideField,guideGLSL} from './particle-path-field.js?v=df8263e987bb';
-import {ParticleLinks,PLACEMENT_CELL_KEYS} from './particle-links.js?v=df8263e987bb';
-import {SurfaceWeb} from './surface-web.js?v=df8263e987bb';
-import {surfaceDecorationActive,usesCloudFilaments,cloudFilamentsMayAppear,cloudHostOpacity,trailTips} from './surface-web-model.js?v=df8263e987bb';
-import {geometryUniforms} from './geometry-operators.js?v=df8263e987bb';
-import {deformationActive} from './deformation-stack.js?v=df8263e987bb';
-import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=df8263e987bb';
-import {GeometryShapeProfiles} from './geometry-shape-profiles.js?v=df8263e987bb';
-import {botanicalActive} from './botanical-model.js?v=df8263e987bb';
-import {livingWeights,livingOcclusionGLSL,livingAttachmentGLSL,wovenGrainGLSL} from './living-composition.js?v=df8263e987bb';
-import {LayeredVeils} from './layered-veils.js?v=df8263e987bb';
-import {LivingStructures} from './living-structures.js?v=df8263e987bb';
-import {ParticleSurface} from './particle-surface.js?v=df8263e987bb';
-import {cloudBody,grainFrame,grainPhaseRadians} from './body-layers.js?v=df8263e987bb';
-import {fieldGLSL,grainSizingGLSL} from './particle-field.js?v=df8263e987bb';
-import {forceBarrierGLSL,scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=df8263e987bb';
-import {foldIlluminationGLSL,grainReliefGLSL,materialCavity,prismaShadingGLSL} from './particle-shading.js?v=df8263e987bb';
-import {focusSlope} from './finishing.js?v=df8263e987bb';
-import {fiberMaterialUniform} from './fiber-material.js?v=df8263e987bb';
-import {setSpatialFieldUniforms,spatialFieldScale} from './spatial-field.js?v=df8263e987bb';
+import {growing} from './growth-model.js?v=ceb9788a771e';
+import {bindGrowth} from './growth-material.js?v=ceb9788a771e';
+import {flowing,injectField,useField,currentColony} from './colony.js?v=ceb9788a771e';
+import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=ceb9788a771e';
+import {probe,picking} from './scene-pick.js?v=ceb9788a771e';
+import {gpuDeadline} from './render-guard.js?v=ceb9788a771e';
+import {bindDynamics,DYNAMICS_GLSL} from './dynamics.js?v=ceb9788a771e';
+import {linearRgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=ceb9788a771e';
+import {ParticleShadow,shadowProgram} from './particle-shadow.js?v=ceb9788a771e';
+import {ParticleVolume,particleVolumeAmount,volumeResolveGLSL} from './particle-volume.js?v=ceb9788a771e';
+import {activeVolumeTravel} from './volume-camera.js?v=ceb9788a771e';
+import {ParticleMedium,mediumAmount,mediumSource} from './particle-medium.js?v=ceb9788a771e';
+import {knotTurns} from './structure-model.js?v=ceb9788a771e';
+import {nacreStrength,CELLULAR_DEFAULTS} from './cellular-form.js?v=ceb9788a771e';
+import {ParticleOptics,usesCloudAbsorption} from './particle-optics.js?v=ceb9788a771e';
+import {shadowLight} from './particle-shadow.js?v=ceb9788a771e';
+import {sampleFrame,FILM_SPECTRUM,uploadFractalMaterial} from './solid-renderer.js?v=ceb9788a771e';
+import {PARTICLE_DEFAULTS,rng,grainDiameters,migrateGrainSizes,trailLightCompensation} from './particle-model.js?v=ceb9788a771e';
+import {GuideField,guideGLSL} from './particle-path-field.js?v=ceb9788a771e';
+import {ParticleLinks,PLACEMENT_CELL_KEYS} from './particle-links.js?v=ceb9788a771e';
+import {SurfaceWeb} from './surface-web.js?v=ceb9788a771e';
+import {surfaceDecorationActive,usesCloudFilaments,cloudFilamentsMayAppear,cloudHostOpacity,trailTips} from './surface-web-model.js?v=ceb9788a771e';
+import {geometryUniforms} from './geometry-operators.js?v=ceb9788a771e';
+import {deformationActive} from './deformation-stack.js?v=ceb9788a771e';
+import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=ceb9788a771e';
+import {GeometryShapeProfiles} from './geometry-shape-profiles.js?v=ceb9788a771e';
+import {botanicalActive} from './botanical-model.js?v=ceb9788a771e';
+import {livingWeights,livingOcclusionGLSL,livingAttachmentGLSL,wovenGrainGLSL} from './living-composition.js?v=ceb9788a771e';
+import {LayeredVeils} from './layered-veils.js?v=ceb9788a771e';
+import {LivingStructures} from './living-structures.js?v=ceb9788a771e';
+import {ParticleSurface} from './particle-surface.js?v=ceb9788a771e';
+import {cloudBody,grainFrame,grainPhaseRadians} from './body-layers.js?v=ceb9788a771e';
+import {fieldGLSL,grainSizingGLSL} from './particle-field.js?v=ceb9788a771e';
+import {forceBarrierGLSL,scenePointFields,MAX_LIVE_FIELDS} from './particle-forces.js?v=ceb9788a771e';
+import {foldIlluminationGLSL,grainReliefGLSL,materialCavity,prismaShadingGLSL} from './particle-shading.js?v=ceb9788a771e';
+import {focusSlope} from './finishing.js?v=ceb9788a771e';
+import {fiberMaterialUniform} from './fiber-material.js?v=ceb9788a771e';
+import {setSpatialFieldUniforms,spatialFieldScale} from './spatial-field.js?v=ceb9788a771e';
 const common=`${prismaShadingGLSL}\n${fieldGLSL}
 uniform vec3 uFocus;
 float particleDefocus(vec3 p){
@@ -113,6 +113,7 @@ ${grainReliefGLSL}
 ${foldIlluminationGLSL}
 ${wovenGrainGLSL}
 uniform float uCellClosure;
+flat out vec4 vPathDiffuse,vPathCrest;
 out vec3 vColor,vPosition;flat out vec4 vForceSeed,vFlowNormal,vFoldLight;flat out vec3 vScatterAxis;flat out float vFleece;out float vOpacity,vCellLight,vRadius;out vec2 vSpriteUV;uniform float uPointQuad,uSphereGrain,uFoldScatter;
 uniform vec3 uGrainAnisotropy;
 uniform int uSeedOffset;
@@ -261,6 +262,25 @@ void main(){
  gl_PointSize=clamp(footprint,2.,64.);
  vForceSeed=seed;vOpacity=wovenDensity*uPoints.z*3.*min(1.,trueSize*trueSize/footprintSquared)*deposit;vPosition=p;vColor=particleColor(vec4(seed.xy,sizeSeed.zw),p);vCellLight=cellLightFactor(seed);
  vOpacity/=1.+detached*(4.+7.*detached);
+ // The path through a folded point is invariant across its footprint.
+ // Lit sphere sprites have their own world position but wall is zero there.
+ vec3 diffuseTransmittance=vec3(1.),crestTransmittance=vec3(1.);float path=0.,entryReflection=0.;
+ float wall=vFlowNormal.w*(1.-uSphereGrain)*(1.-uMaterial.x)*(1.-uFinish.z)*uFinish.y;
+ if(uGrainAbsorption.x>0.&&wall>0.){
+  vec3 view=uVolumeDolly>0.?volumeViewDirection(p,vec2(1.),uVolumeCameraProjection,uVolumeDolly):normalize(vec3(0.,0.,7.5)-p);
+  float facing=abs(dot(vFlowNormal.xyz,view));
+  float eta=max(1.,uParticleOptical.x),r0=(eta-1.)/(eta+1.);
+  entryReflection=r0*r0+(1.-r0*r0)*pow(1.-facing,5.);
+  float inside=uParticleOptical.y*(1.-.8*uParticleOptical.w);
+  // Bound the grazing path by the curved sheet's finite extent. Light
+  // scattered beneath a fold crosses it twice; its first-surface reflection
+  // never travels through the absorbing layer.
+  path=wall*inside*(.37+.63*vFoldDetail.y)/sqrt(.044+facing*facing);
+  vec3 extinction=uGrainAbsorption.x*(vec3(.7)+(1.-uDiffusionPigment)*uGrainAbsorption.y*1.7);
+  diffuseTransmittance=mix(exp(-extinction*path),vec3(1.),entryReflection);
+  crestTransmittance=mix(exp(-extinction*(.32*path)),vec3(1.),entryReflection);
+ }
+ vPathDiffuse=vec4(diffuseTransmittance,path);vPathCrest=vec4(crestTransmittance,entryReflection);
  vOpacity*=grainSheetPacking/(1.+grainSheetLift*(1.7+2.*grainSheetLift));
  if(uGrainSheet.x>0.){
   // Dust on the far face is screened by the same folded material in front
@@ -274,6 +294,7 @@ void main(){
 }`;
 const pointFrag=`#version 300 es
 precision highp float;uniform bool uStudioPick;
+flat in vec4 vPathDiffuse,vPathCrest;
 in vec3 vColor,vPosition;flat in vec4 vForceSeed,vFlowNormal,vFoldLight;flat in vec3 vScatterAxis;flat in float vFleece;in float vOpacity,vCellLight,vRadius;in vec2 vSpriteUV;uniform float uPointQuad,uSphereGrain,uFoldScatter;
 layout(location=0) out vec4 color;layout(location=1) out vec4 sheetLayer;
 flat in vec2 vFoldDetail;
@@ -338,22 +359,9 @@ void main(){vec2 xy=(uPointQuad>.5?vSpriteUV:gl_PointCoord)*2.-1.;
  vec3 world=vPosition;
  if(uSphereGrain>.5){vec3 sphere=vec3(xy.x,-xy.y,sqrt(max(0.,1.-d*d)));n=normalize(sphere);world+=sphere*vRadius;}
  if(uStudioPick){if(a<.003)discard;color=vec4(world,2.);sheetLayer=vec4(0.);return;}
- vec3 diffuseTransmittance=vec3(1.),crestTransmittance=vec3(1.);float path=0.,entryReflection=0.;
  float wall=vFlowNormal.w*(1.-uSphereGrain)*(1.-uMaterial.x)*(1.-uFinish.z)*uFinish.y;
- if(uGrainAbsorption.x>0.&&wall>0.){
-  vec3 view=uVolumeDolly>0.?volumeViewDirection(world,vec2(1.),uVolumeCameraProjection,uVolumeDolly):normalize(vec3(0.,0.,7.5)-world);
-  float facing=abs(dot(vFlowNormal.xyz,view));
-  float eta=max(1.,uParticleOptical.x),r0=(eta-1.)/(eta+1.);
-  entryReflection=r0*r0+(1.-r0*r0)*pow(1.-facing,5.);
-  float inside=uParticleOptical.y*(1.-.8*uParticleOptical.w);
-  // Bound the grazing path by the curved sheet's finite extent. Light
-  // scattered beneath a fold crosses it twice; its first-surface reflection
-  // never travels through the absorbing layer.
-  path=wall*inside*(.37+.63*vFoldDetail.y)/sqrt(.044+facing*facing);
-  vec3 extinction=uGrainAbsorption.x*(vec3(.7)+(1.-uDiffusionPigment)*uGrainAbsorption.y*1.7);
-  diffuseTransmittance=mix(exp(-extinction*path),vec3(1.),entryReflection);
-  crestTransmittance=mix(exp(-extinction*(.32*path)),vec3(1.),entryReflection);
- }
+ float path=vPathDiffuse.w,entryReflection=vPathCrest.w;
+ vec3 diffuseTransmittance=vPathDiffuse.xyz,crestTransmittance=vPathCrest.xyz;
  vec3 firstSurface;
  vec3 shaded=shadeFiberMaterial(vColor,world,n,vec3(0.),0.,fiberSample,vFleece,diffuseTransmittance,firstSurface);
  if(vFlowNormal.w>0.&&uSphereGrain<.5){

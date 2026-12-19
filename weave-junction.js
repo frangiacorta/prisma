@@ -1,8 +1,8 @@
-import {slingPose,slingDistance,SLING_BASE_COUNT,SLING_COUNT,SLING_GLSL,FACING_GLSL,FACING_COUNT} from './weave-sling.js?v=df8263e987bb';
-import whorlAnatomy from './weave-whorl.js?v=df8263e987bb';
-import {strainPoint,strainPose,STRAIN_GLSL} from './weave-strain.js?v=df8263e987bb';
-import {pouchBuds,pouchWeight,pouchPosition} from './weave-pouch.js?v=df8263e987bb';
-import {fiberMaterialUniform} from './fiber-material.js?v=df8263e987bb';
+import {slingPose,slingDistance,SLING_BASE_COUNT,SLING_COUNT,SLING_GLSL,FACING_GLSL,FACING_COUNT} from './weave-sling.js?v=ceb9788a771e';
+import whorlAnatomy from './weave-whorl.js?v=ceb9788a771e';
+import {strainPoint,strainPose,STRAIN_GLSL} from './weave-strain.js?v=ceb9788a771e';
+import {pouchBuds,pouchWeight,pouchPosition} from './weave-pouch.js?v=ceb9788a771e';
+import {fiberMaterialUniform} from './fiber-material.js?v=ceb9788a771e';
 
 // Attachment coordinates on one repeat of the tissue. Each bud keeps its identity
 // as the transverse bridges withdraw and the same bud becomes a hollow calyx.
@@ -672,15 +672,14 @@ float tissueBridgeDistance(vec2 uv,float startY,float endY,float sag){
  vec2 span=vec2(1.22+tissueSpine(endY)-startX,h),pitch=vec2(1.22,1.65);
  vec2 q=uv-vec2(startX,startY);q-=pitch*floor((q-span*.5)/pitch+.5);
  vec2 adjacent=q+pitch*(1.-2.*step(span*.5,q));
- float best=1.e6;
  float gapX=max(-adjacent.x,adjacent.x-span.x);
  float gapY=max(min(0.,h)-adjacent.y,adjacent.y-max(0.,h))-abs(sag);
- // One Newton solve per surviving neighbour. Keep the driver's loop dynamic.
- for(int i=0;i<3+int(uTissueCounts.z);i++){
-  if(i>0&&(i==1?gapX:i==2?gapY:max(gapX,gapY))>=best)continue;
-  vec2 sampleUV=vec2((i&1)==0?q.x:adjacent.x,i<2?q.y:adjacent.y);
-  best=min(best,tissueArc(sampleUV,span,sag));
- }
+ // The 2×2 window has one mandatory arc and three bounded neighbours.
+ // Explicit tests avoid a nested dynamic loop at every ray sample.
+ float best=tissueArc(q,span,sag);
+ if(gapX<best)best=min(best,tissueArc(vec2(adjacent.x,q.y),span,sag));
+ if(gapY<best)best=min(best,tissueArc(vec2(q.x,adjacent.y),span,sag));
+ if(max(gapX,gapY)<best&&uTissueCounts.z>=1.)best=min(best,tissueArc(adjacent,span,sag));
  return best;
 }
 float tissueCrossings(vec2 uv,float load,float back){
