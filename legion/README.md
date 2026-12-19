@@ -1,6 +1,8 @@
-# Prisma 229 · Movimento Fluoddity
+# Prisma 230 · Movimento Fluoddity
 
-[Apri Prisma](https://frangiacorta.github.io/prisma/?v=229) · [Guarda il passaggio da punti a superficie](https://frangiacorta.github.io/prisma/previews/fluoddity-208.mp4) · [Scarica il progetto modificabile](https://frangiacorta.github.io/prisma/previews/fluoddity-208.prisma.json)
+[Apri Prisma](https://frangiacorta.github.io/prisma/?v=230) · [Guarda il passaggio da punti a superficie](https://frangiacorta.github.io/prisma/previews/fluoddity-208.mp4) · [Scarica il progetto modificabile](https://frangiacorta.github.io/prisma/previews/fluoddity-208.prisma.json)
+
+[Misure della 230](VERIFICA-230.md) · [Dati 230](risultati-230.json)
 
 [Verifica della 229](VERIFICA-229.md) · [Dati dei confronti](risultati-229.json)
 

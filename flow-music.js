@@ -1,10 +1,10 @@
-import {journeyDepth} from './flow-journey.js?v=439d312a394e';
-import {evolutionPlan,evolve} from './music-evolution.js?v=439d312a394e';
-import {flowRandom} from './flow-model.js?v=439d312a394e';
-import {sources,stepLinks} from './music-matrix.js?v=439d312a394e';
-import {routeTarget} from './parameter-routing.js?v=439d312a394e';
-import {cloudBody,grainMix} from './body-layers.js?v=439d312a394e';
-import {mediumSource} from './particle-medium.js?v=439d312a394e';
+import {journeyDepth} from './flow-journey.js?v=df8263e987bb';
+import {evolutionPlan,evolve} from './music-evolution.js?v=df8263e987bb';
+import {flowRandom} from './flow-model.js?v=df8263e987bb';
+import {sources,stepLinks} from './music-matrix.js?v=df8263e987bb';
+import {routeTarget} from './parameter-routing.js?v=df8263e987bb';
+import {cloudBody,grainMix} from './body-layers.js?v=df8263e987bb';
+import {mediumSource} from './particle-medium.js?v=df8263e987bb';
 
 const clamp=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
 const timing={
@@ -415,7 +415,7 @@ function articulate(state,values,measure,p,dt,soft,electric,act){
 
 // The raw analyser and the user's manual links are shared; the attacks,
 // releases and rate of a particular generated scene belong only to its deck.
-import {arrangeStyle,emphasis as styleEmphasis} from './flow-style.js?v=439d312a394e';
+import {arrangeStyle,emphasis as styleEmphasis} from './flow-style.js?v=df8263e987bb';
 // Follow a solo or breakdown even if this deck stays on screen for hours.
 // A candidate has to keep beating the previous source, so a single
 // hi-hat can never flip the assignment. Preserve all manual destinations.

@@ -1,8 +1,8 @@
-import {linearRgb} from './material-color.js?v=439d312a394e';
-import {growing,meshConfig} from './growth-model.js?v=439d312a394e';
-import {livingOcclusionGLSL} from './living-composition.js?v=439d312a394e';
-import {BOTANICAL_SPACE_GLSL} from './botanical-space.js?v=439d312a394e';
-import {probe,picking} from './scene-pick.js?v=439d312a394e';
+import {linearRgb} from './material-color.js?v=df8263e987bb';
+import {growing,meshConfig} from './growth-model.js?v=df8263e987bb';
+import {livingOcclusionGLSL} from './living-composition.js?v=df8263e987bb';
+import {BOTANICAL_SPACE_GLSL} from './botanical-space.js?v=df8263e987bb';
+import {probe,picking} from './scene-pick.js?v=df8263e987bb';
 // Each bank keeps one completed graph and at most one job. Do not start a
 // job at all for a scene without growth. Only changes to topology invalidate it.
 const bank=new WeakMap();
@@ -45,12 +45,12 @@ function submit(gl,job,task){
  const fallback=async()=>{
   job.worker?.terminate();job.worker=null;
   try{
-   const {makeGrowth}=await import('./growth-mesh.js?v=439d312a394e');
+   const {makeGrowth}=await import('./growth-mesh.js?v=df8263e987bb');
    if(bank.get(gl)===job)finish(makeGrowth(task.config,job.cache??={}));
   }catch(error){finish(null,error)}
  };
  try{
-  const w=job.worker??=new Worker(new URL('./growth-worker.js?v=439d312a394e',import.meta.url),{type:'module'});
+  const w=job.worker??=new Worker(new URL('./growth-worker.js?v=df8263e987bb',import.meta.url),{type:'module'});
   w.onmessage=e=>finish(e.data);w.onerror=fallback;w.postMessage(task.config);
  }catch{fallback()}
 }

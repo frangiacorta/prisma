@@ -1,10 +1,10 @@
-import {stemProfile,botanicalAges} from './botanical-model.js?v=439d312a394e';
-import {rng} from './particle-model.js?v=439d312a394e';
-import {screen,add,deposit,diffuse,update} from './colony-kernels.js?v=439d312a394e';
-import {parameters} from './ultra.js?v=439d312a394e';
-import {sampleWarp,warpField,sharedWarpGLSL} from './optical-colony.js?v=439d312a394e';
-import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=439d312a394e';
-import {TraceLight} from './trace-light.js?v=439d312a394e';
+import {stemProfile,botanicalAges} from './botanical-model.js?v=df8263e987bb';
+import {rng} from './particle-model.js?v=df8263e987bb';
+import {screen,add,deposit,diffuse,update} from './colony-kernels.js?v=df8263e987bb';
+import {parameters} from './ultra.js?v=df8263e987bb';
+import {sampleWarp,warpField,sharedWarpGLSL} from './optical-colony.js?v=df8263e987bb';
+import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=df8263e987bb';
+import {TraceLight} from './trace-light.js?v=df8263e987bb';
 
 const fields=new WeakMap();
 export const currentColony=g=>fields.get(g);

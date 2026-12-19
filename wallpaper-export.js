@@ -1,6 +1,6 @@
 // Keep native module scopes and collect every local dependency, including particles.
 const moduleRoot=new URL('./',import.meta.url);
-const entries=['renderer.js?v=439d312a394e','solid-renderer.js?v=439d312a394e'].map(path=>new URL(path,moduleRoot).href);
+const entries=['renderer.js?v=df8263e987bb','solid-renderer.js?v=df8263e987bb'].map(path=>new URL(path,moduleRoot).href);
 const imports=/^([ \t]*(?:import\s+(?:[\w$*,{}\s]+?\s+from\s+)?|export\s+(?:\*|\{[^}]*\})(?:\s+as\s+\w+)?\s+from\s+))(['"])([^'"\r\n]+)\2/gm;
 const safeJSON=value=>JSON.stringify(value).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
 
@@ -10,7 +10,7 @@ const safeJSON=value=>JSON.stringify(value).replace(/</g,'\\u003c').replace(/\u2
 // below for any other dynamic dependency, including future ones.
 function offlineModule(url,source){
  const name=new URL(url).pathname.split('/').pop();
- if(name==='trace-light.js?v=439d312a394e')return `export class TraceLight {
+ if(name==='trace-light.js?v=df8263e987bb')return `export class TraceLight {
   update(){}
   bind(owner,program){
    owner.tex(program,'uTrace',owner.seedTexture,20);
@@ -19,7 +19,7 @@ function offlineModule(url,source){
   capture(){}
   dispose(){}
  }`;
- if(name==='growth-pass.js?v=439d312a394e'){
+ if(name==='growth-pass.js?v=df8263e987bb'){
   const mesh=/const\s+\{makeGrowth\}\s*=\s*await\s+import\((['"])(\.\/growth-mesh\.js(?:\?v=[a-z0-9-]+)?)\1\);/i;
   const worker=/const w=job\.worker\?\?=new Worker\(new URL\((['"])\.\/growth-worker\.js(?:\?v=[a-z0-9-]+)?\1,import\.meta\.url\),\{type:'module'\}\);/i;
   const specifier=source.match(mesh)?.[2];

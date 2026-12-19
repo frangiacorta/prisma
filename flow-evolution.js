@@ -1,12 +1,12 @@
-import {instrument,conductColony,musicTravel,hasMusicWeb} from './music-impact.js?v=439d312a394e';
-import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=439d312a394e';
-import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=439d312a394e';
-import {flowLampColors} from './flow-lighting.js?v=439d312a394e';
-import {journeyAt,journeyDepth} from './flow-journey.js?v=439d312a394e';
-import {swatch,takeSeed} from './flow-recipe.js?v=439d312a394e';
-import {sculptTargets,isPlainBody} from './music-sculpt.js?v=439d312a394e';
-import {routeTarget} from './parameter-routing.js?v=439d312a394e';
-import {grainMix,cloudBody} from './body-layers.js?v=439d312a394e';
+import {instrument,conductColony,musicTravel,hasMusicWeb} from './music-impact.js?v=df8263e987bb';
+import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=df8263e987bb';
+import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=df8263e987bb';
+import {flowLampColors} from './flow-lighting.js?v=df8263e987bb';
+import {journeyAt,journeyDepth} from './flow-journey.js?v=df8263e987bb';
+import {swatch,takeSeed} from './flow-recipe.js?v=df8263e987bb';
+import {sculptTargets,isPlainBody} from './music-sculpt.js?v=df8263e987bb';
+import {routeTarget} from './parameter-routing.js?v=df8263e987bb';
+import {grainMix,cloudBody} from './body-layers.js?v=df8263e987bb';
 
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
 const ease=t=>t*t*(3-2*t);

@@ -1,4 +1,4 @@
-import {endpoint} from './ultra.js?v=439d312a394e';
+import {endpoint} from './ultra.js?v=df8263e987bb';
 const valid=['https://frangiacorta.github.io','https://prisma-regia.francesco-gioia.chatgpt.site','http://127.0.0.1:8242','http://127.0.0.1:8749'];
 const failure='OptiX non risponde. Avvia Prisma RTX sul Legion.';
 async function permission(){

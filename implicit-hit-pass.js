@@ -113,10 +113,11 @@ void main(){
      float impact=weaveBudImpact<0.?511.:floor(clamp(weaveBudImpact/1.35,0.,1.)*510.+.5);
      oct.y=-2.-floor((oct.y*.5+.5)*1023.+.5)-1024.*(impact+512.*float(weaveBudIndex));
     }
-    hits[layer]=vec4(oct,packed,hitT);
+    vec4 entry=vec4(oct,packed,hitT);
 #else
-    hits[layer]=vec4(entryNormal,hitT);
+    vec4 entry=vec4(entryNormal,hitT);
 #endif
+    if(layer==0)hits[0]=entry;else if(layer==1)hits[1]=entry;else if(layer==2)hits[2]=entry;else hits[3]=entry;
     layer++;awaitExit=true;sawInside=true;
    }
    rejectUntil=t+epsilon*3.;previousValid=false;mode=0;samplePoint=origin+direction*t;
@@ -128,7 +129,8 @@ void main(){
    // The last accepted sample is evaluated again on resumption, which
    // restores the pair of distances that brackets the next surface.
    bool replay=previousValid&&!awaitExit;
-   hits[recordSlot]=vec4(replay?previousT:t,rejectUntil,closest,-1048576.-(awaitExit?8192.:0.)-(sawInside?16384.:0.)-float(replay?spent-1:spent));
+   vec4 resume=vec4(replay?previousT:t,rejectUntil,closest,-1048576.-(awaitExit?8192.:0.)-(sawInside?16384.:0.)-float(replay?spent-1:spent));
+   if(recordSlot==0)hits[0]=resume;else hits[3]=resume;
   }
  }
  fragColor=hits[0];hitLayer1=hits[1];hitLayer2=hits[2];hitLayer3=hits[3];

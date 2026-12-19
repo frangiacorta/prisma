@@ -1,32 +1,32 @@
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=439d312a394e';
-import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=439d312a394e';
-import {probe,picking} from './scene-pick.js?v=439d312a394e';
-import {phraseGLSL,shellVectors,shellKeys,profileActive,profilePoint} from './phrase-shell.js?v=439d312a394e';
-import {gpuDeadline} from './render-guard.js?v=439d312a394e';
-import {PHOTO_GAMMA_GLSL} from './material-color.js?v=439d312a394e';
-import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=439d312a394e';
-import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=439d312a394e';
-import {ImplicitRayStatus} from './implicit-ray-status.js?v=439d312a394e';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=439d312a394e';
-import {WARP_TRACK_KEYS} from './warp-map.js?v=439d312a394e';
-import {focusSlope} from './finishing.js?v=439d312a394e';
-import {pouchWeight} from './weave-pouch.js?v=439d312a394e';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=439d312a394e';
-import {INDEPENDENT_FAN_HIT_MAIN,INDEPENDENT_FAN_ACCUMULATE_MAIN,independentFanGeometry,independentFanMaterialPoint} from './implicit-fan-geometry.js?v=439d312a394e';
-import {GROWTH_GLSL,GROWTH_GEOMETRY_KEYS,growthGeometryEnabled,growthFieldAt,growthNormalOffset,prepareGrowth,prepareGrowthAsync,bindGrowth,disposeGrowth} from './growth-material.js?v=439d312a394e';
-import {IMPLICIT_SURFACE_UNIFORMS,IMPLICIT_SURFACE_MAIN,IMPLICIT_ACCUMULATE_MAIN} from './implicit-surface-pass.js?v=439d312a394e';
-import {ImplicitHitPass,IMPLICIT_HIT_MAIN,FRACTAL_HIT_MAIN} from './implicit-hit-pass.js?v=439d312a394e';
-import {deformationActive} from './deformation-stack.js?v=439d312a394e';
-import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=439d312a394e';
-import {hasOtherSolidForces,hasSolidForces,solidForceSlope,solidForceMap,withSolidForces,uploadSolidForces,pointsOnly,pointSculptShader,activeSculptPoints,bindPointSculpt,ellipsoidPoints} from './solid-forces.js?v=439d312a394e';
-import {flowWarpInversePoint} from './flow-warp.js?v=439d312a394e';
-import {baseFormField,baseFormUniforms,BASE_FORM_GLSL,FIGURE_SCALE,LAST_BASE_FORM,baseProgramKey,ROUND_BASE_FIELDS} from './base-forms.js?v=439d312a394e';
-import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META,STRUCTURE_GLSL,hasStructure,structureMayChange,structureBounds,structureUniforms,structureWarp,structureField,loopBlend} from './structure-model.js?v=439d312a394e';
-import {CELLULAR_FIELD_KEYS,CELLULAR_GLSL,CELLULAR_META,CELLULAR_PHASES,cellularBounds,cellularField,cellularMayChange,uploadCellular} from './cellular-form.js?v=439d312a394e';
-import {FRACTAL_GLSL,FRACTAL_KEYS,FRACTAL_META,fractalBounds,fractalField,uploadFractal} from './fractal-form.js?v=439d312a394e';
-import {META} from './model.js?v=439d312a394e';
-import {hasMotionPoints,isBotanicalAzimuth,isMotionAngle,LIGHT_PULSE_RANGE,motionPointOffset,motionPointValue,pointTurns} from './motion-keyframes.js?v=439d312a394e';
-import {loopStatus,motionPeriod,trackCycles} from './animation-clock.js?v=439d312a394e';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=df8263e987bb';
+import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=df8263e987bb';
+import {probe,picking} from './scene-pick.js?v=df8263e987bb';
+import {phraseGLSL,shellVectors,shellKeys,profileActive,profilePoint} from './phrase-shell.js?v=df8263e987bb';
+import {gpuDeadline} from './render-guard.js?v=df8263e987bb';
+import {PHOTO_GAMMA_GLSL} from './material-color.js?v=df8263e987bb';
+import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=df8263e987bb';
+import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=df8263e987bb';
+import {ImplicitRayStatus} from './implicit-ray-status.js?v=df8263e987bb';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=df8263e987bb';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=df8263e987bb';
+import {focusSlope} from './finishing.js?v=df8263e987bb';
+import {pouchWeight} from './weave-pouch.js?v=df8263e987bb';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=df8263e987bb';
+import {INDEPENDENT_FAN_HIT_MAIN,INDEPENDENT_FAN_ACCUMULATE_MAIN,independentFanGeometry,independentFanMaterialPoint} from './implicit-fan-geometry.js?v=df8263e987bb';
+import {GROWTH_GLSL,GROWTH_GEOMETRY_KEYS,growthGeometryEnabled,growthFieldAt,growthNormalOffset,prepareGrowth,prepareGrowthAsync,bindGrowth,disposeGrowth} from './growth-material.js?v=df8263e987bb';
+import {IMPLICIT_SURFACE_UNIFORMS,IMPLICIT_SURFACE_MAIN,IMPLICIT_ACCUMULATE_MAIN} from './implicit-surface-pass.js?v=df8263e987bb';
+import {ImplicitHitPass,IMPLICIT_HIT_MAIN,FRACTAL_HIT_MAIN} from './implicit-hit-pass.js?v=df8263e987bb';
+import {deformationActive} from './deformation-stack.js?v=df8263e987bb';
+import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=df8263e987bb';
+import {hasOtherSolidForces,hasSolidForces,solidForceSlope,solidForceMap,withSolidForces,uploadSolidForces,pointsOnly,pointSculptShader,activeSculptPoints,bindPointSculpt,ellipsoidPoints} from './solid-forces.js?v=df8263e987bb';
+import {flowWarpInversePoint} from './flow-warp.js?v=df8263e987bb';
+import {baseFormField,baseFormUniforms,BASE_FORM_GLSL,FIGURE_SCALE,LAST_BASE_FORM,baseProgramKey,ROUND_BASE_FIELDS} from './base-forms.js?v=df8263e987bb';
+import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META,STRUCTURE_GLSL,hasStructure,structureMayChange,structureBounds,structureUniforms,structureWarp,structureField,loopBlend} from './structure-model.js?v=df8263e987bb';
+import {CELLULAR_FIELD_KEYS,CELLULAR_GLSL,CELLULAR_META,CELLULAR_PHASES,cellularBounds,cellularField,cellularMayChange,uploadCellular} from './cellular-form.js?v=df8263e987bb';
+import {FRACTAL_GLSL,FRACTAL_KEYS,FRACTAL_META,fractalBounds,fractalField,uploadFractal} from './fractal-form.js?v=df8263e987bb';
+import {META} from './model.js?v=df8263e987bb';
+import {hasMotionPoints,isBotanicalAzimuth,isMotionAngle,LIGHT_PULSE_RANGE,motionPointOffset,motionPointValue,pointTurns} from './motion-keyframes.js?v=df8263e987bb';
+import {loopStatus,motionPeriod,trackCycles} from './animation-clock.js?v=df8263e987bb';
 // This module is intentionally self-contained: exported HTML wallpapers run offline.
 // Shared procedural coating; reuses Prisma's spectral thin-film reflection below.
 // Periodic 3D domain warp changes optical thickness, never screen-space pigment.
@@ -2822,16 +2822,21 @@ function weaveKernel(source){
  return ranges.every(([min])=>min===1)?'network':'mixed';
 }
 const weaveHitTag=(source,independentFan)=>weaveKernel(source)!=='bands'&&!independentFan&&!fractalMayChange(source);
+const secondaryWeave=['structGrowth','structCurl','structFold','structBreath','structFlap','structScallop','structSpiral','structStagger','structRuffle','structSlices','structRadial','structLayers'];
 function tissueKernel(source){
  const [min,max]=motionInterval(source,'structWeaveTension');
  const geometry=min>=1?'tissue':max<=0?'grid':'mixed';
  const release=motionInterval(source,'structWeaveRelease');
  const noPocket=motionInterval(source,'structWeaveCradle')[1]<=0||
   release[0]===release[1]&&pouchWeight(release[0])===0;
- return geometry+(geometry!=='grid'&&motionInterval(source,'structWeaveFlex')[1]===0?'-rigid':'')+(noPocket?'-bare':'');
+ return geometry+(geometry!=='grid'&&motionInterval(source,'structWeaveFlex')[1]===0?'-rigid':'')+(weaveKernel(source)==='network'&&!secondaryWeave.some(k=>materialMayUse(source,k))?'-simple':'')+(noPocket?'-bare':'');
 }
 function specializeTissue(shader,source){
  const mode=tissueKernel(source);
+ if(mode.includes('-simple')){
+  shader=shaderFunction(shader,'structureWarp','vec3 structureWarp(vec3 p){return p;}');
+  shader=shader.replace('if(uStructureB.w>0.)d=max','if(false)d=max').replace('if(separation>0.)d=max','if(false)d=max').replace('if(uStructureD.y>0.)d=max','if(false)d=max');
+ }
  if(mode.includes('-rigid'))shader=shader.replaceAll('uTissueYoung.y','0.');
  if(mode.endsWith('-bare'))shader=shader.replace('uniform float uTissueSlingLoad;','const float uTissueSlingLoad=0.;');
  const geometry=mode.split('-')[0];
@@ -2860,7 +2865,7 @@ function stackShader(shader,field,localOnly){
 function localImplicit(s){
  return !!spatialDeformationVariant(s)&&!s.motions?.dynAmount?.enabled&&!hasOtherSolidForces(s);
 }
-import {advectOpticalSurface,opticalField,bindNativeField} from './optical-colony.js?v=439d312a394e';
+import {advectOpticalSurface,opticalField,bindNativeField} from './optical-colony.js?v=df8263e987bb';
 export function implicitGeometrySource(source,{main,floatAtlas=true,independentFan=false}={}){
  let shader=specializeTissue(variantSource(implicitGeometryKey(source),floatAtlas,weaveKernel(source),extraBase(source)),source);
  if(profileActive(source))shader=applyProfile(shader);
@@ -3025,7 +3030,7 @@ function opaqueFractalMaterial(source){
 // The hit buffers contain normals, depths and tissue coordinates. Shading
 // is still recomputed, including all lights and optical effects, on every draw.
 // Use sampled values so an automation or even a tiny camera move invalidates it.
-const shadingOnly=/^(?:lights|palette|light2?(?:Color|Angle|Power|Size|Height)?|environment(?:Power|Angle|Rotate|Cycles|Refraction)?|background2?|bg.*|gradient.*|finish.*|exposure|brightness|contrast|gamma|photoTint|temperature|saturation|vignette|colorSoftness|glow|grain|grainSize|highlights|blacks|lightRig|emission|internalColor|animateColor|animateLight)$/;
+const shadingOnly=/^(?:lights|palette|light2?(?:Color|Angle|Power|Size|Height)?|environment(?:Power|Angle|Rotate|Cycles|Refraction)?|background2?|bg.*|gradient.*|finish.*|exposure|brightness|contrast|gamma|photoTint|temperature|saturation|vignette|colorSoftness|glow|grain|grainSize|highlights|blacks|lightRig|emission|internalColor|animateColor|animateLight|focusDepth|focusBlur|focusTilt|structWeaveCupLight|lightWrap|anisotropyAngle|coatRoughness|fresnel|iridShift|iridScale|tintStrength|absorption)$/;
 function networkHitKey(frame,width,height,options,batches,single){
  const values=[width,height,batches,single,options.rayBudget||1800,options.jitter||[0,0],!!options.preview];
  for(const key of Object.keys(frame)){
@@ -3040,8 +3045,9 @@ function networkHitKey(frame,width,height,options,batches,single){
 // compiling four copies of the fibre shader in a loop can take longer than
 // compiling the entire intersection shader. Schedule one layer per draw.
 export function weaveLayerProfile(source,options={}){
- // Exports keep the original integrated material path and memory budget.
- if(!options.preview||weaveKernel(source)!=='network'||independentFanMode(source)||fractalMayChange(source))return 0;
+ // Keep the layer layout identical between preview and final output.
+ // The first three layers stay RGBA32F. The fourth rounds as before.
+ if(weaveKernel(source)!=='network'||independentFanMode(source)||fractalMayChange(source))return 0;
  // Only specialize zero contributions, never a camera or a preset. Include
  // the full range of tracked controls and key every branch in the cache.
  const plain=!materialMayUse(source,'cellMorph')&&!materialMayUse(source,'cellPearl');
@@ -3500,10 +3506,16 @@ export class Renderer{
   const sheetScale=s.scale*Math.min(s.stretchX,s.stretchY,Math.max(.06,s.volume*s.stretchZ));
   const featureSize=(s.structFan||0)>0?sheetScale*s.structThickness*.06:(s.structShell||0)>0?sheetScale*s.structThickness*.15:(s.petalAmount||0)>0?sheetScale*Math.max(.0015,(s.petalWidth??.24)*(.65+(s.petalInflate??.6)*.55)*(1-(s.petalSharp||0)*.58)*(.9*(1-(s.petalSharp||0))+.008*(s.petalSharp||0)))*.5:Infinity;
   const hitPass=this.implicitHit;
-  const canReuse=options.preview&&network&&batches<=2&&!independent&&!fractalMayChange(source)&&!hasSolidForces(s)&&
-   !growthGeometryEnabled(source)&&!spatialDeformationVariant(source)&&!cellularMayChange(source)&&!s.dynAmount&&!s.petalAmount&&!s.flowWarpAmount;
-  const signature=canReuse?networkHitKey(s,width,height,options,batches,singleEntry)+(source._colonyRevision||''):null;
-  const reuse=!!signature&&signature===hitPass.networkSignature&&hitPass.banks.slice(0,batches).every(b=>b.textures.length===hitPass.layers&&b.width===width&&b.height===height);
+  // A single fractal result can end in either continuation bank. Keep
+  // only its index, never a copy of the full-resolution targets. Reuse
+  // secondary families only at the identical playhead time.
+  const fractal=fractalMayChange(source),cells=cellularMayChange(source);
+  const fixed=(fractal||cells)&&batches===1&&!source._colonySurface&&!source._undeformedSource;
+  const canReuse=options.preview&&(network&&!fractal&&!cells&&batches<=2||fixed)&&!independent&&!hasSolidForces(s)&&
+   !growthGeometryEnabled(source)&&!spatialDeformationVariant(source)&&!s.dynAmount&&!s.petalAmount&&!s.flowWarpAmount;
+  const signature=canReuse?networkHitKey(s,width,height,options,batches,singleEntry)+(source._colonyRevision||'')+(fixed?'@'+phase:''):null;
+  const saved=fractal?[hitPass.banks[hitPass.completedBank]]:hitPass.banks.slice(0,batches);
+  const reuse=!!signature&&signature===hitPass.networkSignature&&saved.every(b=>b&&b.textures.length===hitPass.layers&&b.width===width&&b.height===height);
   if(reuse)hitPass.reusedFrames=(hitPass.reusedFrames||0)+1;
   hitPass.networkSignature=null;
   let hits=null,last=null;
@@ -3511,7 +3523,7 @@ export class Renderer{
    g.disable(g.BLEND);g.disable(g.SCISSOR_TEST);g.disable(g.DITHER);
    for(let batch=0;batch<batches;batch++){
     const previousHit=hits?.textures[3]||null;
-    if(reuse){hits=hitPass.banks[batch];}
+    if(reuse){hits=saved[batch];}
     else if(fractalMayChange(source)){
      // Preserve every unfinished primary ray across bounded GPU batches.
      // Completed rays are copied, and material shading runs only after all
@@ -3529,10 +3541,13 @@ export class Renderer{
       previous=hits;
      }
     }else{
-     // From about 200,000 pixels up, the rays that need many steps are drawn
-     // again alone, in five rounds. Below that size the longest ray sets the
-     // time of the pass, and a second pass would only add to it.
-     hits=this.implicitHit.draw(width,height,{startTexture:previousHit,tiles:network&&!!options.networkTiles,store:()=>this.storeProgram(options.beforeRead),preallocatePair:batches>1&&!independent,maxLayers:singleEntry?1:4,pause:width*height<200000?null:[400,600,800,1000,1300],budget:options.rayBudget||1800,safety:network?.60:.32,epsilon:.000025*s.scale,normalOffset:growthNormalOffset(s),featureSize,jitter:options.jitter||[0,0],
+     // Stop completed rays from holding back deep tissue samples. Each
+     // remaining ray resumes from its exact record, with the original budget.
+     const pixels=width*height;
+     const pause=network&&pixels>=64000
+      ?(pixels<200000?[150,500,920]:[100,200,350,500,700,1000,1300])
+      :pixels<200000?null:[400,600,800,1000,1300];
+     hits=this.implicitHit.draw(width,height,{startTexture:previousHit,tiles:network&&!!options.networkTiles,store:()=>this.storeProgram(options.beforeRead),preallocatePair:batches>1&&!independent,maxLayers:singleEntry?1:4,pause,budget:options.rayBudget||1800,safety:network?.60:.32,epsilon:.000025*s.scale,normalOffset:growthNormalOffset(s),featureSize,jitter:options.jitter||[0,0],
       upload:(gl,locations,program)=>{this.program=program;this.locations=locations;this.bindFrame(source,s,phase,width,height,options,key,false);if(independent){gl.activeTexture(gl.TEXTURE14);gl.bindTexture(gl.TEXTURE_2D,last?.textures[1]||banks[0].textures[1]);gl.uniform1i(locations.uHitThrough,14);}}});
     }
     if(!hits)return false;
@@ -3572,6 +3587,7 @@ export class Renderer{
    g[blend?'enable':'disable'](g.BLEND);g[scissor?'enable':'disable'](g.SCISSOR_TEST);g[dither?'enable':'disable'](g.DITHER);
    g.drawArrays(g.TRIANGLES,0,3);
    if(!pickWeave&&picking(g)&&(options.layerOpacity??1)>.01)probe(g,()=>g.drawArrays(g.TRIANGLES,0,3));
+   if(signature&&fractal)hitPass.completedBank=hitPass.banks.findIndex(b=>b.textures===hits.textures);
    hitPass.networkSignature=signature;
    this.reusedNetworkHits=reuse;
    this.exactDepth={texture:last.textures[0],width,height,phase,source};

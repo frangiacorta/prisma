@@ -12,14 +12,80 @@ export const growthGeometryEnabled=s=>growthActive(s)&&['growthExtrusion','growt
 export const GROWTH_STUDIES=[{name:'Venature',values:{growthAmount:1,growthFeed:.028,growthKill:.056,growthAge:800,growthDiffusion:1,growthDepth:.9,growthScale:2.6,growthVeins:.9,growthCoverage:.6,growthContrast:1.4,growthColor:1,growthRoughness:.35,growthWarp:.2,growthSeed:42}},{name:'Cellule',values:{growthAmount:1,growthFeed:.0367,growthKill:.0649,growthAge:1000,growthDiffusion:1,growthDepth:.7,growthScale:2.5,growthVeins:0,growthCoverage:.75,growthContrast:1,growthColor:1,growthRoughness:.15,growthWarp:.15,growthSeed:42}}];
 
 // Self-contained so the same worker can be embedded in an offline wallpaper.
-export function bakeGrowth(config){
+// The volume evolves in one worker. Keep the two 3D fields on the device
+// across time steps. Read the final field once for packing and gradients.
+// The numerical reference below still handles small grids, the mesh path,
+// missing adapters and lost devices, including file:// offline exports.
+export async function bakeGrowthGPU(config){
+ const n=config.size||64,count=n*n*n;
+ if(config.geometry||!globalThis.navigator?.gpu||n!==64||config.age<200)return null;
+ const adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});
+ if(!adapter||adapter.info?.isFallbackAdapter||adapter.isFallbackAdapter)return null;
+ const device=await adapter.requestDevice();
+ try{
+  device.pushErrorScope('validation');
+  const U=GPUBufferUsage;
+  const shader=device.createShaderModule({code:`
+   struct Settings{feed:f32, removal:f32, du:f32, dv:f32, dt:f32}
+   @group(0) @binding(0) var<uniform> cfg:Settings;
+   @group(0) @binding(1) var<storage,read> src:array<vec2f>;
+   @group(0) @binding(2) var<storage,read_write> dst:array<vec2f>;
+   fn indexOf(q:vec3u)->u32{
+    let p=q & vec3u(63u);
+    return p.x+64u*(p.y+64u*p.z);
+   }
+   @compute @workgroup_size(8,8,4)
+   fn update(@builtin(global_invocation_id) p:vec3u){
+    let x=vec3u(1,0,0);let y=x.zxy;let z=x.yzx;
+    let i=indexOf(p);let c=src[i];
+    let lap=(src[indexOf(p-x)]+src[indexOf(p+x)])+(src[indexOf(p-y)]+src[indexOf(p+y)])+(src[indexOf(p-z)]+src[indexOf(p+z)])-6.*c;
+    let rx=c.x*c.y*c.y;
+    let change=vec2f(cfg.du*lap.x-rx+cfg.feed*(1.-c.x),cfg.dv*lap.y+rx-cfg.removal*c.y);
+    dst[i]=clamp(c+cfg.dt*change,vec2f(0.),vec2f(1.));
+   }`});
+  const pipe=await device.createComputePipelineAsync({layout:'auto',compute:{module:shader,entryPoint:'update'}});
+  const bytes=count*8,make=(size,usage)=>device.createBuffer({size,usage});
+  const fields=[0,1].map(()=>make(bytes,U.STORAGE|U.COPY_SRC|U.COPY_DST));
+  const read=make(bytes,U.MAP_READ|U.COPY_DST),settings=make(32,U.UNIFORM|U.COPY_DST);
+  const k=config.diffusion;
+  device.queue.writeBuffer(settings,0,new Float32Array([config.feed,config.feed+config.kill,.18*k,.09*k,.8/Math.max(1,k)]));
+  device.queue.writeBuffer(fields[0],0,bakeGrowth(config,'seed'));
+  const groups=[0,1].map(i=>device.createBindGroup({layout:pipe.getBindGroupLayout(0),entries:[settings,fields[i],fields[1-i]].map((buffer,binding)=>({binding,resource:{buffer}}))}));
+  // Do not fill the GPU queue for the entire bake. Leave room for Flow.
+  for(let step=0;step<config.age;){
+   const enc=device.createCommandEncoder(),pass=enc.beginComputePass();
+   pass.setPipeline(pipe);
+   const end=Math.min(step+48,config.age);
+   for(;step<end;step++){
+    pass.setBindGroup(0,groups[step&1]);pass.dispatchWorkgroups(8,8,16);
+   }
+   pass.end();
+   if(step===config.age)enc.copyBufferToBuffer(fields[step&1],0,read,0,bytes);
+   device.queue.submit([enc.finish()]);await device.queue.onSubmittedWorkDone();
+  }
+  if(await device.popErrorScope())throw Error('Gray-Scott GPU');
+  await read.mapAsync(GPUMapMode.READ);
+  const values=new Float32Array(read.getMappedRange()),b=new Float32Array(count);
+  for(let i=0;i<count;i++){
+   const v=values[2*i+1];if(!(v>=0&&v<=1))throw Error('Concentrazione non valida');
+   b[i]=v;
+  }
+  read.unmap();
+  return {...bakeGrowth(config,b),backend:'webgpu'};
+ }finally{device.destroy()}
+}
+export function bakeGrowth(config,stage){
  const n=config.size||64,n2=n*n,count=n*n2;let a=new Float32Array(count),b=new Float32Array(count),aa=new Float32Array(count),bb=new Float32Array(count),seed=config.seed>>>0;
  const rand=()=>{seed+=0x6D2B79F5;let x=Math.imul(seed^seed>>>15,1|seed);x^=x+Math.imul(x^x>>>7,61|x);return ((x^x>>>14)>>>0)/4294967296;};
  const minus=Int32Array.from({length:n},(_,i)=>(i+n-1)%n),plus=Int32Array.from({length:n},(_,i)=>(i+1)%n);a.fill(1);
  // Numerous irregular nuclei fill the periodic volume, without a pole or seam.
- for(let j=0;j<140;j++){const cx=rand()*n,cy=rand()*n,cz=rand()*n,r=1.4+rand()*3.1;for(let z=Math.floor(cz-r);z<=cz+r;z++)for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++)if((x-cx)**2+(y-cy)**2+(z-cz)**2<r*r){const i=((z+n)%n)*n2+((y+n)%n)*n+(x+n)%n;a[i]=.45+rand()*.1;b[i]=.22+rand()*.08;}}
+ if(!(stage instanceof Float32Array))for(let j=0;j<140;j++){const cx=rand()*n,cy=rand()*n,cz=rand()*n,r=1.4+rand()*3.1;for(let z=Math.floor(cz-r);z<=cz+r;z++)for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++)if((x-cx)**2+(y-cy)**2+(z-cz)**2<r*r){const i=((z+n)%n)*n2+((y+n)%n)*n+(x+n)%n;a[i]=.45+rand()*.1;b[i]=.22+rand()*.08;}}
+ if(stage==='seed'){
+  const uv=new Float32Array(count*2);for(let i=0;i<count;i++){uv[i*2]=a[i];uv[i*2+1]=b[i]}return uv;
+ }
+ if(stage instanceof Float32Array)b=stage;
  const f=config.feed,k=config.kill,du=.18*config.diffusion,dv=.09*config.diffusion,dt=.8/Math.max(1,config.diffusion);
- for(let step=0;step<config.age;step++){
+ if(!stage)for(let step=0;step<config.age;step++){
   for(let z=0;z<n;z++){const zz=z*n2,zm=minus[z]*n2,zp=plus[z]*n2;for(let y=0;y<n;y++){const yy=y*n,ym=minus[y]*n,yp=plus[y]*n;for(let x=0;x<n;x++){
    const i=zz+yy+x,u=a[i],v=b[i],rx=u*v*v;
    const lu=a[zz+yy+minus[x]]+a[zz+yy+plus[x]]+a[zz+ym+x]+a[zz+yp+x]+a[zm+yy+x]+a[zp+yy+x]-6*u;
@@ -41,7 +107,10 @@ export function bakeGrowth(config){
  return {data,size:n,max,mean:sum/count};
 }
 const growthCache=new Map(),growthContexts=new WeakMap(),growthLocations=new WeakMap();let growthWorkerURL,previewEntry;
-function growthConfig(s){return {size:64,feed:s.growthFeed??.028,kill:s.growthKill??.058,diffusion:s.growthDiffusion??1,age:Math.round(s.growthAge??650),seed:Math.round(s.growthSeed??42)};}
+// Float rounding in the volume can move a ray across the edge of a
+// perforation. Keep the CPU reference for displacement and openings,
+// including animated ones, and never share their cache with a colour bake.
+function growthConfig(s){return {size:64,geometry:growthGeometryEnabled(s),feed:s.growthFeed??.028,kill:s.growthKill??.058,diffusion:s.growthDiffusion??1,age:Math.round(s.growthAge??650),seed:Math.round(s.growthSeed??42)};}
 export function growthNormalOffset(s){
  const base=.00016*s.scale,influence=Math.max(0,Math.min(1,(s.growthAmount||0)*Math.max(s.growthExtrusion||0,s.growthOpening||0)));
  if(!influence)return base;
@@ -58,10 +127,23 @@ export function growthNormalOffset(s){
 function cancelGrowthEntry(e){if(!e||e.result||e.pins)return;clearTimeout(e.timer);e.worker?.terminate();e.worker=null;e.cancelled=true;growthCache.delete(e.key);}
 function startGrowthEntry(e){
  if(e.started||e.cancelled)return;e.started=true;clearTimeout(e.timer);const start=performance.now();
- growthWorkerURL??=URL.createObjectURL(new Blob(['const bakeGrowth='+bakeGrowth.toString()+';onmessage=e=>{const r=bakeGrowth(e.data);postMessage(r,[r.data.buffer]);};'],{type:'text/javascript'}));
- const worker=new Worker(growthWorkerURL);e.worker=worker;
- worker.onmessage=event=>{e.result=event.data;e.ms=performance.now()-start;worker.terminate();e.worker=null;for(const [k,v]of growthCache)if(growthCache.size>6&&v.result&&!v.pins&&k!==e.key)growthCache.delete(k);};
- worker.onerror=event=>{e.error=Error(event.message||'Impossibile calcolare la crescita organica.');worker.terminate();e.worker=null;};worker.postMessage(e.config);
+ growthWorkerURL??=URL.createObjectURL(new Blob([bakeGrowth.toString(),'\n',bakeGrowthGPU.toString(),
+  ';onmessage=async e=>{let r;if(!e.data.cpu)try{r=await bakeGrowthGPU(e.data.config)}catch{}r??=bakeGrowth(e.data.config);postMessage(r,[r.data.buffer]);};'
+ ],{type:'text/javascript'}));
+ const launch=cpu=>{
+  const worker=new Worker(growthWorkerURL);e.worker=worker;
+  const timer=cpu?null:setTimeout(()=>{if(e.worker===worker&&!e.cancelled){worker.terminate();launch(true)}},4000);
+  worker.onmessage=event=>{
+   clearTimeout(timer);if(e.worker!==worker||e.cancelled)return;
+   e.result=event.data;e.ms=performance.now()-start;worker.terminate();e.worker=null;
+   for(const [k,v]of growthCache)if(growthCache.size>6&&v.result&&!v.pins&&k!==e.key)growthCache.delete(k);
+  };
+  worker.onerror=event=>{
+   clearTimeout(timer);if(e.worker!==worker||e.cancelled)return;
+   worker.terminate();e.worker=null;if(!cpu){event.preventDefault();launch(true);return}
+   e.error=Error(event.message||'Impossibile calcolare la crescita organica.');
+  };worker.postMessage({config:e.config,cpu});
+ };launch(e.config.geometry||e.config.age<200||!globalThis.navigator?.gpu);
 }
 function growthEntry(s,pinned=false){
  const config=growthConfig(s),key=JSON.stringify(config);let e=growthCache.get(key);
@@ -71,7 +153,7 @@ function growthEntry(s,pinned=false){
  if(e.error)throw e.error;return e;
 }
 export function prepareGrowth(s){if(!growthActive(s)){cancelGrowthEntry(previewEntry);previewEntry=null;return true;}return !!growthEntry(s).result;}
-export function growthDiagnostics(){return {cached:growthCache.size,running:[...growthCache.values()].filter(e=>e.worker).length,pending:[...growthCache.values()].filter(e=>!e.started).length,completed:[...growthCache.values()].filter(e=>e.result).length};}
+export function growthDiagnostics(){return {gpu:[...growthCache.values()].filter(e=>e.result?.backend==="webgpu").length,cached:growthCache.size,running:[...growthCache.values()].filter(e=>e.worker).length,pending:[...growthCache.values()].filter(e=>!e.started).length,completed:[...growthCache.values()].filter(e=>e.result).length};}
 export async function prepareGrowthAsync(s,options={}){if(!growthActive(s))return true;const e=growthEntry(s,true);e.pins++;startGrowthEntry(e);try{while(!e.result){if(options.cancelled?.())return false;if(e.error)throw e.error;await new Promise(r=>setTimeout(r,16));}return true;}finally{e.pins--;if(!e.pins&&!e.result&&options.cancelled?.())cancelGrowthEntry(e);}}
 function growthShell(s){
  const supported=(s.baseForm||0)===0||s.baseForm===2;
