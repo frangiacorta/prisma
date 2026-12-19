@@ -1,4 +1,4 @@
-import {LIGHT_FALLOFF_GLSL} from './surface-light.js?v=6b251bbf4cf8';
+import {LIGHT_FALLOFF_GLSL} from './surface-light.js?v=3946676ab150';
 // Planar projection of the actual animated geometry, with optical coverage.
 // This is a receiver shadow, not self-shadowing or a caustic simulation.
 export function shadowProgram(vertex,fragment,varyings){

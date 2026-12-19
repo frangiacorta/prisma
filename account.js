@@ -1,6 +1,6 @@
-import {createSiteTransport} from './preset-sync-transport.js?v=6b251bbf4cf8';
-import {configured,linked,cloudJSON,pair,activate,unpair} from './private-cloud.js?v=6b251bbf4cf8';
-import {snapshot,migrate,summary} from './library-transfer.js?v=6b251bbf4cf8';
+import {createSiteTransport} from './preset-sync-transport.js?v=3946676ab150';
+import {configured,linked,cloudJSON,pair,activate,unpair} from './private-cloud.js?v=3946676ab150';
+import {snapshot,migrate,summary} from './library-transfer.js?v=3946676ab150';
 const $=id=>document.getElementById(id);
 let archive, info, busy=false, fromFile=false;
 const report=s=>$('result').textContent=s;

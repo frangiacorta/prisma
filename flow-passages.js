@@ -1,5 +1,5 @@
-import {rng} from './particle-model.js?v=6b251bbf4cf8';
-import {mixSwatches} from './material-color.js?v=6b251bbf4cf8';
+import {rng} from './particle-model.js?v=3946676ab150';
+import {mixSwatches} from './material-color.js?v=3946676ab150';
 
 // Keep the procedural subject and its material. Stage its existing operators
 // in depth, so the lens can pass through features at several distances.
@@ -101,9 +101,9 @@ export function composeFlowPassage(s,recipe,palette=s.palette){
    s.pVolumeDensity*=.89+.23*intensity;
   }else if(passage==='cavity'){
    // The bore opens on release. The lens continues to aim through it.
-   s.hole=Math.max(.25,Math.min(.55,s.hole+.105*(.5-intensity)));
+   s.hole=Math.max(.27,Math.min(.50,s.hole+.105*(.5-intensity)));
    s.holeX+=.043*arc;s.holeY+=.042*rise;
-   s.rotateY+=3.7*arc;s.rotateX+=4.5*rise;
+   s.rotateY=Math.max(-14,Math.min(14,s.rotateY+3.7*arc));s.rotateX+=4.5*rise;
   }else if(passage==='canopy'){
    s.botBranchAzimuth+=22*arc;
    s.botSpread=Math.min(1,s.botSpread*(1.105-.19*intensity));

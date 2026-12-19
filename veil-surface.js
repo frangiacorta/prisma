@@ -1,4 +1,4 @@
-import {prepareFieldQuery} from './solid-renderer.js?v=6b251bbf4cf8';
+import {prepareFieldQuery} from './solid-renderer.js?v=3946676ab150';
 
 // All leaves use the same lattice: adjacent cells share edge intersections,
 // including the tetrahedral diagonals. No cracks from mixed octree levels.

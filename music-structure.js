@@ -1,4 +1,4 @@
-import {anticipate} from './cue-contour.js?v=6b251bbf4cf8';
+import {anticipate} from './cue-contour.js?v=3946676ab150';
 // Causal time/frequency masks. Preserve absolute energy per source:
 // a louder snare must not suppress a held bass note just by changing
 // the denominator. One shared reference tracks the recording level.

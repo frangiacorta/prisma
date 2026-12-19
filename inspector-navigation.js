@@ -1,11 +1,11 @@
-import {META} from './model.js?v=6b251bbf4cf8';
-import {controlCondition,controlHelp} from './control-help.js?v=6b251bbf4cf8';
-import {controlValue,formatControl} from './inspector-shelf.js?v=6b251bbf4cf8';
-import {PANEL_GUIDES} from './workspace-layout.js?v=6b251bbf4cf8';
-import {referenceCards} from './preset-library.js?v=6b251bbf4cf8';
-import {hasBotanicalGrowth} from './botanical-model.js?v=6b251bbf4cf8';
-import {controlLocation} from './parameter-directory.js?v=6b251bbf4cf8';
-import {CONTROL_NAMES,controlAliases,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=6b251bbf4cf8';
+import {META} from './model.js?v=3946676ab150';
+import {controlCondition,controlHelp} from './control-help.js?v=3946676ab150';
+import {controlValue,formatControl} from './inspector-shelf.js?v=3946676ab150';
+import {PANEL_GUIDES} from './workspace-layout.js?v=3946676ab150';
+import {referenceCards} from './preset-library.js?v=3946676ab150';
+import {hasBotanicalGrowth} from './botanical-model.js?v=3946676ab150';
+import {controlLocation} from './parameter-directory.js?v=3946676ab150';
+import {CONTROL_NAMES,controlAliases,SECTION_NAMES,recipeKey} from './control-vocabulary.js?v=3946676ab150';
 // An intent points to existing controls, never to a replacement preset.
 // Keep the first result actionable and leave related controls after it.
 const intentGroups=[

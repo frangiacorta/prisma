@@ -1,15 +1,22 @@
-import {instrument,conductColony,musicTravel,hasMusicWeb} from './music-impact.js?v=6b251bbf4cf8';
-import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=6b251bbf4cf8';
-import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=6b251bbf4cf8';
-import {flowLampColors} from './flow-lighting.js?v=6b251bbf4cf8';
-import {journeyAt,journeyDepth} from './flow-journey.js?v=6b251bbf4cf8';
-import {swatch,takeSeed} from './flow-recipe.js?v=6b251bbf4cf8';
-import {sculptTargets,isPlainBody} from './music-sculpt.js?v=6b251bbf4cf8';
-import {routeTarget} from './parameter-routing.js?v=6b251bbf4cf8';
-import {grainMix,cloudBody} from './body-layers.js?v=6b251bbf4cf8';
+import {instrument,conductColony,musicTravel,hasMusicWeb} from './music-impact.js?v=3946676ab150';
+import {shellKeys,shellVectors,profileActive} from './phrase-shell.js?v=3946676ab150';
+import {flowPalette,flowColorMix as mix,sceneSeed} from './flow-model.js?v=3946676ab150';
+import {flowMood} from './flow-mood.js?v=3946676ab150';
+import {flowLampColors} from './flow-lighting.js?v=3946676ab150';
+import {journeyAt,journeyDepth} from './flow-journey.js?v=3946676ab150';
+import {swatch,takeSeed} from './flow-recipe.js?v=3946676ab150';
+import {sculptTargets,isPlainBody} from './music-sculpt.js?v=3946676ab150';
+import {routeTarget} from './parameter-routing.js?v=3946676ab150';
+import {grainMix,cloudBody} from './body-layers.js?v=3946676ab150';
 
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
 const ease=t=>t*t*(3-2*t);
+// A freshly generated deck has s.seed === sceneSeed(flow). Plain XOR
+// collapses every one of those performances to exactly the same stream.
+function motionSeed(flow,s){
+ const seed=sceneSeed(flow),source=s.seed??0;
+ return seed===source?takeSeed(seed,7861):seed^source;
+}
 
 // A single take can wander away from its starting silhouette. Sample
 // independent, overlapping curves in transport time, never random per frame.
@@ -102,13 +109,14 @@ function shift(hex,degrees,wash=0,accent=0){
 // In automatic mode one slow hue feeds shadow, body and glancing light.
  // Leave authored colours intact when the palette is fixed.
 function lustre(colors,flow,j,drift){
- const base={calm:198,electric:268,atmosphere:225,organic:231}[flow.mood]??220;
- const angle=base+((takeSeed(sceneSeed(flow),1281)%5)-2)*22+.26*j.hue+29*drift.wake;
- const warm=76+72*Math.tanh(j.wash+drift.tide+.8*j.bass);
+ const {x,y}=flowMood(flow);
+ const base=360*takeSeed(sceneSeed(flow),1281)/4294967296;
+ const angle=base+42*(x-.5)+.39*j.hue+29*drift.wake;
+ const warm=38+74*y+72*Math.tanh(j.wash+drift.tide+.8*j.bass);
  return colors.map((_,i)=>{
   const t=i/Math.max(1,colors.length-1);
   const h=angle+warm*(t-.34)+20*Math.sin(t*6+drift.wake);
-  return swatch(h,.31+.34*Math.sin(Math.PI*t),.105+.83*t);
+  return swatch(h,.17+.29*y+.39*Math.sin(Math.PI*t),.105+.83*t);
  });
 }
 function pigments(s,flow,j,style,amount,plain,travel){
@@ -147,7 +155,8 @@ function pigments(s,flow,j,style,amount,plain,travel){
 export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
  if(!(time>0)||!Number.isFinite(time)||flow.intensity===0)return {...s};
  const j=journey||journeyAt(flow,time,style);
- const seed=sceneSeed(flow)^(s.seed??0),v=gesture(j,style);
+ const seed=motionSeed(flow,s),v=gesture(j,style);
+ const {x:organic,y:energyAxis}=flowMood(flow);
  // The camera follows the broad composition even if several instruments
  // strike at once. These voices are continuous before note articulation.
  const view=j.strokes?.gain?gesture({pose:j.voices},style):{...v};
@@ -167,7 +176,7 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
  // Vapour can continue to billow inside a slowly opening spiral.
  const vapor=ease(clamp(.32-.84*v.fold-.32*v.split));
  const travel=shape&&variety?wander(flow,time,seed,j,v,playing):null;
- const current=flow.mode==='single'?travel:null;
+ const current=travel;
  // Route bounds matter even between animation keys. In particular keep
  // films, roots, membrane layers and thin ribbons on their existing shader.
  function move(path,delta,low,high){
@@ -403,12 +412,12 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
  if(travel&&out._flowProfile&&out._flowProfile!==s._flowProfile){
   const {weight,spin,throat,sheet}=travel;
   const influence=clamp(weight*gain*shape);
-  const ring=ease(clamp(.43+.83*throat+(current?.surge||0)*.35));
+  const ring=ease(clamp(.67-.33*organic+.83*throat+(current?.surge||0)*.35));
   const sweep=(current?.tide||0)*.59,lag=(current?.wake||0)*.48;
   const targets=[
-   ring,.73*fold+.32*sheet+lag,spin+.44*sweep,.5*drift-.37*sheet-sweep,
-   .5+.5*split+.42*lag,.8*reach-.66*lag,.65*fold-.33*spin+sweep,spin-lag,
-   .77*split-.3*sheet,.78*fold,.85*ease(clamp(.45+.62*sheet)),spin
+   ring,.73*fold+.32*sheet+lag,(.35+.91*organic)*spin+.44*sweep,(.25+organic)*(.5*drift-.37*sheet-sweep),
+   .5+.5*split+.42*lag,.8*reach-.66*lag,.65*fold-.33*spin+sweep,(.22+organic)*(spin-lag),
+   .77*split-.3*sheet,.78*fold,(1-.24*organic)*ease(clamp(.45+.62*sheet)),spin
   ];
   // Blend after the short attacks, retaining their articulation. Use the
   // existing profile vectors so captured performances keep the deformation.
@@ -452,7 +461,7 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
   const widen=s.scale>1.6?.12:.29;
   move('scale',s.scale*(track+living*widen*(1-.37*focus)*(.74*view.reach-.37*view.fold+.36*view.drift)));
  }
- const polish=.34*((style?.impact??1)-1)+.26*((style?.fold??1)-1);
+ const polish=.34*((style?.impact??1)-1)+.26*((style?.fold??1)-1)+.37*(energyAxis-.56)+.24*(.74-organic);
  const luster=clamp(.44+.58*shine+.12*open+polish);
  // move() always starts from the original material. Combine the two
  // contributions before applying it, or the slower polish erases the
@@ -520,13 +529,14 @@ export function evolveScene(s,flow,time,style=null,journey=null,assigned=null){
 // In a single performance the carrier stays put. Each material can appear,
 // recede and leave another exposed. The clocks belong to the take, not the
 // frame rate, so scrubbing or resuming never needs a list of past frames.
-export function evolveMatter(s,out,f,j,assigned){
+export function evolveMatter(s,out,f,j,assigned,otherDeckPresence,cost){
  const t=f.elapsed,level=clamp(f.intensity/.55)*clamp(f.shapeDepth??1);
- if(f.mode!=='single'||!level||!f.variety||!(t>0)||!Number.isFinite(t))return out;
+ if((f.mode!=='single'&&!Number.isFinite(otherDeckPresence))||!level||!f.variety||!(t>0)||!Number.isFinite(t))return out;
  const amount=level*ease(clamp(f.variety/.65))*ease(clamp(t/5));
  if(!amount)return out;
  j??=journeyAt(f,t);
- const seed=sceneSeed(f)^(s.seed??0),memory=f.steering;
+ const seed=motionSeed(f,s),memory=f.steering;
+ const {x:organic,y:energyAxis}=flowMood(f);
  const blocked=new Set(s.controlLocks);
  for(const key of assigned||[])blocked.add(key);
  for(const key of s._bioRoutes||[])blocked.add(key);
@@ -550,6 +560,9 @@ export function evolveMatter(s,out,f,j,assigned){
  const weight=(k,stream)=>takeSeed(k,stream)/4294967296;
  const rates=[7.8,11.3,9.4,13.7,10.6,16.9,12.7,19.1,14.4];
  const lanes=[0,5,2,4,1,6,9,3,12];
+ const life=organic-.55,surge=energyAxis-.54;
+ const bias=[-.105+.04*surge,.12*life-.13*surge,.11*life,.07*surge-.07*life,.22*life,.14*life+.08*surge,
+  -.16*surge,.19*life,-.25*life+.085*surge];
  const score=rates.map((period,i)=>{
   const lane=lanes[i],key=takeSeed(seed,5701+i);
   const x=(t+(memory?.clock?.[lane]||0))/(period*(.84+.32*weight(key,19)))+weight(key,20);
@@ -560,13 +573,14 @@ export function evolveMatter(s,out,f,j,assigned){
     +weight(key,n+65)*(4-6*v*v+3*v**3)+weight(key,n+66)*u**3)/6;
   const slow=Math.sin(.21*x+6.283*weight(key,21));
   const accentBias=[j.air, -j.air, curl, split, reach, shine, fold, drift, open][i]||0;
-  return .5+1.23*(random-.5)+.113*slow+.069*(memory?.offset?.[lane]||0)+.051*accentBias;
+  return .5+bias[i]+1.23*(random-.5)+.113*slow+.069*(memory?.offset?.[lane]||0)+.051*accentBias;
  });
  // Incompatible hosts keep their native representation and use its own
  // motion controls. A grain source can grow, sprout hairs and collect mist.
  const cloud=cloudBody(s)||s.pLiving>0;
  const canGrow=f.growth!=='off';
- const canGrain=free('sceneGrains')&&!s.pLiving&&(s.pCount>0||free('pCount'))&&(s.pOpacity>0||free('pOpacity'));
+ const canGrain=!Number.isFinite(f.grainMix)&&free('sceneGrains')&&!s.pLiving&&!(s.botGrowth&&!s.botAttach&&!s.pOpacity)&&
+  (s.pCount>0||free('pCount'))&&(s.pOpacity>0||free('pOpacity'));
  if(!canGrain)score[0]=-1;
  if(f.matrix>0||!free('pVolumeContinuity'))score[1]=-1;
  if(!free('filLength'))score[2]=-1;
@@ -576,20 +590,31 @@ export function evolveMatter(s,out,f,j,assigned){
  if(!free('veilAmount')||s.pLiving===4)score[6]=-1;
  if(!canGrow)score[7]=-1;
  if(!canGrow||!('bioCubes' in s)||!free('bioCubes'))score[8]=-1;
- const top=Math.max(.65,...score);
- const cutoff=Math.max(top-.296,[...score].sort((a,b)=>b-a)[2]);
+ cost?.weigh(score,s);
+ const ranked=[...score].sort((a,b)=>b-a);
+ const top=Math.max(.65,ranked[0]);
+ // Let the quieter layer recede while another image is in the mix.
+ // Once it reaches zero, only the leading material needs a GPU pass.
+ // The endpoints are identical to the single-deck path.
+ const overlap=Number.isFinite(otherDeckPresence)?ease(clamp(2*otherDeckPresence)):0;
+ const cutoff=Math.max(top-.296,ranked[2]);
  // The third signal's crossing point is shared by the outgoing and
  // incoming layers. Each reaches zero speed there before exchanging rank.
- const peaks=score.map(x=>{
+ const solo=score.map(x=>{
   // Don't compile a whole extra pipeline for a passing trace of a layer.
   // Ease in the weaker contender, retaining the full range of the leader.
   const a=ease(clamp((x-cutoff)/.235))*ease(clamp((x-.45)/.27));
   return a*ease(clamp((a-.14)/.37));
  });
+ const peaks=overlap>0?solo.map((peak,i)=>{
+  const margin=ease(clamp((score[i]-ranked[1])/.16));
+  return peak*(1-overlap*(1-margin));
+ }):solo;
  const [points,fog,hair,thread,bloom,cell,veil,wild,crystal]=peaks;
  const travel=amount*Math.max(...peaks);
  const lift=(k,x,force=travel)=>pull(k,x,force);
- const surface=1-Math.max(fog*.89,bloom*.83,thread*.74,cell*.9,wild*.72);
+ // Do not uncover brighter points or cubes as a competing veil fades.
+ const surface=1-Math.max(solo[1]*.89,solo[4]*.83,solo[3]*.74,solo[5]*.9,solo[7]*.72);
  if(canGrain){
   const n=points*surface;
   lift('sceneGrains',clamp(n*(1+.18*push)));
@@ -707,7 +732,7 @@ export function evolveMatter(s,out,f,j,assigned){
  if(canGrow&&'bioCubes' in s){
   // Crystals grow as facets on the carrier and as a lattice inside mist.
   // Don't pin opaque blocks to empty space when the surface evaporates.
-  const solid=1-Math.max(points,fog,veil,hair);
+  const solid=1-Math.max(solo[0],solo[1],solo[6],solo[2]);
   lift('bioCubes',crystal*solid*(.138+.089*push));
   if(crystal>0){
    lift('shellRays',.81*fold,amount*crystal);

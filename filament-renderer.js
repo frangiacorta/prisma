@@ -1,27 +1,27 @@
-import {sectionOnlyGLSL,geometryUniforms} from './geometry-operators.js?v=6b251bbf4cf8';
-import {strandSitesGLSL,strandSites} from './hosted-grains.js?v=6b251bbf4cf8';
-import {probe,picking} from './scene-pick.js?v=6b251bbf4cf8';
-import {gpuDeadline} from './render-guard.js?v=6b251bbf4cf8';
-import {canvasColorFormat,canvasColorType} from './playground-deck-buffer.js?v=6b251bbf4cf8';
-import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=6b251bbf4cf8';
-import {linearRgb as rgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=6b251bbf4cf8';
-import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=6b251bbf4cf8';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=6b251bbf4cf8';
-import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=6b251bbf4cf8';
-import {BASE_FORM_GLSL} from './base-forms.js?v=6b251bbf4cf8';
-import {flowWarpBound} from './flow-warp.js?v=6b251bbf4cf8';
-import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=6b251bbf4cf8';
-import {specializeLightRig,FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=6b251bbf4cf8';
-import {FILAMENT_DEFAULTS} from './filament-model.js?v=6b251bbf4cf8';
-import {materialCavity} from './particle-shading.js?v=6b251bbf4cf8';
-import {focusSlope} from './finishing.js?v=6b251bbf4cf8';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=6b251bbf4cf8';
-import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=6b251bbf4cf8';
-import {spatialFieldGLSL,spatialFieldScale,setSpatialFieldUniforms} from './spatial-field.js?v=6b251bbf4cf8';
+import {sectionOnlyGLSL,geometryUniforms} from './geometry-operators.js?v=3946676ab150';
+import {strandSitesGLSL,strandSites} from './hosted-grains.js?v=3946676ab150';
+import {probe,picking} from './scene-pick.js?v=3946676ab150';
+import {gpuDeadline} from './render-guard.js?v=3946676ab150';
+import {canvasColorFormat,canvasColorType} from './playground-deck-buffer.js?v=3946676ab150';
+import {FILAMENT_GROOM as GROOM,FILAMENT_TINT_GLSL,bindFilamentGroom} from './filament-groom.js?v=3946676ab150';
+import {linearRgb as rgb,PHOTO_GAMMA_GLSL} from './material-color.js?v=3946676ab150';
+import {GROWTH_GLSL,bindGrowth} from './growth-material.js?v=3946676ab150';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=3946676ab150';
+import {NACRE_GLSL,uploadCellular} from './cellular-form.js?v=3946676ab150';
+import {BASE_FORM_GLSL} from './base-forms.js?v=3946676ab150';
+import {flowWarpBound} from './flow-warp.js?v=3946676ab150';
+import {SOLID_FORCES_GLSL,uploadSolidForces} from './solid-forces.js?v=3946676ab150';
+import {specializeLightRig,FILM_SPECTRUM,FILM_PATTERN_GLSL,FORM_MATERIAL_GLSL,FRACTAL_LOCAL_MATERIAL_GLSL,uploadFractalMaterial} from './solid-renderer.js?v=3946676ab150';
+import {FILAMENT_DEFAULTS} from './filament-model.js?v=3946676ab150';
+import {materialCavity} from './particle-shading.js?v=3946676ab150';
+import {focusSlope} from './finishing.js?v=3946676ab150';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=3946676ab150';
+import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=3946676ab150';
+import {spatialFieldGLSL,spatialFieldScale,setSpatialFieldUniforms} from './spatial-field.js?v=3946676ab150';
 
 // Instanced tapered strands attached to the existing implicit surface. Geometry,
 // depth, shadows and colour share the same pass for preview and export.
-import {spatialDeformationDefines,SPATIAL_DEFORM_GLSL} from './spatial-deformation.js?v=6b251bbf4cf8';
+import {spatialDeformationDefines,SPATIAL_DEFORM_GLSL} from './spatial-deformation.js?v=3946676ab150';
 const HEADER='#version 300 es\nprecision highp float;precision highp int;\n';
 const QUAD=HEADER+`void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
 const SPACE=`
@@ -146,10 +146,11 @@ void main(){
  axisPoint=vec4(p,t);axisTangent=vec4(tangent,0.);
 }
 `;
-import {filamentField,useField,flowing} from './colony.js?v=6b251bbf4cf8';
+import {filamentField,useField,flowing} from './colony.js?v=3946676ab150';
 const hairVertex=(cached,wrap=false)=>HEADER+'#define AXIS_CACHE '+Number(cached)+'\n#define WRAPPED_STRANDS '+Number(wrap)+'\n'+SPACE+GROOM+strandMask+`
 ${filamentField}
 flat out float vSpatialMask;
+flat out ivec2 vRootTexel;
 out vec3 vWorld,vTangent,vNormal,vRootLocal,vRootNormal,vCoatingLocal;out vec2 vAcross;out float vAlong,vRandom,vCoverage,vJoin,vBlur;
 #if AXIS_CACHE
 uniform highp sampler2D uAxisPoints,uAxisTangents;
@@ -165,6 +166,7 @@ void main(){
  float edgeIndex=float(facet)+(side>0.?1.:0.);
 #endif
  ivec2 at=ivec2(id%256,id/256);vec4 root=texelFetch(uRoots,at,0),nr=texelFetch(uNormals,at,0);
+ vRootTexel=at;
  if(root.w<.5){gl_Position=vec4(2,2,2,1);vCoverage=0.;return;}
  vSpatialMask=uSpatialAmounts.y!=0.||uSpatialAmounts.w!=0.?strandSpatialMask(root.xyz):0.;
  spatialStrandLengthScale=spatialFieldScale(vSpatialMask,uSpatialAmounts.y);
@@ -221,8 +223,113 @@ void main(){
   vNormal=normalize(bx*cos(angle)+by*sin(angle)/thin-tangent*slope);vec3 front=normalize(cross(right,tangent));vec3 offset=radial*radius;if(defocus>0.){float extent=radius+3.*sigma,filtered=smoothstep(0.,pixel*.15,sigma);offset=radial*extent;offset-=front*dot(offset,front)*(1.-uTubeDepth*radius/max(.000001,extent));vAcross=vec2(dot(offset,right)/max(.000001,extent),radius);vCoverage=radius/max(.000001,radius+(1.-filtered)*3.*sigma);}else{offset-=front*dot(offset,front)*(1.-uTubeDepth);vAcross=vec2(0.,radius);vCoverage=1.;}vWorld=p+offset;if(defocus>0.){vec3 physicalOffset=radial*radius;physicalOffset-=front*dot(physicalOffset,front)*(1.-uTubeDepth);vWorld=p+physicalOffset;}gl_Position=project(p+offset);
  }else gl_Position=project(p+right*side*aa);}
 `;
+// Material relief and the growth pigment both sample the attachment, even
+// at the tip of a curved filament. Store their view-independent inputs once
+// per root in RGBA32F. Preserve every spectral, normal and lighting sample.
+const materialSlice=(a,b)=>FORM_MATERIAL_GLSL.slice(FORM_MATERIAL_GLSL.indexOf(a),FORM_MATERIAL_GLSL.indexOf(b,FORM_MATERIAL_GLSL.indexOf(a)));
+const ROOT_MATERIAL=HEADER+GROWTH_GLSL+`
+uniform highp sampler2D uRoots;
+uniform vec4 uAxes,uRuntime,uMaterialDetail,uMaterialLayers,uOrganicDetail;
+uniform vec4 uGradient,uColorWave,uColorAxis,uColorLayers;
+uniform vec3 uPalette[12],uPaletteMean;
+uniform int uPaletteCount;
+uniform float uTextureSeed,uSeed;
+const float PI=3.141592653589793;
+vec3 axes(){return uAxes.xyz;}
+mat2 rot(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}
+vec4 rootGrowth;
+${materialSlice('vec3 palette(', 'float fixture(').replace('organicGrowth(p/axes())','rootGrowth')}
+${materialSlice('float organicHash','vec4 materialRelief')}
+layout(location=0)out vec4 outA;
+layout(location=1)out vec4 outB;
+layout(location=2)out vec4 outC;
+layout(location=3)out vec4 outD;
+void main(){
+ ivec2 pixel=ivec2(gl_FragCoord.xy),at=ivec2(pixel.x%256,pixel.y);
+ vec4 root=texelFetch(uRoots,at,0);
+ outA=vec4(0.);outB=vec4(0.);outC=vec4(0.);outD=vec4(0.);
+ if(root.w<.5)return;
+ vec3 local=root.xyz*uAxes.xyz;
+ if(pixel.x>=512){
+  rootGrowth=uGrowthShape.x>0.?organicGrowth(local/uAxes.xyz):vec4(0.);
+  float v=dot(local,vec3(cos(uGradient.x),sin(uGradient.x),.35))*uGradient.y*.3+uGradient.z;
+  outA=vec4(surfacePaletteMapped(local,palette(v),local/uAxes.xyz,true),1.);
+  outB=rootGrowth;
+  return;
+ }
+ ${materialSlice('vec3 size=axes(),q=local/size;','// Conservative projected pixel footprint')}
+ vec3 scratchK=vec3(57.,3.,7.);
+ vec3 wear=scratchK+organic*3.*warpGradient;
+ if(pixel.x<256){
+  float scratch=dot(q,scratchK)+organic*3.*warp;
+  outA=vec4(mapping[0],organicMask);
+  outB=vec4(mapping[1],sin(scratch));
+  outC=vec4(mapping[2],cos(scratch));
+  ${materialSlice('float wearPatch=mix(', 'vec3 k=vec3(57.,3.,7.)')}
+  outD=vec4(patchGradient,wearPatch);
+  return;
+ }
+ if(uMaterialLayers.x>.000001){
+  ${materialSlice('vec3 k=mix(vec3(4.,32.,3.)','float band=')}
+  float ridge=.5+.5*sin(phase);
+  outA=vec4(derivative*(2.*ridge*ridge*ridge*cos(phase))*.045*uMaterialLayers.x,1.75*length(derivative));
+ }
+ if(uMaterialLayers.y>.000001){
+  ${materialSlice('vec3 k=vec3(1.,8.,1.3);','float band=')}
+  outB=vec4(derivative*cos(phase)*.08*uMaterialLayers.y,length(derivative));
+ }
+ if(uMaterialLayers.w>.000001){
+  ${materialSlice('vec3 k=vec3(2.,15.,4.);','float band=')}
+  outC=vec4(derivative*cos(phase)*.05*uMaterialLayers.w,length(derivative));
+ }
+ outD=vec4(wear,length(wear));
+}`;
+// Preserve the exact directional anti-aliasing. Neither the projected
+// frequency, nor any normal, lighting or spectral response is interpolated.
+const ROOT_RELIEF=`
+vec4 cachedRelief(vec3 geometricNormal,vec3 rd){
+ vec3 size=axes();float density=uMaterialDetail.y;
+ ${materialSlice('float view=max(.12,abs(dot(geometricNormal,-rd)))','if(uMaterialLayers.x>.000001)')}
+ ivec2 at=vRootTexel+ivec2(256,0);
+ vec4 x=texelFetch(uRootA,at,0),y=texelFetch(uRootB,at,0),z=texelFetch(uRootC,at,0);
+ vec3 band=1.-smoothstep(.22,.48,vec3(x.w,y.w,z.w)*footprint/(2.*PI));
+ gradient+=x.xyz*band.x;
+ gradient+=y.xyz*band.y;
+ vec4 m0=texelFetch(uRootA,vRootTexel,0),m1=texelFetch(uRootB,vRootTexel,0),m2=texelFetch(uRootC,vRootTexel,0);
+ if(uMaterialLayers.z>.000001){
+  vec4 wear=texelFetch(uRootD,vRootTexel,0),derivative=texelFetch(uRootD,at,0);
+  float wearBand=1.-smoothstep(.22,.48,12.*footprint/(2.*PI));
+  float scratchBand=1.-smoothstep(.2,.45,derivative.w*footprint/(2.*PI));
+  gradient+=(wear.xyz*(.044+.007*m1.w*scratchBand)*wearBand+derivative.xyz*m2.w*(.007*wear.w)*scratchBand)*uMaterialLayers.z;
+  roughening=uMaterialLayers.z*(.18+.42*mix(.5,wear.w,wearBand));
+ }
+ gradient+=z.xyz*band.z;
+ mat3 mapping=mat3(m0.xyz,m1.xyz,m2.xyz);float organicMask=m0.w;
+ ${materialSlice('gradient=transpose(mapping)*gradient*organicMask','return vec4(gradient,roughening);').replace('organicGrowth(local/size)','texelFetch(uRootB,vRootTexel+ivec2(512,0),0)')}
+ return vec4(gradient,roughening);
+}`;
+
+// Filaments always bind all 24 wavelengths. Integrate four at a time
+// while accumulating in the original order; fwidth stays per wavelength.
+const spectrum4=Array.from({length:6},(_,i)=>{
+ const entries=[0,1,2,3].map(n=>390+(i*4+n)*15+'.');
+ const response=entries.map((_,n)=>'xyz+=uFilmResponse['+(i*4+n)+']*reflectance['+n+'];').join('');
+ return '{vec4 w=vec4('+entries.join(',')+');'+
+  'vec4 phase=opticalLength/w,width=max(vec4(.0001),fwidth(phase)*.5),'+
+  'interference=cos(phase)*sin(min(width,vec4(PI)))/width;'+
+  'vec4 reflectance=.5*((ss.x+twice.x*interference)/(den.x+twice.x*interference)'+
+  '+(ss.y+twice.y*interference)/(den.y+twice.y*interference));'+response+'}';
+}).join('\n');
+const HAIR_MATERIAL=FORM_MATERIAL_GLSL
+ .replace('for(int i=0;i<uLightCount;i++)color+=envLight(direction,p,i,rough);','')
+ .replace('vec3 palette(float t){','$&if(uPaletteCount==1)return uPalette[0];')
+ .replace(/for\(int j=0;j<[^{}]*uFilmMotion.w[^{}]*\{[^}]+?xyz\+=response[^}]+?\}/,'float opticalLength=4.*PI*n1*max(20.,thickness)*c1;vec2 product=r01*r12,ss=r01*r01+r12*r12,twice=2.*product,den=vec2(1.)+product*product;'+spectrum4)
+ .replace('vec3 surfacePaletteMapped(vec3 p,vec3 base,vec3 world,bool worldKnown){','$&if(uCachedRoot)return texelFetch(uRootA,vRootTexel+ivec2(512,0),0).xyz;');
 const HAIR_FRAG=HEADER+PHOTO_GAMMA_GLSL+strandSitesGLSL+sectionOnlyGLSL+`
 flat in float vSpatialMask;
+flat in ivec2 vRootTexel;
+uniform bool uCachedRoot;
+uniform highp sampler2D uRootA,uRootB,uRootC,uRootD;
 uniform bool uStudioPick;in vec3 vWorld,vTangent,vNormal,vRootLocal,vRootNormal,vCoatingLocal;uniform float uTube,uRepOpacity;in vec2 vAcross;in float vAlong,vRandom,vCoverage,vJoin,vBlur;
 uniform sampler2D uCoreDepth;uniform vec2 uViewSize;
 uniform sampler2D uShadow;
@@ -252,7 +359,38 @@ float filteredInterference(float phase){float width=max(.0001,fwidth(phase)*.5);
 ${GROWTH_GLSL}
 #define FRACTAL_ENABLED (!FILAMENT_ELLIPSOID && FILAMENT_FRACTAL)
 ${FRACTAL_LOCAL_MATERIAL_GLSL}
-${FORM_MATERIAL_GLSL.replaceAll('uSeed','uSurfaceSeed').replace('cos(4.*PI*n1*max(20.,thickness)*c1/wavelength)', 'filteredInterference(4.*PI*n1*max(20.,thickness)*c1/wavelength)')}
+${HAIR_MATERIAL.replaceAll('uSeed','uSurfaceSeed').replace('cos(4.*PI*n1*max(20.,thickness)*c1/wavelength)', 'filteredInterference(4.*PI*n1*max(20.,thickness)*c1/wavelength)')}
+${ROOT_RELIEF}
+// Reflection and clearcoat share the same reflection vector. Ambient and
+// specular samples also share the same lamp frame, distance and falloff.
+// Only the fixture profile depends on the roughness of each lobe.
+vec2 lampPlane(vec3 r,int i,vec3 right,vec3 up,float facing,float distance){
+ ${materialSlice('vec2 q=rot(uLightProps[i].z)*vec2(dot(r,right)','vec4 props=uLightProps[i];')}
+ if(uLightProps[i].w>1.5&&uLightProps[i].w<2.5)q/=distance;
+ return q;
+}
+vec3 lobe(vec2 q,int i,vec3 intensity,float rough){
+ ${materialSlice('vec4 props=uLightProps[i];props.xy+=rough*.9;','if(props.w>1.5')}
+ return intensity*fixture(q,props,extra)*1.5;
+}
+void lampResponse(vec3 n,vec3 eye,vec3 p,float rough,out vec3 spec,out vec3 ambient,out vec3 coat){
+ vec3 r=reflect(-eye,n);
+ spec=environment(r,p,rough);ambient=environment(n,p,1.);
+ coat=uCoat.x>.001?environment(r,p,uCoat.y):vec3(0.);
+ for(int i=0;i<uLightCount;i++){
+  vec3 offset=uLights[i].xyz-p;float distance=max(.25,length(offset));vec3 ld=offset/distance;
+  float facing=dot(r,ld),upFacing=dot(n,ld);
+  if(max(facing,upFacing)<=.01)continue;
+  vec3 right=normalize(cross(abs(ld.y)>.98?vec3(1,0,0):vec3(0,1,0),ld)),up=cross(ld,right);
+  vec3 intensity=uLightColors[i]*uLights[i].w*lightWindow(i,offset);
+  if(facing>.01){
+   vec2 q=lampPlane(r,i,right,up,facing,distance);
+   spec+=lobe(q,i,intensity,rough);
+   if(uCoat.x>.001)coat+=lobe(q,i,intensity,uCoat.y);
+  }
+  if(upFacing>.01)ambient+=lobe(lampPlane(n,i,right,up,upFacing,distance),i,intensity,1.);
+ }
+}
 float strandCoreVisibility(vec3 world){
  float radius=length(toLocal(world).xy),inner=uHairDarkCore.y*uHairDarkCore.z*.45;
  return 1.-uHairDarkCore.x*(1.-smoothstep(inner,uHairDarkCore.y,radius));
@@ -269,10 +407,12 @@ vec4 strandMaterial(vec3 base,vec3 local,vec3 p,vec3 normal,vec3 tangent,float r
  vec3 parent=normalize(vRootNormal);if(dot(parent,view)<0.)parent=-parent;
  n=normalize(mix(n,parent,clamp(vJoin,0.,1.)));
  float rough=uMat.w;
- if(FILAMENT_COATING!=0&&(dot(uMaterialLayers,vec4(1.))>.00001||uGrowthShape.x>0.)){vec4 detail=materialRelief(local,n,-view);n=reliefNormal(n,n,-view,detail.xyz*mix(resolved,1.,clamp(vJoin,0.,1.)));rough=clamp(rough+detail.w*(1.-rough),0.,1.);}
+ if(FILAMENT_COATING!=0&&(dot(uMaterialLayers,vec4(1.))>.00001||uGrowthShape.x>0.)){vec4 detail=uCachedRoot?cachedRelief(n,-view):materialRelief(local,n,-view);n=reliefNormal(n,n,-view,detail.xyz*mix(resolved,1.,clamp(vJoin,0.,1.)));rough=clamp(rough+detail.w*(1.-rough),0.,1.);}
  // Filter unresolved normal variation instead of turning it into coloured glitter.
  rough=max(rough,max(mix(.38,0.,resolved),min(.7,sqrt(length(fwidth(n)))*.3)));
- float facing=max(.001,dot(n,view));vec3 spec=environment(reflect(-view,n),p,rough),diffuse=environment(n,p,1.)*.14;
+ float facing=max(.001,dot(n,view));vec3 spec,ambient,coat;
+ lampResponse(n,view,p,rough,spec,ambient,coat);
+ vec3 diffuse=ambient*.14;
  for(int i=0;i<uLightCount;i++){vec3 off=uLights[i].xyz-p;float shadow=i==0?hairShadow(p):1.;
   float incident=emitterDiffuse(n,p,uLights[i],uLightProps[i],uLightExtra[i],max(dot(n,normalize(off)),0.));
   float inner=1.-exp(-uSharedLightResponse.y-uSharedLightResponse.z);
@@ -319,11 +459,11 @@ vec4 strandMaterial(vec3 base,vec3 local,vec3 p,vec3 normal,vec3 tangent,float r
  }
  filmF*=uSurface.z;
  below=below*(1.-filmF)+spec*filmF;alpha=1.-(1.-alpha)*(1.-max(max(filmF.r,filmF.g),filmF.b));
- if(uCoat.x>.001){vec3 f=fresnel(facing,1.,1.5,local)*uCoat.x;below=below*(1.-f)+environment(reflect(-view,n),p,uCoat.y)*f;alpha=1.-(1.-alpha)*(1.-max(max(f.r,f.g),f.b));}
+ if(uCoat.x>.001){vec3 f=fresnel(facing,1.,1.5,local)*uCoat.x;below=below*(1.-f)+coat*f;alpha=1.-(1.-alpha)*(1.-max(max(f.r,f.g),f.b));}
  below+=base*uSurface.w*(1.-transmission+transmission*pow(1.-facing,3.));
  if(uFiberPile.x>0.&&uFiberPile.z<.5){
   float signal=fiberThreads(local,max(.001,length(fwidth(local))));
-  below=fiberScatter(base,below,diffuse+environment(n,p,1.)*.19+uSurface.w,facing,rough,signal,uFiberPile.x);
+  below=fiberScatter(base,below,diffuse+ambient*.19+uSurface.w,facing,rough,signal,uFiberPile.x);
   alpha=mix(alpha,1.,uFiberPile.x);
  }
  float coreVisibility=strandCoreVisibility(p);below*=coreVisibility;alpha=1.-(1.-clamp(alpha,0.,1.))*coreVisibility;
@@ -398,7 +538,7 @@ const RESOLVE=HEADER+`uniform sampler2D uScene,uAccum,uExtinction;uniform vec2 u
 void main(){vec2 uv=gl_FragCoord.xy/uSize;vec4 base=texture(uScene,uv),sum=texture(uAccum,uv);float alpha=1.-exp(-texture(uExtinction,uv).r);vec3 hair=sum.rgb/max(.00001,sum.a);float a=alpha+base.a*(1.-alpha);color=vec4((hair*alpha+base.rgb*base.a*(1.-alpha))/max(.00001,a),a);}`;
 const opaqueFilaments=s=>s.transparency===0&&s.filOpacity>=1&&!(s.pCount>0&&s.sceneGrains>0);
 const norm=a=>{const l=Math.hypot(...a);return a.map(x=>x/l);},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-const posePrograms=['resolveProgram','rootProgram','coreProgram','hairProgram','axisProgram','wrappedAxisProgram','wrappedHairProgram','fallbackProgram'];
+const posePrograms=['resolveProgram','rootProgram','materialProgram','coreProgram','hairProgram','axisProgram','wrappedAxisProgram','wrappedHairProgram','fallbackProgram'];
 export class FilamentPass{
  constructor(gl,ellipsoid=false,spatialMotion=false,features=0){
   this.gl=gl;this.features=features;this.parallelExtension=gl.getExtension('KHR_parallel_shader_compile');
@@ -415,6 +555,7 @@ export class FilamentPass{
   const link=(v,f)=>this.createProgram(v,f,pose);
   pose.resolveProgram=link(QUAD,RESOLVE);
   pose.rootProgram=link(QUAD,ROOT);
+  if(!ellipsoid&&!(features&2))pose.materialProgram=link(QUAD,ROOT_MATERIAL);
   pose.coreProgram=link(QUAD,CORE);
   pose.hairProgram=link(hairVertex(!!this.axes),HAIR_FRAG);
   if(this.axes)pose.axisProgram=link(QUAD,axisFragment(false));
@@ -462,6 +603,44 @@ export class FilamentPass{
   g.bindFramebuffer(g.FRAMEBUFFER,null);
   if(ready)return {framebuffer,pair};
   pair.forEach(texture=>g.deleteTexture(texture));g.deleteFramebuffer(framebuffer);return null;
+ }
+ updateMaterial(s,phase,options){
+  this.cachedRoot=false;
+  if(this.rootMaterialUnsupported||!this.materialProgram||!options.preview||!options.liveDynamics||!this.previewGeometry||
+     this.drawCount<512||s.fractalAmount>0||
+     !(s.growthAmount>0||s.textureRandomness>0||s.textureWarp>0||s.texturePatch>0))return;
+  const g=this.gl,p=this.materialProgram;
+  if(!this.rootMaterial){
+   g.activeTexture(g.TEXTURE5);
+   const textures=Array.from({length:4},()=>this.texture(768,235,g.RGBA,g.RGBA32F,g.FLOAT)),fbo=g.createFramebuffer();
+   g.bindFramebuffer(g.FRAMEBUFFER,fbo);
+   textures.forEach((tex,i)=>g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0+i,g.TEXTURE_2D,tex,0));
+   g.drawBuffers(textures.map((_,i)=>g.COLOR_ATTACHMENT0+i));
+   if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE){
+    g.bindFramebuffer(g.FRAMEBUFFER,null);textures.forEach(t=>g.deleteTexture(t));g.deleteFramebuffer(fbo);this.rootMaterialUnsupported=true;return;
+   }
+   this.rootMaterial={textures,fbo};
+  }
+  g.bindFramebuffer(g.FRAMEBUFFER,this.rootMaterial.fbo);
+  g.viewport(0,0,768,Math.ceil(this.rootCount/256));
+  this.finishProgram(p);g.useProgram(p.program);
+  this.tex(p,'uRoots',this.roots.textures[0],0);
+  this.u(p,'uAxes',s.stretchX,s.stretchY,Math.max(.06,s.volume*s.stretchZ),0);
+  this.u(p,'uTextureSeed',s.textureSeed||0);this.u(p,'uRuntime',0,0,0,16);
+  this.u(p,'uMaterialDetail',s.textureDepth??.35,s.textureScale??1,s.textureOrganic??.65,(s.textureAngle||0)*(Math.PI/180));
+  this.u(p,'uSeed',(s.seed%1000)*.013);
+  this.u(p,'uMaterialLayers',s.textureWrinkles||0,s.textureFolds||0,s.textureWear||0,s.textureRipples||0);
+  this.u(p,'uOrganicDetail',s.textureRandomness||0,s.textureWarp||0,s.textureLink||0,s.texturePatch||0);
+  this.u(p,'uGradient',s.gradientAngle*(Math.PI/180),s.gradientScale,s.gradientOffset,s.colorSoftness);
+  this.u(p,'uColorWave',s.colorWaveAmount||0,s.colorWaveBands??1,s.colorWaveWarp??.2,((s.colorWavePhase||0)%1+1)%1);
+  this.u(p,'uColorAxis',s.colorWaveHeight??1,s.colorWaveRadius||0,s.colorWaveSwirl||0,0);
+  this.u(p,'uColorLayers',s.colorLayers||0,s.colorLayerScale??1,s.colorLayerShift||0,s.colorLayerMix??.5);
+  g.uniform1i(p.locations.uPaletteCount,s.palette.length);
+  g.uniform3fv(p.locations.uPalette,s.palette.flatMap(rgb));
+  this.u(p,'uPaletteMean',...s.palette.map(rgb).reduce((sum,c)=>sum.map((v,i)=>v+c[i]/s.palette.length),[0,0,0]));
+  bindGrowth(g,p.program,s,phase);
+  g.drawArrays(g.TRIANGLES,0,3);
+  this.cachedRoot=true;
  }
  indices(segments,faces){
   const key=segments+':'+faces;
@@ -536,7 +715,11 @@ export class FilamentPass{
   const x=Math.max(physical,projected,ribbon);
   return x*x*(3-2*x);
  }
- *hair(s,camera,w,h,phase){const mix=this.tubeBlend(s,camera,h);if(s.transparency===0){const tube=mix>0;
+ *hair(s,camera,w,h,phase){
+  // The fragment shader discards shadow coverage below 0.5. Even the
+  // centre of a fully covered strand cannot pass this test here.
+  if(camera.shadow&&Math.fround(s.transparency)>.5)return;
+  const mix=this.tubeBlend(s,camera,h);if(s.transparency===0){const tube=mix>0;
   // Opaque tubes have full coverage and are already in the multisample color pass.
   if(opaqueFilaments(s)&&tube&&!camera.shadow&&!camera.opaque&&!(s.focusBlur>0))return;
   yield* this.hairPart(s,camera,w,h,phase,tube,1,mix);return;
@@ -544,6 +727,8 @@ export class FilamentPass{
  *hairPart(s,camera,w,h,phase,tube,opacity,tubeDepth=1){const g=this.gl;
  const p=this.useAxes?this.hairProgram:s.filWrap?(this.wrappedHairProgram??=this.createProgram(hairVertex(false,true),HAIR_FRAG)):this.axes?(this.fallbackProgram??=this.createProgram(hairVertex(false),HAIR_FRAG)):this.hairProgram;this.finishProgram(p);this.common(p,s,camera,w,h);this.tex(p,'uShadow',camera.shadow?this.roots.textures[0]:this.shadow.depth,2);
  bindGrowth(g,p.program,s,phase);uploadFractalMaterial(s,(name,values)=>this.u(p,name,...values));
+ g.uniform1i(p.locations.uCachedRoot??null,+this.cachedRoot);
+ for(const [i,slot] of [5,8,9,10].entries())this.tex(p,'uRoot'+'ABCD'[i],this.cachedRoot?this.rootMaterial.textures[i]:this.roots.textures[0],slot);
  uploadCellular(s,g,p.locations,false);
  const pixelsPerUnit=s.scale*h/(2*camera.ey),radiusPixels=s.filWidth*.5*pixelsPerUnit;
  const sides=Math.max(12,Math.min(32,Math.ceil(Math.PI*Math.sqrt(Math.max(1,radiusPixels*(1+s.filBaseWidth))/.12)/2)*2));
@@ -633,15 +818,26 @@ export class FilamentPass{
  const light=s.lights.find(l=>l.enabled),z=norm(light?[light.x-s.positionX,light.y-s.positionY,light.z]:[-2,3,4]),x=norm(cross(Math.abs(z[1])>.95?[1,0,0]:[0,1,0],z)),y=cross(z,x),extent=Math.max(3,(this.ellipsoid?1:Math.max(...solid.fieldMax.map(Math.abs)))*(Math.max(s.stretchX,s.stretchY,s.volume*s.stretchZ)+maxLength)*s.scale+Math.hypot(s.positionX,s.positionY)+(s._dynamics?.max||0)*2+flowWarpBound(s)*1.733);this.lightCamera={x,y,z,ex:extent,ey:extent,shadow:true};
  const key=JSON.stringify([this.ellipsoid?0:solid.cachedBasePrimitive?s.baseForm:solid.fieldKey,this.ellipsoid?null:solid.fieldWarp,s.filCount,s.seed,s.filClumps,s.filScatter]);if(key!==this.rootKey){g.bindFramebuffer(g.FRAMEBUFFER,this.roots.fbo);g.viewport(0,0,256,235);this.common(this.rootProgram,s,main,256,235);this.field(this.rootProgram,s,solid);this.u(this.rootProgram,'uCount',s.filCount);this.u(this.rootProgram,'uClumps',s.filClumps);g.drawArrays(g.TRIANGLES,0,3);this.rootKey=key;this.rootBuilds++;}
  // Capture only after the root pass; it never touches the default framebuffer.
+ this.updateMaterial(s,phase,options);
  g.bindFramebuffer(g.FRAMEBUFFER,null);g.activeTexture(g.TEXTURE5);g.bindTexture(g.TEXTURE_2D,this.scene);g.copyTexSubImage2D(g.TEXTURE_2D,0,0,0,0,0,w,h);
  this.common(this.coreProgram,s,main,w,h);this.field(this.coreProgram,s,solid);this.tex(this.coreProgram,'uScene',this.scene,5);this.u(this.coreProgram,'uBound',extent);this.u(this.coreProgram,'uCore',s.filCore);this.u(this.coreProgram,'uDepthOnly',1);g.bindFramebuffer(g.FRAMEBUFFER,this.coreDepth.fbo);g.viewport(0,0,w,h);g.enable(g.DEPTH_TEST);g.depthFunc(g.ALWAYS);g.drawArrays(g.TRIANGLES,0,3);this.u(this.coreProgram,'uDepthOnly',0);
  for(const camera of light?[this.lightCamera,main]:[main]){
   const shadow=!!camera.shadow,cw=shadow?this.shadow.w:w,ch=shadow?this.shadow.h:h;
-  // Retain the identical multisample resolve, including its rounding.
-  // This colour-only pass writes far depth for every translucent core.
   // The actual occlusion and light-space passes still trace the field.
+  // This colour-only pass writes far depth for every translucent core.
   const opacity=s.filCore*(1-s.transparency);
   const copyOnly=!shadow&&this.previewGeometry&&options.liveDynamics&&opacity<.999;
+  if(copyOnly&&!opaqueFilaments(s)){
+   // The current scene already resides in this.scene. With no opaque
+   // draw in between, resolving a second copy only copies it back.
+   // This is the same OIT target and the same number of MSAA samples.
+   g.bindFramebuffer(g.FRAMEBUFFER,this.oitMs?.fbo||this.oit.fbo);
+   g.viewport(0,0,cw,ch);g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);
+   g.clearColor(0,0,0,0);g.clearDepth(1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
+   g.depthMask(false);g.enable(g.BLEND);g.blendEquation(g.FUNC_ADD);g.blendFunc(g.ONE,g.ONE);
+   yield* this.hair(s,camera,cw,ch,phase);
+   g.disable(g.BLEND);g.depthMask(true);continue;
+  }
   g.bindFramebuffer(g.FRAMEBUFFER,shadow?this.shadow.fbo:this.fbo);g.viewport(0,0,cw,ch);g.enable(g.DEPTH_TEST);g.depthFunc(g.ALWAYS);g.clearDepth(1);g.clear(g.DEPTH_BUFFER_BIT);this.common(this.coreProgram,s,camera,cw,ch);this.field(this.coreProgram,s,solid);this.tex(this.coreProgram,'uScene',this.scene,5);this.u(this.coreProgram,'uBound',extent);this.u(this.coreProgram,'uCore',copyOnly?0:opacity);g.drawArrays(g.TRIANGLES,0,3);g.depthFunc(g.LEQUAL);if(!shadow){if(opaqueFilaments(s)){g.enable(g.SAMPLE_ALPHA_TO_COVERAGE);yield* this.hair(s,{...camera,opaque:true},cw,ch,phase);g.disable(g.SAMPLE_ALPHA_TO_COVERAGE);}
   g.bindFramebuffer(g.READ_FRAMEBUFFER,this.fbo);
   if(opaqueFilaments(s)&&s.bgMode!=='transparent'&&this.tubeBlend(s,camera,ch)>0&&!(s.focusBlur>0)){
@@ -654,5 +850,7 @@ export class FilamentPass{
  g.bindFramebuffer(g.FRAMEBUFFER,null);g.disable(g.DEPTH_TEST);g.useProgram(this.resolveProgram.program);this.tex(this.resolveProgram,'uScene',this.scene,0);this.tex(this.resolveProgram,'uAccum',this.oit.textures[0],1);this.tex(this.resolveProgram,'uExtinction',this.oit.textures[1],2);this.u(this.resolveProgram,'uSize',w,h);g.drawArrays(g.TRIANGLES,0,3);g.bindVertexArray(null);g.activeTexture(g.TEXTURE0);
  }
  release(){const g=this.gl;if(this.oitMs){g.deleteFramebuffer(this.oitMs.fbo);for(const b of this.oitMs.buffers)g.deleteRenderbuffer(b);this.oitMs=null;}if(this.coreDepth){g.deleteFramebuffer(this.coreDepth.fbo);g.deleteTexture(this.coreDepth.depth);this.coreDepth=null;}if(this.oit){g.deleteFramebuffer(this.oit.fbo);for(const t of this.oit.textures)g.deleteTexture(t);g.deleteRenderbuffer(this.oit.depth);this.oit=null;}if(this.fbo)g.deleteFramebuffer(this.fbo);if(this.color)g.deleteRenderbuffer(this.color);if(this.depth)g.deleteRenderbuffer(this.depth);this.fbo=this.color=this.depth=null;this.width=this.height=0;}
- dispose(){const g=this.gl;this.release();this.deletePose(this);this.deletePose(this.spare);this.spare=null;for(const b of this.indexBuffers.values())g.deleteBuffer(b);if(this.axes){for(const t of this.axes.pair)g.deleteTexture(t);g.deleteFramebuffer(this.axes.framebuffer);}for(const t of [this.roots,this.shadow]){if(!t)continue;g.deleteFramebuffer(t.fbo);for(const tex of t.textures)g.deleteTexture(tex);if(t.depth)g.deleteTexture(t.depth);}g.deleteTexture(this.scene);if(this.sculptTexture)g.deleteTexture(this.sculptTexture);g.deleteVertexArray(this.vao);}
+ dispose(){const g=this.gl;this.release();this.deletePose(this);this.deletePose(this.spare);this.spare=null;
+  if(this.rootMaterial){g.deleteFramebuffer(this.rootMaterial.fbo);for(const t of this.rootMaterial.textures)g.deleteTexture(t);this.rootMaterial=null;}
+  for(const b of this.indexBuffers.values())g.deleteBuffer(b);if(this.axes){for(const t of this.axes.pair)g.deleteTexture(t);g.deleteFramebuffer(this.axes.framebuffer);}for(const t of [this.roots,this.shadow]){if(!t)continue;g.deleteFramebuffer(t.fbo);for(const tex of t.textures)g.deleteTexture(tex);if(t.depth)g.deleteTexture(t.depth);}g.deleteTexture(this.scene);if(this.sculptTexture)g.deleteTexture(this.sculptTexture);g.deleteVertexArray(this.vao);}
 }

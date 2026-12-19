@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {newCreation} from '../creative-model.js';
-import {Renderer} from '../solid-renderer.js';
+import {newCreation} from '../creative-model.js?v=3946676ab150';
+import {Renderer} from '../solid-renderer.js?v=3946676ab150';
 
 const programs=new Map(),gpu=Object.assign(Object.create(Renderer.prototype),{
  gl:{getExtension:()=>true},programs,hardwareInfo:()=>({name:'ANGLE Direct3D11'}),finishVariant(){},

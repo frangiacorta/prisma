@@ -1,28 +1,28 @@
-import {directGesture,frameSubject,recordVote} from './flow-preferences.js?v=6b251bbf4cf8';
-import {ArtDirection} from './flow-vision.js?v=6b251bbf4cf8';
-import {journeyAt,JourneyMusic} from './flow-journey.js?v=6b251bbf4cf8';
-import {FlowStyle,visualVoice} from './flow-style.js?v=6b251bbf4cf8';
-import {evolveScene,evolveMatter} from './flow-evolution.js?v=6b251bbf4cf8';
-import {SetPhrasing} from './flow-set.js?v=6b251bbf4cf8';
-import {actAt} from './flow-recipe.js?v=6b251bbf4cf8';
-import {LiveBank} from './flow-ready.js?v=6b251bbf4cf8';
-import {newCreation} from './creative-model.js?v=6b251bbf4cf8';
-import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=6b251bbf4cf8';
-import {composeFlowGeometry} from './flow-geometry.js?v=6b251bbf4cf8';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=6b251bbf4cf8';
-import {composeFlowLook} from './flow-look.js?v=6b251bbf4cf8';
-import {flowLampColors} from './flow-lighting.js?v=6b251bbf4cf8';
-import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=6b251bbf4cf8';
-import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=6b251bbf4cf8';
-import {composeFlowImageGraph} from './flow-image-graph.js?v=6b251bbf4cf8';
-import {composeFlowSpatialField} from './flow-spatial-field.js?v=6b251bbf4cf8';
-import {planFlowMix} from './flow-mix-style.js?v=6b251bbf4cf8';
-import {FlowCamera,passageLens} from './flow-camera.js?v=6b251bbf4cf8';
-import {composeGrowth} from './growth-model.js?v=6b251bbf4cf8';
-import {composeFlowPassage} from './flow-passages.js?v=6b251bbf4cf8';
-import {composeFlowMatter} from './flow-matter.js?v=6b251bbf4cf8';
-import {FlowMusic} from './flow-music.js?v=6b251bbf4cf8';
-import {musicSettings} from './pc-music.js?v=6b251bbf4cf8';
+import {directGesture,frameSubject,recordVote} from './flow-preferences.js?v=3946676ab150';
+import {ArtDirection} from './flow-vision.js?v=3946676ab150';
+import {journeyAt,JourneyMusic} from './flow-journey.js?v=3946676ab150';
+import {FlowStyle,visualVoice} from './flow-style.js?v=3946676ab150';
+import {evolveScene,evolveMatter} from './flow-evolution.js?v=3946676ab150';
+import {SetPhrasing} from './flow-set.js?v=3946676ab150';
+import {actAt} from './flow-recipe.js?v=3946676ab150';
+import {LiveBank,liveVariation} from './flow-ready.js?v=3946676ab150';
+import {newCreation} from './creative-model.js?v=3946676ab150';
+import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowMood,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=3946676ab150';
+import {composeFlowGeometry} from './flow-geometry.js?v=3946676ab150';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=3946676ab150';
+import {composeFlowLook} from './flow-look.js?v=3946676ab150';
+import {flowLampColors} from './flow-lighting.js?v=3946676ab150';
+import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=3946676ab150';
+import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=3946676ab150';
+import {composeFlowImageGraph} from './flow-image-graph.js?v=3946676ab150';
+import {composeFlowSpatialField} from './flow-spatial-field.js?v=3946676ab150';
+import {planFlowMix,FLOW_MIX_STYLES} from './flow-mix-style.js?v=3946676ab150';
+import {FlowCamera,passageLens} from './flow-camera.js?v=3946676ab150';
+import {composeGrowth} from './growth-model.js?v=3946676ab150';
+import {composeFlowPassage} from './flow-passages.js?v=3946676ab150';
+import {composeFlowMatter} from './flow-matter.js?v=3946676ab150';
+import {FlowMusic} from './flow-music.js?v=3946676ab150';
+import {musicSettings} from './pc-music.js?v=3946676ab150';
 
 // A uniform ink ground keeps the same horizon at both rendering endpoints.
 const grainGround=palette=>flowColorMix('#070a11',palette[0],.19);
@@ -44,12 +44,9 @@ export function flowScene(flow,ratio=16/9){
  applyFlowMotion(s,{...study,recipe:study});
  const effect=scoreFlowEffect(s,study,flow,random);
  const locked=Number.isFinite(flow.grainMix);
- const granular=study.medium==='body'&&flow.variety>.3&&random(117)>.85-flow.variety*.15;
+ const granular=study.medium==='body'&&flow.variety>.3&&random(117)>.94-flow.variety*.09;
  const fixedGround=locked&&study.engine==='solid';
- if(locked){
-  s.sceneGrains=flow.grainMix;
-  if(fixedGround){s.bgMode='solid';s.background=s.background2=grainGround(palette);}
- }
+ if(locked)s.sceneGrains=flow.grainMix;
  else if(granular){
   s.sceneGrains=.18+.24*random(118);
   const depth=.07+.07*flow.intensity;
@@ -63,10 +60,17 @@ export function flowScene(flow,ratio=16/9){
   s.pSizeVar=.54;s.pOpacity=.86;s.pFill=.04;s.grainDispersal=0;
   if(fixedGround){s.pSize*=1.45;s.pOpacity=.98;}
  }
- if(locked&&s.motions.sceneGrains)s.motions.sceneGrains.enabled=false;
  composeGrowth(s,flow,random);
  composeFlowPassage(s,study,palette);
  composeFlowMatter(s,study,palette,{fixedGround});
+ // A recipe may draw its own sky, but an explicit material endpoint
+ // must remain comparable when the same scene is replayed as grains.
+ if(locked){
+  s.sceneGrains=flow.grainMix;
+  if(s.motions.sceneGrains)s.motions.sceneGrains.enabled=false;
+  if(fixedGround){s.bgMode='solid';s.background=s.background2=grainGround(palette);}
+  else{s.bgMode='gradient';s.background=flowColorMix('#070910',palette[0],.22);}
+ }
  // A volume already warps its field. Avoid a second inverse stack per sample.
  if(!s.pVolumeContinuity&&flow.variety>.4&&random(521)<.65*flow.variety){
   const first=1+Math.floor(random(522)*3),axis=Math.floor(random(523)*3);
@@ -110,7 +114,11 @@ export function openingSculpture(flow,ratio){
   score:{recipe,autoPalette:palette,grading:{saturation:s.saturation,photoAll:s.photoAll},intensity:flow.intensity}};
 }
 
-const scenePlan=f=>[f.seed,f.step,f.growth,f.grainMix,f.mood,f.variety,f.cameraMode].join('/');
+const scenePlan=f=>{
+ const {x,y}=flowMood({mood:f.mood});
+ const direction=f.moodX===x&&f.moodY===y?f.mood:[f.mood,f.moodX,f.moodY].join(':');
+ return [f.seed,f.step,f.growth,f.grainMix,direction,f.variety,f.cameraMode].join('/');
+};
 
 // Bake the director's stage gestures into ordinary editable controls so a
 // manual deck and its exported project play the same pose as the cue monitor.
@@ -320,6 +328,22 @@ function* rankScenes(f,ratio,recent=[],pressure=0,energy=null,expensive=new Set(
  }
  return best;
 }
+// Veli and participating media have a distinct joint draw. Sampling
+// independent parameter families misses the brief overlap between them.
+// Cover that first use off air, even if a musical accent moves the overlap
+// between two sampled times. Neither the source nor the live path is edited.
+export function warmVeilVolume(states,limit){
+ if(states.length>=limit)return states;
+ const veil=s=>s.veilAmount>0&&s.veilAmount<1;
+ const fog=s=>s.pVolumeContinuity>0;
+ if(states.some(s=>veil(s)&&fog(s)))return states;
+ const shape=states.find(veil),volume=states.find(fog);
+ if(!shape||!volume)return states;
+ const overlap={...shape};
+ for(const k of Object.keys(volume))if(k.startsWith('pVolume')||k==='_matrixMotion')overlap[k]=volume[k];
+ return [...states,overlap];
+}
+
 export class FlowDirector{
  phrasing=new SetPhrasing();
  vision=new ArtDirection();
@@ -327,25 +351,150 @@ export class FlowDirector{
  music=new FlowMusic();
  bank=new LiveBank();
  style=new FlowStyle();
- get single(){return this.settings.enabled&&this.settings.mode==='single';}
+ get sceneHeld(){return this.settings.enabled&&this.settings.mode==='single';}
+ get manualBlending(){return this.sceneHeld&&this.settings.manualBlend;}
+ get single(){return this.sceneHeld&&!this.settings.manualBlend;}
+ get evolutionHeld(){return this.settings.holdEvolution;}
  get liveSettings(){return this.style.settings(this.settings);}
- // Pin one actual deck. Never create an incoming deck, even if Flow is
- // switched during preflight, a queued take or an animated crossfade.
+ // The scene lock only hands the fader from the scheduler to the artist.
+ // The two decks, camera routes, music and journey keep their clocks.
  setMode(mode){
+  if(mode==='mix'||mode==='single')return this.setSceneHold(mode==='single');
+  return false;
+ }
+ setSceneHold(hold){
   const e=this.engine,f=this.settings;
-  if(e.closed||mode===f.mode||e.restoring)return;
-  f.mode=mode;f.paused=false;
-  if(!f.enabled)return;
-  if(mode==='single'){
-   f.singleDeck=e.config.mix>=.5&&e.decks.B?'B':'A';
-   this.pin();
-  }else{
-   this.resetJourney();
-   this.phase='settle';this.opening=true;this.unrestricted=false;
-   this.settleTime=0;this.nextRequested=false;this.error='';
-   delete e.config.singleScene;
-   for(const id of ['A','B'])if(!e.decks[id]&&!e.pending[id])void e.load(id,e.config.decks[id]);
+  if(e.closed||e.restoring)return false;
+  const mode=hold?'single':'mix';
+  if(mode===f.mode)return true;
+  f.mode=mode;f.manualBlend=false;
+  if(!f.enabled)return true;
+  if(hold&&(this.phase==='ready'||this.phase==='transition')){
+   const score=this.scores.get(e.decks[this.destination]);
+   if(score)this.claim={id:this.destination,score,step:f.step,seed:f.seed};
+   // Cancel an automatic take that is still waiting for its first beat.
+   // A transition already visible on screen can continue or be reversed.
+   if(this.phase==='transition'&&(e.config.mix===0||e.config.mix===1))e.job=null;
   }
+  this.token++;this.requested=false;this.nextRequested=false;this.error='';this.retries=0;
+  this.quickOpening=false;this.opening=false;this.destination=null;this.progress=0;
+  this.bank.skip();
+  if(this.loading){
+   e.generation[this.loading]++;e.pending[this.loading]=false;
+   this.loading=null;
+  }
+  for(const d of Object.values(e.decks))if(d?.warming)d.cancelWarm=true;
+  if(hold){
+   f.singleDeck=e.config.mix>=.5?'B':'A';
+   if(e.job||e.config.mix>0&&e.config.mix<1){f.manualBlend=true;this.phase='manual';}
+   else this.finishManual();
+  }else{
+   this.phase='settle';this.unrestricted=false;this.settleTime=0;
+   this.resumeSteps=null;
+   delete e.config.singleScene;
+   const active=e.config.mix===0?'A':e.config.mix===1?'B':null;
+   if(active&&!e.job)this.acceptClaim(active);
+   // Coming from the editor, the spare bank may not exist yet. Start
+   // preparing its actual first take, not a throwaway copy of the input.
+   if(active&&e.decks[active]&&!e.job&&!e.pending.A&&!e.pending.B)this.phase='hold';
+   else for(const id of ['A','B'])if(!e.decks[id]&&!e.pending[id])void e.load(id,e.config.decks[id]);
+  }
+  e.notify?.('flow');
+  return true;
+ }
+ setEvolutionHold(hold){
+  if(this.engine.closed||this.engine.restoring)return false;
+  this.settings.holdEvolution=!!hold;
+  this.engine.notify?.('flow');
+  return true;
+ }
+ resumeAuto(){
+  if(this.engine.closed||this.engine.restoring)return false;
+  this.settings.paused=false;
+  this.setEvolutionHold(false);
+  // An exhausted cue is already in auto mode. Releasing the scene
+  // lock alone would leave the scheduler in 'error' indefinitely.
+  if(this.phase==='error')this.next();
+  return this.setSceneHold(false);
+ }
+ manualLoaded(id){
+  const d=this.engine.decks[id];
+  if(d&&this.single&&id===this.settings.singleDeck)this.settings.originPhase=d.phase;
+ }
+ finishManual(){
+  const e=this.engine,f=this.settings;
+  f.singleDeck=e.config.mix>=.5?'B':'A';
+  f.manualBlend=false;this.phase='single';
+  const deck=e.decks[f.singleDeck];
+  if(deck){f.originPhase=deck.phase;deck.dirty=true;}
+  this.acceptClaim(f.singleDeck);
+  delete e.config.flowMixStyle;
+ }
+ // Taking a scheduled scene by hand consumes that draw too. Otherwise
+ // resuming automatic playback can immediately generate its twin.
+ acceptClaim(id){
+  const c=this.claim,f=this.settings,e=this.engine;
+  if(c?.id!==id||c.seed!==f.seed||c.step!==f.step||c.score!==this.scores.get(e.decks[id]))return;
+  this.rememberTake(id);this.claim=null;
+ }
+ rememberTake(id){
+  const f=this.settings,e=this.engine,d=e.decks[id],score=this.scores.get(d),style=e.config.flowMixStyle;
+  if(score?.recipe)this.recent=[visualSignature(score,d.state),...this.recent.slice(0,9)];
+  this.evolutionSettings(d);
+  if(style?.id)f.mixHistory=[...(f.step?f.mixHistory.slice(-8):[]),style.id];
+  if(style?.gesture)f.gestureHistory=[...(f.step?f.gestureHistory.slice(-6):[]),style.gesture];
+  f.step++;
+ }
+ // Keep the current passage intact during a mid-mix takeover or reversal.
+ // Pick new optics only when leaving a pure endpoint.
+ manualStyle(target,restore=false){
+  const e=this.engine,c=e.config;
+  if(!restore&&c.mix>0&&c.mix<1)return;
+  const choice=FLOW_MIX_STYLES.find(s=>s.id===c.transition);
+  if(!choice){delete c.flowMixStyle;return;}
+  const reverse=target<c.mix;
+  c.flowMixStyle={...planFlowMix(this.liveSettings,{
+   from:e.decks[reverse?'B':'A']?.state,to:e.decks[reverse?'A':'B']?.state,
+   reverse,music:this.autoMusic?e.phrasePulse:null
+  }),...choice};
+ }
+ manualTake(id,cut=false){
+  if(id!=='A'&&id!=='B')return false;
+  return this.manualMove(id==='B'?1:0,!cut);
+ }
+ manualMix(value){
+  if(!Number.isFinite(value))return false;
+  return this.manualMove(Math.max(0,Math.min(1,value)),false);
+ }
+ manualMove(target,animate){
+  const e=this.engine,f=this.settings,c=e.config;
+  if(!f.enabled||e.closed||e.restoring)return false;
+  const id=target>c.mix?'B':target<c.mix?'A':null;
+  const needed=id||(target===1?'B':target===0?'A':null);
+  if(needed&&(!e.decks[needed]||e.pending[needed]||e.decks[needed].broken||e.decks[needed].renderer?.lost)){
+   e.notify?.('notice',needed,'La scena '+needed+' non è ancora pronta.');
+   return false;
+  }
+  const blending=this.manualBlending;
+  if(!this.setSceneHold(true))return false;
+  if(id)this.manualStyle(target);
+  // Engine.take honours beat quantization and waits for a new frame if
+  // the off-air bank is stale. No second transition clock is introduced.
+  if(!(animate&&id?e.take(target):e.mix(target)))return false;
+  f.paused=false;
+  if(e.job||c.mix>0&&c.mix<1){f.manualBlend=true;this.phase='manual';}
+  else this.finishManual();
+  if(blending!==this.manualBlending||!this.manualBlending)e.notify?.('flow');
+  return true;
+ }
+ manualTick(dt,signal){
+  const e=this.engine,f=this.settings;
+  if(f.paused||e.config.freeze){if(e.job)e.job.start+=dt;return;}
+  this.advanceJourney(dt,signal);
+  if(!e.job&&(e.config.mix===0||e.config.mix===1)){
+   this.finishManual();e.notify?.('flow');return;
+  }
+  for(const deck of Object.values(e.decks))if(deck)deck.dirty=true;
  }
  pin(){
   this.resetJourney();
@@ -366,7 +515,25 @@ export class FlowDirector{
   this.journeyMusic.reset();
   this.phrasing.clear();
   this.journeyVoice=null;
-  this.journey=this.single?journeyAt(this.settings,this.settings.elapsed):null;
+  this.journey=this.settings.enabled?journeyAt(this.settings,this.settings.elapsed):null;
+ }
+ // Automatic scheduling increments step after each take. Never re-seed
+ // the incoming scene's motion just because it has finished fading in.
+ evolutionSteps=new WeakMap();
+ evolutionSettings(deck,f=this.settings){
+  const steps=this.settings.deckSteps;
+  if(deck&&!this.evolutionSteps.has(deck)){
+   const banks=this.engine.decks;
+   const id=deck===banks?.A?'A':deck===banks?.B?'B':null;
+   const step=id&&this.resumeSteps?.[id]!=null?this.resumeSteps[id]:f.step;
+   this.evolutionSteps.set(deck,step);
+   if(id){
+    if(steps)steps[id]=step;
+    if(this.resumeSteps)delete this.resumeSteps[id];
+   }
+  }
+  const step=this.evolutionSteps.get(deck)??(this.single?steps?.[f.singleDeck]:null)??f.step;
+  return f.mode==='single'&&step===f.step?f:{...f,mode:'single',step};
  }
  renderState(s,deck){
   const correction=deck&&this.vision.meters.get(deck)?.ev;
@@ -375,14 +542,15 @@ export class FlowDirector{
    const amount=Math.min(1,this.settings.intensity/.38)*(this.settings.lightDepth??1);
    s={...s,exposure:Math.max(-3,Math.min(3,(s.exposure||0)+correction*amount))};
   }
-  const f=this.settings;
+  const f=this.evolutionSettings(deck);
   let assigned=deck&&this.music.decks.get(deck)?.occupied;
   if(deck?.audition?.size)assigned=new Set([...(assigned||[]),...deck.audition.keys()]);
-  if(!this.single&&!this.journey)s=this.style.tint(s,f);
   // One continuous gesture spans both decks, even while the next shader
   // is preparing. Each deck keeps its own geometry and native automation.
   const frame=evolveScene(s,f,f.elapsed,this.journeyVoice,this.journey,assigned);
-  return this.single?evolveMatter(s,frame,f,this.journey,assigned):frame;
+  const mix=this.engine.config.mix??0;
+  const other=this.single?0:!deck?1:deck===this.engine.decks.A?mix:1-mix;
+  return evolveMatter(s,frame,f,this.journey,assigned,other,deck?.gestureCost);
  }
  // The matter the single journey will pass through in the next minutes. A moment is kept only when it
  // brings something new: a family of controls (bot…, fil…, struct…, pVolume…) in a pattern not seen
@@ -391,11 +559,11 @@ export class FlowDirector{
  // everything would be hundreds of states; this is some dozens. The engine draws them once before air.
  futureStates(s,deck,seconds=1200,step=2,most=128){
   if(!this.single||!s)return [];
-  const f=this.settings,assigned=new Set([...(this.music.decks.get(deck)?.occupied||[]),...(deck?.audition?.keys()||[])]),seen=new Set(),states=[];
+  const f=this.evolutionSettings(deck),assigned=new Set([...(this.music.decks.get(deck)?.occupied||[]),...(deck?.audition?.keys()||[])]),seen=new Set(),states=[];
   for(let t=f.elapsed;t<=f.elapsed+seconds&&states.length<most;t+=step){
    const at={...f,elapsed:t},journey=journeyAt(at,t,this.journeyVoice,this.journeyMusic);
    for(const k of ['assist','calm','fillSide','relief'])journey[k]=this.journey?.[k];
-   const state=evolveMatter(s,evolveScene(s,at,t,this.journeyVoice,journey,assigned),at,journey,assigned);
+   const state=evolveMatter(s,evolveScene(s,at,t,this.journeyVoice,journey,assigned),at,journey,assigned,0);
    const families=new Map();
    for(const k in state){
     const v=state[k];
@@ -407,7 +575,7 @@ export class FlowDirector{
    for(const [family,pattern] of families){const key=family+':'+pattern;if(!seen.has(key)){seen.add(key);fresh=true;}}
    if(fresh)states.push(state);
   }
-  return states;
+  return warmVeilVolume(states,most);
  }
  vote(sign){
   const f=this.settings,eye=this.vision,e=this.engine;
@@ -421,12 +589,13 @@ export class FlowDirector{
  }
  observe(){
   const f=this.settings;
-  if(!f.enabled||!f.vision||this.journeyMusic.event)return;
+  if(!f.enabled||f.holdEvolution||!f.vision||this.journeyMusic.event)return;
   this.journeyMusic.redirect(f,this.vision.intervention(f));
  }
  steer(){
   const f=this.settings;
   if(!f.enabled)return;
+  f.holdEvolution=false;
   this.journeyMusic.steer(f,true);
   this.pushTime=.85;
   f.paused=false;
@@ -446,11 +615,12 @@ export class FlowDirector{
  }
  advanceJourney(dt,signal){
   const e=this.engine,f=this.settings,m=this.journeyMusic;
+  if(f.holdEvolution)return;
   const p=this.autoMusic&&musicSettings.strength>0?signal:null;
   this.style.update(p,dt,f);
   const v=this.style.voice;
   const depth=Math.min(1,(musicSettings.strength??75)/75*(musicSettings.evolution??100)/100);
-  const sectionsOnly=!this.single&&!this.autoMusic&&musicSettings.followSections;
+  const sectionsOnly=!this.autoMusic&&musicSettings.followSections;
   m.listen(this.phrasing,sectionsOnly?e.phrasePulse:p,dt,sectionsOnly?0:depth,e.config.externalClock,f);
   this.journeyVoice=visualVoice(this.journeyVoice,v,dt);
   const speed=p?.active&&p.signal!==false?(v?.speed??1):1;
@@ -481,7 +651,9 @@ export class FlowDirector{
  singleTick(dt,signal){
   const e=this.engine,f=this.settings,id=f.singleDeck,d=e.decks[id];
   e.job=null;e.config.mix=id==='B'?1:0;
-  if(!d||e.pending[id]||f.paused||e.config.freeze||d.warming)return;
+  // load() publishes a replacement only after its first successful draw.
+  // Keep the old image alive while its successor is still being prepared.
+  if(!d||f.paused||e.config.freeze||d.warming)return;
   this.advanceJourney(dt,signal);
   d.dirty=true;
  }
@@ -499,7 +671,7 @@ export class FlowDirector{
  }
  prepareLive(){
   const e=this.engine,f=this.settings;
-  if(!f.enabled||e.closed||this.single)return;
+  if(!f.enabled||e.closed||this.sceneHeld)return;
   if(this.bank.active||this.requested){
    this.requested=false;this.bank.close();this.hitches=0;this.unrestricted=true;
    this.error='';e.notify('flow');return;
@@ -512,7 +684,7 @@ export class FlowDirector{
  // on standby while the remaining driver links finish in the background.
  offerOpening(deck,slot){
   const e=this.engine,f=this.settings,id=e.config.mix<.5?'B':'A';
-  if(!this.quickOpening||this.phase!=='hold'||this.single||e.job||e.pending[id]||e.closed||
+  if(!this.quickOpening||this.phase!=='hold'||this.sceneHeld||e.job||e.pending[id]||e.closed||
      e.manualDecks?.[id]?.state?.parameterRoutes?.length||this.openPlan!==scenePlan(f))return;
   this.quickOpening=false;
   this.destination=id;this.plan=this.openPlan;
@@ -522,13 +694,15 @@ export class FlowDirector{
  }
  needsWarmMix(){
   const e=this.engine,f=this.settings;
-  if(this.single||!e.config.autoQuality||!(f.matrix>0&&f.intensity>0&&f.shapeDepth>0)||this.unrestricted)return false;
+  if(this.sceneHeld||!e.config.autoQuality||!(f.matrix>0&&f.intensity>0&&f.shapeDepth>0)||this.unrestricted)return false;
   const gpu=e.decks.A?.renderer?.hardwareInfo?.();
   return e.startupMs>2000||!!gpu?.software||/Direct3D11|D3D11/i.test(gpu?.name||'');
  }
  canOpenB(){
   const e=this.engine,f=this.settings;
-  return f.enabled&&this.opening&&!this.single&&e.config.autoQuality&&e.config.mix===0&&
+  // A fresh full-resolution set also needs a first take. It otherwise
+  // boots a redundant clone of A, then pays for an unrelated cold B.
+  return f.enabled&&this.opening&&!this.sceneHeld&&(e.config.autoQuality||e.freshFlow)&&e.config.mix===0&&
    f.cameraMode!=='forward'&&!(f.grainMix>0)&&!e.config.decks.B?.state?.parameterRoutes?.length;
  }
  async initialB(){
@@ -542,8 +716,13 @@ export class FlowDirector{
    this.quickOpening=true;this.opening=false;this.requested=true;this.phase='hold';
    return true;
   }
-  const shot=openingSculpture(this.liveSettings,e.ratio);
-  if(!await e.load('B',shot)||!f.enabled||e.closed||this.single)return false;
+  const settings=this.liveSettings,base=openingSculpture(settings,e.ratio);
+  const shot=e.freshFlow&&!e.config.autoQuality&&(!f.growth||f.growth==='auto')?
+   liveVariation(base,settings,e.phrasePulse):base,ticket=this.token;
+  this.loading='B';
+  try{
+   if(!await e.load('B',shot)||ticket!==this.token||!f.enabled||e.closed||this.sceneHeld)return false;
+  }finally{if(ticket===this.token)this.loading=null;}
   const d=e.decks.B;
   this.scores.set(d,shot.score);this.models.delete(d);
   this.destination='B';this.plan=scenePlan(f);this.progress=1;this.opening=false;
@@ -597,32 +776,62 @@ export class FlowDirector{
    if(this.music.last)this.music.clear();
    return pulse;
   }
-  return this.music.sample(deck,id,pulse,dt,this.liveSettings,musicSettings,this.scores.get(deck)?.recipe,this.journey);
+  return this.music.sample(deck,id,pulse,dt,this.evolutionSettings(deck,this.liveSettings),musicSettings,this.scores.get(deck)?.recipe,this.journey);
  }
  audioAssignments(deck,id){
   if(!deck||!this.autoMusic)return null;
-  return this.music.state(deck,id,this.liveSettings,musicSettings,this.scores.get(deck)?.recipe);
+  return this.music.state(deck,id,this.evolutionSettings(deck,this.liveSettings),musicSettings,this.scores.get(deck)?.recipe);
  }
  constructor(engine){this.expensive=new Set();this.recent=[];this.engine=engine;engine.config.flow=normalizeFlow(engine.config.flow);this.vision.votes=this.settings.votes;this.phase='idle';this.token=0;this.nextRequested=false;this.models=new WeakMap();this.scores=new WeakMap();this.camera=new FlowCamera();this.progress=0;this.cycles=0;this.error='';}
  get settings(){return this.engine.config.flow;}
- cameraDepth(deck){return this.settings.enabled&&!this.single?this.camera.depth(deck):null;}
+ cameraDepth(deck){return this.settings.enabled?this.camera.depth(deck):null;}
  recover(previous,replacement){
   if(this.scores.has(previous))this.scores.set(replacement,this.scores.get(previous));
+  if(this.evolutionSteps.has(previous))this.evolutionSteps.set(replacement,this.evolutionSteps.get(previous));
   if(this.camera.routes.has(previous))this.camera.routes.set(replacement,this.camera.routes.get(previous));
  }
- start(){if(this.phase!=='idle'||this.engine.restoring)return;this.hitches=0;this.lastHitch=-Infinity;this.unrestricted=false;this.engine.captureManual?.();delete this.engine.config.flowMixStyle;this.settings.enabled=true;this.engine.suspendCue?.();this.phase='settle';this.retries=0;this.error='';this.progress=0;this.opening=true;if(this.single)this.pin();const d=this.engine.decks[this.engine.config.mix<.5?'A':'B'];if(!this.settings.sourcePalette.length&&d){this.settings.sourcePalette=[...d.state.palette];if(!this.settings.palette.length)this.settings.palette=[...d.state.palette];}
+ start(){
   const e=this.engine;
+  if(this.phase!=='idle'||e.restoring)return;
+  this.hitches=0;this.lastHitch=-Infinity;this.unrestricted=false;
+  e.captureManual?.();delete e.config.flowMixStyle;this.settings.enabled=true;e.suspendCue?.();
+  this.phase='settle';this.retries=0;this.error='';this.progress=0;this.opening=!this.sceneHeld;
+  this.evolutionSteps=new WeakMap();
+  this.resumeSteps=this.sceneHeld?{...this.settings.deckSteps}:null;
+  if(this.single)this.pin();
+  else{
+   this.resetJourney();
+   if(this.manualBlending){
+    this.phase='manual';
+    const saved=e.config.recalledMix?.style;
+    if(saved&&saved.id===e.config.transition)e.config.flowMixStyle={...saved};
+    else this.manualStyle(this.settings.singleDeck==='A'?1:0,true);
+   }
+  }
+  const d=e.decks[e.config.mix<.5?'A':'B'];
+  if(!this.settings.sourcePalette.length&&d){
+   this.settings.sourcePalette=[...d.state.palette];
+   if(!this.settings.palette.length)this.settings.palette=[...d.state.palette];
+  }
   if(e.bootB&&e.pending.B&&!e.decks.B&&e.decks.A&&this.canOpenB()){
    // load() replaces the pending B generation. The original state remains
    // available on returning to Manual, including after a failed first draw.
    const ticket=this.token;
    void this.initialB().then(ok=>{
-    if(!ok&&ticket===this.token&&!e.closed&&!e.restoring&&!e.pending.B&&!e.decks.B&&this.settings.enabled&&!this.single)
+    if(!ok&&ticket===this.token&&!e.closed&&!e.restoring&&!e.pending.B&&!e.decks.B&&this.settings.enabled&&!this.sceneHeld)
      void e.load('B',e.manual?.decks.B||e.config.decks.B);
    });
   }
  }
- stop(){this.style.reset();this.phrasing.clear();this.music.clear();this.bank.close();this.requested=false;this.settings.enabled=false;this.resetJourney();delete this.engine.config.flowMixStyle;this.token++;if(this.loading){this.engine.generation[this.loading]++;this.engine.pending[this.loading]=false;}this.loading=null;this.phase='idle';this.engine.job=null;this.nextRequested=false;this.camera=new FlowCamera();this.engine.restoreManual?.();}
+ stop(){
+  const e=this.engine;
+  this.style.reset();this.phrasing.clear();this.music.clear();this.bank.close();this.requested=false;
+  this.settings.enabled=false;this.settings.manualBlend=false;this.resetJourney();delete e.config.flowMixStyle;
+  this.token++;
+  if(this.loading){e.generation[this.loading]++;e.pending[this.loading]=false;}
+  this.loading=null;this.claim=null;this.phase='idle';e.job=null;this.nextRequested=false;
+  this.camera=new FlowCamera();e.restoreManual?.();
+ }
  // Anchor the new duration at the current playhead, preserving beat waits.
  retime(seconds){
   const e=this.engine,j=e.job;
@@ -631,8 +840,21 @@ export class FlowDirector{
   if(!j.ready&&e.clock>=j.start)j.start=e.clock-(e.clock-j.start)*scale;
   j.seconds*=scale;j.slip=0;
  }
- next(){if(this.single){
+ next(){
+  if(this.manualBlending){
+   const e=this.engine;
+   // Continue toward the requested bank, or finish a fader drag from its origin.
+   if(!e.job)this.manualTake(this.settings.singleDeck==='A'?'B':'A');
+   if(e.job){
+    this.settings.paused=false;
+    e.job.immediate=true;e.job.start=Math.min(e.clock,e.job.start);
+    this.retime(Math.min(.4,e.job.seconds));
+   }
+   return;
+  }
+  if(this.single){
    const f=this.settings,d=this.engine.decks[f.singleDeck];
+   if(d?.warming)d.cancelWarm=true;
    f.elapsed=0;f.steering=null;f.paused=false;this.resetJourney();
    if(d){d.phase=f.originPhase||0;d.lastTime=this.engine.clock;d.renderer.resetLiveDynamics();d.dirty=true;}
    return;
@@ -645,6 +867,8 @@ export class FlowDirector{
   }
   this.bank.skip();this.requested=false;this.settings.paused=false;this.nextRequested=true;this.error='';if(this.phase==='error')this.phase='hold';}
  async prepare(id){
+  if(!this.settings.enabled||this.sceneHeld)return;
+  this.claim=null;
   const e=this.engine,token=++this.token;this.loading=id;this.phase='loading';this.destination=id;
   this.plan=scenePlan(this.settings);let ok=false;
   try{
@@ -658,7 +882,11 @@ export class FlowDirector{
    // Protect ordinary Flow too. Reuse an idle hot pipeline immediately after
    // a hitch, or when loading another cold deck would exceed the next hold.
    bank.prune(e.decks);
-   const automatic=!this.unrestricted&&e.config.autoQuality&&bank.status==='off';
+   // Candidate routing and render fidelity are independent. In native
+   // mode keep full counts and resolution, and reuse a warm GPU program
+   // after a slow take instead of blocking the mix with another cold link.
+   const nativeQueue=e.freshFlow&&!e.config.autoQuality&&!this.unrestricted;
+   const automatic=!this.unrestricted&&(e.config.autoQuality||nativeQueue)&&bank.status==='off';
    const tight=automatic&&(e.pressure>0||e.clock-this.lastHitch<12||
      this.lastPrepareMs>Math.max(900,flowTiming(settings).hold*620)||this.nextRequested);
    const vision=settings.vision&&settings.intensity>0?this.vision:null;
@@ -666,7 +894,7 @@ export class FlowDirector{
    if(!warmed&&bank.status==='ready')bank.close();
    const family=automatic&&settings.cameraMode!=='forward'&&bank.slots.length<3?
     ['botanical','cloud','body'].find(x=>!bank.slots.some(slot=>slot.source.score.recipe.medium===x)):null;
-   const pressure=this.retries?3:e.config.autoQuality?Math.max(e.pressure||0,tight||family?1:0):-1;
+   const pressure=this.retries?3:e.config.autoQuality||nativeQueue?Math.max(e.pressure||0,tight||family?1:0):-1;
    const lighterFourth=automatic&&settings.cameraMode!=='forward'&&!(settings.grainMix>0)&&bank.slots.length===3&&this.hitches>0&&bank.slots.some(x=>x.source.score.recipe.analyticOpening);
    const opening=(this.quickOpening&&bank.slots.length===0||lighterFourth)&&automatic&&settings.cameraMode!=='forward'&&!(settings.grainMix>0);
    this.quickOpening=false;
@@ -687,8 +915,8 @@ export class FlowDirector{
     definition.score.recipe.name='Piega assiale';
    }
    const started=performance.now();let passStart=started;
-   if(e.config.autoQuality)definition.prepareBudget=Math.max(32000,Math.round(1350*flowTiming(this.settings).hold));
-   if(!warmed&&!this.unrestricted&&e.config.autoQuality&&bank.status==='off'&&bank.slots.length<4){
+   if(e.config.autoQuality||nativeQueue)definition.prepareBudget=Math.max(32000,Math.round(1350*flowTiming(this.settings).hold));
+   if(!warmed&&automatic&&bank.slots.length<4){
     this.bankKey=[settings.cameraMode,settings.grainMix,settings.growth].join('/');
     const slot={source:structuredClone(definition),renderer:null,uses:1,stamp:settings.step};
     bank.slots.push(slot);definition.slot=slot;
@@ -714,7 +942,10 @@ export class FlowDirector{
     // with an unrelated recipe, without touching either manual scene.
     const avoid=visualSignature(definition.score,definition.state);
     remember(avoid);passStart=performance.now();
-    const alt=planAutoScene({...settings,seed:(settings.seed^0xb59f61)>>>0},e.ratio,[...this.recent,avoid],3,e.phrasePulse,this.expensive,null,vision);
+    const retry={...settings,seed:(settings.seed^0xb59f61)>>>0};
+    const instant=nativeQueue&&settings.cameraMode!=='forward'&&!(settings.grainMix>0)&&(!settings.growth||settings.growth==='auto');
+    const alt=instant?(bank.pick(retry,this.recent,e.phrasePulse,vision)||liveVariation(openingSculpture(retry,e.ratio),retry,e.phrasePulse)):
+     planAutoScene(retry,e.ratio,[...this.recent,avoid],3,e.phrasePulse,this.expensive,null,vision);
     if(e.config.autoQuality)alt.prepareBudget=32000;
     if(routes?.length)alt.state.parameterRoutes=structuredClone(routes);
     Object.assign(definition,alt);ok=await e.load(id,definition);
@@ -736,6 +967,8 @@ export class FlowDirector{
  }
  modulate(dt){
   const f=this.liveSettings,e=this.engine,t=1-Math.exp(-dt/1.1);
+  if(f.holdEvolution)return;
+  const {y}=flowMood(f);
   for(const [id,d] of Object.entries(e.decks)){
    if(!d)continue;
    const s=d.state,score=this.scores.get(d);
@@ -756,7 +989,7 @@ export class FlowDirector{
     if(scaleFlowMotion(base.motion,base.factor))changed=true;
     const profile=base.profileMood===f.mood&&base.profileVariety===f.variety?base.profile:flowProfile(s.seed,f.mood,f.variety);
     base.profileMood=f.mood;base.profileVariety=f.variety;base.profile=profile;
-    const tempo=(f.mood==='calm'?.76:f.mood==='electric'?1.17:1)*(.78+.3*profile.pace);
+    const tempo=(y<.5?.76+.48*y:1+.34*(y-.5))*(.78+.3*profile.pace);
     const mono=f.colors==='mono';
     const targets={speed:base.baseSpeed*f.speed*tempo,glow:Math.max(0,base.glow*(.64+.36*base.factor)),
      saturation:mono?0:score.grading.saturation};
@@ -770,7 +1003,11 @@ export class FlowDirector{
 
  tick(dt,signal=this.engine.phrasePulse){
   const e=this.engine,f=this.settings;if(!f.enabled){if(this.phase!=='idle')this.stop();return;}if(this.phase==='idle')this.start();if(e.restoring)return;
-  if(this.single){this.singleTick(dt,signal);return;}
+  if(this.sceneHeld){
+   if(this.manualBlending)this.manualTick(dt,signal);
+   else this.singleTick(dt,signal);
+   return;
+  }
   if(!f.paused&&!e.config.freeze)this.advanceJourney(dt,signal);
   if((this.bank.active||this.bank.slots.length)&&this.bankKey!==[f.cameraMode,f.grainMix,f.growth].join('/'))this.bank.close();
   if(this.requested&&!e.job&&!e.pending.A&&!e.pending.B&&e.decks.A&&(e.config.mix===0||e.decks.B&&e.config.mix===1)){
@@ -786,13 +1023,13 @@ export class FlowDirector{
   }
   if(hold)return;
   const timing=flowTiming(this.liveSettings);
-  if(f.cameraMode==='forward'){
+  if(f.cameraMode==='forward'&&!f.holdEvolution){
    // The scene already on screen also participates when switching modes.
    // A preloaded deck starts at its entry only once its own take begins.
    const visible=e.decks[e.config.mix<.5?'A':'B'];
    this.camera.enter(visible,this.scores.get(visible)?.recipe);
   }
-  this.camera.advance(dt,timing);
+  if(!f.holdEvolution)this.camera.advance(dt,timing);
   if(this.bank.status==='building'&&this.phase==='hold')return;
   if(['loading','ready'].includes(this.phase)&&this.plan!==scenePlan(f)){
    this.token++;
@@ -807,6 +1044,7 @@ export class FlowDirector{
     if(e.take(e.config.mix<.5?0:1)&&e.job)e.job.curve='smooth';
     return;
    }
+   this.acceptClaim(e.config.mix===0?'A':'B');
    // ANGLE/D3D11 can spend seconds in native pipeline creation on first
    // use even when the editor sphere is cached. Stage before the live mix.
    if(this.opening&&e.config.autoQuality&&!this.nextRequested&&
@@ -872,18 +1110,9 @@ export class FlowDirector{
     this.phase='transition';this.nextRequested=false;
    }
   }else if(this.phase==='transition'&&!e.job){
-   if(f.seed===this.takeSeed&&f.step===this.takeStep){
-    const recipe=this.scores.get(e.decks[this.destination])?.recipe;
-    if(recipe){
-     const d=e.decks[this.destination];
-     this.recent=[visualSignature(this.scores.get(d),d.state),...this.recent.slice(0,9)];
-    }
-    f.mixHistory=[...(f.step?f.mixHistory.slice(-8):[]),e.config.flowMixStyle.id];
-    f.gestureHistory=[...(f.step?f.gestureHistory.slice(-6):[]),e.config.flowMixStyle.gesture];f.step++;
-   }
-   
+   if(f.seed===this.takeSeed&&f.step===this.takeStep)this.rememberTake(this.destination);
    this.cycles++;this.progress=0;this.phase='hold';e.notify('flow');
   }
  }
- status(){return {phase:this.phase,style:this.style.result?.id||null,elapsed:this.settings.elapsed,cycles:this.cycles,progress:Math.min(1,this.progress),distance:this.camera.distance,error:this.error,paused:this.settings.paused};}
+ status(){return {phase:this.phase,style:this.style.result?.id||null,elapsed:this.settings.elapsed,cycles:this.cycles,progress:Math.min(1,this.progress),distance:this.camera.distance,error:this.error,paused:this.settings.paused,sceneHeld:this.sceneHeld,manualBlending:this.manualBlending,evolutionHeld:this.evolutionHeld};}
 }

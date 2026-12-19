@@ -1,6 +1,7 @@
-import {mixSwatches} from './material-color.js?v=6b251bbf4cf8';
-import {rng} from './particle-model.js?v=6b251bbf4cf8';
-import {lightFlowStudy} from './flow-lighting.js?v=6b251bbf4cf8';
+import {mixSwatches} from './material-color.js?v=3946676ab150';
+import {rng} from './particle-model.js?v=3946676ab150';
+import {lightFlowStudy} from './flow-lighting.js?v=3946676ab150';
+import {flowMood} from './flow-mood.js?v=3946676ab150';
 
 // Keep the physical lobe and the particle response together. A satin jet
 // needs directional fibre sheen even when it has no solid surface.
@@ -16,6 +17,7 @@ const finishes={
 const finishVariation=[['metal',.12],['coat',.10],['thinFilm',.14],['pFilm',.14],['pFiberSheen',.09]];
 export function composeFlowLook(s,recipe,palette){
  const {material,lighting,medium,distance,seed,mood,intensity}=recipe;
+ const {x,y}=flowMood(recipe);
  const random=rng(seed^0x8becae95),r=(lo,hi)=>lo+(hi-lo)*random(),grains=medium==='cloud';
  const dark=palette[0],middle=palette[Math.min(1,palette.length-1)],bright=palette.at(-1);
  Object.assign(s,{palette:[...palette],materialName:recipe.name,internalColor:middle,sssColor:bright,
@@ -28,7 +30,9 @@ export function composeFlowLook(s,recipe,palette){
  // Polished and brushed variants of the same finish. Reuse the roughness
  // draw so the seed still selects the same rig, background and camera.
  const texture=r(-.06,.08),polish=(.01-texture)/.07*Math.max(0,Math.min(1,recipe.variety??.65));
- s.roughness=Math.min(.99,Math.max(.06,s.roughness+texture));
+ s.roughness=Math.min(.99,Math.max(.06,s.roughness+texture+.13*(x-y)));
+ s.colorSoftness=Math.min(1,s.colorSoftness+.38*(x-.65));
+ s.gradientScale=.72+.64*(1-x)+.32*y;
  // Only vary lobes already in this recipe. A glass take stays dielectric,
  // a chalk take stays uncoated, and grains and surfaces keep a shared tint.
  for(const [key,span] of finishVariation){
@@ -59,5 +63,5 @@ export function composeFlowLook(s,recipe,palette){
   s.positionY=Math.max(-.74,Math.min(.62,s.scale*s.stretchY*(1.38-1.82*s.botStemLength)));
  }
  lightFlowStudy(s,null,{lighting,r,mood});
- s.lights[2].power*=.89+.30*intensity;
+ s.lights[2].power*=.69+.30*intensity+.38*y;
 }

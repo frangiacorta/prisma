@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import {newCreation} from '../creative-model.js';
-import {Renderer} from '../solid-renderer.js';
-import {Renderer as Studio} from '../renderer.js';
-import {FlowDirector} from '../playground-flow.js';
-import {normalizeFlow} from '../flow-model.js';
+import {newCreation} from '../creative-model.js?v=3946676ab150';
+import {Renderer} from '../solid-renderer.js?v=3946676ab150';
+import {Renderer as Studio} from '../renderer.js?v=3946676ab150';
+import {FlowDirector} from '../playground-flow.js?v=3946676ab150';
+import {normalizeFlow} from '../flow-model.js?v=3946676ab150';
 
 // No GL or private presets. A zero crossing in the medium and a new
 // surface web can both occur before the glass has finished linking.

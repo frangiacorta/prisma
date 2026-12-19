@@ -1,4 +1,5 @@
-import {FINISH_FILTERS} from './finishing.js?v=6b251bbf4cf8';
+import {FINISH_FILTERS} from './finishing.js?v=3946676ab150';
+import {flowMood,mistWeight} from './flow-mood.js?v=3946676ab150';
 
 // Prefer treatments that follow the structure of the incoming image.
 const treatments={
@@ -9,13 +10,13 @@ const treatments={
  nebula:['feedback','clean','glyph'], drift:['feedback','glyph','edge'], lattice:['scan','glitch','mosaic']
 };
 export function scoreFlowEffect(state,study,flow,random){
- const {intensity, mood, variety}=flow, mono=flow.colors==='mono';
- const choices=mood==='atmosphere'?['clean','clean','clean','feedback','clean','warp']:study.material?['clean',...(study.medium==='cloud'?['feedback','warp']:['edge','glass']),
+ const {intensity,variety}=flow,mono=flow.colors==='mono',{x,y}=flowMood(flow);
+ const choices=random(109)<mistWeight(x,y)?['clean','clean','clean','feedback','clean','warp']:study.material?['clean',...(study.medium==='cloud'?['feedback','warp']:['edge','glass']),
   ...(['ribs','lamellae'].includes(study.structure)?['scan','mosaic']:['rgb','warp']),
   ...(['phosphor','metal'].includes(study.material)?['glyph','glitch']:['feedback','clean'])]:
   [...(treatments[study.id]||['clean','glass','edge'])];
- if(mood==='electric'&&variety>.48)choices.push('glitch','glyph');
- if(mood==='calm')choices.push('clean','clean');
+ if(random(110)<y*y&&variety>.48)choices.push('glitch','glyph');
+ if(random(111)<(1-y)**2)choices.push('clean','clean');
  let id=choices[Math.floor(random(101)*choices.length)];
  if(mono&&id==='rgb')id='glass';
  if(id==='clean'||!(variety>.2||random(102)>.62))return null;
@@ -38,9 +39,9 @@ export function scoreFlowEffect(state,study,flow,random){
   }
  };
  Object.assign(state,settings[id],{finishEnabled:true,[filter.enabled]:true});
- const peak=mood==='calm'?.42:.72;
+ const peak=.36+.49*y;
  state[filter.mix]=peak*.28*intensity;
- return {key:filter.mix,peak,offset:random(106),cycles:mood==='electric'?2:1,accent:mood==='electric'?.66:.43};
+ return {key:filter.mix,peak,offset:random(106),cycles:random(112)<y*y?2:1,accent:.32+.38*y};
 }
 
 export function effectLevel(cue,phase,intensity){

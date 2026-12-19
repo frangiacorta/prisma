@@ -1,8 +1,8 @@
-import {rng} from './particle-model.js?v=6b251bbf4cf8';
-import {phraseGLSL} from './phrase-shell.js?v=6b251bbf4cf8';
+import {rng} from './particle-model.js?v=3946676ab150';
+import {phraseGLSL} from './phrase-shell.js?v=3946676ab150';
 // Sample the same local distance field the surface uses, before the camera
 // transform. Sampling is deterministic at any phase, including export seeks.
-import {BASE_FORM_GLSL} from './base-forms.js?v=6b251bbf4cf8';
+import {BASE_FORM_GLSL} from './base-forms.js?v=3946676ab150';
 
 export const bodyFieldGLSL = `
 uniform highp sampler2D uField;

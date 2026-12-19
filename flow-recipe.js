@@ -1,3 +1,5 @@
+import {flowMood,mistWeight} from './flow-mood.js?v=3946676ab150';
+
 // Each decision has a separate random stream. Editing a finish or the number
 // of lights therefore cannot change the path or topology of a saved scene.
 function hash(value){
@@ -26,12 +28,44 @@ const shapeNames={shell:'Guscio',loop:'Anello',polyhedron:'Poliedro',fractal:'Fr
  sheet:'Membrana',braid:'Treccia',orbit:'Orbita',plume:'Pennacchio',network:'Rete',spray:'Racemo',fan:'Ventaglio',spire:'Spiga'};
 const constructionNames={ribs:'coste',lamellae:'lamelle',cells:'cellule',folds:'pieghe',branches:'rami'};
 const finishes={satin:'raso',pearl:'madreperla',metal:'metallo',lacquer:'smalto',chalk:'gesso',glass:'vetro',phosphor:'fosforo'};
-const themes={calm:['shell','disc','sheet','orbit','fan','lobed'],organic:['braid','plume','lobed','shell','spray','spire'],electric:['network','polyhedron','fractal','loop','braid','disc']};
 const materialAffinity={body:['metal','pearl','lacquer','chalk','glass'],cloud:['phosphor','satin','pearl','glass'],botanical:['satin','chalk','pearl','lacquer']};
 const cameras=['level','arc','rise','fall','macro','track'];
 const phrases=['breath','pull','sweep','ripple','unfold','surge','steps','drift'];
 const allForms=Object.values(forms).flat();
 const atmosphericForms=['sheet','plume','disc','lobed','braid','shell','orbit'];
+// Position each construction in the same space as the live pad. Give the
+// six sculptural carriers more room: clouds already occur as a material
+// on solids, in grain crossovers, and on the live modulation lanes.
+const contour={
+ shell:[.39,.31],loop:[.14,.6],polyhedron:[.02,.37],fractal:[.24,.91],lobed:[.78,.52],disc:[.06,.12],
+ sheet:[.49,.18],braid:[.68,.74],orbit:[.29,.49],plume:[.83,.24],network:[.32,.89],
+ spray:[.98,.61],fan:[.69,.29],spire:[.89,.83]
+};
+export function contourAffinity(key,x,y){
+ if(!Object.hasOwn(contour,key))return .35;
+ const [u,v]=contour[key];
+ return 1/(1+5*(x-u)**2+2.6*(y-v)**2);
+}
+function chooseContour(seed,x,y,variety,haze){
+ let best,score=Infinity;
+ for(const [i,key] of allForms.entries()){
+  const carrier=forms.body.includes(key)?1.7:forms.cloud.includes(key)?.68:1;
+  const a=contourAffinity(key,x,y);
+  const weight=carrier*(.04+variety*.23+a*a)*(atmosphericForms.includes(key)?1:1-haze);
+  if(weight===0)continue;
+  // Each family has a fixed random ticket for this take. Moving the pad
+  // changes its weight, without re-rolling all the other decisions.
+  const rank=-Math.log(1-roll(seed,i+650))/weight;
+  if(rank<score){best=key;score=rank;}
+ }
+ return best;
+}
+export function movementFamily(energy,x,y,draw){
+ const impulse=.46*energy+.54*y;
+ if(draw<impulse*impulse)return x>.64?['pull','ripple','sweep','surge']:['steps','pull','surge','ripple'];
+ if(draw>1-(1-impulse)**2)return ['breath','drift','unfold','sweep'];
+ return ['unfold','pull','ripple','breath','sweep'];
+}
 const matterNames={pleats:'fumo piegato',billow:'cresta di polvere',winding:'membrana avvolta'};
 const family={shell:'shell',loop:'ring',polyhedron:'polyhedron',fractal:'volume',lobed:'cells',disc:'disc',sheet:'layers',braid:'ribbon',orbit:'ring',plume:'volume',network:'fibres',spray:'branches',fan:'shell',spire:'branches'};
 
@@ -47,7 +81,8 @@ export function actAt(flow,step=flow.step||0){
   return sum/weight;
  };
  const motif=(roll(flow.seed,381)+1.62*memory(6,.77))%1;
- const energy=.05+.9*(.65*r(4)+.35*memory(4,.59));
+ const {y}=flowMood(flow);
+ const energy=.05+.9*(.53*r(4)+.22*memory(4,.59)+.25*y);
  const accent=2*r(8)-1;
  return {index:step,energy,motif,direction:memory(14,.64)<.5?-1:1,accent,progress:r(6)};
 }
@@ -58,14 +93,13 @@ export function flowRecipe(flow){
  // scale, finish and score. Rebuild its origin directly even when seeking far ahead.
  let origin=step;
  while(origin>0 && step-origin<6 && roll(takeSeed(flow.seed,origin),1)<.64*(1-variety))origin--;
- const motif=takeSeed(flow.seed,origin),favoured=themes[mood]||themes.organic;
- const topology=pick(mood==='atmosphere'?atmosphericForms:roll(motif,2)<.55-.28*variety?favoured:allForms,roll(motif,3));
+ const {x,y}=flowMood(flow),haze=mistWeight(x,y);
+ const topology=chooseContour(takeSeed(flow.seed,origin),x,y,variety,haze);
  const medium=Object.keys(forms).find(key=>forms[key].includes(topology));
  const structure=pick(structures,r(4)),detail=pick(details,r(5));
  const material=pick(r(6)<.79-.38*variety?materialAffinity[medium]:coatings,r(7));
  const lighting=pick(lights[material],r(8));
- const rhythm=mood==='calm'?['breath','drift','unfold','sweep']:mood==='electric'?['pull','steps','surge','ripple']:['unfold','pull','ripple','breath'];
- const phrase=act.energy>.72?['surge','pull','sweep','ripple']:act.energy<.32?['drift','unfold','breath','sweep']:rhythm;
+ const phrase=movementFamily(act.energy,x,y,r(43));
  const movement=pick(r(9)<.69?phrase:phrases,r(10));
  const camera=pick(act.energy>.72&&r(25)<.53?['macro','arc','track']:cameras,r(11));
  const distance=camera==='macro'?'close':pick(act.energy>.69?['medium','medium','close','close','wide']:
@@ -79,9 +113,9 @@ export function flowRecipe(flow){
  }
  const canWind=medium==='cloud'&&topology!=='plume';
  const canFold=atmosphericForms.includes(topology);
- const matter=canFold&&(mood==='atmosphere'||r(41)<.23+.23*variety)
+ const matter=canFold&&r(41)<haze+(1-haze)*((canWind?.39:.12)+.16*variety)
   ?pick(canWind?['winding','winding','pleats','billow']:['pleats','billow'],r(42)):null;
- return {act,seed,mood,variety,intensity,medium,topology,structure,detail,material,lighting,movement,camera,distance,passage,matter,
+ return {act,seed,mood,moodX:x,moodY:y,variety,intensity,medium,topology,structure,detail,material,lighting,movement,camera,distance,passage,matter,
   engine:medium==='body'?'solid':'particles',family:family[topology],id:[topology,structure,detail,material].join('.'),
   name:shapeNames[topology]+' · '+constructionNames[structure]+' / '+(matter?matterNames[matter]:finishes[material])};
 }
@@ -102,12 +136,13 @@ export function recipePalette(flow,step){
  const hue=360*a.motif+direction*(secondary*(75+56*v)+a.energy*(26+54*v)+(r(0)-.5)*(12+47*v));
  const span=(a.energy>.72?146:pick([16,32,55,96],r(2)))+r(3)*22*a.energy;
  const lift=Math.max(0,-a.accent)*.085;
- if(flow.mood==='atmosphere'){
+ const {x,y}=flowMood(flow),haze=mistWeight(x,y);
+ if(r(11)<haze){
   const tint=.05+.34*r(4),rim=hue+direction*span;
   return [swatch(hue,tint,.065+.08*r(5)),swatch(hue+direction*22,tint,.30+.09*r(6)),
    swatch(rim,tint*.83,.59+.12*r(7)),swatch(rim,tint*.53,.86+.08*r(8))];
  }
- const chroma=Math.min(.97,(flow.mood==='electric'?.74:flow.mood==='calm'?.34:.53)+.13*r(4)+.19*a.energy);
+ const chroma=Math.min(.97,.29+.47*y+.13*r(4)+.19*a.energy);
  return [swatch(hue,.37+.22*r(5),.09+.09*r(6)),swatch(hue+direction*span*.32,chroma,.31+.12*r(7)),
   swatch(hue+direction*span,chroma,.49+.14*r(8)+lift),swatch(hue+direction*(span+12),.23+.36*r(9),.83+.10*r(10))];
 }

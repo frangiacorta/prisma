@@ -1,6 +1,6 @@
-import {GROWTH_GLSL} from './growth-material.js?v=6b251bbf4cf8';
-import {BASE_FORM_GLSL} from './base-forms.js?v=6b251bbf4cf8';
-import {behaviour} from './fluoddity-core.js?v=6b251bbf4cf8';
+import {GROWTH_GLSL} from './growth-material.js?v=3946676ab150';
+import {BASE_FORM_GLSL} from './base-forms.js?v=3946676ab150';
+import {behaviour} from './fluoddity-core.js?v=3946676ab150';
 // Fluoddity3D, Jesse Gelders, MIT (legion/LICENSE). GLSL ES port of
 // entity_update, fourier6_6 and canvas_update_3d. Each invocation writes one
 // particle. A separate additive raster pass replaces CUDA/GL image atomics.

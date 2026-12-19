@@ -1,4 +1,4 @@
-import {DEFAULTS,mutate,hasFibres,colonyDefaults,ULTRA_PARAMS} from './ultra.js?v=6b251bbf4cf8';
+import {DEFAULTS,mutate,hasFibres,colonyDefaults,ULTRA_PARAMS} from './ultra.js?v=3946676ab150';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const physics=['axial_force','lateral_force','sensor_gain','mutation_scale','drag','strafe_power','sensor_angle','global_force_mult','sensor_distance','trail_persistence','trail_diffusion','hazard_rate'];
 async function sim7(c){
@@ -143,7 +143,7 @@ export function simulationPanel({section,read,commit,pass,play,variants,learn,pi
    });
    if(!rules){
     sel.disabled=true;
-    import('./ultra-rules.js?v=6b251bbf4cf8').then(m=>{rules=m.RULES;if(!sel.isConnected)return;
+    import('./ultra-rules.js?v=3946676ab150').then(m=>{rules=m.RULES;if(!sel.isConnected)return;
      for(const name of Object.keys(rules).sort((a,b)=>+b.startsWith('Core/')-+a.startsWith('Core/')))if(name!==u.name)sel.add(new Option(name,name));
      sel.disabled=false;
     }).catch(()=>message('Regole non disponibili. Riapri la sezione per riprovare.'));

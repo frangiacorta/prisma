@@ -1,8 +1,8 @@
 // Guard variant caching when the same glass body gains a field, animated
 // deformations or a collider. No private projects or graphics context needed.
 import assert from 'node:assert/strict';
-import {newCreation} from '../creative-model.js';
-import {Renderer} from '../solid-renderer.js';
+import {newCreation} from '../creative-model.js?v=3946676ab150';
+import {Renderer} from '../solid-renderer.js?v=3946676ab150';
 const source={...newCreation(),transparency:.67,scattering:.31,subsurface:.13,
  pVolumeContinuity:.8,flowWarpAmount:-.3,dynAmount:.28,deform2Kind:1,deform2Axis:1,
  deform2Gain:.36,twist:.2,metal:.34,coat:.1,thinFilm:.61,iridescence:.4};

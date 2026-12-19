@@ -1,9 +1,9 @@
-import {applyConditionPatch,conditionChangeTitle,conditionPlan,controlHelp} from './control-help.js?v=6b251bbf4cf8';
-import {controlContext} from './control-help-context.js?v=6b251bbf4cf8';
-import {CONTROL_NAMES,RELATED_PARAMETERS} from './control-vocabulary.js?v=6b251bbf4cf8';
-import {META} from './model.js?v=6b251bbf4cf8';
-import {fieldRaw,schemaFor} from './parameter-fields.js?v=6b251bbf4cf8';
-import {italianNumber} from './parameter-units.js?v=6b251bbf4cf8';
+import {applyConditionPatch,conditionChangeTitle,conditionPlan,controlHelp} from './control-help.js?v=3946676ab150';
+import {controlContext} from './control-help-context.js?v=3946676ab150';
+import {CONTROL_NAMES,RELATED_PARAMETERS} from './control-vocabulary.js?v=3946676ab150';
+import {META} from './model.js?v=3946676ab150';
+import {fieldRaw,schemaFor} from './parameter-fields.js?v=3946676ab150';
+import {italianNumber} from './parameter-units.js?v=3946676ab150';
 
 let api={},tip,owner,pinned=false,queued=false;
 let sequence=0;

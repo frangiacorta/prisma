@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {BodySamples,rootSampleTexels} from '../body-samples.js';
-import {rng} from '../particle-model.js';
-import {Renderer} from '../renderer.js';
+import {BodySamples,rootSampleTexels} from '../body-samples.js?v=3946676ab150';
+import {rng} from '../particle-model.js?v=3946676ab150';
+import {Renderer} from '../renderer.js?v=3946676ab150';
 
 // Independently reproduce floatBitsToUint and wrapping shader arithmetic.
 for(const seed of [0,1,357,3767784997,4294967295]){

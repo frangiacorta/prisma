@@ -1,4 +1,5 @@
-import {takeSeed} from './flow-recipe.js?v=6b251bbf4cf8';
+import {takeSeed} from './flow-recipe.js?v=3946676ab150';
+import {flowMood} from './flow-mood.js?v=3946676ab150';
 
 const clamp=(x,lo=0,hi=1)=>Math.min(hi,Math.max(lo,x));
 const rnd=(seed,k)=>takeSeed(seed,k)/4294967296;
@@ -41,7 +42,8 @@ export function readSteering(o){
 export function journeyAt(flow,time,style=null,audio=null){
  const root=takeSeed(flow.seed,8901),t=Number.isFinite(time)?Math.max(0,time):0;
  const variety=flow.variety??.65,memory=flow.steering;
- const power=({calm:.76,atmosphere:.85,electric:1.07})[flow.mood]??1;
+ const {x:organic,y:energyAxis}=flowMood(flow);
+ const power=.69+.43*energyAxis+.09*organic;
  const voices=periods.map((seconds,i)=>{
   const key=takeSeed(root,i),position=t+(memory?.clock[i]||0);
   const x=position/(seconds*(.76+.47*rnd(root,i+63)))+rnd(root,124+i);
@@ -53,22 +55,31 @@ export function journeyAt(flow,time,style=null,audio=null){
   const weave=position*(.56+.64*rnd(root,801+i))+6.283*rnd(root,700+i);
   const curve=Math.sin(weave+.86*Math.sin(.53*weave+.43*i));
   const cross=Math.sin(.41*weave+1.32*Math.cos(.32*position+.79*i));
-  const inflection=variety*(.22*pencil(key^0x792ca4e,x*1.83)+
+  // Keep the transport position unchanged while dragging the pad. Mix
+  // broad waves with faster articulation instead of jumping to a new time.
+  const inflection=variety*(.74+.47*energyAxis)*(.22*pencil(key^0x792ca4e,x*1.83)+
    (.59*curve+.33*cross)*(i===8||i===12?.75:1));
   return Math.tanh((1.12+.32*variety)*stroke+inflection+(memory?.offset[i]||0));
  });
  const [open,reach,curl,fold,split,drift,shine,turn,tint,profile,rate,lamp,wash]=voices;
  const bass=audio?.bass||0,air=audio?.air||0,pressure=audio?.pressure||0;
- const energy=clamp(.51+.24*rate+.13*reach+.12*shine+.22*pressure);
+ const energy=clamp(.29+.39*energyAxis+.24*rate+.13*reach+.12*shine+.22*pressure);
  const pace=clamp(flow.intensity??.55)*clamp(flow.turnDepth??1);
  const hue=(151*tint+87*wash)*(.47+.79*variety)+37*air+92*(audio?.harmony||0);
  const forecast=(audio?.barLift||0)-(audio?.barRest||0);
  const tension=(audio?.anticipation||0)-2*(audio?.releaseCue||0);
  const pose=[open+.46*(audio?.bassLine||0)-.44*tension+.26*bass+.47*(audio?.voiced||0),reach-.26*bass-.53*forecast,curl+.28*air+.78*(audio?.melody||0),
   fold+.29*air+.61*(audio?.harmonic||0),split+.35*(audio?.drums||0)+.47*(audio?.percussion||0),drift+.35*tension+.37*forecast,shine- .41*forecast+.39*(audio?.cymbals||0)+.59*(audio?.ambience||0),turn];
+ // Low X favours an axial opening, repeated ribs and crisp folds. High
+ // X favours drifting asymmetry, twisting and branching off that axis.
+ pose[0]*=1.28-.38*organic;
+ pose[2]*=.48+.79*organic;
+ pose[3]*=1.36-.47*organic;
+ pose[4]*=.75+.37*organic;
+ pose[5]*=.43+.81*organic;
  const motif=rnd(root,233);
  return {strokes:audio?.hand?{...audio.hand,lanes:undefined}:null,pose,voices,hue,air,bass,energy,lamp:lamp+.36*forecast,wash,profile:.5+.5*profile,
-  gain:power*(.96+.12*variety),animationRate:Math.max(.28,1+pace*(.84*rate+.36*pressure-.35*tension)),
+  gain:power*(.96+.12*variety),animationRate:Math.max(.28,1+pace*(.84*rate+.36*pressure-.35*tension+.84*(energyAxis-.56))),
   act:{direction:motif>.5?1:-1,motif,energy,progress:.5+.5*drift,accent:pressure}};
 }
 
@@ -82,7 +93,7 @@ function musicalStroke(m,p,dt,depth,flow){
  const h=m.hand??={gain:0,lanes:[],pitch:0,drive:0,wind:0};
  h.gain=follow(h.gain,live?depth:0,t,live?.33:.38);
  if(!live){if(h.gain<.001)m.hand=null;return;}
- const rate=(flow?.speed??1)**.42*({electric:1.16,calm:.82,atmosphere:.8}[flow?.mood]??1);
+ const rate=(flow?.speed??1)**.42*(.76+.43*flowMood(flow).y);
  const unit=x=>Number.isFinite(x)?clamp(x):0;
  const bass=unit(p.bassLine??p.low),drum=unit(p.drums??p.onset),timbre=unit(p.harmonic??p.mid);
  const air=unit(p.cymbals??p.high),note=unit(p.voiced??p.melody);

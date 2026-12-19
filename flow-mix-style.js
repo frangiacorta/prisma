@@ -1,3 +1,5 @@
+import {flowMood,mistWeight} from './flow-mood.js?v=3946676ab150';
+
 // A take is chosen from the sound and the two live materials. Memories
 // discourage repeats without ever scheduling the next take in advance.
 const scores=[
@@ -39,7 +41,8 @@ function choose(items,past,random,affinity){
 }
 export function planFlowMix(flow,{from={},to={},history=[],gestures=[],reverse=false,act,music}={}){
  const energy=clamp(flow.intensity??.55,0,1),variety=clamp(flow.variety??.65,0,1);
- const atmosphere=flow.mood==='atmosphere',quiet=flow.mood==='calm'||atmosphere,step=Math.max(0,Math.floor(flow.step||0));
+ const {x,y}=flowMood(flow);
+ const atmosphere=mistWeight(x,y)>.72,step=Math.max(0,Math.floor(flow.step||0));
  const deck=atmosphere?scores.filter(s=>['focus','grain','tide',...(variety>.35?['ink','contour','thread']:[])].includes(s.id)):
   variety<.23?scores.filter(s=>s.mood===flow.mood||s.id==='focus'):scores.slice();
  const random=generator((flow.seed||0)^Math.imul(step+1,0x27d4eb2d));
@@ -50,8 +53,11 @@ export function planFlowMix(flow,{from={},to={},history=[],gestures=[],reverse=f
  const float=1-level,cut=level+.35*returnHit;
  const tone={focus:float,ink:float+.46*pressure,grain:cut-.61*pressure,ribs:cut+.72*returnHit,
   prism:cut-.59*pressure,thread:float+.45*(live?music.mid||0:0),contour:float-.55*pressure,tide:level+.76*pressure};
- const affinity=cue=>(flow.musicVoice?.mood===cue.mood?.19:0)+clamp(cue.affinity(to),0,1)*.38+
-  clamp(cue.affinity(from),0,1)*.18+(cue.mood===flow.mood?.17:0)+tone[cue.id]*.57;
+ const affinity=cue=>{
+  const point=flowMood({mood:cue.mood});
+  return (flow.musicVoice?.mood===cue.mood?.19:0)+clamp(cue.affinity(to),0,1)*.38+
+   clamp(cue.affinity(from),0,1)*.18+.25*(1-Math.hypot(x-point.x,y-point.y))+tone[cue.id]*.57;
+ };
  const material=choose(deck.map(c=>c.id),history.slice(-9),random,id=>affinity(deck.find(c=>c.id===id)));
  const cue=deck.find(c=>c.id===material);
  const src=center(from),dst=center(to);
@@ -64,9 +70,9 @@ export function planFlowMix(flow,{from={},to={},history=[],gestures=[],reverse=f
   silk:float+.4*(live?music.mid||0:0),wake:cut+.55*pressure,fold:cut-.54*pressure};
  const gesture=choose(FLOW_GESTURES,gestures.slice(-7),random,id=>.67*stroke[id]);
  return {id:cue.id,label:cue.label,reverse:!!reverse,
-  gesture,direction,motif,level:level*(quiet?.66:1)*(.5+.5*variety),accent,
+  gesture,direction,motif,level:level*(.61+.39*y)*(.5+.5*variety),accent,
   angle:rotation+Math.PI*(2*motif+direction*(phase-.5)*.8+(random()-.5)*variety),
-  amount:(flow.musicVoice?.swirl??1)*(quiet?.29:flow.mood==='electric'?.66:.51)*(.42+.8*energy)*(.73+.34*variety)*(.78+.46*level),
+  amount:(flow.musicVoice?.swirl??1)*(.19+.45*y+.08*x)*(.42+.8*energy)*(.73+.34*variety)*(.78+.46*level),
   pitch:.16+random()*.54+.24*phase,seed:random()*61,
   source:src,target:dst};
 }

@@ -1,10 +1,11 @@
-import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=6b251bbf4cf8';
-import {actAt} from './flow-recipe.js?v=6b251bbf4cf8';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=6b251bbf4cf8';
-import {composeFlowGeometry} from './flow-geometry.js?v=6b251bbf4cf8';
-import {mixSwatches} from './material-color.js?v=6b251bbf4cf8';
-import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=6b251bbf4cf8';
-import {flowLampColors} from './flow-lighting.js?v=6b251bbf4cf8';
+import {flowPalette,flowRandom,sceneSeed} from './flow-model.js?v=3946676ab150';
+import {actAt,contourAffinity,movementFamily} from './flow-recipe.js?v=3946676ab150';
+import {flowMood} from './flow-mood.js?v=3946676ab150';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=3946676ab150';
+import {composeFlowGeometry} from './flow-geometry.js?v=3946676ab150';
+import {mixSwatches} from './material-color.js?v=3946676ab150';
+import {pointTrack,rescoreLiveScene} from './flow-motion.js?v=3946676ab150';
+import {flowLampColors} from './flow-lighting.js?v=3946676ab150';
 
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 // Rebuild the parts of a carrier that are data, not shader switches.
@@ -43,6 +44,7 @@ function stageVariation(s,recipe,act,r,reach,memory){
  const pick=(list,i)=>liveChoice(list,r(i),i===302?'structure':'contour',recipe,memory);
  const put=(key,value)=>{if(!s.controlLocks?.includes(key))s[key]=value;};
  const {energy:e,direction}=act;
+ const {x:organic,y:energyAxis}=flowMood(recipe);
  const close=!!recipe.passage||recipe.distance==='close';
  if(recipe.medium==='cloud'&&s.forcePaths?.some(p=>p.mode==='follow')){
   // The actual attachment splines must change too. Jittering the particles
@@ -73,6 +75,22 @@ function stageVariation(s,recipe,act,r,reach,memory){
    const tilt=Math.abs(Math.sin(s.rotateY*Math.PI/180));
    put('stretchZ',Math.max(s.stretchZ??1,.79+.33*tilt));
    put('stretchY',Math.max(s.stretchY??1,.74));
+   // Preserve the actual number of grains, links and trails. Cross from
+   // bead clusters to a silky mesh by passing the light to the strands.
+   const strand=s.pTrailCount&&s.pTrailOpacity>0||s.pLinks>0;
+   const width=.31+.55*r(380);
+   const silk=strand?reach*r(381):0;
+   put('pSoftness',.36+.79*organic+.49*width);
+   put('pSizeVar',.14+.59*organic+.16*r(382));
+   put('pSizeBias',.84*width-.65*silk-.18);
+   put('pLumaVar',.08+.31*energyAxis+.34*r(383));
+   put('pOpacity',s.pOpacity*(1-.79*silk));
+   if(s.pTrailCount&&s.pTrailOpacity>0){
+    put('pTrailOpacity',clamp(s.pTrailOpacity+.37*silk,0,1));
+    put('pTrailWidth',s.pTrailWidth*(.83+.56*silk));
+    put('pTrailTaper',.06+.88*width);
+   }
+   if(s.pLinks>0)put('pLinkWidth',s.pLinkWidth*(.65+.74*silk));
   }
   put('pOrbitTilt',Math.round((r(303)-.5)*125*reach));
   put('pOrbitOval',r(304)*.74*reach);
@@ -99,11 +117,26 @@ function stageVariation(s,recipe,act,r,reach,memory){
    put('positionY',clamp(s.scale*s.stretchY*(1.38-1.82*s.botStemLength),-.6,.6));
   }
  }else if(recipe.analyticOpening){
-  // Keep the entire distance field analytic when reusing the opening slot.
-  for(const [i,k] of ['shellRing','shellLobe','shellRoll','shellWave','shellCurl','shellRatio','shellFlute','shellBend'].entries()){
-   const value=r(790+i);
-   put(k,i<2?value:2*value-1);
-  }
+  // The analytic slot can change its cross section and outer silhouette
+  // independently. Weight one dominant element instead of adding twelve
+  // equally loud distortions to the same ring on every return.
+  const contour=recipe.contour=liveChoice(['lens','volute','flutes','petals','ribbon'],r(789),'contour',recipe,memory);
+  const lens=contour==='lens',spiral=contour==='volute',star=contour==='flutes',sheet=contour==='ribbon';
+  const relief=.52+.37*r(790),open=.64+.33*r(791),asym=.28+.64*organic;
+  put('shellRing',spiral||sheet?open:lens?.08*r(792):.62*r(792));
+  put('shellLobe',lens||star?.16*r(793):relief);
+  put('shellFlute',(star?1:lens?.22:.67)*relief*direction);
+  put('shellRatio',r(794)*2-1);
+  put('shellBend',asym*(2*r(795)-1));
+  put('shellCurl',asym*(2*r(796)-1));
+  put('shellRoll',(spiral||sheet?1:.27)*relief*direction);
+  put('shellWave',asym*(2*r(797)-1));
+  put('shellRays',star?direction*relief:(r(798)-.5)*.49);
+  put('shellPleat',lens?.06*direction:(.37+.59*energyAxis)*direction*relief);
+  put('shellRibbon',sheet?.87+.12*r(799):.25*r(799));
+  put('shellSweep',spiral?direction*relief:.31*(r(800)-.5));
+  put('stretchY',lens?.44+.26*r(801):sheet?1.27+.32*r(801):.88+.23*r(801));
+  put('stretchZ',lens?1.21:sheet?.57:.61+.56*r(802));
   put('metal',.12+.85*r(807));put('roughness',.06+.56*r(808));
  }else if(recipe.medium==='body'){
   const n=(lo,hi,i)=>Math.floor(lo+(hi-lo+1)*r(i));
@@ -206,7 +239,8 @@ export function liveVariation(source,flow,energy,memory=null){
   recipe.passage=null;
   recipe.distance=act.energy<.38?'wide':'medium';
  }
- recipe.act=act;recipe.mood=flow.mood;recipe.intensity=flow.intensity;recipe.variety=flow.variety;
+ const {x,y}=flowMood(flow);
+ recipe.act=act;recipe.mood=flow.mood;recipe.moodX=x;recipe.moodY=y;recipe.intensity=flow.intensity;recipe.variety=flow.variety;
  s.seed=recipe.seed=seed;take.phase=r(19)*Math.PI*2;
  const palette=flowPalette(flow);
  if(palette.length){
@@ -258,8 +292,7 @@ export function liveVariation(source,flow,energy,memory=null){
  s.speed=clamp(s.speed*(.78+drive*.46+r(53)*.28),.25,2);
  // Scored automations use points, so changing only phase/amplitude does
  // not alter their envelope. Write fresh, bounded notes on the same tracks.
- const phrases=flow.mood==='calm'?['breath','drift','sweep','unfold']:
-  flow.mood==='electric'?['surge','pull','steps','ripple']:['sweep','unfold','breath','ripple','pull'];
+ const phrases=movementFamily(act.energy,x,y,r(608));
  const pick=()=>phrases[Math.floor(r(i++)*phrases.length)];
  const cue=flow.musicVoice?.phrase;
  recipe.movement=cue||liveChoice(phrases,r(i++),'movement',recipe,memory);
@@ -280,7 +313,7 @@ export function liveVariation(source,flow,energy,memory=null){
    if(!offsets.every(Number.isFinite))continue;
    const amp=.74+.26*r(i++),phrase=r(i++)>.52?recipe.movement:pick();
    s.motions[key]=pointTrack(m,phrase,amp*Math.max(0,...offsets),-amp*Math.min(0,...offsets),
-    r(i++),r(i++)>.5,(r(i++)-.5)*.6,flow.mood==='electric'&&r(i++)>.58?2:1);
+    r(i++),r(i++)>.5,(r(i++)-.5)*.6,r(i++)<.5*y*y?2:1);
    continue;
   }
   m.phase=Math.floor(r(i++)*360);
@@ -372,7 +405,7 @@ export class LiveBank{
  }
  pick(flow,recent,energy,vision=null){
   const available=this.slots.filter(s=>s.renderer&&!s.renderer.gl.isContextLost());
-  const seed=sceneSeed(flow);
+  const seed=sceneSeed(flow),{x,y}=flowMood(flow);
   let best,cost=Infinity;
   for(const [i,slot] of available.entries()){
    const r=slot.source.score.recipe;
@@ -381,7 +414,8 @@ export class LiveBank{
    const fit=(r.distance==='close'?.86:r.distance==='wide'?.22:.54);
    const voice=flow.musicVoice;
    const bias=voice?((voice.topology===r.topology?.48:0)+(voice.coating===r.material?.33:0)):0;
-   const rank=(vision?.penalty(r)||0)*flow.variety+(slot.uses?3:0)-bias+flowRandom(seed,184+i)+.77*Math.abs(fit-act.energy)-Math.min(2,Math.max(0,age-4)*.42)+(recent[0]?.medium===r.medium?.65:0)+
+   const echo=r.medium==='cloud'&&recent.slice(0,3).some(s=>s.medium==='cloud')?.46:0;
+   const rank=echo-.72*contourAffinity(r.topology,x,y)+(vision?.penalty(r)||0)*flow.variety+(slot.uses?3:0)-bias+flowRandom(seed,184+i)+.77*Math.abs(fit-act.energy)-Math.min(2,Math.max(0,age-4)*.42)+(recent[0]?.medium===r.medium?.65:0)+
     (recent[0]?.topology===r.topology?2:0)+(energy?.accent>.5&&r.movement==='drift'?.5:0)+
     (slot.stamp===flow.step-2?1:0)+(recent[2]?.topology===r.topology?.49:0)+
     (recent[3]?.topology===r.topology?.32:0);
@@ -389,7 +423,7 @@ export class LiveBank{
   }
   if(!best)return null;
   const origin=best.source.score.recipe;
-  const scene=flow.musicVoice||best.uses||origin.act?.index!==(flow.act||actAt(flow)).index||flow.mood!==origin.mood?
+  const scene=flow.musicVoice||best.uses||origin.act?.index!==(flow.act||actAt(flow)).index||flow.mood!==origin.mood||x!==origin.moodX||y!==origin.moodY?
    liveVariation(best.source,flow,energy,vision&&flow.variety>0?{vision,recent,variety:flow.variety}:null):structuredClone(best.source);
   scene.score.recipe.act=flow.act||actAt(flow);
   best.stamp=flow.step;best.uses++;

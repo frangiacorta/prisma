@@ -1,5 +1,5 @@
-import {GUIDED_STUDIO_STEPS,createGuidedProject,readGuidedControl,applyGuidedControl} from './guided-studio.js?v=6b251bbf4cf8';
-import {GUIDED_LIVE_STEPS} from './guided-live.js?v=6b251bbf4cf8';
+import {GUIDED_STUDIO_STEPS,createGuidedProject,readGuidedControl,applyGuidedControl} from './guided-studio.js?v=3946676ab150';
+import {GUIDED_LIVE_STEPS} from './guided-live.js?v=3946676ab150';
 
 const steps=[...GUIDED_STUDIO_STEPS.map(step=>({...step,section:'Studio'})),{
  id:'desktop',section:'TouchDesigner',title:'Collega una rete sul PC',
@@ -30,7 +30,8 @@ export function mountGuidedWorkspace(api){
  head.append(title,mini,close);
  const main=element('div',null,'guide-main'),nav=element('label','Capitolo'),jump=element('select');
  for(const section of ['Studio','TouchDesigner','Playground','Flow','Progetto']){
-  const group=element('optgroup');group.label=section;
+  // Old deep links still distinguish mixing and direction lessons.
+  const group=element('optgroup');group.label=section==='Playground'?'Flow · banchi A/B':section==='Flow'?'Flow · direzione':section;
   for(const s of steps.filter(s=>s.section===section))group.append(Object.assign(element('option',s.title),{value:s.id}));
   jump.append(group);
  }
@@ -97,13 +98,12 @@ export function mountGuidedWorkspace(api){
  function refresh(){
   const step=steps[index],pg=api.live(),s=api.state(),st=pg?.getStatus();
   for(const update of updates)update(s,st);
-  if(step.id==='cue'&&st?.mode==='manual'&&!message){
-   const c=st.cue;
-   status.textContent=c?.status==='ready'?(c.name||'Proposta pronta')+(c.availableDeck?' · Banco libero '+c.availableDeck:' · Porta il mix su A o B per liberare un banco.'):
-    c?.status==='loading'?'Preparazione in corso…':c?.status==='saved'?'Proposta salvata nella performance.':c?.status==='error'?'Preparazione interrotta. Puoi generare un’altra proposta.':'';
+  if(step.id==='cue'&&st?.mode==='flow'&&!message){
+   const id=st.mix===0?'B':st.mix===1?'A':null;
+   status.textContent=!id?'Porta il mix su A o B per liberare un banco.':st.pending[id]?'Preparo il banco '+id+'…':st.decks[id]?'Banco '+id+' · '+st.decks[id].name:'Banco '+id+' disponibile';
   }else if(message)status.textContent=message;
-  else if(step.id==='colore-b'&&st?.mode==='manual')status.textContent='Desaturazione applicata a B · '+Math.round(100*(st.bColor?.amount??0))+'%';
-  else if(live(step)&&st)status.textContent=st.mode==='flow'?(st.flowSettings.paused?'Flow · scena trattenuta':'Flow in esecuzione'):('In uscita · B '+Math.round((st.outputMix??st.mix)*100)+'%');
+  else if(step.id==='colore-b'&&st?.mode==='flow')status.textContent='Desaturazione applicata a B · '+Math.round(100*(st.bColor?.amount??0))+'%';
+  else if(live(step)&&st)status.textContent=st.mode==='flow'?(st.flowSettings.paused?'Flow · pausa':st.flow.sceneHeld?'Flow · cambi manuali':'Flow · cambi automatici'):('In uscita · B '+Math.round((st.outputMix??st.mix)*100)+'%');
   else status.textContent='';
  }
  async function change(step,c,v,commit){
@@ -190,8 +190,8 @@ export function mountGuidedWorkspace(api){
    const section=steps[index].section;
    if(live(steps[index])){
     const flow=section==='Flow';
-    body.append(element('h2',flow?'Guida a Flow':'Guida al mixer manuale'),
-     element('p',flow?'Scegli atmosfera, palette e velocità. Decidi quando far partire Flow e quando trattenere una scena.':'Prepara una proposta fuori onda. Scegli tu il banco, il tipo di transizione e il momento del cambio.'),
+    body.append(element('h2',flow?'Guida a Flow':'Flow · banchi A/B'),
+     element('p',flow?'Trascina il punto per cambiare forma ed energia. Blocca separatamente i cambi di scena, l’evoluzione o lo sfondo.':'Prepara una proposta fuori onda. Scegli tu il banco, il tipo di transizione e il momento del cambio.'),
      button(api.live()?'Usa la performance aperta':'Usa la scena aperta',()=>begin(false),'guide-primary'),
      button('Inizia da una sfera',()=>begin(true)));
    }else body.append(element('h2','Dalla sfera al mix live'),element('p','Costruisci la materia, mettila in movimento e prepara una seconda scena da miscelare. Ogni comando agisce sull’anteprima.'),

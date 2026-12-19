@@ -5,7 +5,16 @@ import {liveVariation} from '../flow-ready.js';
 import {META} from '../model.js';
 
 const f=normalizeFlow({enabled:true,mood:'organic',seed:417,step:2,variety:1});
-const source=planAutoScene(f,16/9,[],1,null,new Set(),'body');
+// The pad steers the order in which the director finds carriers. Select
+// the same two kinds of *real planned decks* without assuming their step.
+function carrier(recent,accept){
+ for(let step=0;step<48;step++){
+  const take=planAutoScene({...f,step},16/9,recent,1,null,new Set(),'body');
+  if(accept(take.state,take.score.recipe))return take;
+ }
+ assert.fail('Flow did not supply the required carrier in 48 steps');
+}
+const source=carrier([], (s,r)=>r.topology==='lobed'&&!s.cellMorph&&!r.passage&&r.distance!=='close');
 assert.equal(source.score.recipe.topology,'lobed');
 const original=JSON.stringify(source);
 const history=[],profiles=new Set(),gestures=new Set();
@@ -39,7 +48,9 @@ assert.equal(profiles.size,5);
 assert(gestures.size>=4);
 assert(repeat<10&&replay<18);
 for(let n=2;n<=10;n++)assert(sequence.slice(n).filter((x,i)=>x===sequence[i]).length<95);
-const cells=planAutoScene({...f,step:0},16/9,[],1,null,new Set(),'body');
+// The first cold take avoids expensive cell shaders. Sample the next
+// take with the actual opening in the director's short-term history.
+const cells=carrier([visualSignature(source.score,source.state)],s=>s.cellMorph>0);
 assert(cells.state.cellMorph>0);
 const crowns=new Set();
 for(let step=0;step<40;step++){

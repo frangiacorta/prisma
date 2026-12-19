@@ -1,4 +1,4 @@
-import {clamp,ease} from './playground-model.js?v=6b251bbf4cf8';
+import {clamp,ease} from './playground-model.js?v=3946676ab150';
 
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const makeButton=(cls,text,click)=>{const b=make('button',cls,text);b.type='button';b.onclick=click;return b;};
@@ -18,8 +18,8 @@ function icon(key){
  s.setAttribute('viewBox','0 0 20 20');s.setAttribute('aria-hidden','true');p.setAttribute('d',glyphs[key]);s.append(p);return s;
 }
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-const labels={mix:'Transizioni',scenes:'Scene',macros:'Macro',fx:'Effetti',mod:'Modulazione',out:'Uscita',flow:'Sequenza',director:'Regia'};
-const views={manual:['mix','scenes','macros','fx','mod','out'],flow:['flow','fx','mod','out'],director:['director','fx','mod','out']};
+const labels={mix:'Transizioni',scenes:'Scene',macros:'Macro',fx:'Effetti',mod:'Modulazione',out:'Uscita',flow:'Flow',director:'Regia'};
+const views={manual:['mix','scenes','macros','fx','mod','out'],flow:['flow','scenes','mix','macros','fx','mod','out'],director:['director','fx','mod','out']};
 
 function divider(shell){
  const grip=make('div','pg-monitor-grip');grip.tabIndex=0;grip.setAttribute('role','separator');
@@ -52,7 +52,7 @@ export function mountPerformanceDesk({shell,onFlowChannel,header,stage,status,co
  const lamps=make('span','pg-beat-lamps');lamps.setAttribute('aria-hidden','true');lamps.append(...beats);transport.append(tempo,lamps);
  head.append(caption,spec,transport,clock,blackout,screenMenu);const channelStrip=make('div','pg-channels'),channels={};
  for(const id of ['A','B']){
-  const card=makeButton('pg-channel','',()=>{if(mode==='flow'){onFlowChannel?.(id);return;}selectedChannel=id;choose('scenes',id);panels.scenes.querySelector('[data-pg-deck="'+id+'"]')?.focus({preventScroll:true});});
+  const card=makeButton('pg-channel','',()=>{selectedChannel=id;choose('scenes',id);panels.scenes.querySelector('[data-pg-deck="'+id+'"]')?.focus({preventScroll:true});});
   card.dataset.channel=id;card.setAttribute('aria-label','Controlli scena '+id);
   const thumb=make('canvas','pg-preview');thumb.width=320;thumb.height=180;thumb.setAttribute('aria-label','Anteprima scena '+id);
   const text=make('span','pg-channel-text'),name=make('strong','','Scena '+id),meter=make('span','pg-channel-meter'),share=make('small','','0%'),letter=make('b','pg-channel-letter',id);
@@ -134,18 +134,18 @@ export function mountPerformanceDesk({shell,onFlowChannel,header,stage,status,co
   setMode(next);
   const solo=mode==='flow'&&engine.flow.single;
   shell.classList.toggle('pg-single',solo);
-  previewB.hidden=solo||!engine.config.previewB;
+  previewB.hidden=!engine.decks.B||!engine.config.previewB;
   const mix=Number.isFinite(engine.outputMix)?engine.outputMix:engine.config.mix;
   for(const [id,n] of Object.entries(channels)){
-   n.card.hidden=solo&&engine.config.flow.singleDeck!==id;
+   n.card.hidden=false;
    const share=Math.round((id==='A'?1-mix:mix)*100);const name=engine.decks[id]?.name||engine.config.decks[id]?.name||'Scena '+id;
    const caption=name.replace(/^Flow · /,'');if(n.name.textContent!==caption)n.name.textContent=caption;
    if(n.share.textContent!==share+'%'){n.share.textContent=share+'%';n.card.style.setProperty('--share',share+'%');}
    const state=engine.pending[id]?'Caricamento':!engine.decks[id]?'In attesa':engine.config.blackout||share===0?'Pronta':share===100?'In onda':'In mix';
    if(n.channelState.textContent!==state)n.channelState.textContent=state;
    n.card.classList.toggle('pg-on-air',!engine.config.blackout&&share>0);
-   n.card.disabled=mode==='flow'?!engine.decks[id]||!onFlowChannel:mode!=='manual';
-   const label=(mode==='flow'?'Effetti scena ':'Controlli scena ')+id;
+   n.card.disabled=mode==='director';
+   const label=(mode==='flow'?'Controlli e sorgenti del banco ':'Controlli scena ')+id;
    if(n.card.getAttribute('aria-label')!==label)n.card.setAttribute('aria-label',label);
   }
   const c=engine.mixer.canvas,air=engine.decks[engine.flow?.single?engine.config.flow.singleDeck:(engine.outputMix??engine.config.mix)<.5?'A':'B'];

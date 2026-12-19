@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
-import {newCreation} from '../creative-model.js';
-import {FlowPacing} from '../flow-pacing.js';
-import {PlaygroundEngine} from '../playground-engine.js';
-import {Renderer} from '../renderer.js';
-import {localVeilGrid,veilPoint} from '../veil-geometry.js';
-import {makeSourceVeilMesh,resampleSourceVeil,updateSourceVeilMesh} from '../veil-source.js';
-import {BodySamples,rootSampleTexels} from '../body-samples.js';
-import {rng} from '../particle-model.js';
-import {surfaceWebAnchorCount} from '../surface-web-model.js';
-import {botanicalRootCount} from '../botanical-space.js';
+import {newCreation} from '../creative-model.js?v=3946676ab150';
+import {FlowPacing} from '../flow-pacing.js?v=3946676ab150';
+import {PlaygroundEngine} from '../playground-engine.js?v=3946676ab150';
+import {Renderer} from '../renderer.js?v=3946676ab150';
+import {localVeilGrid,veilPoint} from '../veil-geometry.js?v=3946676ab150';
+import {makeSourceVeilMesh,resampleSourceVeil,updateSourceVeilMesh} from '../veil-source.js?v=3946676ab150';
+import {BodySamples,rootSampleTexels} from '../body-samples.js?v=3946676ab150';
+import {rng} from '../particle-model.js?v=3946676ab150';
+import {surfaceWebAnchorCount} from '../surface-web-model.js?v=3946676ab150';
+import {botanicalRootCount} from '../botanical-space.js?v=3946676ab150';
 
 // CPU-only facsimile. Keep real routing, veil conversion, endpoint selection
 // and layer plans. Only hooks that issue GL commands are substituted.

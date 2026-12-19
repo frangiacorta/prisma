@@ -1,7 +1,7 @@
-import {controlAliases} from './control-vocabulary.js?v=6b251bbf4cf8';
-import {CATEGORIES,locationFor} from './parameter-directory.js?v=6b251bbf4cf8';
-import {FACTORY_MAP,FACTORY_NAME,bindingName,exportMapping,importMapping,mappingName,recordMappingEdit,renameMapping,saveMappingAs,selectMapping,unlistMapping} from './playground-mapping.js?v=6b251bbf4cf8';
-import {uniqueDownloadName} from './preset-files.js?v=6b251bbf4cf8';
+import {controlAliases} from './control-vocabulary.js?v=3946676ab150';
+import {CATEGORIES,locationFor} from './parameter-directory.js?v=3946676ab150';
+import {FACTORY_MAP,FACTORY_NAME,bindingName,exportMapping,importMapping,mappingName,recordMappingEdit,renameMapping,saveMappingAs,selectMapping,unlistMapping} from './playground-mapping.js?v=3946676ab150';
+import {uniqueDownloadName} from './preset-files.js?v=3946676ab150';
 
 function element(tag,text,className){
  const node=document.createElement(tag);

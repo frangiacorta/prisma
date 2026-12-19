@@ -1,18 +1,18 @@
 // CPU-only integration. Both browser audio I/O and classifier replies are
 // fixtures. Exercise PC packet handling, style, clock, score and single deck together.
 import assert from 'node:assert/strict';
-import {impactPose,impactScene} from '../music-impact.js?v=6b251bbf4cf8';
+import {impactPose,impactScene} from '../music-impact.js?v=3946676ab150';
 import {readFileSync} from 'node:fs';
-import {readPreset} from '../preset-files.js?v=6b251bbf4cf8';
-import {REFERENCE_PRESETS} from '../reference-presets.js?v=6b251bbf4cf8';
-import {newCreation} from '../creative-model.js?v=6b251bbf4cf8';
-import {defaultPlayground} from '../playground-model.js?v=6b251bbf4cf8';
-import {FlowDirector} from '../playground-flow.js?v=6b251bbf4cf8';
-import {FLOW_DEPTHS} from '../flow-model.js?v=6b251bbf4cf8';
-import {FlowMusic} from '../flow-music.js?v=6b251bbf4cf8';
-import {sampleFrame} from '../solid-renderer.js?v=6b251bbf4cf8';
-import {parameters as simulationParameters} from '../ultra.js?v=6b251bbf4cf8';
-import {listenForStyle} from '../music-listener.js?v=6b251bbf4cf8';
+import {readPreset} from '../preset-files.js?v=3946676ab150';
+import {REFERENCE_PRESETS} from '../reference-presets.js?v=3946676ab150';
+import {newCreation} from '../creative-model.js?v=3946676ab150';
+import {defaultPlayground} from '../playground-model.js?v=3946676ab150';
+import {FlowDirector} from '../playground-flow.js?v=3946676ab150';
+import {FLOW_DEPTHS} from '../flow-model.js?v=3946676ab150';
+import {FlowMusic} from '../flow-music.js?v=3946676ab150';
+import {sampleFrame} from '../solid-renderer.js?v=3946676ab150';
+import {parameters as simulationParameters} from '../ultra.js?v=3946676ab150';
+import {listenForStyle} from '../music-listener.js?v=3946676ab150';
 
 let now=20,stream,node,voice;
 const stub=(key,value)=>Object.defineProperty(globalThis,key,{value,configurable:true});
@@ -59,7 +59,7 @@ stub('Worker',class{
  postMessage({revision,t,scope}){this.onmessage({data:{revision,t,voice:{...voice,scope}}});}
  terminate(){}
 });
-const {startMusic,stopMusic,musicClock,musicStatus,musicFrame,musicScene,changeMusic,musicSettings}=await import('../pc-music.js?v=6b251bbf4cf8');
+const {startMusic,stopMusic,musicClock,musicStatus,musicFrame,musicScene,changeMusic,musicSettings}=await import('../pc-music.js?v=3946676ab150');
 const hard={id:'hardtek',family:'club',clock:180,energy:0,confidence:.95,anchor:0};
 const psy={...hard,id:'psytrance',clock:148};
 for(const id of ['A','B']){

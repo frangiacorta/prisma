@@ -1,0 +1,42 @@
+/* Flow · one desk, the same controls on automatic and manual takes. */
+#playground-open[hidden]{display:none!important}
+#playground .pr-direction{margin:10px 0 8px;min-width:0}
+#playground .pr-direction header,.pr-lock-line,.pr-holds,.pr-backdrop,.pr-bank-actions{display:flex;align-items:center;gap:6px;min-width:0}
+#playground .pr-direction header{justify-content:space-between;margin:0 0 7px;font-size:12px}
+#playground .pr-direction output{font:11px/1.3 ui-monospace,monospace;color:#c2d1d5}
+#playground .pr-chart{position:relative;cursor:crosshair;touch-action:none;user-select:none;isolation:isolate;border-radius:6px;border:1px solid #485257;height:clamp(104px,15vh,168px)}
+#playground .pr-chart:focus-visible{outline:2px solid #b9f4d0;outline-offset:3px}
+#playground .pr-chart canvas{display:block;width:100%;height:100%;border-radius:inherit}
+#playground .pr-chart i{position:absolute;pointer-events:none;color:#f5fcff;letter-spacing:.025em;font:500 11px/1.5 system-ui;text-shadow:0 1px 3px #000,0 0 8px #000}
+.pr-chart i:first-of-type,.pr-chart i:nth-of-type(2){left:50%;transform:translateX(-50%)}
+.pr-chart i:first-of-type{top:4px}.pr-chart i:nth-of-type(2){bottom:4px}
+.pr-chart i:nth-of-type(3),.pr-chart i:nth-of-type(4){top:50%;transform:translateY(-50%)}
+.pr-chart i:nth-of-type(3){left:7px}.pr-chart i:nth-of-type(4){right:7px}
+#playground .pr-chart span{position:absolute;transform:translate(-50%,-50%);width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid #112329;box-shadow:0 0 0 1px #fff,0 0 10px #0e1426;pointer-events:none}
+#playground .pr-lock-line{margin:5px 0 10px;color:#b1c2cb;font-size:12px}
+#playground .pr-holds{flex:1}
+#playground :is(.pr-holds,.pr-backdrop,.pr-bank-actions) button{flex:1 1 auto;padding:4px 7px;font-size:12px;min-width:0;min-height:31px;white-space:nowrap;line-height:1.2}
+#playground .pr-holds button[aria-pressed=true]{background:#c0facd;color:#101d16;border-color:transparent;font-weight:650}
+#playground .pr-backdrop{margin-bottom:10px}
+#playground .pr-backdrop input{width:38px;height:31px;flex:none;padding:1px 3px;border-radius:4px;cursor:pointer}
+#playground .pr-bank-input>summary{display:none}
+#playground .pr-bank-actions{margin:5px 0}
+#playground .pr-bank-actions [data-go-live]{border-color:#82b5a0;color:#a6f2c0}
+#playground .pr-bank-actions [data-go-live]:disabled{opacity:.55}
+#playground .pg-channels{display:grid}
+#playground .pg-panel-rail [hidden]{display:none!important}
+#playground.pg-single:not(.pg-clean) .pg-channels .pg-channel{display:grid}
+#playground.pg-single:not(.pg-clean) .pg-channels{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)!important}
+@media(max-width:1250px){#playground.pg-single:not(.pg-clean) .pg-channels{grid-template-columns:repeat(2,minmax(0,1fr))!important}#playground.pg-single .pg-channels .vj-timeline{display:none}}
+
+#playground .pr-status{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:30px;margin:0 0 6px}
+#playground .pr-status strong{font:500 12px/1.35 system-ui;color:#b1dacf}
+#playground .pr-status button{flex:none;padding:4px 8px;font-size:12px;min-height:28px}
+#playground .pr-status button[hidden]{display:none}
+#playground .pr-holds button{position:relative}
+#playground .pr-holds button[aria-pressed=true]:before{content:'✓ ';font-size:11px}
+#playground .pr-chart{background:linear-gradient(130deg,#14232d,#152622 59%,#312a20)}
+#playground .pg-channel .pg-channel-state{font-size:11px}
+#playground .pr-bank-input[open]{margin:8px 0}
+#playground .pr-bank-input[open]>*:not(summary,[hidden],input[type=file]){max-width:100%}
+.pr-bank-actions [data-draw-scene].is-ready::after{content:' •';color:#8ce5c5}

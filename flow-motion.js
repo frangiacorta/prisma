@@ -1,5 +1,6 @@
-import {META} from './model.js?v=6b251bbf4cf8';
-import {flowRandom} from './flow-model.js?v=6b251bbf4cf8';
+import {META} from './model.js?v=3946676ab150';
+import {flowRandom} from './flow-model.js?v=3946676ab150';
+import {flowMood} from './flow-mood.js?v=3946676ab150';
 
 // Each phrase is a single closed envelope. Equal neighbouring heights sustain
 // a pose; different time intervals determine acceleration and release.
@@ -131,14 +132,15 @@ function scoreGuides(state,recipe,random,drive){
 export function applyFlowMotion(state,{studyId,family,recipe,seed=state.seed,mood='organic',intensity=.55,variety=.65}={}){
  const score=recipe?motionForGeometry(state,recipe):SCORES[studyId]||SCORES[FALLBACK[family]]||SCORES.mineral;
  const random=k=>flowRandom(seed,k+140),energy=limit(intensity,0,1);
- const drive=(mood==='calm'?.71:mood==='electric'?1.09:.94)*(.46+.74*energy)*(.86+.26*random(1));
+ const {y}=flowMood(recipe||{mood});
+ const drive=(.65+.49*y)*(.46+.74*energy)*(.86+.26*random(1));
  const reverse=variety>.28&&random(2)>.65,lag=.075+random(3)*.10,drift=(random(4)-.5)*.24;
  const phraseIndex=Math.min(2,Math.floor(random(5)*(1.25+1.75*variety)));
  let phrase=recipe?.movement??score.phrases[phraseIndex];
  if(!recipe&&mood==='electric'&&random(6)<.37)phrase=random(7)<.5?'steps':'surge';
  if(!recipe&&mood==='calm'&&random(6)<.50)phrase=random(7)<.5?'breath':'drift';
  const echo=phrase==='steps'?'sweep':phrase==='pull'?'ripple':phrase==='unfold'?'breath':'pull';
- state.duration=Number(((mood==='electric'?10:mood==='calm'?19:14)*(.82+.41*random(8))).toFixed(2));
+ state.duration=Number(((20-10.7*y)*(.82+.41*random(8))).toFixed(2));
  state.motionPeriod=state.duration;
  for(const track of Object.values(state.motions))track.enabled=false;
  state.environmentRotate=false;
@@ -185,7 +187,7 @@ export function applyFlowMotion(state,{studyId,family,recipe,seed=state.seed,moo
    state.flowWarpScale=(fine?.62:1.04)+random(72)*(fine?.45:.92);
    state.flowWarpDetail=limit((fine?.46:.12)+random(73)*.36+.13*variety,0,1);
    state.flowWarpCycles=mood==='electric'&&random(74)<.5?2:1;
-   const amplitude=recipe.medium==='botanical' ? .27 : recipe.matter ? .38 : .62;
+   const amplitude=recipe.medium==='botanical'?.4:recipe.matter==='winding'?.48:recipe.matter?.38:.62;
    play(['flowWarpAmount',amplitude*energy],fine?'ripple':'sweep',wrap(offset+delay*.5),1,reverse,drift);
   }
   if(recipe.medium==='cloud')scoreGuides(state,recipe,random,drive);

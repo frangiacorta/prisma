@@ -1,5 +1,6 @@
-import {rng} from './particle-model.js?v=6b251bbf4cf8';
-import {newForcePath} from './particle-paths.js?v=6b251bbf4cf8';
+import {rng} from './particle-model.js?v=3946676ab150';
+import {newForcePath} from './particle-paths.js?v=3946676ab150';
+import {flowMood} from './flow-mood.js?v=3946676ab150';
 
 const tau=Math.PI*2;
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -142,7 +143,8 @@ function makeGuides(s,recipe,k){
  }
 }
 
-function distribute(s,{topology,intensity=.55,mood},k){
+function distribute(s,recipe,k){
+ const {topology,intensity=.55}=recipe,{x,y}=flowMood(recipe);
  const power=.53+.47*intensity;
  Object.assign(s,{engine:'particles',grainSource:'cloud',sceneGrains:1,grainDispersal:1,
   pLiving:0,forcePoints:[],forcePaths:[],pLargeCount:0,pLinks:0,pNodeRatio:0,
@@ -151,8 +153,8 @@ function distribute(s,{topology,intensity=.55,mood},k){
   pSize:k.r(1.14,1.77),pOpacity:.66,pSoftness:.78,pDepthFade:.49,pLighting:.87,
   pColorMode:3,pColorScatter:.025,pLumaVar:.36,pTrailCount:0,pTrailLength:.15,
   pTrailOpacity:.55,pTrailWidth:.47,pTrailDensity:.91,pTrailQuality:40,
-  pTrailFade:1.55,pTrailTaper:.67,pTravel:.32*power,pRhythm:mood==='electric'?.67:.25,
-  pMotionSoftness:.8,pCycles:mood==='electric'?2:1,pDirection:k.side,
+  pTrailFade:1.55,pTrailTaper:.67,pTravel:.32*power,pRhythm:.09+.63*y*y,
+  pMotionSoftness:.53+.41*x,pCycles:y>.8?2:1,pDirection:k.side,
   scale:k.r(1.45,1.92),positionX:k.side*k.r(.03,.38),positionY:k.r(-.16,.16),
   rotateX:k.r(-28,28),rotateY:k.side*k.r(12,46),rotateZ:k.r(-21,21)});
  switch(topology){
@@ -249,10 +251,22 @@ export function composeFlowCloud(state,recipe){
  state.pSpeedSpread=.12+.48*energy;
  state.pLumaVar=.21+.38*motif;
  state.pSizeSpread*=k.r(.73,1.58);
+ // Let the material read as threads, beads or softly scattered wisps.
+ // Keep the geometry budgets and the guide construction invariant.
+ const {x:organic,y:energyAxis}=flowMood(recipe);
+ const textile=recipe.detail==='fibres'||recipe.structure==='lamellae';
+ const line=state.pTrailCount>0||state.pLinks>0;
+ const silk=line?(textile?.56+.38*motif:.67*motif):0;
+ state.pSizeVar=.18+.49*organic+.12*energy;
+ state.pSoftness*=.53+.54*organic+.31*motif;
+ state.pOpacity*=1-.76*silk;
+ state.pDepthFade=.19+.42*organic;
+ state.pColorScatter=.015+.12*energyAxis*motif;
  if(state.pTrailCount){
   state.pTrailFade=.86+1.54*motif;
   state.pTrailTaper=recipe.detail==='spines'?.94:.48+.35*energy;
-  state.pTrailWidth*=k.r(.79,1.21);
+  state.pTrailWidth*=k.r(.79,1.21)*(.85+.56*silk);
+  state.pTrailOpacity+=.3*silk;
  }
  if(state.pLinks>0){
   state.pPropagation=.29+.58*motif;

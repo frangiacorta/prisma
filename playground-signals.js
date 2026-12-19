@@ -112,7 +112,7 @@ export function lfoWave(source,turns){
 
 // Flow owns the crossfade. Direct parameter bindings still belong to the
 // physical A/B deck in a mix, or to the pinned deck of a single scene.
-import {growthTarget} from './growth-model.js?v=6b251bbf4cf8';
+import {growthTarget} from './growth-model.js?v=3946676ab150';
 export function flowSoloUnavailable(key,deck){
  if(!deck)return false;
  if(key.startsWith('param:'))return !key.startsWith('param:'+deck+':');

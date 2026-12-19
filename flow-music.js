@@ -1,10 +1,11 @@
-import {journeyDepth} from './flow-journey.js?v=6b251bbf4cf8';
-import {evolutionPlan,evolve} from './music-evolution.js?v=6b251bbf4cf8';
-import {flowRandom} from './flow-model.js?v=6b251bbf4cf8';
-import {sources,stepLinks} from './music-matrix.js?v=6b251bbf4cf8';
-import {routeTarget} from './parameter-routing.js?v=6b251bbf4cf8';
-import {cloudBody,grainMix} from './body-layers.js?v=6b251bbf4cf8';
-import {mediumSource} from './particle-medium.js?v=6b251bbf4cf8';
+import {journeyDepth} from './flow-journey.js?v=3946676ab150';
+import {evolutionPlan,evolve} from './music-evolution.js?v=3946676ab150';
+import {flowRandom} from './flow-model.js?v=3946676ab150';
+import {flowMood} from './flow-mood.js?v=3946676ab150';
+import {sources,stepLinks} from './music-matrix.js?v=3946676ab150';
+import {routeTarget} from './parameter-routing.js?v=3946676ab150';
+import {cloudBody,grainMix} from './body-layers.js?v=3946676ab150';
+import {mediumSource} from './particle-medium.js?v=3946676ab150';
 
 const clamp=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
 const timing={
@@ -368,7 +369,7 @@ function phrase(seed,index){
 }
 // A changing accent shape spans several bars. Interpolate through adjacent
 // phrases to avoid a visible cut on the first beat of the next phrase.
-function articulate(state,values,measure,p,dt,soft,electric,act){
+function articulate(state,values,measure,p,dt,soft,electric,act,energyAxis){
  const m=measure.dynamics,sounding=p.signal!==false&&p.active;
  const clock=measure.position;
  const motif=level(act?.motif??state.motif),progress=level(act?.progress??.5);
@@ -401,8 +402,8 @@ function articulate(state,values,measure,p,dt,soft,electric,act){
   const weight=role[g]*(.31+.85*voice)*space*intensity;
   const target=sounding?weight*sweep:0;
   const old=gesture[k]??0;
-  const tau=glint?(electric?.024:.047):g===2?.31:k==='matter'?.065:.138;
-  const next=follow(old,target,dt,tau*(soft?1.59:1));
+  const tau=glint?.06-.037*energyAxis:g===2?.31:k==='matter'?.065:.138;
+  const next=follow(old,target,dt,tau*(.93+.95*(1-energyAxis)**2));
   gesture[k]=next;
   // Limit travel *before* clamping the destination so even loud passages
   // retain detail. A reversible move cannot cross the safe shader range.
@@ -415,7 +416,7 @@ function articulate(state,values,measure,p,dt,soft,electric,act){
 
 // The raw analyser and the user's manual links are shared; the attacks,
 // releases and rate of a particular generated scene belong only to its deck.
-import {arrangeStyle,emphasis as styleEmphasis} from './flow-style.js?v=6b251bbf4cf8';
+import {arrangeStyle,emphasis as styleEmphasis} from './flow-style.js?v=3946676ab150';
 // Follow a solo or breakdown even if this deck stays on screen for hours.
 // A candidate has to keep beating the previous source, so a single
 // hi-hat can never flip the assignment. Preserve all manual destinations.
@@ -579,7 +580,8 @@ export class FlowMusic{
    }
   }
   const electric=flow.mood==='electric',soft=flow.mood==='calm'||flow.mood==='atmosphere';
-  const gain=clamp(settings.strength/75,0,2)*(electric?1.64:soft?1.22:1.45)*Math.pow(flow.intensity,.75);
+  const {y:energyAxis}=flowMood(flow);
+  const gain=clamp(settings.strength/75,0,2)*(1.16+.51*energyAxis)*Math.pow(flow.intensity,.75);
   const quiet=!p.active||p.signal===false;
   // If tempo detection is inconclusive, use the actual dynamics rather than
   // inventing a metronome. Silence lets existing tails expire naturally.
@@ -589,7 +591,7 @@ export class FlowMusic{
   if(!quiet&&this.dynamics.reentry>(p.drop||0))input={...input,drop:this.dynamics.reentry};
   const values=state.values=sampleScore(state,input,dt,gain);
   const act=journey?.act??recipe?.act??d.score?.recipe?.act;
-  articulate(state,values,this,p,dt,soft,electric,act);
+  articulate(state,values,this,p,dt,soft,electric,act,energyAxis);
   if(v)for(let i=0;i<values.length;i++)values[i].depth*=styleEmphasis(state.rows[i],v);
   const evolution=evolve(state.evolution,p,dt,this.dynamics,flow,settings,act,id);
   // In Flow the same shape is also sculpted by the long gesture.
@@ -599,7 +601,7 @@ export class FlowMusic{
   else{
    const relief=state.relief??=new Map();
    const glide=(key,x)=>{
-    const y=follow(relief.get(key)??0,x,dt,electric?.095:soft?.32:.19);
+    const y=follow(relief.get(key)??0,x,dt,.35-.27*energyAxis);
     relief.set(key,y);
     return y;
    };
@@ -626,7 +628,7 @@ export class FlowMusic{
    const target=['rotateZ','rotateY','rotateX'].find(k=>!state.occupied.has(k));
    if(target){
     const arc=quiet?0:Math.tanh(.78*journey.pose[7]+.52*(p.low||0)-.46*(p.high||0)+.33*journey.pose[2]);
-    state.cameraArc=follow(state.cameraArc||0,arc,dt,soft?.61:.38);
+    state.cameraArc=follow(state.cameraArc||0,arc,dt,.62-.33*energyAxis);
     const depth=state.cameraArc*flow.turnDepth*level(gain)*.037;
     if(depth)links.push({row:{enabled:true,target,deck:id},depth});
    }
@@ -634,7 +636,7 @@ export class FlowMusic{
   const shape=p.active?flow.shapeDepth??1:0;
   const intensity=Math.sqrt(Math.max(0,flow.intensity)/.65);
   return {...p,impactDeck:id,impactDepths:{finishDepth:flow.finishDepth,colorDepth:flow.colorDepth,lightDepth:flow.lightDepth},impactLinks:p.links||[],impactGain:Math.min(1.65,1.28*intensity)*shape,simulationGain:intensity*shape,routes:{},motion:0,active,evolution,links,
-   rate:1+.83*Math.tanh(drive*gain*(v?.speed??1)*(electric?1.04:soft?.19:.61))};
+   rate:1+.83*Math.tanh(drive*gain*(v?.speed??1)*(.08+.98*energyAxis))};
  }
 }
 export function musicRowLabel(row){
