@@ -1,7 +1,7 @@
 /* Streaming MP4 export. Raw frames never accumulate; encoded media is written
  * to OPFS when available. The software fallback restarts every second so its
  * WASM filesystem never contains the entire movie. */
-importScripts('./vendor/mp4-muxer.js?v=0ed022db8ea9');
+importScripts('./vendor/mp4-muxer.js?v=aade9976d11e');
 const BLOCK=1024*1024, MEMORY_LIMIT=512*1024*1024;
 let encoder=null,muxer=null,sink=null,config=null,frameNumber=0,segmentFrames=0,segmentStart=0,encoderError=null,muxerError=null,nativePending=0;
 let stats={};
@@ -37,7 +37,7 @@ function closeEncoder(){
 }
 function check(){if(muxerError||encoderError)throw muxerError||encoderError;}
 async function softwareEncoder(){
- if(!self.HME)importScripts('./vendor/h264-mp4-encoder.web.js?v=0ed022db8ea9');
+ if(!self.HME)importScripts('./vendor/h264-mp4-encoder.web.js?v=aade9976d11e');
  encoder=await HME.createH264MP4Encoder();encoder.width=config.width;encoder.height=config.height;encoder.frameRate=config.fps;encoder.speed=8;encoder.quantizationParameter=20;encoder.groupOfPictures=config.fps;encoder.initialize();segmentFrames=0;segmentStart=frameNumber;
 }
 async function nativeEncoder(){

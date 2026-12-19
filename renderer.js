@@ -1,35 +1,35 @@
-import {readyGarden,releaseGarden} from './growth-pass.js?v=0ed022db8ea9';
-import {growing} from './growth-model.js?v=0ed022db8ea9';
-import {prepareGrowth,prepareGrowthAsync} from './growth-material.js?v=0ed022db8ea9';
-import {Colony,flowing} from './colony.js?v=0ed022db8ea9';
-import {profileActive} from './phrase-shell.js?v=0ed022db8ea9';
-import {CooperativePreview} from './cooperative-preview.js?v=0ed022db8ea9';
-import {SceneRadiance} from './scene-radiance.js?v=0ed022db8ea9';
-import {stillRasterSize,resolveStillRaster} from './still-antialias.js?v=0ed022db8ea9';
-import {deckCanvasIsFloat,enableDeckPrecision,readFloatCanvasBytes} from './playground-deck-buffer.js?v=0ed022db8ea9';
-import {applyParameterRoutes,colonyKeys,sceneSignal} from './parameter-routing.js?v=0ed022db8ea9';
-import {sampleImageGraph} from './image-graph.js?v=0ed022db8ea9';
-import {ImageGraphGPU} from './image-graph-gpu.js?v=0ed022db8ea9';
-import {surfaceDecorationActive} from './surface-web-model.js?v=0ed022db8ea9';
-import {botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=0ed022db8ea9';
-import {PaletteFinishPass} from './finish-palette.js?v=0ed022db8ea9';
-import {Dynamics,disposeDynamics} from './dynamics.js?v=0ed022db8ea9';
-import {motionPeriod} from './animation-clock.js?v=0ed022db8ea9';
-import {animationPhase} from './animation-clock.js?v=0ed022db8ea9';
-import {WARP_TRACK_KEYS} from './warp-map.js?v=0ed022db8ea9';
-import {ScanlinePass} from './finish-scanlines.js?v=0ed022db8ea9';
-import {FilamentPass} from './filament-renderer.js?v=0ed022db8ea9';
-import {VeilTransition} from './veil-transition.js?v=0ed022db8ea9';
-import {BodySamples} from './body-samples.js?v=0ed022db8ea9';
-import {BodyComposite} from './body-composite.js?v=0ed022db8ea9';
-import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=0ed022db8ea9';
-import {spatialDeformationVariant} from './spatial-deformation.js?v=0ed022db8ea9';
-import {hasOtherSolidForces} from './solid-forces.js?v=0ed022db8ea9';
-import {lightRigProfile,analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=0ed022db8ea9';
-import {ParticleRenderer} from './particle-renderer.js?v=0ed022db8ea9';
-import {mediumAmount,mediumSource} from './particle-medium.js?v=0ed022db8ea9';
-import {prepareFinishPrograms,disposeFinishPrograms,FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=0ed022db8ea9';
-export {fieldAt,sampleFrame} from './solid-renderer.js?v=0ed022db8ea9';
+import {readyGarden,releaseGarden} from './growth-pass.js?v=aade9976d11e';
+import {growing,followsStructure} from './growth-model.js?v=aade9976d11e';
+import {prepareGrowth,prepareGrowthAsync} from './growth-material.js?v=aade9976d11e';
+import {Colony,flowing} from './colony.js?v=aade9976d11e';
+import {profileActive} from './phrase-shell.js?v=aade9976d11e';
+import {CooperativePreview} from './cooperative-preview.js?v=aade9976d11e';
+import {SceneRadiance} from './scene-radiance.js?v=aade9976d11e';
+import {stillRasterSize,resolveStillRaster} from './still-antialias.js?v=aade9976d11e';
+import {deckCanvasIsFloat,enableDeckPrecision,readFloatCanvasBytes} from './playground-deck-buffer.js?v=aade9976d11e';
+import {applyParameterRoutes,colonyKeys,sceneSignal} from './parameter-routing.js?v=aade9976d11e';
+import {sampleImageGraph} from './image-graph.js?v=aade9976d11e';
+import {ImageGraphGPU} from './image-graph-gpu.js?v=aade9976d11e';
+import {surfaceDecorationActive,surfaceWebStrength} from './surface-web-model.js?v=aade9976d11e';
+import {botanicalMotion,hasBotanicalGrowth} from './botanical-model.js?v=aade9976d11e';
+import {PaletteFinishPass} from './finish-palette.js?v=aade9976d11e';
+import {Dynamics,disposeDynamics} from './dynamics.js?v=aade9976d11e';
+import {motionPeriod} from './animation-clock.js?v=aade9976d11e';
+import {animationPhase} from './animation-clock.js?v=aade9976d11e';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=aade9976d11e';
+import {ScanlinePass} from './finish-scanlines.js?v=aade9976d11e';
+import {FilamentPass} from './filament-renderer.js?v=aade9976d11e';
+import {VeilTransition} from './veil-transition.js?v=aade9976d11e';
+import {BodySamples} from './body-samples.js?v=aade9976d11e';
+import {BodyComposite} from './body-composite.js?v=aade9976d11e';
+import {cloudBody,grainMix,grainFrame} from './body-layers.js?v=aade9976d11e';
+import {spatialDeformationVariant} from './spatial-deformation.js?v=aade9976d11e';
+import {hasOtherSolidForces} from './solid-forces.js?v=aade9976d11e';
+import {lightRigProfile,analyticShape,sampleFrame,independentFanMode,Renderer as SolidRenderer} from './solid-renderer.js?v=aade9976d11e';
+import {ParticleRenderer} from './particle-renderer.js?v=aade9976d11e';
+import {mediumAmount,mediumSource} from './particle-medium.js?v=aade9976d11e';
+import {prepareFinishPrograms,disposeFinishPrograms,FinishingPass,GlyphPass,DetailPass,OpticalPass,FeedbackPass,FocusPass,FINISH_DEFAULTS,luminousPrintEnabled,normalizeFinishOrder,finishingOff,finishingSource} from './finishing.js?v=aade9976d11e';
+export {fieldAt,sampleFrame} from './solid-renderer.js?v=aade9976d11e';
 function printPreviewOptions(s,o){
  return o.preview&&s.bgMode==='transparent'&&!finishingOff(s,o)&&s.finishFeedback&&s.finishFeedbackMix>0&&luminousPrintEnabled(s)?{...o,alphaPreview:true}:o;
 }
@@ -72,7 +72,13 @@ export class Renderer{
  resetLiveDynamics(){this.cancelCooperative();this.cooperativePreview?.worker.resetLiveDynamics();this.feedbackFinishing?.release();this.liveDynamics.reset();this.lastPreviewDynamicsFrame=null;}
  get dynamicsFrame(){return this.lastPreviewDynamicsFrame;}
  get reducedBotanicalDetail(){return this.kind==='particles'&&this.impl.botanicalPreview&&this.impl.surfaceWeb?.botanical?.stride>1;}
- physicalState(s,seconds,o={},async=false){if(o.dynamicsFrame)return async?Promise.resolve({...s,_dynamics:o.dynamicsFrame}):{...s,_dynamics:o.dynamicsFrame};const simulation=o.liveDynamics?this.liveDynamics:this.dynamics;return async?simulation.stateAsync(s,seconds,o):simulation.state(s,seconds);}
+ physicalState(s,seconds,o={},async=false){if(o.dynamicsFrame)return async?Promise.resolve({...s,_dynamics:o.dynamicsFrame}):{...s,_dynamics:o.dynamicsFrame};const simulation=o.liveDynamics?this.liveDynamics:this.dynamics;
+  if(async)return simulation.stateAsync(s,seconds,o);
+  // A missed display interval at high playback speed can exceed 16 ticks.
+  // Finish the requested live pose before falling back to an older family.
+  // Keep the 1/120 s integration step and bound catch-up work per call.
+  return simulation.state(s,seconds,o.liveDynamics&&o.retainFields?48:16);
+ }
  veilFrame(s,phase){
   if(s.pLiving===4||(!s.veilAmount&&!s.motions?.veilAmount?.enabled))return s;
   const amount=s.motions?.veilAmount?.enabled?sampleFrame(s,phase).veilAmount:s.veilAmount;
@@ -171,7 +177,10 @@ export class Renderer{
   if(!cloud&&!volume&&!frame.grainDispersal&&!s.motions?.grainDispersal?.enabled&&
      (frame.thinShell>=.999||frame.structWeave>0||frame.growthExtrusion>0||frame.growthAmount>0||s.motions?.growthAmount?.enabled||
       frame.pCount===0||frame.finishFeedback&&frame.finishFeedbackMix>0)){
-   const surface={...solidBody(s),_grainIntersections:true};
+   // No surface coverage kernel when the grain contribution stays zero.
+   // Crossing through clear air must not recompile the entire glass pass.
+   // Animated grains reserve coverage even on their exact zero frame.
+   const surface={...solidBody(s),_grainIntersections:mix>0||!!s.motions?.sceneGrains?.enabled};
    if(!surfaceDecorationActive(frame))return {surface,mix,frame};
    return {surface,grains:{...s,engine:'particles',grainSource:'body',pLiving:0,_surfaceWebOnly:true},attach:true,mix,frame,layerOpacity:1};
   }
@@ -269,8 +278,14 @@ export class Renderer{
    webRestAttachment=this.webRestAttachment;
   }
   const field=solid.bodyField(source,p,o),surfaceOnly=plan.grains._surfaceWebOnly||plan.frame.pFill===0;
-  const webAttachment=active?this.webSamples.update(field,{...plan.frame,pFill:0,pCloudCore:0},o):null;
-  const attachment=webAttachment&&surfaceOnly?webAttachment:this.bodySamples.update(field,plan.frame,o);
+  // Sparse samples are private to garden roots. Any independent grain, web,
+  // plant, emission, colony or shadow reader must receive the full lattice.
+  const f=plan.frame;
+  const rootsOnly=active&&o.preview&&growing(f)&&!followsStructure(f)&&!f.pLiving&&!hasBotanicalGrowth(f)&&
+   !surfaceWebStrength(f)&&!flowing(f)&&!f.ultra?.enabled&&!plan.grains._cloudSurfaceActive&&plan.grains.grainSource==='body'&&
+   !f.pCaustic&&!f.pShadow&&!f.pSelfShadow&&(plan.grains._surfaceWebOnly||plan.mix===0&&mediumSource(plan.grains)==='body');
+  const webAttachment=active?this.webSamples.update(field,{...plan.frame,pFill:0,pCloudCore:0},o,rootsOnly):null;
+  const attachment=webAttachment&&(surfaceOnly||rootsOnly)?webAttachment:this.bodySamples.update(field,plan.frame,o);
   if(plan.frame.ultra?.enabled&&plan.frame.ultra.bind>0)this.ultraBody=attachment;
   return {field,attachment,webAttachment,webRestAttachment};
  }
@@ -286,7 +301,10 @@ export class Renderer{
   // Let the driver finish the first solid pipeline before any dependent FBO probes.
   o.beforeRead?.(this.gl,'surface');
   const {surface,solid,studioLayer}=frame;
-  if(depthEffectsEnabled(focusFrame(surface,p))){
+  const focus=focusFrame(surface,p);
+  if(o.preview&&focus.focusBlur>0&&!focus.pSelfShadow&&surface.renderVersion>=2&&!solid.canUseImplicit(surface,o)){
+   studioLayer.color=this.focusPass.draw(focus,w,h,frame.layers.depth,-1,frame.layers.color);
+  }else if(depthEffectsEnabled(focus)){
    const g=this.gl;g.bindFramebuffer(g.READ_FRAMEBUFFER,frame.layers.framebuffer);g.readBuffer(g.COLOR_ATTACHMENT0);g.bindFramebuffer(g.DRAW_FRAMEBUFFER,null);g.blitFramebuffer(0,0,w,h,0,0,w,h,g.COLOR_BUFFER_BIT,g.NEAREST);g.bindFramebuffer(g.FRAMEBUFFER,null);
    // The layered preview already has packed depth at output resolution.
    // Alpha records geometric coverage even when the surface is translucent.

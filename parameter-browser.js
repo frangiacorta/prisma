@@ -1,9 +1,9 @@
-import {CATEGORIES,locationFor} from './parameter-directory.js?v=0ed022db8ea9';
-import {controlAliases,FIBER_TARGETS} from './control-vocabulary.js?v=0ed022db8ea9';
-import {META} from './model.js?v=0ed022db8ea9';
-import {ENVIRONMENTS,LIGHT_TYPES} from './studio-model.js?v=0ed022db8ea9';
-import {grainDiameters} from './particle-model.js?v=0ed022db8ea9';
-import {italianNumber} from './parameter-units.js?v=0ed022db8ea9';
+import {CATEGORIES,locationFor} from './parameter-directory.js?v=aade9976d11e';
+import {controlAliases,FIBER_TARGETS} from './control-vocabulary.js?v=aade9976d11e';
+import {META} from './model.js?v=aade9976d11e';
+import {ENVIRONMENTS,LIGHT_TYPES} from './studio-model.js?v=aade9976d11e';
+import {grainDiameters} from './particle-model.js?v=aade9976d11e';
+import {italianNumber} from './parameter-units.js?v=aade9976d11e';
 
 const terms=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 const catalogData=new WeakMap();

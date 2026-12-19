@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
-import {newCreation} from '../creative-model.js?v=0ed022db8ea9';
-import {sources,patches,cleanLinks,stepLinks,applyLinks,linkShape,linkTargets} from '../music-matrix.js?v=0ed022db8ea9';
-import {PulseMeter} from '../music-meter.js?v=0ed022db8ea9';
-import {normalizeMusic} from '../pc-music.js?v=0ed022db8ea9';
-import {readPreset,presetDocument} from '../preset-files.js?v=0ed022db8ea9';
-import {planAutoScene,visualSignature} from '../playground-flow.js?v=0ed022db8ea9';
-import {normalizeFlow} from '../flow-model.js?v=0ed022db8ea9';
-import {META} from '../model.js?v=0ed022db8ea9';
-import {sliderTransfer} from '../parameter-scales.js?v=0ed022db8ea9';
-import {parameterUnits} from '../parameter-units.js?v=0ed022db8ea9';
-import {routeValue} from '../parameter-routing.js?v=0ed022db8ea9';
-import {colonyDefaults} from '../ultra.js?v=0ed022db8ea9';
+import {newCreation} from '../creative-model.js?v=aade9976d11e';
+import {sources,patches,cleanLinks,stepLinks,applyLinks,linkShape,linkTargets} from '../music-matrix.js?v=aade9976d11e';
+import {PulseMeter} from '../music-meter.js?v=aade9976d11e';
+import {normalizeMusic} from '../pc-music.js?v=aade9976d11e';
+import {readPreset,presetDocument} from '../preset-files.js?v=aade9976d11e';
+import {planAutoScene,visualSignature} from '../playground-flow.js?v=aade9976d11e';
+import {normalizeFlow} from '../flow-model.js?v=aade9976d11e';
+import {META} from '../model.js?v=aade9976d11e';
+import {sliderTransfer} from '../parameter-scales.js?v=aade9976d11e';
+import {parameterUnits} from '../parameter-units.js?v=aade9976d11e';
+import {routeValue} from '../parameter-routing.js?v=aade9976d11e';
+import {colonyDefaults} from '../ultra.js?v=aade9976d11e';
 
 const s={...newCreation(),ultra:colonyDefaults({enabled:true})},source=JSON.stringify(s),catalog=linkTargets([s]);
 assert.ok(Object.keys(sources).length>=30);

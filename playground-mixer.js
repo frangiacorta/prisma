@@ -1,9 +1,9 @@
 // Fade / DirectionalWipe adapted from gl-transitions (gre), MIT.
 // Original shaders, license and pinned provenance: vendor/gl-transitions/.
-import {transportFragment,transportComposite} from './flow-transport.js?v=0ed022db8ea9';
-import {Renderer,studioContext} from './renderer.js?v=0ed022db8ea9';
-import {FLOW_MIX_STYLES,FLOW_GESTURES} from './flow-mix-style.js?v=0ed022db8ea9';
-import {deckCanvasIsFloat} from './playground-deck-buffer.js?v=0ed022db8ea9';
+import {transportFragment,transportComposite} from './flow-transport.js?v=aade9976d11e';
+import {Renderer,studioContext} from './renderer.js?v=aade9976d11e';
+import {FLOW_MIX_STYLES,FLOW_GESTURES} from './flow-mix-style.js?v=aade9976d11e';
+import {deckCanvasIsFloat} from './playground-deck-buffer.js?v=aade9976d11e';
 const flowKinds=Object.fromEntries(FLOW_MIX_STYLES.map(({id},index)=>[id,index+1]));
 flowKinds.passage=9;
 const passageMedia={cavity:0,smoke:1,fibres:2,canopy:3,grains:4};
@@ -43,11 +43,20 @@ uniform sampler2D sceneB,previousB;uniform float aspect,variant;uniform bool mon
 ${bankSampling}
 void main(){vec4 b=monochromeB(deckColor(sceneB,previousB,fit(uv,aspect),variant));frag=monitor?vec4(b.rgb*b.a,1.):b;}`;
 const presentationFragment=`#version 300 es
-precision highp float;precision highp sampler2D;out vec4 frag;
+precision highp float;precision highp sampler2D;in vec2 uv;out vec4 frag;
 uniform sampler2D signal;uniform float invert,flash,master;uniform bool keepAlpha;uniform vec2 pulse;uniform float pulseHue;
+uniform int directDeck;
 void main(){
- vec2 coord=gl_FragCoord.xy/vec2(textureSize(signal,0));
- vec4 pixel=pulse.x>0.?texture(signal,.5+(coord-.5)/(1.+pulse.x)):texelFetch(signal,ivec2(gl_FragCoord.xy),0);
+ vec4 pixel;
+ if(directDeck!=0){
+  // Match the exact interpolation and centre transform of the mix program.
+  vec2 p=(uv-.5)+.5;
+  pixel=texture(signal,(p-.5)+.5);
+  if(directDeck==2){frag=pixel;return;}
+ }else{
+  vec2 coord=gl_FragCoord.xy/vec2(textureSize(signal,0));
+  pixel=pulse.x>0.?texture(signal,.5+(coord-.5)/(1.+pulse.x)):texelFetch(signal,ivec2(gl_FragCoord.xy),0);
+ }
  if(pulse.y>0.)pixel.rgb=mix(vec3(dot(pixel.rgb,vec3(.2126,.7152,.0722))),pixel.rgb,1.+pulse.y*.58)*(1.+pulse.y);
  if(pulseHue!=0.){
   float t=radians(pulseHue),a=cos(t),b=sin(t);
@@ -195,7 +204,7 @@ export class PlaygroundMixer{
   this.transport=programs?.[2]??programFor(g,transportFragment);
   this.registrationU=locations(g,this.transport,['first','second','aspects','aspect']);
   this.u=locations(g,this.program,['sceneA','sceneB','previousA','previousB','variants','progress','kind','direction','aspects','impact','bGray','manualFiltering','flowKind','flowReverse','flowMedium','flowStyle','flowCenters','flowPhrase','screenAspect','registration','liveSound']);
-  this.presentU=locations(g,this.present,['signal','master','invert','flash','keepAlpha','pulse','pulseHue']);
+  this.presentU=locations(g,this.present,['signal','master','invert','flash','keepAlpha','pulse','pulseHue','directDeck']);
   this.inputs=Array.from({length:4},()=>samplerTexture(g));this.bankSources=[];
   this.frames=0;this.aspects=[1,1];this.variantMix=[1,1];this.bGray=0;
   this.onLoss=()=>{this.bankSources=[];this.releaseMonitor();};
@@ -229,6 +238,12 @@ export class PlaygroundMixer{
   this.setInput(index,{width,height,format:'rgba32f',data});
  }
  setInput(index,source){
+  // A diagnostic may request the pre-master bus between an upload and a
+  // draw. Keep the last presented texture intact without another GPU copy.
+  if(this.directSource===this.inputs[index]){
+   this.inputs[index]=this.spareInput??samplerTexture(this.gl);
+   this.spareInput=this.directSource;
+  }
   uploadSource(this.gl,index,this.inputs[index],source,this.linearFloat);
   if(index===1||index===3)this.bankSources[index]=source;
   // The actual mutation source is a live canvas: retain its previous frame
@@ -248,20 +263,52 @@ export class PlaygroundMixer{
   g.useProgram(this.transport);g.uniform1i(u.first,first);g.uniform1i(u.second,second);
   g.uniform2f(u.aspects,this.aspects[first],this.aspects[second]);g.uniform1f(u.aspect,w/h);
   g.drawArrays(g.TRIANGLES,0,3);
-  g.bindFramebuffer(g.FRAMEBUFFER,this.programOutput.framebuffer);g.viewport(0,0,w,h);g.useProgram(this.program);
+  g.bindFramebuffer(g.FRAMEBUFFER,this.mixTarget.framebuffer);g.viewport(0,0,w,h);g.useProgram(this.program);
   g.bindTexture(g.TEXTURE_2D,map.texture);
   if(!map.filter){g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);map.filter=true;}
  }
- draw(c,w,h,filters={},clock=0,dt=0,initialEcho){
-  const g=this.gl;if(g.isContextLost())return;
-  if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;}
-  this.programOutput=signalTarget(g,this.programOutput,w,h,this.floating);
-  g.bindFramebuffer(g.FRAMEBUFFER,this.programOutput.framebuffer);g.disable(g.BLEND);g.disable(g.SCISSOR_TEST);g.disable(g.DEPTH_TEST);g.disable(g.DITHER);
+ // Normally only the displayed image is consumed. Export tools and the
+ // colour inspector can still request the exact floating-point bus; once
+ // exposed, keep its framebuffer current even for callers holding a reference.
+ get programOutput(){
+  if(this.busObserved||!this.directSource&&!this.mixTarget)return this.mixTarget;
+  // The desk asks for the format when it refreshes its status. Looking at
+  // metadata alone should never pin an extra full-resolution pass.
+  const mixer=this;
+  return this.busInfo??={
+   get format(){return mixer.directSource?'rgba32f':mixer.mixTarget.format;},
+   get width(){return mixer.canvas.width;},
+   get height(){return mixer.canvas.height;},
+   get texture(){return mixer.resolveBus().texture;},
+   get framebuffer(){return mixer.resolveBus().framebuffer;}
+  };
+ }
+ resolveBus(){
+  const g=this.gl,source=this.directSource;
+  if(source&&!g.isContextLost()){
+   const {width:w,height:h}=this.canvas;
+   this.mixTarget=signalTarget(g,this.mixTarget,w,h,this.floating);
+   g.bindFramebuffer(g.FRAMEBUFFER,this.mixTarget.framebuffer);
+   g.disable(g.BLEND);g.disable(g.SCISSOR_TEST);g.disable(g.DEPTH_TEST);g.disable(g.DITHER);
+   g.viewport(0,0,w,h);g.useProgram(this.present);g.bindVertexArray(this.vao);
+   g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,source.texture);
+   g.uniform1i(this.presentU.signal,0);g.uniform1i(this.presentU.directDeck,2);
+   g.drawArrays(g.TRIANGLES,0,3);
+   g.bindFramebuffer(g.FRAMEBUFFER,null);
+   this.directSource=null;
+  }
+  if(this.mixTarget)this.busObserved=true;
+  return this.mixTarget;
+ }
+ mixSignal(c,w,h){
+  const g=this.gl;
+  this.mixTarget=signalTarget(g,this.mixTarget,w,h,this.floating);
+  g.bindFramebuffer(g.FRAMEBUFFER,this.mixTarget.framebuffer);
   g.viewport(0,0,w,h);g.useProgram(this.program);g.bindVertexArray(this.vao);
   this.inputs.forEach((t,i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,t.texture);});
   g.uniform1i(this.u.sceneA,0);g.uniform1i(this.u.sceneB,1);g.uniform1i(this.u.previousA,2);g.uniform1i(this.u.previousB,3);
   g.uniform2fv(this.u.variants,this.variantMix);g.uniform2fv(this.u.aspects,this.aspects);
-  this.bGray=bDesaturationAmount(c);g.uniform1f(this.u.bGray,this.bGray);
+  g.uniform1f(this.u.bGray,this.bGray);
   g.uniform1i(this.u.manualFiltering,!this.linearFloat&&this.inputs.some(t=>t.format==='rgba32f'));
   g.uniform1f(this.u.progress,c.mix);g.uniform1i(this.u.kind,['fade','wipe','luma','add','iris','swirl','zoom'].indexOf(c.transition));g.uniform1i(this.u.direction,c.direction);
   const recall=!c.flow?.enabled&&c.recalledMix?.style?.id===c.transition?c.recalledMix:null;
@@ -290,8 +337,26 @@ export class PlaygroundMixer{
   }
   g.uniform1f(this.u.impact,c.impact||0);
   g.drawArrays(g.TRIANGLES,0,3);
+  return this.mixTarget;
+ }
+ draw(c,w,h,filters={},clock=0,dt=0,initialEcho){
+  const g=this.gl;if(g.isContextLost())return;
+  if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;}
+  g.disable(g.BLEND);g.disable(g.SCISSOR_TEST);g.disable(g.DEPTH_TEST);g.disable(g.DITHER);
+  this.bGray=bDesaturationAmount(c);
+  // At a solo endpoint there is no transition, previous frame or colour
+  // conversion. Skip writing and then reading 16 bytes per output pixel.
+  // The float requirement preserves the rounding of the RGBA8 fallback.
+  const i=c.mix===0?0:c.mix===1?1:-1;
+  const direct=this.floating&&!this.busObserved&&c.flow?.enabled&&c.flow.mode==='single'&&i>=0&&
+   this.aspects[i]===1&&this.variantMix[i]>=1&&(!i||!this.bGray)&&!c.impact&&!c.musicZoom&&
+   (this.linearFloat||!this.inputs.some(t=>t.format==='rgba32f'));
+  this.directSource=direct?this.inputs[i]:null;
+  const signal=this.directSource||this.mixSignal(c,w,h);
+  g.viewport(0,0,w,h);g.bindVertexArray(this.vao);
   g.bindFramebuffer(g.FRAMEBUFFER,null);g.useProgram(this.present);
-  g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,this.programOutput.texture);
+  g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,signal.texture);
+  g.uniform1i(this.presentU.directDeck,direct?1:0);
   g.uniform1f(this.presentU.pulseHue,c.musicHue||0);
   g.uniform2f(this.presentU.pulse,c.musicZoom||0,c.musicLight||0);
   g.uniform1i(this.presentU.signal,0);g.uniform1i(this.presentU.keepAlpha,+!!c.alphaOutput);g.uniform1f(this.presentU.master,c.blackout?0:c.master??1);
@@ -358,7 +423,8 @@ export class PlaygroundMixer{
   for(const fence of this.outputQueue||[])g.deleteSync(fence);this.outputQueue=[];
   this.releaseMonitor();this.effects?.dispose({loseContext:false});
   this.inputs.forEach(t=>g.deleteTexture(t.texture));
-  for(const bus of [this.programOutput,this.cueOutput,this.field])if(bus){g.deleteFramebuffer(bus.framebuffer);g.deleteTexture(bus.texture);}
+  if(this.spareInput)g.deleteTexture(this.spareInput.texture);
+  for(const bus of [this.mixTarget,this.cueOutput,this.field])if(bus){g.deleteFramebuffer(bus.framebuffer);g.deleteTexture(bus.texture);}
   for(const p of [this.program,this.present,this.cueProgram,this.transport])if(p)g.deleteProgram(p);
   g.deleteVertexArray(this.vao);g.getExtension('WEBGL_lose_context')?.loseContext();
  }

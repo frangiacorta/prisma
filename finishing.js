@@ -1,6 +1,6 @@
-import {allocateCanvasColor,canvasColorFormat} from './playground-deck-buffer.js?v=0ed022db8ea9';
-import {shadowLight} from './particle-shadow.js?v=0ed022db8ea9';
-import {PALETTE_DEFAULTS,PALETTE_META} from './finish-palette.js?v=0ed022db8ea9';
+import {allocateCanvasColor,canvasColorFormat} from './playground-deck-buffer.js?v=aade9976d11e';
+import {shadowLight} from './particle-shadow.js?v=aade9976d11e';
+import {PALETTE_DEFAULTS,PALETTE_META} from './finish-palette.js?v=aade9976d11e';
 // One final image pass, after the complete frame (including tiled/accumulated exports).
 export const FINISH_DEFAULTS={finishEnabled:true,finishTone:true,finishRgb:false,finishMosaic:false,finishCompare:false,finishRgbR:8,finishRgbG:0,finishRgbB:-8,finishRgbAngle:0,finishRgbMix:1,finishCellX:12,finishCellY:12,finishMosaicMix:1};
 export const FINISH_META={finishRgbR:['Spostamento rosso',-60,60,.1],finishRgbG:['Spostamento verde',-60,60,.1],finishRgbB:['Spostamento blu',-60,60,.1],finishRgbAngle:['Direzione RGB',-180,180,1],finishRgbMix:['Intensità RGB',0,1,.01],finishCellX:['Larghezza celle',1,160,1],finishCellY:['Altezza celle',1,160,1],finishMosaicMix:['Intensità mosaico',0,1,.01]};
@@ -245,7 +245,15 @@ void main(){
 }`;
 export class FocusPass extends FinishingPass{
  constructor(gl){super(gl,FOCUS_FRAGMENT,['uImage','uDepth','uSize','uFocus','uExactDepth','uContact','uContactLight']);}
- draw(s,w,h,depth,exact=false){
+ release(){
+  if(this.target)this.gl.deleteFramebuffer(this.target);
+  if(this.linear)this.gl.deleteSampler(this.linear);
+  this.target=this.linear=null;
+  super.release();
+ }
+ // In a composite the shaded image is already a texture. Feed it directly
+ // to the aperture and return a texture with the same format as the layer.
+ draw(s,w,h,depth,exact=false,input=null){
   const g=this.gl,u=this.uniforms;g.bindFramebuffer(g.FRAMEBUFFER,null);g.activeTexture(g.TEXTURE0);
   if(!this.texture){
    this.texture=g.createTexture();g.bindTexture(g.TEXTURE_2D,this.texture);
@@ -253,7 +261,19 @@ export class FocusPass extends FinishingPass{
    g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);
   }else g.bindTexture(g.TEXTURE_2D,this.texture);
   if(this.width!==w||this.height!==h){allocateCanvasColor(g,w,h);this.width=w;this.height=h;}
-  g.copyTexSubImage2D(g.TEXTURE_2D,0,0,0,0,0,w,h);g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,depth);
+  if(input){
+   if(!this.linear){
+    this.linear=g.createSampler();
+    for(const k of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.samplerParameteri(this.linear,k,g.LINEAR);
+    for(const k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.samplerParameteri(this.linear,k,g.CLAMP_TO_EDGE);
+    this.target=g.createFramebuffer();
+    g.bindFramebuffer(g.FRAMEBUFFER,this.target);
+    g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,this.texture,0);
+   }else g.bindFramebuffer(g.FRAMEBUFFER,this.target);
+   g.bindTexture(g.TEXTURE_2D,input);
+  }else g.copyTexSubImage2D(g.TEXTURE_2D,0,0,0,0,0,w,h);
+  if(this.linear)g.bindSampler(0,this.linear);
+  g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,depth);
   g.disable(g.BLEND);g.disable(g.DEPTH_TEST);g.disable(g.SCISSOR_TEST);g.viewport(0,0,w,h);g.bindVertexArray(this.vao);g.useProgram(this.program);
   g.uniform1i(u.uImage,0);g.uniform1i(u.uDepth,1);g.uniform2f(u.uSize,w,h);g.uniform4f(u.uFocus,s.focusBlur,s.focusDepth||0,focusSlope(s.focusTilt),s.lensDistortion||0);g.uniform1f(u.uExactDepth,+exact);
   const lamp=shadowLight(s,false);
@@ -269,7 +289,15 @@ export class FocusPass extends FinishingPass{
   }
   g.uniform4f(u.uContact,0,0,0,0);
   if(s.focusBlur>0)g.drawArrays(g.TRIANGLES,0,3);
+  if(this.linear)g.bindSampler(0,null);
   g.bindVertexArray(null);g.activeTexture(g.TEXTURE0);
+  if(input){
+   g.bindFramebuffer(g.FRAMEBUFFER,null);
+   g.bindTexture(g.TEXTURE_2D,this.texture);
+   g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);
+   g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.NEAREST);
+   return this.texture;
+  }
  }
 }
 

@@ -1,32 +1,32 @@
-import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=0ed022db8ea9';
-import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=0ed022db8ea9';
-import {probe,picking} from './scene-pick.js?v=0ed022db8ea9';
-import {phraseGLSL,shellVectors,shellKeys,profileActive,profilePoint} from './phrase-shell.js?v=0ed022db8ea9';
-import {gpuDeadline} from './render-guard.js?v=0ed022db8ea9';
-import {PHOTO_GAMMA_GLSL} from './material-color.js?v=0ed022db8ea9';
-import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=0ed022db8ea9';
-import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=0ed022db8ea9';
-import {ImplicitRayStatus} from './implicit-ray-status.js?v=0ed022db8ea9';
-import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=0ed022db8ea9';
-import {WARP_TRACK_KEYS} from './warp-map.js?v=0ed022db8ea9';
-import {focusSlope} from './finishing.js?v=0ed022db8ea9';
-import {pouchWeight} from './weave-pouch.js?v=0ed022db8ea9';
-import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=0ed022db8ea9';
-import {INDEPENDENT_FAN_HIT_MAIN,INDEPENDENT_FAN_ACCUMULATE_MAIN,independentFanGeometry,independentFanMaterialPoint} from './implicit-fan-geometry.js?v=0ed022db8ea9';
-import {GROWTH_GLSL,GROWTH_GEOMETRY_KEYS,growthGeometryEnabled,growthFieldAt,growthNormalOffset,prepareGrowth,prepareGrowthAsync,bindGrowth,disposeGrowth} from './growth-material.js?v=0ed022db8ea9';
-import {IMPLICIT_SURFACE_UNIFORMS,IMPLICIT_SURFACE_MAIN,IMPLICIT_ACCUMULATE_MAIN} from './implicit-surface-pass.js?v=0ed022db8ea9';
-import {ImplicitHitPass,IMPLICIT_HIT_MAIN,FRACTAL_HIT_MAIN} from './implicit-hit-pass.js?v=0ed022db8ea9';
-import {deformationActive} from './deformation-stack.js?v=0ed022db8ea9';
-import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=0ed022db8ea9';
-import {hasOtherSolidForces,hasSolidForces,solidForceSlope,solidForceMap,withSolidForces,uploadSolidForces,pointsOnly,pointSculptShader,activeSculptPoints,bindPointSculpt,ellipsoidPoints} from './solid-forces.js?v=0ed022db8ea9';
-import {flowWarpInversePoint} from './flow-warp.js?v=0ed022db8ea9';
-import {baseFormField,baseFormUniforms,BASE_FORM_GLSL,FIGURE_SCALE,LAST_BASE_FORM,baseProgramKey,ROUND_BASE_FIELDS} from './base-forms.js?v=0ed022db8ea9';
-import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META,STRUCTURE_GLSL,hasStructure,structureMayChange,structureBounds,structureUniforms,structureWarp,structureField,loopBlend} from './structure-model.js?v=0ed022db8ea9';
-import {CELLULAR_FIELD_KEYS,CELLULAR_GLSL,CELLULAR_META,CELLULAR_PHASES,cellularBounds,cellularField,cellularMayChange,uploadCellular} from './cellular-form.js?v=0ed022db8ea9';
-import {FRACTAL_GLSL,FRACTAL_KEYS,FRACTAL_META,fractalBounds,fractalField,uploadFractal} from './fractal-form.js?v=0ed022db8ea9';
-import {META} from './model.js?v=0ed022db8ea9';
-import {hasMotionPoints,isBotanicalAzimuth,isMotionAngle,LIGHT_PULSE_RANGE,motionPointOffset,motionPointValue,pointTurns} from './motion-keyframes.js?v=0ed022db8ea9';
-import {loopStatus,motionPeriod,trackCycles} from './animation-clock.js?v=0ed022db8ea9';
+import {BOTANICAL_GROWTH_KEYS} from './botanical-model.js?v=aade9976d11e';
+import {hostedGrainGLSL,hostedGrainSettings} from './hosted-grains.js?v=aade9976d11e';
+import {probe,picking} from './scene-pick.js?v=aade9976d11e';
+import {phraseGLSL,shellVectors,shellKeys,profileActive,profilePoint} from './phrase-shell.js?v=aade9976d11e';
+import {gpuDeadline} from './render-guard.js?v=aade9976d11e';
+import {PHOTO_GAMMA_GLSL} from './material-color.js?v=aade9976d11e';
+import {spatialFieldGLSL,setSpatialFieldUniforms} from './spatial-field.js?v=aade9976d11e';
+import {volumeCameraGLSL,activeVolumeTravel} from './volume-camera.js?v=aade9976d11e';
+import {ImplicitRayStatus} from './implicit-ray-status.js?v=aade9976d11e';
+import {FIBER_MATERIAL_GLSL,fiberMaterialUniform} from './fiber-material.js?v=aade9976d11e';
+import {WARP_TRACK_KEYS} from './warp-map.js?v=aade9976d11e';
+import {focusSlope} from './finishing.js?v=aade9976d11e';
+import {pouchWeight} from './weave-pouch.js?v=aade9976d11e';
+import {SURFACE_LIGHT_GLSL} from './surface-light.js?v=aade9976d11e';
+import {INDEPENDENT_FAN_HIT_MAIN,INDEPENDENT_FAN_ACCUMULATE_MAIN,independentFanGeometry,independentFanMaterialPoint} from './implicit-fan-geometry.js?v=aade9976d11e';
+import {GROWTH_GLSL,GROWTH_GEOMETRY_KEYS,growthGeometryEnabled,growthFieldAt,growthNormalOffset,prepareGrowth,prepareGrowthAsync,bindGrowth,disposeGrowth} from './growth-material.js?v=aade9976d11e';
+import {IMPLICIT_SURFACE_UNIFORMS,IMPLICIT_SURFACE_MAIN,IMPLICIT_ACCUMULATE_MAIN} from './implicit-surface-pass.js?v=aade9976d11e';
+import {ImplicitHitPass,IMPLICIT_HIT_MAIN,FRACTAL_HIT_MAIN} from './implicit-hit-pass.js?v=aade9976d11e';
+import {deformationActive} from './deformation-stack.js?v=aade9976d11e';
+import {spatialDeformationVariant,spatialDeformationDefines} from './spatial-deformation.js?v=aade9976d11e';
+import {hasOtherSolidForces,hasSolidForces,solidForceSlope,solidForceMap,withSolidForces,uploadSolidForces,pointsOnly,pointSculptShader,activeSculptPoints,bindPointSculpt,ellipsoidPoints} from './solid-forces.js?v=aade9976d11e';
+import {flowWarpInversePoint} from './flow-warp.js?v=aade9976d11e';
+import {baseFormField,baseFormUniforms,BASE_FORM_GLSL,FIGURE_SCALE,LAST_BASE_FORM,baseProgramKey,ROUND_BASE_FIELDS} from './base-forms.js?v=aade9976d11e';
+import {STRUCTURE_DEFAULTS,STRUCTURE_FIELD_KEYS,STRUCTURE_META,STRUCTURE_GLSL,hasStructure,structureMayChange,structureBounds,structureUniforms,structureWarp,structureField,loopBlend} from './structure-model.js?v=aade9976d11e';
+import {CELLULAR_FIELD_KEYS,CELLULAR_GLSL,CELLULAR_META,CELLULAR_PHASES,cellularBounds,cellularField,cellularMayChange,uploadCellular} from './cellular-form.js?v=aade9976d11e';
+import {FRACTAL_GLSL,FRACTAL_KEYS,FRACTAL_META,fractalBounds,fractalField,uploadFractal} from './fractal-form.js?v=aade9976d11e';
+import {META} from './model.js?v=aade9976d11e';
+import {hasMotionPoints,isBotanicalAzimuth,isMotionAngle,LIGHT_PULSE_RANGE,motionPointOffset,motionPointValue,pointTurns} from './motion-keyframes.js?v=aade9976d11e';
+import {loopStatus,motionPeriod,trackCycles} from './animation-clock.js?v=aade9976d11e';
 // This module is intentionally self-contained: exported HTML wallpapers run offline.
 // Shared procedural coating; reuses Prisma's spectral thin-film reflection below.
 // Periodic 3D domain warp changes optical thickness, never screen-space pigment.
@@ -2572,7 +2572,10 @@ function opticalPreviewSource(s,o,phase){
 }
 function bakeVariant(source){
  const petals=motionInterval(source,'petalAmount')[1]>.000001,stem=motionInterval(source,'stemAmount')[1]>.000001;
- let key=ATLAS_BAKE|fanVariant(source)|growthVariant(source)|weaveVariant(source);
+ // The geometry pass enters its weave detail only for active fibres.
+ // A surface web or a membrane on bare glass reuses the same volume.
+ const woven=source.structFibres>0||source.motions?.structFibres?.enabled;
+ let key=ATLAS_BAKE|fanVariant(source)|growthVariant(source)|(woven?weaveVariant(source):0);
  if(petals)key|=64|128|256|512|32768;
  if(stem)key|=64|1024;
  if(cellularMayChange(source))key|=CELLULAR_ENABLED;
@@ -2858,6 +2861,32 @@ const fieldMotionShader=(shader,source)=>{
  return shader.replace('#version 300 es','#version 300 es\n'+spatialDeformationDefines(variant));
 };
 const addWeaveHitTag=(shader)=>shader.replace('#version 300 es','#version 300 es\n#define WEAVE_HIT_TAG 1');
+// Hoist the frame-invariant terms of the inverse shear out of the ray
+// march. Keep the same evaluation order and precision as flowShear:
+// in particular sin(dot(...)-t+.71) cannot be regrouped as sin(dot(...)+(.71-t)).
+function prepareOpticalWarp(shader){
+ const kernel=`vec4 shearBandsZ,shearBandsY,shearBandsX;
+vec4 shearBands(float t){return vec4(t,sin(t),sin(.71-t),sin(t+1.23));}
+float opticalShear(vec2 p,vec4 bands){
+ vec2 q=p*uFlowWarp.y;
+ float offset=sin(dot(q,vec2(.91,.414))+bands.x)-bands.y;
+ if(uFlowWarp.z>0.){
+  float band=sin(dot(q,vec2(-.84,1.93))-bands.x+.71)-bands.z;
+  float grain=sin(dot(q,vec2(4.2,-1.7))+bands.x+1.23)-bands.w;
+  offset+=uFlowWarp.z*(.26*band+.09*uFlowWarp.z*grain);
+ }
+ return uFlowWarp.x*offset;
+}
+`;
+ return shader.replace('vec3 flowWarpInverse(vec3 world){',kernel+'vec3 flowWarpInverse(vec3 world){')
+  .replace(/p\.z-=flowShear\(p\.xy,4\.1887902\+uFlowWarp\.w\);\s*p\.y-=flowShear\(p\.zx,2\.0943951-uFlowWarp\.w\);\s*p\.x-=flowShear\(p\.yz,uFlowWarp\.w\);/,`p.z-=opticalShear(p.xy,shearBandsZ);
+  p.y-=opticalShear(p.zx,shearBandsY);
+  p.x-=opticalShear(p.yz,shearBandsX);`)
+  .replace('void main(){',`void main(){
+ shearBandsZ=shearBands(4.1887902+uFlowWarp.w);
+ shearBandsY=shearBands(2.0943951-uFlowWarp.w);
+ shearBandsX=shearBands(uFlowWarp.w);`);
+}
 function stackShader(shader,field,localOnly){
  shader=shaderFunction(shader,'sculptActive',field?'bool sculptActive(){return spatialWarpActive();}':'bool sculptActive(){return uDeformCount>0;}');
  shader=shaderFunction(shader,'sculptMap','vec3 sculptMap(vec3 p,out float barrier){barrier=-1e6;return p;}');
@@ -2874,7 +2903,7 @@ function stackShader(shader,field,localOnly){
 function localImplicit(s){
  return !!spatialDeformationVariant(s)&&!s.motions?.dynAmount?.enabled&&!hasOtherSolidForces(s);
 }
-import {advectBakedField,advectOpticalSurface,opticalField,bindNativeField} from './optical-colony.js?v=0ed022db8ea9';
+import {advectBakedField,advectOpticalSurface,opticalField,bindNativeField} from './optical-colony.js?v=aade9976d11e';
 export function implicitGeometrySource(source,{main,floatAtlas=true,independentFan=false}={}){
  let shader=specializeTissue(variantSource(implicitGeometryKey(source),floatAtlas,weaveKernel(source),extraBase(source)),source);
  if(profileActive(source))shader=applyProfile(shader);
@@ -3295,10 +3324,15 @@ export class Renderer{
   const opticalProfile=primitive?mode+'-'+Number(singleColor)+Number(flatSky)+Number(plainLighting)+Number(volumeGlass)+':':'';
   const localSphere=localOnly&&(key&ATLAS_PREVIEW)&&!profileActive(source)&&analyticShape(source)&&!source.animateShape&&
    !FIELD_KEYS.some(k=>source.motions?.[k]?.enabled)&&!structureMayChange(source);
-  const cacheKey=(gridNormals?'grad:':'')+(singleStage>=0?'stage'+singleStage+':':'')+(noContact?'free:':'')+(unforced?noStack?'grid:':'grid-stack:':'')+(source._colonySurface?'advection:':'')+(inactive&&!plainLighting?'inputs-'+inactive+':':'')+(localSphere?'ball:':'')+(bits===127?'':'operators-'+bits+':')+(localOnly?'local-only:':'')+(field?'field-motion-'+field+':':'')+(simpleMaterial?'opaque-base:':clear?noEnvironmentRefraction?'clear-local:':'clear:':'surface:')+opticalProfile+
+  // On thick glass carrying a dynamic field the bands are uniform-driven.
+  // Reserve that small material block through zero. Only a genuine fibre
+  // network needs the full branch solver and its own program.
+  const bands=gridNormals&&weaveKernel(source)==='bands';
+  if(bands)key|=WEAVE_DETAIL;
+  const cacheKey=(bands?'bands:':'')+(gridNormals?'grad:':'')+(singleStage>=0?'stage'+singleStage+':':'')+(noContact?'free:':'')+(unforced?noStack?'grid:':'grid-stack:':'')+(source._colonySurface?'advection:':'')+(inactive&&!plainLighting?'inputs-'+inactive+':':'')+(localSphere?'ball:':'')+(bits===127?'':'operators-'+bits+':')+(localOnly?'local-only:':'')+(field?'field-motion-'+field+':':'')+(simpleMaterial?'opaque-base:':clear?noEnvironmentRefraction?'clear-local:':'clear:':'surface:')+opticalProfile+
    (pointKernel?primitive?'ellipsoid-points:':'points:':stackOnly?'deform:':'')+key+':'+lighting+':'+extended;
   if(this.programs.has(cacheKey))return this.variant(cacheKey);
-  let shader=variantSource(key,!!this.gl.getExtension('EXT_color_buffer_float'),'mixed',extended);
+  let shader=variantSource(key,!!this.gl.getExtension('EXT_color_buffer_float'),bands?'bands':'mixed',extended);
   if(bits!==127)shader=surfaceOperators(shader,bits);
   if(localSphere)shader=shaderFunction(shader,'cachedBoundaries','vec2 cachedBoundaries(vec3 p){float d=length(p)-1.;return vec2(d,-d);}');
   if(unforced){
@@ -3309,7 +3343,7 @@ export class Renderer{
     // Share one copy of the complete warp + grid + atlas across the
     // six normal samples and the centre used to orient a hollow wall.
     vec3 n=vec3(0.);float d=0.,e=.0004*uFrame.x;
-    for(int k=0;k<int(min(7.,uRuntime.w));k++){
+    for(int k=0;k<int(min(hasCavity()?7.:6.,uRuntime.w));k++){
      int axis=min(2,k/2);float side=k%2==0?1.:-1.;
      vec3 o=vec3(0.);if(k<6)o[axis]=e*side;
      float f=field(p+o);
@@ -3318,19 +3352,25 @@ export class Renderer{
     n=length(n)>.000001?normalize(n):vec3(0,0,1);
     return hasCavity()&&-d-wallDepth()>d?-n:n;
    }`);
-   if(gridNormals)shader=shader.replace(/p\.z-=flowShear\(p\.xy,4\.1887902\+uFlowWarp\.w\);\s*p\.y-=flowShear\(p\.zx,2\.0943951-uFlowWarp\.w\);\s*p\.x-=flowShear\(p\.yz,uFlowWarp\.w\);/,`for(int axis=0;axis<int(min(3.,uRuntime.w));axis++){
-    p.z-=flowShear(p.xy,axis==0?4.1887902+uFlowWarp.w:axis==1?2.0943951-uFlowWarp.w:uFlowWarp.w);
-    p=p.zxy;
-   }`);
+   if(gridNormals)shader=prepareOpticalWarp(shader);
    if(noContact)shader=shaderFunction(shader,'dynamicsBarrier','float dynamicsBarrier(vec3 p){return -1e6;}');
    if(singleStage>=0)shader=shaderFunction(shader,'deformStack','vec3 deformStack(vec3 p,bool inverseMap){return uDeformCount>0?deformStage(p,uDeformRows[0],inverseMap):p;}')
     .replace('int code=int(row.x+.5),axis=code%3;', 'int code='+singleStage+',axis=code%3;');
    if(noStack)shader=shader.replace('if(uDeformCount>0)world=deformStack(world-uFlowWarpCenter,true)+uFlowWarpCenter;','');
   }
   if(thick&&(key&ATLAS_PREVIEW)&&!(key&FOCUS_DEPTH)){
+   // Miss coverage and fibre silhouettes use closest. The fibre signal is
+   // bounded by .5*(.38+1.36+1.10), hence a maximum border of 1.332*pile.
+   // Retain a margin and keep one normal evaluation in the shader.
    shader=shader.replace('normal=hit?surfaceNormal(point):vec3(0,0,1);','normal=vec3(0,0,1);')
-    .replace('float pixel=3.4/min(uResolution.x,uResolution.y),silhouette=', 'if(hit||coverage>.001||closest<=.6*(3.4/min(uResolution.x,uResolution.y))||uFiberPile.x>0.)normal=surfaceNormal(point);float pixel=3.4/min(uResolution.x,uResolution.y),silhouette=')
-    .replace('if(!hit)normal=surfaceNormal(point);surface=shade','surface=shade');
+    .replace('float pixel=3.4/min(uResolution.x,uResolution.y),silhouette=', `float pixel=3.4/min(uResolution.x,uResolution.y);
+    float reach=.6*pixel+1.4*uFrame.x*uFiberPile.x*mix(.003,.035,uFiberPile.y);
+    if(hit||coverage>.001||closest<=reach||(uRuntime.z>1.5&&uFiberPile.x>0.))normal=surfaceNormal(point);
+    float silhouette=`)
+    .replace('if(!hit)normal=surfaceNormal(point);surface=shade','surface=shade')
+    // At adjacent floating point endpoints bisection returns the same
+    // position on every remaining iteration. Keep the final midpoint.
+    .replace('float middle=(a+b)*.5;vec3 samplePoint=stage==0?', 'float middle=(a+b)*.5;if(stage==3&&(middle==a||middle==b))break;vec3 samplePoint=stage==0?');
   }
   if(pointKernel)shader=pointSculptShader(shader);
   if(primitive)shader=ellipsoidPointPreview(shader);

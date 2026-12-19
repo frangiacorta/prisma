@@ -1,4 +1,4 @@
-import {CLOUD_ORIGIN} from './cloud-config.js?v=0ed022db8ea9';
+import {CLOUD_ORIGIN} from './cloud-config.js?v=aade9976d11e';
 export const CLOUD_PAGE='https://frangiacorta.github.io/prisma/account.html';
 const key='prisma-private-device-v1';
 export const configured=()=>typeof location!=='undefined' && location.origin==='https://frangiacorta.github.io' && /^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(CLOUD_ORIGIN);

@@ -1,28 +1,28 @@
-import {directGesture,frameSubject,recordVote} from './flow-preferences.js?v=0ed022db8ea9';
-import {ArtDirection} from './flow-vision.js?v=0ed022db8ea9';
-import {journeyAt,JourneyMusic} from './flow-journey.js?v=0ed022db8ea9';
-import {FlowStyle,visualVoice} from './flow-style.js?v=0ed022db8ea9';
-import {evolveScene,evolveMatter} from './flow-evolution.js?v=0ed022db8ea9';
-import {SetPhrasing} from './flow-set.js?v=0ed022db8ea9';
-import {actAt} from './flow-recipe.js?v=0ed022db8ea9';
-import {LiveBank} from './flow-ready.js?v=0ed022db8ea9';
-import {newCreation} from './creative-model.js?v=0ed022db8ea9';
-import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=0ed022db8ea9';
-import {composeFlowGeometry} from './flow-geometry.js?v=0ed022db8ea9';
-import {composeFlowCloud} from './flow-cloud-geometry.js?v=0ed022db8ea9';
-import {composeFlowLook} from './flow-look.js?v=0ed022db8ea9';
-import {flowLampColors} from './flow-lighting.js?v=0ed022db8ea9';
-import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=0ed022db8ea9';
-import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=0ed022db8ea9';
-import {composeFlowImageGraph} from './flow-image-graph.js?v=0ed022db8ea9';
-import {composeFlowSpatialField} from './flow-spatial-field.js?v=0ed022db8ea9';
-import {planFlowMix} from './flow-mix-style.js?v=0ed022db8ea9';
-import {FlowCamera,passageLens} from './flow-camera.js?v=0ed022db8ea9';
-import {composeGrowth} from './growth-model.js?v=0ed022db8ea9';
-import {composeFlowPassage} from './flow-passages.js?v=0ed022db8ea9';
-import {composeFlowMatter} from './flow-matter.js?v=0ed022db8ea9';
-import {FlowMusic} from './flow-music.js?v=0ed022db8ea9';
-import {musicSettings} from './pc-music.js?v=0ed022db8ea9';
+import {directGesture,frameSubject,recordVote} from './flow-preferences.js?v=aade9976d11e';
+import {ArtDirection} from './flow-vision.js?v=aade9976d11e';
+import {journeyAt,JourneyMusic} from './flow-journey.js?v=aade9976d11e';
+import {FlowStyle,visualVoice} from './flow-style.js?v=aade9976d11e';
+import {evolveScene,evolveMatter} from './flow-evolution.js?v=aade9976d11e';
+import {SetPhrasing} from './flow-set.js?v=aade9976d11e';
+import {actAt} from './flow-recipe.js?v=aade9976d11e';
+import {LiveBank} from './flow-ready.js?v=aade9976d11e';
+import {newCreation} from './creative-model.js?v=aade9976d11e';
+import {flowTiming,flowChoice,normalizeFlow,flowPalette,flowProfile,flowTransition,flowRandom,flowColorMix} from './flow-model.js?v=aade9976d11e';
+import {composeFlowGeometry} from './flow-geometry.js?v=aade9976d11e';
+import {composeFlowCloud} from './flow-cloud-geometry.js?v=aade9976d11e';
+import {composeFlowLook} from './flow-look.js?v=aade9976d11e';
+import {flowLampColors} from './flow-lighting.js?v=aade9976d11e';
+import {applyFlowMotion,captureFlowMotion,scaleFlowMotion} from './flow-motion.js?v=aade9976d11e';
+import {scoreFlowEffect,effectLevel} from './flow-effects.js?v=aade9976d11e';
+import {composeFlowImageGraph} from './flow-image-graph.js?v=aade9976d11e';
+import {composeFlowSpatialField} from './flow-spatial-field.js?v=aade9976d11e';
+import {planFlowMix} from './flow-mix-style.js?v=aade9976d11e';
+import {FlowCamera,passageLens} from './flow-camera.js?v=aade9976d11e';
+import {composeGrowth} from './growth-model.js?v=aade9976d11e';
+import {composeFlowPassage} from './flow-passages.js?v=aade9976d11e';
+import {composeFlowMatter} from './flow-matter.js?v=aade9976d11e';
+import {FlowMusic} from './flow-music.js?v=aade9976d11e';
+import {musicSettings} from './pc-music.js?v=aade9976d11e';
 
 // A uniform ink ground keeps the same horizon at both rendering endpoints.
 const grainGround=palette=>flowColorMix('#070a11',palette[0],.19);
@@ -437,7 +437,7 @@ export class FlowDirector{
   }
   if(d){
    d.cancelWarm=true;d.dirty=true;
-   if(d.renderer?.lost||d.renderer?.gl?.isContextLost?.()||d.broken||performance.now()-(d.watchAt??Infinity)>2800){
+   if(d.renderer?.lost||d.renderer?.gl?.isContextLost?.()||d.broken){
     d.recoverAt=0;e.recoverBank?.(id,d);
    }
   }

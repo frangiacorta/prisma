@@ -1,5 +1,5 @@
-import {axisValue,catchesValue,normalizeBinding} from './playground-model.js?v=0ed022db8ea9';
-import {LIVE_LFOS,mappedSequenceControl,setLfoControl,setSequenceUnit} from './playground-signals.js?v=0ed022db8ea9';
+import {axisValue,catchesValue,normalizeBinding} from './playground-model.js?v=aade9976d11e';
+import {LIVE_LFOS,mappedSequenceControl,setLfoControl,setSequenceUnit} from './playground-signals.js?v=aade9976d11e';
 // Switches quantize every write to 0 or 1. Sending a tenth of their range
 // on each key press or wheel tick would always round back to the same value.
 const switchControl=/^(?:sequence|step:\d+|sequence\.[1-3]\.(?:muted|step\.\d+)|lfo\.[12]\.enabled|play:[AB]|blackout|freeze|strobe|invert|quantize|preview\.B|flow\.(?:enabled|paused|musicAuto))$/;
